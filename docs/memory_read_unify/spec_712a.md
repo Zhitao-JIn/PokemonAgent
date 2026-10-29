@@ -29,13 +29,11 @@
 
 ## 三、检查点
 
+本任务为**一个检查点**：改动跨 world、MCP、端口、harness、评测与测试，中间任何一步单独看都无法全绿，不拆。第五节的核实项先做，核实结果与本 spec 不符时停下汇报，不进入改动。
+
 | 检查点 | 内容 | 核对点 |
 |---|---|---|
-| CP0 核实 | 完成第五节核实项，贴 grep 输出 | 与本 spec 的事实一致 |
-| CP1 world 侧 | D1、D2、D3、D4 | `WorldPort`、`PyBoyWorld`、MCP 工具、cli 签名一致；断言文案未变 |
-| CP2 harness 与 tool 侧 | D5、D6、D7、D8 | `git grep` 里 `FromHarnessToGameToolResetReq`、`start_task_for`、`start_task` 在 `pokemon_agent/` 下为 0（用户待删的文件除外） |
-| CP3 评测与注释 | D9、D10、D11 | `evals/`、`scripts/` 下 `start_task`、`_task_for`、`ResetReq` 为 0 |
-| CP4 测试 | D12 | 全量测试绿，现有断言一条未改 |
+| 唯一检查点 | 第五节核实 → D1–D12 全部改动 → 全量测试 | 全量绿；守卫四条 `[ OK ]`；ruff 三项；第七节的 `git grep` 为 0；断言未改 |
 
 ## 四、允许范围
 
