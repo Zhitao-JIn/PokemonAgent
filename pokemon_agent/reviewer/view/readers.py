@@ -1,19 +1,45 @@
 """Reviewer 查询门面：只调用窄读端口，取帧与文本展示分开。"""
 
 import json
+from typing import Protocol
 
-from pokemon_agent.schemas.harness import FromHarnessToMemoryToolRecallReq, TraceEvent
+from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolExpandResp,
+    FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolIndexResp,
+    FromHarnessToMemoryToolRecallItem,
+    FromHarnessToMemoryToolRecallReq,
+    FromHarnessToMemoryToolRecallResp,
+    TraceEvent,
+)
 from pokemon_agent.schemas.reviewer import FrameQuery, RecallQuery, TraceQuery, ViewAnswer
 
-from .ports import MemoryReader, TraceReader
+from .ports import TraceReader
 from .render import event_line, image_uri, text_without_frames
+
+
+class _MemoryCatalogReader(Protocol):
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp: ...
+
+    def expand(
+        self, req: FromHarnessToMemoryToolExpandReq
+    ) -> FromHarnessToMemoryToolExpandResp: ...
+
+    def recall(
+        self, req: FromHarnessToMemoryToolRecallReq
+    ) -> FromHarnessToMemoryToolRecallResp: ...
 
 
 class ViewReaders:
     """查询不会写 trace 或记忆正文；recall 的派生缓存刷新沿用服务端行为。"""
 
     def __init__(
-        self, trace: TraceReader | None, memory: MemoryReader | None, *, trace_delayed: bool = False
+        self,
+        trace: TraceReader | None,
+        memory: _MemoryCatalogReader | None,
+        *,
+        trace_delayed: bool = False,
     ) -> None:
         self._trace = trace
         self._memory = memory
@@ -52,21 +78,21 @@ class ViewReaders:
         """原样传 query/hint/limit，不强加 run_id；正文及 payload 的画面全部省略。"""
         if self._memory is None:
             return ViewAnswer(ok=False, text="读端口未接入")
-        req = FromHarnessToMemoryToolRecallReq(
-            query=q.query, conditions=dict(q.conditions), limit=q.limit
-        )
         try:
-            response = self._memory.recall(req)
+            if len(q.conditions) == 1:
+                scope_key, scope_value = next(iter(q.conditions.items()))
+                if scope_key in {"campaign_id", "run_id", "episode_id", "task_id"}:
+                    response = self._expand_scope({scope_key: scope_value})
+                    items = response[: q.limit]
+                    return _render_recall(q, items)
+            if q.query.strip() and q.conditions != {"runs": "all"}:
+                response = self._memory.recall(
+                    FromHarnessToMemoryToolRecallReq(query=q.query, limit=q.limit)
+                )
+                return _render_recall(q, response.items[: q.limit])
+            return ViewAnswer(ok=False, text="查询条件无法映射到单一记忆 scope")
         except (OSError, RuntimeError, ValueError) as exc:
             return _failure(exc)
-        items = response.items[: q.limit]
-        lines = [f"recall query={q.query!r} conditions={q.conditions}：返回 {len(items)} 条"]
-        for item in items:
-            lines.append(f"{item.kind} · {item.uuid} · score={item.score}")
-            lines.append(text_without_frames(item.content))
-            lines.append(text_without_frames(item.payload))
-        lines.append("--- 结束 ---")
-        return ViewAnswer(ok=True, text="\n".join(text_without_frames(line) for line in lines))
 
     def read_frame(self, q: FrameQuery, *, default_run_id: str) -> ViewAnswer:
         """latest 读 sense_frame，其余从不限量的本局 act 结果按 step 精确取一帧。"""
@@ -103,10 +129,18 @@ class ViewReaders:
         assert q.episode_id is not None and q.step is not None
         if self._memory is None:
             return ViewAnswer(ok=False, text="读端口未接入")
-        response = self._memory.recall(
-            FromHarnessToMemoryToolRecallReq(conditions={"episode_id": q.episode_id}, limit=None)
-        )
-        for item in response.items:
+        task_rows = self._memory.index(
+            FromHarnessToMemoryToolIndexReq(scope={"episode_id": q.episode_id})
+        ).rows
+        task_items = self._expand_ids([row.id for row in task_rows])
+        act_items: list[FromHarnessToMemoryToolRecallItem] = []
+        for task_item in task_items:
+            task_id = str(task_item.payload["task_id"])
+            act_rows = self._memory.index(
+                FromHarnessToMemoryToolIndexReq(scope={"task_id": task_id})
+            ).rows
+            act_items.extend(self._expand_ids([row.id for row in act_rows]))
+        for item in sorted(act_items, key=lambda row: row.payload.get("step", 0)):
             payload = item.payload
             if (
                 item.kind == "act"
@@ -117,12 +151,38 @@ class ViewReaders:
                 return _frame_answer(uri, f"{q.episode_id} step={q.step} {q.which}")
         return ViewAnswer(ok=False, text="未找到该步 act 记忆")
 
+    def _expand_scope(self, scope: dict[str, str]) -> list[FromHarnessToMemoryToolRecallItem]:
+        assert self._memory is not None
+        rows = self._memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
+        return self._expand_ids([row.id for row in rows])
+
+    def _expand_ids(self, ids: list[str]) -> list[FromHarnessToMemoryToolRecallItem]:
+        assert self._memory is not None
+        response = self._memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids))
+        assert not response.missing, f"memory index rows missing during expand: {response.missing}"
+        by_id = {item.uuid: item for item in response.items}
+        return [by_id[uuid] for uuid in ids if uuid in by_id]
+
 
 def _frame_answer(uri: str | None, label: str) -> ViewAnswer:
     """图片仅经 images 返回；文字只展示来源。"""
     if uri is None:
         return ViewAnswer(ok=False, text="该条目没有有效画面")
     return ViewAnswer(ok=True, text=text_without_frames(label), images=[uri])
+
+
+def _render_recall(q: RecallQuery, items: list[FromHarnessToMemoryToolRecallItem]) -> ViewAnswer:
+    lines = [f"recall query={q.query!r} conditions={q.conditions}：返回 {len(items)} 条"]
+    for item in items:
+        lines.extend(
+            (
+                f"{item.kind} · {item.uuid} · score={item.score}",
+                text_without_frames(item.content),
+                text_without_frames(item.payload),
+            )
+        )
+    lines.append("--- 结束 ---")
+    return ViewAnswer(ok=True, text="\n".join(text_without_frames(line) for line in lines))
 
 
 def _failure(exc: OSError | RuntimeError | ValueError) -> ViewAnswer:

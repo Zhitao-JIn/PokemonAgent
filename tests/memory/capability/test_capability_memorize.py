@@ -31,6 +31,7 @@ def _act(step: int = 1, episode_id: str = _EP) -> dict:
         step=step,
         episode_id=episode_id,
         run_id=_RUN,
+        task_id="t1",
         observations=[],
         outcome=None,
     ).model_dump()
@@ -90,12 +91,14 @@ def test_memorize_act_stores_run_episode_step_and_map_metadata(tmp_path) -> None
     capability.memorize([{"kind": "act", "payload": _act(step=3)}])
 
     # Assert
-    items = capability.recall("", {"episode_id": _EP})
+    act_ids = [row["id"] for row in capability.index({"task_id": "t1"})]
+    items, missing = capability.expand(act_ids)
     payload = items[0]["payload"]
     assert payload["run_id"] == _RUN
     assert payload["episode_id"] == _EP
     assert payload["step"] == 3
     assert payload["before"]["place"]["map_id"] == 12
+    assert missing == []
 
 
 def test_memorize_act_accepts_equal_step_and_rejects_lower_step(tmp_path) -> None:
@@ -123,12 +126,12 @@ def test_memorize_act_rejects_lower_step_in_same_instance(tmp_path) -> None:
 
     # Arrange
     capability = _capability(tmp_path)
-    capability.memorize([{"kind": "act", "payload": _act(step=6)}])
+    first = capability.memorize([{"kind": "act", "payload": _act(step=6)}])
 
     # Act / Assert
     with pytest.raises(AssertionError):
         capability.memorize([{"kind": "act", "payload": _act(step=3)}])
-    items = capability.recall("", {"episode_id": _EP})
+    items, _missing = capability.expand([first[0]["uuid"]])
     assert [item["payload"]["step"] for item in items] == [6]
 
 
@@ -147,7 +150,7 @@ def test_memorize_act_accepts_equal_step_in_same_instance(tmp_path) -> None:
 
 
 def test_memorize_task_stores_summary_as_searchable_text(tmp_path) -> None:
-    """task 的 text = summary，可经 recall(episode_id=…) 取回 content == summary。"""
+    """task 的 text = summary，可经 episode index 与 expand 取回 content。"""
 
     # Arrange
     capability = _capability(tmp_path)
@@ -156,7 +159,8 @@ def test_memorize_task_stores_summary_as_searchable_text(tmp_path) -> None:
     capability.memorize([{"kind": "task", "payload": _task()}])
 
     # Assert
-    items = [item for item in capability.recall("", {"episode_id": _EP}) if item["kind"] == "task"]
+    task_ids = [row["id"] for row in capability.index({"episode_id": _EP})]
+    items, _missing = capability.expand(task_ids)
     assert items[0]["content"] == "沿空地向北走到草丛边。"
 
 

@@ -21,7 +21,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import app_config
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 import pokemon_agent.harness.episode.act as episode_act
 from pokemon_agent.brain import Task
@@ -125,6 +125,7 @@ def _runtime(
         task_graph=None,  # type: ignore[arg-type]
         config=app_config(loop={"freeze_episode_plan": freeze}, budget={"episode_max_tasks": 6}),
         task=SimpleNamespace(),  # type: ignore[arg-type]
+        selector=SelectorDouble(),
     )
 
 

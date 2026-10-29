@@ -34,14 +34,15 @@ from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolIndexReq,
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToMemoryToolRecallReq,
     ModelCall,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, GoalEntry, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
 
 # ---- 假件 ----
 
@@ -119,11 +120,8 @@ def _failed_state(episode_id: str = "r1-ep1") -> RunState:
 
 
 def _stored(deps: SimpleNamespace, episode_id: str) -> list[EpisodeMemory]:
-    resp = deps.memory.recall(
-        FromHarnessToMemoryToolRecallReq(
-            query="", conditions={"episode_id": episode_id}, limit=10**6
-        )
-    )
+    rows = deps.memory.index(FromHarnessToMemoryToolIndexReq(scope={"run_id": "r1"})).rows
+    resp = deps.memory.expand(FromHarnessToMemoryToolExpandReq(ids=[row.id for row in rows]))
     return [
         EpisodeMemory(
             **item.payload,
@@ -137,7 +135,7 @@ def _stored(deps: SimpleNamespace, episode_id: str) -> list[EpisodeMemory]:
 # ---- 补章 ----
 
 
-def _leave(deps: SimpleNamespace) -> EpisodeMemory:
+def _leave(deps: SimpleNamespace) -> None:
     return store_empty_chapter(
         deps,  # type: ignore[arg-type]
         run_id="r1",
@@ -145,13 +143,10 @@ def _leave(deps: SimpleNamespace) -> EpisodeMemory:
         episode_goal_id="g1",
         episode_id="r1-ep1",
         goal="目标 g1",
-        tasks_used=0,
-        acts_used=0,
         termination=Termination.ERROR,
         reason="error: IllegalAction",
         source="run.act",
         step=0,
-        pointers=[],
     )
 
 
@@ -171,6 +166,42 @@ def test_an_episode_that_left_nothing_gets_a_chapter(memory: MemoryTool) -> None
     assert chapter.termination == "error" and chapter.reason == "error: IllegalAction"
     writes = [req for req in deps.trace.appended if req.kind is TraceKind.WRITE_EPISODE_MEMORY]
     assert len(writes) == 1 and writes[0].meta["episode_id"] == "r1-ep1", "章记在这一局名下"
+
+
+def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: MemoryTool) -> None:
+    deps = _deps(memory)
+    tasks = [
+        TaskMemory(
+            run_id="r1",
+            episode_id="r1-ep1",
+            task_id=task_id,
+            goal="task",
+            steps_used=steps,
+            total_acts=steps,
+            summary="task summary",
+            quality_score=0.5,
+            quality_rationale="test",
+            facts=[],
+            pointers=[],
+            index={"headline": "", "keys": [], "evidence": []},
+        )
+        for task_id, steps in (("t1", 2), ("t2", 3))
+    ]
+    deps.memory.memorize(
+        FromHarnessToMemoryToolMemorizeReq(
+            records=[
+                FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())
+                for task in tasks
+            ]
+        )
+    )
+
+    _leave(deps)
+
+    chapter = _stored(deps, "r1-ep1")[0]
+    assert chapter.pointers == ["t1", "t2"]
+    assert chapter.steps == 2
+    assert chapter.acts_used == 5
 
 
 def test_an_episode_that_already_has_a_memory_is_left_alone(memory: MemoryTool) -> None:

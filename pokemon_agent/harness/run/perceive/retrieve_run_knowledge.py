@@ -29,7 +29,7 @@ def retrieve_run_knowledge(state: RunState, runtime: Runtime[RunRuntime]) -> dic
     started_at = time.time()
     response = runtime.context.memory.recall(
         FromHarnessToMemoryToolRecallReq(
-            query=query, conditions={}, limit=runtime.context.config.memory.recall_limit
+            query=query, limit=runtime.context.config.memory.recall_limit
         )
     )
     items = [item for item in response.items if item.kind == "knowledge"]

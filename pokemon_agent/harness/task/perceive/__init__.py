@@ -23,6 +23,7 @@ from .close_step import close_step
 from .detect_stall import detect_stall
 from .get_action_space import get_action_space
 from .retrieve_act_memories import retrieve_act_memories
+from .retrieve_task_background import retrieve_task_background
 from .sense import sense
 from .store_step_episode_memory import store_step_episode_memory
 
@@ -32,6 +33,7 @@ _UNITS = (
     store_step_episode_memory,
     close_step,
     retrieve_act_memories,
+    retrieve_task_background,
     get_action_space,
 )
 

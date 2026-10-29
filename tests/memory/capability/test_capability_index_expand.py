@@ -112,7 +112,7 @@ def test_index_lists_each_hierarchy_level_and_rejects_invalid_scopes(tmp_path) -
             capability.index(scope)
 
 
-def test_expand_preserves_order_matches_recall_and_keeps_large_content(tmp_path) -> None:
+def test_expand_preserves_order_and_keeps_large_content(tmp_path) -> None:
     capability = _capability(tmp_path)
     stored = capability.memorize(
         [
@@ -129,13 +129,9 @@ def test_expand_preserves_order_matches_recall_and_keeps_large_content(tmp_path)
     assert missing == ["absent"]
     assert len(items[-1]["content"]) == 100_000
     for item in items:
-        if item["kind"] == "run":
-            recalled = capability.recall("", {"runs": "all"}, limit=None)
-        elif item["kind"] == "episode":
-            recalled = capability.recall("", {"run_id": "r1"}, limit=None)
-        else:
-            recalled = capability.recall("", {"episode_id": "e1"}, limit=None)
-        assert item == next(record for record in recalled if record["uuid"] == item["uuid"])
+        expanded, missing = capability.expand([item["uuid"]])
+        assert expanded == [item]
+        assert missing == []
         assert set(item) == {"kind", "uuid", "score", "content", "payload"}
 
 
@@ -203,10 +199,6 @@ def test_task_act_metadata_is_filterable_and_unparsable_records_are_logged(
         payload={"invalid": True},
         text="",
     )
-    assert all(
-        item["uuid"] != malformed_id
-        for item in capability.recall("", {"episode_id": "e1"}, limit=None)
-    )
     assert all(row["id"] != malformed_id for row in capability.index({"task_id": "t1"}))
-    assert capability.unparsable_counts["act"] == 2
+    assert capability.unparsable_counts["act"] == 1
     assert "Skipping unparsable act memory" in caplog.text

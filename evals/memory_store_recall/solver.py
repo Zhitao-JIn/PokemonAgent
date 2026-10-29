@@ -8,6 +8,7 @@ from pokemon_agent.env import env_str, load_env_file
 from pokemon_agent.mcpclient import McpTransportError, assert_mcp_server_ready
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolRecallReq,
 )
@@ -33,12 +34,14 @@ def evaluate_memory(dataset: MemoryDataset, tool: MemoryToolPort, k: int) -> Mem
             continue
         uuid = response.stored[0].uuid
         identities[uuid] = entry.record_id
-        recalled = tool.recall(
-            FromHarnessToMemoryToolRecallReq(
-                query=entry.query, conditions=entry.conditions, limit=len(dataset.records)
+        if entry.record.kind == "knowledge":
+            recalled = tool.recall(
+                FromHarnessToMemoryToolRecallReq(query=entry.query, limit=len(dataset.records))
             )
-        )
-        item = next((item for item in recalled.items if item.uuid == uuid), None)
+            item = next((item for item in recalled.items if item.uuid == uuid), None)
+        else:
+            expanded = tool.expand(FromHarnessToMemoryToolExpandReq(ids=[uuid]))
+            item = expanded.items[0] if expanded.items else None
         if item is None or item.content != entry.expected_content:
             result.storage_problems.append(f"{entry.record_id}: 读回正文不符")
         if (
@@ -48,9 +51,8 @@ def evaluate_memory(dataset: MemoryDataset, tool: MemoryToolPort, k: int) -> Mem
         ):
             result.storage_problems.append(f"{entry.record_id}: 读回结构不符")
     for query in dataset.queries:
-        recalled = tool.recall(
-            FromHarnessToMemoryToolRecallReq(query=query.text, conditions=query.conditions, limit=k)
-        )
+        assert not query.conditions, "knowledge recall does not accept scope conditions"
+        recalled = tool.recall(FromHarnessToMemoryToolRecallReq(query=query.text, limit=k))
         result.retrieved[query.query_id] = [
             identities.get(item.uuid, "") for item in recalled.items
         ]

@@ -9,7 +9,6 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Task
-from pokemon_agent.schemas.memory import TaskMemory
 
 from .termination import Settled, Termination
 
@@ -36,9 +35,6 @@ class TaskInput(BaseModel):
     remaining_s: float | None = Field(
         default=None, ge=0, description="派发时剩余运行秒数；None 不限"
     )
-    task_index: list[TaskMemory] = Field(
-        default_factory=list, description="本 episode 内此前同目标 task 的无帧背景索引"
-    )
     knowledge: list[str] = Field(
         default_factory=list,
         description="episode 层检索到的领域知识全文（与拆解看到的同一份，不筛），"
@@ -57,9 +53,6 @@ class TaskOutput(Settled, BaseModel):
     )
     reason: str = Field(default="", description="`task_done` 里 LLM 写的结论说明；没蒸馏时为空")
     steps_used: int = Field(ge=0, description="本 task 按了几个键")
-    memory: TaskMemory | None = Field(
-        default=None, description="本 task 蒸出的 TaskMemory；没有 ActMemory 可蒸时为 None"
-    )
 
 
 __all__ = ["TaskInput", "TaskOutput"]

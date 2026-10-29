@@ -63,31 +63,30 @@ def capability(tmp_path: Path) -> MemoryCapability:
 
 
 @pytest.mark.parametrize("explicit_none", [False, True])
-def test_unlimited_recall_keeps_every_fused_item(
+def test_unlimited_recall_keeps_every_knowledge_item(
     capability: MemoryCapability, explicit_none: bool
 ) -> None:
     arguments: dict[str, Any] = {"limit": None} if explicit_none else {}
 
-    items = capability.recall("field", {"episode_id": "episode"}, **arguments)
+    items = capability.recall("field", **arguments)
 
-    assert len(items) == 22
-    assert [item["kind"] for item in items] == ["act"] * 2 + ["episode"] * 10 + ["knowledge"] * 10
+    assert len(items) == 10
+    assert [item["kind"] for item in items] == ["knowledge"] * 10
 
 
 def test_integer_limit_cuts_after_fusion_and_preserves_hint_order(
     capability: MemoryCapability,
 ) -> None:
-    all_items = capability.recall("field", {"episode_id": "episode"}, limit=None)
+    all_items = capability.recall("field", limit=None)
 
-    items = capability.recall("field", {"episode_id": "episode"}, limit=3)
+    items = capability.recall("field", limit=3)
 
     assert items == all_items[:3]
-    assert [item["kind"] for item in items] == ["act", "act", "episode"]
-    assert [item["payload"]["step"] for item in items[:2]] == [1, 2]
+    assert [item["kind"] for item in items] == ["knowledge"] * 3
 
 
 @pytest.mark.parametrize("limit, expected", [(None, 10), (3, 3)])
-def test_run_only_recall_respects_optional_limit(
+def test_index_and_expand_run_read_respects_caller_selected_count(
     tmp_path: Path, limit: int | None, expected: int
 ) -> None:
     capability = MemoryCapability(Embedder(), Reranker(), tmp_path)
@@ -110,29 +109,42 @@ def test_run_only_recall_respects_optional_limit(
     ]
     capability.memorize(records)
 
-    items = capability.recall("", {"runs": "all"}, limit=limit)
+    rows = capability.index({"campaign_id": "default"})
+    ids = [row["id"] for row in rows][:expected]
+    items, missing = capability.expand(ids)
 
     assert len(items) == expected
     assert [item["payload"]["run_id"] for item in items] == [f"r{i}" for i in range(expected)]
+    assert missing == []
 
 
 def test_recall_request_keeps_default_and_accepts_none() -> None:
-    assert FromHarnessToMemoryToolRecallReq().limit == 8
-    assert FromHarnessToMemoryToolRecallReq(limit=None).limit is None
+    assert FromHarnessToMemoryToolRecallReq(query="field").limit == 8
+    assert FromHarnessToMemoryToolRecallReq(query="field", limit=None).limit is None
     with pytest.raises(ValueError):
-        FromHarnessToMemoryToolRecallReq(limit=0)
+        FromHarnessToMemoryToolRecallReq(query="field", limit=0)
 
 
 def test_mcp_default_is_eight_and_null_keeps_all(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (capability, tool):
-        capability.memorize([act(step) for step in range(10)])
+        capability.memorize(
+            [
+                {
+                    "kind": "knowledge",
+                    "payload": {
+                        "topic": str(step),
+                        "text": "field",
+                        "source": str(step),
+                        "run_id": "r1",
+                        "episode_id": "episode",
+                    },
+                }
+                for step in range(10)
+            ]
+        )
 
-        default = tool.recall(
-            FromHarnessToMemoryToolRecallReq(conditions={"episode_id": "episode"})
-        )
-        unlimited = tool.recall(
-            FromHarnessToMemoryToolRecallReq(conditions={"episode_id": "episode"}, limit=None)
-        )
+        default = tool.recall(FromHarnessToMemoryToolRecallReq(query="field"))
+        unlimited = tool.recall(FromHarnessToMemoryToolRecallReq(query="field", limit=None))
         direct_default, direct_null = asyncio.run(_server_limits())
 
         assert len(default.items) == len(direct_default) == 8
@@ -145,9 +157,7 @@ async def _server_limits() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         await session.initialize()
         results: list[list[dict[str, Any]]] = []
         for arguments in ({}, {"limit": None}):
-            response = await session.call_tool(
-                "recall", {"query": "", "conditions": {"episode_id": "episode"}, **arguments}
-            )
+            response = await session.call_tool("recall", {"query": "field", **arguments})
             assert not response.isError
             results.append(json.loads(response.content[0].text)["data"]["items"])
         return results[0], results[1]

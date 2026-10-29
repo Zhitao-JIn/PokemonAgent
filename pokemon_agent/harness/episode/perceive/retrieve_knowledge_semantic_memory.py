@@ -45,9 +45,7 @@ def retrieve_knowledge_semantic_memory(
     query = build_knowledge_query(obs, state.goal.goal)
     t0 = time.time()
     resp = deps.memory.recall(
-        FromHarnessToMemoryToolRecallReq(
-            query=query, conditions={}, limit=deps.config.memory.recall_limit
-        )
+        FromHarnessToMemoryToolRecallReq(query=query, limit=deps.config.memory.recall_limit)
     )
     _knowledge_items = [item for item in resp.items if item.kind == "knowledge"]
     contents = [item.content for item in _knowledge_items]

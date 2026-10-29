@@ -132,6 +132,7 @@ def build_real(
             request_timeouts=app.request_timeouts_s,
             action_limits=app.action_limits,
             image_cap=app.memory.scope_image_cap,
+            expansion=app.loop.memory_expansion,
             vision_dump_dir=app.debug.vision_dump_dir,
             deadline=deadline,
         )
@@ -159,6 +160,7 @@ def build_real(
         task_summarizer=task_brain.task_summarizer,
         trace=trace_tool,
         reviewer=reviewer,
+        selector=run_brain.selector,
     )
     episode_rt = EpisodeRuntime(
         config=app,
@@ -170,6 +172,7 @@ def build_real(
         summarizer=episode_brain.summarizer,
         trace=trace_tool,
         reviewer=reviewer,
+        selector=run_brain.selector,
         task_graph=task_graph,
         task=task_rt,
     )
@@ -180,6 +183,7 @@ def build_real(
         memory=memory,
         game=game,
         reviewer=reviewer,
+        selector=run_brain.selector,
         planner=run_brain.planner,
         run_summarizer=episode_brain.run_summarizer,
         judger=run_brain.judger,

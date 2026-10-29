@@ -14,6 +14,7 @@
   "request_timeouts_s": {"choose": 25, "judge": 60, "verify": 60, "summarize": 60},
   "action_limits": {"max_segments": 4, "max_times": 8},
   "loop": {
+    "memory_expansion": "fixed",
     "act_stall_limit": 5,
     "episode_stall_limit": 3,
     "run_stall_limit": 3,

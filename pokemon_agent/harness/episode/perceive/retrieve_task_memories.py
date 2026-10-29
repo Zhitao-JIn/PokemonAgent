@@ -11,8 +11,8 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
+from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
@@ -29,11 +29,9 @@ def retrieve_task_memories(
     deps = runtime.context
     ep, step = state.episode_id, state.step + 1  # 账面步号 = 圈号（0928 定稿）
     t0 = time.time()
-    resp = deps.memory.recall(
-        FromHarnessToMemoryToolRecallReq(query="", conditions={"episode_id": ep}, limit=10**6)
-    )
     memories = [
-        TaskMemory.model_validate(item.payload) for item in resp.items if item.kind == "task"
+        TaskMemory.model_validate(item.payload)
+        for item in read_working_set(deps.memory, {"episode_id": ep})
     ]
     t1 = time.time()
     deps.trace.append(

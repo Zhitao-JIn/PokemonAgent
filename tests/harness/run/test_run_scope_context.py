@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
-from _harness_fixtures.memory import _Memory
+from _harness_fixtures.memory import SelectorDouble, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -51,11 +51,7 @@ class _RecordingMemory(_Memory):
                     ),
                 ]
             )
-        response = super().recall(req)
-        if req.conditions == {"runs": "all"}:
-            other = FromHarnessToMemoryToolRecallItem(kind="knowledge", uuid="ignore", payload={})
-            return response.model_copy(update={"items": [*response.items, other]})
-        return response
+        return FromHarnessToMemoryToolRecallResp()
 
 
 def _episode(run: str, episode: str) -> EpisodeMemory:
@@ -110,6 +106,7 @@ def _runtime(root: Path, memory: _RecordingMemory) -> Runtime:
             config=DEFAULT_APP_CONFIG,
             memory=memory,
             trace=TraceTool.build(run_id="r1", trace_root=root),
+            selector=SelectorDouble(),
         )
     )
 
@@ -131,8 +128,10 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
 
     assert [item.run_id for item in context.run_index] == ["older-same", "older-other"]
     assert [item.episode_id for item in context.details] == ["r1-ep2", "r1-ep10"]
-    assert [req.conditions for req in memory.requests] == [{"run_id": "r1"}, {"runs": "all"}]
-    assert all(req.limit == 10**6 for req in memory.requests)
+    assert [req.scope for req in memory.index_requests] == [
+        {"run_id": "r1"},
+        {"campaign_id": state.campaign_id},
+    ]
 
 
 def test_read_plan_context_records_read_run_memory_account(tmp_path: Path) -> None:
@@ -167,10 +166,7 @@ def test_run_knowledge_is_retrieved_every_round_into_plan_ctx(tmp_path: Path) ->
     assert state.plan_ctx.details is original.details
     assert state.plan_ctx.run_index is original.run_index
     requests = [req for req in memory.requests if req.query]
-    assert all(
-        req.conditions == {} and req.limit == DEFAULT_APP_CONFIG.memory.recall_limit
-        for req in requests
-    )
+    assert all(req.limit == DEFAULT_APP_CONFIG.memory.recall_limit for req in requests)
     assert all(f"目标：{state.run_goal.goal}" in req.query for req in requests)
     events = [
         parse(event)
@@ -202,7 +198,8 @@ def test_run_perceive_passes_the_new_context_to_the_knowledge_unit(tmp_path: Pat
     assert updates["plan_ctx"].knowledge == ["知识1"]
     assert [entry.episode_id for entry in updates["plan_ctx"].details] == ["r1-ep1"]
     assert [entry.run_id for entry in updates["plan_ctx"].run_index] == ["past"]
-    assert len(memory.requests) == 3 and memory.requests[-1].query
+    assert len(memory.requests) == 1 and memory.requests[0].query
+    assert len(memory.index_requests) == 2
 
 
 def test_run_knowledge_requires_the_sensed_observation(tmp_path: Path) -> None:

@@ -71,8 +71,10 @@ from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
 from .domain import (
+    CatalogEntry,
     ChooseResult,
     DecomposeResult,
+    ExpansionChoice,
     JudgeResult,
     PlanResult,
     ScriptSignature,
@@ -324,5 +326,22 @@ class BrainPort(Protocol):
         前置条件：调用方已将最终目标表与全部局摘要渲入 prompt，history 非空。
         后置条件：返回 RunSummary 与恰好一次调用的账。
         失败：调用或解析失败抛 SummarizeAttemptFailed，由调用方决定重试。
+        """
+        ...
+
+    def select_expansion(
+        self,
+        *,
+        purpose: str,
+        situation: str,
+        catalog: Sequence[CatalogEntry],
+        expanded: Sequence[str],
+        rounds_left: int,
+    ) -> ExpansionChoice:
+        """Select catalog ids to fetch without retrieving their details.
+
+        Callers must provide a non-empty purpose and non-negative rounds_left.
+        Returned ids must be present in catalog, absent from expanded, and unique.
+        This method is stateless and does not access memory.
         """
         ...

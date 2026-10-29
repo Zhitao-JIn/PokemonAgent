@@ -70,7 +70,7 @@ def _request(state: TaskState, deps: TaskRuntime) -> FromHarnessToBrainToolChoos
         obs=state.task_ctx.observation,
         space=state.task_ctx.action_space,
         memories=history,
-        task_index=state.task_index,
+        task_index=state.task_ctx.task_index,
         last_outcome=state.last_outcome,
         knowledge="\n\n".join(state.knowledge),
         human_note=(

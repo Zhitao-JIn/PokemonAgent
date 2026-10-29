@@ -7,8 +7,8 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
+from pokemon_agent.harness.memory_reads import read_background, read_working_set
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
@@ -28,13 +28,9 @@ def read_plan_context(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str
 def _read_details(state: RunState, runtime: Runtime[RunRuntime]) -> list[EpisodeMemory]:
     """按 run_id 召回全部局详情，记原有读账。"""
     started_at = time.time()
-    response = runtime.context.memory.recall(
-        FromHarnessToMemoryToolRecallReq(query="", conditions={"run_id": state.run_id}, limit=10**6)
-    )
     details = [
         EpisodeMemory(**item.payload, markdown=item.content)
-        for item in response.items
-        if item.kind == "episode"
+        for item in read_working_set(runtime.context.memory, {"run_id": state.run_id})
     ]
     _record_read(
         state,
@@ -50,24 +46,26 @@ def _read_details(state: RunState, runtime: Runtime[RunRuntime]) -> list[Episode
 def _read_run_index(state: RunState, runtime: Runtime[RunRuntime]) -> list[RunMemory]:
     """跨目标读取过往 run 的背景，排除本 run，并记录查询与实际保留的 refs。"""
     started_at = time.time()
-    response = runtime.context.memory.recall(
-        FromHarnessToMemoryToolRecallReq(query="", conditions={"runs": "all"}, limit=10**6)
-    )
+    assert runtime.context.selector is not None, "run memory selector is not configured"
     memories = [
         RunMemory(**item.payload, markdown=item.content)
-        for item in response.items
-        if item.kind == "run"
+        for item in read_background(
+            runtime.context.memory,
+            runtime.context.selector,
+            {"campaign_id": state.campaign_id},
+            keep=lambda row: row.run_id != state.run_id,
+            purpose="run.background",
+        )
     ]
-    run_index = [memory for memory in memories if memory.run_id != state.run_id]
     _record_read(
         state,
         runtime,
         TraceKind.READ_RUN_MEMORY,
         "runs=all",
-        [memory.run_id for memory in run_index],
+        [memory.run_id for memory in memories],
         started_at,
     )
-    return run_index
+    return memories
 
 
 def _record_read(

@@ -20,7 +20,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import app_config
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, Task
 from pokemon_agent.direct.trace import TraceTool
@@ -113,6 +113,7 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
         episode_graph=None,  # type: ignore[arg-type]
         episode=SimpleNamespace(memory=memory, trace=trace),  # type: ignore[arg-type]
         game=_Game(),  # type: ignore[arg-type]
+        selector=SelectorDouble(),
     )
     return RunHarness(deps, compile_run_graph()), inputs
 

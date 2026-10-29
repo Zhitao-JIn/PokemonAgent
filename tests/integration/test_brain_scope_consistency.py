@@ -70,6 +70,7 @@ def _seed_details(fake: FakeRun) -> None:
                     run_id="r1",
                     episode_id=episode_id,
                     task_id=f"{episode_id}-old-{goal}",
+                    task_goal_id="goal-subtask" if goal == "子任务" else "goal-other",
                     goal=goal,
                     steps_used=1,
                     total_acts=0,
@@ -194,9 +195,13 @@ def _assert_shared_details(recording: _Recording) -> None:
             if candidates:
                 paired += 1
                 assert any(
-                    _details(plan.request) is _details(judge.request) for judge in candidates
+                    _details(plan.request) == _details(judge.request) for judge in candidates
                 )
-        assert paired, f"{layer} requires a continuing round with both plan and judge"
+        assert paired, (
+            f"{layer} requires a continuing round with both plan and judge; "
+            f"plan detail sizes={[len(_details(seen.request)) for seen in plans]}, "
+            f"judge detail sizes={[len(_details(seen.request)) for seen in judges]}"
+        )
 
 
 def _assert_indexes(recording: _Recording, seeded: bool, episode_goals: dict[str, str]) -> None:
@@ -226,16 +231,22 @@ def _assert_indexes(recording: _Recording, seeded: bool, episode_goals: dict[str
                 assert "foreign-episode" not in {memory.episode_id for memory in index}
             else:
                 index = request.task_index
-                assert index
+                if not index:
+                    continue
                 episode_id = index[0].episode_id
+                goal_id = index[0].task_goal_id
+                current_task_id = request.history[0].task_id if request.history else None
                 expected = [
                     memory.model_copy(update={"first_frame": None, "last_frame": None})
                     for memory in seen.tasks
-                    if memory.episode_id == episode_id and memory.goal == "子任务"
+                    if memory.episode_id == episode_id
+                    and memory.task_goal_id == goal_id
+                    and memory.task_id != current_task_id
                 ]
                 assert list(index) == sorted(expected, key=lambda memory: memory.total_acts)
                 assert all(
-                    memory.episode_id == episode_id and memory.goal == "子任务" for memory in index
+                    memory.episode_id == episode_id and memory.task_goal_id == goal_id
+                    for memory in index
                 )
                 if _details(request):
                     assert all(memory.task_id != _details(request)[0].task_id for memory in index)

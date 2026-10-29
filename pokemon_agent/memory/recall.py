@@ -1,14 +1,12 @@
-"""recall / memorize 能力实现：六族 store 之上的统一回忆与统一记忆口。
+"""recall / memorize 能力实现：分工的知识检索、目录展开与统一记忆口。
 
 **一份实现，两模式共用**（MCP 化定案 2026-09-29）：进程内模式下 `MemoryTool`
 直调这里；MCP 模式下 `mcp_servers/memory_server.py` 的 tool 调这里——分族分流、
-融合排序、kind 判别落族的逻辑只有这一份，不存在"进程内一套、server 一套"。
+知识检索、目录展开与 kind 判别落族的逻辑只有这一份，不存在"进程内一套、server 一套"。
 
 **四类动作**：
 
-- `recall(query, conditions, limit)`：统一回忆口。**不指定记忆种类**——
-  `conditions` 只放上下文 hint（`episode_id` / `map_id` / `place`），底层按
-  hint 分族圈定 + 语义检索，融合排序后返回混合条目（每条自带 `kind` 身份）；
+- `recall(query, limit)`：knowledge 语义检索；
 - `memorize(records)`：统一记忆口。records 按 `kind` 判别落族
   （act / task / episode / run / knowledge），metadata 拼装、knowledge 判重、
   step 单调前置校验——全部沿用原 `MemoryTool` 的既有规则。
@@ -290,173 +288,21 @@ class MemoryCapability:
         """
         max_cache[episode_id] = max(max_cache[episode_id], step)
 
-    # ---- recall：分族圈定 + 语义检索 + 融合 ----
+    # ---- recall：knowledge 语义检索 ----
 
     def recall(
         self,
         query: str,
-        conditions: dict[str, str] | None = None,
         limit: int | None = None,
     ) -> list[dict[str, Any]]:
-        """统一回忆口。返回 items：`[{kind, uuid, score, content, payload}]`。
+        """只对 knowledge 做语义检索，返回 items：`[{kind, uuid, score, content, payload}]`。
 
-        分族规则（机械，无启发式）：
-        - `conditions["episode_id"]` → act（step 升序）+ task（total_acts 升序）；
-        - `conditions["run_id"]` / `conditions["episode_id"]` → episode 摘要
-          （无 query 时按 conditions 等值 filter 全量自然序；有 query 走语义 rank）；
-        - `conditions["episode_goal_id"]` 与 run_id → 本 run 同一 episode 目标的摘要；
-        - `conditions["runs"] == "all"` → 仅全部 run 记忆，按 run_id 自然序；
-        - `query` 非空 → knowledge（语义 search）；
-        融合：hint 命中族在前（族内按各自序），语义族随后按 score 降序。
-        limit 为 None 时不截断；给定整数时在融合后截断。
+        query 必须非空；limit 为 None 时不截断，给定正整数时限制返回数量。
         """
-        conditions = conditions or {}
-        if "run_goal" in conditions:
-            raise ValueError("run_goal is not an episode scope; use run_id and episode_goal_id")
-        items: list[dict[str, Any]] = []
+        assert query.strip(), "knowledge recall requires a non-empty query"
+        assert limit is None or limit > 0, "limit must be positive or None"
         retrieval_limit = 10**6 if limit is None else limit
-
-        if conditions.get("runs") == "all":
-            return self._recall_run_memories()[:limit]
-
-        episode_goal_id = conditions.get("episode_goal_id")
-        episode_id = conditions.get("episode_id")
-        run_id = conditions.get("run_id")
-        if episode_goal_id and not run_id:
-            raise ValueError("episode_goal_id recall requires run_id")
-        if episode_id:
-            items.extend(self._recall_acts(episode_id))
-            items.extend(self._recall_tasks(episode_id))
-
-        if run_id or episode_id or episode_goal_id or query:
-            items.extend(self._recall_episode_summaries(query, conditions, retrieval_limit))
-
-        if query:
-            items.extend(self._recall_knowledge(query, retrieval_limit))
-
-        return items if limit is None else items[:limit]
-
-    def _recall_acts(self, episode_id: str) -> list[dict[str, Any]]:
-        """本局 act 记忆，step 升序。score 恒 None（近因序，非语义分）。"""
-        assert episode_id, "act recall needs a non-empty episode_id"
-        store = self._store("act")
-        items: list[dict[str, Any]] = []
-        conditions = {"episode_id": episode_id}
-        for uuid_, _meta, payload, _text in store.get_many(store.filter(conditions)):
-            try:
-                ActMemory.model_validate(payload)
-            except ValidationError as exc:
-                self._note_unparsable("act", uuid_, exc)
-                continue
-            items.append(
-                {
-                    "kind": "act",
-                    "uuid": uuid_,
-                    "score": None,
-                    "content": str(payload.get("action", "")),
-                    "payload": payload,
-                }
-            )
-        items.sort(key=lambda item: item["payload"].get("step", 0))
-        return items
-
-    def _recall_tasks(self, episode_id: str) -> list[dict[str, Any]]:
-        """本局 task 记忆，total_acts 升序。score 恒 None。"""
-        assert episode_id, "task recall needs a non-empty episode_id"
-        store = self._store("task")
-        items: list[dict[str, Any]] = []
-        for uuid_, _meta, payload, _text in store.get_many(
-            store.filter({"episode_id": episode_id})
-        ):
-            try:
-                memory = TaskMemory.model_validate(payload)
-            except ValidationError as exc:
-                self._note_unparsable("task", uuid_, exc)
-                continue
-            items.append(
-                {
-                    "kind": "task",
-                    "uuid": uuid_,
-                    "score": None,
-                    "content": memory.summary,
-                    "payload": payload,
-                }
-            )
-        items.sort(key=lambda item: item["payload"].get("total_acts", 0))
-        return items
-
-    def _recall_episode_summaries(
-        self, query: str, conditions: dict[str, str], limit: int
-    ) -> list[dict[str, Any]]:
-        """episode 摘要：query 非空走语义 rank（score = 相关性）；
-        无 query 时按 conditions 等值 filter 全量自然序（score = None）。
-
-        episode 族只认 run_id / episode_id / episode_goal_id 三个等值键（success / scene 未来加）——
-        其余 hint 键（place 等）不属于这一族，透传会查空。
-        content 恒 = markdown（空章就是空串，消费方靠它区分空章与有正文）。
-        """
-        store = self._store("episode")
-        store.refresh_changed()
-        episode_conditions = {
-            key: value
-            for key, value in conditions.items()
-            if key in ("run_id", "episode_id", "episode_goal_id")
-        }
-        items: list[dict[str, Any]] = []
-        if query:
-            uuids = [u for u, _m, _p, _t in store.get_many(store.filter(episode_conditions))]
-            hits, _timings = store.rank(uuids, query, limit)
-            pairs: list[tuple[str, float | None]] = hits
-        else:
-            keyed = [
-                ((_natural_key(meta.get("run_id")), _natural_key(meta.get("episode_id"))), uuid_)
-                for uuid_, meta, _p, _t in store.get_many(store.filter(episode_conditions))
-            ]
-            keyed.sort(key=lambda row: row[0])
-            pairs = [(uuid_, None) for _key, uuid_ in keyed]
-        for uuid_, score in pairs:
-            got = store.get(uuid_)
-            if got is None:
-                continue
-            _meta, payload, text = got
-            try:
-                memory = EpisodeMemory(**payload, markdown=text)
-            except ValidationError as exc:
-                self._note_unparsable("episode", uuid_, exc)
-                continue
-            items.append(
-                {
-                    "kind": "episode",
-                    "uuid": uuid_,
-                    "score": score,
-                    "content": memory.markdown,
-                    "payload": payload,
-                }
-            )
-        return items
-
-    def _recall_run_memories(self) -> list[dict[str, Any]]:
-        """返回全部可解析 run 记录，按 run_id 自然序，正文为 markdown。"""
-        store = self._store("run")
-        store.refresh_changed()
-        items: list[dict[str, Any]] = []
-        for uuid_, _metadata, payload, text in store.get_many(store.filter({})):
-            try:
-                memory = RunMemory(**payload, markdown=text)
-            except ValidationError as exc:
-                self._note_unparsable("run", uuid_, exc)
-                continue
-            items.append(
-                {
-                    "kind": "run",
-                    "uuid": uuid_,
-                    "score": None,
-                    "content": memory.markdown,
-                    "payload": payload,
-                }
-            )
-        items.sort(key=lambda item: _natural_key(item["payload"].get("run_id")))
-        return items
+        return self._recall_knowledge(query, retrieval_limit)
 
     def _recall_knowledge(self, query: str, limit: int) -> list[dict[str, Any]]:
         """knowledge 语义检索（查前 mtime 增量刷新）。score 恒为 None：本路不回填相关

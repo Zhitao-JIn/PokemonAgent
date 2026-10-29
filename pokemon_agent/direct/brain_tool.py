@@ -104,6 +104,8 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceResp,
     FromHarnessToBrainToolReflectReq,
     FromHarnessToBrainToolReflectResp,
+    FromHarnessToBrainToolSelectExpansionReq,
+    FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToBrainToolSummarizeReq,
     FromHarnessToBrainToolSummarizeResp,
     FromHarnessToBrainToolSummarizeRunReq,
@@ -946,6 +948,25 @@ class TaskSummarizer:
 # ---- 容器 ----
 
 
+class Selector:
+    """Fixed policy capability; delegates selection without prompt or trace work."""
+
+    def __init__(self, brain: BrainPort) -> None:
+        self._brain = brain
+
+    def select_expansion(
+        self, req: FromHarnessToBrainToolSelectExpansionReq
+    ) -> FromHarnessToBrainToolSelectExpansionResp:
+        choice = self._brain.select_expansion(
+            purpose=req.purpose,
+            situation=req.situation,
+            catalog=req.catalog,
+            expanded=req.expanded,
+            rounds_left=req.rounds_left,
+        )
+        return FromHarnessToBrainToolSelectExpansionResp(choice=choice, calls=[])
+
+
 @dataclass
 class BrainTool:
     """九个能力对象的**装配容器**（0922 185 起——它自己不再实现任何方法）。
@@ -965,6 +986,7 @@ class BrainTool:
     summarizer: Summarizer
     task_summarizer: TaskSummarizer
     run_summarizer: RunSummarizer
+    selector: Selector
 
     @staticmethod
     def prompt_versions(prompt_registry: str | None) -> dict[str, dict[str, str]]:
@@ -993,6 +1015,7 @@ class BrainTool:
         prompt_registry: str | None = None,
         vision_dump_dir: str | None = None,
         deadline: Deadline | None = None,
+        expansion: str = "fixed",
     ) -> BrainTool:
         """按需装配：`links` 列出这一层要的链路，没列的位置 provider 为 `None`。
 
@@ -1043,6 +1066,7 @@ class BrainTool:
             plan=spec("plan"),
             json_mode=models.json_mode,
             vision_dump_dir=vision_dump_dir,
+            expansion=expansion,
         )
 
         def build_brain(configuration: BrainLlmConfig) -> BrainPort:
@@ -1065,6 +1089,7 @@ class BrainTool:
                 judge_llm=judge_llm,
                 summary_llm=summary_llm,
                 plan_llm=plan_llm,
+                expansion=configuration.expansion,
             )
 
         brain = build_brain(config)
@@ -1130,6 +1155,7 @@ class BrainTool:
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
+            selector=Selector(brain),
         )
 
 

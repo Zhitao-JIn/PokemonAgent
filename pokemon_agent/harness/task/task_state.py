@@ -43,6 +43,8 @@ class TaskContext(BaseModel):
     act_memories: list[ActMemory] = Field(
         default_factory=list, description="本 task 已写的全部 ActMemory（按 step 升序）"
     )
+    task_index: list[TaskMemory] = Field(default_factory=list)
+    task_index_loaded: bool = False
 
 
 class TaskState(Settled, BaseModel):
@@ -68,9 +70,6 @@ class TaskState(Settled, BaseModel):
         default=None, ge=0, description="检查点处剩余运行秒数；None 不限"
     )
 
-    task_index: list[TaskMemory] = Field(
-        default_factory=list, description="episode 交下来的只读背景：此前同目标 task，task 内不变"
-    )
     knowledge: list[str] = Field(
         default_factory=list,
         description="episode 交下来的领域知识全文（task 内只读，每次决策原样带上）",
@@ -122,7 +121,6 @@ class TaskState(Settled, BaseModel):
     )
 
     reason: str = Field(default="", description="task_done 里 LLM 写的结论说明")
-    memory: TaskMemory | None = Field(default=None, description="task_done 蒸出并落库的 TaskMemory")
     output: TaskOutput | None = Field(
         default=None, description="task_done 末单元写的结算；task_entry.close 取走"
     )

@@ -104,7 +104,7 @@ def test_plan_task_and_task_judge_read_all_act_memories(tmp_path: Path) -> None:
     assert len(choose.memories) == len(judge.history) == 10
     assert choose.memories == judge.history == state.task_ctx.act_memories
     assert all(left is right for left, right in zip(choose.memories, judge.history, strict=True))
-    assert choose.task_index == judge.task_index == state.task_index
+    assert choose.task_index == judge.task_index == state.task_ctx.task_index
 
 
 def test_judgement_carries_knowledge_for_the_task_layer(tmp_path: Path) -> None:

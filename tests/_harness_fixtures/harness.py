@@ -40,7 +40,7 @@ from pokemon_agent.settings import AppConfig
 
 from .app_config import ACTION_LIMITS, DEFAULT_APP_CONFIG, call_policy
 from .brain import _Brain
-from .memory import _Memory
+from .memory import SelectorDouble, _Memory
 from .world import _Game
 
 SUBTASK = "子任务"
@@ -148,6 +148,7 @@ def assemble_runtime(
         task_summarizer=TaskSummarizer(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         trace=trace,
         reviewer=reviewer,
+        selector=SelectorDouble(),
     )
     episode_rt = EpisodeRuntime(
         config=config,
@@ -160,6 +161,7 @@ def assemble_runtime(
         reviewer=reviewer,
         task_graph=task_graph,
         task=task_rt,
+        selector=SelectorDouble(),
     )
     return RunRuntime(
         config=config,
@@ -172,6 +174,7 @@ def assemble_runtime(
         judger=Judger(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         episode_graph=episode_graph,
         episode=episode_rt,
+        selector=SelectorDouble(),
     )
 
 

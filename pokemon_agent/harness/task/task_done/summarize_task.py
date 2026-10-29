@@ -85,7 +85,7 @@ def summarize_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str,
             kind=TraceKind.WRITE_TASK_MEMORY, meta=meta, memory=distilled.memory
         )
     )
-    return {"reason": distilled.memory.reason, "memory": distilled.memory}
+    return {"reason": distilled.memory.reason}
 
 
 __all__ = ["summarize_task"]

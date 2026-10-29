@@ -138,9 +138,6 @@ class EpisodeRunState(Settled, BaseModel):
     )
 
     reason: str = Field(default="", description="episode_done 里 LLM 写的结论说明")
-    memory: EpisodeMemory | None = Field(
-        default=None, description="episode_done 蒸出并落库的 EpisodeMemory"
-    )
     output: EpisodeOutput | None = Field(
         default=None, description="episode_done 末单元写的结算；episode_entry.close 取走"
     )

@@ -30,6 +30,7 @@ def _act(step: int = 1, episode_id: str = _EP) -> dict:
         step=step,
         episode_id=episode_id,
         run_id=_RUN,
+        task_id="t1",
         observations=[],
         outcome=None,
     ).model_dump()
@@ -88,13 +89,23 @@ def test_recall_by_episode_id_returns_acts_in_step_order_then_tasks(tmp_path) ->
     )
 
     # Act
-    items = capability.recall("", {"episode_id": _EP})
+    ids = [row["id"] for row in capability.index({"episode_id": _EP})]
+    ids.extend(row["id"] for row in capability.index({"task_id": "t1"}))
+    expanded, missing = capability.expand(ids)
+    items = sorted(
+        expanded,
+        key=lambda item: (
+            {"act": 0, "task": 1}.get(item["kind"], 2),
+            item["payload"].get("step", item["payload"].get("total_acts", 0)),
+        ),
+    )
 
     # Assert
     kinds = [item["kind"] for item in items]
     assert kinds == ["act", "act", "task", "task"]
     assert [item["payload"]["step"] for item in items[:2]] == [1, 2]
     assert [item["payload"]["total_acts"] for item in items[2:]] == [2, 5]
+    assert missing == []
 
 
 def test_recall_by_run_id_returns_episode_summaries_in_natural_order(tmp_path) -> None:
@@ -113,7 +124,8 @@ def test_recall_by_run_id_returns_episode_summaries_in_natural_order(tmp_path) -
     )
 
     # Act
-    items = [item for item in capability.recall("", {"run_id": _RUN}) if item["kind"] == "episode"]
+    ids = [row["id"] for row in capability.index({"run_id": _RUN})]
+    items, missing = capability.expand(ids)
 
     # Assert
     assert [item["payload"]["episode_id"] for item in items] == [
@@ -124,6 +136,7 @@ def test_recall_by_run_id_returns_episode_summaries_in_natural_order(tmp_path) -
         "r1-ep11",
         "r1-ep12",
     ]
+    assert missing == []
 
 
 def test_recall_with_query_returns_knowledge_with_score_none(tmp_path) -> None:
@@ -147,25 +160,18 @@ def test_recall_with_query_returns_knowledge_with_score_none(tmp_path) -> None:
     )
 
     # Act
-    items = [item for item in capability.recall("草丛", {}) if item["kind"] == "knowledge"]
+    items = [item for item in capability.recall("草丛") if item["kind"] == "knowledge"]
 
     # Assert
     assert items, "应命中刚写入的知识"
     assert all(item["score"] is None for item in items)
 
 
-def test_recall_with_no_hints_and_no_query_returns_empty(tmp_path) -> None:
-    """无 hint 无 query：各族都不被圈中，返回空列表。"""
-
-    # Arrange
+def test_recall_rejects_an_empty_knowledge_query(tmp_path) -> None:
+    """D12：Recall 只执行 knowledge 语义检索，空 query 由入口拒绝。"""
     capability = _capability(tmp_path)
-    capability.memorize([{"kind": "act", "payload": _act()}])
-
-    # Act
-    items = capability.recall("", {})
-
-    # Assert
-    assert items == []
+    with pytest.raises(AssertionError, match="non-empty query"):
+        capability.recall("")
 
 
 def test_recall_truncates_to_limit(tmp_path) -> None:
@@ -175,14 +181,22 @@ def test_recall_truncates_to_limit(tmp_path) -> None:
     capability = _capability(tmp_path)
     capability.memorize(
         [
-            {"kind": "act", "payload": _act(step=1)},
-            {"kind": "act", "payload": _act(step=2)},
-            {"kind": "act", "payload": _act(step=3)},
+            {
+                "kind": "knowledge",
+                "payload": {
+                    "topic": str(step),
+                    "text": "草丛知识",
+                    "source": str(step),
+                    "run_id": _RUN,
+                    "episode_id": _EP,
+                },
+            }
+            for step in range(1, 4)
         ]
     )
 
     # Act
-    items = capability.recall("", {"episode_id": _EP}, limit=2)
+    items = capability.recall("草丛", limit=2)
 
     # Assert
     assert len(items) == 2
@@ -199,7 +213,7 @@ def test_recall_with_episode_query_and_zero_limit_raises_assertion(tmp_path) -> 
 
     # Act / Assert
     with pytest.raises(AssertionError):
-        capability.recall("草丛", {"episode_id": "r1-ep1"}, limit=0)
+        capability.recall("草丛", limit=0)
 
 
 def test_recall_with_knowledge_query_and_zero_limit_raises_assertion(tmp_path) -> None:
@@ -229,4 +243,4 @@ def test_recall_with_knowledge_query_and_zero_limit_raises_assertion(tmp_path) -
 
     # Act / Assert
     with pytest.raises(AssertionError):
-        capability.recall("草丛", {}, limit=0)
+        capability.recall("草丛", limit=0)

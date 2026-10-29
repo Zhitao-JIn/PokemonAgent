@@ -47,6 +47,8 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceResp,
     FromHarnessToBrainToolReflectReq,
     FromHarnessToBrainToolReflectResp,
+    FromHarnessToBrainToolSelectExpansionReq,
+    FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToBrainToolSummarizeReq,
     FromHarnessToBrainToolSummarizeResp,
     FromHarnessToBrainToolSummarizeRunReq,
@@ -257,12 +259,10 @@ class MemoryToolPort(Protocol):
     """
 
     def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
-        """统一回忆口：分族检索后融合排序，返回混合条目（每条自带 kind 身份）。
+        """检索 knowledge 语义记忆，返回带来源与正文的条目。
 
-        前置条件：`req.limit >= 1`；`req.conditions` 的值全是 str。
-        后置条件：`resp.items` 每条带 kind/uuid/score/content/payload；
-        hint 命中族在前（族内按 step / total_acts 升序），语义族按相关性降序；
-        req.limit is None 或总数 <= req.limit。
+        前置条件：`req.query` 非空，`req.limit` 为正整数或 None。
+        后置条件：`resp.items` 只含 knowledge，数量不超过 limit（None 表示不截断）。
         """
         ...
 
@@ -374,4 +374,15 @@ class RunSummarizePort(Protocol):
         self, req: FromHarnessToBrainToolSummarizeRunReq
     ) -> FromHarnessToBrainToolSummarizeRunResp:
         """承诺以请求盖来源章；调用方保证素材非空；耗尽抛明确的预算或重试异常。"""
+        ...
+
+
+@runtime_checkable
+class SelectExpansionPort(Protocol):
+    """Select memory catalog entries to expand without loading their details."""
+
+    def select_expansion(
+        self, req: FromHarnessToBrainToolSelectExpansionReq
+    ) -> FromHarnessToBrainToolSelectExpansionResp:
+        """Return unique catalog ids not yet expanded; performs no model call or trace write."""
         ...
