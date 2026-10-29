@@ -226,7 +226,7 @@ def close(
     return build_result(
         run_id=run_id,
         sample_id=sample_id,
-        branch=state.branch,
+        branch="main",
         termination=result.termination,
         outcomes=result.outcomes,
         total=result.total,

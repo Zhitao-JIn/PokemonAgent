@@ -51,9 +51,6 @@ class _FakeWorld:
         self.calls.append(("step", (segments, settle)))
         self._pos = (self._pos[0], self._pos[1] + 1, self._pos[2])
 
-    def save_state(self) -> bytes:
-        return b"STATE"
-
     def read_wram(self) -> bytes:
         return bytes(range(256)) * 32
 

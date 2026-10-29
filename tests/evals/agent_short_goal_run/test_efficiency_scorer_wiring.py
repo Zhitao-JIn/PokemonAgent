@@ -22,7 +22,7 @@ from pokemon_agent.schemas.harness import TraceEvent
 def recorded_run(tmp_path, monkeypatch):
     init_subtask_store(Store())
     record = store_as(AgentRunRecord)
-    record.run_id, record.branch, record.work_dir = "run", "main", str(tmp_path)
+    record.run_id, record.work_dir = "run", str(tmp_path)
     root = tmp_path / "trace"
     root.mkdir()
     stream = example_stream(frame(), action(), frame(map_id=2))

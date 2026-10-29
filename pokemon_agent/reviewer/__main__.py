@@ -188,9 +188,7 @@ def _memory(url: str | None) -> tuple[McpClient | None, MemoryTool | None]:
         return None, None
     client = McpClient(mcp_endpoint(url))
     client.start()
-    memory = MemoryTool(
-        MemoryMcpTool(client, snapshot_root=Path(tempfile.gettempdir()) / "pokemon-review-memory")
-    )
+    memory = MemoryTool(MemoryMcpTool(client))
     return client, memory
 
 

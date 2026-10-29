@@ -103,7 +103,7 @@ def build_real(
     trace_tool = TraceTool.build(
         run_id=app.run.run_id,
         trace_root=resolve_path(app.paths, "trace") if backend == "local" else None,
-        branch=app.run.branch,
+        branch="main",
         backend=backend,
     )
 
@@ -119,9 +119,7 @@ def build_real(
         health.get("service"),
         health.get("root"),
     )
-    memory = MemoryTool.build(
-        memory_server_url=memory_url, memory_root=resolve_path(app.paths, "memory")
-    )
+    memory = MemoryTool.build(memory_server_url=memory_url)
 
     # 步骤 3：按层各造一份 brain，只装本层要的链路；型号与超参全取自 `models`。
     def brain(layer: str, *links: str) -> BrainTool:

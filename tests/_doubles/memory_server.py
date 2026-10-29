@@ -79,7 +79,6 @@ def recall(tool: MemoryTool) -> list[dict[str, Any]]:
 @contextmanager
 def memory_server_context(
     memory_root: Path | None,
-    snapshot_root: Path,
 ) -> Iterator[tuple[MemoryCapability, MemoryTool]]:
     """临时注入真能力与内存传输，退出时关闭客户端并恢复服务端全局；不可并行。"""
     with pytest.MonkeyPatch.context() as patch:
@@ -101,6 +100,6 @@ def memory_server_context(
 
 @pytest.fixture
 def remote(tmp_path: Path) -> Iterator[tuple[MemoryCapability, MemoryTool]]:
-    """每例隔离服务端记忆根与客户端快照根。"""
-    with memory_server_context(tmp_path / "server", tmp_path / "client") as connected:
+    """每例隔离服务端记忆根。"""
+    with memory_server_context(tmp_path / "server") as connected:
         yield connected

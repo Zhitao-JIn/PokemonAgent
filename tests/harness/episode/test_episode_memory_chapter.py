@@ -77,7 +77,7 @@ class _Judger:
 @pytest.fixture
 def memory(tmp_path: Path) -> Iterator[MemoryTool]:
     """通过 MCP 测试真实存储契约，退出时关闭内存传输。"""
-    with memory_server_context(tmp_path / "server", tmp_path / "client") as (_, tool):
+    with memory_server_context(tmp_path / "server") as (_, tool):
         yield tool
 
 

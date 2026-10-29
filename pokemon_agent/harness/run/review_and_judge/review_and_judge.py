@@ -117,9 +117,9 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
             knowledge="\n\n".join(ctx.knowledge) if ctx is not None else "",
             observation=state.observation,
             ram_observations=recent_ram_observations(
-                deps.trace.read_events(meta={"run_id": state.run_id, "branch": state.branch}),
+                deps.trace.read_events(meta={"run_id": state.run_id, "branch": "main"}),
                 run_id=state.run_id,
-                branch=state.branch,
+                branch="main",
             ),
         )
         req.episode_memories = details

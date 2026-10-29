@@ -7,7 +7,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
 
 from pokemon_agent.mcpclient.client import McpClient
@@ -16,7 +15,7 @@ from pokemon_agent.mcpclient.client import McpClient
 class MemoryMcpTool:
     """经 MCP 调 memory server 的能力门面。"""
 
-    def __init__(self, client: McpClient, *, snapshot_root: Path | None = None) -> None:
+    def __init__(self, client: McpClient) -> None:
         self._client = client
 
     @property

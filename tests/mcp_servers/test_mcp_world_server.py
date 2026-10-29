@@ -59,9 +59,6 @@ class _FakeWorld:
         if self._moves:
             self._pos = (self._pos[0], self._pos[1] + 1, self._pos[2])
 
-    def save_state(self) -> bytes:
-        return b"STATE"
-
     def read_wram(self) -> bytes:
         return bytes(range(256)) * 32
 
@@ -192,15 +189,6 @@ def test_perceive_task_returns_the_memory_scene() -> None:
     assert world_server.perceive_task()["data"]["observation"]["scene"] == "walk"
 
 
-def test_state_roundtrip_is_base64(server: _FakeWorld) -> None:
-    """存档走 base64（JSON 装不了 bytes），回读逐字节相同。"""
-    saved = world_server.save_state()["data"]["state_base64"]
-    assert saved == "U1RBVEU="
-
-    assert world_server.load_state(saved, "c1")["ok"] is True
-    assert server.loaded == [b"STATE"]
-
-
 # ---- 二、单实例租约 ----
 
 
@@ -218,8 +206,6 @@ def test_read_only_tools_do_not_take_the_lease(server: _FakeWorld) -> None:
     """看一眼不该抢锁：只读 tool 不占租约（否则旁观者会把推进者锁在外面）。"""
     world_server.get_action_space()
     world_server.perceive_task()
-    world_server.save_state()
-
     assert world_server._lease_owner is None
     assert world_server.step([["up", 1]], True, "c2")["ok"] is True, "租约还没人拿"
 
@@ -272,7 +258,6 @@ def test_registry_lists_the_atomic_layer() -> None:
         "get_action_space",
         "perceive_task",
         "step",
-        "save_state",
         "read_wram",
         "load_state",
         "release_lease",

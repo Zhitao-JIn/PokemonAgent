@@ -109,10 +109,14 @@ def test_each_layer_builds_its_own_brain_from_the_configured_models(stubbed) -> 
 
 
 def test_trace_follows_the_configured_backend_and_run_identity(stubbed, tmp_path) -> None:
-    assembly.build_real(stubbed.overlay(run={"run_id": "exp-1", "branch": "b"}))
+    assembly.build_real(stubbed.overlay(run={"run_id": "exp-1"}))
 
     request = stubbed.traces[0]
-    assert (request["run_id"], request["branch"], request["backend"]) == ("exp-1", "b", "local")
+    assert (request["run_id"], request["branch"], request["backend"]) == (
+        "exp-1",
+        "main",
+        "local",
+    )
     assert request["trace_root"] == tmp_path / "tracelog"
 
 

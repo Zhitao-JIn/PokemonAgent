@@ -147,7 +147,6 @@ def test_solver_writes_store_and_scorer_uses_its_run_location(
         json.dumps(
             {
                 "run_id": "custom-run",
-                "branch": "custom-branch",
                 "invalid": "bad archive" if mode == "invalid" else "",
                 "error": "",
             }
@@ -223,8 +222,8 @@ def test_solver_writes_store_and_scorer_uses_its_run_location(
     assert state.output.completion == ("timeout" if mode == "timeout" else record.run_result)
     assert score.metadata["run_id"] == record.run_id
     if mode in {"enabled", "disabled"}:
-        assert record.run_id == "custom-run" and record.branch == "custom-branch"
-        assert loads == [(work / "trace", "custom-run", "custom-branch", "langfuse")] * (
+        assert record.run_id == "custom-run"
+        assert loads == [(work / "trace", "custom-run", "main", "langfuse")] * (
             3 if mode == "enabled" else 2
         )
     else:

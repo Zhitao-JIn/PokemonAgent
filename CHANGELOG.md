@@ -34,6 +34,18 @@
 
 **验证**：基线 pytest 为 2986 tests、0 failures、0 errors、72 skipped；最终为 2994 tests、0 failures、0 errors、72 skipped。预算合成测试 8 项通过；提示词边界守卫 A–D 均为 `[ OK ]`；Ruff format 检查通过。全仓 Ruff lint 与 import sorting 被未修改的 `scripts/langfuse_tree_rehearsal.py` import 排序问题阻塞。数据集 `load/check` 条数为短期 20、中期 5、长期 1、retest5 20。
 
+## 2026-10-29（702）—— 恢复体系移除后的小清理
+
+**改了什么**：移除 `capture_review.py` 中仅用于旧等待账核对的 `ReviewWaitAudit` / `audit_review`；删除 memory MCP 的无操作 `snapshot_root` 与 `memory_root` 参数及调用；切断 GameTool / MCP / WorldPort 的 `save_state` 链与 harness 信封导出；移除 `run.branch` 配置、RunState 可变 branch 与评测记录中的可变 branch，执行线固定为 `main`。保留 load_state、reset 的状态字节入口、数据集构建脚本直接调用的 emulator 存档，以及 trace 的 branch 定址和 `RunResult.branch`。
+
+**为什么这么改**：这些接口与配置只服务于已移除的图内恢复体系，继续保留会让无调用者的协议和已失效配置看起来仍可用；memory MCP 的两个路径参数在现行实现中不参与任何读写。
+
+**取舍**：不改 `injured_start.py`、`long_start.py`、`mid_starts.py` 中直接面向 emulator 的数据集构建存档。两个混合测试文件中只移除专测被删 `save_state` 接口的用例，相关保留行为断言不变；不删除源文件，由用户处理两个孤立 SaveState 信封文件。没有整份测试文件只覆盖被删接口，故两遍 pytest 均不需要 `--ignore` 路径。
+
+**影响面**：memory 与 world MCP 门面、WorldPort、GameToolPort、harness 配置与 run 收尾、评测 overlay/solver，以及依赖这些接口的测试替身与夹具；trace 定址和数据集文件不变。
+
+**验证**：基线 JUnit 为 2954 tests、0 failures、0 errors、72 skipped；最终全量与模拟删除后的两遍 JUnit 均为 2952 tests、0 failures、0 errors、72 skipped（减少的两项均为混合文件中的被删接口专测）。Ruff lint、import sorting、format 检查通过；提示词边界守卫 A–D 均为 `[ OK ]`；数据集 load/check 条数为 short_frozen 20、mid 5、long 1、retest5 20。
+
 ## 2026-10-29（698）—— oracle 入库：中期五条与长期任务一路线，生成长期起点存档
 
 **改了什么**：新增统一 oracle 记账、中期 M1–M5 与长期任务一路线及商店托付路线；新增自适应顾客定位、存档清单和合成测试。三份状态只生成在 `experiment/oracle_out/`。
