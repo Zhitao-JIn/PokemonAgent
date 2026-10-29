@@ -1,4 +1,4 @@
-"""memory server：MCP 注册表暴露 memory 的能力面——`recall` / `memorize` 两个 tool。
+"""memory server：MCP 注册表暴露 `recall`、`memorize`、`index`、`expand` 四个工具。
 
 tool 函数体是薄壳：信封组装（`common.envelope`）+ 委托 `memory.recall.MemoryCapability`
 （分族分流、融合排序、kind 判别落族的**唯一实现**，进程内模式与 server 模式共用）。
@@ -88,10 +88,27 @@ def memorize(records: list[dict[str, Any]]) -> dict[str, Any]:
     """
     try:
         with _lock:
-            stored = _cap().memorize(records=records)
+            result = _cap().memorize(records=records)
     except AssertionError as exc:
         return fail("rejected", str(exc))
-    return envelope(data={"stored": stored})
+    return envelope(data={"stored": list(result), "existing": result.existing})
+
+
+@mcp.tool()
+def index(scope: dict[str, str]) -> dict[str, Any]:
+    """List direct memory children in one hierarchy scope."""
+    try:
+        rows = _cap().index(scope)
+    except AssertionError as exc:
+        return fail("rejected", str(exc))
+    return envelope(data={"rows": rows})
+
+
+@mcp.tool()
+def expand(ids: list[str]) -> dict[str, Any]:
+    """Expand memory UUIDs into complete recall-shaped records."""
+    items, missing = _cap().expand(ids)
+    return envelope(data={"items": items, "missing": missing})
 
 
 @mcp.custom_route(HEALTH_PATH, methods=["GET"])

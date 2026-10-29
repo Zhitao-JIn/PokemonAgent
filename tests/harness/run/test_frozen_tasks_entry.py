@@ -20,6 +20,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import app_config
+from _harness_fixtures.memory import MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal, Task
 from pokemon_agent.direct.trace import TraceTool
@@ -63,7 +64,7 @@ class _Judger:
         )
 
 
-class _Memory:
+class _Memory(MemoryToolPortDouble):
     def recall(self, req) -> FromHarnessToMemoryToolRecallResp:
         return FromHarnessToMemoryToolRecallResp(items=[])
 

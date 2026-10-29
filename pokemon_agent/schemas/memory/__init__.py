@@ -8,6 +8,7 @@ __all__ = [
     "KnowledgeRecord",
     "ActMemory",
     "TaskMemory",
+    "MemoryIndexRow",
 ]
 
 from .datastore import (
@@ -18,4 +19,5 @@ from .datastore import (
     RunMemory,
     TaskMemory,
 )
+from .datastore.index_row import MemoryIndexRow
 from .datastore.run_memory import DEFAULT_CAMPAIGN_ID

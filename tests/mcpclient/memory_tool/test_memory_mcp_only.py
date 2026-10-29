@@ -9,6 +9,8 @@ from _doubles.memory_server import act, memory_server_context
 from pokemon_agent.mcpclient.client import McpTransportError
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolIndexReq,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolRecallReq,
 )
@@ -62,3 +64,17 @@ def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_pat
         assert stored.stored[0].kind == recalled.items[0].kind == "act"
         assert stored.stored[0].uuid == recalled.items[0].uuid
         assert recalled.items[0].payload == act(1)["payload"]
+
+
+def test_memory_tool_round_trips_index_and_expand_through_mcp(tmp_path: Path) -> None:
+    with memory_server_context(tmp_path / "server") as (_capability, tool):
+        stored = tool.memorize(FromHarnessToMemoryToolMemorizeReq(records=[act(1)]))
+        indexed = tool.index(FromHarnessToMemoryToolIndexReq(scope={"task_id": "t1"}))
+        expanded = tool.expand(
+            FromHarnessToMemoryToolExpandReq(ids=[stored.stored[0].uuid, "absent"])
+        )
+
+        assert len(indexed.rows) == 1
+        assert expanded.items[0].uuid == stored.stored[0].uuid
+        assert expanded.items[0].content == "up"
+        assert expanded.missing == ["absent"]

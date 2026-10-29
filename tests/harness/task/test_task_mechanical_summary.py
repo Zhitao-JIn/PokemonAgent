@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Task
@@ -12,7 +13,7 @@ from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import ActMemory
 
 
-class _Memory:
+class _Memory(MemoryToolPortDouble):
     def __init__(self) -> None:
         self.records = []
 

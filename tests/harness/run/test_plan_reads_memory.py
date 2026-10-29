@@ -24,6 +24,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.memory import MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal, RunPlan, Task
 from pokemon_agent.harness import RunRuntime
@@ -48,7 +49,7 @@ def _CALL() -> ModelCall:
 # ---- 假件 ----
 
 
-class _Memory:
+class _Memory(MemoryToolPortDouble):
     """记录被问了什么的假 memory——plan 只读它与它的两个读口。"""
 
     def __init__(self, summaries: list[EpisodeMemory], outcomes: list[str]) -> None:

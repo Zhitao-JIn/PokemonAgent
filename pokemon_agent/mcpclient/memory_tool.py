@@ -36,8 +36,20 @@ class MemoryMcpTool:
         assert envelope["ok"], f"recall failed: {envelope['code']} {envelope['error']}"
         return envelope["data"]["items"]
 
-    def memorize(self, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def memorize(
+        self, records: list[dict[str, Any]]
+    ) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
         """统一记忆口：返回实际落库条目 `[{"kind", "uuid"}]`（判重跳过的不在）。"""
         envelope = self._client.call_tool_sync("memorize", {"records": records})
         assert envelope["ok"], f"memorize failed: {envelope['code']} {envelope['error']}"
-        return envelope["data"]["stored"]
+        return envelope["data"]["stored"], envelope["data"]["existing"]
+
+    def index(self, scope: dict[str, str]) -> list[dict[str, Any]]:
+        envelope = self._client.call_tool_sync("index", {"scope": scope})
+        assert envelope["ok"], f"index failed: {envelope['code']} {envelope['error']}"
+        return envelope["data"]["rows"]
+
+    def expand(self, ids: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+        envelope = self._client.call_tool_sync("expand", {"ids": ids})
+        assert envelope["ok"], f"expand failed: {envelope['code']} {envelope['error']}"
+        return envelope["data"]["items"], envelope["data"]["missing"]

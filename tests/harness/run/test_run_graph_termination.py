@@ -19,6 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, app_config
+from _harness_fixtures.memory import MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal, RunPlan, Task
 from pokemon_agent.direct.trace import TraceTool
@@ -81,7 +82,7 @@ class _Judger:
         )
 
 
-class _Memory:
+class _Memory(MemoryToolPortDouble):
     """run 图读写的三个口：局摘要（读；整局异常时 `act` 代 episode 补章写）、地图事实（读）。"""
 
     def __init__(self) -> None:

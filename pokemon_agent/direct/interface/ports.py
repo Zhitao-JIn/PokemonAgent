@@ -62,6 +62,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceResp,
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolExpandResp,
+    FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallReq,
@@ -236,7 +240,7 @@ class GameToolPort(Protocol):
 
 @runtime_checkable
 class MemoryToolPort(Protocol):
-    """Harness 读写记忆的接口：统一回忆（recall）+ 统一记忆（memorize）。
+    """Harness 读写记忆的接口：recall、memorize、index 与 expand。
 
     **MCP 化定案（2026-09-29）**：查询侧与写侧各收敛为一个口——调用方**不显式
     指定记忆种类**，种类由产生方天然决定、由底层分族规则圈定（同 chooser 的
@@ -271,6 +275,22 @@ class MemoryToolPort(Protocol):
         step >= 该局已有最大 step（违反 = 调用方伪造时序）。
         后置条件：`resp.stored` 是 `req.records` 的子序列（knowledge 判重跳过的
         不在其中），顺序一致。
+        """
+        ...
+
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        """List direct children for exactly one non-empty supported hierarchy key.
+
+        Caller guarantees the scope shape. The response omits malformed disk records,
+        which the capability counts and logs.
+        """
+        ...
+
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
+        """Expand UUIDs in request order; absent UUIDs are returned in `missing`.
+
+        Caller guarantees string ids. Found items use the recall item shape and are
+        returned without truncation.
         """
         ...
 

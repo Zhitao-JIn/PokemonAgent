@@ -21,6 +21,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import app_config
+from _harness_fixtures.memory import MemoryToolPortDouble
 
 import pokemon_agent.harness.episode.act as episode_act
 from pokemon_agent.brain import Task
@@ -85,7 +86,7 @@ class _Judger:
         )
 
 
-class _Memory:
+class _Memory(MemoryToolPortDouble):
     """只满足 episode 层读写的两个口：检索恒空、写入照单收下。"""
 
     def __init__(self) -> None:

@@ -140,7 +140,7 @@ def test_health_route_reports_ready_only_after_capability_injection(
 
 
 def test_health_is_not_a_mcp_tool() -> None:
-    """health **不进能力面**：`tools/list` 里只有 recall / memorize。
+    """health **不进能力面**：探活路由不是 recall / memorize 工具。
 
     能力面是模型可见、可调用的动作清单；探活是运维动作，混进去只会稀释它。
     """

@@ -1,3 +1,10 @@
+## 2026-10-29（714）—— memory 新增 index、expand 与 run、episode 幂等写入
+**改了什么**：新增 `MemoryIndexRow`、`MemoryCapability.index/expand` 与 MCP 工具；run 按 `run_id`、episode 按 `episode_id` 幂等写入并分别报告已存在记录；act/task metadata 加入 task 目标键；解析无效记录时按 kind 计数并告警。同步新增信封、MemoryToolPort 方法、MCP 客户端门面与合成测试。
+**为什么这么改**：为后续读取迁移提供目录与完整记录展开能力，并避免同一 run 或 episode 重复落盘，同时让损坏记录可观测。
+**取舍**：recall 的现有分支与调用方保持不变；knowledge 判重及 task、act 写入规则保持原样；目录始终携带摘要与 index，展开正文不截断。
+**影响面**：新增 MCP `index`、`expand` 两个工具；`memorize` 返回增加 `existing`；act metadata 增加 `task_id`、`task_goal_id`，task metadata 增加 `task_goal_id`；registry 由 `recall/memorize` 扩为四个工具。
+**验证**：基线全量 pytest 为 2986 tests、0 failures、0 errors、72 skipped；最终全量结果为 2992 tests、0 failures、0 errors、72 skipped。`ruff check .` 与 `ruff format --check .` 通过；提示词边界守卫 A–D 均为 `[ OK ]`。未修改状态载体，`state_schema_hash` 不变。
+
 ## 2026-10-29（713）—— 记忆存盘目标标识统一并加入 campaign_id
 **改了什么**：EpisodeMemory.goal_id 改为 episode_goal_id；TaskMemory.entry_id 改为 task_goal_id；ActMemory 增加 task_goal_id；RunMemory 增加 campaign_id，并从 new_run/RunHarness.run 传递到摘要与落盘。同步 recall 元数据、条件键、prompt 记录镜像和记忆写账正文过滤，并更新相关测试。
 **为什么这么改**：存盘记录需区分逻辑目标与单次执行，补齐 act 到 task 目标的归属，并让 run 记忆具备 campaign 归属。
