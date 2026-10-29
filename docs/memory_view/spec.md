@@ -1,5 +1,8 @@
 # spec —— 711：规划读取视图接口（无行为变化）＋ 记忆接口的目录与展开
 
+> **作废（2026-10-29）**：视图接口方案被 `docs/memory_read_unify/`（统一读取，713a、713b）取代，本文不再执行；仅留作历史记录。
+
+
 > 编号 711。是渐进记忆（699、700）的前置步骤。每个任务一个 worktree；执行方不提交；删除由用户做。
 > 依据：`docs/eval/long_tasks/intent.md`；`docs/memory_view/`（本文件）；记忆记录的 `index`（`MemoryIndex`：headline、keys、evidence）与 `pointers` 已存在，由摘要 brain 产出（`brain.py` 校验）。
 

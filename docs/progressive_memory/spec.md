@@ -1,51 +1,90 @@
-# spec —— 渐进记忆：目录接口、检索单元、渐进视图（700 落码，711 前置）
+# spec —— 700：渐进读取（select_expansion 的渐进实现、下钻、预算与终止、trace 账）
 
-> 编号：711（前置，见 `docs/memory_view/spec.md`）、700（实现）。intent 见 `docs/progressive_memory/intent.md`。
-> 每个任务一个 worktree；执行方不提交；删除由用户做。
+> 编号 700。每个任务一个 worktree；执行方不提交；删除由用户做。分支建议 `feat/progressive-select`，工作树 `.worktrees/progressive-select`。
+> **本文取代旧版 spec（711 视图接口 + 700a/b/c 分阶段方案，已作废）。** 依据：`docs/progressive_memory/intent.md`（第三版）、`docs/memory_read_unify/intent.md`、`docs/memory_read_unify/spec_713a.md`、`spec_713b.md`。
+> 前置：712b-Ⅰ、713a、713b 已合入——`index`、`expand`、`select_expansion` 接口与**固定实现**、`read_working_set`/`read_background`、三层读取迁移都已就位。本任务**只补渐进实现**，不改固定实现的任何行为。
+> 本 spec 里的事实均由设计侧读代码核实；"待执行方核实"的项在对应检查点先核实，与此处不符就停下汇报。
 
-## 一、决定表
+## 一、目标
+
+让 brain 在背景读取处**按需选择**要展开的记录：先看目录（每条记录的标题 `headline`、关键词 `keys`、摘要与层级关系），选出少量节点展开，必要时沿指针下钻到下一层，直到 task 层为止；原始事实只在 task 层。**固定策略仍是默认与兜底**：渐进找不回一次性线索也可接受，由最后的消融来量化。
+
+只有三个**背景读取**会走渐进：run 的过往 run、episode 的同目标其他局、task 的同目标此前 task。各层的**工作集读取**永远是全读，不经选择。
+
+## 二、决定
 
 | 编号 | 决定 |
 |---|---|
-| D1 | 读取经由 `PlanningMemoryView` 接口（711）。两个实现：`FullIndexView`（全读，行为与现在一致，用于造种子与基线）、`ProgressiveView`（渐进，本 spec 定义）。运行时选择由配置项决定，默认 `FullIndexView` |
-| D2 | MCP 新增 `index(scope, cursor)`：`scope` 为 `{"runs": "all"}`、`{"run_id": …}` 或 `{"episode_id": …}`；返回目录行列表与 `next_cursor`。每行字段：`id`、`kind`（run、episode、task）、`parent_id`、`headline`（来自记录的 `index.headline`，空则为空串）、`keys`（来自 `index.keys`，最多 12 个）、`child_count`、`has_detail`（空章为 false）、`created_order`（稳定排序）。**不返回正文** |
-| D3 | MCP 新增 `expand(ids, max_chars)`：返回每个 id 的正文（episode 返回本局摘要与解读；run 返回 run 摘要与解读；task 返回解读与 `facts`）。字符超过 `max_chars` 时截断，返回 `truncated` 标志与未返回的 id 列表。`ids` 最多 4 个 |
-| D4 | `recall` 与 `memorize` 不变。服务端不做任何选择或排序以外的语义判断（符合 AGENTS.md 的分层原则） |
-| D5 | 检索单元是 brain 的第 9 个方法 `select_expansion(req)`，走 `LLMProvider.complete`，输出经 Pydantic 校验。**不新建进程，不用 pydantic-ai** |
-| D6 | `select_expansion` 输入：`goal`（本次读取的目的）、`situation`（当前地图与坐标、队伍概要、钱、场景；**不含画面、不含路线**）、`index`（目录行，已排好序）、`expanded`（已展开的 id）、`budget`（剩余轮数与字符数） |
-| D7 | `select_expansion` 输出：`expand`（最多 2 个 id，允许空列表）、`reason`（一行，只用于审计）。id 不在目录里、已展开过、或与该读取点不相关的 kind，算一次失败 |
-| D8 | 展开粒度：episode 与 run 的目录行可以展开（得到解读与索引）；episode 展开后，它的 task 指针可以再选择展开；task 展开后返回 facts。**不展开到原始观察** |
-| D9 | 预算（默认值，Q2 待实测）：每个读取点最多 **2 轮**；每轮 `expand` 字符上限 **6000**；一个读取点的展开字符总上限 **20000**；连续一轮返回空列表即停；两次失败即停。超限或停止时**不报错**，带着已展开的内容继续规划 |
-| D10 | 读取点替换（渐进版）：`read_plan_context` 的 `_read_run_index`（过往 run）改为"取 run 目录 → 选择 → 展开"；`_read_details`（本 run 的 episode）改为"取 episode 目录 → 选择 → 展开"（Q1 的结论落地前，默认不受 K 局限制，见 intent 第七节）；`retrieve_episode_index` 与 `dispatch_task._task_index` 同理。`retrieve_act_memories` 与 `retrieve_task_memories` **不改**（它们是当前 episode 的即时上下文，不属于渐进范围） |
-| D11 | 写入格式不变（不增加字段，不改 `MemoryIndex`）。种子生成继续用 `FullIndexView`（710） |
-| D12 | trace 新增两个账名：`retrieve_call`（每次 `select_expansion`：读取点、轮次、输入目录行数、选中的 id、理由）与 `expand_call`（每次 `expand`：id 列表、返回字符数、是否截断）。两个账记入对应读取点的 episode 或 run 的 trace |
-| D13 | 失败处理：`select_expansion` 的 JSON 解析失败走 brain 现有的重试与失败归类；超时视为本轮空选择并停止展开；`expand` 返回缺失的 id 记录后跳过，不计失败 |
-| D14 | 评测口径（执行放在 700 之后，由用户决定时间）：消融对照 `FullIndexView` 与 `ProgressiveView`，在同一份种子、同一个样本（709 的任务二）上比较。指标：成败、到研究所的步数、检索命中（展开结果是否包含"研究所位置"相关 facts，按机械判据）、每个读取点的展开轮数与字符数、token、错误展开率（展开了不相关节点的比例） |
-| D15 | 检索单元的模型：配置槽 `retrieve_model`，默认与 `plan_model` 相同。评测时若用 DeepSeek，计量仍只允许一件事占用（696） |
+| D1 | **提示词**：新增任务 `select_expansion`（`pokemon_agent/prompt/tasks/select_expansion/`，`params.py` 与 `v1/assemble.py`，登记与激活方式、渲染网关沿用 `summarize_run`（`prompt/tasks/summarize_run/v7`）的写法与 `registry.json` 约定；旧版本不动）。输入：读取目的（`purpose`，按读取点给一句人话说明）、`situation`（见 D6）、目录条目（每条一行：`id`、`kind`、`goal`、`headline`、`keys`、`summary` 的前若干字）、已展开的 id、剩余轮数与每轮上限。输出严格 JSON：`{"expand": ["id", ...], "reason": "一行"}`。提示词要求：只能从目录里选 id；最多选每轮上限个；认为目前信息已够就返回空列表；`reason` 只用于审计。**提示词文本里不得出现任何具体游戏内容或任务答案**（人名、地名、物品名、路线一律不得出现，示例用抽象占位）；必须通过 `scripts/check_prompt_boundary.py` 的四条守卫与 `scripts/lint_prompt_generalization.py` |
+| D2 | **渐进实现**（`brain/brain.py`）：`BrainLlmConfig.expansion == "progressive"` 时，`select_expansion` 渲染 D1 的提示词、调 `retrieve` 位置的 provider、解析并校验 JSON（`expand` 个数 ≤ 每轮上限，id 全部来自目录且不在已展开里，无重复），失败抛 brain 域的 `AttemptFailed` 一族异常（带这次的账），沿用 brain 现有的重试与失败归类。713b 里 `Brain` 构造期对 `"progressive"` 抛的 `NotImplementedError` 删除。固定实现与 `Selector` 对固定路径的"不走 `_attempt_loop`、不写调用账"**保持不变** |
+| D3 | **`retrieve` 位置与配置**：`BrainLlmConfig` 新增 `retrieve: LinkSpec \| None`（`brain/interface/llm_config.py`）；配置 `models.retrieve`（`settings/schema/models.py` 与 `settings/default.json`；缺省时**沿用 `models.plan` 的型号与超参**，在配置读取层补缺省，不在 brain 里写死）；`brain/build_llm_providers.py` 与 `direct/node_brain_factory.py`、`BrainTool.build` 相应接线；`loop.memory_expansion` 现在接受 `"progressive"`；另新增 `loop.memory_expansion_max_rounds: int`（默认 2）与 `loop.memory_expansion_max_ids: int`（默认 2），写进 `LoopConfig` 与 `default.json`。**没有字符数或 token 数上限，也不截断** |
+| D4 | **执行方桥识别**：`pokemon_agent/brain/providers.py` 的 `_executor_role()`（约第 1112–1114 行）里的方法名集合加入 `select_expansion`，使执行方桥（707）收到该方法的请求时能识别角色 |
+| D5 | **`Selector` 的渐进路径**（`direct/brain_tool.py`）：配置为 `progressive` 时，`select_expansion` 走 `_attempt_loop("select_expansion", ...)`、渲染并盖章提示词版本、返回整条 `calls`（与 `summarize_run` 同一套），超时与重试耗尽按 `MaxRetriesExceeded`/`BudgetExhausted` 抛出由读取循环接住（见 D7）。新增 trace 账名 `SELECT_EXPANSION_CALL`（调用账，进 `MODEL_CALL_KINDS`；`direct/trace/{content,parse,render}.py` 与 `schemas/harness` 的 `TraceKind` 按 `SUMMARIZE_RUN_CALL` 的样子补齐渲染、解析与"账名 → 链路名"映射） |
+| D6 | **`situation` 的装配**：三个背景读取点在调用 `read_background` 前，由各层 `perceive` 装配一段文字传入（固定策略下依旧可以传，只是不被使用）：本层目标文本（run 取 `run_goal`、episode 取本局目标、task 取本 task 目标与判据）；当前世界状态的文字概括：地图名与坐标、队伍概要、金钱、场景（取自该层 `perceive` 已有的观测与 RAM 读数，`sense` 单元的产物；**不含画面帧，不含路线**）。装配函数放 `harness/memory_reads.py`（或同目录新文件），三层共用；字段读不到时省略该项，不抛错 |
+| D7 | **渐进读取循环**（`harness/memory_reads.py` 的 `read_background`）：新增参数 `descend: bool`（节点从 `config.loop.memory_expansion == "progressive"` 得出）、`max_rounds`、`max_ids`（取自配置）。`descend=False`：行为与 713b **完全相同**。`descend=True`：每轮 `expand` 之后，对本轮展开的 `run`、`episode` 行，用它的子 scope 取下层目录行并并入目录（`run` 行 → `index({"run_id": row.run_id})` 得 episode 行；`episode` 行 → `index({"episode_id": row.episode_id})` 得 task 行；`task` 行是叶子，不再下钻；act 不可达）；下一轮的目录 = 尚未展开的全部行（含新并入的子行）。**终止**：目录里没有未展开的行；选择器返回空列表（一轮空即停）；轮数用完；累计两次失败（选择器抛 `AttemptFailed` 耗尽、非法 id、`Deadline` 耗尽）即停。**任何终止都不报错**：带着已展开的内容继续规划；失败只留账（调用账里已有 `call_failed`、`call_exhausted`）。返回条目按"目录里的出现顺序"排列（父行在前，子行紧随其后），与选择顺序无关 |
+| D8 | **读取账**（只在 `descend=True`，即渐进策略下写；固定策略一律不写，保持 713b 的事件序列逐一不变）：新增 trace 账名 `READ_SELECTION`（每轮一条：`purpose`、`round`、目录行数、选中的 id、`reason`、来源 `progressive`）与 `READ_EXPANSION`（每次 `expand` 一条：id 列表、返回条数、`missing` 条数、返回正文总字符数——**仅用于审计，不据此截断**）；记入对应读取点所在层（run 或 episode）的 trace，`meta.source` 取读取函数名；`direct/trace/{content,parse,render}.py` 与 `TraceKind` 按现有 `READ_*` 账的写法补齐（严格解析模型 `extra="forbid"`） |
+| D9 | **不展开到原始观察**：渐进读取最细到 task 的记录（含 `facts`）；`ActMemory` 不进渐进读取。**不改 `decide_action`**。**不动**工作集读取 |
+| D10 | **失败不挡路**：`select_expansion` 的任何失败都不得让规划或派发失败（D7 的"不报错"）；`expand` 返回的 `missing` 视为库不一致，记一条 `READ_EXPANSION` 并跳过缺失的 id，不计入失败次数 |
 
-## 二、分阶段（每阶段独立可验收）
+## 三、检查点
 
-| 阶段 | 内容 | 验收 |
+| 检查点 | 内容 | 核对点 |
 |---|---|---|
-| **711** | 读取视图接口（`PlanningMemoryView`、`FullIndexView`），五个读取点改为经视图取数据；金标测试（改动前后 `recall` 请求与返回逐条相同）；审计遗留的 `Query*`、`Store*` 信封；核实 Q6 | 全量测试通过，金标相同，无断言改动 |
-| **700a** | MCP 服务端 `index` 与 `expand` 两个 tool，schema，服务端合成测试；默认工具列表变为 `recall`、`memorize`、`index`、`expand` | 服务端测试通过；工具列表输出 |
-| **700b** | brain 第 9 个方法 `select_expansion`（接口、提示词新版本、Pydantic 模型、校验与重试）；桥（`executor`）与各 provider 能调用它；合成测试 | 合成测试通过；`provider_for` 角色识别正确 |
-| **700c** | `ProgressiveView` 实现（D6 到 D10）；trace 账（D12）；配置项与运行时选择；合成测试覆盖预算、终止、失败、截断 | 合成测试通过；`FullIndexView` 的金标仍相同 |
-| 评测 | 按 D14 做消融 | **不在本 spec 范围**，由用户定时间 |
+| CP0 核实 | 第五节核实项 | 与本 spec 事实一致 |
+| CP1 配置与接线 | D3、D4、D5 的接线部分 | `models.retrieve` 缺省沿用 `plan`；`progressive` 能构造 `Brain` 与 `Selector` |
+| CP2 提示词 | D1 | 四条守卫 `[ OK ]`、泛化 lint 通过；渲染结果有金标快照 |
+| CP3 渐进实现与解析 | D2、D5 | 假 provider 脚本化 JSON 的单元测试通过；重试、失败归类与账齐全 |
+| CP4 读取循环 | D6、D7、D8、D10 | 预算、终止、失败、下钻的合成测试通过；固定策略的 713b 金标仍通过 |
+| CP5 trace 与收尾 | D5、D8 的 trace 部分 | `parse` 能解析新账；全量绿 |
 
-## 三、允许范围（按阶段）
+## 四、允许范围
 
-- 711：`pokemon_agent/harness/memory_view/`（新）、五个读取点、`pokemon_agent/build.py` 与 runtime 装配、依赖的测试与夹具、`tests/harness/memory_view/`（新）、`CHANGELOG.md`。
-- 700a：`pokemon_agent/mcp_servers/memory_server.py`、`pokemon_agent/memory/recall.py`（只新增目录与展开函数，不改已有语义）、`pokemon_agent/mcpclient/memory_tool.py` 门面、`pokemon_agent/schemas/harness/communication/`（新信封）及导出、测试。
-- 700b：`pokemon_agent/brain/`（接口、实现、校验）、`pokemon_agent/prompt/`（新版本，旧版本不动）、`pokemon_agent/brain/providers.py`（如需）、测试。
-- 700c：`pokemon_agent/harness/memory_view/progressive.py`（新）、五个读取点的装配、`pokemon_agent/direct/trace/`（新账名的渲染，按 692b 的规则）、`evals/config.json`（`retrieve_model` 与配置项）、测试、`CHANGELOG.md`。
-- 任何阶段都**不改**：数据集、冻结种子、评分规则、`docs/`（除本 spec 与 intent）、`pokemon_agent/memory/` 的写入路径。
+- `pokemon_agent/prompt/tasks/select_expansion/`（新）、`pokemon_agent/prompt/registry.json`（或项目现行的登记文件，以核实结果为准）、`pokemon_agent/prompt/__init__.py`（导出，若 `summarize_run` 有同类导出）
+- `pokemon_agent/brain/{brain.py,providers.py,build_llm_providers.py}`、`pokemon_agent/brain/interface/{llm_config.py,__init__.py}`
+- `pokemon_agent/direct/{brain_tool.py,node_brain_factory.py}`、`pokemon_agent/direct/trace/{content,parse,render}.py`
+- `pokemon_agent/schemas/harness/`（`TraceKind` 新增两三个账名及导出）
+- `pokemon_agent/settings/schema/{loop,models}.py`、`pokemon_agent/settings/default.json`、`evals/config.json`（`models.retrieve` 缺省沿用 `plan`，若评测配置需要显式写则只增这一项）
+- `pokemon_agent/harness/memory_reads.py`；三层 `perceive` 里调用 `read_background` 的位置（`harness/run/perceive/read_plan_context.py`、`harness/episode/perceive/retrieve_episode_index.py`、`harness/task/perceive/retrieve_task_background.py`），只改传参（`descend`、预算、`situation`）
+- 依赖上述的测试、夹具与新增测试
+- `CHANGELOG.md`
 
-## 四、验收（每阶段）
+不改：`docs/`（除本 spec 与 `intent.md`）、固定实现的任何行为、`index`/`expand` 服务端（713a）、工作集读取、数据集与冻结种子、`decide_action`、评测执行。
 
-- 全量基线（实测）；最终同口径；现有断言一条不改；守卫四条 `[ OK ]`；ruff 三项；两种 `git diff --stat` 逐行一致；`CHANGELOG.md` 新增对应条目（五段）。
-- 700c 额外：`FullIndexView` 的金标仍相同；`ProgressiveView` 在合成数据上，预算耗尽、连续空选择、非法 id、超时四种情况都能停止并继续规划。
+## 五、待执行方先核实（动手前必须核）
 
-## 五、不做
+1. 713b 已合入：`git grep -n "select_expansion" -- pokemon_agent` 能看到 `BrainPort`、`Brain`、`Selector`；`git grep -n "def read_background"`；没有就停下汇报。
+2. 提示词任务的登记方式：`pokemon_agent/prompt/` 下 `summarize_run` 的目录结构、`registry.json`（或等价文件）、`PromptGateway.render` 的调用点；贴出，并按它新增 `select_expansion`。
+3. `scripts/check_prompt_boundary.py --root .` 与 `scripts/lint_prompt_generalization.py` 的现状输出（起点必须全 `[ OK ]`）。
+4. `settings/schema/models.py` 里 `plan` 位置的字段与 `default.json` 的写法，确认"缺省沿用 plan"在配置读取层怎么补（如已有同类缺省机制就沿用）。
+5. 各层 `perceive` 里能取到的观测与 RAM 读数的类型（`TaskObservation`、`RamReadout`），确认 D6 要的"地图名、坐标、队伍概要、金钱、场景"各来自哪个字段；缺的项写进汇报，该项省略。
+6. `direct/trace/render.py` 里 `TraceKind.SUMMARIZE_RUN_CALL: "summarize_run"` 一类的映射表与 `MODEL_CALL_KINDS` 的构造：新账名要补进哪几处。
+7. 全量基线**先跑**，必须全绿再动手。
 
-- 独立的 memoryer 进程；pydantic-ai；展开到原始观察或画面；改写入格式；改 `decide_action`；知识库的渐进展开；本期跑评测。
+## 六、测试要求
+
+不调用真实模型，不启动模拟器。假 provider 用脚本化的 JSON 回复。
+
+- `select_expansion` 渐进实现：合法选择；返回目录外 id、重复 id、超每轮上限、非 JSON、缺字段各一例，走 brain 现有失败归类与重试；提示词渲染的金标快照（同一输入渲染字符串逐字固定）。
+- 读取循环（用脚本化假选择器与假 memory 端口，端口基于内存里的一小棵记录树）：① 一轮选 2 个 run → 下一轮从其子 episode 里选 → 到 task 为止；② 连续一轮返回空即停；③ 轮数用完即停；④ 累计两次失败即停且不抛；⑤ `Deadline` 耗尽即停；⑥ `expand` 的 `missing` 被跳过、不计失败；⑦ 返回顺序按目录出现顺序；⑧ `descend=False` 时与 713b 行为一致（复用 713b 的金标）。
+- 账：渐进策略下每轮写一条 `READ_SELECTION`、每次 `expand` 写一条 `READ_EXPANSION`，字段齐全且 `parse` 能读成严格模型；固定策略下**不写**这两种账（用 713b 的事件序列断言）。
+- `situation`：三层各一例，字段缺失时省略不抛；不含帧、不含路线。
+- 配置：`models.retrieve` 缺省沿用 `models.plan`；`loop.memory_expansion` 取非法值被拒绝；`progressive` 能完成装配。
+- 执行方桥：`_executor_role()` 对 `select_expansion` 返回非 `unknown` 的角色。
+
+## 七、验收
+
+- 全量基线先取（以实测为准，`failures=0`、`errors=0`、`skipped=72`）；最终同口径；**现有断言一条都不改**；713b 的金标仍通过。
+- 守卫四条 `[ OK ]`；泛化 lint 通过；ruff 三项；两种 `git diff --stat` 逐行一致；`CHANGELOG.md` 顶部新增 700 条目（五段），"影响面"写明新增配置项、新增 trace 账名、新增提示词任务与版本。
+- 汇报含：核实项结论；提示词全文（新增，供设计侧审查泄露）；D7 的终止条件各自对应的测试；`situation` 各字段的来源表；"需要用户删除"清单。
+
+## 八、停止条件
+
+遇到下列任一情形停下汇报，不要重试、不要绕过：改动超出允许范围；起点不是全绿或守卫不 `[ OK ]`；713b 未合入；需要改固定实现或工作集读取的行为；提示词需要写入任何具体游戏内容才能工作；需要新增字符或 token 上限；需要执行被禁止的 git 命令；任何真实模型调用。
+
+## 九、评测口径（执行**不在**本任务，由用户定时间；DeepSeek 计量一次只允许一件事占用）
+
+消融：同一份任务二样本，固定策略与渐进策略各用各自冻结的种子（710 两种策略一起冻）对照。指标：成败、到目标地点的步数、检索命中（展开结果里是否含与任务二关键信息相关的 `facts`，按机械判据）、每个背景读取点的展开轮数与展开条数、`READ_EXPANSION` 的返回字符数与 token、错误展开率（展开了与目标无关的节点的比例）。固定策略是兜底，渐进不如固定也是可接受的结论。
+
+## 十、不做
+
+不改固定实现与工作集读取；不引入字符或 token 上限；不展开到原始观察；不改写入格式（若消融证明 `headline`/`keys` 不够用，那是单独立项，会使种子重冻）；不做知识库的渐进展开；不跑评测；不做独立的 memoryer 进程，不用 pydantic-ai。
