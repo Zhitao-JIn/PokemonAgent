@@ -111,14 +111,6 @@ class PyBoyWorld:
         self._task = _Task(task_id, goal, success_criteria, max_steps, initial_state_hint)
         self._closed = False
 
-    def save_state(self) -> bytes:
-        """模拟器完整状态 → 字节串（`pyboy.save_state`）。不推进世界。"""
-        buf = io.BytesIO()
-        self._pyboy.save_state(buf)
-        data = buf.getvalue()
-        assert data, "pyboy.save_state produced no bytes"
-        return data
-
     def read_wram(self) -> bytes:
         """数据集冻结用的只读口：返回 0xC000–0xDFFF，不推进世界。
 

@@ -84,7 +84,7 @@ def grading(
     """只有模型被替换；材料通过真实 RunStream 与 trace 解析读取。"""
     init_subtask_store(Store())
     record = store_as(AgentRunRecord)
-    record.run_id, record.branch, record.work_dir = "demo-run", "main", str(tmp_path)
+    record.run_id, record.work_dir = "demo-run", str(tmp_path)
     root = tmp_path / "trace"
     root.mkdir()
     sample = EvalSample(

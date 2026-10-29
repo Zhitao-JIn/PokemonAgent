@@ -11,10 +11,9 @@ from .base import Section
 
 
 class RunSection(Section):
-    """本次 run 的身份：`run_id` 区分 trace 切片，`branch` 是执行线名（未经恢复为 main）。"""
+    """本次 run 的身份：`run_id` 区分 trace 切片。"""
 
     run_id: str = Field(min_length=1)
-    branch: str = Field(min_length=1)
 
 
 class TraceSection(Section):

@@ -40,14 +40,13 @@ def eval_overlay(cfg: Mapping[str, Any]) -> dict[str, Any]:
 def sample_overlay(
     *,
     run_id: str,
-    branch: str,
     work: Path,
     sample: EvalSample | None = None,
     config: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """一条样本一个分支的运行时事实：身份、落盘目录、服务地址（取自评测进程环境）。"""
+    """一条样本的运行时事实：身份、落盘目录、服务地址（取自评测进程环境）。"""
     overlay: dict[str, Any] = {
-        "run": {"run_id": run_id, "branch": branch},
+        "run": {"run_id": run_id},
         "paths": {
             "runs_root": str(work),
             "trace": "trace",

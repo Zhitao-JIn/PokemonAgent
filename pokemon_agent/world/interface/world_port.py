@@ -84,15 +84,6 @@ class WorldPort(Protocol):
         """
         ...
 
-    def save_state(self) -> bytes:
-        """把模拟器的**完整状态**（CPU、内存、画面）导出成字节串。**不推进世界**。
-
-        导出模拟器完整状态，供需要保存当前世界状态的调用方使用；与 `load_state` 成对，
-        `load_state(save_state())` 之后世界与导出那一刻逐字节相同。
-        后置条件：返回非空字节串。
-        """
-        ...
-
     def read_wram(self) -> bytes:
         """数据集冻结用的只读口：返回 0xC000–0xDFFF，不推进世界。
 
@@ -101,9 +92,9 @@ class WorldPort(Protocol):
         ...
 
     def load_state(self, data: bytes) -> None:
-        """用 `save_state` 导出的字节串把模拟器**原样**恢复到那一刻。**不推进世界**。
+        """用调用方提供的字节串把模拟器恢复到起点。**不推进世界**。
 
         不在读档后 tick：读档本身已恢复画面与内存，多推一帧会让恢复点偏离存档点。
-        前置条件：`data` 是本世界 `save_state` 的产物（非空）。
+        前置条件：`data` 是本世界兼容的非空状态。
         """
         ...

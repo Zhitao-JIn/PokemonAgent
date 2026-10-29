@@ -51,7 +51,7 @@ def _finish(
     record = store_as(AgentRunRecord)
     if record_file.is_file() and not invalid:
         saved = RunOneRecord.model_validate_json(record_file.read_text(encoding="utf-8"))
-        record.run_id, record.branch = saved.run_id, saved.branch
+        record.run_id = saved.run_id
         record.invalid, record.error = saved.invalid, saved.error
     else:
         record.run_id = run_id
@@ -69,9 +69,7 @@ def _finish(
                 )
             )
         else:
-            stream = RunStream.load(
-                work / "trace", record.run_id, branch=record.branch or None, backend=backend
-            )
+            stream = RunStream.load(work / "trace", record.run_id, branch="main", backend=backend)
             replay_into_transcript(stream, models)
     return state
 

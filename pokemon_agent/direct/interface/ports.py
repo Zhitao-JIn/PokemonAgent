@@ -63,8 +63,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToGameToolResetReq,
-    FromHarnessToGameToolSaveStateReq,
-    FromHarnessToGameToolSaveStateResp,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallReq,
@@ -172,7 +170,7 @@ class GameToolPort(Protocol):
     这是第一跳（harness → 门面），入参与返回一律是信封；门面往里调 world
     走裸参数，那一跳不造信封。
 
-    `save_state` / `load_state` 读写模拟器完整状态；文件路径由 harness 给，文件操作在本层。
+    `load_state` 从 harness 给定的起点文件读取模拟器状态，文件操作在本层。
     """
 
     def get_action_space(
@@ -207,20 +205,10 @@ class GameToolPort(Protocol):
         """
         ...
 
-    def save_state(
-        self, req: FromHarnessToGameToolSaveStateReq
-    ) -> FromHarnessToGameToolSaveStateResp:
-        """把模拟器完整状态写到 `req.path`。**不推进世界**。
-
-        后置条件：`resp.path` 文件存在，`resp.size` 等于写入的字节数（> 0）。
-        失败：写文件失败原样抛出。
-        """
-        ...
-
     def load_state(self, req: FromHarnessToGameToolLoadStateReq) -> None:
         """从 `req.path` 读回模拟器完整状态。**不推进世界**。
 
-        前置条件：`req.path` 是 `save_state` 写出的文件。
+        前置条件：`req.path` 是本次运行使用的有效起点状态文件。
         失败：文件不存在或读失败原样抛出；服务端拒绝读档时抛 McpToolError。
         """
         ...

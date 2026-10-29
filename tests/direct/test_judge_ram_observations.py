@@ -112,7 +112,7 @@ def test_run_judge_and_result_grader_receive_the_same_numeric_evidence(tmp_path)
         ),
     )
     (trace / "judge-call.json").write_text(event.model_dump_json(), encoding="utf-8")
-    record = AgentRunRecord(run_id="r", work_dir=str(tmp_path), branch="main")
+    record = AgentRunRecord(run_id="r", work_dir=str(tmp_path))
     assert final_evidence(record, "local") == brain.prompt
 
 

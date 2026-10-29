@@ -6,6 +6,6 @@ from pydantic import BaseModel, Field
 
 
 class FromHarnessToGameToolLoadStateReq(BaseModel):
-    """**读哪一份**：由 `save_state` 写出的存档文件。"""
+    """**读哪一份**：启动或评测流程提供的存档文件。"""
 
     path: str = Field(min_length=1, description="存档文件路径")

@@ -1,3 +1,15 @@
+## 2026-10-29（702）—— 恢复体系移除后的小清理
+
+**改了什么**：移除 `capture_review.py` 中仅用于旧等待账核对的 `ReviewWaitAudit` / `audit_review`；删除 memory MCP 的无操作 `snapshot_root` 与 `memory_root` 参数及调用；切断 GameTool / MCP / WorldPort 的 `save_state` 链与 harness 信封导出；移除 `run.branch` 配置、RunState 可变 branch 与评测记录中的可变 branch，执行线固定为 `main`。保留 load_state、reset 的状态字节入口、数据集构建脚本直接调用的 emulator 存档，以及 trace 的 branch 定址和 `RunResult.branch`。
+
+**为什么这么改**：这些接口与配置只服务于已移除的图内恢复体系，继续保留会让无调用者的协议和已失效配置看起来仍可用；memory MCP 的两个路径参数在现行实现中不参与任何读写。
+
+**取舍**：不改 `injured_start.py`、`long_start.py`、`mid_starts.py` 中直接面向 emulator 的数据集构建存档。两个混合测试文件中只移除专测被删 `save_state` 接口的用例，相关保留行为断言不变；不删除源文件，由用户处理两个孤立 SaveState 信封文件。没有整份测试文件只覆盖被删接口，故两遍 pytest 均不需要 `--ignore` 路径。
+
+**影响面**：memory 与 world MCP 门面、WorldPort、GameToolPort、harness 配置与 run 收尾、评测 overlay/solver，以及依赖这些接口的测试替身与夹具；trace 定址和数据集文件不变。
+
+**验证**：基线 JUnit 为 2954 tests、0 failures、0 errors、72 skipped；最终全量与模拟删除后的两遍 JUnit 均为 2952 tests、0 failures、0 errors、72 skipped（减少的两项均为混合文件中的被删接口专测）。Ruff lint、import sorting、format 检查通过；提示词边界守卫 A–D 均为 `[ OK ]`；数据集 load/check 条数为 short_frozen 20、mid 5、long 1、retest5 20。
+
 ## 2026-10-29（706）—— 评测运行预算按样本接线
 
 **改了什么**：新增档位预算推导与配置默认值；中期、长期按样本 `max_steps` 写入运行预算和进程时限；短期保持配置值。有效预算写入单样本配置覆盖、`run.json` 与 `baseline_context.json`，并新增合成测试。

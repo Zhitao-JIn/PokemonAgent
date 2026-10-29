@@ -28,8 +28,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToGameToolResetReq,
-    FromHarnessToGameToolSaveStateReq,
-    FromHarnessToGameToolSaveStateResp,
 )
 from pokemon_agent.world import ActionSpace
 from pokemon_agent.world.action_space import ALL_BUTTONS
@@ -193,20 +191,6 @@ class WorldMcpTool:
             },
         )
         return FromHarnessToGameToolExecuteResp()
-
-    def save_state(
-        self, req: FromHarnessToGameToolSaveStateReq
-    ) -> FromHarnessToGameToolSaveStateResp:
-        """server 给 base64，**落盘在 client 这一侧**（路径是 client 的盘）。"""
-        body = self._client.call_tool_sync("save_state", {})
-        data = base64.b64decode(body["data"]["state_base64"])
-        path = Path(req.path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        tmp = path.with_suffix(path.suffix + ".tmp")
-        tmp.write_bytes(data)
-        tmp.replace(path)
-        assert path.stat().st_size == len(data) > 0
-        return FromHarnessToGameToolSaveStateResp(path=str(path), size=len(data))
 
     def read_wram(self) -> bytes:
         """经 MCP 读取数据集冻结所需的 WRAM，不推进世界。

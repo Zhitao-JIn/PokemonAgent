@@ -40,9 +40,7 @@ class _Harness:
 
 
 class _Result:
-    """`run_result.json` 只要求能序列化；分支名要给 `run.json`。"""
-
-    branch = "main"
+    """`run_result.json` 只要求能序列化。"""
 
     def model_dump_json(self, indent: int = 2) -> str:
         return "{}"
@@ -120,7 +118,7 @@ def test_the_long_tier_keeps_the_old_call_shape(tmp_path, monkeypatch) -> None:
     assert call["sample_id"] == "demo"
     assert call["start_task"].task_id == "demo" and call["start_task"].max_steps == 7
     assert "loop" not in overlay, "long 档不动配置开关"
-    assert overlay["run"] == {"run_id": "eval-demo", "branch": "main"}
+    assert overlay["run"] == {"run_id": "eval-demo"}
     assert game.start_state is not None
 
 

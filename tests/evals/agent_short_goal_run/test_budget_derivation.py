@@ -76,7 +76,6 @@ def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
             **base,
             **sample_overlay(
                 run_id="budget-test",
-                branch="main",
                 work=tmp_path / sample.sample_id,
                 sample=sample,
                 config=config,
@@ -89,14 +88,12 @@ def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
 
     short_budget = sample_overlay(
         run_id="short-test",
-        branch="main",
         work=tmp_path / "short",
         sample=short,
         config=config,
     )["budget"]
     mid_budget = sample_overlay(
         run_id="mid-test",
-        branch="main",
         work=tmp_path / "mid",
         sample=mid,
         config=config,

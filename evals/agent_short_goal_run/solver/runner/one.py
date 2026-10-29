@@ -104,8 +104,7 @@ def run_one(
     work.mkdir(parents=True, exist_ok=True)
 
     run_id = run_id_for(sample.sample_id, epoch)
-    branch = "main"
-    overlay = sample_overlay(run_id=run_id, branch=branch, work=work)
+    overlay = sample_overlay(run_id=run_id, work=work)
     if effective_budget is not None:
         overlay["budget"] = {
             key: effective_budget[key]
@@ -114,7 +113,7 @@ def run_one(
     overrides = loop_overrides(sample)
     if overrides:
         overlay["loop"] = overrides
-    sample_config, _digest = write_overlay(work / f"config-{branch}.json", overlay)
+    sample_config, _digest = write_overlay(work / "config-main.json", overlay)
     game = None
     stage = "build"
     try:
@@ -160,7 +159,7 @@ def run_one(
     finally:
         if game is not None:
             game.release_lease()
-    _record(work, run_id, branch=result.branch, budget=effective_budget)
+    _record(work, run_id, budget=effective_budget)
 
 
 def _task_for(sample: EvalSample) -> Task:
@@ -207,11 +206,10 @@ def _record(
     *,
     invalid: str = "",
     error: str = "",
-    branch: str = "",
     budget: dict[str, int] | None = None,
 ) -> None:
-    """写本条样本的批跑小结。`branch` 给 scorer 定位 langfuse trace（按 branch 寻址）。"""
-    payload = {"run_id": run_id, "invalid": invalid, "error": error, "branch": branch}
+    """写本条样本的批跑小结。trace 执行线固定为 main。"""
+    payload = {"run_id": run_id, "invalid": invalid, "error": error}
     if budget is not None:
         payload["effective_budget"] = budget
     (work / RUN_RECORD).write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")

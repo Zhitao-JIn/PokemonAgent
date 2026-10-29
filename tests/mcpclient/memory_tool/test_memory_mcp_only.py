@@ -52,7 +52,7 @@ def test_build_real_without_memory_url_fails_at_assembly(
 
 def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_path: Path) -> None:
     """记忆与召回均走 MCP，客户端不接触服务端本地路径。"""
-    with memory_server_context(tmp_path / "server", tmp_path / "client") as (capability, tool):
+    with memory_server_context(tmp_path / "server") as (capability, tool):
         stored = tool.memorize(FromHarnessToMemoryToolMemorizeReq(records=[act(1)]))
         recalled = tool.recall(
             FromHarnessToMemoryToolRecallReq(query="", conditions={"episode_id": "episode"})

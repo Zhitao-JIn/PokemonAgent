@@ -25,8 +25,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToGameToolResetReq,
-    FromHarnessToGameToolSaveStateReq,
-    FromHarnessToGameToolSaveStateResp,
 )
 from pokemon_agent.world import ActionSpace, Facts, TaskObservation, TaskScene
 
@@ -78,16 +76,6 @@ class _Game:
 
     def evolve(self, req: FromHarnessToGameToolEvolveReq) -> None:
         """确定性假世界不自行演化；观测随 perceive 推进。"""
-
-    def save_state(
-        self, req: FromHarnessToGameToolSaveStateReq
-    ) -> FromHarnessToGameToolSaveStateResp:
-        """假世界的"完整状态"就是两个计数器；写成 json，读回后恢复点与存档点相同。"""
-        path = Path(req.path)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        data = json.dumps({"frames": self._frames, "presses": self._presses}).encode()
-        path.write_bytes(data)
-        return FromHarnessToGameToolSaveStateResp(path=str(path), size=len(data))
 
     def load_state(self, req: FromHarnessToGameToolLoadStateReq) -> None:
         state = json.loads(Path(req.path).read_bytes())

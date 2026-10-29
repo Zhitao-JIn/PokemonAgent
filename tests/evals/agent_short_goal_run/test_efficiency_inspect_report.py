@@ -27,7 +27,7 @@ def saved_trace(work_dir: str):
 
     async def solve(state, generate):
         record = store_as(AgentRunRecord)
-        record.run_id, record.branch, record.work_dir = "run", "main", work_dir
+        record.run_id, record.work_dir = "run", work_dir
         return state
 
     return solve

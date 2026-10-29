@@ -114,7 +114,7 @@ def test_recall_request_keeps_default_and_accepts_none() -> None:
 
 
 def test_mcp_default_is_eight_and_null_keeps_all(tmp_path: Path) -> None:
-    with memory_server_context(tmp_path / "server", tmp_path / "client") as (capability, tool):
+    with memory_server_context(tmp_path / "server") as (capability, tool):
         capability.memorize([act(step) for step in range(10)])
 
         default = tool.recall(

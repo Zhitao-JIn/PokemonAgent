@@ -62,7 +62,7 @@ def collect(
     sample_config, _ = write_overlay(
         out / "config-sample.json",
         {
-            **sample_overlay(run_id=run_id, branch="main", work=out),
+            **sample_overlay(run_id=run_id, work=out),
             "budget": {"max_total_actions": steps},
         },
     )

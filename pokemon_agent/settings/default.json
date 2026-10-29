@@ -1,5 +1,5 @@
 {
-  "run": {"run_id": "local", "branch": "main"},
+  "run": {"run_id": "local"},
   "models": {
     "text":   {"model": "qwen3.8-flash", "temperature": 0.3, "max_tokens": 25600, "timeout_s": 10, "thinking": false},
     "judge":  {"model": "qwen3.8-flash", "temperature": 0.0, "max_tokens": 25600, "timeout_s": 45, "thinking": false},

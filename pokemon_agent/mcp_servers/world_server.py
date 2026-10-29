@@ -135,12 +135,6 @@ def perceive_task() -> dict[str, Any]:
 
 
 @mcp.tool()
-def save_state() -> dict[str, Any]:
-    """导出模拟器完整状态（base64）。**不推进世界**——存档点即此刻。"""
-    return envelope(data={"state_base64": base64.b64encode(_w().save_state()).decode("ascii")})
-
-
-@mcp.tool()
 def read_wram() -> dict[str, Any]:
     """数据集冻结用的只读 WRAM 导出（8192 字节 base64），不占租约、不推进世界。"""
     return envelope(data={"wram_base64": base64.b64encode(_w().read_wram()).decode("ascii")})
@@ -215,7 +209,7 @@ def step(
 
 @mcp.tool()
 def load_state(state_base64: str, client_id: str | None = None) -> dict[str, Any]:
-    """用 `save_state` 的产物把模拟器原样恢复到那一刻。**不 tick**。"""
+    """用调用方提供的起点字节把模拟器原样恢复。**不 tick**。"""
     denied = _take_lease(client_id)
     if denied is not None:
         return denied
