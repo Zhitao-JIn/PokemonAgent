@@ -48,11 +48,13 @@ provider 的选择由 `build_llm_providers()` 完成。
 from __future__ import annotations
 
 import base64
+import inspect
 import io
 import json
 import math
 import os
 import pathlib
+import time
 import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
@@ -970,9 +972,156 @@ class OpenAIProvider(_MultimodalMixin, _OpenAICompatibleBase):
         }
 
 
+# ---- 执行方桥 ----
+
+
+class ExecutorBridgeProvider:
+    """通过请求、回复文件让执行方会话实时提供模型输出。"""
+
+    PROVIDER_NAME: str = "executor"
+    multimodal: bool = True
+    model_name: str
+
+    def __init__(
+        self, model: str, *, temperature: float, timeout: float = 45, **kwargs: object
+    ) -> None:
+        del temperature, timeout
+        bridge_dir = os.environ.get("EXECUTOR_BRIDGE_DIR")
+        if not bridge_dir:
+            raise RuntimeError("EXECUTOR_BRIDGE_DIR 未设置，无法初始化执行方桥")
+        self._root = pathlib.Path(bridge_dir).expanduser().resolve()
+        self._timeout_s = float(os.environ.get("EXECUTOR_BRIDGE_TIMEOUT_S", "3600"))
+        self._model = model
+        self.model_name = model
+        self._thinking = bool(kwargs.get("thinking", False))
+
+    def complete(self, req: LlmCompleteReq, *, timeout_s: float | None = None) -> LlmCompleteResp:
+        del timeout_s
+        text = self._exchange(
+            "complete", req.prompt, self._thinking if req.thinking is None else req.thinking, []
+        )
+        return LlmCompleteResp(text=text, truncated=False)
+
+    def describe(self, req: VisionDescribeReq) -> VisionDescribeResp:
+        for encoded in req.images:
+            header, separator, payload = encoded.partition(",")
+            if not separator or "base64" not in header:
+                raise ValueError("执行方桥只接受 PNG base64 data URI 图片")
+            if "image/png" not in header:
+                raise ValueError("执行方桥图片必须是 PNG data URI")
+        text = self._exchange("describe", req.prompt, self._thinking, req.images)
+        return VisionDescribeResp(text=text, truncated=False)
+
+    def _exchange(
+        self, request_type: str, prompt: str, thinking: bool | None, encoded_images: list[str]
+    ) -> str:
+        """发出一条请求、等候配对回复并记下往返账。"""
+        requests = self._root / "requests"
+        requests.mkdir(parents=True, exist_ok=True)
+        existing_sequences = [
+            int(path.name.split("-", 1)[0])
+            for path in requests.glob("*.json")
+            if path.name.split("-", 1)[0].isdigit()
+        ]
+        sequence = max(existing_sequences, default=0) + 1
+        role = _executor_role()
+        started_at = time.time()
+        request = self._write_request(
+            sequence, role, request_type, started_at, prompt, thinking, encoded_images
+        )
+        response_path = self._wait_for_response(sequence)
+        response = json.loads(response_path.read_text(encoding="utf-8"))
+        if not isinstance(response, dict) or not isinstance(response.get("text"), str):
+            raise ValueError(f"执行方桥回复 {sequence} 必须是包含字符串 text 的 JSON 对象")
+        ended_at = time.time()
+        self._append_log(sequence, role, started_at, ended_at, request, response_path)
+        return response["text"]
+
+    def _write_request(
+        self,
+        sequence: int,
+        role: str,
+        request_type: str,
+        started_at: float,
+        prompt: str,
+        thinking: bool | None,
+        encoded_images: list[str],
+    ) -> dict[str, object]:
+        """落盘请求正文与图片文件，并返回日志所需的请求对象。"""
+        image_dir = self._root / "images"
+        image_dir.mkdir(parents=True, exist_ok=True)
+        image_names: list[str] = []
+        for index, data_uri in enumerate(encoded_images):
+            _, _, payload = data_uri.partition(",")
+            image_name = f"{sequence}-{index}.png"
+            (image_dir / image_name).write_bytes(base64.b64decode(payload))
+            image_names.append(image_name)
+        request = {
+            "sequence": sequence,
+            "timestamp": started_at,
+            "type": request_type,
+            "role": role,
+            "prompt": prompt,
+            "thinking": thinking,
+            "images": image_names,
+            "model": self._model,
+        }
+        (self._root / "requests" / f"{sequence}-{role}.json").write_text(
+            json.dumps(request, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        return request
+
+    def _wait_for_response(self, sequence: int) -> pathlib.Path:
+        """使用桥自身超时等待此序号的回复文件。"""
+        responses = self._root / "responses"
+        responses.mkdir(parents=True, exist_ok=True)
+        response_path = responses / f"{sequence}.json"
+        deadline = time.monotonic() + self._timeout_s
+        while not response_path.exists():
+            if time.monotonic() >= deadline:
+                raise ToolTimeout(f"执行方桥等待回复超时（序号 {sequence}，{self._timeout_s:g}s）")
+            time.sleep(min(0.05, max(0.001, deadline - time.monotonic())))
+
+        return response_path
+
+    def _append_log(
+        self,
+        sequence: int,
+        role: str,
+        started_at: float,
+        ended_at: float,
+        request: dict[str, object],
+        response_path: pathlib.Path,
+    ) -> None:
+        """追加这次往返的时间与字节数。"""
+        log_entry = {
+            "sequence": sequence,
+            "role": role,
+            "started_at": started_at,
+            "ended_at": ended_at,
+            "request_bytes": len(json.dumps(request, ensure_ascii=False).encode("utf-8")),
+            "response_bytes": response_path.stat().st_size,
+        }
+        with (self._root / "log.jsonl").open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
+
+
+def _executor_role() -> str:
+    """由 Brain 的公开调用点方法名推断当前请求角色。"""
+    roles = {"choose", "plan", "decompose", "judge", "verify", "summarize", "summarize_run"}
+    for frame in inspect.stack()[2:]:
+        if (
+            frame.function in roles
+            and frame.frame.f_globals.get("__name__") == "pokemon_agent.brain.brain"
+        ):
+            return frame.function
+    return "unknown"
+
+
 # ---- 选型表：型号名 → 厂商类（0914 起） ----
 #
-_PROVIDER_PREFIXES: tuple[tuple[str, type[_OpenAICompatibleBase]], ...] = (
+_PROVIDER_PREFIXES: tuple[tuple[str, type], ...] = (
+    ("executor", ExecutorBridgeProvider),
     ("deepseek", DeepSeekProvider),
     ("doubao", ArkProvider),
     ("qwen", QwenProvider),
