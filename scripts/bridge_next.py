@@ -6,10 +6,15 @@ import argparse
 import json
 import os
 import pathlib
+import sys
 import time
 
 
 def main() -> int:
+    # Windows 控制台默认 GBK，打印中文提示词会抛 UnicodeEncodeError；统一用 UTF-8 输出
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--harness-pid", type=int)
     parser.add_argument("--timeout", type=float, default=None)

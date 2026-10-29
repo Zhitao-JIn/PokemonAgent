@@ -61,7 +61,9 @@ def test_complete_and_describe_exchange_prompt_images_and_monotonic_sequence(
     encoded = "data:image/png;base64," + base64.b64encode(png).decode("ascii")
     worker = threading.Thread(target=_answer_next, args=(tmp_path, "seen frame", seen))
     worker.start()
-    description = provider.describe(VisionDescribeReq(images=[encoded], prompt="describe frame"))
+    description = provider.describe(
+        VisionDescribeReq(images=[encoded], prompt="describe frame"), timeout_s=0.001
+    )
     worker.join()
 
     assert completion.text == '{"action":"a"}'

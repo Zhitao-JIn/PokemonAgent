@@ -1,3 +1,15 @@
+## 2026-10-29（707b）—— 执行方桥修正：describe 接受 timeout_s，bridge_next 输出 UTF-8
+
+**改了什么**：`ExecutorBridgeProvider.describe` 增加仅限关键字的 `timeout_s` 参数并忽略它（与 `complete` 和其他 provider 的签名一致）；`scripts/bridge_next.py` 启动时把标准输出与错误输出重设为 UTF-8；既有的 describe 合成测试改为带 `timeout_s` 调用，作为回归用例。
+
+**为什么这么改**：桥的冒烟测试（样本 `knowledge_door_transition`）发现 judge 环节带图的请求走 `describe(req, timeout_s=...)`，而桥的 `describe` 没有这个参数，抛 `TypeError`，trace 里记 2 次 `call_failed`、1 次 `call_exhausted` 与 1 次 `task_error`（`MaxRetriesExceeded: [judge] gave up after 2 attempts`）；样本因机械判据只看游戏状态仍然通过，所以执行方的汇报里没有发现，`model_calls_scorer` 的 6 与桥账的 4 之差也由此而来。另外 Windows 控制台默认 GBK，打印中文提示词会抛 `UnicodeEncodeError`。
+
+**取舍**：只改签名与输出编码，不改请求文件格式与回复协议；不为 `describe` 另设超时。
+
+**影响面**：仅 `pokemon_agent/brain/providers.py` 里桥 provider 的一个方法签名、`scripts/bridge_next.py`、一个既有测试的调用方式与本日志；其他 provider 与 harness 不变。
+
+**验证**：本条由设计侧提交，未在设计侧环境运行 pytest；由用户在本机跑全量验证，预期 `tests` 与 707 合并后相同（2962 加上之后合入的变化，以实测为准）、`failures=0`、`errors=0`。
+
 ## 2026-10-29（707）—— 执行方桥：让执行方会话担任 harness 的模型
 
 **改了什么**：新增 `ExecutorBridgeProvider`，用请求、回复文件在真实模型调用处等待执行方作答；新增 `bridge_next.py` 与 `bridge_reply.py`，并覆盖文本、多模态图片、超时、序号与命令行为的合成测试。

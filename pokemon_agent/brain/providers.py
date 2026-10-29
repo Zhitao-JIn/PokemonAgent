@@ -1002,7 +1002,10 @@ class ExecutorBridgeProvider:
         )
         return LlmCompleteResp(text=text, truncated=False)
 
-    def describe(self, req: VisionDescribeReq) -> VisionDescribeResp:
+    def describe(
+        self, req: VisionDescribeReq, *, timeout_s: float | None = None
+    ) -> VisionDescribeResp:
+        del timeout_s  # 桥用自己的等待上限，忽略调用点为远程 API 设的短超时
         for encoded in req.images:
             header, separator, payload = encoded.partition(",")
             if not separator or "base64" not in header:
