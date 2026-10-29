@@ -37,6 +37,7 @@ from pokemon_agent.schemas.harness import (
     TraceKind,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, GoalEntry, RunResult
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID
 
 from .run_done import settle_run
 from .run_result import build as build_result
@@ -95,6 +96,7 @@ def new_run(
     graph: CompiledStateGraph,
     *,
     run_id: str,
+    campaign_id: str = DEFAULT_CAMPAIGN_ID,
     goals: list[Task],
     run_goal: Goal | None = None,
     sample_id: str = "",
@@ -142,6 +144,7 @@ def new_run(
 
     state = RunState(
         run_id=run_id,
+        campaign_id=campaign_id,
         run_goal=goal,
         goals=initial_plan(goals, frozen_tasks),
     )

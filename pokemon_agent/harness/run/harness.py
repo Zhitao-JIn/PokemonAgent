@@ -39,6 +39,7 @@ from langgraph.graph.state import CompiledStateGraph
 from pokemon_agent.brain import Goal, Task
 from pokemon_agent.schemas.harness import TraceEvent
 from pokemon_agent.schemas.harness.domain import RunResult
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID
 
 from .run_entry import new_run
 from .runtime import RunRuntime
@@ -75,6 +76,7 @@ class RunHarness:
         goals: list[Task],
         run_goal: Goal | None = None,
         *,
+        campaign_id: str = DEFAULT_CAMPAIGN_ID,
         sample_id: str = "",
         frozen_tasks: dict[str, list[Task]] | None = None,
     ) -> RunResult:
@@ -97,6 +99,7 @@ class RunHarness:
             self.deps,
             self._graph,
             run_id=run_id,
+            campaign_id=campaign_id,
             goals=goals,
             run_goal=run_goal,
             sample_id=sample_id,

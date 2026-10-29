@@ -4,13 +4,14 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain.goal_entry import GoalEntry
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory
 
 
 class FromHarnessToBrainToolSummarizeRunReq(Settled, BaseModel):
     """正常收尾的 run 蒸馏请求；来源章由 harness 给定。"""
 
     run_id: str
+    campaign_id: str = Field(default=DEFAULT_CAMPAIGN_ID)
     run_goal: str
     goals: list[GoalEntry]
     episode_memories: list[EpisodeMemory] = Field(min_length=1)

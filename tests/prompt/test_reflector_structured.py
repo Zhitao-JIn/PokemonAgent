@@ -51,6 +51,7 @@ def test_reflector_preserves_the_full_record_without_a_brain(path: Path) -> None
         "step": 7,
         "episode_id": "ep",
         "task_id": "",
+        "task_goal_id": "",
         "run_id": "",
         "before_frame": None,
         "after_frame": None,

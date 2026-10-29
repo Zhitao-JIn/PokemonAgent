@@ -1,3 +1,10 @@
+## 2026-10-29（713）—— 记忆存盘目标标识统一并加入 campaign_id
+**改了什么**：EpisodeMemory.goal_id 改为 episode_goal_id；TaskMemory.entry_id 改为 task_goal_id；ActMemory 增加 task_goal_id；RunMemory 增加 campaign_id，并从 new_run/RunHarness.run 传递到摘要与落盘。同步 recall 元数据、条件键、prompt 记录镜像和记忆写账正文过滤，并更新相关测试。
+**为什么这么改**：存盘记录需区分逻辑目标与单次执行，补齐 act 到 task 目标的归属，并让 run 记忆具备 campaign 归属。
+**取舍**：id 值保持原样；不兼容读取旧键；campaign_id 默认值为 "default"。冻结数据与 legacy_requests 保持原样。仓库中已无 state_schema_hash 守卫，故无守卫常量变化。
+**影响面**：EpisodeMemory、TaskMemory、ActMemory、RunMemory 的存盘字段名变化；write_episode_memory 正文键名改为 episode_goal_id，write_task_memory 正文键名改为 task_goal_id；RunState 新增 campaign_id（默认 "default"）。仓库中已无 state_schema_hash 守卫，故无守卫常量变化。
+**验证**：全量 pytest 为 2966 tests、0 failures、0 errors、72 skipped；ruff check、ruff format --check 通过；prompt boundary 守卫 A–D 均为 `[ OK ]`。
+
 ## 2026-10-29（712）—— world reset 精简：删除死参数
 **改了什么**：`WorldPort.reset` 与 `PyBoyWorld.reset` 只保留可选关键字 `start_state`；删除 `_Task`，改用 `_reset_done` 维护 reset 前置断言。收缩 GameToolPort、world MCP reset、`WorldMcpTool.reset`，移除 `start_task` / `start_task_for` 与评测侧引导任务，并同步依赖测试。
 **为什么这么改**：reset 原先收取的任务字段写入 `_Task` 后没有读取；调用方也只传占位值。删除无效参数，避免世界接口携带不参与世界行为的任务信息。

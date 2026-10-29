@@ -6,11 +6,14 @@ from pydantic import BaseModel, Field
 
 from .task_memory import MemoryIndex
 
+DEFAULT_CAMPAIGN_ID = "default"
+
 
 class RunMemory(BaseModel):
     """本 run 全部 EpisodeMemory 的蒸馏正文与 harness 来源章。"""
 
     run_id: str = Field(description="所属 run 的标识符")
+    campaign_id: str = Field(default=DEFAULT_CAMPAIGN_ID, description="所属 campaign 的标识符")
     run_goal: str = Field(description="本 run 的目标文本")
     episodes: int = Field(ge=0, description="本 run 的局数")
     succeeded: int = Field(ge=0, description="本 run 的成功局数")

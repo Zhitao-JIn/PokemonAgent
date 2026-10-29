@@ -12,7 +12,8 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import RunSummarizer
-from pokemon_agent.direct.trace import TraceTool
+from pokemon_agent.direct.trace import TraceTool, parse
+from pokemon_agent.direct.trace.content import WriteRunMemoryContent
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.harness.run.run_graph import compile_run_graph
 from pokemon_agent.harness.run.run_state import RunState
@@ -159,6 +160,7 @@ def test_run_summary_writes_run_memory_with_source_chapter_stamped_by_harness(
     memory = summarize_run(state, runtime)["run_memory"]
 
     assert memory.run_id == state.run_id
+    assert memory.campaign_id == "default"
     assert memory.run_goal == state.run_goal.goal
     assert (memory.episodes, memory.succeeded, memory.acts_used) == (2, 1, 11)
     assert memory.termination == "stalled"
@@ -174,10 +176,11 @@ def test_run_summary_cells_run_after_done_in_a_full_graph_run(
     if actions_exhausted:
         reconfigure(fake.run_rt, budget={"max_total_actions": 0})
 
-    fake.harness.run("r1", [GOAL])
+    fake.harness.run("r1", [GOAL], campaign_id="c1")
     events = fake.trace.read_events({})
 
     assert len(fake.memory.runs) == 1
+    assert fake.memory.runs[0].campaign_id == "c1"
     assert sum(event.kind == "write_run_memory" for event in events) == 1
     assert events[-1].kind == "run_end"
     assert any(event.kind == "read_run_memory" for event in events) == (not actions_exhausted)
@@ -185,3 +188,7 @@ def test_run_summary_cells_run_after_done_in_a_full_graph_run(
         assert fake.memory.runs[0].termination == "actions_exhausted"
     else:
         assert fake.memory.runs[0].summary == "run summary"
+    write = next(event for event in events if event.kind == "write_run_memory")
+    parsed = parse(write)
+    assert isinstance(parsed.content, WriteRunMemoryContent)
+    assert parsed.content.summary == fake.memory.runs[0].summary

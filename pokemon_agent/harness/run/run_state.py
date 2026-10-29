@@ -30,7 +30,7 @@ from pokemon_agent.schemas.harness.domain import (
     Settled,
     Termination,
 )
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory, RunMemory
 from pokemon_agent.world import TaskObservation
 
 
@@ -53,6 +53,7 @@ class RunState(Settled, BaseModel):
     planning_rounds_used: int = Field(default=0, ge=0)
 
     run_id: str = Field(description="本 run 标识，trace 按它分组")
+    campaign_id: str = Field(default=DEFAULT_CAMPAIGN_ID, description="所属 campaign 的标识")
     run_goal: Goal = Field(description="run 级总目标——review_and_judge 问模型的靶子")
     goals: list[GoalEntry] = Field(description="目标表（表序 = 派发顺序；至多一条 RUNNING）")
 

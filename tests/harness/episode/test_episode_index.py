@@ -31,11 +31,11 @@ class _RecordingMemory(_Memory):
         return response.model_copy(update={"items": [*response.items, unrelated]})
 
 
-def _memory(run: str, episode: str, goal: str, goal_id: str = "g") -> EpisodeMemory:
+def _memory(run: str, episode: str, goal: str, episode_goal_id: str = "g") -> EpisodeMemory:
     return EpisodeMemory(
         run_id=run,
         run_goal=goal,
-        goal_id=goal_id,
+        episode_goal_id=episode_goal_id,
         episode_id=episode,
         goal="局目标",
         steps=1,
@@ -88,26 +88,30 @@ def test_episode_index_excludes_current_episode_other_goals_and_other_runs(
         "earlier",
         "different-run-goal-text",
     ]
-    assert memory.requests[0].conditions == {"run_id": "r1", "goal_id": "g"}
+    assert memory.requests[0].conditions == {"run_id": "r1", "episode_goal_id": "g"}
     assert memory.requests[0].limit == 10**6
-    assert all(entry.run_id == "r1" and entry.goal_id == "g" for entry in context.episode_index)
+    assert all(
+        entry.run_id == "r1" and entry.episode_goal_id == "g" for entry in context.episode_index
+    )
 
 
-def test_an_empty_run_goal_does_not_disable_goal_identity_lookup(tmp_path: Path) -> None:
+def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_path: Path) -> None:
     state, memory = _state(""), _RecordingMemory()
     memory.episodes = [_memory("r1", "earlier", "")]
 
     context, trace = _retrieve(state, memory, tmp_path)
 
-    assert memory.requests[0].conditions == {"run_id": "r1", "goal_id": "g"}
+    assert memory.requests[0].conditions == {"run_id": "r1", "episode_goal_id": "g"}
     assert [entry.episode_id for entry in context.episode_index] == ["earlier"]
     events = [parse(event) for event in trace.read_events()]
     assert len(events) == 1
-    assert events[0].content.query == "run_id=r1 goal_id=g"
+    assert events[0].content.query == "run_id=r1 episode_goal_id=g"
     assert events[0].content.refs == ["earlier"]
 
 
-def test_episode_index_account_records_run_and_goal_identity_query_and_refs(tmp_path: Path) -> None:
+def test_episode_index_account_records_run_and_episode_goal_identity_query_and_refs(
+    tmp_path: Path,
+) -> None:
     goal, memory = "通关 第一 道馆", _RecordingMemory()
     memory.episodes = [
         _memory("r1", "current", goal),
@@ -122,5 +126,5 @@ def test_episode_index_account_records_run_and_goal_identity_query_and_refs(tmp_
     assert events[0].kind == "read_episode_memory"
     assert events[0].meta.source == "retrieve_episode_index"
     assert events[0].meta.step == 3 and events[0].meta.episode_id == "current"
-    assert events[0].content.query == "run_id=r1 goal_id=g"
+    assert events[0].content.query == "run_id=r1 episode_goal_id=g"
     assert events[0].content.refs == ["earlier"]

@@ -158,6 +158,7 @@ def test_verify_and_episode_summary_can_use_opposite_switches(isolated_http: Fak
             episode_id="e",
             run_id="r",
             run_goal="g",
+            episode_goal_id="g",
             goal="g",
             termination="goal_done",
             steps=1,
@@ -221,7 +222,7 @@ def summary_requests() -> tuple[
     task_req = FromHarnessToBrainToolSummarizeTaskReq(
         entries=[act],
         verdicts=[],
-        entry_id="entry",
+        task_goal_id="entry",
         task_id="t",
         episode_id="e",
         run_id="r",

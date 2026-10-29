@@ -4,6 +4,7 @@ __all__ = [
     "SNAPSHOT_BLIND",
     "EpisodeMemory",
     "RunMemory",
+    "DEFAULT_CAMPAIGN_ID",
     "KnowledgeRecord",
     "ActMemory",
     "TaskMemory",
@@ -17,3 +18,4 @@ from .datastore import (
     RunMemory,
     TaskMemory,
 )
+from .datastore.run_memory import DEFAULT_CAMPAIGN_ID

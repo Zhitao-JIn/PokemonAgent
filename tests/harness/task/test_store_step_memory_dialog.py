@@ -114,6 +114,7 @@ def test_script_call_carries_observations_and_outcome_into_memory() -> None:
 
     payload = _store(state, memory, trace)
 
+    assert payload["task_goal_id"] == state.entry_id
     assert payload["outcome"] == {"ok": True, "code": "ok", "summary": "对话推到底", "reason": ""}
     assert len(payload["observations"]) == 1
     assert payload["observations"][0]["dialog_text"] == "第二行"
