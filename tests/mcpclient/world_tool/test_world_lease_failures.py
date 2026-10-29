@@ -5,13 +5,12 @@ from typing import Any
 
 import pytest
 
-from pokemon_agent.brain.interface import Action, ActionSegment, Task
+from pokemon_agent.brain.interface import Action, ActionSegment
 from pokemon_agent.mcpclient.client import McpToolError
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
     FromHarnessToGameToolLoadStateReq,
-    FromHarnessToGameToolResetReq,
 )
 
 
@@ -19,10 +18,7 @@ from pokemon_agent.schemas.harness import (
 def test_other_client_cannot_silently_succeed_while_world_is_leased(
     tool: WorldMcpTool, client: Any, world: Any, tmp_path: Path, operation: str
 ) -> None:
-    request = FromHarnessToGameToolResetReq(
-        task=Task(task_id="t1", goal="g", success_criteria="c", max_steps=10)
-    )
-    tool.reset(request)
+    tool.reset()
     other = WorldMcpTool(client, client_id="other-process")
     path = tmp_path / "start.state"
     path.write_bytes(b"OTHER")
@@ -30,7 +26,7 @@ def test_other_client_cannot_silently_succeed_while_world_is_leased(
 
     with pytest.raises(McpToolError, match="rejected"):
         if operation == "reset":
-            other.reset(request)
+            other.reset()
         elif operation == "load_state":
             other.load_state(FromHarnessToGameToolLoadStateReq(path=str(path)))
         elif operation == "press":
@@ -47,5 +43,5 @@ def test_other_client_cannot_silently_succeed_while_world_is_leased(
 
     assert world.calls == calls_before
     tool.release_lease()
-    other.reset(request)
+    other.reset()
     assert world.calls[-1][0] == "reset"

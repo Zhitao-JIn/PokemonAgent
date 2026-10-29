@@ -49,7 +49,7 @@ def _world_with_fake_pyboy(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> t
 
 def _reset_world(world: Any, fake: _PyBoy) -> None:
     """经公开 reset 准备，然后清空假件记录。"""
-    world.reset(task_id="t", goal="g", success_criteria="c", max_steps=5, start_state=b"\x00")
+    world.reset(start_state=b"\x00")
     fake.buttons.clear()
     fake.ticks.clear()
     fake.loaded.clear()
@@ -77,26 +77,6 @@ def test_missing_rom_fails_before_simulator_construction(
         module.PyBoyWorld(str(tmp_path / "missing.rom"), state_path=None)
 
     assert calls == []
-
-
-@pytest.mark.parametrize("max_steps", [0, -1])
-def test_reset_rejects_nonpositive_step_limits_before_loading(
-    max_steps: int, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    world, fake = _world_with_fake_pyboy(tmp_path, monkeypatch)
-
-    with pytest.raises(AssertionError, match="max_steps"):
-        world.reset(
-            task_id="t",
-            goal="g",
-            success_criteria="c",
-            max_steps=max_steps,
-            start_state=b"\x00",
-        )
-
-    assert fake.loaded == []
-    assert fake.ticks == []
-    assert fake.buttons == []
 
 
 @pytest.mark.parametrize("entry", ["step", "perceive_task", "get_action_space"])

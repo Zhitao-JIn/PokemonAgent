@@ -26,7 +26,6 @@ from pokemon_agent.harness import RunHarness, RunRuntime
 from pokemon_agent.harness.episode import episode_entry
 from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run import compile_run_graph
-from pokemon_agent.harness.run.run_entry import start_task_for
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
@@ -132,13 +131,10 @@ class _Memory:
 
 
 class _Game:
-    """世界端桩：记下 reset 收到的 `Task`，perceive 回一帧恒定起点画面（不判停）。"""
+    """世界端桩：perceive 回一帧恒定起点画面（不判停）。"""
 
-    def __init__(self) -> None:
-        self.reset_tasks: list[Task] = []
-
-    def reset(self, req) -> None:
-        self.reset_tasks.append(req.task)
+    def reset(self) -> None:
+        pass
 
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         return FromHarnessToGameToolPerceiveTaskResp(
@@ -215,37 +211,6 @@ def test_an_empty_plan_is_built_by_the_planner_under_the_run_goal(tmp_path, monk
     assert "knowledge_shop_interaction" not in _episode_goal_ids(events)
 
 
-def test_the_reset_task_is_synthesised_from_the_run_goal_when_the_plan_is_empty(
-    tmp_path, monkeypatch
-) -> None:
-    """空表且没给 `start_task`：reset 用 `start_task_for` 合成的引导 Task（`max_steps=1`）。"""
-    harness, game = _harness(tmp_path, monkeypatch, planner=_Planner(), judger=_Judger(done_on=1))
-
-    harness.run(RUN_ID, [], run_goal=RUN_GOAL)
-
-    assert [
-        (task.task_id, task.goal, task.success_criteria, task.max_steps)
-        for task in game.reset_tasks
-    ] == [(RUN_ID, RUN_GOAL.goal, RUN_GOAL.criteria, 1)]
-
-
-def test_an_explicit_start_task_wins_over_the_synthetic_one(tmp_path, monkeypatch) -> None:
-    """给了 `start_task` 就用它——调用方的 `initial_state_hint` 只能从这里进来。"""
-    start_task = Task(
-        task_id="knowledge_shop_interaction",
-        goal="和两位 NPC 说话",
-        success_criteria="两人都说过",
-        max_steps=12,
-        initial_state_hint="站在商店门口",
-    )
-    harness, game = _harness(tmp_path, monkeypatch, planner=_Planner(), judger=_Judger(done_on=1))
-
-    harness.run(RUN_ID, [], run_goal=RUN_GOAL, start_task=start_task)
-
-    assert game.reset_tasks == [start_task]
-    assert _episode_goal_ids(_events(tmp_path)) == [f"plan-{RUN_ID}-1"]
-
-
 def test_missing_both_a_goal_table_and_a_run_goal_is_a_contract_violation(
     tmp_path, monkeypatch
 ) -> None:
@@ -257,9 +222,9 @@ def test_missing_both_a_goal_table_and_a_run_goal_is_a_contract_violation(
 
 
 def test_the_old_path_still_derives_the_run_goal_from_the_table(tmp_path, monkeypatch) -> None:
-    """`goals` 非空、`run_goal` 缺省：仍按表文字拼总目标，reset 用表序第一条。"""
+    """`goals` 非空、`run_goal` 缺省：仍按表文字拼总目标。"""
     task = Task(task_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3)
-    harness, game = _harness(
+    harness, _game = _harness(
         tmp_path, monkeypatch, planner=_Planner(new_goals=()), judger=_Judger(done_on=1)
     )
 
@@ -271,7 +236,6 @@ def test_the_old_path_still_derives_the_run_goal_from_the_table(tmp_path, monkey
     )
     assert (run_start.run_goal, run_start.run_criteria) == ("依次完成：走到草丛", "进草地")
     assert run_start.goals == ["走到草丛"]
-    assert game.reset_tasks == [task]
     assert _episode_goal_ids(events) == ["g1"]
     assert result.termination == Termination.GOAL_DONE
 
@@ -301,16 +265,3 @@ def test_a_planner_that_never_adds_goals_ends_at_planning_exhaustion(tmp_path, m
     assert _episode_goal_ids(_events(tmp_path)) == []
     assert planner.calls == 2, "两次规划轮各问一次；第三次进 plan_run 时预算已满，不再问模型"
     assert judger.asked == 2, "每次 planner 无新增都回 judge 复问一次"
-
-
-def test_start_task_for_carries_the_run_goal_with_the_minimal_budget() -> None:
-    """合成引导 Task：id 用 run_id、文字取自 run goal、`max_steps` 取世界端口下界 1。"""
-    task = start_task_for("r9", Goal(goal="总目标", criteria="总判据"))
-
-    assert (task.task_id, task.goal, task.success_criteria, task.max_steps) == (
-        "r9",
-        "总目标",
-        "总判据",
-        1,
-    )
-    assert task.initial_state_hint == ""

@@ -129,13 +129,7 @@ def open_world(
             watch=False,
             speed=0,
         )
-        world.reset(
-            task_id=task_id,
-            goal="deterministic oracle",
-            success_criteria="oracle route completes",
-            max_steps=2000,
-            start_state=world_or_state if isinstance(world_or_state, bytes) else None,
-        )
+        world.reset(start_state=world_or_state if isinstance(world_or_state, bytes) else None)
         owns_world = True
     return world, OracleConsole(world), owns_world
 

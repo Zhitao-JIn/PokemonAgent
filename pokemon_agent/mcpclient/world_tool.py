@@ -1,7 +1,7 @@
 """`GameToolPort` 的 MCP 远程门面：世界住在另一个进程时，harness 侧拿到的还是
 同一张口。
 
-**信封翻译在这里，判定不在**：`Task` → 裸字段、`TaskPerceived` → 信封、存档的
+**信封翻译在这里，判定不在**：`TaskPerceived` → 信封、存档的
 base64 ↔ 文件——由门面负责。server 只做 `WorldPort` 的
 直译，一点领域判断都没有。
 
@@ -27,7 +27,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceResp,
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToGameToolResetReq,
 )
 from pokemon_agent.world import ActionSpace
 from pokemon_agent.world.action_space import ALL_BUTTONS
@@ -114,17 +113,9 @@ class WorldMcpTool:
         assert data is None or data, "use_start_state() got empty file"
         self._start_state = data
 
-    def reset(self, req: FromHarnessToGameToolResetReq) -> None:
-        """开新一局：Task 拆成裸字段；服务端拒绝时抛 McpToolError，不继续存档。"""
-        task = req.task
-        arguments = {
-            "task_id": task.task_id,
-            "goal": task.goal,
-            "success_criteria": task.success_criteria,
-            "max_steps": task.max_steps,
-            "initial_state_hint": task.initial_state_hint,
-            "client_id": self._client_id,
-        }
+    def reset(self) -> None:
+        """开新一局；服务端拒绝时抛 McpToolError，不继续存档。"""
+        arguments = {"client_id": self._client_id}
         if self._start_state is not None:
             arguments["state_base64"] = base64.b64encode(self._start_state).decode("ascii")
         self._call_checked("reset", arguments)

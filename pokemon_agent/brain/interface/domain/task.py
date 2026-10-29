@@ -1,6 +1,6 @@
 """交给 harness 跑的任务契约。
 
-**跨层**：也出现在 `WorldPort.reset()` / `GameToolPort.reset()` 的签名里。
+**跨层**：不再出现在 world 契约里。
 """
 
 from __future__ import annotations

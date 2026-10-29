@@ -194,7 +194,7 @@ def test_perceive_task_returns_the_memory_scene() -> None:
 
 def test_first_client_takes_the_lease_and_the_second_is_rejected(server: _FakeWorld) -> None:
     """同一时刻只允许一个推进者——两个模拟器并存是这台机器的硬红线。"""
-    assert world_server.reset("t1", "g", "c", 10, "", client_id="c1")["ok"] is True
+    assert world_server.reset(client_id="c1")["ok"] is True
     assert world_server.step([["up", 1]], True, "c1")["ok"] is True
 
     denied = world_server.step([["up", 1]], True, "c2")
@@ -211,7 +211,7 @@ def test_read_only_tools_do_not_take_the_lease(server: _FakeWorld) -> None:
 
 
 def test_only_the_holder_can_release_the_lease(server: _FakeWorld) -> None:
-    world_server.reset("t1", "g", "c", 10, "", client_id="c1")
+    world_server.reset(client_id="c1")
     assert world_server.release_lease("c2")["ok"] is False
 
     assert world_server.release_lease("c1")["ok"] is True
@@ -232,7 +232,7 @@ def test_health_reports_ready_and_lease_holder() -> None:
         assert body["ready"] is True
         assert body["lease_owner"] is None
 
-        world_server.reset("t1", "g", "c", 10, "", client_id="c1")
+        world_server.reset(client_id="c1")
         assert client.get("/health").json()["lease_owner"] == "c1"
 
 
@@ -326,11 +326,9 @@ def test_reset_passes_start_state_only_when_supplied(server: _FakeWorld) -> None
     """start_state 只在传入时转发给 world（base64 解码），并占住租约。"""
     data = b"\x00sample\xff"
 
-    assert world_server.reset("t1", "g", "c", 10, client_id="c1")["ok"] is True
+    assert world_server.reset(client_id="c1")["ok"] is True
     assert "start_state" not in server.reset_calls[-1]
-    body = world_server.reset(
-        "t1", "g", "c", 10, state_base64=base64.b64encode(data).decode("ascii"), client_id="c1"
-    )
+    body = world_server.reset(state_base64=base64.b64encode(data).decode("ascii"), client_id="c1")
 
     assert body["ok"] is True
     assert server.reset_calls[-1]["start_state"] == data
@@ -338,10 +336,10 @@ def test_reset_passes_start_state_only_when_supplied(server: _FakeWorld) -> None
 
 
 def test_reset_with_start_state_still_checks_lease_before_world(server: _FakeWorld) -> None:
-    world_server.reset("t1", "g", "c", 10, client_id="c1")
+    world_server.reset(client_id="c1")
     before = list(server.reset_calls)
 
-    denied = world_server.reset("t1", "g", "c", 10, state_base64="U1RBVEU=", client_id="c2")
+    denied = world_server.reset(state_base64="U1RBVEU=", client_id="c2")
 
     assert denied["ok"] is False and denied["code"] == "rejected"
     assert server.reset_calls == before

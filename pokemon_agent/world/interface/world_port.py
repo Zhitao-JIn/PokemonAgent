@@ -16,19 +16,13 @@ class WorldPort(Protocol):
     def reset(
         self,
         *,
-        task_id: str,
-        goal: str,
-        success_criteria: str,
-        max_steps: int,
-        initial_state_hint: str = "",
         start_state: bytes | None = None,
     ) -> None:
-        """按任务重置到初始状态。**不感知**——第一帧由调用方另调 `perceive_task()` 拿。
+        """重置到初始状态。**不感知**——第一帧由调用方另调 `perceive_task()` 拿。
 
-        参数是 `Task` 拆开的裸字段——world 只用得到这几个原始值。
         start_state 非 None 时用该字节起点重置，不读 state_path、不走开机；
         不给则保留原来的起点行为。
-        前置条件：max_steps > 0；给了 start_state 则必须非空。
+        前置条件：给了 start_state 则必须非空。
         """
         ...
 

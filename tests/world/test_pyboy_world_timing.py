@@ -11,7 +11,7 @@ def test_settle_false_step_executes_press_frames_without_waiting_for_stability()
     ticks: list[int] = []
     presses: list[tuple[str, int]] = []
     world._pyboy = SimpleNamespace(button=lambda name, delay: presses.append((name, delay)))
-    world._task = object()
+    world._reset_done = True
     world._closed = False
     world._tick = ticks.append
 
@@ -27,7 +27,7 @@ def test_each_consecutive_key_advances_press_frames_before_the_next_key() -> Non
     world: Any = object.__new__(PyBoyWorld)
     events: list[tuple[str, str | int]] = []
     world._pyboy = SimpleNamespace(button=lambda name, delay: events.append(("button", name)))
-    world._task = object()
+    world._reset_done = True
     world._closed = False
 
     def tick(frames: int) -> None:

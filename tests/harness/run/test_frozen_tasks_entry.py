@@ -72,7 +72,7 @@ class _Memory:
 
 
 class _Game:
-    def reset(self, req) -> None:
+    def reset(self) -> None:
         return None
 
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:

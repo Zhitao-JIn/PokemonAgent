@@ -62,7 +62,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceResp,
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToGameToolResetReq,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallReq,
@@ -196,11 +195,9 @@ class GameToolPort(Protocol):
         """
         ...
 
-    def reset(self, req: FromHarnessToGameToolResetReq) -> None:
-        """按任务重置到初始状态。**不感知**——调用方另调 `perceive_task()` 拿第一帧。
+    def reset(self) -> None:
+        """开新一局。**不感知**——调用方另调 `perceive_task()` 拿第一帧。
 
-        req.task：要跑的任务。
-        前置条件：req.task.max_steps > 0。
         后置条件：世界已重置到绑定起点；服务端拒绝时抛 McpToolError，不得继续存档。
         """
         ...

@@ -28,8 +28,8 @@ class _FakeWorld:
     def use_start_state(self, path: Path) -> None:
         self.calls.append(("use_start_state", path.read_bytes()))
 
-    def reset(self, req: object) -> None:
-        self.calls.append(("reset", req))
+    def reset(self) -> None:
+        self.calls.append(("reset",))
 
     def press(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
         self.calls.append(("press", segments, settle))
@@ -50,7 +50,7 @@ def test_missing_world_url_raises_mcp_transport_error(monkeypatch: pytest.Monkey
 def test_start_world_binds_start_state_resets_and_presses_pre_keys(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """起点字节先绑定、reset 用测评 task、pre 的键按序各一次 step。"""
+    """起点字节先绑定、reset 开局、pre 的键按序各一次 step。"""
     state = tmp_path / "start.state"
     data = b"\x00start\xff"
     state.write_bytes(data)
@@ -66,8 +66,7 @@ def test_start_world_binds_start_state_resets_and_presses_pre_keys(
     assert fake.calls[1] == ("use_start_state", data)
     reset_call = fake.calls[2]
     assert reset_call[0] == "reset"
-    assert reset_call[1].task.task_id == "c1"
-    assert reset_call[1].task.goal == "world 用例测评"
+    assert reset_call == ("reset",)
     assert fake.calls[3:] == [
         ("press", [("up", 1)], True),
         ("press", [("down", 1)], True),
