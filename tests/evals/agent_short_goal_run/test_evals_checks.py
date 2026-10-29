@@ -476,6 +476,20 @@ CASES = {
             frame(7, map_id=0, party=()),
         ],
     ),
+    "parcel_delivered": (
+        [
+            frame(1, map_id=42, bag={}),
+            frame(2, map_id=42, bag={70: 1}),
+            frame(3, map_id=40, bag={70: 1}, dialog="RED delivered OAK's PARCEL."),
+            frame(4, map_id=40, bag={}),
+        ],
+        [
+            frame(1, map_id=42, bag={}),
+            frame(2, map_id=42, bag={70: 1}),
+            frame(3, map_id=40, bag={70: 1}),
+            frame(4, map_id=40, bag={}),
+        ],
+    ),
 }
 """判据 → （正例帧，反例帧）。反例里带台词的几条，就是 judge 当年被台词骗到的样子。"""
 

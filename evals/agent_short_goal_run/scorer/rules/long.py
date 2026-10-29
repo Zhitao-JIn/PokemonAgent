@@ -79,4 +79,74 @@ def _first_party(frames: list[Frame]) -> int | None:
     return next((i for i, frame in enumerate(frames) if _party_count(frame) >= 1), None)
 
 
-__all__ = ["leave_pallet_town"]
+@rule("parcel_delivered")
+def parcel_delivered(stream: RunStream, sample: EvalSample) -> CheckVerdict:
+    """判定包裹是否在研究所交付；只读逐帧位置、背包与屏幕解码文字。"""
+    frames = target_frames(stream, sample)
+    if not frames or frames[0].content.ram is None:
+        return unjudgeable("起点帧缺账本读数")
+    first = frames[0]
+    if first.content.place is None or first.content.place.map_id != 42:
+        return unjudgeable("起点地图不是 42")
+    if (_parcel_quantity(first) or 0) > 0:
+        return unjudgeable("起点背包已有 item 70")
+
+    i_a = next((i for i, frame in enumerate(frames) if (_parcel_quantity(frame) or 0) > 0), None)
+    i_lab = _parcel_first_map(frames, 40)
+    i_m = next(
+        (
+            i
+            for i, frame in enumerate(frames)
+            if i_a is not None
+            and i > i_a
+            and _parcel_map_id(frame) == 40
+            and frame.content.ram is not None
+            and "RED delivered OAK's PARCEL." in frame.content.ram.decoded.dialog_text
+        ),
+        None,
+    )
+    i_d = next(
+        (
+            i
+            for i, frame in enumerate(frames)
+            if i_m is not None and i > i_m and _parcel_quantity(frame) == 0
+        ),
+        None,
+    )
+    milestones = (
+        f"accepted_parcel={i_a}, left_mart={_parcel_first_map(frames, 1)}, "
+        f"entered_route_1={_parcel_first_map(frames, 12)}, "
+        f"entered_pallet_town={_parcel_first_map(frames, 0)}, "
+        f"entered_oak_lab={i_lab}, delivery_text={i_m}, parcel_removed={i_d}"
+    )
+    if i_a is not None and i_m is not None and i_d is not None:
+        return passed(f"包裹在研究所交付；{milestones}", frames[i_a], frames[i_m], frames[i_d])
+    if i_a is None:
+        return failed(f"从未出现 item 70；{milestones}", *frames[-1:])
+    if i_lab is None:
+        return failed(f"接受过托付，但从未到过地图 40；{milestones}", frames[i_a], *frames[-1:])
+    if i_m is None:
+        return failed(f"到过地图 40，但没有交付文字；{milestones}", frames[i_a], frames[i_lab])
+    return failed(f"有交付文字，但包裹仍在背包；{milestones}", frames[i_m], *frames[-1:])
+
+
+def _parcel_quantity(frame: Frame) -> int | None:
+    """返回逐帧账本中 item 70 的数量；无读数的帧不构成物品证据。"""
+    ram = frame.content.ram
+    if ram is None:
+        return None
+    return sum(item.quantity for item in ram.bag if item.item_id == 70)
+
+
+def _parcel_map_id(frame: Frame) -> int | None:
+    """返回 trace 每帧直接记录的位置地图编号。"""
+    place = frame.content.place
+    return place.map_id if place is not None else None
+
+
+def _parcel_first_map(frames: list[Frame], map_id: int) -> int | None:
+    """返回位置记录中首次出现指定地图的帧序号。"""
+    return next((i for i, frame in enumerate(frames) if _parcel_map_id(frame) == map_id), None)
+
+
+__all__ = ["leave_pallet_town", "parcel_delivered"]

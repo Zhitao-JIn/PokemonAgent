@@ -118,6 +118,36 @@ def validate_start(
         )
 
 
+def validate_parcel_start(
+    sample: EvalSample,
+    ram: RamReadout | None,
+    observation: TaskObservation | None = None,
+    event_flags: int | None = None,
+) -> None:
+    """校验包裹托付样本的商店起点，不自动注册为通用预检。"""
+    place = observation.place if observation is not None else None
+    dialog = ram.decoded.dialog_text if ram is not None else ""
+    prompt_visible = "Will you take it to him?" in dialog or (
+        observation is not None and observation.scene is TaskScene.SHOP and bool(dialog)
+    )
+    if (
+        ram is None
+        or observation is None
+        or place is None
+        or place.map_id != 42
+        or ram.bag
+        or len(ram.party) != 1
+        or ram.money != 3000
+        or event_flags is None
+        or event_flags != 0
+        or not prompt_visible
+    ):
+        raise DatasetError(
+            f"{sample.sample_id}：包裹托付起点须在地图 42、背包为空、队伍一只、钱 3000、"
+            "D74E 为 0 且在店员对话中"
+        )
+
+
 def _quantity(ram: RamReadout, item_id: int) -> int:
     return sum(item.quantity for item in ram.bag if item.item_id == item_id)
 
@@ -128,4 +158,4 @@ def _decoded_hp_matches(observation: TaskObservation, hp: int, max_hp: int) -> b
     return (str(hp), str(max_hp)) in fractions
 
 
-__all__ = ["PREFLIGHT_CHECK_IDS", "validate_start"]
+__all__ = ["PREFLIGHT_CHECK_IDS", "validate_start", "validate_parcel_start"]
