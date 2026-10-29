@@ -109,6 +109,8 @@ def test_refresh_changed_reembeds_when_content_really_changes_after_restart(tmp_
     )
     path = tmp_path / "knowledge_memory" / f"{record_id}.md"
     path.write_text(path.read_text(encoding="utf-8") + "真的改了。\n", encoding="utf-8")
+    stat = path.stat()
+    os.utime(path, (stat.st_atime, stat.st_mtime + 2))
 
     # Act
     restarted.refresh_changed()

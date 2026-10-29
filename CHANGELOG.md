@@ -22703,3 +22703,9 @@ Harness、InMemoryTrace 和图装配。
 **取舍**：交接明确禁止连接 Langfuse Cloud、启动真实 Harness / check_harness、PyBoy、ROM 或真实模型；自动化测试不联网，本机服务 smoke 仅在安全配置的 self-hosted 环境可用时执行。
 
 **影响面**：仅新增测试交接文档并更新 CHANGELOG；未改代码、未运行测试、未连接服务、未提交代码。
+## 2026-10-29（718）—— 稳定三条全量测试中的时序与输出隔离
+**改了什么**：在 store 与 reviewer 缓存测试中显式推进被编辑 Markdown 文件的 mtime；在 eval 服务重叠上下文测试中为两次日志导出分别指定独立输出根，并断言各自日志落盘。另以独立提交 `a43fe6d` 删除访问已移除 `TaskInput.task_index` 的旧测试。
+**为什么这么改**：mtime 是生产刷新逻辑的预筛条件，测试需确定性触发变更分支；服务日志目录按时间戳命名，测试需隔离并发上下文的输出路径。
+**取舍**：只调整测试侧时序与路径隔离，不改生产逻辑与断言语义。
+**影响面**：仅涉及两个既有测试文件、reviewer 缓存测试及本变更日志。
+**验证**：三个目标用例各单独运行 3 次，9 次通过；删除旧 `task_index` 测试后连续 3 次全量均为 3004 tests、0 failures、0 errors、72 skipped。删除前全量因该旧测试的 3 条断言失败。`ruff check .`、`ruff format --check .`、提示词边界守卫 A–D、world 自持守卫 A–C 与 trace 自持守卫 A–C 全通过。`git diff --stat` 与 `git diff --ignore-cr-at-eol --stat` 一致。未改生产代码、未调用模型或启动模拟器。

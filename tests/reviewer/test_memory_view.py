@@ -1,6 +1,7 @@
 """记忆查询保留跨 run 的探索能力，只在 images 返回帧，允许派生缓存客观刷新。"""
 
 import hashlib
+import os
 from pathlib import Path
 
 import pytest
@@ -191,6 +192,8 @@ def test_recall_may_refresh_derived_caches_but_never_changes_memory_record_text(
         root = tmp_path / "server" / "knowledge_memory"
         record = next(root.glob("*.md"))
         record.write_text(record.read_text(encoding="utf-8") + "\nfield edited\n", encoding="utf-8")
+        stat = record.stat()
+        os.utime(record, (stat.st_atime, stat.st_mtime + 2))
         before = {
             path.name: hashlib.sha256(path.read_bytes()).hexdigest()
             for path in root.iterdir()

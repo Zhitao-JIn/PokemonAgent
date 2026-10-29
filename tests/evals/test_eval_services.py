@@ -211,12 +211,18 @@ def test_eval_services_overlapping_contexts_are_independent(monkeypatch, tmp_pat
     assert first_env["MCP_WORLD_SERVER_URL"] != second_env["MCP_WORLD_SERVER_URL"]
     assert (tmp_path / "service-root-0") != (tmp_path / "service-root-1")
 
+    first_output_root = tmp_path / "first-output"
+    monkeypatch.setattr(services, "REPO_ROOT", first_output_root)
     first.__exit__(None, None, None)
     assert len(calls["stop"]) == 1
     assert calls["stop"][0] is calls["start"][0][3]
 
+    second_output_root = tmp_path / "second-output"
+    monkeypatch.setattr(services, "REPO_ROOT", second_output_root)
     second.__exit__(None, None, None)
     assert len(calls["stop"]) == 2
+    assert len(list(first_output_root.glob("eval_results/eval_runs/*/world.log"))) == 1
+    assert len(list(second_output_root.glob("eval_results/eval_runs/*/world.log"))) == 1
 
 
 def test_eval_services_seeds_and_filters_knowledge(monkeypatch, tmp_path) -> None:
