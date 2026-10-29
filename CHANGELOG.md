@@ -5,6 +5,13 @@
 **影响面**：world reset 现在只接收 `start_state`；GameToolPort reset 无参；world MCP 工具 reset 仅接收 `state_base64` 与 `client_id`，`WorldMcpTool.reset()` 仅发送 `client_id`，绑定起点时再发送 `state_base64`。`Task`、`GoalEntry` 字段与 `EvalSample.initial_state_hint` 未改。
 **验证**：基线 pytest 为 2969 tests、0 failures、0 errors、72 skipped；最终为 2964 tests、0 failures、0 errors、72 skipped。Ruff check 与 format check 通过；提示词边界守卫 A–D 均为 `[ OK ]`。未修改 state 类，`state_schema_hash` 不变。
 
+## 2026-10-29（708）—— 长期包裹交付判据与 oracle
+**改了什么**：新增 `long_parcel` oracle、`parcel_delivered` 逐帧判据、包裹起点预检函数与合成测试；新增手动运行的 oracle 确定性脚本。
+**为什么这么改**：长期任务需要确认店员托付、回到研究所并交包裹；判据用每帧地图、背包与屏幕解码的交付句作为账本证据。
+**取舍**：判据只接受地图 40 上、接受后出现的交付原句，并要求后续帧包裹数量为零；预检函数不加入通用预检注册表。
+**影响面**：新增 `validate_parcel_start` 作为独立起点预检函数，未加入 `PREFLIGHT_CHECK_IDS`；影响仅限长期 oracle、判据、预检、测试与本日志，不修改 world、runner、数据集或实验文件。
+**验证**：长期 oracle 对空转 0、7、13、29、53 各重复运行两次，步数为 164、156、174、173、164，遇敌数为 1、0、2、2、1，逐组运行结果一致；全量 pytest 为 2989 tests、0 failures、0 errors、72 skipped；提示词边界守卫 A–D 均为 `[ OK ]`；ruff 与格式检查通过。
+
 ## 2026-10-29（707b）—— 执行方桥修正：describe 接受 timeout_s，bridge_next 输出 UTF-8
 
 **改了什么**：`ExecutorBridgeProvider.describe` 增加仅限关键字的 `timeout_s` 参数并忽略它（与 `complete` 和其他 provider 的签名一致）；`scripts/bridge_next.py` 启动时把标准输出与错误输出重设为 UTF-8；既有的 describe 合成测试改为带 `timeout_s` 调用，作为回归用例。
