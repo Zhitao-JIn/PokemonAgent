@@ -1,3 +1,15 @@
+## 2026-10-29（707）—— 执行方桥：让执行方会话担任 harness 的模型
+
+**改了什么**：新增 `ExecutorBridgeProvider`，用请求、回复文件在真实模型调用处等待执行方作答；新增 `bridge_next.py` 与 `bridge_reply.py`，并覆盖文本、多模态图片、超时、序号与命令行为的合成测试。
+
+**为什么这么改**：长期探索任务需要较强模型在真实 harness 中实时决策，而当前没有可用的强模型 API；文件桥让执行方会话亲自承担每次模型调用，记忆仍由现有流水线写入。
+
+**取舍**：序号按桥目录既有请求递增，满足单线程 harness；等待超时默认为 3600 秒并可由环境变量覆盖；provider 不猜角色调用上下文之外的信息，按 Brain 方法名推断，无法识别时标为 `unknown`。
+
+**影响面**：仅 brain provider 选型、两个执行方桥命令、新增 provider 合成测试与本日志；未改 Brain 调用点、harness、memory、trace、文档或评测规则。
+
+**验证**：基线 JUnit 为 2954 tests、0 failures、0 errors、72 skipped；最终为 2962 tests、0 failures、0 errors、72 skipped。执行方桥合成测试 8 项通过；提示词边界守卫 A–D 均为 `[ OK ]`；Ruff lint、import sorting 与 format 检查通过。
+
 ## 2026-10-29（706）—— 评测运行预算按样本接线
 
 **改了什么**：新增档位预算推导与配置默认值；中期、长期按样本 `max_steps` 写入运行预算和进程时限；短期保持配置值。有效预算写入单样本配置覆盖、`run.json` 与 `baseline_context.json`，并新增合成测试。
