@@ -25,7 +25,6 @@ def close_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
         tasks_used=state.step,
         acts_used=state.total_acts,
         observation=state.ep_ctx.observation,
-        memory=state.memory,
     )
     runtime.context.trace.append(
         FromHarnessToTraceToolAppendReq(

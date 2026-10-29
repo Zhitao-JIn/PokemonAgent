@@ -25,24 +25,42 @@ from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory
 
 
-def _state(with_memory: bool = True) -> RunState:
-    memory = (
+def _episode_memories() -> list[EpisodeMemory]:
+    return [
         EpisodeMemory(
             run_id="r1",
             run_goal="总目标",
             episode_id="r1-ep1",
             goal="局目标",
             steps=1,
+            acts_used=4,
+            termination="goal_done",
             summary="素材。",
             markdown="素材。",
             quality_score=0.5,
             quality_rationale="q",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
-        )
-        if with_memory
-        else None
-    )
+        ),
+        EpisodeMemory(
+            run_id="r1",
+            run_goal="总目标",
+            episode_id="r1-ep2",
+            goal="局目标二",
+            steps=2,
+            acts_used=7,
+            termination="error",
+            summary="",
+            markdown="",
+            quality_score=0.0,
+            quality_rationale="异常空章",
+            pointers=[],
+            index={"headline": "", "keys": [], "evidence": []},
+        ),
+    ]
+
+
+def _state() -> RunState:
     outputs = [
         EpisodeOutput(
             episode_id="r1-ep1",
@@ -50,7 +68,6 @@ def _state(with_memory: bool = True) -> RunState:
             termination=Termination.GOAL_DONE,
             tasks_used=1,
             acts_used=4,
-            memory=memory,
         ),
         EpisodeOutput(
             episode_id="r1-ep2",
@@ -70,12 +87,15 @@ def _state(with_memory: bool = True) -> RunState:
     )
 
 
-def _runtime(tmp_path: Path, summarizer: object) -> Runtime:
+def _runtime(tmp_path: Path, summarizer: object, *, with_memory: bool = True) -> Runtime:
+    memory = _Memory()
+    if with_memory:
+        memory.episodes.extend(_episode_memories())
     return Runtime(
         context=SimpleNamespace(
             run_summarizer=summarizer,
             config=DEFAULT_APP_CONFIG,
-            memory=_Memory(),
+            memory=memory,
             trace=TraceTool.build(run_id="r1", trace_root=tmp_path),
         )
     )
@@ -133,8 +153,8 @@ def test_run_summary_failure_degrades_to_an_empty_chapter(tmp_path: Path, failur
         def summarize_run(self, req):
             raise error
 
-    runtime = _runtime(tmp_path, FailingSummarizer())
-    state = _state(with_memory=failure != "empty")
+    runtime = _runtime(tmp_path, FailingSummarizer(), with_memory=failure != "empty")
+    state = _state()
 
     memory = summarize_run(state, runtime)["run_memory"]
     events = runtime.context.trace.read_events({})

@@ -33,6 +33,7 @@ from pokemon_agent.direct.interface import (
     JudgePort,
     MemoryToolPort,
     ReflectPort,
+    SelectExpansionPort,
     TaskSummarizePort,
     TraceToolPort,
 )
@@ -88,6 +89,7 @@ class TaskRuntime:
     `frames.remember_frame` 的 docstring 里）。唯一读者是 `after_frame`。"""
 
     deadline: Deadline | None = None
+    selector: SelectExpansionPort | None = None
 
 
 __all__ = ["TaskRuntime"]

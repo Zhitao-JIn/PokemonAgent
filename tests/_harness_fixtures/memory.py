@@ -14,7 +14,10 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
+from pokemon_agent.brain import ExpansionChoice
 from pokemon_agent.schemas.harness import (
+    FromHarnessToBrainToolSelectExpansionReq,
+    FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolExpandResp,
     FromHarnessToMemoryToolIndexReq,
@@ -60,6 +63,19 @@ class MemoryToolPortDouble:
         return FromHarnessToMemoryToolExpandResp(items=[], missing=list(req.ids))
 
 
+class SelectorDouble:
+    def select_expansion(
+        self, req: FromHarnessToBrainToolSelectExpansionReq
+    ) -> FromHarnessToBrainToolSelectExpansionResp:
+        expanded = set(req.expanded)
+        return FromHarnessToBrainToolSelectExpansionResp(
+            choice=ExpansionChoice(
+                expand=[entry.id for entry in req.catalog if entry.id not in expanded],
+                reason="test fixed selector",
+            )
+        )
+
+
 class _Memory(MemoryToolPortDouble):
     """只记在内存里的记忆库。"""
 
@@ -68,72 +84,44 @@ class _Memory(MemoryToolPortDouble):
         self.tasks: list = []
         self.episodes: list = []
         self.runs: list = []
+        self.index_requests: list[FromHarnessToMemoryToolIndexReq] = []
 
     def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
         time.sleep(_MOCK_DELAY_SECONDS)
-        items: list = []
-        episode_id = req.conditions.get("episode_id")
-        if req.conditions.get("runs") == "all":
-            return FromHarnessToMemoryToolRecallResp(
-                items=[
-                    FromHarnessToMemoryToolRecallItem(
-                        kind="run",
-                        uuid=f"r{i}",
-                        score=None,
-                        content=memory.markdown,
-                        payload=memory.model_dump(exclude={"markdown"}),
-                    )
-                    for i, memory in enumerate(self.runs)
-                ]
-            )
-        if episode_id:
-            items += [
-                {
-                    "kind": "act",
-                    "uuid": f"a{i}",
-                    "score": None,
-                    "content": a.action,
-                    "payload": a.model_dump(),
-                }
-                for i, a in enumerate(self.acts)
-                if a.episode_id == episode_id
-            ]
-            items += [
-                {
-                    "kind": "task",
-                    "uuid": f"t{i}",
-                    "score": None,
-                    "content": m.summary,
-                    "payload": m.model_dump(),
-                }
-                for i, m in enumerate(self.tasks)
-                if m.episode_id == episode_id
-            ]
-        if req.conditions:
-            hits = [
-                m
-                for m in self.episodes
-                if all(getattr(m, k) == v for k, v in req.conditions.items())
-            ]
-            items += [
-                {
-                    "kind": "episode",
-                    "uuid": f"e{i}",
-                    "score": None,
-                    "content": m.markdown,
-                    "payload": m.model_dump(exclude={"markdown"}),
-                }
-                for i, m in enumerate(hits)
-            ]
-        return FromHarnessToMemoryToolRecallResp(
-            items=[FromHarnessToMemoryToolRecallItem(**item) for item in items]
-        )
+        assert req.query.strip()
+        return FromHarnessToMemoryToolRecallResp()
 
     def memorize(
         self, req: FromHarnessToMemoryToolMemorizeReq
     ) -> FromHarnessToMemoryToolMemorizeResp:
         stored = []
+        existing_records = []
         for record in req.records:
+            identity_field = {"run": "run_id", "episode": "episode_id"}.get(record.kind)
+            records_by_kind = {
+                "act": self.acts,
+                "task": self.tasks,
+                "episode": self.episodes,
+                "run": self.runs,
+            }
+            existing = None
+            if identity_field is not None:
+                existing = next(
+                    (
+                        item
+                        for item in records_by_kind[record.kind]
+                        if getattr(item, identity_field) == record.payload[identity_field]
+                    ),
+                    None,
+                )
+            if existing is not None:
+                existing_records.append(
+                    FromHarnessToMemoryToolMemorizedRecord(
+                        kind=record.kind,
+                        uuid=f"{record.kind}-{records_by_kind[record.kind].index(existing)}",
+                    )
+                )
+                continue
             count = len(self.acts) + len(self.tasks) + len(self.episodes) + len(self.runs)
             uuid_ = f"{record.kind}-{count}"
             if record.kind == "act":
@@ -153,9 +141,10 @@ class _Memory(MemoryToolPortDouble):
                     )
                 )
             stored.append(FromHarnessToMemoryToolMemorizedRecord(kind=record.kind, uuid=uuid_))
-        return FromHarnessToMemoryToolMemorizeResp(stored=stored)
+        return FromHarnessToMemoryToolMemorizeResp(stored=stored, existing=existing_records)
 
     def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        self.index_requests.append(req)
         key, value = next(iter(req.scope.items()))
         kind_by_key = {
             "campaign_id": "run",
@@ -192,6 +181,9 @@ class _Memory(MemoryToolPortDouble):
                     run_id=getattr(memory, "run_id", ""),
                     episode_id=getattr(memory, "episode_id", ""),
                     task_id=getattr(memory, "task_id", ""),
+                    campaign_id=getattr(memory, "campaign_id", ""),
+                    episode_goal_id=getattr(memory, "episode_goal_id", ""),
+                    task_goal_id=getattr(memory, "task_goal_id", ""),
                     goal=getattr(memory, "goal", getattr(memory, "run_goal", "")),
                     summary=getattr(memory, "summary", ""),
                     index=getattr(memory, "index", {"headline": "", "keys": [], "evidence": []}),

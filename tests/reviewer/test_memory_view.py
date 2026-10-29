@@ -8,11 +8,16 @@ from _doubles.memory_server import act, memory_server_context
 
 from pokemon_agent.reviewer.view import ViewReaders
 from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolExpandResp,
+    FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
 )
-from pokemon_agent.schemas.memory import RunMemory
+from pokemon_agent.schemas.memory import MemoryIndexRow, RunMemory
+from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex, TaskMemory
 from pokemon_agent.schemas.reviewer import FrameQuery, RecallQuery
 
 BEFORE = "data:image/png;base64,YmVmb3Jl"
@@ -28,8 +33,40 @@ class Memory:
         self.requests.append(req)
         return FromHarnessToMemoryToolRecallResp(items=self.items)
 
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        key, value = next(iter(req.scope.items()))
+        kind = {"campaign_id": "run", "run_id": "episode", "episode_id": "task", "task_id": "act"}[
+            key
+        ]
+        rows = [
+            MemoryIndexRow(
+                id=item.uuid,
+                kind=kind,
+                parent_id=value,
+                campaign_id=str(item.payload.get("campaign_id", "")),
+                run_id=str(item.payload.get("run_id", "")),
+                episode_id=str(item.payload.get("episode_id", "")),
+                task_id=str(item.payload.get("task_id", "")),
+                goal="",
+                summary="",
+                index=MemoryIndex(),
+                has_detail=True,
+                created_order=position,
+            )
+            for position, item in enumerate(self.items)
+            if item.kind == kind and item.payload.get(key) == value
+        ]
+        return FromHarnessToMemoryToolIndexResp(rows=rows)
 
-def test_recall_forwards_all_hints_without_adding_run_scope_and_removes_images() -> None:
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
+        by_id = {item.uuid: item for item in self.items}
+        return FromHarnessToMemoryToolExpandResp(
+            items=[by_id[uuid] for uuid in req.ids if uuid in by_id],
+            missing=[uuid for uuid in req.ids if uuid not in by_id],
+        )
+
+
+def test_recall_treats_multi_scope_search_as_knowledge_and_removes_images() -> None:
     item = FromHarnessToMemoryToolRecallItem(
         kind="episode",
         uuid="other-run-memory",
@@ -44,9 +81,7 @@ def test_recall_forwards_all_hints_without_adding_run_scope_and_removes_images()
         RecallQuery(query="badge", conditions={"run_goal": "badge"}, limit=2)
     )
 
-    assert memory.requests == [
-        FromHarnessToMemoryToolRecallReq(query="badge", conditions={"run_goal": "badge"}, limit=2)
-    ]
+    assert memory.requests == [FromHarnessToMemoryToolRecallReq(query="badge", limit=2)]
     assert answer.ok and not answer.images
     assert answer.text.count("other-run-memory") == 2 and "old-run" in answer.text
     assert "data:" not in answer.text and "[frame omitted]" in answer.text
@@ -64,7 +99,29 @@ def test_real_mcp_frame_queries_reach_steps_beyond_eight(
         records = [act(step) for step in range(12)]
         for record in records:
             record["payload"].update(before_frame=BEFORE, after_frame=AFTER)
-        capability.memorize(records)
+        capability.memorize(
+            [
+                {
+                    "kind": "task",
+                    "payload": TaskMemory(
+                        run_id="run",
+                        episode_id="episode",
+                        task_goal_id="goal",
+                        task_id="t1",
+                        goal="goal",
+                        steps_used=12,
+                        total_acts=0,
+                        summary="task",
+                        quality_score=0.5,
+                        quality_rationale="test",
+                        facts=[],
+                        pointers=[],
+                        index=MemoryIndex(),
+                    ).model_dump(),
+                },
+                *records,
+            ]
+        )
         before = {
             str(path): path.read_bytes()
             for path in (tmp_path / "server").rglob("*")
@@ -80,7 +137,7 @@ def test_real_mcp_frame_queries_reach_steps_beyond_eight(
         assert all(Path(path).read_bytes() == data for path, data in before.items())
 
 
-def test_runs_all_reaches_the_real_mcp_run_family_without_a_run_filter(tmp_path: Path) -> None:
+def test_runs_all_is_rejected_because_it_has_no_single_index_scope(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (
         capability,
         tool,
@@ -107,7 +164,7 @@ def test_runs_all_reaches_the_real_mcp_run_family_without_a_run_filter(tmp_path:
 
         answer = ViewReaders(None, tool).recall(RecallQuery(conditions={"runs": "all"}))
 
-        assert answer.ok and "old-run" in answer.text and "current-run" in answer.text
+        assert not answer.ok and "scope" in answer.text
 
 
 def test_recall_may_refresh_derived_caches_but_never_changes_memory_record_text(
@@ -169,7 +226,7 @@ def test_missing_or_bad_act_frames_return_a_failure(payload: dict) -> None:
     )
 
     assert not answer.ok and not answer.images
-    assert memory.requests[0].limit is None
+    assert memory.requests == []
 
 
 def test_missing_act_and_unconfigured_memory_are_explicit_failures() -> None:
@@ -182,6 +239,12 @@ def test_missing_act_and_unconfigured_memory_are_explicit_failures() -> None:
 
 class OfflineMemory:
     def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
+        raise RuntimeError("MCP disconnected")
+
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        raise RuntimeError("MCP disconnected")
+
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
         raise RuntimeError("MCP disconnected")
 
 

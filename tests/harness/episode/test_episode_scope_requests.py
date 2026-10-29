@@ -254,8 +254,11 @@ def context_lines(req: FromHarnessToBrainToolDecomposeReq) -> list[str]:
 def test_budget_episode_chapter_points_to_existing_task_memories(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     state = _state().model_copy(update={"termination": Termination.BUDGET_EXHAUSTED})
+    fake.memory.tasks = list(state.ep_ctx.task_memories)
 
-    memory = leave_chapter(state, Runtime(context=fake.run_rt.episode))["memory"]
+    result = leave_chapter(state, Runtime(context=fake.run_rt.episode))
+    memory = fake.memory.episodes[0]
 
+    assert result == {}
     assert memory.pointers == ["t"]
     assert memory.index.headline == ""

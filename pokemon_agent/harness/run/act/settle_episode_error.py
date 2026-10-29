@@ -29,13 +29,10 @@ def settle_episode_error(
         episode_goal_id=episode_input.goal.task_id,
         episode_id=episode_id,
         goal=episode_input.goal.goal,
-        tasks_used=0,
-        acts_used=0,
         termination=Termination.ERROR,
         reason=reason,
         source=source,
         step=0,
-        pointers=[],
     )
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(

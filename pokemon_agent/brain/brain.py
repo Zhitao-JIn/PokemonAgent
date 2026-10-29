@@ -74,10 +74,12 @@ from pokemon_agent.brain.schemas import LlmCompleteReq, VisionDescribeReq
 from .interface import (
     Action,
     ActionSegment,
+    CatalogEntry,
     ChooseResult,
     DecomposeResult,
     Decomposition,
     EpisodeSummary,
+    ExpansionChoice,
     JudgeResult,
     ModelCall,
     PlanResult,
@@ -142,6 +144,7 @@ class Brain:
         judge_llm: JudgeProvider | None = None,
         summary_llm: JudgeProvider | None = None,
         plan_llm: LLMProvider | None = None,
+        expansion: str = "fixed",
     ) -> None:
         """依赖全部注入，类型标成接口而非实现（CLAUDE.md 第三节第 3 条）。
 
@@ -186,6 +189,10 @@ class Brain:
         self._judge_llm = judge_llm
         self._summary_llm = summary_llm or judge_llm
         self._plan_llm = plan_llm or judge_llm
+        if expansion == "progressive":
+            raise NotImplementedError("progressive expansion is implemented by task 700")
+        assert expansion == "fixed", f"unsupported expansion policy: {expansion!r}"
+        self._expansion = expansion
         # `decide_action.md`/`judge_success.md`/`verify.md`/`run_plan.md`
         # 完全不在这里——六个方法都只接收调用方已经拼好的 prompt
         # 字符串，`Brain` 不知道 `pokemon_agent.prompts` 这个包的存在，谁调用
@@ -1033,6 +1040,28 @@ class Brain:
             return RunPlan.model_validate(raw), normalizations
         except ValidationError as exc:
             raise ParseFailure(text, f"RunPlan 字段不合法：{exc.errors()[:1]}") from exc
+
+    def select_expansion(
+        self,
+        *,
+        purpose: str,
+        situation: str,
+        catalog: Sequence[CatalogEntry],
+        expanded: Sequence[str],
+        rounds_left: int,
+    ) -> ExpansionChoice:
+        assert purpose
+        assert rounds_left >= 0
+        expanded_ids = set(expanded)
+        choices = [entry.id for entry in catalog if entry.id not in expanded_ids]
+        selected = choices if rounds_left > 0 else []
+        result = ExpansionChoice(
+            expand=selected,
+            reason="fixed: expand every catalog entry once",
+        )
+        assert len(result.expand) == len(set(result.expand))
+        assert set(result.expand) <= {entry.id for entry in catalog} - expanded_ids
+        return result
 
     def _parse(
         self,

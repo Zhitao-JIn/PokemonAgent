@@ -18,7 +18,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import app_config
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan, Task
 from pokemon_agent.direct.trace import ParsedEvent, TraceTool, parse
@@ -32,7 +32,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToMemoryToolMemorizedRecord,
     FromHarnessToMemoryToolMemorizeResp,
-    FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
@@ -97,22 +96,8 @@ class _Memory(MemoryToolPortDouble):
         self.stored: list = []
 
     def recall(self, req):
-        hits = [
-            m
-            for m in self.stored
-            if all(getattr(m, key, None) == value for key, value in req.conditions.items())
-        ]
-        items = [
-            FromHarnessToMemoryToolRecallItem(
-                kind="episode",
-                uuid=f"e{i}",
-                score=None,
-                content=m.markdown,
-                payload=m.model_dump(exclude={"markdown"}),
-            )
-            for i, m in enumerate(hits)
-        ]
-        return FromHarnessToMemoryToolRecallResp(items=items)
+        assert req.query.strip()
+        return FromHarnessToMemoryToolRecallResp()
 
     def memorize(self, req):
         stored = []
@@ -183,6 +168,7 @@ def _harness(
         episode_graph=None,  # type: ignore[arg-type]
         episode=SimpleNamespace(memory=memory, trace=trace, config=config),  # type: ignore[arg-type]
         game=game,  # type: ignore[arg-type]
+        selector=SelectorDouble(),
     )
     return RunHarness(deps, compile_run_graph()), game
 

@@ -7,8 +7,8 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
+from pokemon_agent.harness.memory_reads import read_background
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
@@ -30,16 +30,20 @@ def retrieve_episode_index(
     assert state.run_id and state.goal.task_id, "episode scope requires run and L1 goal identities"
     ep, step = state.episode_id, state.step + 1
     t0 = time.time()
-    conditions = {"run_id": state.run_id, "episode_goal_id": state.goal.task_id}
-    resp = deps.memory.recall(
-        FromHarnessToMemoryToolRecallReq(query="", conditions=conditions, limit=10**6)
-    )
+    assert deps.selector is not None, "episode memory selector is not configured"
     memories = [
         EpisodeMemory(**item.payload, markdown=item.content)
-        for item in resp.items
-        if item.kind == "episode"
+        for item in read_background(
+            deps.memory,
+            deps.selector,
+            {"run_id": state.run_id},
+            keep=lambda row: (
+                row.episode_goal_id == state.goal.task_id and row.episode_id != state.episode_id
+            ),
+            purpose="episode.background",
+        )
     ]
-    episode_index = [memory for memory in memories if memory.episode_id != state.episode_id]
+    episode_index = memories
     assert all(
         memory.run_id == state.run_id and memory.episode_goal_id == state.goal.task_id
         for memory in episode_index

@@ -23,6 +23,7 @@ _TOOLS = (
     "summarizer",
     "run_summarizer",
     "task_summarizer",
+    "selector",
 )
 
 

@@ -1,3 +1,10 @@
+## 2026-10-29（715）—— 读取收敛：select_expansion 固定策略与三层 index/expand 迁移
+**改了什么**：新增 brain `select_expansion` 固定策略、配置 `loop.memory_expansion` 与共用工作集/背景读取；run、episode、task 读取迁到 `index` + `expand`，task 背景移入 task context；删除 `EpisodeOutput.memory`、`TaskOutput.memory` 与 recall 的结构化读取分支。Reviewer 的 scope recall 与 act frame 读取同步迁移。
+**为什么这么改**：让目录筛选和正文展开职责分离，并让 brain 只选取内容、不直接读取 memory；派生输出不再复制存储记录。
+**取舍**：本任务只实现固定 expansion；渐进策略明确报未实现。工作集完整读取，背景由选择器挑选；空章计数从已存 task 记录重建。
+**影响面**：X1–X4 按 713b spec 验收；recall 收缩为 knowledge query；新增配置 `loop.memory_expansion`。`EpisodeOutput`、`TaskOutput` 序列化不再带 memory；三层 state schema 实测哈希为 `3f56ae0e2c8f3f53`。旧哈希守卫已在 694 移除，仓库无可更新的旧常量。Reviewer recall 仅支持单 scope 键并通过 index/expand 映射；`runs=all` 不可映射，返回 rejected；其他非 scope 查询按 knowledge query 处理。
+**验证**：基线全量 pytest 为 2992 tests、0 failures、0 errors、72 skipped；最终全量排除待用户删除的 3 条旧 `TaskInput.task_index` 用例后为 3004 tests、0 failures、0 errors、72 skipped。`ruff check .` 与 `ruff format --check .` 通过；prompt boundary、world self-contained、trace self-contained 守卫通过。未调用真实模型或启动模拟器。
+
 ## 2026-10-29（714）—— memory 新增 index、expand 与 run、episode 幂等写入
 **改了什么**：新增 `MemoryIndexRow`、`MemoryCapability.index/expand` 与 MCP 工具；run 按 `run_id`、episode 按 `episode_id` 幂等写入并分别报告已存在记录；act/task metadata 加入 task 目标键；解析无效记录时按 kind 计数并告警。同步新增信封、MemoryToolPort 方法、MCP 客户端门面与合成测试。
 **为什么这么改**：为后续读取迁移提供目录与完整记录展开能力，并避免同一 run 或 episode 重复落盘，同时让损坏记录可观测。

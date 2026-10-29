@@ -5,6 +5,7 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
+from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeRunReq,
     FromHarnessToTraceToolAppendReq,
@@ -89,7 +90,10 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
         "task_id": state.run_id,
         "step": state.step + 1,
     }
-    memories = [output.memory for output in state.episode_outputs if output.memory is not None]
+    memories = [
+        EpisodeMemory(**item.payload, markdown=item.content)
+        for item in read_working_set(deps.memory, {"run_id": state.run_id})
+    ]
     chapter = _chapter(state, "无可蒸素材")
     if not memories:
         deps.trace.append(

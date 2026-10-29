@@ -46,6 +46,7 @@ from pokemon_agent.direct.interface import (
     MemoryToolPort,
     PlanPort,
     RunSummarizePort,
+    SelectExpansionPort,
     TraceToolPort,
 )
 from pokemon_agent.settings import AppConfig
@@ -95,6 +96,7 @@ class RunRuntime:
     """episode 侧的 runtime（`build.py` 先造它、再造本对象）。**必传、恒非空**。"""
 
     deadline: Deadline | None = None
+    selector: SelectExpansionPort | None = None
     """有限总时长档的共享单调截止点；生产无总时长限制时为 None。"""
 
 

@@ -23,7 +23,6 @@ def close_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
         judge_reason=state.judge_reason,
         reason=state.reason,
         steps_used=state.step,
-        memory=state.memory,
     )
     runtime.context.trace.append(
         FromHarnessToTraceToolAppendReq(

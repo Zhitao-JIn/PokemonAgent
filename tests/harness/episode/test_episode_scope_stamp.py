@@ -67,22 +67,21 @@ def test_episode_chapter_carries_run_goal_and_first_last_frames() -> None:
 def test_empty_chapter_carries_run_goal_and_no_frames() -> None:
     deps = SimpleNamespace(memory=_Memory(), trace=SimpleNamespace(append=lambda req: None))
 
-    memory = store_empty_chapter(
+    result = store_empty_chapter(
         deps,
         run_id="r1",
         run_goal="总目标",
         episode_goal_id="g1",
         episode_id="e1",
         goal="局目标",
-        tasks_used=0,
-        acts_used=0,
         termination=Termination.ERROR,
         reason="error",
         source="test",
         step=0,
-        pointers=[],
     )
+    memory = deps.memory.episodes[0]
 
+    assert result is None
     assert memory.run_goal == "总目标"
     assert memory.episode_goal_id == "g1"
     assert memory.first_frame is None and memory.last_frame is None

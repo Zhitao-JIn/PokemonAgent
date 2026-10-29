@@ -11,6 +11,7 @@ from .action import Action, ActionSegment
 from .decomposition import Decomposition
 from .episode_summary import EpisodeSummary
 from .goal import Goal
+from .memory_selection import CatalogEntry, ExpansionChoice
 from .model_call import ModelCall
 from .results import (
     ChooseResult,
@@ -31,9 +32,11 @@ __all__ = [
     "Action",
     "ActionSegment",
     "ChooseResult",
+    "CatalogEntry",
     "DecomposeResult",
     "Decomposition",
     "EpisodeSummary",
+    "ExpansionChoice",
     "Goal",
     "JudgeResult",
     "ScriptArg",

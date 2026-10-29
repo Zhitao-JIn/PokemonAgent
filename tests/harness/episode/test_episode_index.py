@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.memory import _Memory
+from _harness_fixtures.memory import SelectorDouble, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Task
@@ -63,7 +63,9 @@ def _retrieve(
     state: EpisodeRunState, memory: _RecordingMemory, root: Path
 ) -> tuple[EpisodeContext, TraceTool]:
     trace = TraceTool.build(run_id=state.run_id, trace_root=root)
-    runtime = Runtime(context=SimpleNamespace(memory=memory, trace=trace))
+    runtime = Runtime(
+        context=SimpleNamespace(memory=memory, trace=trace, selector=SelectorDouble())
+    )
     updates = retrieve_episode_index(state, runtime)
     return updates["ep_ctx"], trace
 
@@ -88,8 +90,7 @@ def test_episode_index_excludes_current_episode_other_goals_and_other_runs(
         "earlier",
         "different-run-goal-text",
     ]
-    assert memory.requests[0].conditions == {"run_id": "r1", "episode_goal_id": "g"}
-    assert memory.requests[0].limit == 10**6
+    assert memory.index_requests[0].scope == {"run_id": "r1"}
     assert all(
         entry.run_id == "r1" and entry.episode_goal_id == "g" for entry in context.episode_index
     )
@@ -101,7 +102,7 @@ def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_pat
 
     context, trace = _retrieve(state, memory, tmp_path)
 
-    assert memory.requests[0].conditions == {"run_id": "r1", "episode_goal_id": "g"}
+    assert memory.index_requests[0].scope == {"run_id": "r1"}
     assert [entry.episode_id for entry in context.episode_index] == ["earlier"]
     events = [parse(event) for event in trace.read_events()]
     assert len(events) == 1

@@ -68,21 +68,23 @@ def test_budget_task_summary_matches_the_llm_path_mechanical_material() -> None:
     memory_tool, trace = _Memory(), _Trace()
     runtime = Runtime(context=SimpleNamespace(memory=memory_tool, trace=trace))
 
-    result = mechanical_summary(_state([entry]), runtime)
-    memory = result["memory"]
+    mechanical_summary(_state([entry]), runtime)
+    memory = memory_tool.records[0].payload
 
-    assert memory.facts == task_facts([entry], "task1", "ep1")
-    assert memory.facts and all(fact.step == 38 and fact.sub == 0 for fact in memory.facts)
-    assert memory.pointers == task_step_range([entry]) == ["37-38"]
-    assert memory.index.headline == ""
-    assert memory.task_goal_id == "goal1"
+    assert memory["facts"] == [fact.model_dump() for fact in task_facts([entry], "task1", "ep1")]
+    assert memory["facts"] and all(
+        fact["step"] == 38 and fact["sub"] == 0 for fact in memory["facts"]
+    )
+    assert memory["pointers"] == task_step_range([entry]) == ["37-38"]
+    assert memory["index"]["headline"] == ""
+    assert memory["task_goal_id"] == "goal1"
 
 
 def test_budget_task_summary_has_empty_evidence_when_no_act_memory_exists() -> None:
     memory_tool = _Memory()
-    result = mechanical_summary(
-        _state([]), Runtime(context=SimpleNamespace(memory=memory_tool, trace=_Trace()))
-    )
+    runtime = Runtime(context=SimpleNamespace(memory=memory_tool, trace=_Trace()))
+    mechanical_summary(_state([]), runtime)
 
-    assert result["memory"].facts == []
-    assert result["memory"].pointers == []
+    memory = memory_tool.records[0].payload
+    assert memory["facts"] == []
+    assert memory["pointers"] == []

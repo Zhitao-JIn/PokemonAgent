@@ -227,18 +227,20 @@ def test_memorize_dispatches_kinds_and_recall_filters_by_hint(tmp_path):
         # 6 条输入、1 条判重跳过 → 落库 5 条
         assert len(body["data"]["stored"]) == 5
 
-        # episode_id hint：act（step 升序）+ task 命中
-        body = await _call(
-            session, "recall", {"query": "", "conditions": {"episode_id": EP}, "limit": 8}
+        rows = await _call(session, "index", {"scope": {"episode_id": EP}})
+        tasks = rows["data"]["rows"]
+        act_rows = await _call(session, "index", {"scope": {"task_id": "t1"}})
+        items = await _call(
+            session,
+            "expand",
+            {"ids": [row["id"] for row in act_rows["data"]["rows"]]},
         )
-        items = body["data"]["items"]
-        kinds = [item["kind"] for item in items]
-        assert "act" in kinds and "task" in kinds
-        act_steps = [item["payload"]["step"] for item in items if item["kind"] == "act"]
-        assert act_steps == sorted(act_steps), "act 按 step 升序"
+        assert all(item["kind"] == "act" for item in items["data"]["items"])
+        assert [item["payload"]["step"] for item in items["data"]["items"]] == [1, 2]
+        assert tasks and tasks[0]["kind"] == "task"
 
         # query 语义：episode / knowledge 命中
-        body = await _call(session, "recall", {"query": "草丛", "conditions": {}, "limit": 8})
+        body = await _call(session, "recall", {"query": "草丛", "limit": 8})
         kinds = {item["kind"] for item in body["data"]["items"]}
         assert "knowledge" in kinds
 
@@ -257,13 +259,11 @@ def test_dual_path_alignment_capability_vs_server(tmp_path):
     async def flow(session: Any) -> list[dict[str, Any]]:
         body = await _call(session, "memorize", {"records": records})
         assert body["ok"] is True
-        body = await _call(
-            session, "recall", {"query": "", "conditions": {"episode_id": EP}, "limit": 8}
-        )
+        body = await _call(session, "recall", {"query": "草丛"})
         return body["data"]["items"]
 
     via_mcp = asyncio.run(_with_server(flow))
-    direct = capability.recall(query="", conditions={"episode_id": EP}, limit=8)
+    direct = capability.recall(query="草丛", limit=8)
 
     # 同一份实现（server 只是薄壳委托 capability）——逐字段一致
     assert via_mcp == direct

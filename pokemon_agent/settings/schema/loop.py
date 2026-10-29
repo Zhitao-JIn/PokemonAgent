@@ -1,5 +1,7 @@
 """`action_limits`、`loop`、`budget` 三段：动作输出上限、循环控制、运行预算。"""
 
+from typing import Literal
+
 from pydantic import Field, model_validator
 
 from .base import Section
@@ -27,6 +29,7 @@ class LoopConfig(Section):
     plan_max_new_goals: int = Field(gt=0)
     episode_recursion_limit: int = Field(gt=0)
     run_recursion_limit: int = Field(gt=0)
+    memory_expansion: Literal["fixed", "progressive"]
     freeze_run_plan: bool
     freeze_episode_plan: bool
 

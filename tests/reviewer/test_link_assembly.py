@@ -91,4 +91,5 @@ _TOOL_NAMES = (
     "summarizer",
     "run_summarizer",
     "task_summarizer",
+    "selector",
 )

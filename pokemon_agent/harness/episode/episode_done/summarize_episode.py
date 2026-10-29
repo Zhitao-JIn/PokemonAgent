@@ -23,7 +23,7 @@ from ..episode_state import EpisodeRunState
 
 
 def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
-    """问 summarizer → 落 EpisodeMemory → 返回 `{"reason", "memory"}`。
+    """问 summarizer → 落 EpisodeMemory → 返回 reason。
 
     前置条件：`done`、`termination` 非空、`task_memories` 非空。
     """
@@ -89,7 +89,7 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
             kind=TraceKind.WRITE_EPISODE_MEMORY, meta=meta, memory=stored
         )
     )
-    return {"reason": result.summary.reason, "memory": stored}
+    return {"reason": result.summary.reason}
 
 
 __all__ = ["summarize_episode"]

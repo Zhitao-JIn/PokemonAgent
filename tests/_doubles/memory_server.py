@@ -17,9 +17,6 @@ from pokemon_agent.mcpclient.client import McpClient
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.memory.recall import MemoryCapability
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
-)
 from pokemon_agent.schemas.memory import ActMemory
 
 
@@ -65,17 +62,6 @@ def act(step: int) -> dict[str, Any]:
         outcome=None,
     ).model_dump()
     return {"kind": "act", "payload": payload}
-
-
-def recall(tool: MemoryTool) -> list[dict[str, Any]]:
-    return [
-        item.model_dump()
-        for item in tool.recall(
-            FromHarnessToMemoryToolRecallReq(
-                query="", conditions={"episode_id": "episode"}, limit=20
-            )
-        ).items
-    ]
 
 
 @contextmanager

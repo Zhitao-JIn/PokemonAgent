@@ -65,7 +65,7 @@ class MemoryTool:
 
     def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
         """统一回忆口：委托 `MemoryMcpTool.recall`，信封组装回 Port 类型。"""
-        items = self._client.recall(query=req.query, conditions=req.conditions, limit=req.limit)
+        items = self._client.recall(query=req.query, limit=req.limit)
         return FromHarnessToMemoryToolRecallResp(
             items=[FromHarnessToMemoryToolRecallItem(**item) for item in items]
         )

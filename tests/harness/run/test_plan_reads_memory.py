@@ -24,7 +24,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan, Task
 from pokemon_agent.harness import RunRuntime
@@ -33,12 +33,16 @@ from pokemon_agent.harness.run.plan_run import plan_run
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolExpandResp,
+    FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, GoalEntry, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, MemoryIndexRow
 from pokemon_agent.world import TaskObservation, TaskScene
 
 
@@ -56,6 +60,7 @@ class _Memory(MemoryToolPortDouble):
         self._summaries = summaries
         self._outcomes = outcomes
         self.recall_reqs: list = []
+        self.index_reqs: list[FromHarnessToMemoryToolIndexReq] = []
 
     def recall(self, req):
         self.recall_reqs.append(req)
@@ -70,6 +75,41 @@ class _Memory(MemoryToolPortDouble):
             for i, m in enumerate(self._summaries)
         ]
         return FromHarnessToMemoryToolRecallResp(items=items)
+
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        self.index_reqs.append(req)
+        rows = [
+            MemoryIndexRow(
+                id=f"u{i}",
+                kind="episode",
+                parent_id=memory.run_id,
+                run_id=memory.run_id,
+                episode_id=memory.episode_id,
+                episode_goal_id=memory.episode_goal_id,
+                goal=memory.goal,
+                summary=memory.summary,
+                index=memory.index,
+                has_detail=bool(memory.markdown),
+                created_order=i,
+            )
+            for i, memory in enumerate(self._summaries)
+            if req.scope == {"run_id": memory.run_id}
+        ]
+        return FromHarnessToMemoryToolIndexResp(rows=rows)
+
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
+        items = [
+            FromHarnessToMemoryToolRecallItem(
+                kind="episode",
+                uuid=f"u{i}",
+                score=None,
+                content=memory.markdown,
+                payload=memory.model_dump(exclude={"markdown"}),
+            )
+            for i, memory in enumerate(self._summaries)
+            if f"u{i}" in req.ids
+        ]
+        return FromHarnessToMemoryToolExpandResp(items=items, missing=[])
 
 
 class _Trace:
@@ -162,6 +202,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
             )
         ),
         reviewer=_Reviewer(),  # type: ignore[arg-type]
+        selector=SelectorDouble(),
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]
         judger=None,  # type: ignore[arg-type]
@@ -207,7 +248,7 @@ def test_plan_asks_memory_for_episode_summaries_from_this_run() -> None:
     state = state.model_copy(update=perceive(state, rt))
     plan_run(state, rt)
 
-    assert memory.recall_reqs[0].conditions == {"run_id": "r1"}
+    assert memory.index_reqs[0].scope == {"run_id": "r1"}
 
 
 def test_plan_details_order_is_the_memorys_not_resorted() -> None:

@@ -73,7 +73,7 @@ def _request(state: TaskState) -> FromHarnessToBrainToolJudgeReq:
         goal=Goal(goal=state.task.goal, criteria=state.task.success_criteria),
         history=state.task_ctx.act_memories,
         allow_interrupt=True,
-        task_index=state.task_index,
+        task_index=state.task_ctx.task_index,
         knowledge="\n\n".join(state.knowledge),
     )
     req.history = state.task_ctx.act_memories

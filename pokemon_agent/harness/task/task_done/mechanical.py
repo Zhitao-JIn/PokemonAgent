@@ -58,4 +58,4 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
             memory=memory,
         )
     )
-    return {"reason": reason, "memory": memory}
+    return {"reason": reason}

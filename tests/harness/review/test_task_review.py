@@ -108,28 +108,29 @@ def _state() -> TaskState:
         total_acts=0,
         step=2,
         knowledge=["门需要确认"],
-        task_index=[
-            TaskMemory(
-                run_id="r1",
-                episode_id="ep1",
-                task_id="old",
-                goal="进门",
-                steps_used=1,
-                total_acts=1,
-                summary="旧任务首句。背景全文不应展开。",
-                quality_score=0.5,
-                quality_rationale="示例",
-                facts=[],
-                pointers=[],
-                index={"headline": "", "keys": [], "evidence": []},
-            )
-        ],
-        task=Task(task_id="t1", goal="进门", success_criteria="在屋内", max_steps=5),
         task_ctx=TaskContext(
+            task_index=[
+                TaskMemory(
+                    run_id="r1",
+                    episode_id="ep1",
+                    task_id="old",
+                    goal="进门",
+                    steps_used=1,
+                    total_acts=1,
+                    summary="旧任务首句。背景全文不应展开。",
+                    quality_score=0.5,
+                    quality_rationale="示例",
+                    facts=[],
+                    pointers=[],
+                    index={"headline": "", "keys": [], "evidence": []},
+                )
+            ],
+            task_index_loaded=True,
             observation=observation,
             action_space=ActionSpace(names=["up"]),
             act_memories=history,
         ),
+        task=Task(task_id="t1", goal="进门", success_criteria="在屋内", max_steps=5),
     )
 
 

@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan, Task
 from pokemon_agent.direct.trace import TraceTool
@@ -35,7 +35,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToMemoryToolMemorizedRecord,
     FromHarnessToMemoryToolMemorizeResp,
-    FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
@@ -89,22 +88,8 @@ class _Memory(MemoryToolPortDouble):
         self.stored: list = []
 
     def recall(self, req):
-        hits = [
-            m
-            for m in self.stored
-            if all(getattr(m, key, None) == value for key, value in req.conditions.items())
-        ]
-        items = [
-            FromHarnessToMemoryToolRecallItem(
-                kind="episode",
-                uuid=f"e{i}",
-                score=None,
-                content=m.markdown,
-                payload=m.model_dump(exclude={"markdown"}),
-            )
-            for i, m in enumerate(hits)
-        ]
-        return FromHarnessToMemoryToolRecallResp(items=items)
+        assert req.query.strip()
+        return FromHarnessToMemoryToolRecallResp()
 
     def memorize(self, req):
         stored = []
@@ -169,6 +154,7 @@ def _run(
                 frame_png="F",
             )
         ),
+        selector=SelectorDouble(),
     )
     tasks = [
         Task(task_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3),

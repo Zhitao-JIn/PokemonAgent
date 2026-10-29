@@ -57,6 +57,8 @@ __all__ = [
     "FromHarnessToBrainToolSummarizeRunResp",
     "FromHarnessToBrainToolSummarizeTaskReq",
     "FromHarnessToBrainToolSummarizeTaskResp",
+    "FromHarnessToBrainToolSelectExpansionReq",
+    "FromHarnessToBrainToolSelectExpansionResp",
     "FromHarnessToBrainToolSummarizeResp",
     "FromHarnessToBrainToolVerifyReq",
     "FromHarnessToBrainToolVerifyResp",
@@ -121,6 +123,12 @@ from .communication.FromHarnessToBrainToolPlanOnceReq import FromHarnessToBrainT
 from .communication.FromHarnessToBrainToolPlanOnceResp import FromHarnessToBrainToolPlanOnceResp
 from .communication.FromHarnessToBrainToolReflectReq import FromHarnessToBrainToolReflectReq
 from .communication.FromHarnessToBrainToolReflectResp import FromHarnessToBrainToolReflectResp
+from .communication.FromHarnessToBrainToolSelectExpansionReq import (
+    FromHarnessToBrainToolSelectExpansionReq,
+)
+from .communication.FromHarnessToBrainToolSelectExpansionResp import (
+    FromHarnessToBrainToolSelectExpansionResp,
+)
 from .communication.FromHarnessToBrainToolSummarizeReq import FromHarnessToBrainToolSummarizeReq
 from .communication.FromHarnessToBrainToolSummarizeResp import FromHarnessToBrainToolSummarizeResp
 from .communication.FromHarnessToBrainToolSummarizeRunReq import (
