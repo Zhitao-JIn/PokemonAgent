@@ -145,15 +145,10 @@ def read_wram() -> dict[str, Any]:
 
 @mcp.tool()
 def reset(
-    task_id: str,
-    goal: str,
-    success_criteria: str,
-    max_steps: int,
-    initial_state_hint: str = "",
     state_base64: str | None = None,
     client_id: str | None = None,
 ) -> dict[str, Any]:
-    """开新一局：按任务重置到初始状态，不感知，第一帧由调用方另取。
+    """开新一局：重置到初始状态，不感知，第一帧由调用方另取。
 
     state_base64 非 None 时解码为本次 reset 的字节起点，优先于服务端默认起点。
     """
@@ -163,14 +158,7 @@ def reset(
     start_arguments = (
         {"start_state": base64.b64decode(state_base64)} if state_base64 is not None else {}
     )
-    _w().reset(
-        task_id=task_id,
-        goal=goal,
-        success_criteria=success_criteria,
-        max_steps=max_steps,
-        initial_state_hint=initial_state_hint,
-        **start_arguments,
-    )
+    _w().reset(**start_arguments)
     return envelope()
 
 

@@ -75,7 +75,6 @@ class RunHarness:
         goals: list[Task],
         run_goal: Goal | None = None,
         *,
-        start_task: Task | None = None,
         sample_id: str = "",
         frozen_tasks: dict[str, list[Task]] | None = None,
     ) -> RunResult:
@@ -90,8 +89,6 @@ class RunHarness:
         总目标（判定员问的那个靶子），与可编辑的目标表是两件事。
         `goals` 非空且 `run_goal` 缺省时，run goal 仍由目标表文字拼一个
         （`run_entry.default_run_goal`），旧调用方行为不变。
-        `start_task`：世界 reset 用的 `Task`（缺省取表序第一条，空表时按 run goal 合成）；
-        `initial_state_hint` 只能由调用方经它带进来。
         `sample_id`：eval 侧样本标识，原样带回 `RunResult.sample_id`（非 eval 缺省空串）。
         `frozen_tasks`：样本事先给定的 task 表，键是目标条目的 `task_id`（见
         `run_entry.new_run`）；只有 `loop.freeze_episode_plan` 打开时 episode 层才用它。
@@ -102,7 +99,6 @@ class RunHarness:
             run_id=run_id,
             goals=goals,
             run_goal=run_goal,
-            start_task=start_task,
             sample_id=sample_id,
             frozen_tasks=frozen_tasks,
         )

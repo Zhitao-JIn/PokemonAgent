@@ -36,7 +36,6 @@ from pokemon_agent.build import build_real
 from pokemon_agent.env import load_env_file
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToGameToolResetReq,
 )
 
 RUN_RECORD = "run.json"
@@ -118,13 +117,12 @@ def run_one(
     stage = "build"
     try:
         harness, game = build_real(config=[run_config_path, sample_config])
-        start_task = _task_for(sample)
         stage = "start_state"
         state_path = DATASET_DIR / sample.dataset_version / sample.start.source_state
         game.use_start_state(state_path)
         if sample.check_id in PREFLIGHT_CHECK_IDS:
             stage = "preflight_reset"
-            game.reset(FromHarnessToGameToolResetReq(task=start_task))
+            game.reset()
             stage = "preflight_perceive"
             perceived = game.perceive_task()
             stage = "start_validation"
@@ -133,13 +131,11 @@ def run_one(
         stage = "harness_run"
         # 目标表与 frozen_tasks 由档位决定（`run_arguments`）：long 仍是空表 + None，
         # 执行目标全部由 run planner 建；mid / short 用样本给的表（id 按样本编）。
-        # `start_task` 只给世界 reset 用（样本的 `initial_state_hint` 经它带进去）。
         goals, frozen_tasks = run_arguments(sample)
         result = harness.run(
             run_id,
             goals,
             run_goal=Goal(goal=sample.goal, criteria=sample.success_criteria),
-            start_task=start_task,
             sample_id=sample.sample_id,
             frozen_tasks=frozen_tasks,
         )
@@ -160,17 +156,6 @@ def run_one(
         if game is not None:
             game.release_lease()
     _record(work, run_id, budget=effective_budget)
-
-
-def _task_for(sample: EvalSample) -> Task:
-    """起点校验与正式 run 的 reset 共用同一个引导任务（它不是任何一局的执行目标）。"""
-    return Task(
-        task_id=sample.sample_id,
-        goal=sample.goal,
-        success_criteria=sample.success_criteria,
-        max_steps=sample.max_steps,
-        initial_state_hint=sample.initial_state_hint,
-    )
 
 
 def _valid_start(

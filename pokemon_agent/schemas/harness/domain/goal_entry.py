@@ -1,8 +1,7 @@
 """`GoalEntry`：run 级目标表的一行（跨层契约，与 `TraceEvent` 同级）。
 
 **为什么 `Task` 一字不改**：状态是 run 级**编排**概念，不是任务本体的属性。
-`Task` 还出现在 `WorldPort.reset()` / `GameToolPort.reset()` 的签名里，往里塞
-状态会把 run 级的编排词汇漏进 world。
+`Task` 不再出现在 world 契约里；状态会把 run 级的编排词汇漏进 world。
 
 **goal 可以反复派**（planner 重开失败的目标），所以比 `TaskEntry` 多两列：`attempts`
 （派过几次）与 `last_episode_id`（最近一次派发的局，回查结算与记忆的指针）。

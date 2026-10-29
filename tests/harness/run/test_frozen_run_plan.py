@@ -118,13 +118,10 @@ class _Memory:
 
 
 class _Game:
-    """世界端桩：reset 记下任务，perceive 回一帧恒定起点画面（不判停）。"""
+    """世界端桩：perceive 回一帧恒定起点画面（不判停）。"""
 
-    def __init__(self) -> None:
-        self.reset_tasks: list[Task] = []
-
-    def reset(self, req) -> None:
-        self.reset_tasks.append(req.task)
+    def reset(self) -> None:
+        pass
 
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         return FromHarnessToGameToolPerceiveTaskResp(

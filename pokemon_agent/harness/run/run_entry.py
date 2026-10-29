@@ -33,7 +33,6 @@ from langgraph.graph.state import CompiledStateGraph
 
 from pokemon_agent.brain import Goal, Task
 from pokemon_agent.schemas.harness import (
-    FromHarnessToGameToolResetReq,
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
@@ -91,27 +90,6 @@ def default_run_goal(goals: list[Task]) -> Goal:
     )
 
 
-def start_task_for(run_id: str, run_goal: Goal) -> Task:
-    """合成 run 开局用的引导 `Task`：`goals` 为空时世界 reset 只有它可用。
-
-    世界端只把这个 Task 存下来做断言与"将来按任务选起始存档"
-    （`world/pyboy_world.py` 的 `reset`），真正的任务编排由 `plan_run` 逐局决定，
-    所以字段取 run 级口径、`task_id` 用 `run_id`（run 内唯一且可追溯）。
-
-    `max_steps=1`：`GameToolPort.reset` 的前置条件是 `max_steps > 0`，而这里的数字
-    不参与任何预算计算——第一局建议预算来自planner，机械硬限来自配置。
-
-    前置条件：`run_id` 非空（trace 归属章靠它）。
-    """
-    assert run_id, "start_task_for() got an empty run_id"
-    return Task(
-        task_id=run_id,
-        goal=run_goal.goal,
-        success_criteria=run_goal.criteria,
-        max_steps=1,
-    )
-
-
 def new_run(
     deps: RunRuntime,
     graph: CompiledStateGraph,
@@ -119,7 +97,6 @@ def new_run(
     run_id: str,
     goals: list[Task],
     run_goal: Goal | None = None,
-    start_task: Task | None = None,
     sample_id: str = "",
     frozen_tasks: dict[str, list[Task]] | None = None,
 ) -> RunResult:
@@ -145,10 +122,6 @@ def new_run(
     **`loop.freeze_run_plan` 打开时 `goals` 必须非空**（assert）：冻结层不调 planner，
     空表就没有任何条目可派，静默退化成自由规划会是数据错误被藏起来（评测侧应当自己发现
     样本没带目标表）。
-
-    `start_task`：世界 reset 用的 `Task`，只供 reset 断言与"将来按任务选起始存档"。
-    缺省取表序第一条；空表时由 `start_task_for(run_id, run_goal)` 合成（`max_steps=1`）。
-    需要 `initial_state_hint` 的调用方必须自己经 `start_task` 带进来。
 
     `frozen_tasks`：样本事先给定的 task 表，键是目标条目的 `task_id`；由 `initial_plan`
     挂到对应的 `GoalEntry.frozen_tasks`，再由 run 的 `act` 带进那一局的 `EpisodeInput`。
@@ -180,17 +153,8 @@ def new_run(
         # （取舍见 `CHANGELOG.md` 2026-09-03 条目）。reset 住在这里（图外、"每 run
         # 恰好执行一次"的位置），"只做一次"由代码位置保证——不再需要
         # `world_reset_done` 那个跨局记号（2026-09-22 第 178 条删除）。
-        # 世界 reset 用的 Task：显式 `start_task` > 表序第一条 > 由 run goal 合成
-        # （空表口径）。world 只拿它做断言与"将来按任务选起始存档"，真正的任务编排
-        # 仍由 `dispatch`（非空表）或 `plan_run`（空表）逐局决定。
         # reset 走 `deps.game`（0928 起 run 层自己持有世界端口，与 episode 层同一实例）。
-        if start_task is not None:
-            reset_task = start_task
-        elif goals:
-            reset_task = goals[0]
-        else:
-            reset_task = start_task_for(run_id, goal)
-        deps.game.reset(FromHarnessToGameToolResetReq(task=reset_task))
+        deps.game.reset()
         final = invoke_run(deps, graph, state)
     except Exception as exc:
         # 异常路径：谁接住谁记账——这里接住的是整个 run 的异常，记 RUN_ERROR 再原样抛出，不吞。
@@ -261,5 +225,4 @@ __all__ = [
     "invoke_run",
     "new_run",
     "record_run_error",
-    "start_task_for",
 ]

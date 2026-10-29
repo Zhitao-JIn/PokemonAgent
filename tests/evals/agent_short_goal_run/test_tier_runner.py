@@ -116,7 +116,6 @@ def test_the_long_tier_keeps_the_old_call_shape(tmp_path, monkeypatch) -> None:
     assert call["frozen_tasks"] is None
     assert call["run_goal"] == Goal(goal=sample.goal, criteria=sample.success_criteria)
     assert call["sample_id"] == "demo"
-    assert call["start_task"].task_id == "demo" and call["start_task"].max_steps == 7
     assert "loop" not in overlay, "long 档不动配置开关"
     assert overlay["run"] == {"run_id": "eval-demo"}
     assert game.start_state is not None

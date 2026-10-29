@@ -37,7 +37,6 @@ def test_runner_releases_world_after_success_or_run_error(
             goals: list,
             run_goal=None,
             *,
-            start_task=None,
             sample_id="",
             frozen_tasks=None,
         ):
@@ -89,7 +88,6 @@ def test_consecutive_samples_can_acquire_the_same_world(
             goals: list,
             run_goal=None,
             *,
-            start_task=None,
             sample_id="",
             frozen_tasks=None,
         ):

@@ -32,13 +32,14 @@ def world() -> Any:
     instance = object.__new__(module.PyBoyWorld)
     instance._pyboy = _PyBoy()
     instance._state_path = None
+    instance._reset_done = False
     instance.ticks = []
     instance._tick = instance.ticks.append
     return instance
 
 
 def _reset(world: Any, **kwargs: Any) -> None:
-    world.reset(task_id="t1", goal="g", success_criteria="c", max_steps=10, **kwargs)
+    world.reset(**kwargs)
 
 
 def test_start_state_takes_priority_over_missing_state_path(world: Any, tmp_path: Path) -> None:
@@ -48,7 +49,7 @@ def test_start_state_takes_priority_over_missing_state_path(world: Any, tmp_path
 
     assert world._pyboy.loaded == [b"\x00sample\xff"]
     assert world.ticks == [1]
-    assert world._task.task_id == "t1"
+    assert world._reset_done is True
     assert world._closed is False
 
 

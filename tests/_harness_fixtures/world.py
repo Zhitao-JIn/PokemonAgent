@@ -24,7 +24,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceResp,
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToGameToolResetReq,
 )
 from pokemon_agent.world import ActionSpace, Facts, TaskObservation, TaskScene
 
@@ -71,7 +70,7 @@ class _Game:
             raise AgentError("假世界在这一键上坏了")
         return FromHarnessToGameToolExecuteResp()
 
-    def reset(self, req: FromHarnessToGameToolResetReq) -> None:
+    def reset(self) -> None:
         pass
 
     def evolve(self, req: FromHarnessToGameToolEvolveReq) -> None:

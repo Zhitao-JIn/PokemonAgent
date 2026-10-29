@@ -60,11 +60,4 @@ def test_world_server_cli_passes_watch_and_speed_to_the_world(
     assert watched == ([(server, instance)] if watch else [])
     assert runs == ([] if watch else [{"transport": "streamable-http"}])
     if preview:
-        assert resets == [
-            dict(
-                task_id="startup-preview",
-                goal="显示配置的初始存档。",
-                success_criteria="初始存档画面已载入。",
-                max_steps=1,
-            )
-        ]
+        assert resets == [{}]

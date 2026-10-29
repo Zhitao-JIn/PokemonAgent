@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import io
 import pathlib
-from dataclasses import dataclass
 
 from pyboy import PyBoy
 
@@ -17,18 +16,6 @@ from .interface import (
 from .ram import map_settled, read_terrain
 from .screen_text import read_screen_text
 from .task_perception import observe_task
-
-
-@dataclass
-class _Task:
-    """`reset()`/`set_task()` 收到的裸字段，攒成一个内部记账用的小结构。"""
-
-    task_id: str
-    goal: str
-    success_criteria: str
-    max_steps: int
-    initial_state_hint: str = ""
-
 
 assert {b for buttons in OVERLAY_ACTIONS.values() for b in buttons} <= set(ALL_BUTTONS), (
     "OVERLAY_ACTIONS references a button that the world cannot execute"
@@ -71,7 +58,7 @@ class PyBoyWorld:
         self._rom = pathlib.Path(rom).read_bytes()
         """ROM 原样：脚本与接管视图从里面读道具价格这类常量表。"""
 
-        self._task: _Task | None = None
+        self._reset_done: bool = False
         self._closed = False
         self._idle_paused = False
         """窗口被关了。**这是 world 唯一有资格宣告的终止**——世界没了，跑不下去。"""
@@ -81,20 +68,13 @@ class PyBoyWorld:
     def reset(
         self,
         *,
-        task_id: str,
-        goal: str,
-        success_criteria: str,
-        max_steps: int,
-        initial_state_hint: str = "",
         start_state: bytes | None = None,
     ) -> None:
-        """按任务重置，不感知；起点优先级为 start_state、state_path、开机。
+        """重置到初始状态，不感知；起点优先级为 start_state、state_path、开机。
 
-        前置条件：max_steps > 0；start_state 非 None 时必须非空。
+        前置条件：start_state 非 None 时必须非空。
         字节起点与文件起点读档后都推进一帧；不指定字节时保留原行为。
         """
-        assert max_steps > 0, f"max_steps must be > 0, got {max_steps}"
-
         # 步骤 1。
         if start_state is not None:
             assert start_state, "reset() got empty start_state"
@@ -108,7 +88,7 @@ class PyBoyWorld:
             self._tick(BOOT_FRAMES)
 
         # 步骤 2。
-        self._task = _Task(task_id, goal, success_criteria, max_steps, initial_state_hint)
+        self._reset_done = True
         self._closed = False
 
     def read_wram(self) -> bytes:
@@ -127,7 +107,7 @@ class PyBoyWorld:
 
     def get_action_space(self) -> ActionSpace:
         """按当前这一帧算能力掩码（纯函数委托，见 `world/action_space.py`）。"""
-        assert self._task is not None, "get_action_space() before reset()"
+        assert self._reset_done, "get_action_space() before reset()"
         observation = self.perceive_task().observation
         return compute_action_space(observation, list(ALL_BUTTONS))
 
@@ -137,7 +117,7 @@ class PyBoyWorld:
 
     def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
         """按动作段执行按键；等待由调用方统一处理。"""
-        assert self._task is not None, "step() before reset()"
+        assert self._reset_done, "step() before reset()"
         assert not self._closed, "step() called after the window was closed"
 
         # 步骤 1。
@@ -152,7 +132,7 @@ class PyBoyWorld:
 
     def perceive_task(self) -> TaskPerceived:
         """task 层的一帧：**不问模型**，只读内存与屏幕缓冲（`task_perception.observe_task`）。"""
-        assert self._task is not None, "perceive_task() before reset()"
+        assert self._reset_done, "perceive_task() before reset()"
         png = self._frame_png()
         memory = self._pyboy.memory
         terrain = read_terrain(memory) if map_settled(memory) else None

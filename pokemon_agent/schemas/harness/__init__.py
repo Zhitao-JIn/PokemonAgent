@@ -67,7 +67,6 @@ __all__ = [
     "FromHarnessToGameToolGetActionSpaceResp",
     "FromHarnessToGameToolLoadStateReq",
     "FromHarnessToGameToolPerceiveTaskResp",
-    "FromHarnessToGameToolResetReq",
     "FromHarnessToMemoryToolMemorizeReq",
     "FromHarnessToMemoryToolMemorizeResp",
     "FromHarnessToMemoryToolMemorizedRecord",
@@ -147,7 +146,6 @@ from .communication.FromHarnessToGameToolLoadStateReq import FromHarnessToGameTo
 from .communication.FromHarnessToGameToolPerceiveTaskResp import (
     FromHarnessToGameToolPerceiveTaskResp,
 )
-from .communication.FromHarnessToGameToolResetReq import FromHarnessToGameToolResetReq
 from .communication.FromHarnessToMemoryToolMemorizeReq import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,

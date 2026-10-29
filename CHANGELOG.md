@@ -1,3 +1,10 @@
+## 2026-10-29（712）—— world reset 精简：删除死参数
+**改了什么**：`WorldPort.reset` 与 `PyBoyWorld.reset` 只保留可选关键字 `start_state`；删除 `_Task`，改用 `_reset_done` 维护 reset 前置断言。收缩 GameToolPort、world MCP reset、`WorldMcpTool.reset`，移除 `start_task` / `start_task_for` 与评测侧引导任务，并同步依赖测试。
+**为什么这么改**：reset 原先收取的任务字段写入 `_Task` 后没有读取；调用方也只传占位值。删除无效参数，避免世界接口携带不参与世界行为的任务信息。
+**取舍**：起点优先级、读档后推进一帧、MCP 租约与已绑定起点字节的转发保持原样；保留未使用的 `FromHarnessToGameToolResetReq.py` 文件，交由用户删除。
+**影响面**：world reset 现在只接收 `start_state`；GameToolPort reset 无参；world MCP 工具 reset 仅接收 `state_base64` 与 `client_id`，`WorldMcpTool.reset()` 仅发送 `client_id`，绑定起点时再发送 `state_base64`。`Task`、`GoalEntry` 字段与 `EvalSample.initial_state_hint` 未改。
+**验证**：基线 pytest 为 2969 tests、0 failures、0 errors、72 skipped；最终为 2964 tests、0 failures、0 errors、72 skipped。Ruff check 与 format check 通过；提示词边界守卫 A–D 均为 `[ OK ]`。未修改 state 类，`state_schema_hash` 不变。
+
 ## 2026-10-29（707b）—— 执行方桥修正：describe 接受 timeout_s，bridge_next 输出 UTF-8
 
 **改了什么**：`ExecutorBridgeProvider.describe` 增加仅限关键字的 `timeout_s` 参数并忽略它（与 `complete` 和其他 provider 的签名一致）；`scripts/bridge_next.py` 启动时把标准输出与错误输出重设为 UTF-8；既有的 describe 合成测试改为带 `timeout_s` 调用，作为回归用例。

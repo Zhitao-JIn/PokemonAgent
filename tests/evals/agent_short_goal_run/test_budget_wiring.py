@@ -173,11 +173,10 @@ def test_runner_reads_the_same_file_through_build_real(tmp_path, monkeypatch):
             goals,
             run_goal=None,
             *,
-            start_task=None,
             sample_id="",
             frozen_tasks=None,
         ):
-            events.append(("run", run_id, goals, run_goal, start_task, sample_id))
+            events.append(("run", run_id, goals, run_goal, sample_id))
             return SimpleNamespace(
                 model_dump_json=lambda **kwargs: '{"termination":"success"}', branch="main"
             )
@@ -215,18 +214,5 @@ def test_runner_reads_the_same_file_through_build_real(tmp_path, monkeypatch):
     assert run_call[0:2] == ("run", f"eval-{SAMPLE_ID}")
     assert run_call[2] == [], "正式 run 的初目标表为空：执行目标全由 run planner 建"
     assert (run_call[3].goal, run_call[3].criteria) == (sample.goal, sample.success_criteria)
-    task = run_call[4]
-    assert (
-        task.task_id,
-        task.goal,
-        task.success_criteria,
-        task.max_steps,
-        task.initial_state_hint,
-    ) == (
-        sample.sample_id,
-        sample.goal,
-        sample.success_criteria,
-        sample.max_steps,
-        sample.initial_state_hint,
-    )
+    assert run_call[4] == sample.sample_id
     assert events[-1] == ("release",)

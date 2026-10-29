@@ -7,11 +7,9 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from evals.paths import REPO_ROOT
-from pokemon_agent.brain import Task
 from pokemon_agent.env import env_str, load_env_file
 from pokemon_agent.mcpclient import McpTransportError, assert_mcp_server_ready
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
-from pokemon_agent.schemas.harness import FromHarnessToGameToolResetReq
 from pokemon_agent.world import RamReadout, TaskObservation
 
 ROM = REPO_ROOT / "assets" / "rom"
@@ -43,11 +41,7 @@ def start_world(state: Path, pre: Sequence[str], *, case_id: str) -> WorldMcpToo
     os.environ.setdefault("MCP_WORLD_CLIENT_ID", "eval")
     world = WorldMcpTool.build(world_server_url=world_url())
     world.use_start_state(state)
-    world.reset(
-        FromHarnessToGameToolResetReq(
-            task=Task(task_id=case_id, goal="world 用例测评", success_criteria="-", max_steps=1)
-        )
-    )
+    world.reset()
     for key in pre:
         world.press([(key, 1)], settle=True)
     return world

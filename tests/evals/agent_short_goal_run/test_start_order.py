@@ -12,7 +12,6 @@ from evals.agent_short_goal_run.dataset.schemas import EvalSample
 from evals.agent_short_goal_run.solver.record import RunOneRecord
 from evals.agent_short_goal_run.solver.runner import one as runner
 from evals.agent_short_goal_run.solver.runner.failure import exception_leaves
-from pokemon_agent.schemas.harness import FromHarnessToGameToolResetReq
 
 
 def nested_failure() -> ExceptionGroup:
@@ -52,8 +51,7 @@ class StartGame:
         assert path == runner.DATASET_DIR / sample.dataset_version / sample.start.source_state
         self.events.append("bind")
 
-    def reset(self, req: FromHarnessToGameToolResetReq) -> None:
-        assert req.task.task_id == self.sample.sample_id
+    def reset(self) -> None:
         self.state[:] = [self.initial_ram]
         self.events.append("reset")
 
@@ -80,12 +78,11 @@ class ResettingHarness:
         goals: list,
         run_goal=None,
         *,
-        start_task=None,
         sample_id="",
         frozen_tasks=None,
     ):
         self.game.events.append("run")
-        self.game.reset(FromHarnessToGameToolResetReq(task=start_task))
+        self.game.reset()
         assert self.game.state == [self.game.initial_ram]
         return SimpleNamespace(model_dump_json=lambda **kwargs: "{}", branch="main")
 

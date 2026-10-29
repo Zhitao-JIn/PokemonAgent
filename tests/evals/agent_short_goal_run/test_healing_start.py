@@ -9,7 +9,6 @@ from _doubles.script_frames import frame
 
 from evals.agent_short_goal_run.dataset.loader import load_samples
 from evals.agent_short_goal_run.solver.runner import one as runner
-from pokemon_agent.schemas.harness import FromHarnessToGameToolResetReq
 from pokemon_agent.world.interface import PartyMon
 
 
@@ -35,8 +34,7 @@ def test_invalid_healing_start_is_recorded_without_running(
         def use_start_state(self, path: Path) -> None:
             assert path == state_path
 
-        def reset(self, req: FromHarnessToGameToolResetReq) -> None:
-            assert req.task.task_id == sample.sample_id
+        def reset(self) -> None:
             self.ready = True
 
         def perceive_task(self):
@@ -82,8 +80,7 @@ def test_valid_healing_start_reaches_run_after_perception(
             assert path == state_path
             events.append("state")
 
-        def reset(self, req: FromHarnessToGameToolResetReq) -> None:
-            assert req.task.task_id == sample.sample_id
+        def reset(self) -> None:
             self.ready = True
             events.append("reset")
 
@@ -102,7 +99,6 @@ def test_valid_healing_start_reaches_run_after_perception(
             goals: list,
             run_goal=None,
             *,
-            start_task=None,
             sample_id="",
             frozen_tasks=None,
         ):
