@@ -260,6 +260,7 @@ class ActMemory(BaseModel):
     )
     episode_id: str = Field(description="这条经验来自哪次尝试")
     task_id: str = Field(default="", description="这条经验属于哪个 task（harness 盖章）")
+    task_goal_id: str = Field(default="", description="这条经验属于哪个 task 目标（harness 盖章）")
     run_id: str = Field(
         default="",
         description="这条经验来自哪个 run——由 Harness 盖章（大脑不知道自己在哪个 run）",

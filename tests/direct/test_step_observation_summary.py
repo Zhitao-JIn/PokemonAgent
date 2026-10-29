@@ -63,7 +63,7 @@ def reply(key: str, *, headline: str = "探索", evidence: str = "对话原文")
 @pytest.mark.parametrize("layer", ["summarize_task", "summarize", "summarize_run"])
 def test_summary_checks_each_layer_grounding_and_retries(layer: str) -> None:
     data = _strict_data(layer)
-    data.update(run_id="r", episode_id="e", entry_id="entry", run_goal="总目标")
+    data.update(run_id="r", episode_id="e", task_goal_id="entry", run_goal="总目标")
     if layer == "summarize_task":
         for entry in data["entries"]:
             entry["before_frame"] = entry["after_frame"] = None
@@ -130,7 +130,7 @@ def test_summary_checks_each_layer_grounding_and_retries(layer: str) -> None:
 )
 def test_invalid_headline_or_evidence_uses_existing_retry(bad: dict[str, str]) -> None:
     data = _strict_data("summarize_task")
-    data.update(run_id="r", episode_id="e", entry_id="entry", termination="goal_done")
+    data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "标牌"
@@ -159,7 +159,7 @@ def test_invalid_headline_or_evidence_uses_existing_retry(bad: dict[str, str]) -
 )
 def test_every_forbidden_outcome_word_retries(termination: str, headline: str) -> None:
     data = _strict_data("summarize_task")
-    data.update(run_id="r", episode_id="e", entry_id="entry", termination=termination)
+    data.update(run_id="r", episode_id="e", task_goal_id="entry", termination=termination)
     for entry in data["entries"]:
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "标牌"
@@ -179,7 +179,7 @@ def test_every_forbidden_outcome_word_retries(termination: str, headline: str) -
 
 def test_nonempty_summary_requires_a_headline_and_retries() -> None:
     data = _strict_data("summarize_task")
-    data.update(run_id="r", episode_id="e", entry_id="entry", termination="goal_done")
+    data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "探索依据"

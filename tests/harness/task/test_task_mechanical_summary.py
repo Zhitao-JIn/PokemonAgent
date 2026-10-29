@@ -74,6 +74,7 @@ def test_budget_task_summary_matches_the_llm_path_mechanical_material() -> None:
     assert memory.facts and all(fact.step == 38 and fact.sub == 0 for fact in memory.facts)
     assert memory.pointers == task_step_range([entry]) == ["37-38"]
     assert memory.index.headline == ""
+    assert memory.task_goal_id == "goal1"
 
 
 def test_budget_task_summary_has_empty_evidence_when_no_act_memory_exists() -> None:

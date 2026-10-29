@@ -30,7 +30,7 @@ def retrieve_episode_index(
     assert state.run_id and state.goal.task_id, "episode scope requires run and L1 goal identities"
     ep, step = state.episode_id, state.step + 1
     t0 = time.time()
-    conditions = {"run_id": state.run_id, "goal_id": state.goal.task_id}
+    conditions = {"run_id": state.run_id, "episode_goal_id": state.goal.task_id}
     resp = deps.memory.recall(
         FromHarnessToMemoryToolRecallReq(query="", conditions=conditions, limit=10**6)
     )
@@ -41,7 +41,7 @@ def retrieve_episode_index(
     ]
     episode_index = [memory for memory in memories if memory.episode_id != state.episode_id]
     assert all(
-        memory.run_id == state.run_id and memory.goal_id == state.goal.task_id
+        memory.run_id == state.run_id and memory.episode_goal_id == state.goal.task_id
         for memory in episode_index
     ), "memory recall violated run and goal equality filters"
     t1 = time.time()
@@ -54,7 +54,7 @@ def retrieve_episode_index(
                 "task_id": "",
                 "step": step,
             },
-            query=f"run_id={state.run_id} goal_id={state.goal.task_id}",
+            query=f"run_id={state.run_id} episode_goal_id={state.goal.task_id}",
             refs=[m.episode_id for m in episode_index],
             started_at=t0,
             ended_at=t1,

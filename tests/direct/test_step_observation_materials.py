@@ -108,7 +108,7 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
         FromHarnessToBrainToolSummarizeTaskReq(
             entries=[entry],
             verdicts=[],
-            entry_id="e",
+            task_goal_id="e",
             task_id="t",
             episode_id="ep",
             run_id="r",
@@ -122,6 +122,7 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
     for result in (judged, verified, summarized):
         prompt = result.calls[0].payload["prompt"]
         assert "ALPHA" in prompt and "BETA" in prompt and "完成对话" in prompt
+    assert summarized.memory.task_goal_id == "e"
 
 
 def test_long_script_observations_are_not_truncated_in_memory_material() -> None:

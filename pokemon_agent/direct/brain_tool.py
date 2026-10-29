@@ -750,7 +750,7 @@ class Summarizer:
             episode_id=req.episode_id,
             run_id=req.run_id,
             run_goal=req.run_goal,
-            goal_id=req.goal_id,
+            episode_goal_id=req.episode_goal_id,
             first_frame=req.entries[0].first_frame,
             last_frame=req.entries[-1].last_frame,
             goal=req.goal,
@@ -836,6 +836,7 @@ class RunSummarizer:
         summary: RunSummary = result.summary
         memory = RunMemory(
             run_id=req.run_id,
+            campaign_id=req.campaign_id,
             run_goal=req.run_goal,
             episodes=req.episodes,
             succeeded=req.succeeded,
@@ -918,7 +919,7 @@ class TaskSummarizer:
         memory = TaskMemory(
             run_id=req.run_id,
             episode_id=req.episode_id,
-            entry_id=req.entry_id,
+            task_goal_id=req.task_goal_id,
             task_id=req.task_id,
             goal=req.goal,
             termination=req.termination.value,

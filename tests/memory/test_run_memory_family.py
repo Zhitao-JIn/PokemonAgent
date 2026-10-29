@@ -37,12 +37,14 @@ def _run(run_id: str = "r1") -> RunMemory:
     )
 
 
-def _episode(run_id: str, episode_id: str, run_goal: str, goal_id: str = "g1") -> EpisodeMemory:
+def _episode(
+    run_id: str, episode_id: str, run_goal: str, episode_goal_id: str = "g1"
+) -> EpisodeMemory:
     return EpisodeMemory(
         run_id=run_id,
         episode_id=episode_id,
         run_goal=run_goal,
-        goal_id=goal_id,
+        episode_goal_id=episode_goal_id,
         goal="走到门口",
         steps=1,
         summary="到了。",
@@ -69,7 +71,18 @@ def test_run_memory_round_trips_through_memorize_and_recall(tmp_path: Path) -> N
     assert items[0]["payload"] == memory.model_dump(exclude={"markdown"})
 
 
-def test_recall_by_run_and_goal_identity_excludes_other_runs_and_same_text_goals(
+def test_run_memory_campaign_id_defaults_and_is_indexed(tmp_path: Path) -> None:
+    assert _run().campaign_id == "default"
+    capability = _capability(tmp_path)
+    memory = _run().model_copy(update={"campaign_id": "c1"})
+
+    stored = capability.memorize([{"kind": "run", "payload": memory.model_dump()}])
+    record = capability._store("run").get(stored[0]["uuid"])
+
+    assert record is not None and record[0]["campaign_id"] == "c1"
+
+
+def test_recall_by_run_and_episode_goal_identity_excludes_other_runs_and_same_text_goals(
     tmp_path: Path,
 ) -> None:
     capability = _capability(tmp_path)
@@ -85,7 +98,7 @@ def test_recall_by_run_and_goal_identity_excludes_other_runs_and_same_text_goals
         [{"kind": "episode", "payload": memory.model_dump()} for memory in episodes]
     )
 
-    items = capability.recall("", {"run_id": "r2", "goal_id": "g1"}, limit=100)
+    items = capability.recall("", {"run_id": "r2", "episode_goal_id": "g1"}, limit=100)
 
     assert [(item["payload"]["run_id"], item["payload"]["episode_id"]) for item in items] == [
         ("r2", "e2"),
@@ -95,7 +108,9 @@ def test_recall_by_run_and_goal_identity_excludes_other_runs_and_same_text_goals
 
 
 @pytest.mark.parametrize("goal", ["通关 第一个 道馆", "目标｜中文 空格", " goal "])
-def test_goal_identity_with_spaces_and_cjk_matches_by_equality(tmp_path: Path, goal: str) -> None:
+def test_episode_goal_identity_with_spaces_and_cjk_matches_by_equality(
+    tmp_path: Path, goal: str
+) -> None:
     capability = _capability(tmp_path)
     capability.memorize(
         [
@@ -104,17 +119,31 @@ def test_goal_identity_with_spaces_and_cjk_matches_by_equality(tmp_path: Path, g
         ]
     )
 
-    items = _capability(tmp_path).recall("", {"run_id": "r1", "goal_id": goal}, limit=8)
+    items = _capability(tmp_path).recall("", {"run_id": "r1", "episode_goal_id": goal}, limit=8)
 
     assert len(items) == 1
-    assert items[0]["payload"]["goal_id"] == goal
+    assert items[0]["payload"]["episode_goal_id"] == goal
 
 
-def test_goal_identity_lookup_requires_run_identity(tmp_path: Path) -> None:
+def test_episode_goal_identity_lookup_requires_run_identity(tmp_path: Path) -> None:
     capability = _capability(tmp_path)
 
     with pytest.raises(ValueError, match="requires run_id"):
-        capability.recall("", {"goal_id": "g1"})
+        capability.recall("", {"episode_goal_id": "g1"})
+
+
+def test_old_goal_id_condition_is_ignored_for_episode_recall(tmp_path: Path) -> None:
+    capability = _capability(tmp_path)
+    capability.memorize(
+        [
+            {"kind": "episode", "payload": _episode("r1", "e1", "总", "g1").model_dump()},
+            {"kind": "episode", "payload": _episode("r1", "e2", "总", "g2").model_dump()},
+        ]
+    )
+
+    items = capability.recall("", {"run_id": "r1", "goal_id": "g1"}, limit=8)
+
+    assert [item["payload"]["episode_id"] for item in items] == ["e1", "e2"]
 
 
 def test_run_goal_text_is_rejected_as_an_episode_scope(tmp_path: Path) -> None:

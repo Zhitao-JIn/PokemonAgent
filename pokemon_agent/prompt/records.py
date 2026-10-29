@@ -121,7 +121,7 @@ class IndexRecord(BaseModel):
 class TaskRecord(BaseModel):
     run_id: str = Field()
     episode_id: str = Field()
-    entry_id: str | None = Field(default=None)
+    task_goal_id: str = Field(default="")
     task_id: str = Field()
     goal: str = Field()
     termination: str = Field(default="")
@@ -150,7 +150,7 @@ class EpisodeRecord(BaseModel):
     episode_id: str = Field()
     run_id: str = Field()
     run_goal: str = Field(default="")
-    goal_id: str = Field(default="")
+    episode_goal_id: str = Field(default="")
     goal: str = Field()
     steps: int = Field(ge=0)
     acts_used: int = Field(default=0, ge=0)

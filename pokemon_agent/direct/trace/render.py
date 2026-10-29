@@ -655,7 +655,7 @@ _EPISODE_BODY_DROP = frozenset(
         "facts",
         "pointers",
         "run_goal",
-        "goal_id",
+        "episode_goal_id",
         "first_frame",
         "last_frame",
     }
@@ -756,6 +756,7 @@ def run_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
             drop=frozenset(
                 {
                     "run_id",
+                    "campaign_id",
                     "run_goal",
                     "episodes",
                     "succeeded",

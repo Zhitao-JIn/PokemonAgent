@@ -22,6 +22,7 @@ def _chapter(state: RunState, reason: str) -> RunMemory:
     assert state.termination is not None
     return RunMemory(
         run_id=state.run_id,
+        campaign_id=state.campaign_id,
         run_goal=state.run_goal.goal,
         episodes=len(state.episode_outputs),
         succeeded=sum(output.success for output in state.episode_outputs),
@@ -46,6 +47,7 @@ def _request(
     assert state.termination is not None
     return FromHarnessToBrainToolSummarizeRunReq(
         run_id=state.run_id,
+        campaign_id=state.campaign_id,
         run_goal=state.run_goal.goal,
         goals=state.goals,
         episode_memories=memories,

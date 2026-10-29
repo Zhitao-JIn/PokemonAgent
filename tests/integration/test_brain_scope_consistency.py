@@ -46,7 +46,7 @@ def _seed_details(fake: FakeRun) -> None:
         EpisodeMemory(
             run_id="r1",
             run_goal=RUN_GOAL,
-            goal_id=GOAL.task_id,
+            episode_goal_id=GOAL.task_id,
             episode_id=f"r1-ep{index + 1}",
             goal="旧局",
             steps=1,
@@ -216,11 +216,13 @@ def _assert_indexes(recording: _Recording, seeded: bool, episode_goals: dict[str
                     memory.episode_id
                     for memory in seen.episodes
                     if memory.run_id == "r1"
-                    and memory.goal_id == goal_id
+                    and memory.episode_goal_id == goal_id
                     and memory.episode_id != episode_id
                 }
                 assert all(memory.episode_id != episode_id for memory in index)
-                assert all(memory.run_id == "r1" and memory.goal_id == goal_id for memory in index)
+                assert all(
+                    memory.run_id == "r1" and memory.episode_goal_id == goal_id for memory in index
+                )
                 assert "foreign-episode" not in {memory.episode_id for memory in index}
             else:
                 index = request.task_index

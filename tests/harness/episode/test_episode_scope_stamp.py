@@ -42,7 +42,7 @@ def test_episode_chapter_carries_run_goal_and_first_last_frames() -> None:
     req = FromHarnessToBrainToolSummarizeReq(
         run_id="r1",
         run_goal="总目标",
-        goal_id="g1",
+        episode_goal_id="g1",
         episode_id="e1",
         goal="局目标",
         entries=[_task(0, "FIRST", "INNER"), _task(1, "INNER2", "LAST")],
@@ -56,7 +56,7 @@ def test_episode_chapter_carries_run_goal_and_first_last_frames() -> None:
     memory = summarizer.summarize(req).episode_memory
 
     assert memory.run_goal == "总目标"
-    assert memory.goal_id == "g1"
+    assert memory.episode_goal_id == "g1"
     assert (memory.first_frame, memory.last_frame) == ("FIRST", "LAST")
     req.entries[0].first_frame = None
     req.entries[-1].last_frame = None
@@ -71,7 +71,7 @@ def test_empty_chapter_carries_run_goal_and_no_frames() -> None:
         deps,
         run_id="r1",
         run_goal="总目标",
-        goal_id="g1",
+        episode_goal_id="g1",
         episode_id="e1",
         goal="局目标",
         tasks_used=0,
@@ -84,5 +84,5 @@ def test_empty_chapter_carries_run_goal_and_no_frames() -> None:
     )
 
     assert memory.run_goal == "总目标"
-    assert memory.goal_id == "g1"
+    assert memory.episode_goal_id == "g1"
     assert memory.first_frame is None and memory.last_frame is None

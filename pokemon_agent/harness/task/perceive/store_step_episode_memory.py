@@ -60,6 +60,7 @@ def store_step_episode_memory(state: TaskState, runtime: Runtime[TaskRuntime]) -
         update={
             "run_id": state.run_id,
             "task_id": state.task.task_id,
+            "task_goal_id": state.entry_id,
             "before_frame": frame_b64(deps, ep, before.step),
             "after_frame": frame_b64(deps, ep, before.step + 1),
         }
