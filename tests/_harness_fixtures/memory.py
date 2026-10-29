@@ -15,6 +15,10 @@ from collections.abc import Callable
 from pathlib import Path
 
 from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolExpandResp,
+    FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolMemorizedRecord,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
@@ -22,7 +26,13 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
 )
-from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
+from pokemon_agent.schemas.memory import (
+    ActMemory,
+    EpisodeMemory,
+    MemoryIndexRow,
+    RunMemory,
+    TaskMemory,
+)
 
 SUBTASK = "子任务"
 """假拆解给出的每个 task 的目标文字（task 层判定据此认出自己）。"""
@@ -40,7 +50,17 @@ Policy = Callable[[int], bool]
 """第 n 次（从 1 起）被问"完成了没有"时的回答。"""
 
 
-class _Memory:
+class MemoryToolPortDouble:
+    """Default no-record implementations for narrow harness memory doubles."""
+
+    def index(self, _req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        return FromHarnessToMemoryToolIndexResp(rows=[])
+
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
+        return FromHarnessToMemoryToolExpandResp(items=[], missing=list(req.ids))
+
+
+class _Memory(MemoryToolPortDouble):
     """只记在内存里的记忆库。"""
 
     def __init__(self, _snapshot_dir: Path | None = None) -> None:
@@ -134,3 +154,87 @@ class _Memory:
                 )
             stored.append(FromHarnessToMemoryToolMemorizedRecord(kind=record.kind, uuid=uuid_))
         return FromHarnessToMemoryToolMemorizeResp(stored=stored)
+
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        key, value = next(iter(req.scope.items()))
+        kind_by_key = {
+            "campaign_id": "run",
+            "run_id": "episode",
+            "episode_id": "task",
+            "task_id": "act",
+        }
+        records = {
+            "run": self.runs,
+            "episode": self.episodes,
+            "task": self.tasks,
+            "act": self.acts,
+        }[kind_by_key[key]]
+        rows = []
+        for position, memory in enumerate(records):
+            if str(getattr(memory, key, "")) != value:
+                continue
+            rows.append(
+                MemoryIndexRow(
+                    id=f"{kind_by_key[key]}-{position}",
+                    kind=kind_by_key[key],
+                    parent_id=str(
+                        getattr(
+                            memory,
+                            {
+                                "run": "campaign_id",
+                                "episode": "run_id",
+                                "task": "episode_id",
+                                "act": "task_id",
+                            }[kind_by_key[key]],
+                            "",
+                        )
+                    ),
+                    run_id=getattr(memory, "run_id", ""),
+                    episode_id=getattr(memory, "episode_id", ""),
+                    task_id=getattr(memory, "task_id", ""),
+                    goal=getattr(memory, "goal", getattr(memory, "run_goal", "")),
+                    summary=getattr(memory, "summary", ""),
+                    index=getattr(memory, "index", {"headline": "", "keys": [], "evidence": []}),
+                    child_count=len(getattr(memory, "pointers", [])),
+                    has_detail=True,
+                    created_order=len(rows),
+                )
+            )
+        return FromHarnessToMemoryToolIndexResp(rows=rows)
+
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
+        items = []
+        missing = []
+        for requested_id in req.ids:
+            found = None
+            for kind, records in (
+                ("act", self.acts),
+                ("task", self.tasks),
+                ("episode", self.episodes),
+                ("run", self.runs),
+            ):
+                for position, memory in enumerate(records):
+                    if requested_id == f"{kind}-{position}":
+                        if kind == "act":
+                            content = memory.action
+                        elif kind == "task":
+                            content = memory.summary
+                        else:
+                            content = memory.markdown
+                        found = FromHarnessToMemoryToolRecallItem(
+                            kind=kind,
+                            uuid=requested_id,
+                            score=None,
+                            content=content,
+                            payload=memory.model_dump(exclude={"markdown"})
+                            if kind in {"run", "episode"}
+                            else memory.model_dump(),
+                        )
+                        break
+                if found:
+                    break
+            if found:
+                items.append(found)
+            else:
+                missing.append(requested_id)
+        return FromHarnessToMemoryToolExpandResp(items=items, missing=missing)

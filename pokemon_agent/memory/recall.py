@@ -4,7 +4,7 @@
 直调这里；MCP 模式下 `mcp_servers/memory_server.py` 的 tool 调这里——分族分流、
 融合排序、kind 判别落族的逻辑只有这一份，不存在"进程内一套、server 一套"。
 
-**两类动作**：
+**四类动作**：
 
 - `recall(query, conditions, limit)`：统一回忆口。**不指定记忆种类**——
   `conditions` 只放上下文 hint（`episode_id` / `map_id` / `place`），底层按
@@ -12,13 +12,15 @@
 - `memorize(records)`：统一记忆口。records 按 `kind` 判别落族
   （act / task / episode / run / knowledge），metadata 拼装、knowledge 判重、
   step 单调前置校验——全部沿用原 `MemoryTool` 的既有规则。
+- `index(scope)`：按一个层级 id 返回直接子级目录行；`expand(ids)` 按 uuid 返回完整条目。
 
-**MemoryStorePort 的存储方法在本模块之后是内部接口**：能力面（recall/memorize）
+**MemoryStorePort 的存储方法在本模块之后是内部接口**：能力面（recall/memorize/index/expand）
 是对外契约，存储原语不再是跨层 Port。
 """
 
 from __future__ import annotations
 
+import logging
 import re
 from pathlib import Path
 from typing import Any
@@ -31,9 +33,11 @@ from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
     KnowledgeRecord,
+    MemoryIndexRow,
     RunMemory,
     TaskMemory,
 )
+from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 
 # kind（对外身份）→ store 子目录名
 _KIND_DIRS: dict[str, str] = {
@@ -43,6 +47,14 @@ _KIND_DIRS: dict[str, str] = {
     "run": "run_memory",
     "knowledge": "knowledge_memory",
 }
+
+
+class MemoryWriteResult(list[dict[str, Any]]):
+    """Stored rows with the idempotency matches reported separately."""
+
+    def __init__(self, stored: list[dict[str, Any]], existing: list[dict[str, Any]]) -> None:
+        super().__init__(stored)
+        self.existing = existing
 
 
 def _natural_key(value: str | None) -> tuple:
@@ -59,12 +71,12 @@ def _default_root() -> Path:
 
 
 class MemoryCapability:
-    """recall / memorize 的唯一能力实现。持有六族统一索引层实例（各占
+    """memory server 的唯一能力实现。持有六族统一索引层实例（各占
     `<kind>/` 子文件夹），不持有任何记录状态——记录在盘上，索引随各自文件夹。
 
     与原 `MemoryTool` 的关系：六族 store 的构造、metadata 拼装、knowledge 判重、
     step 单调前置——全部**随迁到这里**；`MemoryTool` 收敛为
-    `MemoryToolPort`（recall / memorize 两方法）后委托本类，直至旧方法删除。
+    `MemoryToolPort` 委托本类执行 recall、memorize、index 与 expand。
     """
 
     def __init__(
@@ -91,6 +103,158 @@ class MemoryCapability:
             for kind, dirname in _KIND_DIRS.items()
         }
         self._step_max: dict[str, int] = {}
+        self._unparsable: dict[str, int] = {}
+
+    @property
+    def unparsable_counts(self) -> dict[str, int]:
+        """A snapshot of invalid persisted records skipped by readers."""
+        return dict(self._unparsable)
+
+    def _note_unparsable(self, kind: str, uuid_: str, exc: ValidationError) -> None:
+        self._unparsable[kind] = self._unparsable.get(kind, 0) + 1
+        errors = "; ".join(
+            f"{error['loc']}: {error['msg']}" for error in exc.errors(include_input=False)
+        )
+        logging.getLogger(__name__).warning(
+            "Skipping unparsable %s memory %s: %s", kind, uuid_, errors
+        )
+
+    def index(self, scope: dict[str, str]) -> list[dict[str, Any]]:
+        """Return direct children selected by one hierarchy key.
+
+        Scope must contain exactly one supported non-empty key; violations raise
+        AssertionError. Unparsable persisted rows are counted, logged, and omitted.
+        """
+        allowed = {"campaign_id", "run_id", "episode_id", "task_id"}
+        assert len(scope) == 1, "index scope must contain exactly one key"
+        key, value = next(iter(scope.items()))
+        assert key in allowed, f"unsupported index scope: {key!r}"
+        assert value, "index scope value must be non-empty"
+        kind_by_key = {
+            "campaign_id": "run",
+            "run_id": "episode",
+            "episode_id": "task",
+            "task_id": "act",
+        }
+        kind = kind_by_key[key]
+        store = self._store(kind)
+        store.refresh_changed()
+        rows: list[tuple[tuple, str, dict[str, Any], str]] = []
+        for uuid_, _meta, payload, text in store.get_many(store.filter({key: value})):
+            try:
+                if kind == "run":
+                    memory = RunMemory(**payload, markdown=text)
+                    row = MemoryIndexRow(
+                        id=uuid_,
+                        kind=kind,
+                        parent_id=memory.campaign_id,
+                        campaign_id=memory.campaign_id,
+                        run_id=memory.run_id,
+                        goal=memory.run_goal,
+                        summary=memory.summary,
+                        index=memory.index,
+                        child_count=len(memory.pointers),
+                        has_detail=bool(memory.markdown.strip()),
+                        created_order=0,
+                    )
+                    order = (_natural_key(memory.run_id),)
+                elif kind == "episode":
+                    memory = EpisodeMemory(**payload, markdown=text)
+                    row = MemoryIndexRow(
+                        id=uuid_,
+                        kind=kind,
+                        parent_id=memory.run_id,
+                        run_id=memory.run_id,
+                        episode_id=memory.episode_id,
+                        episode_goal_id=memory.episode_goal_id,
+                        goal=memory.goal,
+                        summary=memory.summary,
+                        index=memory.index,
+                        child_count=len(memory.pointers),
+                        has_detail=bool(memory.markdown.strip()),
+                        created_order=0,
+                    )
+                    order = (_natural_key(memory.run_id), _natural_key(memory.episode_id))
+                elif kind == "task":
+                    memory = TaskMemory.model_validate(payload)
+                    row = MemoryIndexRow(
+                        id=uuid_,
+                        kind=kind,
+                        parent_id=memory.episode_id,
+                        run_id=memory.run_id,
+                        episode_id=memory.episode_id,
+                        task_id=memory.task_id,
+                        task_goal_id=memory.task_goal_id,
+                        goal=memory.goal,
+                        summary=memory.summary,
+                        index=memory.index,
+                        has_detail=bool(memory.summary.strip()),
+                        created_order=0,
+                    )
+                    order = (memory.total_acts,)
+                else:
+                    memory = ActMemory.model_validate(payload)
+                    row = MemoryIndexRow(
+                        id=uuid_,
+                        kind=kind,
+                        parent_id=memory.task_id,
+                        run_id=memory.run_id,
+                        episode_id=memory.episode_id,
+                        task_id=memory.task_id,
+                        task_goal_id=memory.task_goal_id,
+                        index=MemoryIndex(),
+                        has_detail=True,
+                        created_order=0,
+                    )
+                    order = (memory.step,)
+            except ValidationError as exc:
+                self._note_unparsable(kind, uuid_, exc)
+                continue
+            rows.append((order, uuid_, row.model_dump(), text))
+        rows.sort(key=lambda item: item[0])
+        return [
+            dict(row, created_order=position)
+            for position, (_order, _uuid, row, _text) in enumerate(rows)
+        ]
+
+    def expand(self, ids: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
+        """Expand UUIDs in request order into complete recall-shaped records.
+
+        UUIDs not found in the act, task, episode, or run stores are returned in
+        `missing`; found records are complete and are not truncated.
+        """
+        items: list[dict[str, Any]] = []
+        missing: list[str] = []
+        for requested_id in ids:
+            found = None
+            for kind in ("act", "task", "episode", "run"):
+                store = self._store(kind)
+                store.refresh_changed()
+                got = store.get(requested_id)
+                if got is not None:
+                    _metadata, payload, text = got
+                    found = (kind, payload, text)
+                    break
+            if found is None:
+                missing.append(requested_id)
+                continue
+            kind, payload, text = found
+            if kind == "act":
+                content = str(payload.get("action", ""))
+            elif kind == "task":
+                content = TaskMemory.model_validate(payload).summary
+            else:
+                content = text
+            items.append(
+                {
+                    "kind": kind,
+                    "uuid": requested_id,
+                    "score": None,
+                    "content": content,
+                    "payload": payload,
+                }
+            )
+        return items, missing
 
     # ---- 内部：store 便捷访问与单调校验 ----
 
@@ -181,7 +345,8 @@ class MemoryCapability:
         for uuid_, _meta, payload, _text in store.get_many(store.filter(conditions)):
             try:
                 ActMemory.model_validate(payload)
-            except ValidationError:
+            except ValidationError as exc:
+                self._note_unparsable("act", uuid_, exc)
                 continue
             items.append(
                 {
@@ -205,7 +370,8 @@ class MemoryCapability:
         ):
             try:
                 memory = TaskMemory.model_validate(payload)
-            except ValidationError:
+            except ValidationError as exc:
+                self._note_unparsable("task", uuid_, exc)
                 continue
             items.append(
                 {
@@ -255,7 +421,8 @@ class MemoryCapability:
             _meta, payload, text = got
             try:
                 memory = EpisodeMemory(**payload, markdown=text)
-            except ValidationError:
+            except ValidationError as exc:
+                self._note_unparsable("episode", uuid_, exc)
                 continue
             items.append(
                 {
@@ -276,7 +443,8 @@ class MemoryCapability:
         for uuid_, _metadata, payload, text in store.get_many(store.filter({})):
             try:
                 memory = RunMemory(**payload, markdown=text)
-            except ValidationError:
+            except ValidationError as exc:
+                self._note_unparsable("run", uuid_, exc)
                 continue
             items.append(
                 {
@@ -315,18 +483,29 @@ class MemoryCapability:
 
     # ---- memorize：按 kind 判别落族 ----
 
-    def memorize(self, records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def memorize(self, records: list[dict[str, Any]]) -> MemoryWriteResult:
         """统一记忆口。每条 record：`{"kind": ..., "payload": {...}}`。
 
         按 kind 分发落族（metadata 拼装等规则随迁自原 MemoryTool）；
         返回 `stored`：真落库条目的摘要（kind + uuid），被判重跳过的不在其中。
         """
         stored: list[dict[str, Any]] = []
+        existing: list[dict[str, Any]] = []
         for record in records:
             kind = record.get("kind")
             payload = record.get("payload")
             assert kind in _KIND_DIRS, f"memorize got unknown kind: {kind!r}"
             assert payload is not None, "memorize record needs a payload"
+            if kind in {"run", "episode"}:
+                schema = RunMemory if kind == "run" else EpisodeMemory
+                memory = schema(**payload)
+                identity = memory.run_id if kind == "run" else memory.episode_id
+                store = self._store(kind)
+                store.refresh_changed()
+                prior = store.get_many(store.filter({f"{kind}_id": identity}))
+                if prior:
+                    existing.append({"kind": kind, "uuid": prior[0][0]})
+                    continue
             if kind == "act":
                 uuid_ = self._memorize_act(payload)
             elif kind == "task":
@@ -340,7 +519,7 @@ class MemoryCapability:
             if uuid_:
                 # 空 uuid = 被判重跳过（knowledge 同 topic+正文逐字相同）——不算落库
                 stored.append({"kind": kind, "uuid": uuid_})
-        return stored
+        return MemoryWriteResult(stored, existing)
 
     def _memorize_act(self, payload: dict[str, Any]) -> str:
         """落一条 act 记忆（原 store_act_memory：metadata 拼装 + step 单调）。"""
@@ -351,6 +530,8 @@ class MemoryCapability:
             metadata={
                 "run_id": entry.run_id,
                 "episode_id": entry.episode_id,
+                "task_id": entry.task_id,
+                "task_goal_id": entry.task_goal_id,
                 "step": str(entry.step),
                 "map_id": str(map_id),
             },
@@ -368,6 +549,7 @@ class MemoryCapability:
                 "run_id": memory.run_id,
                 "episode_id": memory.episode_id,
                 "task_id": memory.task_id,
+                "task_goal_id": memory.task_goal_id,
             },
             payload=memory.model_dump(),
             text=memory.summary,

@@ -1,8 +1,8 @@
-"""memory server 能力面（recall / memorize）的 in-memory 端到端测试。
+"""memory server 能力面（recall / memorize / index / expand）的 in-memory 端到端测试。
 
 **钉住的事**（MCP 化定案 2026-09-29）：
 
-1. 默认注册表仅暴露 `recall` / `memorize`；
+1. 默认注册表暴露 `recall`、`memorize`、`index`、`expand`；
 2. `memorize` 按 kind 判别落五族（act / task / episode / run / knowledge），
    knowledge 判重（同 topic + 正文逐字）跳过；
 3. `recall` 分族规则：`conditions.episode_id` 圈本局（act step 升序 + task）、
@@ -55,6 +55,8 @@ def _act_payload(step: int = 1) -> dict[str, Any]:
         action="up",
         after=obs,
         step=step,
+        task_id="t1",
+        task_goal_id="tg1",
         episode_id=EP,
         run_id=RUN,
         observations=[],
@@ -135,15 +137,75 @@ async def _call(session: Any, name: str, arguments: dict[str, Any]) -> dict[str,
 # ---- 测试 ----
 
 
-def test_registry_exposes_exactly_recall_and_memorize(tmp_path):
-    """默认注册表恰好暴露 recall / memorize 两项能力。"""
+def test_registry_exposes_exactly_four_memory_tools(tmp_path):
+    """默认注册表暴露回忆、写入、目录与展开四项能力。"""
     _build_capability(tmp_path)
 
     async def flow(session: Any) -> list[str]:
         tools = await session.list_tools()
         return sorted(t.name for t in tools.tools)
 
-    assert asyncio.run(_with_server(flow)) == ["memorize", "recall"]
+    assert asyncio.run(_with_server(flow)) == ["expand", "index", "memorize", "recall"]
+
+
+def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
+    capability = _build_capability(tmp_path)
+    first = capability.memorize([{"kind": "act", "payload": _act_payload()}])[0]
+
+    async def flow(session: Any) -> tuple[dict, dict, dict, dict]:
+        rows = await _call(session, "index", {"scope": {"task_id": "t1"}})
+        bad_scope = await _call(session, "index", {"scope": {"unknown": "x"}})
+        expanded = await _call(session, "expand", {"ids": [first["uuid"], "missing"]})
+        repeated = await _call(
+            session,
+            "memorize",
+            {
+                "records": [
+                    {
+                        "kind": "run",
+                        "payload": {
+                            "run_id": "r1",
+                            "campaign_id": "camp",
+                            "run_goal": "goal",
+                            "episodes": 0,
+                            "succeeded": 0,
+                            "summary": "summary",
+                            "markdown": "detail",
+                            "quality_score": 0.5,
+                            "quality_rationale": "test",
+                            "pointers": [],
+                            "index": {"headline": "", "keys": [], "evidence": []},
+                        },
+                    },
+                    {
+                        "kind": "run",
+                        "payload": {
+                            "run_id": "r1",
+                            "campaign_id": "camp",
+                            "run_goal": "goal",
+                            "episodes": 0,
+                            "succeeded": 0,
+                            "summary": "summary",
+                            "markdown": "detail",
+                            "quality_score": 0.5,
+                            "quality_rationale": "test",
+                            "pointers": [],
+                            "index": {"headline": "", "keys": [], "evidence": []},
+                        },
+                    },
+                ]
+            },
+        )
+        return rows, bad_scope, expanded, repeated
+
+    rows, bad_scope, expanded, repeated = asyncio.run(_with_server(flow))
+    assert rows["ok"] is True and len(rows["data"]["rows"]) == 1
+    assert bad_scope["ok"] is False and bad_scope["code"] == "rejected"
+    assert expanded["ok"] is True and expanded["data"]["items"][0]["uuid"] == first["uuid"]
+    assert expanded["data"]["missing"] == ["missing"]
+    assert repeated["ok"] is True and repeated["data"]["existing"] == [
+        {"kind": "run", "uuid": repeated["data"]["stored"][0]["uuid"]}
+    ]
 
 
 def test_memorize_dispatches_kinds_and_recall_filters_by_hint(tmp_path):

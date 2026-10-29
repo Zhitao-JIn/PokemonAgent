@@ -57,6 +57,8 @@ def act(step: int) -> dict[str, Any]:
         after=observation,
         action="up",
         step=step,
+        task_id="t1",
+        task_goal_id="tg1",
         run_id="run",
         episode_id="episode",
         observations=[],
@@ -85,6 +87,8 @@ def memory_server_context(
         server_instance = FastMCP("test-memory")
         server_instance.tool()(memory_server.recall)
         server_instance.tool()(memory_server.memorize)
+        server_instance.tool()(memory_server.index)
+        server_instance.tool()(memory_server.expand)
         server_instance.custom_route("/health", methods=["GET"])(memory_server.health)
         patch.setattr(memory_server, "mcp", server_instance)
         patch.setattr(memory_server, "_capability", None)

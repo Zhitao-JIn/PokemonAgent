@@ -33,20 +33,30 @@ def capability(tmp_path: Path) -> MemoryCapability:
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
         )
-        records.extend(
-            [
-                {"kind": "episode", "payload": episode.model_dump()},
-                {
-                    "kind": "knowledge",
-                    "payload": {
-                        "topic": str(index),
-                        "text": "field",
-                        "source": "example",
-                        "run_id": "run",
-                        "episode_id": "episode",
-                    },
+        memory._store("episode").put(
+            metadata={
+                "run_id": episode.run_id,
+                "episode_id": episode.episode_id,
+                "run_goal": episode.run_goal,
+                "episode_goal_id": episode.episode_goal_id,
+                "success": str(episode.success),
+                "quality_score": f"{episode.quality_score:.2f}",
+                "scene": "|".join(episode.applicable_scenes),
+            },
+            payload=episode.model_dump(exclude={"markdown"}),
+            text=episode.markdown,
+        )
+        records.append(
+            {
+                "kind": "knowledge",
+                "payload": {
+                    "topic": str(index),
+                    "text": "field",
+                    "source": "example",
+                    "run_id": "run",
+                    "episode_id": "episode",
                 },
-            ]
+            }
         )
     memory.memorize(records)
     return memory

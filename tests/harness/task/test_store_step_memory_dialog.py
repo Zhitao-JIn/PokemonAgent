@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
@@ -23,7 +24,7 @@ from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import Facts, PlaceInWorld, RamReadout, TaskObservation, TaskScene
 
 
-class _Memory:
+class _Memory(MemoryToolPortDouble):
     """记录型记忆口：只收 `memorize` 的载荷。"""
 
     def __init__(self) -> None:

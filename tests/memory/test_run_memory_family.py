@@ -56,6 +56,22 @@ def _episode(
     )
 
 
+def _put_episode_for_recall_test(capability: MemoryCapability, memory: EpisodeMemory) -> None:
+    capability._store("episode").put(
+        metadata={
+            "run_id": memory.run_id,
+            "episode_id": memory.episode_id,
+            "run_goal": memory.run_goal,
+            "episode_goal_id": memory.episode_goal_id,
+            "success": str(memory.success),
+            "quality_score": f"{memory.quality_score:.2f}",
+            "scene": "|".join(memory.applicable_scenes),
+        },
+        payload=memory.model_dump(exclude={"markdown"}),
+        text=memory.markdown,
+    )
+
+
 def test_run_memory_round_trips_through_memorize_and_recall(tmp_path: Path) -> None:
     capability = _capability(tmp_path)
     memory = _run()
@@ -94,9 +110,8 @@ def test_recall_by_run_and_episode_goal_identity_excludes_other_runs_and_same_te
         _episode("r2", "other-goal", "目标", "g2"),
         _episode("r2", "legacy", "目标", ""),
     ]
-    capability.memorize(
-        [{"kind": "episode", "payload": memory.model_dump()} for memory in episodes]
-    )
+    for memory in episodes:
+        _put_episode_for_recall_test(capability, memory)
 
     items = capability.recall("", {"run_id": "r2", "episode_goal_id": "g1"}, limit=100)
 

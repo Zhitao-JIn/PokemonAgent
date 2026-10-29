@@ -1,7 +1,7 @@
 """`MemoryToolPort` 的实现：Harness 和记忆库之间那层门面。**不碰世界。**
 
-**MCP 化收敛（2026-09-29 定案）**：本类收敛为四个方法——`recall` / `memorize`
-（能力面，MCP 注册表同款）。原 15+ 个按种类分方法的查询/写入全部删除：调用方**不显式指定
+本类通过 `MemoryMcpTool` 调用 `recall` / `memorize` / `index` / `expand` 四项能力，
+并负责 Port 信封与远程裸返回之间的转换。调用方**不显式指定
 记忆种类**，种类由产生方天然决定、由分族规则圈定（同 chooser 的统一动作掩码）。
 
 **能力实现位于 memory server**，本类只通过 `MemoryMcpTool` 访问 MCP，
@@ -20,6 +20,10 @@ from __future__ import annotations
 
 from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolExpandReq,
+    FromHarnessToMemoryToolExpandResp,
+    FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolMemorizedRecord,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
@@ -27,6 +31,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
 )
+from pokemon_agent.schemas.memory import MemoryIndexRow
 
 
 class MemoryTool:
@@ -69,7 +74,20 @@ class MemoryTool:
         self, req: FromHarnessToMemoryToolMemorizeReq
     ) -> FromHarnessToMemoryToolMemorizeResp:
         """统一记忆口：委托 `MemoryMcpTool.memorize`，信封组装回 Port 类型。"""
-        stored = self._client.memorize(records=[record.model_dump() for record in req.records])
+        stored, existing = self._client.memorize(
+            records=[record.model_dump() for record in req.records]
+        )
         return FromHarnessToMemoryToolMemorizeResp(
-            stored=[FromHarnessToMemoryToolMemorizedRecord(**s) for s in stored]
+            stored=[FromHarnessToMemoryToolMemorizedRecord(**s) for s in stored],
+            existing=[FromHarnessToMemoryToolMemorizedRecord(**s) for s in existing],
+        )
+
+    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
+        rows = self._client.index(req.scope)
+        return FromHarnessToMemoryToolIndexResp(rows=[MemoryIndexRow(**row) for row in rows])
+
+    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
+        items, missing = self._client.expand(req.ids)
+        return FromHarnessToMemoryToolExpandResp(
+            items=[FromHarnessToMemoryToolRecallItem(**item) for item in items], missing=missing
         )

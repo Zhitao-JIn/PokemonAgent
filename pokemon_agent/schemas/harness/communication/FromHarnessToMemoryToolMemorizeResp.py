@@ -1,4 +1,4 @@
-"""`FromHarnessToMemoryToolMemorizeResp`：统一记忆的返回——实际落库的条目。"""
+"""`FromHarnessToMemoryToolMemorizeResp`: written rows and idempotency matches."""
 
 from __future__ import annotations
 
@@ -16,3 +16,4 @@ class FromHarnessToMemoryToolMemorizeResp(BaseModel):
     """统一记忆的返回：实际落库条目清单（是请求 records 的子序列）。"""
 
     stored: list[FromHarnessToMemoryToolMemorizedRecord] = Field(default_factory=list)
+    existing: list[FromHarnessToMemoryToolMemorizedRecord] = Field(default_factory=list)
