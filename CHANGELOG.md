@@ -1,3 +1,10 @@
+## 2026-10-30（719）—— 世界观测类型统一命名为 FrameObservation
+**改了什么**：将 `TaskObservation` 重命名为 `FrameObservation`，模块路径同步由 `task_observation.py` 改为 `frame_observation.py`；同步所有导入、类型注解与导出，并重生成 brain_calls 两个版本的 8 个请求 schema。
+**为什么这么改**：该观测类型由 run、episode、task 多层共用，名称应表达它是一帧观测，而不限定在 task 层。
+**取舍**：只改类名与模块名，不改字段、方法行为、断言或提示词；不保留旧名别名；schema 仅更新生成的类定义名、title 与引用，冻结样本数据不变。
+**影响面**：`pokemon_agent/world/interface/domain/task_observation.py` 改名为 `frame_observation.py`；world 导出与 `pokemon_agent/`、`evals/`、`scripts/`、`tests/` 的引用同步更新；8 个 brain_calls 请求 schema 只包含类名相关变化。docs 中的历史引用保留，留给 697b。
+**验证**：基线与最终全量均为 3034 tests、0 failures、0 errors、77 skipped；8 个 schema 均与 `REQUESTS[family].model_json_schema()` 结构一致，文件 diff 仅为旧名替换；ruff 与守卫全通过。
+
 ## 2026-10-30（717）—— 渐进读取：目录选择、分层下钻、预算与 trace 账
 **改了什么**：新增 `select_expansion/v1` 提示词与 retrieve provider 配置；Brain 对选择结果做严格 JSON 校验并交回调用账；`read_background` 增加渐进下钻、轮数与每轮 id 预算、失败终止及两类审计账；三层 perceive 传入 situation 与配置。新增 progressive 默认配置项 `models.retrieve`（缺省继承 `models.plan`）、`loop.memory_expansion_max_rounds` 与 `loop.memory_expansion_max_ids`；新增 `SELECT_EXPANSION_CALL`、`READ_SELECTION`、`READ_EXPANSION` trace 账名。
 **为什么这么改**：背景目录先供 brain 判断相关性，再按需展开 run、episode 与 task 记录，避免背景读取固定展开全部记录。

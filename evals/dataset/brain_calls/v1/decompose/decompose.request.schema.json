@@ -1400,7 +1400,7 @@
       "title": "TaskMemory",
       "type": "object"
     },
-    "TaskObservation": {
+    "FrameObservation": {
       "description": "**task 层的一帧**：RAM 档观测 + 场合。",
       "properties": {
         "step": {
@@ -1503,7 +1503,7 @@
         "step",
         "scene"
       ],
-      "title": "TaskObservation",
+      "title": "FrameObservation",
       "type": "object"
     },
     "TaskScene": {
@@ -1556,7 +1556,7 @@
       "description": "本局目标（含判据）"
     },
     "observation": {
-      "$ref": "#/$defs/TaskObservation",
+      "$ref": "#/$defs/FrameObservation",
       "description": "当前帧"
     },
     "task_memories": {

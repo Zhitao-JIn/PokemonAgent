@@ -43,7 +43,7 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, MemoryIndexRow
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 def _CALL() -> ModelCall:
@@ -195,7 +195,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
         memory=memory,  # type: ignore[arg-type]
         game=SimpleNamespace(  # type: ignore[arg-type]
             perceive_task=lambda: FromHarnessToGameToolPerceiveTaskResp(
-                observation=TaskObservation(
+                observation=FrameObservation(
                     facts={"overlay": "none"}, step=0, scene=TaskScene.WALK
                 ),
                 frame_png="F",

@@ -11,7 +11,7 @@ MCP 门面在执行前按调用方交出的观测重算掩码做前置校验；s
 from __future__ import annotations
 
 from .interface import BASIC_KEYS, OVERLAY_ACTIONS
-from .interface.domain import ActionEntry, ActionSpace, Facts, TaskObservation
+from .interface.domain import ActionEntry, ActionSpace, Facts, FrameObservation
 from .scripts.catalog import script_entries
 from .scripts.scenes import scene_script_entries
 
@@ -19,7 +19,7 @@ ALL_BUTTONS: tuple[str, ...] = ("a", "b", "up", "down", "left", "right", "start"
 """世界支持的全部动作，**与状态无关**（`WorldPort.all_actions()` 的契约）。"""
 
 
-def compute_action_space(obs: TaskObservation, all_actions: list[str]) -> ActionSpace:
+def compute_action_space(obs: FrameObservation, all_actions: list[str]) -> ActionSpace:
     """按这份观测的 overlay / 场合算此刻的能力掩码。**纯函数。**
 
     后置条件：

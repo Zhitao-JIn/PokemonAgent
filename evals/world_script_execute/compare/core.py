@@ -15,14 +15,14 @@ from evals.world_script_execute.solver import (
     ScriptRun,
 )
 from pokemon_agent.memory.changes import Change, changes
-from pokemon_agent.world import RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 from pokemon_agent.world.items import item_name
 
 from .checks import judge_declared_checks
 from .verdict import ScriptVerdict
 
 
-def probe(observation: TaskObservation, ram: RamReadout, key: str) -> str | int:
+def probe(observation: FrameObservation, ram: RamReadout, key: str) -> str | int:
     """按真值词表从一帧里取值（词表见 `schemas.PROBE_KEYS`）。
 
     前置条件：`key` 在词表里（`ScriptExpect` 构造时已校验）。
@@ -57,7 +57,9 @@ def judge_case(case: ScriptCase, run: ScriptRun) -> ScriptVerdict:
     return ScriptVerdict(code_problems=code, truth_problems=truth)
 
 
-def _judge_report(expect: ScriptExpect, report: ScriptReport, before: TaskObservation) -> list[str]:
+def _judge_report(
+    expect: ScriptExpect, report: ScriptReport, before: FrameObservation
+) -> list[str]:
     """自报面：ok / code / data 子集与由逐键观察派生的变化。"""
     problems: list[str] = []
     if report.ok is not expect.ok:
@@ -87,7 +89,7 @@ def _judge_report(expect: ScriptExpect, report: ScriptReport, before: TaskObserv
     return problems
 
 
-def _observed_changes(before: TaskObservation, report: ScriptReport) -> list[Change]:
+def _observed_changes(before: FrameObservation, report: ScriptReport) -> list[Change]:
     """从脚本前帧和每键观察中取差异，确保首键变化也有比较基准。"""
     frames = [before, *report.observations]
     return [

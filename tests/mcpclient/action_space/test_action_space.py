@@ -5,14 +5,14 @@ from __future__ import annotations
 import pytest
 
 from pokemon_agent.mcpclient.action_space import action_space_for as _action_space
-from pokemon_agent.world import PlaceInWorld, TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, PlaceInWorld, TaskScene
 from pokemon_agent.world.action_space import compute_action_space
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
 
 
-def _obs(scene: TaskScene) -> TaskObservation:
-    return TaskObservation(
+def _obs(scene: TaskScene) -> FrameObservation:
+    return FrameObservation(
         facts={"overlay": "none"}, step=0, scene=scene, place=PlaceInWorld(map_id=12, x=13, y=8)
     )
 

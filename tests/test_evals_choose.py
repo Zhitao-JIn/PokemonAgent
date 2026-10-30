@@ -22,7 +22,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceResp,
     ModelCall,
 )
-from pokemon_agent.world import ActionSpace, TaskObservation
+from pokemon_agent.world import ActionSpace, FrameObservation
 
 
 def key(name="up", times=1):
@@ -32,7 +32,7 @@ def key(name="up", times=1):
 def case(case_id="hit", **updates):
     req = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal=case_id, success_criteria="单帧可判断")],
-        obs=TaskObservation(facts={"overlay": "none"}, step=0, scene="walk"),
+        obs=FrameObservation(facts={"overlay": "none"}, step=0, scene="walk"),
         space=ActionSpace(names=["up", "down"], mask={"up": True, "down": True, "a": False}),
         memories=[],
     )

@@ -16,7 +16,7 @@ from pokemon_agent.harness.task.task_entry import begin_task
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolDecomposeReq, TraceKind
 from pokemon_agent.schemas.harness.domain import PlanEntry, TaskInput, Termination
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 class Clock:
@@ -180,7 +180,7 @@ def test_missing_task_steps_still_use_the_existing_parse_retry():
     )
     req = FromHarnessToBrainToolDecomposeReq(
         goal=Goal(goal="g", success_criteria="c"),
-        observation=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
+        observation=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         max_tasks=2,
     )
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 from typing import Protocol
 
 from pokemon_agent.direct.interface import GameToolPort, TraceToolPort
-from pokemon_agent.world import RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 
 
 class _SensingDeps(Protocol):
@@ -20,7 +20,7 @@ class _SensingDeps(Protocol):
 
 def perceive_task(
     deps: _SensingDeps, *, step: int
-) -> tuple[TaskObservation, str, RamReadout | None]:
+) -> tuple[FrameObservation, str, RamReadout | None]:
     """取一帧（只读内存与屏幕缓冲），返回 `(盖好步号的 observation, 原始画面, 内存读数)`。"""
     resp = deps.game.perceive_task()
     return resp.observation.model_copy(update={"step": step}), resp.frame_png, resp.ram

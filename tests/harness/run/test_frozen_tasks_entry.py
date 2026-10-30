@@ -39,7 +39,7 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.trace import LocalTrace
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 RUN_ID = "r-entry"
 RUN_GOAL = Goal(goal="走完两步", success_criteria="两步都走完")
@@ -79,7 +79,7 @@ class _Game:
 
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         return FromHarnessToGameToolPerceiveTaskResp(
-            observation=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
+            observation=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
             frame_png="F",
         )
 

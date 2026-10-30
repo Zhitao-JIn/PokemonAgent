@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Action
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 
 
 class FromHarnessToBrainToolReflectReq(BaseModel):
@@ -25,9 +25,9 @@ class FromHarnessToBrainToolReflectReq(BaseModel):
         大脑不知道自己在哪一局、第几步。
     """
 
-    before: TaskObservation
+    before: FrameObservation
     action: Action
-    after: TaskObservation
+    after: FrameObservation
     episode_id: str = ""
     step: int = 0
     outcome: ActMemory.ScriptOutcome | None = None

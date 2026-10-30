@@ -134,8 +134,8 @@ from pokemon_agent.world import (
     INTERACT_KEY,
     TERRAIN_MEANING,
     ActionEntry,
+    FrameObservation,
     RamReadout,
-    TaskObservation,
 )
 
 BrainLink = Literal["text", "judge", "summary", "plan", "retrieve"]
@@ -532,7 +532,7 @@ class Reflector:
         return FromHarnessToBrainToolReflectResp(entry=entry)
 
 
-def _reflect_snapshot(obs: TaskObservation, ram: RamReadout | None) -> ActMemory.Observation:
+def _reflect_snapshot(obs: FrameObservation, ram: RamReadout | None) -> ActMemory.Observation:
     """将当前观测、同帧 RAM 和面朝的相邻地标转成独立记忆快照。"""
     raw = _blind(obs).model_dump(mode="json")
     if ram is not None:

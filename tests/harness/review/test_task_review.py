@@ -32,7 +32,7 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext, frames_of
 from pokemon_agent.schemas.memory import ActMemory, TaskMemory
-from pokemon_agent.world import ActionSpace, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
 
 class Reviewer:
@@ -85,7 +85,7 @@ class Chooser:
 
 
 def _state() -> TaskState:
-    observation = TaskObservation(facts={"overlay": "none"}, step=1, scene=TaskScene.WALK)
+    observation = FrameObservation(facts={"overlay": "none"}, step=1, scene=TaskScene.WALK)
     history = [
         ActMemory(
             task_id="t1",

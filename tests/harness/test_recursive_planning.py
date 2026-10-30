@@ -17,7 +17,7 @@ from pokemon_agent.schemas.harness import (
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, Termination
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 
 def entry(identity: str, status: EntryStatus = EntryStatus.PENDING) -> PlanEntry:
@@ -113,7 +113,7 @@ def test_zero_execution_rejudgement_sees_latest_empty_plan_and_returns_blocked(t
         episode_id="ep",
         goal=entry("parent").goal,
         ep_ctx=EpisodeContext(
-            observation=TaskObservation(step=0, scene=TaskScene.WALK, facts=Facts())
+            observation=FrameObservation(step=0, scene=TaskScene.WALK, facts=Facts())
         ),
         latest_planning=proposal,
         judge_trigger="no_pending",

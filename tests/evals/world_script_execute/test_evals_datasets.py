@@ -13,7 +13,7 @@ from evals.dataset.errors import DatasetError
 from evals.dataset.io import contained_file
 from evals.world_script_execute.compare.checks import check_declaration
 from evals.world_script_execute.dataset import ScriptCheck
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 from pokemon_agent.world.interface.domain.takeover_view import (
     BagEntry,
     BattleMenuView,
@@ -160,7 +160,7 @@ def test_sample_source_state_is_required():
 
 
 def observation(view=None, scene=TaskScene.WALK, **facts):
-    return TaskObservation(step=0, scene=scene, facts=Facts(**facts), takeover=view)
+    return FrameObservation(step=0, scene=scene, facts=Facts(**facts), takeover=view)
 
 
 def mon(name, hp=10, moves=()):

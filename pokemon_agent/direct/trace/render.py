@@ -80,7 +80,7 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
 )
 from pokemon_agent.trace import EventType
-from pokemon_agent.world import Observation, TaskObservation
+from pokemon_agent.world import FrameObservation, Observation
 
 
 class Rendered(NamedTuple):
@@ -455,7 +455,7 @@ def sense_frame(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     - `facts`：整份事实快照，**直接放对象**（不双重编码）；
     - `done`：世界还在不在；
     - `place`：主角格的结构化坐标，`None` 时省略这个键；
-    - `scene`：内存观测的场合（`TaskObservation.scene`），旧观测可以没有这个键；
+    - `scene`：内存观测的场合（`FrameObservation.scene`），旧观测可以没有这个键；
     - `takeover`：仅开放脚本的场合的视图（**直接放对象**），没有就省略；
     - `frame`：这一帧的原始画面（base64 PNG），没有就省略；
     - `ram`：这一帧的内存读数（`RamReadout`，**直接放对象**），没有就省略。
@@ -471,7 +471,7 @@ def sense_frame(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     }
     if obs.place is not None:
         content["place"] = obs.place.model_dump()
-    if isinstance(obs, TaskObservation):
+    if isinstance(obs, FrameObservation):
         content["scene"] = obs.scene.value
         if obs.takeover is not None:
             content["takeover"] = obs.takeover.model_dump()

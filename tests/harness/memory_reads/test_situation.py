@@ -1,7 +1,7 @@
 """Situation text includes only available structured fields, never frames or routes."""
 
 from pokemon_agent.harness.memory_reads import build_situation
-from pokemon_agent.world import Observation, PlaceInWorld, RamReadout, TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, Observation, PlaceInWorld, RamReadout, TaskScene
 from pokemon_agent.world.interface.domain.ram_readout import (
     DecodedText,
     MenuVars,
@@ -10,7 +10,7 @@ from pokemon_agent.world.interface.domain.ram_readout import (
 
 
 def test_situation_includes_whitelisted_fields_and_omits_coordinates_and_other_data() -> None:
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=4,
         place=PlaceInWorld(map_id=12, x=3, y=7),
         scene=TaskScene.WALK,
@@ -67,7 +67,7 @@ def test_run_and_episode_situation_uses_fact_scene() -> None:
 
 
 def test_task_situation_uses_facts_scene_instead_of_task_scene() -> None:
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0,
         scene=TaskScene.WALK,
         facts={"scene": "battle"},
@@ -77,6 +77,6 @@ def test_task_situation_uses_facts_scene_instead_of_task_scene() -> None:
 
 
 def test_task_situation_omits_scene_when_facts_scene_is_empty() -> None:
-    observation = TaskObservation(step=0, scene=TaskScene.WALK, facts={})
+    observation = FrameObservation(step=0, scene=TaskScene.WALK, facts={})
 
     assert build_situation("objective", observation) == "goal: objective"

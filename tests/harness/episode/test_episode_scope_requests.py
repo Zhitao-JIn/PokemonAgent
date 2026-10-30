@@ -27,7 +27,7 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
-from pokemon_agent.world import TERRAIN_MEANING, Facts, TaskObservation, TaskScene
+from pokemon_agent.world import TERRAIN_MEANING, Facts, FrameObservation, TaskScene
 
 
 class _Decomposer:
@@ -102,7 +102,7 @@ def _state() -> EpisodeRunState:
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
     )
-    observation = TaskObservation(
+    observation = FrameObservation(
         scene=TaskScene.WALK,
         step=1,
         place={"map_id": 12, "x": 3, "y": 5},

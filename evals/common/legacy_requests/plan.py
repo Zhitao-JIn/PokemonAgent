@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 from .judge_feedback import JudgeFeedback
 
@@ -42,7 +42,7 @@ class FromHarnessToBrainToolPlanOnceReq(BaseModel):
         default_factory=list, description="过往 run 的一行背景，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list)
-    observation: TaskObservation | None = None
+    observation: FrameObservation | None = None
     last_judge: JudgeFeedback | None = Field(
         default=None, description="上一次 run 判定及人的表态；还没判过为 None"
     )

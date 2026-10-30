@@ -1,7 +1,7 @@
 """world与ActMemory快照比较结构化字段，冻结旧键保留为extra。"""
 
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 SnapFacts = ActMemory.Observation.Facts
 
@@ -57,7 +57,7 @@ def test_snapshot_preserves_combatant_status_as_structured_data() -> None:
 
 
 def test_live_snapshot_contains_no_retired_text_keys() -> None:
-    observation = TaskObservation(step=7, scene=TaskScene.WALK, facts=live_facts())
+    observation = FrameObservation(step=7, scene=TaskScene.WALK, facts=live_facts())
 
     snapshot = ActMemory.Observation.model_validate(observation.model_dump(mode="json"))
 

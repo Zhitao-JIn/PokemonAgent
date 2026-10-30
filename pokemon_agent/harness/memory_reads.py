@@ -15,7 +15,7 @@ from pokemon_agent.schemas.harness import (
     TraceKind,
 )
 from pokemon_agent.schemas.memory import MemoryIndexRow
-from pokemon_agent.world import Observation, RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, Observation, RamReadout
 
 
 def read_working_set(
@@ -97,7 +97,7 @@ def read_background(
 
 def build_situation(
     goal_text: str,
-    observation: Observation | TaskObservation | None,
+    observation: Observation | FrameObservation | None,
     ram: RamReadout | None = None,
 ) -> str:
     """Render available goal, observation, and RAM fields; omit frames and route data."""

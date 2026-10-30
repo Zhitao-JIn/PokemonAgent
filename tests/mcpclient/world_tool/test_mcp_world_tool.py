@@ -16,12 +16,12 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
     FromHarnessToGameToolGetActionSpaceReq,
 )
-from pokemon_agent.world import PlaceInWorld, TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, PlaceInWorld, TaskScene
 
 
-def _task_obs() -> TaskObservation:
+def _task_obs() -> FrameObservation:
     """`FromHarnessToGameToolExecuteReq` 必带的"动作所依据的观测"。"""
-    return TaskObservation(
+    return FrameObservation(
         facts={"overlay": "none"},
         step=0,
         scene=TaskScene.WALK,
@@ -45,7 +45,7 @@ def test_get_action_space_revalidates_the_server_mask(tool: WorldMcpTool) -> Non
     """server 侧的 `ActionSpace` 过网络后能被验回（names/mask/entries 一个不少）。"""
     resp = tool.get_action_space(
         FromHarnessToGameToolGetActionSpaceReq(
-            observation=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK)
+            observation=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK)
         )
     )
     space = resp.action_space

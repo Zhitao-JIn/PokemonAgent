@@ -6,7 +6,7 @@ from pokemon_agent.brain import Goal
 from pokemon_agent.prompt import PromptGateway, RunPlanParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolPlanOnceReq
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 
 def _request() -> FromHarnessToBrainToolPlanOnceReq:
@@ -37,7 +37,7 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
     )
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=3,
         scene=TaskScene.WALK,
         place={"map_id": 12, "x": 3, "y": 5},

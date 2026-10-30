@@ -2,7 +2,7 @@
 
 import re
 
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 CRITERIA: frozenset[str] = frozenset(
     {
@@ -12,7 +12,7 @@ CRITERIA: frozenset[str] = frozenset(
 )
 
 
-def transaction_truth(current: TaskObservation, criterion: str) -> tuple[bool, str] | None:
+def transaction_truth(current: FrameObservation, criterion: str) -> tuple[bool, str] | None:
     """明确购买数量目标；原屏幕数量与金额同现，或 YES/NO 活跃选项即可定真。"""
     if criterion not in CRITERIA or not str(current.scene).startswith("shop"):
         return None
@@ -26,7 +26,7 @@ def transaction_truth(current: TaskObservation, criterion: str) -> tuple[bool, s
     return False, "purchase_confirmation_screen"
 
 
-def catch_result_truth(current: TaskObservation, criterion: str) -> tuple[bool, str] | None:
+def catch_result_truth(current: FrameObservation, criterion: str) -> tuple[bool, str] | None:
     """本批已见的投球结算话语也是结果，不把括号里的例子误当穷举。"""
     if criterion not in (
         "对话框里出现投球结果文字（如 All right! ... was caught! / Darn! The POKéMON broke free!）",

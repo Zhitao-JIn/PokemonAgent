@@ -11,7 +11,7 @@ from evals.agent_short_goal_run.scorer.stream import Frame, RunStream
 from evals.dataset.errors import DatasetError
 from pokemon_agent.direct.trace import ParsedEvent
 from pokemon_agent.direct.trace.content import EpisodeStartContent, EventMeta, SenseFrameContent
-from pokemon_agent.world import Facts, PlaceInWorld, RamReadout, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, RamReadout, TaskScene
 from pokemon_agent.world.interface import BagItem, DecodedText, MenuVars, PartyMon
 
 
@@ -209,7 +209,7 @@ def test_parcel_oracle_result_has_frozen_milestone_order() -> None:
 
 def test_validate_parcel_start_accepts_only_complete_prompt_state() -> None:
     ram = _frame(0, dialog="Will you take it to him?").content.ram
-    observation = TaskObservation(
+    observation = FrameObservation(
         facts=Facts(overlay=Facts.Overlay.NONE),
         step=0,
         scene=TaskScene.SHOP,
@@ -247,7 +247,7 @@ def test_validate_parcel_start_rejects_each_failed_precondition(
             "money": money,
         }
     )
-    observation = TaskObservation(
+    observation = FrameObservation(
         facts=Facts(overlay=Facts.Overlay.NONE),
         step=0,
         scene=scene,

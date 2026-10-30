@@ -4,7 +4,7 @@ import re
 from typing import TypeAlias
 
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 from .visible_menus import menu_truth
 from .visible_transactions import catch_result_truth, transaction_truth
@@ -57,7 +57,7 @@ def visible_judge(request: FromHarnessToBrainToolJudgeReq) -> Decision:
     return None
 
 
-def _position(current: TaskObservation, criterion: str, locator: str) -> Decision:
+def _position(current: FrameObservation, criterion: str, locator: str) -> Decision:
     """只匹配明确坐标与地图条件；不允许多余 OR 等未解释条件。"""
     position = re.fullmatch(r"where\s*显示\s*x=(\d+)\s+y=(\d+)", criterion)
     if position:
@@ -87,7 +87,7 @@ def _position(current: TaskObservation, criterion: str, locator: str) -> Decisio
     return None
 
 
-def _text(current: TaskObservation, criterion: str, locator: str) -> Decision:
+def _text(current: FrameObservation, criterion: str, locator: str) -> Decision:
     """只判明确菜单／对话／野生遭遇的可见状态。"""
     facts = current.facts
     shop = re.fullmatch(

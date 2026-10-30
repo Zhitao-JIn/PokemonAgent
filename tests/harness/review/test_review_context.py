@@ -20,7 +20,7 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.harness.domain.review_context import BrainInput, ReviewContext, frames_of
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 FRAME_A = "data:image/png;base64,AAAA"
 FRAME_B = "data:image/png;base64,BBBB"
@@ -72,7 +72,7 @@ def _brain_input(kind: str) -> BrainInput:
         _episode("ep3", None, None),
     ]
     tasks = [_task("t1", FRAME_A, FRAME_C), _task("t2", FRAME_A, FRAME_B), _task("t3", None, None)]
-    observation = TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK)
+    observation = FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK)
     if kind == "plan":
         return FromHarnessToBrainToolPlanOnceReq(
             run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),

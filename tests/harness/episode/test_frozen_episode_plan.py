@@ -47,7 +47,7 @@ from pokemon_agent.schemas.harness.domain import (
     Termination,
 )
 from pokemon_agent.trace import LocalTrace
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 class _Decomposer:
@@ -105,7 +105,7 @@ class _Game:
 
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         return FromHarnessToGameToolPerceiveTaskResp(
-            observation=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
+            observation=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
             frame_png="F",
         )
 

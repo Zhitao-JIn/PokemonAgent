@@ -25,7 +25,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
 )
-from pokemon_agent.world import ActionSpace, Facts, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, Facts, FrameObservation, TaskScene
 
 SUBTASK = "子任务"
 """假拆解给出的每个 task 的目标文字（task 层判定据此认出自己）。"""
@@ -54,7 +54,7 @@ class _Game:
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         time.sleep(_MOCK_DELAY_SECONDS)
         self._frames += 1
-        observation = TaskObservation(
+        observation = FrameObservation(
             step=0,
             facts=Facts(overlay=Facts.Overlay.NONE, screen=f"s{self._frames}"),
             scene=TaskScene.WALK,

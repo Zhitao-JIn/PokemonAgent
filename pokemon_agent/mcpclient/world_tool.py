@@ -139,10 +139,10 @@ class WorldMcpTool:
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         """task 层一帧（不调模型）。观测是 Pydantic，跨进程走 JSON 再验回。"""
         body = self._client.call_tool_sync("perceive_task", {})
-        from pokemon_agent.world import TaskObservation
+        from pokemon_agent.world import FrameObservation
 
         return FromHarnessToGameToolPerceiveTaskResp(
-            observation=TaskObservation.model_validate(body["data"]["observation"]),
+            observation=FrameObservation.model_validate(body["data"]["observation"]),
             frame_png=body["data"].get("frame_png", ""),
             ram=body["data"].get("ram"),
         )

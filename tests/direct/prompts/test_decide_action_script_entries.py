@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from pokemon_agent.world import PlaceInWorld, TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, PlaceInWorld, TaskScene
 
 
-def _obs(scene: TaskScene) -> TaskObservation:
-    return TaskObservation(
+def _obs(scene: TaskScene) -> FrameObservation:
+    return FrameObservation(
         facts={"overlay": "none"}, step=0, scene=scene, place=PlaceInWorld(map_id=12, x=13, y=8)
     )
 

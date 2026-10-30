@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, model_validator
 from evals.common.world_case import read_frame, start_world, stop_world
 from evals.world_script_execute.dataset import ScriptCase
 from evals.world_script_execute.dataset.loader import DEFAULT_VERSION, state_path
-from pokemon_agent.world import RamReadout, StepObservation, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout, StepObservation
 
 logger = logging.getLogger(__name__)
 
@@ -34,9 +34,9 @@ class ScriptRun(BaseModel):
 
     report: ScriptReport | None = None
     crash: str = ""
-    before_observation: TaskObservation
+    before_observation: FrameObservation
     before_ram: RamReadout
-    after_observation: TaskObservation
+    after_observation: FrameObservation
     after_ram: RamReadout
     seconds: float = Field(ge=0)
 
@@ -100,7 +100,7 @@ def run_case(
     )
 
 
-def _save_before(path: Path, observation: TaskObservation, ram: RamReadout) -> None:
+def _save_before(path: Path, observation: FrameObservation, ram: RamReadout) -> None:
     """原子保存开跑帧；超时未取到收尾帧时只保留最后已知观测。"""
     provisional = ScriptRun(
         crash="超时",

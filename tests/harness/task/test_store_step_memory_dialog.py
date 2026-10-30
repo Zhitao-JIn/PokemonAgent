@@ -21,7 +21,7 @@ from pokemon_agent.harness.task.task_runtime import TaskRuntime
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
 from pokemon_agent.schemas.harness import FromHarnessToGameToolPerceiveTaskResp, TraceKind
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import Facts, PlaceInWorld, RamReadout, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, RamReadout, TaskScene
 
 
 class _Memory(MemoryToolPortDouble):
@@ -62,8 +62,8 @@ def _runtime(memory: _Memory, trace: _Trace) -> TaskRuntime:
     )
 
 
-def _observation() -> TaskObservation:
-    return TaskObservation(
+def _observation() -> FrameObservation:
+    return FrameObservation(
         facts={"overlay": "none"},
         step=0,
         scene=TaskScene.WALK,

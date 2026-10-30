@@ -20,7 +20,7 @@ from evals.agent_short_goal_run.scorer import RunStream, mechanical_scorer
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 
 def _append(
@@ -65,7 +65,7 @@ def _write_run(root: pathlib.Path, run_id: str, *, branch: str = "main") -> None
         tool,
         TraceKind.SENSE_FRAME,
         episode_id=f"{run_id}-ep1",
-        obs=TaskObservation(facts=Facts(overlay=Facts.Overlay.NONE), step=0, scene=TaskScene.WALK),
+        obs=FrameObservation(facts=Facts(overlay=Facts.Overlay.NONE), step=0, scene=TaskScene.WALK),
     )
 
 

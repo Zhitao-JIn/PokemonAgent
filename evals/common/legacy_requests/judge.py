@@ -14,7 +14,7 @@ from pydantic import BaseModel
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 from .task_memory import TaskMemory
 
@@ -54,6 +54,6 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_background: Sequence[TaskMemory] = ()
     episode_background: Sequence[EpisodeMemory] = ()
     run_background: Sequence[RunMemory] = ()
-    observation: TaskObservation | None = None
+    observation: FrameObservation | None = None
     knowledge: str = ""
     allow_interrupt: bool = False

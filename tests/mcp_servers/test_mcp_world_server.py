@@ -15,7 +15,7 @@ import pytest
 from starlette.testclient import TestClient
 
 from pokemon_agent.mcp_servers import world_server
-from pokemon_agent.world import ActionSpace, PlaceInWorld, ScreenText, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, FrameObservation, PlaceInWorld, ScreenText, TaskScene
 from pokemon_agent.world.action_space import compute_action_space
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
@@ -44,7 +44,7 @@ class _FakeWorld:
         return compute_action_space(observation, list(ALL_BUTTONS))
 
     def perceive_task(self) -> Any:
-        observation = TaskObservation(
+        observation = FrameObservation(
             facts={"overlay": "none"},
             step=0,
             scene=TaskScene.WALK,

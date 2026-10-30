@@ -18,7 +18,7 @@ from evals.agent_short_goal_run.dataset.build.mid_starts import (
 from evals.agent_short_goal_run.dataset.build.preconditions import validate_start
 from evals.agent_short_goal_run.dataset.schemas import EvalSample
 from evals.agent_short_goal_run.solver.runner.one import run_arguments
-from pokemon_agent.world import RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 
 PARENT_VERSION = "v20261021_retest5"
 NEW_VERSION = "v20261028_mid"
@@ -240,7 +240,7 @@ def _state_records(
     return records
 
 
-def _perceive_state(state_path: Path) -> tuple[RamReadout, TaskObservation, int, list[int]]:
+def _perceive_state(state_path: Path) -> tuple[RamReadout, FrameObservation, int, list[int]]:
     """加载真实起点并复用世界的 RAM/屏幕解码实现，不推进按键。"""
     from pyboy import PyBoy
 

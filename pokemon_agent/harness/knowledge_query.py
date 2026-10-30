@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 
-def build_knowledge_query(obs: TaskObservation, goal: str) -> str:
+def build_knowledge_query(obs: FrameObservation, goal: str) -> str:
     """拼知识库检索 query：observation 特征 + goal，不只按 goal 检索。"""
     bits = [
         f"scene:{obs.scene.value}",
