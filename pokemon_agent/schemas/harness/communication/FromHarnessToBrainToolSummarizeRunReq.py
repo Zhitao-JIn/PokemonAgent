@@ -1,5 +1,7 @@
 """harness → run 蒸馏门面的最终素材与来源章。"""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
@@ -22,3 +24,4 @@ class FromHarnessToBrainToolSummarizeRunReq(Settled, BaseModel):
     succeeded: int = Field(ge=0)
     acts_used: int = Field(ge=0)
     max_episodes: int = Field(ge=1)
+    summary_source: Literal["llm", "mechanical", "fallback_empty"] = "llm"

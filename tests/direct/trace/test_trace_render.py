@@ -302,6 +302,7 @@ def test_write_episode_content_is_the_memory_body() -> None:
         "tags",
         "markdown",
         "reason",
+        "summary_source",
     }
     assert body["markdown"] == "# 本局\n", "值要一字不动"
 

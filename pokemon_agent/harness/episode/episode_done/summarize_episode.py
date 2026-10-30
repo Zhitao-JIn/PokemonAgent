@@ -20,6 +20,7 @@ from pokemon_agent.schemas.harness import (
 
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState
+from .fallback import write_fallback_episode_memory
 
 
 def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
@@ -55,16 +56,30 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
     # 步骤 1：蒸馏；耗尽时记整条账 + call_exhausted 后上抛。
     try:
         result = deps.summarizer.summarize(req)
-    except MaxRetriesExceeded as exc:
-        deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
-                kind=TraceKind.SUMMARIZE_EPISODE_CALL, meta=meta, calls=list(exc.calls)
+    except Exception as exc:
+        if isinstance(exc, MaxRetriesExceeded):
+            deps.trace.append(
+                FromHarnessToTraceToolAppendReq(
+                    kind=TraceKind.SUMMARIZE_EPISODE_CALL, meta=meta, calls=list(exc.calls)
+                )
             )
-        )
-        deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
-                kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_episode"
+            deps.trace.append(
+                FromHarnessToTraceToolAppendReq(
+                    kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_episode"
+                )
             )
+        write_fallback_episode_memory(
+            deps,
+            run_id=state.run_id,
+            run_goal=state.run_goal,
+            episode_goal_id=state.goal.goal_id,
+            episode_id=state.episode_id,
+            goal=state.goal.goal,
+            termination=state.termination,
+            source="summarize_episode",
+            step=state.step + 1,
+            cause="summary_retries_exhausted",
+            original_error=exc,
         )
         raise
     deps.trace.append(

@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from .task_memory import MemoryIndex
@@ -39,11 +41,9 @@ class EpisodeMemory(BaseModel):
     ## "一局一条"是硬约束
 
     每一局跑完都恰好留一条本类记录——**包括正文产不出来的那些**（整局异常、
-    收尾时没有 TaskMemory 可蒸）：那时落一条**只有来源章、正文全空**的记录，
-    写入点是 `harness/episode/episode_done/leave_chapter.py::store_empty_chapter()`
-    （episode 收尾没有 TaskMemory 时由 `leave_chapter` 单元调、整局异常时由接住它的
-    run `act` 调）。所以"这局我试过没有"永远能从记忆里读出来，`plan` 不会对同一个
-    目标反复做同一件蠢事。
+    收尾时没有 TaskMemory 可蒸或摘要重试耗尽）：episode 兜底从已落盘的 TaskMemory
+    机械生成计数、停止类别与指针；没有 task 记录时写 `fallback_empty` 空章。
+    所以"这局我试过没有"永远能从记忆里读出来，`plan` 不会对同一个目标反复做同一件蠢事。
 
     **空不空看正文自己**（0914 99）：早先另设过一枚 `chapter_only` 标记，
     已连字段一起删掉——"这条记录有没有正文"从 `markdown` / `summary` 为空
@@ -65,7 +65,10 @@ class EpisodeMemory(BaseModel):
         description="机械终止类别：goal_done / world_ended / stalled / budget_exhausted / error",
     )
     reason: str = Field(
-        default="", description="episode_done 里 LLM 写的结论说明；空章版为异常摘要"
+        default="", description="episode_done 里 LLM 写的结论说明；机械兜底写入事实摘要"
+    )
+    summary_source: Literal["llm", "mechanical", "fallback_empty"] = Field(
+        default="llm", description="本 episode 摘要的生成来源"
     )
 
     # —— 派生正文（本局可信 step memory 的蒸馏结果，可重建可丢弃）——

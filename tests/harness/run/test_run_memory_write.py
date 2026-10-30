@@ -19,6 +19,7 @@ from pokemon_agent.harness.run.run_graph import compile_run_graph
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.harness.run.store_run_memory import store_run_memory
 from pokemon_agent.harness.run.summarize_run import summarize_run
+from pokemon_agent.harness.run.summarize_run.fallback import write_fallback_run_memory
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import ModelCall
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
@@ -140,8 +141,8 @@ def test_store_run_memory_writes_once_even_when_called_twice(tmp_path: Path) -> 
     ) == 1
 
 
-@pytest.mark.parametrize("failure", ["retries", "budget", "empty"])
-def test_run_summary_failure_degrades_to_an_empty_chapter(tmp_path: Path, failure: str) -> None:
+@pytest.mark.parametrize("failure", ["retries", "budget", "empty", "blank"])
+def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure: str) -> None:
     calls = [ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="bad")]
     error = (
         MaxRetriesExceeded(1, "bad", calls, source="summarize_run")
@@ -153,22 +154,104 @@ def test_run_summary_failure_degrades_to_an_empty_chapter(tmp_path: Path, failur
         def summarize_run(self, req):
             raise error
 
-    runtime = _runtime(tmp_path, FailingSummarizer(), with_memory=failure != "empty")
+    runtime = _runtime(tmp_path, FailingSummarizer(), with_memory=failure not in {"empty"})
+    if failure == "blank":
+        for episode in runtime.context.memory.episodes:
+            episode.summary = ""
+            episode.markdown = ""
     state = _state()
 
-    memory = summarize_run(state, runtime)["run_memory"]
+    if failure in {"empty", "blank"}:
+        memory = summarize_run(state, runtime)["run_memory"]
+    else:
+        with pytest.raises(type(error)) as raised:
+            summarize_run(state, runtime)
+        assert raised.value is error
+        memory = runtime.context.memory.runs[0]
     events = runtime.context.trace.read_events({})
 
-    assert memory.summary == ""
+    assert memory.summary_source == ("fallback_empty" if failure == "empty" else "mechanical")
+    assert "摘要生成失败" in memory.summary
     assert memory.quality_score == 0.0
-    assert (
-        "无可蒸素材" if failure == "empty" else type(error).__name__
-    ) in memory.quality_rationale
-    assert memory.episodes == 2 and memory.succeeded == 1 and memory.acts_used == 11
-    assert memory.pointers == ["r1-ep1", "r1-ep2"]
-    assert memory.index.headline == ""
+    assert memory.episodes == (0 if failure == "empty" else 2)
+    assert memory.succeeded == (0 if failure == "empty" else 1)
+    assert memory.acts_used == (0 if failure == "empty" else 11)
+    assert memory.pointers == ([] if failure == "empty" else ["r1-ep1", "r1-ep2"])
+    assert "摘要生成失败" in memory.index.headline
     assert any(event.kind == "call_exhausted" for event in events)
-    assert any(event.kind == "summarize_run_call" for event in events) == (failure != "empty")
+    assert any(event.kind == "summarize_run_call" for event in events) == (
+        failure not in {"empty", "blank"}
+    )
+    fallback = parse(next(event for event in events if event.kind == "run_summary_fallback"))
+    assert fallback.content.write_result == "success"
+
+
+def test_run_fallback_is_idempotent_and_reports_existing(tmp_path: Path) -> None:
+    runtime = _runtime(tmp_path, _summarizer())
+    runtime.context.memory.episodes.clear()
+    state = _state()
+
+    first = write_fallback_run_memory(runtime.context, state, cause="no_material")
+    second = write_fallback_run_memory(runtime.context, state, cause="no_material")
+
+    assert len(runtime.context.memory.runs) == 1
+    assert second.model_dump() == first.model_dump()
+    events = [parse(event) for event in runtime.context.trace.read_events({})]
+    fallbacks = [event for event in events if event.kind == "run_summary_fallback"]
+    assert fallbacks[-1].content.write_result == "existing"
+
+
+def test_run_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
+    runtime = _runtime(tmp_path, _summarizer())
+    calls = {"model": 0, "world": 0}
+
+    class ForbiddenCalls:
+        def __getattr__(self, _name):
+            calls["model"] += 1
+            raise AssertionError("fallback called model")
+
+    class ForbiddenWorld:
+        def __getattr__(self, _name):
+            calls["world"] += 1
+            raise AssertionError("fallback called world")
+
+    runtime.context.run_summarizer = ForbiddenCalls()
+    runtime.context.game = ForbiddenWorld()
+    write_fallback_run_memory(runtime.context, _state(), cause="no_material")
+
+    assert calls == {"model": 0, "world": 0}
+
+
+def test_run_fallback_write_failure_preserves_summary_error_and_traces_failure(
+    tmp_path: Path,
+) -> None:
+    calls = [ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="bad")]
+    original = MaxRetriesExceeded(1, "bad", calls, source="summarize_run")
+
+    class FailingSummarizer:
+        def summarize_run(self, req):
+            raise original
+
+    runtime = _runtime(tmp_path, FailingSummarizer())
+
+    def fail_write(_req):
+        raise OSError("memory unavailable")
+
+    runtime.context.memory.memorize = fail_write
+
+    with pytest.raises(MaxRetriesExceeded) as raised:
+        summarize_run(_state(), runtime)
+
+    assert raised.value is original
+    fallback = parse(
+        next(
+            event
+            for event in runtime.context.trace.read_events({})
+            if event.kind == "run_summary_fallback"
+        )
+    )
+    assert fallback.content.write_result == "failure"
+    assert fallback.content.failure_type == "OSError"
 
 
 def test_run_summary_writes_run_memory_with_source_chapter_stamped_by_harness(
@@ -186,6 +269,7 @@ def test_run_summary_writes_run_memory_with_source_chapter_stamped_by_harness(
     assert memory.termination == "stalled"
     assert not memory.success
     assert memory.summary == "run summary"
+    assert memory.summary_source == "llm"
 
 
 @pytest.mark.parametrize("actions_exhausted", [False, True])

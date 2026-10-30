@@ -215,6 +215,7 @@ def test_an_episode_error_is_settled_as_a_failed_outcome(tmp_path, monkeypatch) 
     assert final.goals[1].status is EntryStatus.COMPLETED
     kinds = [ev.kind for ev in TraceTool(LocalTrace(root=tmp_path)).read_events()]
     assert kinds.count("episode_error") == 1 and kinds.count("write_episode_memory") == 1
+    assert kinds.count("episode_summary_fallback") == 1
     assert kinds[0] == "run_start" and kinds[-1] == "run_end", "起止账在 begin / run_done"
 
 

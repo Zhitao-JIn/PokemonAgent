@@ -1,3 +1,15 @@
+## 2026-10-30（725）—— episode 与 run 摘要机械兜底
+
+**改了什么**：EpisodeMemory 与 RunMemory 增加 `summary_source`；episode 摘要失败、收尾无素材或整局异常时，按已落盘 TaskMemory 写机械兜底章；run 摘要失败或无可蒸素材时，按已落盘 EpisodeMemory 写机械兜底章；新增 `EPISODE_SUMMARY_FALLBACK` 与 `RUN_SUMMARY_FALLBACK` trace 账。
+
+**为什么这么改**：task 记忆已有 724 的机械兜底，但上层摘要失败仍会留下空壳章，丢失已持久化子记录中的计数与停止类别；按层读取子记录可以保留可核对的机械事实，并区分模型摘要与兜底来源。
+
+**取舍**：兜底只通过 memory index/expand 读取已写记录，不调用模型或 world；quality 为零，正文只汇总记录数、停止类别和步数；幂等命中保持已有记录并在新账中报告 `existing`，写入失败保留原异常并记录失败类型。
+
+**影响面**：EpisodeMemory、RunMemory 与 memory metadata 新增 `summary_source`；新增两条严格 trace 账及 episode/run 机械兜底路径。不改 task 层 724 行为、prompt、judge、world 契约、evals、数据集或 docs。
+
+**验证**：基线全量 pytest 2991 passed、77 skipped、0 failed、0 errors；最终全量 pytest 3010 passed、77 skipped、0 failed、0 errors（`.pytest_tmp_725_verified`）。ruff check 与 format check 全绿；prompt boundary A–D、world、trace 守卫全绿。pytest basetemp 均位于当前 worktree 根目录。
+
 ## 2026-10-30（724）—— task 摘要结构约束与错误兜底记忆
 
 **改了什么**：`index.keys` 移除来源子串校验，改为最多 5 个、每个去空白后非空且不超过 12 字符的字符串；TaskMemory 增加 `summary_source`；task 记忆按 `task_id` 幂等；摘要重试耗尽或 task 图内错误时，从已落盘 act 记录机械生成 ERROR TaskMemory，并写入 `TASK_SUMMARY_FALLBACK` 账。

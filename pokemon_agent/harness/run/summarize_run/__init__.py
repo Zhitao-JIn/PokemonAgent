@@ -16,6 +16,7 @@ from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 
 from ..run_state import RunState
 from ..runtime import RunRuntime
+from .fallback import write_fallback_run_memory
 
 
 def _chapter(state: RunState, reason: str) -> RunMemory:
@@ -94,20 +95,26 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
         EpisodeMemory(**item.payload, markdown=item.content)
         for item in read_working_set(deps.memory, {"run_id": state.run_id})
     ]
-    chapter = _chapter(state, "无可蒸素材")
-    if not memories:
+    has_material = any(memory.summary.strip() or memory.markdown.strip() for memory in memories)
+    if not has_material:
         deps.trace.append(
             FromHarnessToTraceToolAppendReq(
                 kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_run"
             )
         )
-        return {"run_memory": chapter}
+        return {"run_memory": write_fallback_run_memory(deps, state, cause="no_material")}
+    chapter = _chapter(state, "")
     req = _request(state, deps, chapter, memories)
     try:
         result = deps.run_summarizer.summarize_run(req)
-    except (MaxRetriesExceeded, BudgetExhausted) as exc:
-        _record_exhaustion(deps, meta, exc)
-        return {"run_memory": _chapter(state, f"{type(exc).__name__}: {exc}")}
+    except Exception as exc:
+        if isinstance(exc, (MaxRetriesExceeded, BudgetExhausted)):
+            _record_exhaustion(deps, meta, exc)
+            cause = "summary_retries_exhausted"
+        else:
+            cause = "graph_error"
+        write_fallback_run_memory(deps, state, cause=cause, original_error=exc)
+        raise
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.SUMMARIZE_RUN_CALL, meta=meta, calls=result.calls

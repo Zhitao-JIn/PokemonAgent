@@ -721,6 +721,40 @@ def task_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
+def episode_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+    assert req.fallback_episode_id and req.fallback_task_count is not None
+    assert req.fallback_summary_source and req.fallback_cause and req.fallback_write_result
+    return Rendered(
+        EventType.MEMORY_IO,
+        TraceKind.EPISODE_SUMMARY_FALLBACK,
+        {
+            "episode_id": req.fallback_episode_id,
+            "task_count": req.fallback_task_count,
+            "summary_source": req.fallback_summary_source,
+            "cause": req.fallback_cause,
+            "write_result": req.fallback_write_result,
+            "failure_type": req.fallback_failure_type or "",
+        },
+    )
+
+
+def run_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+    assert req.fallback_run_id and req.fallback_episode_count is not None
+    assert req.fallback_summary_source and req.fallback_cause and req.fallback_write_result
+    return Rendered(
+        EventType.MEMORY_IO,
+        TraceKind.RUN_SUMMARY_FALLBACK,
+        {
+            "run_id": req.fallback_run_id,
+            "episode_count": req.fallback_episode_count,
+            "summary_source": req.fallback_summary_source,
+            "cause": req.fallback_cause,
+            "write_result": req.fallback_write_result,
+            "failure_type": req.fallback_failure_type or "",
+        },
+    )
+
+
 def check_stall(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """`detect_stall`（L2 护栏）每一步算出的停摆键/连续计数快照。
 

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from .task_memory import MemoryIndex
@@ -20,6 +22,9 @@ class RunMemory(BaseModel):
     acts_used: int = Field(default=0, ge=0, description="本 run 累计按键数")
     termination: str = Field(default="", description="run 的机械终止类别")
     reason: str = Field(default="", description="run 蒸馏的结论说明；空章为异常摘要")
+    summary_source: Literal["llm", "mechanical", "fallback_empty"] = Field(
+        default="llm", description="本 run 摘要的生成来源"
+    )
     summary: str = Field(description="Episode的简明总结")
     reusable_patterns: list[str] = Field(
         default_factory=list, description="可重复利用的游戏策略和经验模式"

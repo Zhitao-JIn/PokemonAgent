@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
@@ -32,3 +34,4 @@ class FromHarnessToBrainToolSummarizeReq(Settled, BaseModel):
     steps: int = Field(description="本局派了几个 task")
     acts_used: int = Field(default=0, description="本局累计按了几个键")
     max_steps: int = Field(description="本局 task 数预算")
+    summary_source: Literal["llm", "mechanical", "fallback_empty"] = "llm"

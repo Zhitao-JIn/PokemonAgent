@@ -25,9 +25,13 @@ import pytest
 from _doubles.memory_server import memory_server_context
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 from _harness_fixtures.prompt_text import record_text
+from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
+from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.harness.episode.episode_done.leave_chapter import store_empty_chapter
+from pokemon_agent.harness.episode.episode_done.summarize_episode import summarize_episode
+from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run.review_and_judge import review_and_judge
 from pokemon_agent.harness.run.run_state import RunState
@@ -150,8 +154,7 @@ def _leave(deps: SimpleNamespace) -> None:
     )
 
 
-def test_an_episode_that_left_nothing_gets_a_chapter(memory: MemoryTool) -> None:
-    """零痕迹的局补一条**只有来源章**的记录，并记一笔 `write_episode_memory`。"""
+def test_legacy_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) -> None:
     deps = _deps(memory)
 
     _leave(deps)
@@ -159,7 +162,8 @@ def test_an_episode_that_left_nothing_gets_a_chapter(memory: MemoryTool) -> None
     stored = _stored(deps, "r1-ep1")
     assert len(stored) == 1, "一局一条"
     chapter = stored[0]
-    assert chapter.markdown == "" and chapter.summary == "", "只有章，没有正文"
+    assert chapter.markdown == "" and chapter.summary == ""
+    assert chapter.summary_source == "llm"
     assert chapter.episode_id == "r1-ep1" and chapter.run_id == "r1"
     assert chapter.goal == "目标 g1"
     assert chapter.success is False and chapter.steps == 0
@@ -202,6 +206,88 @@ def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: Memo
     assert chapter.pointers == ["t1", "t2"]
     assert chapter.steps == 2
     assert chapter.acts_used == 5
+    assert chapter.summary_source == "llm"
+    assert chapter.quality_score == 0
+    assert chapter.summary == ""
+
+
+@pytest.mark.parametrize("fail_write", [False, True])
+def test_episode_summary_exhaustion_writes_fallback_before_reraising(
+    memory: MemoryTool, fail_write: bool
+) -> None:
+    task = TaskMemory(
+        run_id="r1",
+        episode_id="r1-ep1",
+        task_id="t1",
+        goal="task goal",
+        termination="stalled",
+        steps_used=3,
+        total_acts=0,
+        summary="task summary",
+        quality_score=0.5,
+        quality_rationale="test",
+        facts=[],
+        pointers=[],
+        index={"headline": "", "keys": [], "evidence": []},
+    )
+    memory.memorize(
+        FromHarnessToMemoryToolMemorizeReq(
+            records=[FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())]
+        )
+    )
+    deps = _deps(memory)
+    error = MaxRetriesExceeded(
+        1, "bad summary", [ModelCall(payload={})], source="summarize_episode"
+    )
+
+    class FailingSummarizer:
+        def summarize(self, _req):
+            raise error
+
+    deps.summarizer = FailingSummarizer()
+    if fail_write:
+
+        class FailingMemory:
+            def index(self, req):
+                return memory.index(req)
+
+            def expand(self, req):
+                return memory.expand(req)
+
+            def memorize(self, _req):
+                raise OSError("memory unavailable")
+
+        deps.memory = FailingMemory()
+    state = EpisodeRunState(
+        run_id="r1",
+        run_goal="total goal",
+        episode_id="r1-ep1",
+        goal=Goal(goal_id="g1", goal="episode goal", success_criteria="done"),
+        ep_ctx=EpisodeContext(working_set=[task]),
+        step=1,
+        total_acts=3,
+        termination=Termination.STALLED,
+    )
+
+    with pytest.raises(MaxRetriesExceeded) as raised:
+        summarize_episode(state, Runtime(context=deps))
+
+    assert raised.value is error
+    fallback_trace = next(
+        req for req in deps.trace.appended if req.kind is TraceKind.EPISODE_SUMMARY_FALLBACK
+    )
+    if fail_write:
+        assert _stored(SimpleNamespace(memory=memory), "r1-ep1") == []
+        assert fallback_trace.fallback_write_result == "failure"
+        assert fallback_trace.fallback_failure_type == "OSError"
+        return
+    fallback = _stored(deps, "r1-ep1")[0]
+    assert fallback.summary_source == "mechanical"
+    assert fallback.quality_score == 0
+    assert fallback.pointers == ["t1"]
+    assert fallback.steps == 1 and fallback.acts_used == 3
+    assert "stalled" in fallback.summary and "步数=3" in fallback.summary
+    assert fallback_trace.fallback_write_result == "success"
 
 
 def test_an_episode_that_already_has_a_memory_is_left_alone(memory: MemoryTool) -> None:

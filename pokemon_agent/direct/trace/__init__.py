@@ -110,6 +110,8 @@ _RENDERERS = {
     TraceKind.WRITE_RUN_MEMORY: render.run_memory_write,
     TraceKind.WRITE_TASK_MEMORY: render.task_memory_write,
     TraceKind.TASK_SUMMARY_FALLBACK: render.task_summary_fallback,
+    TraceKind.EPISODE_SUMMARY_FALLBACK: render.episode_summary_fallback,
+    TraceKind.RUN_SUMMARY_FALLBACK: render.run_summary_fallback,
     TraceKind.ADVANCE_STEP: render.advance_step,
     TraceKind.PLAN_VERDICT: render.plan_verdict,
     TraceKind.DECOMPOSE_VERDICT: render.decompose_verdict,
