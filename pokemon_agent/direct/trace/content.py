@@ -89,6 +89,24 @@ class TaskSummaryFallbackContent(_Content):
     failure_type: str
 
 
+class EpisodeSummaryFallbackContent(_Content):
+    episode_id: str
+    task_count: int = Field(ge=0)
+    summary_source: Literal["mechanical", "fallback_empty"]
+    cause: Literal["summary_retries_exhausted", "no_material", "graph_error"]
+    write_result: Literal["success", "existing", "failure"]
+    failure_type: str
+
+
+class RunSummaryFallbackContent(_Content):
+    run_id: str
+    episode_count: int = Field(ge=0)
+    summary_source: Literal["mechanical", "fallback_empty"]
+    cause: Literal["summary_retries_exhausted", "no_material", "graph_error"]
+    write_result: Literal["success", "existing", "failure"]
+    failure_type: str
+
+
 class SenseFrameContent(_Content):
     status: str | None = None
     facts: Facts
@@ -312,6 +330,7 @@ class WriteRunMemoryContent(_Content):
 
     summary: str
     reason: str
+    summary_source: Literal["llm", "mechanical", "fallback_empty"]
     reusable_patterns: list[str]
     critical_decisions: list[str]
     failure_points: list[str]

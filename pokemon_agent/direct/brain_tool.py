@@ -760,6 +760,7 @@ class Summarizer:
             acts_used=req.acts_used,
             termination=req.termination.value,
             reason=summary.reason,
+            summary_source=req.summary_source,
             summary=summary.summary,
             reusable_patterns=summary.reusable_patterns,
             critical_decisions=summary.critical_decisions,
@@ -844,6 +845,7 @@ class RunSummarizer:
             succeeded=req.succeeded,
             acts_used=req.acts_used,
             termination=req.termination.value,
+            summary_source=req.summary_source,
             pointers=[entry.episode_id for entry in req.episode_memories],
             **summary.model_dump(),
         )

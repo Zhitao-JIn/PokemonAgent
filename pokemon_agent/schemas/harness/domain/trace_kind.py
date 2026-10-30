@@ -173,6 +173,8 @@ class TraceKind(StrEnum):
     WRITE_ACT_MEMORY = "write_act_memory"
     WRITE_TASK_MEMORY = "write_task_memory"
     TASK_SUMMARY_FALLBACK = "task_summary_fallback"
+    EPISODE_SUMMARY_FALLBACK = "episode_summary_fallback"
+    RUN_SUMMARY_FALLBACK = "run_summary_fallback"
     WRITE_EPISODE_MEMORY = "write_episode_memory"
     WRITE_RUN_MEMORY = "write_run_memory"
     BUDGET_CLAMPED = "budget_clamped"

@@ -29,6 +29,7 @@ from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState
+from .fallback import write_fallback_episode_memory
 
 CHAPTER_RATIONALE = "本局没有产出可蒸馏的正文（整局异常，或收尾时没有一条 task 记忆）"
 """空章写进 `quality_rationale` 的那句话——它是这一条唯一说得出的内容。"""
@@ -47,30 +48,27 @@ def store_empty_chapter(
     source: str,
     step: int,
 ) -> None:
-    """按已写 task 记录生成空章；幂等命中时不重复写账。"""
+    """按已写 task 记录生成空章；幂等命中时保持原样。"""
     assert episode_id, "store_empty_chapter() needs a non-empty episode_id"
     meta = {"source": source, "episode_id": episode_id, "task_id": "", "step": step}
     tasks = [
         TaskMemory.model_validate(item.payload)
         for item in read_working_set(deps.memory, {"episode_id": episode_id})
     ]
-    pointers = [task.task_id for task in tasks]
-    tasks_used = len(tasks)
-    acts_used = sum(task.steps_used for task in tasks)
     chapter = EpisodeMemory(
         episode_id=episode_id,
         run_id=run_id,
         run_goal=run_goal,
         episode_goal_id=episode_goal_id,
         goal=goal,
-        steps=tasks_used,
-        acts_used=acts_used,
+        steps=len(tasks),
+        acts_used=sum(task.steps_used for task in tasks),
         termination=termination.value,
         reason=reason,
         summary="",
         quality_score=0.0,
         quality_rationale=CHAPTER_RATIONALE,
-        pointers=pointers,
+        pointers=[task.task_id for task in tasks],
         index=MemoryIndex(),
     )
     result = deps.memory.memorize(
@@ -82,12 +80,11 @@ def store_empty_chapter(
     )
     if result.existing:
         return
-    stored = chapter
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.WRITE_EPISODE_MEMORY,
             meta=meta,
-            memory=stored,
+            memory=chapter,
         )
     )
     return None
@@ -96,7 +93,7 @@ def store_empty_chapter(
 def leave_chapter(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
     """没有 TaskMemory 可蒸时补空章，返回 `{"memory"}`。前置条件：`done`、`termination` 非空。"""
     assert state.done and state.termination is not None, "leave_chapter before the episode finished"
-    store_empty_chapter(
+    write_fallback_episode_memory(
         runtime.context,
         run_id=state.run_id,
         run_goal=state.run_goal,
@@ -104,9 +101,9 @@ def leave_chapter(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
         episode_id=state.episode_id,
         goal=state.goal.goal,
         termination=state.termination,
-        reason=state.reason,
         source="leave_chapter",
         step=state.step + 1,  # 收尾账同圈中式：圈号 = 已派 task 数 + 1（0928 定稿）
+        cause="no_material",
     )
     return {}
 

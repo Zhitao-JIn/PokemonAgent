@@ -25,7 +25,7 @@ from mcp.shared.memory import create_connected_server_and_client_session
 
 from pokemon_agent.mcp_servers import memory_server
 from pokemon_agent.memory.recall import MemoryCapability
-from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, TaskMemory
+from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
 
 
 class _FakeEmbedder:
@@ -278,3 +278,48 @@ def test_dual_path_alignment_capability_vs_server(tmp_path):
 
     # 同一份实现（server 只是薄壳委托 capability）——逐字段一致
     assert via_mcp == direct
+
+
+def test_layer_summary_source_is_written_to_episode_and_run_metadata(tmp_path) -> None:
+    capability = _build_capability(tmp_path)
+    episode = EpisodeMemory(
+        episode_id="episode-source",
+        run_id=RUN,
+        goal="episode goal",
+        steps=0,
+        summary="mechanical summary",
+        markdown="mechanical summary",
+        summary_source="mechanical",
+        quality_score=0,
+        quality_rationale="mechanical",
+        pointers=[],
+        index={},
+    )
+    run = RunMemory(
+        run_id="run-source",
+        run_goal="run goal",
+        episodes=0,
+        succeeded=0,
+        summary="empty summary",
+        markdown="empty summary",
+        summary_source="fallback_empty",
+        quality_score=0,
+        quality_rationale="empty",
+        pointers=[],
+        index={},
+    )
+
+    capability.memorize(
+        [
+            {"kind": "episode", "payload": episode.model_dump()},
+            {"kind": "run", "payload": run.model_dump()},
+        ]
+    )
+
+    episode_store = capability._store("episode")
+    run_store = capability._store("run")
+    episode_records = episode_store.get_many(episode_store.filter({"summary_source": "mechanical"}))
+    run_records = run_store.get_many(run_store.filter({"summary_source": "fallback_empty"}))
+
+    assert len(episode_records) == 1 and episode_records[0][1]["summary_source"] == "mechanical"
+    assert len(run_records) == 1 and run_records[0][1]["summary_source"] == "fallback_empty"

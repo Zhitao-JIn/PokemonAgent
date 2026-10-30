@@ -9,6 +9,8 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
+from pokemon_agent.direct.trace import parse
+from pokemon_agent.harness.episode.episode_done.fallback import write_fallback_episode_memory
 from pokemon_agent.harness.episode.episode_done.leave_chapter import leave_chapter
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.plan_episode.plan_episode import plan_episode
@@ -261,4 +263,64 @@ def test_budget_episode_chapter_points_to_existing_task_memories(tmp_path: Path)
 
     assert result == {}
     assert memory.pointers == ["t"]
-    assert memory.index.headline == ""
+    assert "摘要生成失败" in memory.index.headline
+    assert memory.summary_source == "mechanical"
+    assert memory.steps == 1 and memory.acts_used == 1
+    assert "task 数：1" in memory.summary and "步数=1" in memory.summary
+
+
+def test_episode_without_task_records_writes_idempotent_fallback_empty_memory(
+    tmp_path: Path,
+) -> None:
+    fake = build_fake(tmp_path)
+    state = _state().model_copy(
+        update={"ep_ctx": EpisodeContext(), "termination": Termination.BUDGET_EXHAUSTED}
+    )
+    runtime = Runtime(context=fake.run_rt.episode)
+
+    leave_chapter(state, runtime)
+    first = fake.memory.episodes[0].model_dump()
+    leave_chapter(state, runtime)
+    events = [parse(event) for event in fake.trace.read_events({})]
+
+    assert len(fake.memory.episodes) == 1
+    assert fake.memory.episodes[0].model_dump() == first
+    assert fake.memory.episodes[0].summary_source == "fallback_empty"
+    assert fake.memory.episodes[0].pointers == []
+    assert fake.memory.episodes[0].steps == fake.memory.episodes[0].acts_used == 0
+    fallback = [event for event in events if event.kind == "episode_summary_fallback"]
+    assert fallback[0].content.write_result == "success"
+    assert fallback[1].content.write_result == "existing"
+
+
+def test_episode_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
+    fake = build_fake(tmp_path)
+    calls = {"model": 0, "world": 0}
+
+    class ForbiddenCalls:
+        def __getattr__(self, _name):
+            calls["model"] += 1
+            raise AssertionError("fallback called model")
+
+    class ForbiddenWorld:
+        def __getattr__(self, _name):
+            calls["world"] += 1
+            raise AssertionError("fallback called world")
+
+    fake.run_rt.episode.summarizer = ForbiddenCalls()
+    fake.run_rt.episode.game = ForbiddenWorld()
+    state = _state()
+    write_fallback_episode_memory(
+        fake.run_rt.episode,
+        run_id=state.run_id,
+        run_goal=state.run_goal,
+        episode_goal_id=state.goal.goal_id,
+        episode_id=state.episode_id,
+        goal=state.goal.goal,
+        termination=Termination.ERROR,
+        source="test",
+        step=1,
+        cause="graph_error",
+    )
+
+    assert calls == {"model": 0, "world": 0}

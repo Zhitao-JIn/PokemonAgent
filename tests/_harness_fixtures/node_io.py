@@ -242,9 +242,13 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "run.act": (
         ("lifecycle", "episode_error"),
         ("memory_io", "read_episode_memory"),
+        ("memory_io", "episode_summary_fallback"),
         ("memory_io", "write_episode_memory"),
     ),
-    "run.summarize_run": (("model_call", "summarize_run_call"),),
+    "run.summarize_run": (
+        ("model_call", "summarize_run_call"),
+        ("memory_io", "run_summary_fallback"),
+    ),
     "run.store_run_memory": (("memory_io", "write_run_memory"),),
     "run_done": (("lifecycle", "run_end"),),
     # ---- episode ----
@@ -255,8 +259,15 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "review_and_judge": (("llm_outcome", "judge_verdict"),),
     "plan_episode": (("llm_outcome", "decompose_verdict"),),
     "episode.act": (("lifecycle", "task_error"),),
-    "summarize_episode": (("memory_io", "write_episode_memory"),),
-    "leave_chapter": (("memory_io", "read_episode_memory"), ("memory_io", "write_episode_memory")),
+    "summarize_episode": (
+        ("memory_io", "write_episode_memory"),
+        ("memory_io", "episode_summary_fallback"),
+    ),
+    "leave_chapter": (
+        ("memory_io", "episode_summary_fallback"),
+        ("memory_io", "read_episode_memory"),
+        ("memory_io", "write_episode_memory"),
+    ),
     "close_episode": (("lifecycle", "episode_end"),),
     # ---- task ----
     "get_action_space": (("act", "get_action_space"),),
@@ -387,7 +398,8 @@ RUN_NEXT: dict[str, frozenset[str]] = {
     "read_run_memory": frozenset({"read_knowledge"}),
     "read_knowledge": frozenset({"judge_verdict", "settle_goal"}),
     "settle_goal": frozenset({"judge_verdict"}),
-    "judge_verdict": frozenset({"plan_verdict", "write_run_memory"}),
+    "judge_verdict": frozenset({"plan_verdict", "run_summary_fallback", "write_run_memory"}),
+    "run_summary_fallback": frozenset({"write_run_memory"}),
     "write_run_memory": frozenset({"run_end"}),
     "plan_verdict": frozenset({EPISODE_TOKEN}),
     EPISODE_TOKEN: frozenset({"sense_frame"}),
@@ -406,7 +418,7 @@ RUN_ENDS: frozenset[str] = frozenset({"run_end", "run_error"})
 """run 流的合法结尾。`run_error` 可以出现在任何位置之后（见 `check_layer_flow`）。"""
 
 EPISODE_NEXT: dict[str, frozenset[str]] = {
-    START: frozenset({"episode_start"}),
+    START: frozenset({"episode_start", "episode_summary_fallback"}),
     "episode_start": frozenset({"sense_frame"}),
     "sense_frame": frozenset({"read_task_memory"}),
     "read_task_memory": frozenset({"read_episode_memory"}),
@@ -416,6 +428,7 @@ EPISODE_NEXT: dict[str, frozenset[str]] = {
             "judge_verdict",
             "settle_task",
             "write_episode_memory",
+            "episode_summary_fallback",
             "episode_end",
         }
     ),
@@ -426,13 +439,15 @@ EPISODE_NEXT: dict[str, frozenset[str]] = {
             "decompose_verdict",
             TASK_TOKEN,
             "write_episode_memory",
+            "episode_summary_fallback",
             "read_episode_memory",
             "episode_end",
         }
     ),
     "decompose_verdict": frozenset({TASK_TOKEN}),
     TASK_TOKEN: frozenset({"sense_frame"}),
-    "write_episode_memory": frozenset({"episode_end"}),
+    "episode_summary_fallback": frozenset({"write_episode_memory", "episode_error", "episode_end"}),
+    "write_episode_memory": frozenset({"episode_end", "episode_error"}),
 }
 """episode 图：`perceive[sense_frame → read_task_memory → read_episode_memory → (read_knowledge)]`
 （`read_knowledge` 只在首圈、场景变化、有 task 失败时出现）
@@ -535,6 +550,16 @@ _contract(
     ("memory_io", "task_summary_fallback"),
     "task_id act_count summary_source cause write_result failure_type",
     "摘要失败后的 task 机械记忆兜底写入结果",
+)
+_contract(
+    ("memory_io", "episode_summary_fallback"),
+    "episode_id task_count summary_source cause write_result failure_type",
+    "episode 摘要失败或无素材后的机械记忆兜底写入结果",
+)
+_contract(
+    ("memory_io", "run_summary_fallback"),
+    "run_id episode_count summary_source cause write_result failure_type",
+    "run 摘要失败或无素材后的机械记忆兜底写入结果",
 )
 _contract(
     ("lifecycle", "settle_goal"),
@@ -1140,7 +1165,8 @@ def _is_activity(event: Event) -> bool:
     """进流的账：`model_call` / `error` 两类不进（条数随重试浮动）；问人的账不进（旁路）。"""
     return (
         str(event.get("type", "")) not in ("model_call", "error")
-        and str(event.get("kind", "")) != "task_summary_fallback"
+        and str(event.get("kind", ""))
+        not in {"task_summary_fallback", "episode_summary_fallback", "run_summary_fallback"}
         and str(event.get("kind", "")) not in REVIEW_KINDS
     )
 

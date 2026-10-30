@@ -7,7 +7,7 @@ from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, Trace
 from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, Termination
 
 from ...episode import episode_entry
-from ...episode.episode_done.leave_chapter import store_empty_chapter
+from ...episode.episode_done.fallback import write_fallback_episode_memory
 from ...episode.episode_runtime import EpisodeRuntime
 
 
@@ -22,7 +22,7 @@ def settle_episode_error(
     """
     episode_id = episode_input.episode_id
     reason = f"error: {type(exc).__name__}"
-    store_empty_chapter(
+    write_fallback_episode_memory(
         deps,
         run_id=run_id,
         run_goal=episode_input.run_goal,
@@ -30,9 +30,10 @@ def settle_episode_error(
         episode_id=episode_id,
         goal=episode_input.goal.goal,
         termination=Termination.ERROR,
-        reason=reason,
         source=source,
         step=0,
+        cause="graph_error",
+        original_error=exc,
     )
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(

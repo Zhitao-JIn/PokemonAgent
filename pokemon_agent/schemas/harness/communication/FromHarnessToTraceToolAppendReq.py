@@ -219,6 +219,10 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     fallback_cause: str | None = None
     fallback_write_result: str | None = None
     fallback_failure_type: str | None = None
+    fallback_episode_id: str | None = None
+    fallback_run_id: str | None = None
+    fallback_task_count: int | None = None
+    fallback_episode_count: int | None = None
 
     # ---- 判定 / 校验 / 规划结论 ----
     verdicts: list[VerifyVerdict] | None = None
