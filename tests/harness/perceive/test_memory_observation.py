@@ -27,7 +27,14 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import TERRAIN_MEANING, Facts, Observation, TaskObservation, TaskScene
+from pokemon_agent.world import (
+    TERRAIN_MEANING,
+    Facts,
+    Observation,
+    RamReadout,
+    TaskObservation,
+    TaskScene,
+)
 from pokemon_agent.world.interface.domain.takeover_view import NamingView
 
 
@@ -44,15 +51,29 @@ def observation(scene: TaskScene = TaskScene.NAMING) -> TaskObservation:
     )
 
 
+def ram_readout() -> RamReadout:
+    return RamReadout(
+        in_battle=False,
+        covered=True,
+        text_source="decode",
+        menu={"current_item": 0, "max_item": 0, "top_x": 0},
+        money=321,
+        bag=[],
+        party=[],
+        decoded={"dialog_text": "", "options": [], "cursor": ""},
+    )
+
+
 class ObservationGame(_Game):
     """沿用完整 GameToolPort 假件，只把内存帧固定为本测试的观测。"""
 
     def __init__(self) -> None:
         super().__init__(fail_on_press=None)
+        self.ram = ram_readout()
 
     def perceive_task(self) -> FromHarnessToGameToolPerceiveTaskResp:
         return FromHarnessToGameToolPerceiveTaskResp(
-            observation=observation(), frame_png="data:image/png;base64,cG5n"
+            observation=observation(), frame_png="data:image/png;base64,cG5n", ram=self.ram
         )
 
 
@@ -93,11 +114,14 @@ def test_sense_uses_memory_observation_and_preserves_both_step_numbers(
     if level == "run":
         update = run_sense(run_state(), Runtime(context=fake.run_rt))
         obs = update["observation"]
+        actual_ram = update["ram"]
     else:
         update = episode_sense(episode_state(), Runtime(context=fake.run_rt.episode))
         obs = update["ep_ctx"].observation
+        actual_ram = update["ep_ctx"].ram
 
     assert isinstance(obs, TaskObservation)
+    assert actual_ram == game.ram and actual_ram.money == 321
     assert obs.scene is TaskScene.NAMING and obs.takeover is not None
     assert obs.step == 17
     events = [parse(e) for e in fake.trace.read_events()]

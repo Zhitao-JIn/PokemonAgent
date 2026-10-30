@@ -54,7 +54,7 @@ def sense(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
             ram=ram,
         )
     )
-    return {"observation": obs}
+    return {"observation": obs, "ram": ram}
 
 
 __all__ = ["sense"]

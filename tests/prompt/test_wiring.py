@@ -45,19 +45,58 @@ def test_prompt_configuration_has_exactly_one_required_nullable_field(tmp_path: 
         PromptSection(registry=None, version="v1")
 
 
-def test_the_factory_injects_one_gateway_into_all_eight_model_capabilities() -> None:
-    """八个调模型的能力共用同一个网关；`Reflector` 不调模型，不持网关（决定 D）。"""
+def test_the_factory_injects_one_gateway_into_all_nine_model_capabilities() -> None:
+    """九个模型能力共用同一个网关；`Reflector` 不调模型，不持网关（决定 D）。"""
     tool = build_tool()
 
     capabilities = [value for value in vars(tool).values() if hasattr(value, "_prompt_gateway")]
     gateways = [capability._prompt_gateway for capability in capabilities]
 
-    assert len(gateways) == 8
+    assert len(gateways) == 9
     assert not hasattr(tool.reflector, "_prompt_gateway")
     assert all(isinstance(gateway, PromptGateway) for gateway in gateways)
     assert all(gateway is gateways[0] for gateway in gateways)
     other = build_tool()
     assert other.planner._prompt_gateway is not gateways[0]
+
+
+def test_progressive_brain_tool_builds_a_retrieve_provider_without_calling_it(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from importlib import import_module
+
+    providers = import_module("pokemon_agent.brain.build_llm_providers")
+
+    class Provider:
+        multimodal = False
+        PROVIDER_NAME = "synthetic"
+        model_name = "synthetic-retrieve"
+
+        def complete(self, _req, *, timeout_s=None):
+            raise AssertionError("provider must not be called while wiring")
+
+        def describe(self, _req, *, timeout_s=None):
+            raise AssertionError("provider must not be called while wiring")
+
+        def config(self) -> dict[str, str]:
+            return {}
+
+    monkeypatch.setattr(providers, "build_llm_providers", lambda _config: (None, None, None, None))
+    monkeypatch.setattr(providers, "build_retrieve_provider", lambda _config: Provider())
+    app = load_config().config
+
+    tool = BrainTool.build(
+        links=(),
+        models=app.models,
+        retry=app.retry,
+        request_timeouts=app.request_timeouts_s,
+        action_limits=app.action_limits,
+        image_cap=app.memory.scope_image_cap,
+        expansion="progressive",
+    )
+
+    assert tool.selector._progressive
+    assert tool.selector._brain._retrieve_llm.PROVIDER_NAME == "synthetic"
 
 
 def test_a_registry_path_is_relative_to_the_repository_not_the_launch_directory(

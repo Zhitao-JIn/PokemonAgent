@@ -15,6 +15,9 @@
     "summarize_run": {
       "active": "v7"
     },
+    "select_expansion": {
+      "active": "v1"
+    },
     "goal_table": {
       "active": "v1"
     },

@@ -13,3 +13,4 @@ class FromHarnessToBrainToolSelectExpansionReq(BaseModel):
     catalog: list[CatalogEntry]
     expanded: list[str]
     rounds_left: int
+    max_ids: int = 2

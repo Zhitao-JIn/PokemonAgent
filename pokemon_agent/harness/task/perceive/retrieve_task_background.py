@@ -4,7 +4,7 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.harness.memory_reads import read_background
+from pokemon_agent.harness.memory_reads import build_situation, read_background
 from pokemon_agent.schemas.memory import TaskMemory
 
 from ..task_runtime import TaskRuntime
@@ -25,6 +25,21 @@ def read_task_background(state: TaskState, runtime: Runtime[TaskRuntime]) -> dic
                 row.task_goal_id == state.goal.goal_id and row.task_id != state.task_id
             ),
             purpose="task.background",
+            situation=build_situation(
+                f"{state.goal.goal} (success criteria: {state.goal.success_criteria})",
+                state.task_ctx.observation,
+                state.task_ctx.ram,
+            ),
+            descend=runtime.context.config.loop.memory_expansion == "progressive",
+            max_rounds=runtime.context.config.loop.memory_expansion_max_rounds,
+            max_ids=runtime.context.config.loop.memory_expansion_max_ids,
+            trace=runtime.context.trace,
+            trace_meta={
+                "source": "retrieve_task_background",
+                "episode_id": state.episode_id,
+                "task_id": state.task_id,
+                "step": state.step + 1,
+            },
         )
     ]
     memories.sort(key=lambda memory: memory.total_acts)

@@ -9,7 +9,7 @@ from pokemon_agent.brain.interface.llm_config import BrainLlmConfig
 from pokemon_agent.settings import ModelsConfig
 
 BrainLayer = Literal["run", "episode", "task"]
-ModelLinkName = Literal["text", "judge", "summary", "plan"]
+ModelLinkName = Literal["text", "judge", "summary", "plan", "retrieve"]
 
 
 class NodeBrainFactory:
@@ -43,6 +43,7 @@ class NodeBrainFactory:
             "summarize": "episode.summarize",
             "summarize_run": "run.summarize",
             "summarize_task": "task.summarize",
+            "select_expansion": "run.select_expansion",
         }
         return fixed.get(capability, f"{self._layer}.{capability}")
 

@@ -37,6 +37,5 @@ def test_fixed_selector_returns_no_ids_for_empty_or_exhausted_selection(
     assert choice.expand == []
 
 
-def test_progressive_policy_fails_until_its_implementation_exists() -> None:
-    with pytest.raises(NotImplementedError, match="task 700"):
-        BrainLlmConfig(expansion="progressive")
+def test_progressive_policy_is_accepted_by_brain_configuration() -> None:
+    assert BrainLlmConfig(expansion="progressive").expansion == "progressive"

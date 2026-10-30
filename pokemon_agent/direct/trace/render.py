@@ -262,6 +262,7 @@ _CALL_LINK: dict[str, str] = {
     TraceKind.SUMMARIZE_EPISODE_CALL: "summarize_episode",
     TraceKind.SUMMARIZE_TASK_CALL: "summarize_task",
     TraceKind.SUMMARIZE_RUN_CALL: "summarize_run",
+    TraceKind.SELECT_EXPANSION_CALL: "select_expansion",
 }
 """`TraceKind` 的九个调用类 → **链路名**，那个维度唯一的真源。
 
@@ -889,6 +890,45 @@ def retrieve_node(req: FromHarnessToTraceToolAppendReq) -> Rendered:
         EventType.MEMORY_IO,
         req.kind,
         body,
+        started_at=req.started_at,
+        ended_at=req.ended_at,
+    )
+
+
+def read_selection(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+    """Render one progressive catalog choice as a strict audit record."""
+    assert req.purpose is not None and req.selection_round is not None
+    assert req.catalog_count is not None and req.selected_ids is not None
+    assert req.selection_reason is not None and req.selection_source is not None
+    return Rendered(
+        EventType.MEMORY_IO,
+        req.kind,
+        {
+            "purpose": req.purpose,
+            "round": req.selection_round,
+            "catalog_count": req.catalog_count,
+            "selected_ids": req.selected_ids,
+            "reason": req.selection_reason,
+            "source": req.selection_source,
+        },
+        started_at=req.started_at,
+        ended_at=req.ended_at,
+    )
+
+
+def read_expansion(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+    """Render expansion counts for audit without applying a content budget."""
+    assert req.expanded_ids is not None and req.returned_count is not None
+    assert req.missing_count is not None and req.body_characters is not None
+    return Rendered(
+        EventType.MEMORY_IO,
+        req.kind,
+        {
+            "ids": req.expanded_ids,
+            "returned_count": req.returned_count,
+            "missing_count": req.missing_count,
+            "body_characters": req.body_characters,
+        },
         started_at=req.started_at,
         ended_at=req.ended_at,
     )

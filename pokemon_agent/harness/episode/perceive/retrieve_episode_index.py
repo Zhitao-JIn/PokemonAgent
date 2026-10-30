@@ -7,7 +7,7 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.harness.memory_reads import read_background
+from pokemon_agent.harness.memory_reads import build_situation, read_background
 from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
@@ -43,6 +43,21 @@ def read_episode_background(
                 row.episode_goal_id == state.goal.goal_id and row.episode_id != state.episode_id
             ),
             purpose="episode.background",
+            situation=build_situation(
+                f"{state.goal.goal} (success criteria: {state.goal.success_criteria})",
+                state.ep_ctx.observation,
+                state.ep_ctx.ram,
+            ),
+            descend=deps.config.loop.memory_expansion == "progressive",
+            max_rounds=deps.config.loop.memory_expansion_max_rounds,
+            max_ids=deps.config.loop.memory_expansion_max_ids,
+            trace=deps.trace,
+            trace_meta={
+                "source": "retrieve_episode_index",
+                "episode_id": state.episode_id,
+                "task_id": "",
+                "step": state.step + 1,
+            },
         )
     ]
     background = memories

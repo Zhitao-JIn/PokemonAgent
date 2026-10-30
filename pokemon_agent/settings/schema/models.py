@@ -6,7 +6,7 @@
 
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, model_validator
 
 from .base import Section
 
@@ -22,6 +22,7 @@ ThinkingNode = Literal[
     "task.judge",
     "task.verify",
     "task.summarize",
+    "run.select_expansion",
 ]
 
 
@@ -48,12 +49,21 @@ class PlanModelLink(ModelLink):
 
 
 class ModelsConfig(Section):
-    """四条链路与节点thinking覆盖；后者只覆盖开关，不改变型号及其他超参。"""
+    """模型链路与节点thinking覆盖；后者只覆盖开关，不改变型号及其他超参。"""
 
     text: ModelLink
     judge: ModelLink
     summary: ModelLink
     plan: PlanModelLink
+    retrieve: ModelLink
     json_mode: bool
     node_thinking: dict[ThinkingNode, bool] = Field(default_factory=dict)
     """模型调用节点的独立开关；未配置时继承对应链路，未知节点与非布尔值拒绝。"""
+
+    @model_validator(mode="before")
+    @classmethod
+    def inherit_retrieve_from_plan(cls, value: object) -> object:
+        """未提供检索链路时沿用 plan 的型号与超参。"""
+        if isinstance(value, dict) and "retrieve" not in value and "plan" in value:
+            return {**value, "retrieve": value["plan"]}
+        return value

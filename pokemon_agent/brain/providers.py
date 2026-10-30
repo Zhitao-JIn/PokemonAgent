@@ -1111,7 +1111,16 @@ class ExecutorBridgeProvider:
 
 def _executor_role() -> str:
     """由 Brain 的公开调用点方法名推断当前请求角色。"""
-    roles = {"choose", "plan", "decompose", "judge", "verify", "summarize", "summarize_run"}
+    roles = {
+        "choose",
+        "plan",
+        "decompose",
+        "judge",
+        "verify",
+        "summarize",
+        "summarize_run",
+        "select_expansion",
+    }
     for frame in inspect.stack()[2:]:
         if (
             frame.function in roles

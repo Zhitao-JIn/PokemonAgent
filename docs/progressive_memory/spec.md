@@ -15,13 +15,13 @@
 
 | 编号 | 决定 |
 |---|---|
-| D1 | **提示词**：新增任务 `select_expansion`（`pokemon_agent/prompt/tasks/select_expansion/`，`params.py` 与 `v1/assemble.py`，登记与激活方式、渲染网关沿用 `summarize_run`（`prompt/tasks/summarize_run/v7`）的写法与 `registry.json` 约定；旧版本不动）。输入：读取目的（`purpose`，按读取点给一句人话说明）、`situation`（见 D6）、目录条目（每条一行：`id`、`kind`、`goal`、`headline`、`keys`、`summary` 的前若干字）、已展开的 id、剩余轮数与每轮上限。输出严格 JSON：`{"expand": ["id", ...], "reason": "一行"}`。提示词要求：只能从目录里选 id；最多选每轮上限个；认为目前信息已够就返回空列表；`reason` 只用于审计。**提示词文本里不得出现任何具体游戏内容或任务答案**（人名、地名、物品名、路线一律不得出现，示例用抽象占位）；必须通过 `scripts/check_prompt_boundary.py` 的四条守卫与 `scripts/lint_prompt_generalization.py` |
+| D1 | **提示词**：新增任务 `select_expansion`（`pokemon_agent/prompt/tasks/select_expansion/`，`params.py` 与 `v1/assemble.py`，登记与激活方式、渲染网关沿用 `summarize_run`（`prompt/tasks/summarize_run/v7`）的写法与 `registry.json` 约定；旧版本不动）。输入：读取目的（`purpose`，按读取点给一句人话说明）、`situation`（见 D6）、目录条目（每条一行：`id`、`kind`、`goal`、`headline`、`keys`、完整 `summary`；目录摘要不截断）、已展开的 id、剩余轮数与每轮上限。输出严格 JSON：`{"expand": ["id", ...], "reason": "一行"}`。提示词要求：只能从目录里选 id；最多选每轮上限个；认为目前信息已够就返回空列表；`reason` 只用于审计。**提示词文本里不得出现任何具体游戏内容或任务答案**（人名、地名、物品名、路线一律不得出现，示例用抽象占位）；必须通过 `scripts/check_prompt_boundary.py` 的四条守卫与 `scripts/lint_prompt_generalization.py` |
 | D2 | **渐进实现**（`brain/brain.py`）：`BrainLlmConfig.expansion == "progressive"` 时，`select_expansion` 渲染 D1 的提示词、调 `retrieve` 位置的 provider、解析并校验 JSON（`expand` 个数 ≤ 每轮上限，id 全部来自目录且不在已展开里，无重复），失败抛 brain 域的 `AttemptFailed` 一族异常（带这次的账），沿用 brain 现有的重试与失败归类。713b 里 `Brain` 构造期对 `"progressive"` 抛的 `NotImplementedError` 删除。固定实现与 `Selector` 对固定路径的"不走 `_attempt_loop`、不写调用账"**保持不变** |
 | D3 | **`retrieve` 位置与配置**：`BrainLlmConfig` 新增 `retrieve: LinkSpec \| None`（`brain/interface/llm_config.py`）；配置 `models.retrieve`（`settings/schema/models.py` 与 `settings/default.json`；缺省时**沿用 `models.plan` 的型号与超参**，在配置读取层补缺省，不在 brain 里写死）；`brain/build_llm_providers.py` 与 `direct/node_brain_factory.py`、`BrainTool.build` 相应接线；`loop.memory_expansion` 现在接受 `"progressive"`；另新增 `loop.memory_expansion_max_rounds: int`（默认 2）与 `loop.memory_expansion_max_ids: int`（默认 2），写进 `LoopConfig` 与 `default.json`。**没有字符数或 token 数上限，也不截断** |
 | D4 | **执行方桥识别**：`pokemon_agent/brain/providers.py` 的 `_executor_role()`（约第 1112–1114 行）里的方法名集合加入 `select_expansion`，使执行方桥（707）收到该方法的请求时能识别角色 |
 | D5 | **`Selector` 的渐进路径**（`direct/brain_tool.py`）：配置为 `progressive` 时，`select_expansion` 走 `_attempt_loop("select_expansion", ...)`、渲染并盖章提示词版本、返回整条 `calls`（与 `summarize_run` 同一套），超时与重试耗尽按 `MaxRetriesExceeded`/`BudgetExhausted` 抛出由读取循环接住（见 D7）。新增 trace 账名 `SELECT_EXPANSION_CALL`（调用账，进 `MODEL_CALL_KINDS`；`direct/trace/{content,parse,render}.py` 与 `schemas/harness` 的 `TraceKind` 按 `SUMMARIZE_RUN_CALL` 的样子补齐渲染、解析与"账名 → 链路名"映射） |
-| D6 | **`situation` 的装配**：三个背景读取点在调用 `read_background` 前，由各层 `perceive` 装配一段文字传入（固定策略下依旧可以传，只是不被使用）：本层目标文本（run 取 `run_goal`、episode 取本局目标、task 取本 task 目标与判据）；当前世界状态的文字概括：地图名与坐标、队伍概要、金钱、场景（取自该层 `perceive` 已有的观测与 RAM 读数，`sense` 单元的产物；**不含画面帧，不含路线**）。装配函数放 `harness/memory_reads.py`（或同目录新文件），三层共用；字段读不到时省略该项，不抛错 |
-| D7 | **渐进读取循环**（`harness/memory_reads.py` 的 `read_background`）：新增参数 `descend: bool`（节点从 `config.loop.memory_expansion == "progressive"` 得出）、`max_rounds`、`max_ids`（取自配置）。`descend=False`：行为与 713b **完全相同**。`descend=True`：每轮 `expand` 之后，对本轮展开的 `run`、`episode` 行，用它的子 scope 取下层目录行并并入目录（`run` 行 → `index({"run_id": row.run_id})` 得 episode 行；`episode` 行 → `index({"episode_id": row.episode_id})` 得 task 行；`task` 行是叶子，不再下钻；act 不可达）；下一轮的目录 = 尚未展开的全部行（含新并入的子行）。**终止**：目录里没有未展开的行；选择器返回空列表（一轮空即停）；轮数用完；累计两次失败（选择器抛 `AttemptFailed` 耗尽、非法 id、`Deadline` 耗尽）即停。**任何终止都不报错**：带着已展开的内容继续规划；失败只留账（调用账里已有 `call_failed`、`call_exhausted`）。返回条目按"目录里的出现顺序"排列（父行在前，子行紧随其后），与选择顺序无关 |
+| D6 | **`situation` 的装配**（2026-10-30 修订）：每层 `perceive` 在取到当前帧后，将 `observation` 与独立的 `RamReadout` 一并存入本层 context；task 的 `ram` 经 `close_step` 与当前 observation 一同转入 `task_ctx`。三处背景读取从这两类数据过滤固定白名单，生成文字传入 `read_background`。白名单：目标文本；地图编号 `place.map_id`；场景 `Facts.scene`；金钱 `RamReadout.money`；队伍每只的物种、等级、HP、最大 HP、状态（`RamReadout.party`）；是否战斗 `RamReadout.in_battle`。不使用地图坐标、朝向、地标、对话文字、选项、光标、覆盖层、背包、战斗细节、屏幕解码、业务视图、选单完整性。白名单写死在代码里，不接受临时增加字段。字段读不到则省略，不抛错。装配函数放 `harness/memory_reads.py`，三层共用。 |
+| D7 | **渐进读取循环**（2026-10-30 修订，选项 a）：`harness/memory_reads.py` 的 `read_background` 新增参数 `descend: bool`、`max_rounds`、`max_ids`（取自配置）。**每圈都执行**：每层每圈在 `perceive` 中用当前帧的 situation 调一次选择，再 expand；不做"目录未变化则沿用"的优化（已由用户否决）。`descend=False` 时行为与 713b 完全相同。`descend=True`：单次背景读取内，每轮 expand 之后，对展开的 run、episode 行，用子 scope 取下层目录并并入（run→episode 行，episode→task 行，task 为叶子）；`max_rounds` 指**单次背景读取内的下钻轮数**，不是整局轮数。终止：目录无未展开行；选择器返回空列表；单次读取的轮数用完；累计两次失败（AttemptFailed 耗尽、非法 id、Deadline 耗尽）。任何终止都不抛，带着已展开内容继续。返回按目录出现顺序。模型开销的整体上限沿用现有的 advisory budget，不另设字符或 token 上限。 |
 | D8 | **读取账**（只在 `descend=True`，即渐进策略下写；固定策略一律不写，保持 713b 的事件序列逐一不变）：新增 trace 账名 `READ_SELECTION`（每轮一条：`purpose`、`round`、目录行数、选中的 id、`reason`、来源 `progressive`）与 `READ_EXPANSION`（每次 `expand` 一条：id 列表、返回条数、`missing` 条数、返回正文总字符数——**仅用于审计，不据此截断**）；记入对应读取点所在层（run 或 episode）的 trace，`meta.source` 取读取函数名；`direct/trace/{content,parse,render}.py` 与 `TraceKind` 按现有 `READ_*` 账的写法补齐（严格解析模型 `extra="forbid"`） |
 | D9 | **不展开到原始观察**：渐进读取最细到 task 的记录（含 `facts`）；`ActMemory` 不进渐进读取。**不改 `decide_action`**。**不动**工作集读取 |
 | D10 | **失败不挡路**：`select_expansion` 的任何失败都不得让规划或派发失败（D7 的"不报错"）；`expand` 返回的 `missing` 视为库不一致，记一条 `READ_EXPANSION` 并跳过缺失的 id，不计入失败次数 |
@@ -56,7 +56,7 @@
 2. 提示词任务的登记方式：`pokemon_agent/prompt/` 下 `summarize_run` 的目录结构、`registry.json`（或等价文件）、`PromptGateway.render` 的调用点；贴出，并按它新增 `select_expansion`。
 3. `scripts/check_prompt_boundary.py --root .` 与 `scripts/lint_prompt_generalization.py` 的现状输出（起点必须全 `[ OK ]`）。
 4. `settings/schema/models.py` 里 `plan` 位置的字段与 `default.json` 的写法，确认"缺省沿用 plan"在配置读取层怎么补（如已有同类缺省机制就沿用）。
-5. 各层 `perceive` 里能取到的观测与 RAM 读数的类型（`TaskObservation`、`RamReadout`），确认 D6 要的"地图名、坐标、队伍概要、金钱、场景"各来自哪个字段；缺的项写进汇报，该项省略。
+5. 各层 `perceive` 分别持有 `Observation`/`TaskObservation` 与 `RamReadout`；地图编号来自 `observation.place.map_id`，场景统一来自 `observation.facts.scene`，金钱、队伍与战斗标志来自 RAM。task 专有场合字段不作为 situation 来源；背包字段不进入 situation。坐标、朝向、画面文字等字段不进入 situation。
 6. `direct/trace/render.py` 里 `TraceKind.SUMMARIZE_RUN_CALL: "summarize_run"` 一类的映射表与 `MODEL_CALL_KINDS` 的构造：新账名要补进哪几处。
 7. 全量基线**先跑**，必须全绿再动手。
 
@@ -88,3 +88,12 @@
 ## 十、不做
 
 不改固定实现与工作集读取；不引入字符或 token 上限；不展开到原始观察；不改写入格式（若消融证明 `headline`/`keys` 不够用，那是单独立项，会使种子重冻）；不做知识库的渐进展开；不跑评测；不做独立的 memoryer 进程，不用 pydantic-ai。
+
+## 十一、situation 字段判据（2026-10-30 确定，以后增删字段按此执行）
+
+判据只有两条，按顺序判断：
+
+1. **硬约束：不泄露答案**。字段若会直接给出答案或操作（对话原文、选项文字、物品或地标位置、路线或朝向），不论对选择多有用，都不进入 situation。这是提示词边界的要求，不是效率问题。
+2. **有效性**：字段是否会让 brain 做出更有效实现目标的展开。反映进度、资源、健康、当前行为模式的字段取；体量大且与展开无关的不取。
+
+坐标按判据 2 不取（变化快、区分度低、会暴露路线）。

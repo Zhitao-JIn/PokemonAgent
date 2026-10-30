@@ -40,7 +40,7 @@ from pokemon_agent.schemas.harness.domain import (
     Termination,
 )
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import RamReadout, TaskObservation
 
 
 class EpisodeContext(BaseModel):
@@ -49,6 +49,7 @@ class EpisodeContext(BaseModel):
     observation: TaskObservation | None = Field(
         default=None, description="本圈 sense 取的当前帧（内存观测）；进图前为 None"
     )
+    ram: RamReadout | None = Field(default=None, description="与 observation 同帧的 sense 内存读数")
     working_set: list[TaskMemory] = Field(
         default_factory=list, description="本局全部 TaskMemory（按 total_acts 升序）"
     )

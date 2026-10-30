@@ -88,6 +88,7 @@ from .interface import (
     ScriptArg,
     ScriptCall,
     ScriptSignature,
+    SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
     VerifyResult,
@@ -145,6 +146,7 @@ class Brain:
         summary_llm: JudgeProvider | None = None,
         plan_llm: LLMProvider | None = None,
         expansion: str = "fixed",
+        retrieve_llm: LLMProvider | None = None,
     ) -> None:
         """依赖全部注入，类型标成接口而非实现（CLAUDE.md 第三节第 3 条）。
 
@@ -189,9 +191,8 @@ class Brain:
         self._judge_llm = judge_llm
         self._summary_llm = summary_llm or judge_llm
         self._plan_llm = plan_llm or judge_llm
-        if expansion == "progressive":
-            raise NotImplementedError("progressive expansion is implemented by task 700")
-        assert expansion == "fixed", f"unsupported expansion policy: {expansion!r}"
+        self._retrieve_llm = retrieve_llm
+        assert expansion in ("fixed", "progressive"), f"unsupported expansion policy: {expansion!r}"
         self._expansion = expansion
         # `decide_action.md`/`judge_success.md`/`verify.md`/`run_plan.md`
         # 完全不在这里——六个方法都只接收调用方已经拼好的 prompt
@@ -1044,24 +1045,96 @@ class Brain:
     def select_expansion(
         self,
         *,
+        prompt: str = "",
         purpose: str,
         situation: str,
         catalog: Sequence[CatalogEntry],
         expanded: Sequence[str],
         rounds_left: int,
-    ) -> ExpansionChoice:
+        max_ids: int = 2,
+    ) -> ExpansionChoice | SelectExpansionResult:
         assert purpose
         assert rounds_left >= 0
         expanded_ids = set(expanded)
-        choices = [entry.id for entry in catalog if entry.id not in expanded_ids]
-        selected = choices if rounds_left > 0 else []
-        result = ExpansionChoice(
-            expand=selected,
-            reason="fixed: expand every catalog entry once",
+        available = {entry.id for entry in catalog} - expanded_ids
+        if self._expansion == "fixed":
+            choices = [entry.id for entry in catalog if entry.id not in expanded_ids]
+            selected = choices if rounds_left > 0 else []
+            result = ExpansionChoice(
+                expand=selected,
+                reason="fixed: expand every catalog entry once",
+            )
+            assert len(result.expand) == len(set(result.expand))
+            assert set(result.expand) <= available
+            return result
+
+        assert self._retrieve_llm is not None, "progressive expansion requires retrieve provider"
+        assert prompt
+        assert max_ids > 0
+        started_at = time.time()
+        try:
+            completion = self._retrieve_llm.complete(LlmCompleteReq(prompt=prompt))
+            ended_at = time.time()
+        except Exception as exc:  # noqa: BLE001  provider failures enter the common retry family
+            call = ModelCall(
+                payload={
+                    **self._identity(self._retrieve_llm),
+                    "ok": "false",
+                    "prompt": prompt,
+                    "started_at": started_at,
+                    "ended_at": time.time(),
+                },
+                error_kind=type(exc).__name__,
+                error=str(exc),
+            )
+            raise PlanAttemptFailed(call, source="select_expansion") from exc
+
+        raw = completion.text
+        choice: ExpansionChoice | None = None
+        error_kind = error = ""
+        if completion.truncated:
+            error_kind, error = OutputTruncated.__name__, "selection response was truncated"
+        else:
+            try:
+                parsed = json.loads(_strip_json_fence(raw))
+                if not isinstance(parsed, dict) or set(parsed) != {"expand", "reason"}:
+                    raise ValueError("response must contain exactly expand and reason")
+                if not isinstance(parsed["expand"], list) or not all(
+                    isinstance(item, str) for item in parsed["expand"]
+                ):
+                    raise ValueError("expand must be a list of ids")
+                if not isinstance(parsed["reason"], str):
+                    raise ValueError("reason must be a string")
+                choice = ExpansionChoice.model_validate(parsed)
+                if len(choice.expand) > max_ids:
+                    raise ValueError("selection exceeds max_ids")
+                if len(choice.expand) != len(set(choice.expand)):
+                    raise ValueError("selection contains duplicate ids")
+                if not set(choice.expand) <= available:
+                    raise ValueError("selection contains an unavailable id")
+            except (json.JSONDecodeError, TypeError, ValueError, ValidationError) as exc:
+                choice = None
+                error_kind, error = ParseFailure.__name__, str(exc)
+
+        call = ModelCall(
+            payload={
+                **self._identity(self._retrieve_llm),
+                "input_tokens": str(completion.prompt_tokens),
+                "output_tokens": str(completion.completion_tokens),
+                "cached_tokens": str(completion.cached_tokens),
+                "reasoning_tokens": str(completion.reasoning_tokens),
+                "ok": str(choice is not None).lower(),
+                "raw": raw,
+                "prompt": prompt,
+                "started_at": started_at,
+                "ended_at": ended_at,
+            },
+            error_kind=error_kind,
+            error=error,
         )
-        assert len(result.expand) == len(set(result.expand))
-        assert set(result.expand) <= {entry.id for entry in catalog} - expanded_ids
-        return result
+        if choice is None:
+            raise PlanAttemptFailed(call, source="select_expansion")
+        return SelectExpansionResult(choice=choice, calls=[call])
 
     def _parse(
         self,

@@ -729,8 +729,9 @@ MODEL_CALL_LINKS: tuple[str, ...] = (
     "summarize_episode",
     "summarize_task",
     "summarize_run",
+    "select_expansion",
 )
-"""九个 `MODEL_CALL` 的链路名——与 `direct/trace/render.py::_CALL_LINK` 逐字同源。
+"""十个 `MODEL_CALL` 的链路名——与 `direct/trace/render.py::_CALL_LINK` 逐字同源。
 
 **链路名只落错误账的 `content.link`**：调用账自己的 `kind`（`choose_call`）
 已经说明是哪条链了，不必在正文里再写一遍。
@@ -739,7 +740,7 @@ MODEL_CALL_LINKS: tuple[str, ...] = (
 （这里是核对脚本，能 import 到真源，所以是**对照**而不是各抄一份）。"""
 
 MODEL_CALL_KINDS: tuple[str, ...] = tuple(f"{link}_call" for link in MODEL_CALL_LINKS)
-"""七个调用账的 `kind`——**由链路名按词形规则派生**（`<链路>_call`，见 `TraceKind`）。
+"""十个调用账的 `kind`——**由链路名按词形规则派生**（`<链路>_call`，见 `TraceKind`）。
 
 不各抄一份：两张表逐字对应就是那条命名规则的全部内容，抄成两处只多一个可漂移的点。
 `check_model_call_links_match_render()` 把这份派生与渲染层对照一遍（键集必须是

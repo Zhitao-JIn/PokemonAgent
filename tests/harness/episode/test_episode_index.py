@@ -64,7 +64,18 @@ def _retrieve(
 ) -> tuple[EpisodeContext, TraceTool]:
     trace = TraceTool.build(run_id=state.run_id, trace_root=root)
     runtime = Runtime(
-        context=SimpleNamespace(memory=memory, trace=trace, selector=SelectorDouble())
+        context=SimpleNamespace(
+            memory=memory,
+            trace=trace,
+            selector=SelectorDouble(),
+            config=SimpleNamespace(
+                loop=SimpleNamespace(
+                    memory_expansion="fixed",
+                    memory_expansion_max_rounds=2,
+                    memory_expansion_max_ids=2,
+                )
+            ),
+        )
     )
     updates = read_episode_background(state, runtime)
     return updates["ep_ctx"], trace

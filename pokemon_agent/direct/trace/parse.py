@@ -29,7 +29,9 @@ from .content import (
     ModelCallContent,
     OtherContent,
     PlanVerdictContent,
+    ReadExpansionContent,
     ReadRunMemoryContent,
+    ReadSelectionContent,
     RunEndContent,
     RunStartContent,
     SenseFrameContent,
@@ -68,6 +70,9 @@ CONTENT_MODELS: dict[str, type[BaseModel]] = {
     TraceKind.SUMMARIZE_EPISODE_CALL: ModelCallContent,
     TraceKind.SUMMARIZE_TASK_CALL: ModelCallContent,
     TraceKind.SUMMARIZE_RUN_CALL: ModelCallContent,
+    TraceKind.SELECT_EXPANSION_CALL: ModelCallContent,
+    TraceKind.READ_SELECTION: ReadSelectionContent,
+    TraceKind.READ_EXPANSION: ReadExpansionContent,
     TraceKind.READ_RUN_MEMORY: ReadRunMemoryContent,
     TraceKind.WRITE_RUN_MEMORY: WriteRunMemoryContent,
     TraceKind.CALL_FAILED: CallFailedContent,
@@ -80,7 +85,7 @@ CONTENT_MODELS: dict[str, type[BaseModel]] = {
 MODEL_CALL_KINDS: frozenset[str] = frozenset(
     kind for kind, model in CONTENT_MODELS.items() if model is ModelCallContent
 )
-"""九条链路的调用账（`*_call`）。"""
+"""十条链路的调用账（`*_call`）。"""
 
 
 class ParsedEvent(BaseModel):

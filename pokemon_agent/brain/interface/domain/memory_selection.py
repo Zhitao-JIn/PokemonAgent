@@ -2,6 +2,8 @@
 
 from pydantic import BaseModel, ConfigDict
 
+from .model_call import ModelCall
+
 
 class CatalogEntry(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -19,3 +21,12 @@ class ExpansionChoice(BaseModel):
 
     expand: list[str]
     reason: str
+
+
+class SelectExpansionResult(BaseModel):
+    """Progressive selection plus the model-call ledger owned by brain."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    choice: ExpansionChoice
+    calls: list[ModelCall]
