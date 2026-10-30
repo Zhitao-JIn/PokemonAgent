@@ -1,3 +1,10 @@
+## 2026-10-30（717）—— 渐进读取：目录选择、分层下钻、预算与 trace 账
+**改了什么**：新增 `select_expansion/v1` 提示词与 retrieve provider 配置；Brain 对选择结果做严格 JSON 校验并交回调用账；`read_background` 增加渐进下钻、轮数与每轮 id 预算、失败终止及两类审计账；三层 perceive 传入 situation 与配置。新增 progressive 默认配置项 `models.retrieve`（缺省继承 `models.plan`）、`loop.memory_expansion_max_rounds` 与 `loop.memory_expansion_max_ids`；新增 `SELECT_EXPANSION_CALL`、`READ_SELECTION`、`READ_EXPANSION` trace 账名。
+**为什么这么改**：背景目录先供 brain 判断相关性，再按需展开 run、episode 与 task 记录，避免背景读取固定展开全部记录。
+**取舍**：默认仍为 fixed，固定读取与工作集路径保留原行为；渐进选择失败、预算耗尽或缺失记录不会阻断规划，缺失只记审计账；不设整体字符或 token 上限、不截取展开正文，不调用模型或启动模拟器。
+**影响面**：新增 prompt 任务及 v1；新增 retrieve 型号继承与两项循环预算；Brain / Selector、三层背景读取、TraceKind 与 trace 严格解析新增渐进选择支持。run 与 episode sense 把 RAM 与 observation 并列存入状态/context，task 从 task_ctx 读取同帧 RAM；situation 按白名单提供目标、地图编号、`Facts.scene`、队伍状态、金钱与战斗标志，不含坐标、背包、画面或路线。移除 713b 对 progressive 配置的 `NotImplementedError`。
+**验证**：最终全量 pytest 为 3032 tests、0 failures、0 errors、77 skipped（基线 3005，增加 27 项）；prompt boundary A–D、prompt 泛化 lint、world/trace 自持守卫、`ruff check .` 与 `ruff format --check .` 全通过。固定策略的 713b 金标与 memory reads 定向测试通过。
+
 ## 2026-10-30（716）—— 目标与计划表统一，读取字段及评测前缀收敛
 **改了什么**：将目标对象与计划表迁到 `Goal`、`PlanEntry`，统一 trace 内容、brain 请求、三层读取上下文及评测冻结参数的名称；同步 legacy request、评测构建代码、测试替身和冻结 prompt 请求样例。数据集按 716 决定删除样本/标注 JSON 与 JSONL，保留契约、schema、清单、coverage、报告及构建脚本。
 **为什么这么改**：目标身份与执行身份使用不同字段，计划表共用同一契约；读取字段和评测专用控制项按其职责命名。

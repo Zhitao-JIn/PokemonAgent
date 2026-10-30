@@ -84,6 +84,7 @@ class TraceKind(StrEnum):
     SUMMARIZE_EPISODE_CALL = "summarize_episode_call"
     SUMMARIZE_TASK_CALL = "summarize_task_call"
     SUMMARIZE_RUN_CALL = "summarize_run_call"
+    SELECT_EXPANSION_CALL = "select_expansion_call"
 
     # ---- 错误：**三个闭集**（0914 定案）----
     #
@@ -157,6 +158,8 @@ class TraceKind(StrEnum):
     READ_EPISODE_MEMORY = "read_episode_memory"
     READ_RUN_MEMORY = "read_run_memory"
     READ_KNOWLEDGE = "read_knowledge"
+    READ_SELECTION = "read_selection"
+    READ_EXPANSION = "read_expansion"
 
     # ---- 记忆写：**三本账一个形状**（`content` + `meta`）----
     #

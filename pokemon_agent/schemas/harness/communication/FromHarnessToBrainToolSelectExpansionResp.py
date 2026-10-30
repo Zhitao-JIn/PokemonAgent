@@ -3,7 +3,8 @@
 from pydantic import BaseModel, ConfigDict, Field
 
 from pokemon_agent.brain import ExpansionChoice
-from pokemon_agent.brain.interface import ModelCall
+
+from .ModelCall import ModelCall
 
 
 class FromHarnessToBrainToolSelectExpansionResp(BaseModel):

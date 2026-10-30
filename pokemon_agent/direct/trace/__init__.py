@@ -82,6 +82,7 @@ _RENDERERS = {
     TraceKind.SUMMARIZE_EPISODE_CALL: render.model_call,
     TraceKind.SUMMARIZE_TASK_CALL: render.model_call,
     TraceKind.SUMMARIZE_RUN_CALL: render.model_call,
+    TraceKind.SELECT_EXPANSION_CALL: render.model_call,
     # 三条错误账：`call_failed` 一般由 `model_call` 连带产出，登记一个渲染器
     # 让表完整（也有调用方按老路直接发它）。
     TraceKind.CALL_FAILED: render.call_failed,
@@ -102,6 +103,8 @@ _RENDERERS = {
     TraceKind.READ_RUN_MEMORY: render.retrieve_node,
     TraceKind.READ_KNOWLEDGE: render.retrieve_node,
     TraceKind.READ_TASK_MEMORY: render.retrieve_node,
+    TraceKind.READ_SELECTION: render.read_selection,
+    TraceKind.READ_EXPANSION: render.read_expansion,
     TraceKind.WRITE_ACT_MEMORY: render.memory_write,
     TraceKind.WRITE_EPISODE_MEMORY: render.episode_memory_write,
     TraceKind.WRITE_RUN_MEMORY: render.run_memory_write,

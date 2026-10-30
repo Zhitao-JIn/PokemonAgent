@@ -31,7 +31,7 @@ from pokemon_agent.schemas.harness.domain import (
     Termination,
 )
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory, RunMemory
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import RamReadout, TaskObservation
 
 
 class PlanContext(BaseModel):
@@ -78,6 +78,7 @@ class RunState(Settled, BaseModel):
         description="本圈 sense 取的一帧（run 层唯一向世界取帧的地方，perceive 的 sense 写）；"
         "None = 还没取过。review_and_judge 的机械判停读 `observation.done`",
     )
+    ram: RamReadout | None = Field(default=None, description="与 observation 同帧的 sense 内存读数")
 
     plan_ctx: PlanContext | None = Field(
         default=None, description="perceive 写；只在进图第一格时为 None"

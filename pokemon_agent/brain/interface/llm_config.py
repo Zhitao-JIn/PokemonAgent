@@ -49,14 +49,10 @@ class BrainLlmConfig:
     judge: LinkSpec | None = None
     summary: LinkSpec | None = None
     plan: LinkSpec | None = None
+    retrieve: LinkSpec | None = None
     json_mode: bool = False
     vision_dump_dir: str | None = None
     expansion: str = "fixed"
-
-    def __post_init__(self) -> None:
-        if self.expansion == "progressive":
-            raise NotImplementedError("progressive expansion is implemented by task 700")
-        assert self.expansion == "fixed", f"unsupported expansion policy: {self.expansion!r}"
 
 
 __all__ = ["BrainLlmConfig", "LinkSpec"]

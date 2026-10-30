@@ -138,7 +138,7 @@ from pokemon_agent.world import (
     TaskObservation,
 )
 
-BrainLink = Literal["text", "judge", "summary", "plan"]
+BrainLink = Literal["text", "judge", "summary", "plan", "retrieve"]
 """`BrainTool.build(links=…)` 可选的四条模型链路（对应配置文件 `models` 段的四个条目）。"""
 
 _Result = TypeVar("_Result")
@@ -949,20 +949,61 @@ class TaskSummarizer:
 
 
 class Selector:
-    """Fixed policy capability; delegates selection without prompt or trace work."""
+    """Selects catalog entries with the configured fixed or progressive policy."""
 
-    def __init__(self, brain: BrainPort) -> None:
+    def __init__(
+        self,
+        brain: BrainPort,
+        *,
+        policy: CallPolicy | None = None,
+        deadline: Deadline | None = None,
+        prompt_gateway: PromptGateway | None = None,
+        progressive: bool = False,
+    ) -> None:
         self._brain = brain
+        self._policy = policy
+        self._deadline = deadline
+        self._prompt_gateway = prompt_gateway
+        self._progressive = progressive
 
     def select_expansion(
         self, req: FromHarnessToBrainToolSelectExpansionReq
     ) -> FromHarnessToBrainToolSelectExpansionResp:
+        if self._progressive:
+            assert self._policy is not None
+            assert self._prompt_gateway is not None
+            from pokemon_agent.prompt import SelectExpansionParams
+
+            params = SelectExpansionParams.model_validate(req.model_dump(mode="python"))
+            rendered = render_and_stamp(self._prompt_gateway, "select_expansion", params, [])
+
+            def attempt(nth: int, calls: list[ModelCall]) -> object:
+                return self._brain.select_expansion(
+                    prompt=rendered.text,
+                    purpose=req.purpose,
+                    situation=req.situation,
+                    catalog=req.catalog,
+                    expanded=req.expanded,
+                    rounds_left=req.rounds_left,
+                    max_ids=req.max_ids,
+                )
+
+            selected, calls = _attempt_loop(
+                "select_expansion",
+                attempt,
+                policy=self._policy,
+                deadline=self._deadline,
+                rendered_prompt=rendered,
+            )
+            return FromHarnessToBrainToolSelectExpansionResp(choice=selected.choice, calls=calls)
+
         choice = self._brain.select_expansion(
             purpose=req.purpose,
             situation=req.situation,
             catalog=req.catalog,
             expanded=req.expanded,
             rounds_left=req.rounds_left,
+            max_ids=req.max_ids,
         )
         return FromHarnessToBrainToolSelectExpansionResp(choice=choice, calls=[])
 
@@ -1039,7 +1080,10 @@ class BrainTool:
         模块 docstring）。
         """
         from pokemon_agent.brain import Brain, BrainLlmConfig, LinkSpec
-        from pokemon_agent.brain.build_llm_providers import build_llm_providers
+        from pokemon_agent.brain.build_llm_providers import (
+            build_llm_providers,
+            build_retrieve_provider,
+        )
 
         registry_path = Path(prompt_registry) if prompt_registry is not None else None
         if registry_path is not None and not registry_path.is_absolute():
@@ -1047,7 +1091,7 @@ class BrainTool:
         prompt_gateway = PromptGateway(registry_path)
 
         def spec(link: BrainLink) -> LinkSpec | None:
-            if link not in links:
+            if link not in links and not (link == "retrieve" and expansion == "progressive"):
                 return None
             chosen = getattr(models, link)
             return LinkSpec(
@@ -1064,6 +1108,7 @@ class BrainTool:
             judge=spec("judge"),
             summary=spec("summary"),
             plan=spec("plan"),
+            retrieve=spec("retrieve") if expansion == "progressive" else None,
             json_mode=models.json_mode,
             vision_dump_dir=vision_dump_dir,
             expansion=expansion,
@@ -1072,6 +1117,7 @@ class BrainTool:
         def build_brain(configuration: BrainLlmConfig) -> BrainPort:
             """按固定选型构建独立provider；节点覆盖不修改共享实例。"""
             decide, judge_llm, summary_llm, plan_llm = build_llm_providers(configuration)
+            retrieve_llm = build_retrieve_provider(configuration)
             bounded = [
                 BudgetProvider(cast(TimeoutProvider, provider), deadline, limit, source)
                 if provider is not None
@@ -1081,14 +1127,20 @@ class BrainTool:
                     (judge_llm, request_timeouts.judge, "judge"),
                     (summary_llm, request_timeouts.verify, "summary"),
                     (plan_llm, models.plan.timeout_s, "plan"),
+                    (
+                        retrieve_llm,
+                        models.retrieve.timeout_s,
+                        "select_expansion",
+                    ),
                 )
             ]
-            decide, judge_llm, summary_llm, plan_llm = bounded
+            decide, judge_llm, summary_llm, plan_llm, retrieve_llm = bounded
             return Brain(
                 decide_llm=decide,
                 judge_llm=judge_llm,
                 summary_llm=summary_llm,
                 plan_llm=plan_llm,
+                retrieve_llm=retrieve_llm,
                 expansion=configuration.expansion,
             )
 
@@ -1155,7 +1207,15 @@ class BrainTool:
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
-            selector=Selector(brain),
+            selector=Selector(
+                nodes.brain("select_expansion", "retrieve")
+                if expansion == "progressive"
+                else brain,
+                policy=policy("select_expansion", "retrieve", models.retrieve.timeout_s),
+                deadline=deadline,
+                prompt_gateway=prompt_gateway,
+                progressive=expansion == "progressive",
+            ),
         )
 
 

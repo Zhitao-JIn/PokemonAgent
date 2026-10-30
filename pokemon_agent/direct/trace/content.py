@@ -9,7 +9,7 @@
 
 from __future__ import annotations
 
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -192,6 +192,22 @@ class ModelCallContent(BaseModel):
     error: str = ""
 
 
+class ReadSelectionContent(_Content):
+    purpose: str
+    round: int = Field(ge=1)
+    catalog_count: int = Field(ge=0)
+    selected_ids: list[str]
+    reason: str
+    source: Literal["progressive"]
+
+
+class ReadExpansionContent(_Content):
+    ids: list[str]
+    returned_count: int = Field(ge=0)
+    missing_count: int = Field(ge=0)
+    body_characters: int = Field(ge=0)
+
+
 class CallFailedContent(_Content):
     link: str
     exception: str
@@ -251,6 +267,8 @@ __all__ = [
     "EventMeta",
     "JudgeVerdictContent",
     "ModelCallContent",
+    "ReadSelectionContent",
+    "ReadExpansionContent",
     "OtherContent",
     "PlanVerdictContent",
     "ActCallContent",

@@ -7,7 +7,11 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.harness.memory_reads import read_background, read_working_set
+from pokemon_agent.harness.memory_reads import (
+    build_situation,
+    read_background,
+    read_working_set,
+)
 from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
@@ -55,6 +59,17 @@ def _read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> list[
             {"campaign_id": state.campaign_id},
             keep=lambda row: row.run_id != state.run_id,
             purpose="run.background",
+            situation=build_situation(state.run_goal.goal, state.observation, state.ram),
+            descend=runtime.context.config.loop.memory_expansion == "progressive",
+            max_rounds=runtime.context.config.loop.memory_expansion_max_rounds,
+            max_ids=runtime.context.config.loop.memory_expansion_max_ids,
+            trace=runtime.context.trace,
+            trace_meta={
+                "source": "run.perceive",
+                "episode_id": state.run_id,
+                "task_id": state.run_id,
+                "step": state.step + 1,
+            },
         )
     ]
     _record_read(

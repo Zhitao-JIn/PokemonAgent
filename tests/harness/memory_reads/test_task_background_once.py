@@ -24,7 +24,20 @@ class _Memory:
 
 def test_task_background_is_loaded_once_across_perceive_rounds() -> None:
     memory = _Memory()
-    runtime = Runtime(context=SimpleNamespace(memory=memory, selector=SelectorDouble()))
+    runtime = Runtime(
+        context=SimpleNamespace(
+            memory=memory,
+            selector=SelectorDouble(),
+            config=SimpleNamespace(
+                loop=SimpleNamespace(
+                    memory_expansion="fixed",
+                    memory_expansion_max_rounds=2,
+                    memory_expansion_max_ids=2,
+                )
+            ),
+            trace=None,
+        )
+    )
     state = TaskState(
         run_id="r1",
         episode_id="e1",

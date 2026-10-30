@@ -204,6 +204,16 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     memory: EpisodeMemory | TaskMemory | RunMemory | None = None
     """RunMemory 为 run 收尾蒸馏的存储形状，供 write_run_memory 写账。"""
     reason: str | None = None
+    purpose: str | None = None
+    selection_round: int | None = None
+    catalog_count: int | None = None
+    selected_ids: list[str] | None = None
+    selection_reason: str | None = None
+    selection_source: str | None = None
+    expanded_ids: list[str] | None = None
+    returned_count: int | None = None
+    missing_count: int | None = None
+    body_characters: int | None = None
 
     # ---- 判定 / 校验 / 规划结论 ----
     verdicts: list[VerifyVerdict] | None = None

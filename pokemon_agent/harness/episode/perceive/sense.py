@@ -43,7 +43,7 @@ def sense(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str,
             ram=ram,
         )
     )
-    return {"ep_ctx": state.ep_ctx.model_copy(update={"observation": obs})}
+    return {"ep_ctx": state.ep_ctx.model_copy(update={"observation": obs, "ram": ram})}
 
 
 __all__ = ["sense"]

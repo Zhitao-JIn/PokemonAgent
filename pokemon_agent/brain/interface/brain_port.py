@@ -78,6 +78,7 @@ from .domain import (
     JudgeResult,
     PlanResult,
     ScriptSignature,
+    SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
     VerifyResult,
@@ -332,12 +333,14 @@ class BrainPort(Protocol):
     def select_expansion(
         self,
         *,
+        prompt: str = "",
         purpose: str,
         situation: str,
         catalog: Sequence[CatalogEntry],
         expanded: Sequence[str],
         rounds_left: int,
-    ) -> ExpansionChoice:
+        max_ids: int = 2,
+    ) -> ExpansionChoice | SelectExpansionResult:
         """Select catalog ids to fetch without retrieving their details.
 
         Callers must provide a non-empty purpose and non-negative rounds_left.
