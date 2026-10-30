@@ -39,6 +39,7 @@ from .content import (
     SummaryParseErrorContent,
     TaskEndContent,
     TaskStartContent,
+    TaskSummaryFallbackContent,
     VerifyVerdictContent,
     WriteRunMemoryContent,
 )
@@ -52,6 +53,7 @@ CONTENT_MODELS: dict[str, type[BaseModel]] = {
     TraceKind.EPISODE_ERROR: ErrorEndContent,
     TraceKind.TASK_START: TaskStartContent,
     TraceKind.TASK_END: TaskEndContent,
+    TraceKind.TASK_SUMMARY_FALLBACK: TaskSummaryFallbackContent,
     TraceKind.TASK_ERROR: ErrorEndContent,
     TraceKind.SENSE_FRAME: SenseFrameContent,
     TraceKind.CHOOSE_VERDICT: ChooseVerdictContent,

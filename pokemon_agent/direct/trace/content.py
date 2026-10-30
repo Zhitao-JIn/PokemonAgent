@@ -80,6 +80,15 @@ class TaskEndContent(_Content):
     reason: str
 
 
+class TaskSummaryFallbackContent(_Content):
+    task_id: str
+    act_count: int
+    summary_source: Literal["mechanical", "fallback_empty"]
+    cause: Literal["summary_retries_exhausted", "graph_error"]
+    write_result: Literal["success", "failure"]
+    failure_type: str
+
+
 class SenseFrameContent(_Content):
     status: str | None = None
     facts: Facts

@@ -209,6 +209,7 @@ TASK_SOURCES: tuple[str, ...] = (
     "plan_task",
     "act",
     "summarize_task",
+    "task_summary_fallback",
     "close_task",
 )
 """task 侧发账位置（按键之后的五件事在 perceive 格，act 格只按键）。"""
@@ -268,6 +269,7 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "close_step": (("lifecycle", "advance_step"),),
     "retrieve_act_memories": (("memory_io", "read_act_memory"),),
     "summarize_task": (("memory_io", "write_task_memory"),),
+    "task_summary_fallback": (("memory_io", "task_summary_fallback"),),
     "close_task": (("lifecycle", "task_end"),),
 }
 """发账位置 → 它的**产出指纹**（`check_node_coverage` 按 `(source, type, kind)` 找痕）。"""
@@ -330,6 +332,7 @@ CONDITIONAL_NODES: dict[str, str] = {
     "store_step_episode_memory": "同上。",
     "close_step": "同上。",
     "summarize_task": "本 task 没有 ActMemory 时跳过。",
+    "task_summary_fallback": "仅在摘要重试耗尽或 task 图内错误时写入机械兜底记忆。",
     "summarize_episode": "本局没有 TaskMemory 时跳过（改由 leave_chapter 补空章）。",
     "leave_chapter": "本局有 TaskMemory（走了蒸馏）时不补。",
     "run.act": (
@@ -527,6 +530,11 @@ _contract(
     ("lifecycle", "task_error"),
     "error",
     "这个 task 异常收尾（episode 的 `act` 接住时记；`AgentError` 兜成失败的 task，这一局继续）",
+)
+_contract(
+    ("memory_io", "task_summary_fallback"),
+    "task_id act_count summary_source cause write_result failure_type",
+    "摘要失败后的 task 机械记忆兜底写入结果",
 )
 _contract(
     ("lifecycle", "settle_goal"),
@@ -1132,6 +1140,7 @@ def _is_activity(event: Event) -> bool:
     """进流的账：`model_call` / `error` 两类不进（条数随重试浮动）；问人的账不进（旁路）。"""
     return (
         str(event.get("type", "")) not in ("model_call", "error")
+        and str(event.get("kind", "")) != "task_summary_fallback"
         and str(event.get("kind", "")) not in REVIEW_KINDS
     )
 

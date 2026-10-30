@@ -45,11 +45,11 @@ def _episode(episode_id: str, *, markdown: str = "episode detail", goal_id: str 
     ).model_dump()
 
 
-def _task() -> dict:
+def _task(task_id: str = "t1") -> dict:
     return TaskMemory(
         run_id="r1",
         episode_id="e1",
-        task_id="t1",
+        task_id=task_id,
         task_goal_id="tg",
         goal="task goal",
         steps_used=1,
@@ -150,8 +150,8 @@ def test_run_and_episode_writes_keep_first_record_and_report_existing(tmp_path) 
 
     duplicates = capability.memorize(
         [
-            {"kind": "task", "payload": _task()},
-            {"kind": "task", "payload": _task()},
+            {"kind": "task", "payload": _task("t1")},
+            {"kind": "task", "payload": _task("t2")},
             {"kind": "act", "payload": _act()},
             {"kind": "act", "payload": _act()},
             {
@@ -178,6 +178,22 @@ def test_run_and_episode_writes_keep_first_record_and_report_existing(tmp_path) 
     )
     assert [record["kind"] for record in duplicates] == ["task", "task", "act", "act", "knowledge"]
     assert duplicates.existing == []
+
+
+def test_task_writes_keep_first_record_and_report_existing(tmp_path) -> None:
+    capability = _capability(tmp_path)
+    first = capability.memorize([{"kind": "task", "payload": _task()}])
+    replacement = _task()
+    replacement["summary"] = "replacement summary"
+
+    second = capability.memorize([{"kind": "task", "payload": replacement}])
+    rows = capability.index({"episode_id": "e1"})
+    items, missing = capability.expand([first[0]["uuid"]])
+
+    assert second == [] and second.existing == [{"kind": "task", "uuid": first[0]["uuid"]}]
+    assert len(rows) == 1
+    assert items[0]["payload"]["summary"] == "task summary"
+    assert missing == []
 
 
 def test_task_act_metadata_is_filterable_and_unparsable_records_are_logged(

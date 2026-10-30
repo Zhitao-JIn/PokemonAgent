@@ -1,3 +1,15 @@
+## 2026-10-30（724）—— task 摘要结构约束与错误兜底记忆
+
+**改了什么**：`index.keys` 移除来源子串校验，改为最多 5 个、每个去空白后非空且不超过 12 字符的字符串；TaskMemory 增加 `summary_source`；task 记忆按 `task_id` 幂等；摘要重试耗尽或 task 图内错误时，从已落盘 act 记录机械生成 ERROR TaskMemory，并写入 `TASK_SUMMARY_FALLBACK` 账。
+
+**为什么这么改**：关键词用于检索而非承载事实，要求逐字出现在来源文本会妨碍语义概括；摘要链路失败时，已落盘动作仍可提供可追溯的机械摘要，幂等写入则避免错误边界重复落库。
+
+**取舍**：兜底只读取 memory index/expand，不调用模型或 world；summary 只包含动作数、停止原因和最后可见场景等机械字段，质量为零且 termination 为 ERROR。TaskMemory 新字段缺失时按 `llm` 读取。
+
+**影响面**：TaskMemory 字段、memory 服务端 task 幂等规则、brain 的 index.keys 结构校验及新 trace 账名 `TASK_SUMMARY_FALLBACK`；未改 prompt、judge、world 契约、episode 错误结算语义、evals、docs 或数据集。
+
+**验证**：基线全量 pytest 2974 passed、77 skipped、0 failed、0 errors；最终 2991 passed、77 skipped、0 failed、0 errors（3068 项）。ruff check 与 format check 全绿；prompt boundary A–D、world、trace 守卫全部 [ OK ]。新增测试覆盖关键词结构、来源字段、task 幂等、摘要耗尽/图内错误兜底、写入失败保持原异常及 TASK_SUMMARY_FALLBACK 严格读回。
+
 ## 2026-10-30（722）—— 渐进策略单元冒烟（脚本化 provider）
 
 **改了什么**：新增 `tests/harness/memory_reads/test_progressive_smoke_unit.py`，在本地内存中跑通渐进读取链路：run→episode→task 下钻与目录顺序、叶子不再下钻、空选择/轮数上限/连续选择失败/deadline 终止、missing 跳过、非法输出计为失败并重试、selection 与 expansion 账及严格解析、固定策略对照、三层 situation 白名单与缺失观测、以及无模型调用守卫。不改生产代码。

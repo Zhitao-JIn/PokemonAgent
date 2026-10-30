@@ -80,9 +80,22 @@ def run_task(deps: TaskRuntime, graph: CompiledStateGraph, *, task_input: TaskIn
     异常原样上抛（episode 层 `act` 接住并记 `task_error`）。
     """
     state = begin_task(deps, task_input)
-    final = graph.invoke(
-        state, {"recursion_limit": task_budget(deps.config.budget.task_max_steps)}, context=deps
-    )
+    try:
+        final = graph.invoke(
+            state, {"recursion_limit": task_budget(deps.config.budget.task_max_steps)}, context=deps
+        )
+    except Exception as exc:
+        if not getattr(exc, "_task_summary_fallback_attempted", False):
+            from .task_done.fallback import write_fallback_task_memory
+
+            write_fallback_task_memory(
+                deps,
+                task_input,
+                stop_reason=f"task graph error: {type(exc).__name__}",
+                cause="graph_error",
+                original_error=exc,
+            )
+        raise
     return close(final, task_input, hard_limit=deps.config.budget.task_max_steps)
 
 

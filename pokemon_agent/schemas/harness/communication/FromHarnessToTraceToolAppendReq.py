@@ -214,6 +214,11 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     returned_count: int | None = None
     missing_count: int | None = None
     body_characters: int | None = None
+    fallback_act_count: int | None = None
+    fallback_summary_source: str | None = None
+    fallback_cause: str | None = None
+    fallback_write_result: str | None = None
+    fallback_failure_type: str | None = None
 
     # ---- 判定 / 校验 / 规划结论 ----
     verdicts: list[VerifyVerdict] | None = None

@@ -11,6 +11,7 @@ import pytest
 from _doubles.memory import DeterministicEmbedder, OverlapReranker
 
 from pokemon_agent.memory.recall import MemoryCapability
+from pokemon_agent.memory.store import LocalMemoryStore
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, TaskMemory
 
 _RUN = "r1"
@@ -162,6 +163,19 @@ def test_memorize_task_stores_summary_as_searchable_text(tmp_path) -> None:
     task_ids = [row["id"] for row in capability.index({"episode_id": _EP})]
     items, _missing = capability.expand(task_ids)
     assert items[0]["content"] == "沿空地向北走到草丛边。"
+
+
+def test_memorize_task_persists_summary_source_in_metadata(tmp_path) -> None:
+    capability = _capability(tmp_path)
+    payload = {**_task(), "summary_source": "mechanical"}
+
+    stored = capability.memorize([{"kind": "task", "payload": payload}])
+    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "task_memory", tmp_path)
+    record = store.get(stored[0]["uuid"])
+
+    assert record is not None
+    metadata, _payload, _text = record
+    assert metadata["summary_source"] == "mechanical"
 
 
 def test_memorize_episode_rejects_markdown_without_summary(tmp_path) -> None:

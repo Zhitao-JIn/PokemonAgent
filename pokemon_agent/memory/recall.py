@@ -342,10 +342,10 @@ class MemoryCapability:
             payload = record.get("payload")
             assert kind in _KIND_DIRS, f"memorize got unknown kind: {kind!r}"
             assert payload is not None, "memorize record needs a payload"
-            if kind in {"run", "episode"}:
-                schema = RunMemory if kind == "run" else EpisodeMemory
+            if kind in {"run", "episode", "task"}:
+                schema = {"run": RunMemory, "episode": EpisodeMemory, "task": TaskMemory}[kind]
                 memory = schema(**payload)
-                identity = memory.run_id if kind == "run" else memory.episode_id
+                identity = getattr(memory, f"{kind}_id")
                 store = self._store(kind)
                 store.refresh_changed()
                 prior = store.get_many(store.filter({f"{kind}_id": identity}))
@@ -396,6 +396,7 @@ class MemoryCapability:
                 "episode_id": memory.episode_id,
                 "task_id": memory.task_id,
                 "task_goal_id": memory.task_goal_id,
+                "summary_source": memory.summary_source,
             },
             payload=memory.model_dump(),
             text=memory.summary,

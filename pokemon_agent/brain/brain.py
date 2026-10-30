@@ -950,14 +950,13 @@ class Brain:
     def _valid_summary_index(
         index: object, grounding_texts: Sequence[str], termination: str
     ) -> bool:
-        """校验关键词来源、证据词表和标题结局词。"""
+        """校验关键词结构、证据词表和标题结局词。"""
         if not isinstance(index, dict):
             return False
         keys, evidence, headline = index.get("keys"), index.get("evidence"), index.get("headline")
-        if not isinstance(keys, list) or not all(
-            isinstance(key, str) and key and any(key in source for source in grounding_texts)
-            for key in keys
-        ):
+        if not isinstance(keys, list) or len(keys) > 5:
+            return False
+        if not all(isinstance(key, str) and 0 < len(key.strip()) <= 12 for key in keys):
             return False
         if not isinstance(evidence, list) or not all(
             isinstance(item, str) and item in {"对话原文", "状态变化", "换图", "失败原因"}

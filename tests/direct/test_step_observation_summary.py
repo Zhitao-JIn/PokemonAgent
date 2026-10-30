@@ -1,4 +1,4 @@
-"""摘要索引只引用逐层材料，失败进入现有重试。"""
+"""摘要关键词遵守结构约束，结局词与证据类别仍需校验。"""
 
 import json
 
@@ -17,16 +17,6 @@ from pokemon_agent.schemas.harness import (
 from tests.prompt.distillation_examples import examples
 
 
-class _GroundingBrain(Brain):
-    def summarize(self, **kwargs):
-        self.grounding_texts = kwargs["grounding_texts"]
-        return super().summarize(**kwargs)
-
-    def summarize_run(self, **kwargs):
-        self.grounding_texts = kwargs["grounding_texts"]
-        return super().summarize_run(**kwargs)
-
-
 def _strict_data(layer: str) -> dict[str, object]:
     data = examples()[layer].model_dump(mode="json")
     if layer == "summarize_task":
@@ -43,7 +33,7 @@ def _strict_data(layer: str) -> dict[str, object]:
     return data
 
 
-def reply(key: str, *, headline: str = "探索", evidence: str = "对话原文") -> str:
+def reply(key: object, *, headline: str = "探索", evidence: str = "对话原文") -> str:
     return json.dumps(
         {
             "summary": "经过",
@@ -52,7 +42,7 @@ def reply(key: str, *, headline: str = "探索", evidence: str = "对话原文")
             "quality_rationale": "依据",
             "index": {
                 "headline": headline,
-                "keys": [key],
+                "keys": key if isinstance(key, list) else [key],
                 "evidence": [evidence],
             },
         },
@@ -61,49 +51,40 @@ def reply(key: str, *, headline: str = "探索", evidence: str = "对话原文")
 
 
 @pytest.mark.parametrize("layer", ["summarize_task", "summarize", "summarize_run"])
-def test_summary_checks_each_layer_grounding_and_retries(layer: str) -> None:
+def test_summary_accepts_semantically_reworded_keywords_for_each_layer(layer: str) -> None:
     data = _strict_data(layer)
     data.update(run_id="r", episode_id="e", task_goal_id="entry", run_goal="总目标")
     if layer == "summarize_task":
         for entry in data["entries"]:
             entry["before_frame"] = entry["after_frame"] = None
-            entry["before"]["facts"]["screen"] = "仅在屏幕的关键字"
+            entry["before"]["facts"]["screen"] = "上楼梯"
         data["termination"] = "goal_done"
         request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
-        kind, accepted = TaskSummarizer, "屏幕的关键字"
+        kind, accepted = TaskSummarizer, "爬上楼梯"
     elif layer == "summarize":
         for entry in data["entries"]:
             entry["first_frame"] = entry["last_frame"] = None
-            entry["index"] = {"headline": "下层", "keys": ["任务索引词"], "evidence": []}
+            entry["index"] = {"headline": "下层", "keys": ["任务目标"], "evidence": []}
         request = FromHarnessToBrainToolSummarizeReq.model_validate(data)
-        kind, accepted = Summarizer, "任务索引词"
+        kind, accepted = Summarizer, "任务目的"
     else:
         for entry in data["episode_memories"]:
             entry["first_frame"] = entry["last_frame"] = None
-            entry["index"] = {"headline": "下层", "keys": ["局索引词"], "evidence": []}
+            entry["index"] = {
+                "headline": "下层",
+                "keys": ["离开房间"],
+                "evidence": [],
+            }
         request = FromHarnessToBrainToolSummarizeRunReq.model_validate(data)
-        kind, accepted = RunSummarizer, "局索引词"
-    provider = ScriptedJudge(text_reply(reply("虚构词")), text_reply(reply(accepted)))
-    brain = _GroundingBrain(summary_llm=provider)
+        kind, accepted = RunSummarizer, "走出房间"
+    provider = ScriptedJudge(text_reply(reply(accepted)))
+    brain = Brain(summary_llm=provider)
     tool = kind(brain, policy=call_policy(), prompt_gateway=PromptGateway(None))
 
     result = getattr(tool, layer)(request)
 
-    assert len(provider.requests) == len(result.calls) == 2
+    assert len(provider.requests) == len(result.calls) == 1
     assert result.summary.index.keys == [accepted]
-    missing_sources = [
-        source for source in brain.grounding_texts if source not in provider.requests[-1].prompt
-    ]
-    assert not missing_sources, missing_sources
-    restriction = {
-        "summarize_task": "观察变化文本",
-        "summarize": "下层 task 记忆的 index.keys",
-        "summarize_run": "下层 episode 记忆的 index.keys",
-    }
-    assert restriction[layer] in provider.requests[-1].prompt
-    if layer != "summarize_task":
-        assert accepted in provider.requests[-1].prompt
-        assert "下层" in provider.requests[-1].prompt
     memory = getattr(
         result,
         {"summarize_task": "memory", "summarize": "episode_memory", "summarize_run": "run_memory"}[
@@ -111,6 +92,7 @@ def test_summary_checks_each_layer_grounding_and_retries(layer: str) -> None:
         ],
     )
     if layer == "summarize_task":
+        assert memory.summary_source == "llm"
         assert memory.pointers == [
             f"{request.entries[0].before.step}-{request.entries[-1].after.step}"
         ]
@@ -119,6 +101,25 @@ def test_summary_checks_each_layer_grounding_and_retries(layer: str) -> None:
     else:
         assert memory.pointers == [item.episode_id for item in request.episode_memories]
     assert ("facts" in type(memory).model_fields) == (layer == "summarize_task")
+
+
+@pytest.mark.parametrize("keys", [[""], ["词"] * 6, ["超长关键词abcde12345678"], [42]])
+def test_invalid_keyword_structure_uses_existing_retry(keys: list[object]) -> None:
+    data = _strict_data("summarize_task")
+    data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
+    for entry in data["entries"]:
+        entry["before_frame"] = entry["after_frame"] = None
+    request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
+    provider = ScriptedJudge(text_reply(reply(keys)), text_reply(reply("合法改写")))
+    tool = TaskSummarizer(
+        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+    )
+
+    result = tool.summarize_task(request)
+
+    assert len(result.calls) == 2
+    assert result.calls[0].error_kind == "ParseFailure"
+    assert result.summary.index.keys == ["合法改写"]
 
 
 @pytest.mark.parametrize(
