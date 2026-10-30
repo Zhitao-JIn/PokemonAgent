@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在战斗中打开背包，选精灵球扔出去",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_catch_throw_ball",
+        "goal": {
+          "goal_id": "knowledge_catch_throw_ball",
           "goal": "在战斗中打开背包，选精灵球扔出去",
           "success_criteria": "对话框里出现投球结果文字（如 All right! ... was caught! / Darn! The POKéMON broke free!）",
-          "max_steps": 15,
-          "initial_state_hint": "野生战斗中，背包至少有一枚精灵球"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

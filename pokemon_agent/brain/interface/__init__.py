@@ -51,7 +51,6 @@ from .domain import (
     ScriptSignature,
     SummarizeResult,
     SummarizeRunResult,
-    Task,
     VerifyResult,
     VerifyVerdict,
 )
@@ -87,7 +86,6 @@ __all__ = [
     "SummarizeResult",
     "SummarizeRunResult",
     "RunSummary",
-    "Task",
     "VerifyResult",
 ]
 

@@ -69,13 +69,13 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
             latest_planning=state.latest_planning,
             planning_round=state.decompositions_used,
             trigger=state.judge_trigger,
-            task_memories=state.ep_ctx.task_memories,
-            episode_index=state.ep_ctx.episode_index,
+            task_memories=state.ep_ctx.working_set,
+            episode_background=state.ep_ctx.background,
             knowledge="\n\n".join(current_knowledge(state)),
             observation=state.ep_ctx.observation,
             task_table=updates.get("tasks", state.tasks),
         )
-        req.task_memories = state.ep_ctx.task_memories
+        req.task_memories = state.ep_ctx.working_set
         verdict = ask_judger(deps.judger, deps.trace, req, **meta)
         feedback = audit_judgement(
             deps.reviewer,
@@ -133,7 +133,7 @@ def _settle(deps: EpisodeRuntime, state: EpisodeRunState, outcome: TaskOutput) -
     """按本次执行结算盖章，保留其他条目，再记 `settle_task`。"""
     index = next(i for i, e in enumerate(state.tasks) if e.status is EntryStatus.RUNNING)
     entry = state.tasks[index]
-    assert outcome.entry_id == entry.entry_id and outcome.task_id == entry.last_task_id, (
+    assert outcome.task_goal_id == entry.goal.goal_id and outcome.task_id == entry.last_child_id, (
         "最新结算与 RUNNING 条目对不上"
     )
 

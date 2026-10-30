@@ -7,7 +7,7 @@ from pokemon_agent.prompt import DecideActionParams, DecomposeParams, RunPlanPar
 
 def plan_data() -> list[dict[str, JsonValue]]:
     """完整的离线原料。"""
-    return [{"task": {"task_id": "entry", "goal": "读取招牌", "success_criteria": "取得招牌文字"}}]
+    return [{"goal": {"goal_id": "entry", "goal": "读取招牌", "success_criteria": "取得招牌文字"}}]
 
 
 def details_data() -> list[dict[str, JsonValue]]:
@@ -55,11 +55,11 @@ def run_example() -> RunPlanParams:
     """含历史全文、索引和反馈的 run。"""
     return RunPlanParams.model_validate(
         {
-            "run_goal": {"goal": "读取招牌", "criteria": "取得招牌文字"},
+            "run_goal": {"goal": "读取招牌", "success_criteria": "取得招牌文字"},
             "plan": plan_data(),
             "observation": observation_data(),
-            "details": details_data(),
-            "run_index": run_index_data(),
+            "episode_memories": details_data(),
+            "run_background": run_index_data(),
             "terrain_meanings": {".": "可走", "#": "墙"},
             "human_note": "先确认字面内容",
             "budget_context": budget_context_data(),
@@ -115,8 +115,8 @@ def episode_example(base: dict[str, JsonValue]) -> DecomposeParams:
             "goal": base["run_goal"],
             "max_tasks": 2,
             "task_memories": [task_data()],
-            "episode_index": base["details"],
-            "task_table": [{"entry_id": "entry", "round": 1, "task": base["plan"][0]["task"]}],
+            "episode_background": base["episode_memories"],
+            "task_table": [{"goal": base["plan"][0]["goal"]}],
         }
     )
 
@@ -126,10 +126,13 @@ def choose_example(base: dict[str, JsonValue]) -> DecideActionParams:
     return DecideActionParams.model_validate(
         {
             **base,
-            "goals": [{"goal": "背景目标", "criteria": "背景判据"}, base["run_goal"]],
+            "goals": [
+                {"goal": "背景目标", "success_criteria": "背景判据"},
+                base["run_goal"],
+            ],
             "space": {"names": ["up", "a"]},
             "knowledge": "\n\n".join(base["knowledge"]),
-            "task_index": [task_data()],
+            "task_background": [task_data()],
             "memories": [
                 {
                     "episode_id": "e",

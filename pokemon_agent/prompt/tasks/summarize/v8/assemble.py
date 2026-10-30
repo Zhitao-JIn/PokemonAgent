@@ -55,7 +55,9 @@ def assemble(params: SummarizeParams, compose: Compose) -> str:
             _RULES.strip(),
         ]
     )
-    goal = compose("goal", GoalParams(entries=[GoalDefinition(goal=params.goal, criteria="")]))
+    goal = compose(
+        "goal", GoalParams(entries=[GoalDefinition(goal=params.goal, success_criteria="")])
+    )
     budget = render_budgets(
         [
             BudgetRecord(

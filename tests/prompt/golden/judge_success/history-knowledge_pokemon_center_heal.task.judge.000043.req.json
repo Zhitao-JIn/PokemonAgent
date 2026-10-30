@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "从当前位置 x=5 y=7 走到门 x=4 y=7 并进去",
-      "criteria": "map_id 不再是 41"
+      "success_criteria": "map_id 不再是 41"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 0,
@@ -227,9 +227,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

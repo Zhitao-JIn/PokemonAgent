@@ -7,10 +7,10 @@ import pytest
 from _harness_fixtures.memory import SelectorDouble, _Memory
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool, parse
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
-from pokemon_agent.harness.episode.perceive.retrieve_episode_index import retrieve_episode_index
+from pokemon_agent.harness.episode.perceive.retrieve_episode_index import read_episode_background
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallReq,
@@ -54,8 +54,8 @@ def _state(goal: str) -> EpisodeRunState:
         run_goal=goal,
         episode_id="current",
         step=2,
-        goal=Task(task_id="g", goal="局目标", success_criteria="c", max_steps=5),
-        ep_ctx=EpisodeContext(episode_index=[_memory("r1", "stale", "old")]),
+        goal=Goal(goal_id="g", goal="局目标", success_criteria="c", max_steps=5),
+        ep_ctx=EpisodeContext(episode_background=[_memory("r1", "stale", "old")]),
     )
 
 
@@ -66,7 +66,7 @@ def _retrieve(
     runtime = Runtime(
         context=SimpleNamespace(memory=memory, trace=trace, selector=SelectorDouble())
     )
-    updates = retrieve_episode_index(state, runtime)
+    updates = read_episode_background(state, runtime)
     return updates["ep_ctx"], trace
 
 
@@ -86,13 +86,13 @@ def test_episode_index_excludes_current_episode_other_goals_and_other_runs(
 
     context, _trace = _retrieve(_state(goal), memory, tmp_path)
 
-    assert [entry.episode_id for entry in context.episode_index] == [
+    assert [entry.episode_id for entry in context.background] == [
         "earlier",
         "different-run-goal-text",
     ]
     assert memory.index_requests[0].scope == {"run_id": "r1"}
     assert all(
-        entry.run_id == "r1" and entry.episode_goal_id == "g" for entry in context.episode_index
+        entry.run_id == "r1" and entry.episode_goal_id == "g" for entry in context.background
     )
 
 
@@ -103,7 +103,7 @@ def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_pat
     context, trace = _retrieve(state, memory, tmp_path)
 
     assert memory.index_requests[0].scope == {"run_id": "r1"}
-    assert [entry.episode_id for entry in context.episode_index] == ["earlier"]
+    assert [entry.episode_id for entry in context.background] == ["earlier"]
     events = [parse(event) for event in trace.read_events()]
     assert len(events) == 1
     assert events[0].content.query == "run_id=r1 episode_goal_id=g"

@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "在背包物品列表里把光标移到精灵球（POKé BALL）并确认使用",
-        "criteria": "屏幕出现投球结果文字，如 All right! ... was caught! 或 Darn! The POKéMON broke free!"
+        "success_criteria": "屏幕出现投球结果文字，如 All right! ... was caught! 或 Darn! The POKéMON broke free!"
       }
     ],
     "obs": {
@@ -303,7 +303,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

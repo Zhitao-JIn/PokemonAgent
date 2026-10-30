@@ -105,6 +105,23 @@
       "title": "BattleMenuView",
       "type": "object"
     },
+    "BattleStatus": {
+      "description": "这一帧战斗双方的状态框；不在战斗时不产出这个对象。",
+      "properties": {
+        "mine": {
+          "$ref": "#/$defs/Combatant"
+        },
+        "foe": {
+          "$ref": "#/$defs/Combatant"
+        }
+      },
+      "required": [
+        "mine",
+        "foe"
+      ],
+      "title": "BattleStatus",
+      "type": "object"
+    },
     "BattleSwitchView": {
       "description": "战斗换人：队伍；主动换人与倒下换人使用同一形状。",
       "properties": {
@@ -146,9 +163,114 @@
       "title": "BoxEntry",
       "type": "object"
     },
+    "BudgetAllowance": {
+      "description": "来源明确的本层额度；used可超建议，remaining耗尽不代表任务完成。",
+      "properties": {
+        "kind": {
+          "enum": [
+            "advisory",
+            "hard"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "scope": {
+          "enum": [
+            "run",
+            "episode",
+            "task"
+          ],
+          "title": "Scope",
+          "type": "string"
+        },
+        "unit": {
+          "enum": [
+            "episodes",
+            "tasks",
+            "actions",
+            "rounds",
+            "seconds"
+          ],
+          "title": "Unit",
+          "type": "string"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "limit": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Limit"
+        },
+        "used": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Used",
+          "type": "number"
+        }
+      },
+      "required": [
+        "kind",
+        "scope",
+        "unit",
+        "source"
+      ],
+      "title": "BudgetAllowance",
+      "type": "object"
+    },
+    "Combatant": {
+      "description": "战斗中一方的状态框。",
+      "properties": {
+        "name": {
+          "description": "昵称（我方）或种类名（野生对手），按字表解码",
+          "title": "Name",
+          "type": "string"
+        },
+        "level": {
+          "minimum": 0,
+          "title": "Level",
+          "type": "integer"
+        },
+        "hp": {
+          "minimum": 0,
+          "title": "Hp",
+          "type": "integer"
+        },
+        "max_hp": {
+          "minimum": 0,
+          "title": "Max Hp",
+          "type": "integer"
+        },
+        "status": {
+          "description": "状态异常缩写：ok / SLP / PSN / BRN / FRZ / PAR",
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "level",
+        "hp",
+        "max_hp",
+        "status"
+      ],
+      "title": "Combatant",
+      "type": "object"
+    },
     "EntryStatus": {
       "description": "一行（目标或 task）在本层内的状态。",
       "enum": [
+        "blocked",
         "pending",
         "running",
         "completed",
@@ -177,10 +299,10 @@
           "title": "Run Goal",
           "type": "string"
         },
-        "goal_id": {
+        "episode_goal_id": {
           "default": "",
-          "description": "所属 L1 goal 的身份；与 run_id 共同限定背景范围",
-          "title": "Goal Id",
+          "description": "所属 episode 目标的 id；与 run_id 共同限定背景范围",
+          "title": "Episode Goal Id",
           "type": "string"
         },
         "goal": {
@@ -296,6 +418,16 @@
           "description": "本局最后一个 task 的末帧（按执行序，PNG data URI；None = 缺帧或空章）",
           "title": "Last Frame"
         },
+        "pointers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pointers",
+          "type": "array"
+        },
+        "index": {
+          "$ref": "#/$defs/MemoryIndex"
+        },
         "markdown": {
           "default": "",
           "description": "LLM 生成的完整记忆正文（.md 主内容）",
@@ -310,14 +442,77 @@
         "steps",
         "summary",
         "quality_score",
-        "quality_rationale"
+        "quality_rationale",
+        "pointers",
+        "index"
       ],
       "title": "EpisodeMemory",
       "type": "object"
     },
+    "Fact": {
+      "description": "由相邻观察机械摘取的一条带来源事实。",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "integer"
+        },
+        "sub": {
+          "title": "Sub",
+          "type": "integer"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SnapshotPlace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SnapshotFacingObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "episode_id": {
+          "title": "Episode Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "sub",
+        "kind",
+        "place",
+        "object",
+        "text",
+        "task_id",
+        "episode_id"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
     "Facts": {
       "additionalProperties": true,
-      "description": "一步里\"世界事实\"的结构化容器：场景、叠加层、地标、位置文本、HP……\n\n**`extra=\"allow\"`**：随 scene 变化的字段直接挂在这个模型上——视觉模型按 scene 给的\n（`type`/`title`…）与战斗中内存读出的双方状态框（`my_hp`/`foe_level`…）。\n不必为每个 scene 各开一个具名字段——那些字段本来就随 scene 变化，\n强行都声明成具名字段只会让这个模型跟着每个新 scene 改一次。\nRAM/世界层能确定给出的那几项（`scene`/`overlay`/`landmarks`/`where`/…）才\n值得做成具名字段：它们的类型是确定的，判定层/记忆检索需要按类型访问它们，\n不是按\"这份文本里有没有这个词\"去猜。",
+      "description": "场景、叠加层与原始观测字段。extra仅保留冻结输入和额外事实，不生产旧文本投影。",
       "properties": {
         "scene": {
           "anyOf": [
@@ -343,26 +538,14 @@
           "default": null,
           "description": "这一帧屏幕上盖着什么"
         },
-        "where": {
-          "default": "",
-          "description": "主角位置渲染成的文本（结构化的那份在 `Observation.place`）",
-          "title": "Where",
-          "type": "string"
-        },
         "facing": {
           "default": "",
           "description": "朝向（up/down/left/right），来自精灵表，不是按键推断",
           "title": "Facing",
           "type": "string"
         },
-        "neighbors": {
-          "default": "",
-          "description": "四邻通行性，相对'我'的地形描述",
-          "title": "Neighbors",
-          "type": "string"
-        },
         "landmarks": {
-          "description": "这一帧屏幕上的地标（门/招牌/人/物/石），来自 `TerrainMap.landmarks()`。**结构化原件**——判定层（`harness/episode/store/store_object_semantic_memory/rules.py`）直接用，不用再从渲染出去的文本反解一遍。空列表就是这一帧没有地标，不是漏填",
+          "description": "这一帧屏幕上的地标（门/招牌/人/物/石），来自 `TerrainMap.landmarks()`。**结构化原件**——世界观察直接提供，不用再从渲染出去的文本反解一遍。空列表就是这一帧没有地标，不是漏填",
           "items": {
             "$ref": "#/$defs/Landmark"
           },
@@ -396,12 +579,6 @@
           "description": "选择框光标指向的那一项原文；读不出为 None",
           "title": "Cursor"
         },
-        "walk_map": {
-          "default": "",
-          "description": "这一帧的地形网格渲染文本，来自模拟器内存，不是模型读出来的",
-          "title": "Walk Map",
-          "type": "string"
-        },
         "map_id": {
           "anyOf": [
             {
@@ -420,44 +597,138 @@
           "description": "整屏文字原样（内存里的屏幕字符缓冲逐行渲染，`screen_text.render_screen`）。与上面切好的对话 / 选项 / 光标互相校验：字段是尽力解析，这里是原样",
           "title": "Screen",
           "type": "string"
+        },
+        "neighbor_cells": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "description": "四个方向对应的地形字符",
+          "title": "Neighbor Cells",
+          "type": "object"
+        },
+        "cells": {
+          "description": "原始地形格；未取得地形时为空",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cells",
+          "type": "array"
+        },
+        "option_grid": {
+          "description": "选项的行列排布",
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "title": "Option Grid",
+          "type": "array"
+        },
+        "cursor_cell": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "光标所在行列，零起点",
+          "title": "Cursor Cell"
+        },
+        "option_annotations": {
+          "description": "逐选项附注原文",
+          "items": {
+            "type": "string"
+          },
+          "title": "Option Annotations",
+          "type": "array"
+        },
+        "battle_status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BattleStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "战斗双方原始状态框"
+        },
+        "terrain_visible": {
+          "default": false,
+          "description": "旧投影是否显示地形图",
+          "title": "Terrain Visible",
+          "type": "boolean"
         }
       },
       "title": "Facts",
       "type": "object"
     },
     "Goal": {
-      "description": "**喂给大脑的目标**：想达成什么，以及**怎么算达成**。\n\n两样一起给，不能只给前者：判定器的输入就是这两项，没有判据它无从判断，\n只能凭\"看起来差不多了\"回答——而那正是成功率会被污染的地方。\n\n本阶段一局只有一个目标，由任务给定（0922 第 186 条起交界是**单投**：run 只投\n一个 `goal` 进 episode，见 `EpisodeRunState.goal`）。`Goal` 这个形状留着——\n拆解器（decompose）要回来，但**拆的机制会在别处重写**，不是现在这个 intent 分派。",
+      "description": "描述一个目标、其成功判据与所在层建议预算。",
       "properties": {
+        "goal_id": {
+          "default": "",
+          "description": "目标标识",
+          "title": "Goal Id",
+          "type": "string"
+        },
         "goal": {
           "description": "想达成什么，一句话",
           "minLength": 1,
           "title": "Goal",
           "type": "string"
         },
-        "criteria": {
+        "success_criteria": {
           "description": "画面上出现什么才算达成。**要能只看一帧就判断**",
           "minLength": 1,
-          "title": "Criteria",
+          "title": "Success Criteria",
           "type": "string"
+        },
+        "max_steps": {
+          "default": 0,
+          "description": "建议预算，单位随所在层：episode 目标是 task 数，task 目标是键数；0 表示未指定",
+          "title": "Max Steps",
+          "type": "integer"
         }
       },
       "required": [
         "goal",
-        "criteria"
+        "success_criteria"
       ],
       "title": "Goal",
       "type": "object"
     },
     "JudgeFeedback": {
+      "additionalProperties": false,
       "description": "一次本层判定及人对它的表态。\n\ndone / why：judge 模型的裁决与理由。\naudit：人对这条裁决的表态；**没问人**（模型判没成）时为 None。\nnote：人推翻时给的理由；其余情况为空串。",
       "properties": {
-        "done": {
-          "description": "模型是否判本层目标已达成",
-          "title": "Done",
-          "type": "boolean"
+        "decision": {
+          "enum": [
+            "achieved",
+            "continue",
+            "blocked",
+            "interrupted"
+          ],
+          "title": "Decision",
+          "type": "string"
         },
         "why": {
-          "description": "模型给的理由",
+          "minLength": 1,
           "title": "Why",
           "type": "string"
         },
@@ -481,14 +752,14 @@
         }
       },
       "required": [
-        "done",
+        "decision",
         "why"
       ],
       "title": "JudgeFeedback",
       "type": "object"
     },
     "Landmark": {
-      "description": "世界里格子上的一个东西：门 / 招牌 / 人 / 物 / 石。类型和位置都来自模拟器内存。\n\n**没有名字。** 名字在总览画面里没有可观测的证据，只能靠走过去交互再记住——\n那正是语义记忆（object）的活（\"物\"除外——拾取瞬间弹出的对话文字本身就是\n名字，见\n`harness/episode/store/store_object_semantic_memory/rules.py::_pickup_or_still`）。\n\n**存 `map_id`/`x`/`y` 三个原始字段，不直接嵌 `PlaceInWorld`。** 不是不想用\n`PlaceInWorld`（`.place` 属性就是现拼一个给调用方）——这个模块要保持\n**包内零依赖**（见本文件顶部的说明），嵌真身会在顶层多出一条指向同包\n`place_in_world.py` 的依赖；而 Pydantic 字段的类型在类定义那一刻就要能解析，\n做不到\"引用一个还没导入的类型，等以后再补\"。",
+      "description": "世界里格子上的一个东西：门 / 招牌 / 人 / 物 / 石。类型和位置都来自模拟器内存。\n\n**没有名字。** 名字在总览画面里没有可观测的证据，只能靠走过去交互再观察。\n\n**存 `map_id`/`x`/`y` 三个原始字段，不直接嵌 `PlaceInWorld`。** 不是不想用\n`PlaceInWorld`（`.place` 属性就是现拼一个给调用方）——这个模块要保持\n**包内零依赖**（见本文件顶部的说明），嵌真身会在顶层多出一条指向同包\n`place_in_world.py` 的依赖；而 Pydantic 字段的类型在类定义那一刻就要能解析，\n做不到\"引用一个还没导入的类型，等以后再补\"。",
       "properties": {
         "kind": {
           "description": "门 / 招牌 / 人 / 物 / 石",
@@ -550,6 +821,31 @@
         "new_move"
       ],
       "title": "LearnMoveView",
+      "type": "object"
+    },
+    "MemoryIndex": {
+      "properties": {
+        "headline": {
+          "default": "",
+          "title": "Headline",
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keys",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "title": "MemoryIndex",
       "type": "object"
     },
     "MonEntry": {
@@ -762,6 +1058,64 @@
       "title": "PlaceInWorld",
       "type": "object"
     },
+    "PlanEntry": {
+      "description": "计划表的一行，目标身份始终来自 `goal.goal_id`。",
+      "properties": {
+        "goal": {
+          "$ref": "#/$defs/Goal"
+        },
+        "status": {
+          "$ref": "#/$defs/EntryStatus",
+          "default": "pending"
+        },
+        "attempts": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Attempts",
+          "type": "integer"
+        },
+        "last_child_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Child Id"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "overturned": {
+          "default": false,
+          "title": "Overturned",
+          "type": "boolean"
+        },
+        "round": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Round",
+          "type": "integer"
+        },
+        "eval_frozen_subgoals": {
+          "items": {
+            "$ref": "#/$defs/Goal"
+          },
+          "title": "Eval Frozen Subgoals",
+          "type": "array"
+        }
+      },
+      "required": [
+        "goal"
+      ],
+      "title": "PlanEntry",
+      "type": "object"
+    },
     "Scene": {
       "description": "你在什么场合。决定**要读哪些字段**。",
       "enum": [
@@ -836,81 +1190,45 @@
       "title": "ShopItemsView",
       "type": "object"
     },
-    "Task": {
-      "description": "一个有明确成败判据的任务。**episode 的边界就是任务的边界。**\n\n为什么不用\"通关\"做 episode：通关是几千步、只产出一个 0/1 结果，\n机制三的蒙特卡洛回填折扣一路乘下去，回填到前期步骤上几乎是噪声；\n评测也只能报\"通关了没有\"这一个二值数字。任务级则能报成功率、失败模式分布、\n有记忆 vs 无记忆的对比。\n\n但任务有**下界**：必须长到单靠上下文装不下、必须跨任务复用经验才做得好，\n否则记忆架构就失去了存在理由。\"打赢二号道馆\"合适，\"和 NPC 说句话\"不合适。",
+    "SnapshotFacingObject": {
       "properties": {
-        "task_id": {
-          "description": "任务标识，同一任务的多次尝试共用它",
-          "title": "Task Id",
+        "kind": {
+          "title": "Kind",
           "type": "string"
         },
-        "goal": {
-          "description": "给 LLM 读的目标描述，会进 prompt",
-          "title": "Goal",
-          "type": "string"
-        },
-        "success_criteria": {
-          "description": "成败判据的人类可读描述；判定由 world 实现",
-          "title": "Success Criteria",
-          "type": "string"
-        },
-        "max_steps": {
-          "description": "本层预算，> 0。**单位随所在层**：作 episode 目标时是 task 数，作 task 时是键数",
-          "title": "Max Steps",
-          "type": "integer"
-        },
-        "initial_state_hint": {
-          "default": "",
-          "description": "实验采集起点要求；不参与模型 prompt，仅用于选择和核对 state 文件",
-          "title": "Initial State Hint",
-          "type": "string"
+        "place": {
+          "$ref": "#/$defs/SnapshotPlace"
         }
       },
       "required": [
-        "task_id",
-        "goal",
-        "success_criteria",
-        "max_steps"
+        "kind",
+        "place"
       ],
-      "title": "Task",
+      "title": "SnapshotFacingObject",
       "type": "object"
     },
-    "TaskEntry": {
-      "description": "任务表的一行。",
+    "SnapshotPlace": {
+      "description": "独立的地图坐标快照。",
       "properties": {
-        "task": {
-          "$ref": "#/$defs/Task",
-          "description": "task 本体（`task_id` 由 harness 编：`{goal_id}-t{n}`）"
+        "map_id": {
+          "title": "Map Id",
+          "type": "integer"
         },
-        "status": {
-          "$ref": "#/$defs/EntryStatus",
-          "default": "pending",
-          "description": "本局内的状态。**至多一条 `RUNNING`**（episode.act 盖、review_and_judge 定案）"
+        "x": {
+          "title": "X",
+          "type": "integer"
         },
-        "note": {
-          "default": "",
-          "description": "放弃或人审推翻的理由",
-          "title": "Note",
-          "type": "string"
-        },
-        "overturned": {
-          "default": false,
-          "description": "这条定案是人审推翻来的（与 TaskMemory 里的机器判定相反）",
-          "title": "Overturned",
-          "type": "boolean"
-        },
-        "round": {
-          "description": "第几版拆解产出的（从 1 起）",
-          "minimum": 1,
-          "title": "Round",
+        "y": {
+          "title": "Y",
           "type": "integer"
         }
       },
       "required": [
-        "task",
-        "round"
+        "map_id",
+        "x",
+        "y"
       ],
-      "title": "TaskEntry",
+      "title": "SnapshotPlace",
       "type": "object"
     },
     "TaskMemory": {
@@ -924,6 +1242,12 @@
         "episode_id": {
           "description": "所属 episode 的标识",
           "title": "Episode Id",
+          "type": "string"
+        },
+        "task_goal_id": {
+          "default": "",
+          "description": "所属 task 目标的 id",
+          "title": "Task Goal Id",
           "type": "string"
         },
         "task_id": {
@@ -1035,6 +1359,23 @@
           "description": "本 task 末键的 after 帧（PNG data URI，可空）",
           "title": "Last Frame"
         },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "pointers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pointers",
+          "type": "array"
+        },
+        "index": {
+          "$ref": "#/$defs/MemoryIndex"
+        },
         "markdown": {
           "default": "",
           "description": "LLM 生成的完整记忆正文（.md 主内容）",
@@ -1051,7 +1392,10 @@
         "total_acts",
         "summary",
         "quality_score",
-        "quality_rationale"
+        "quality_rationale",
+        "facts",
+        "pointers",
+        "index"
       ],
       "title": "TaskMemory",
       "type": "object"
@@ -1074,12 +1418,7 @@
             }
           ],
           "default": null,
-          "description": "主角所在的格子。**结构化的那一份**——`facts.where` 是它渲染出来给模型读的文本，而记忆的键要拿这三个数去算，不能靠反解字符串"
-        },
-        "status": {
-          "description": "这一帧的**状态行**：由 scene + overlay 机械拼出来的一句话（`你在野外。对话框：「…」`）。**不是画面描述**——画面描述是视觉模型写的`facts.overview`，那才是这一帧真正被看到的东西。这一句只是 prompt 里「当前状态」那一行的内容",
-          "title": "Status",
-          "type": "string"
+          "description": "主角所在的格子。**结构化的那一份**——位置仅传结构化原料，文字由prompt模块生成；而记忆的键要拿这三个数去算，不能靠反解字符串"
         },
         "facts": {
           "$ref": "#/$defs/Facts",
@@ -1162,7 +1501,6 @@
       },
       "required": [
         "step",
-        "status",
         "scene"
       ],
       "title": "TaskObservation",
@@ -1194,6 +1532,25 @@
   },
   "description": "拆一版任务链要的全部素材。",
   "properties": {
+    "remaining_planning_rounds": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Remaining Planning Rounds"
+    },
+    "execution_order": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Execution Order",
+      "type": "array"
+    },
     "goal": {
       "$ref": "#/$defs/Goal",
       "description": "本局目标（含判据）"
@@ -1213,17 +1570,17 @@
     "task_table": {
       "description": "本局任务表：已定案的成败（以表为准，含人审推翻）、被放弃的条目与版次",
       "items": {
-        "$ref": "#/$defs/TaskEntry"
+        "$ref": "#/$defs/PlanEntry"
       },
       "title": "Task Table",
       "type": "array"
     },
-    "episode_index": {
-      "description": "本 run 内同一个 L1 goal 的其他 episode，不含本局；只用 index_line 渲染",
+    "episode_background": {
+      "description": "本 run 内同一个 episode 目标 的其他 episode，不含本局；只用 index_line 渲染",
       "items": {
         "$ref": "#/$defs/EpisodeMemory"
       },
-      "title": "Episode Index",
+      "title": "Episode Background",
       "type": "array"
     },
     "knowledge": {
@@ -1251,6 +1608,13 @@
       "exclusiveMinimum": 0,
       "title": "Max Tasks",
       "type": "integer"
+    },
+    "budget_context": {
+      "items": {
+        "$ref": "#/$defs/BudgetAllowance"
+      },
+      "title": "Budget Context",
+      "type": "array"
     },
     "human_note": {
       "default": "",

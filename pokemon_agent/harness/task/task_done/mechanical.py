@@ -19,13 +19,13 @@ from ..task_state import TaskState
 def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, object]:
     """动作数与机械终止类别来自状态；质量零分表示没有模型评价。"""
     assert state.termination is not None
-    reason = f"{state.task.goal}；{state.termination.value}；动作 {state.step}"
+    reason = f"{state.goal.goal}；{state.termination.value}；动作 {state.step}"
     memory = TaskMemory(
         run_id=state.run_id,
         episode_id=state.episode_id,
-        task_goal_id=state.entry_id,
-        task_id=state.task.task_id,
-        goal=state.task.goal,
+        task_goal_id=state.goal.goal_id,
+        task_id=state.task_id,
+        goal=state.goal.goal,
         steps_used=state.step,
         total_acts=state.total_acts,
         termination=state.termination.value,
@@ -33,8 +33,8 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
         summary=reason,
         quality_score=0,
         quality_rationale="预算停止，未调用模型评价",
-        facts=task_facts(state.task_ctx.act_memories, state.task.task_id, state.episode_id),
-        pointers=task_step_range(state.task_ctx.act_memories),
+        facts=task_facts(state.task_ctx.working_set, state.task_id, state.episode_id),
+        pointers=task_step_range(state.task_ctx.working_set),
         index=MemoryIndex(),
     )
     runtime.context.memory.memorize(
@@ -52,7 +52,7 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
             meta={
                 "source": "mechanical_summary",
                 "episode_id": state.episode_id,
-                "task_id": state.task.task_id,
+                "task_id": state.task_id,
                 "step": state.step + 1,
             },
             memory=memory,

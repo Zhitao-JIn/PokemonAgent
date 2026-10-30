@@ -54,7 +54,7 @@ def native_request(
             }
         )
     return FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="完成当前操作", criteria="操作完成")],
+        goals=[Goal(goal="完成当前操作", success_criteria="操作完成")],
         obs=observation,
         space=space,
         memories=[],

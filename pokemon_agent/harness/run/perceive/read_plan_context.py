@@ -20,15 +20,15 @@ from ..runtime import RunRuntime
 
 def read_plan_context(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
     """写本圈 plan_ctx；详情与背景均全取，不改变读口给出的执行顺序。"""
-    details = _read_details(state, runtime)
-    run_index = _read_run_index(state, runtime)
-    return {"plan_ctx": PlanContext(details=details, run_index=run_index)}
+    working_set = _read_run_working_set(state, runtime)
+    background = _read_run_background(state, runtime)
+    return {"plan_ctx": PlanContext(working_set=working_set, background=background)}
 
 
-def _read_details(state: RunState, runtime: Runtime[RunRuntime]) -> list[EpisodeMemory]:
+def _read_run_working_set(state: RunState, runtime: Runtime[RunRuntime]) -> list[EpisodeMemory]:
     """按 run_id 召回全部局详情，记原有读账。"""
     started_at = time.time()
-    details = [
+    working_set = [
         EpisodeMemory(**item.payload, markdown=item.content)
         for item in read_working_set(runtime.context.memory, {"run_id": state.run_id})
     ]
@@ -37,13 +37,13 @@ def _read_details(state: RunState, runtime: Runtime[RunRuntime]) -> list[Episode
         runtime,
         TraceKind.READ_EPISODE_MEMORY,
         f"run_id={state.run_id}",
-        [memory.episode_id for memory in details],
+        [memory.episode_id for memory in working_set],
         started_at,
     )
-    return details
+    return working_set
 
 
-def _read_run_index(state: RunState, runtime: Runtime[RunRuntime]) -> list[RunMemory]:
+def _read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> list[RunMemory]:
     """跨目标读取过往 run 的背景，排除本 run，并记录查询与实际保留的 refs。"""
     started_at = time.time()
     assert runtime.context.selector is not None, "run memory selector is not configured"

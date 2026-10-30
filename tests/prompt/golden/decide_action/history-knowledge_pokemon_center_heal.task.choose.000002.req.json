@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "走到护士（人 x=3 y=1）正下方一格 x=3 y=2 并面朝 north",
-        "criteria": "where 显示 x=3 y=2 且 facing 为 north"
+        "success_criteria": "where 显示 x=3 y=2 且 facing 为 north"
       }
     ],
     "obs": {
@@ -449,7 +449,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

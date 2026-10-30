@@ -110,7 +110,9 @@ def test_node_switch_isolated_across_layers_and_providers(
             index={"headline": "", "keys": [], "evidence": []},
         )
     ]
-    req = FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", criteria="c"), task_memories=history)
+    req = FromHarnessToBrainToolJudgeReq(
+        goal=Goal(goal="g", success_criteria="c"), task_memories=history
+    )
     response(isolated_http, model, '{"decision":"continue","why":"need evidence"}')
 
     first = run.judger.judge(req)
@@ -175,7 +177,9 @@ def test_unconfigured_node_inherits_its_link(isolated_http: FakeUrlopen) -> None
     tool = tools("deepseek-flash", "episode", {"task.judge": False})
     response(isolated_http, "deepseek-flash", '{"decision":"continue","why":"check"}')
 
-    result = tool.judger.judge(FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", criteria="c")))
+    result = tool.judger.judge(
+        FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", success_criteria="c"))
+    )
 
     assert sent_thinking(isolated_http.calls[0]["json"]) is True
     assert result.calls[0].payload["thinking_node"] == "episode.judge"

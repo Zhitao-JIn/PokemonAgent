@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "面朝 north 按 a 与上方店员对话，把对话推到出现选项",
-        "criteria": "overlay 是 choice，且 options 含 BUY / SELL / QUIT"
+        "success_criteria": "overlay 是 choice，且 options 含 BUY / SELL / QUIT"
       }
     ],
     "obs": {
@@ -922,7 +922,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在购买确认里选 NO 取消，退回商品列表",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_shop_cancel_purchase",
+        "goal": {
+          "goal_id": "knowledge_shop_cancel_purchase",
           "goal": "在购买确认里选 NO 取消，退回商品列表",
           "success_criteria": "scene 是 shop，且 options 又是商品名（如 POKé BALL / POTION），确认框已经不在",
-          "max_steps": 15,
-          "initial_state_hint": "购买确认选项，scene=shop overlay=choice"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

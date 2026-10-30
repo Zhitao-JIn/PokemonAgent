@@ -3,9 +3,10 @@
 **为什么这个文件值钱**：档位到 harness 入参的翻译只有这一处，写错了不会报错——只会表现成
 "中期样本的目标表没生效"或"短期样本的 task 表没进 episode"。这里用替身 harness 逐项断言：
 
-- `long`：空目标表 + 不传 `frozen_tasks` + 不覆盖 `loop`（与改动前完全一致）；
-- `mid`：目标表按 `<sample_id>-g<n>` 编号，打开 `freeze_run_plan`；
-- `short`：单条目标 + `frozen_tasks` 按 `<sample_id>-g1` 挂着 `<sample_id>-g1-t<m>`，两个开关都开。
+- `long`：空目标表 + 不传 `eval_frozen_subgoals` + 不覆盖 `loop`（与改动前完全一致）；
+- `mid`：目标表按 `<sample_id>-g<n>` 编号，打开 `eval_freeze_run_plan`；
+- `short`：单条目标 + `eval_frozen_subgoals` 按 `<sample_id>-g1` 挂着
+  `<sample_id>-g1-t<m>`，两个开关都开。
 
 不启动模拟器、不调用真实模型：`build_real` 换成替身，世界端只记下起点路径。
 """
@@ -25,7 +26,7 @@ from evals.agent_short_goal_run.dataset.schemas import (
     SampleTask,
 )
 from evals.paths import REPO_ROOT
-from pokemon_agent.brain import Goal, Task
+from pokemon_agent.brain import Goal
 
 
 class _Harness:
@@ -106,15 +107,15 @@ def _run(
 
 
 def test_the_long_tier_keeps_the_old_call_shape(tmp_path, monkeypatch) -> None:
-    """long：空目标表、不传 frozen_tasks、不覆盖 loop；run goal 与引导 Task 照旧。"""
+    """long：空目标表、不传 eval_frozen_subgoals、不覆盖 loop；run goal 与引导 Task 照旧。"""
     sample = _sample()
 
     call, overlay, game = _run(tmp_path, monkeypatch, sample)
 
     assert call["run_id"] == "eval-demo"
     assert call["goals"] == [], "目标表仍由 planner 建"
-    assert call["frozen_tasks"] is None
-    assert call["run_goal"] == Goal(goal=sample.goal, criteria=sample.success_criteria)
+    assert call["eval_frozen_subgoals"] is None
+    assert call["run_goal"] == Goal(goal=sample.goal, success_criteria=sample.success_criteria)
     assert call["sample_id"] == "demo"
     assert "loop" not in overlay, "long 档不动配置开关"
     assert overlay["run"] == {"run_id": "eval-demo"}
@@ -127,13 +128,13 @@ def test_the_mid_tier_freezes_the_goal_table(tmp_path, monkeypatch) -> None:
 
     call, overlay, _ = _run(tmp_path, monkeypatch, sample)
 
-    assert [(goal.task_id, goal.goal) for goal in call["goals"]] == [
+    assert [(goal.goal_id, goal.goal) for goal in call["goals"]] == [
         ("demo-g1", "进草地"),
         ("demo-g2", "出草地"),
     ]
     assert [goal.max_steps for goal in call["goals"]] == [3, 3]
-    assert call["frozen_tasks"] is None, "mid 不冻结 task 表"
-    assert overlay["loop"] == {"freeze_run_plan": True}
+    assert call["eval_frozen_subgoals"] is None, "mid 不冻结 task 表"
+    assert overlay["loop"] == {"eval_freeze_run_plan": True}
 
 
 def test_the_short_tier_freezes_both_layers(tmp_path, monkeypatch) -> None:
@@ -145,22 +146,22 @@ def test_the_short_tier_freezes_both_layers(tmp_path, monkeypatch) -> None:
 
     call, overlay, _ = _run(tmp_path, monkeypatch, sample)
 
-    assert [goal.task_id for goal in call["goals"]] == ["demo-g1"]
-    assert call["frozen_tasks"] == {
+    assert [goal.goal_id for goal in call["goals"]] == ["demo-g1"]
+    assert call["eval_frozen_subgoals"] == {
         "demo-g1": [
-            Task(
-                task_id="demo-g1-t1",
+            Goal(
+                goal_id="demo-g1-t1",
                 goal="走到草丛",
                 success_criteria="走到草丛完成",
                 max_steps=2,
             ),
-            Task(
-                task_id="demo-g1-t2",
+            Goal(
+                goal_id="demo-g1-t2",
                 goal="蹲进草里",
                 success_criteria="蹲进草里完成",
                 max_steps=2,
             ),
         ]
     }
-    assert overlay["loop"] == {"freeze_run_plan": True, "freeze_episode_plan": True}
-    assert call["run_goal"] == Goal(goal=sample.goal, criteria=sample.success_criteria)
+    assert overlay["loop"] == {"eval_freeze_run_plan": True, "eval_freeze_episode_plan": True}
+    assert call["run_goal"] == Goal(goal=sample.goal, success_criteria=sample.success_criteria)

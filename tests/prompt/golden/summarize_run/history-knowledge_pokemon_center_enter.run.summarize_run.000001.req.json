@@ -8,12 +8,11 @@
     "run_goal": "依次完成：走进宝可梦中心",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_pokemon_center_enter",
+        "goal": {
+          "goal_id": "knowledge_pokemon_center_enter",
           "goal": "走进宝可梦中心",
           "success_criteria": "scene 是 indoor，且 map_id 和历史里门外那几步不同（已经换过一次图）",
-          "max_steps": 15,
-          "initial_state_hint": "宝可梦中心门外 3–6 步"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

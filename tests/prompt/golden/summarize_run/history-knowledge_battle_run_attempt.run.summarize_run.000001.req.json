@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在野生战斗里选 RUN 逃跑",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_battle_run_attempt",
+        "goal": {
+          "goal_id": "knowledge_battle_run_attempt",
           "goal": "在野生战斗里选 RUN 逃跑",
           "success_criteria": "scene 变回 field，或对话框里出现逃跑失败文字（如 Can't escape!）",
-          "max_steps": 15,
-          "initial_state_hint": "野生战斗行动菜单，scene=battle overlay=choice"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

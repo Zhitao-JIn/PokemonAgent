@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "在草丛里一直走，直到撞上一只野生宝可梦",
-      "criteria": "scene 是 battle，或对话框里出现 `WILD ... appeared!`"
+      "success_criteria": "scene 是 battle，或对话框里出现 `WILD ... appeared!`"
     },
     "observation": {
       "step": 0,
@@ -42,7 +42,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

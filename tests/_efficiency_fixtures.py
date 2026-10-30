@@ -91,7 +91,7 @@ def example_stream(*events: ParsedEvent, complete: bool = True) -> RunStream:
     episode = event(
         "episode_start",
         EpisodeStartContent(
-            goal_id="goal",
+            episode_goal_id="goal",
             goal="Enter a building",
             success_criteria="Map changes",
             max_steps=10,

@@ -39,7 +39,7 @@ def plan_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]
     meta = {
         "source": "plan_task",
         "episode_id": state.episode_id,
-        "task_id": state.task.task_id,
+        "task_id": state.task_id,
         "step": state.step + 1,
     }
     action = _choose(deps, _request(state, deps), meta)
@@ -53,11 +53,11 @@ def plan_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]
 
 def _request(state: TaskState, deps: TaskRuntime) -> FromHarnessToBrainToolChooseOnceReq:
     """转换当前素材并保留history原列表；配置与父级建议分别传递。"""
-    history = state.task_ctx.act_memories
+    history = state.task_ctx.working_set
     req = FromHarnessToBrainToolChooseOnceReq(
         budget_context=task_budgets(
             deps.config.budget,
-            advice=state.task.max_steps,
+            advice=state.goal.max_steps,
             actions=state.step,
         )
         + shared_budgets(
@@ -66,11 +66,11 @@ def _request(state: TaskState, deps: TaskRuntime) -> FromHarnessToBrainToolChoos
             actions=state.step,
             remaining_s=state.remaining_s,
         ),
-        goals=[Goal(goal=state.task.goal, criteria=state.task.success_criteria)],
+        goals=[Goal(goal=state.goal.goal, success_criteria=state.goal.success_criteria)],
         obs=state.task_ctx.observation,
         space=state.task_ctx.action_space,
         memories=history,
-        task_index=state.task_ctx.task_index,
+        task_background=state.task_ctx.background,
         last_outcome=state.last_outcome,
         knowledge="\n\n".join(state.knowledge),
         human_note=(

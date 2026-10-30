@@ -20,18 +20,23 @@ def acceptable_actions(case: InputCase) -> tuple[list[ActionMatcher], str]:
     observation = request.obs
     if observation.facts.overlay != "none" or observation.place is None:
         return [], "非纯移动现场，需逐例核对动作及等价脚本"
-    if re.fullmatch(r"where\s*显示\s*x=\d+\s+y=\d+", request.goals[-1].criteria.strip()) is None:
+    if (
+        re.fullmatch(r"where\s*显示\s*x=\d+\s+y=\d+", request.goals[-1].success_criteria.strip())
+        is None
+    ):
         return [], "不是无附加条件的明确坐标目标"
     keys = walking_keys(
         (observation.facts.model_extra or {}).get("walk_map", ""),
         (observation.place.x, observation.place.y),
-        request.goals[-1].criteria,
+        request.goals[-1].success_criteria,
     )
     keys = [key for key in keys if request.space.mask.get(key, False)]
     if not keys:
         return [], "没有唯一可见坐标或普通地面的可证明路径"
     actions = [ActionMatcher(key=key, max_times=1) for key in keys]
-    targets = re.findall(r"x\s*=\s*(\d+)\s*[,，]?\s*y\s*=\s*(\d+)", request.goals[-1].criteria)
+    targets = re.findall(
+        r"x\s*=\s*(\d+)\s*[,，]?\s*y\s*=\s*(\d+)", request.goals[-1].success_criteria
+    )
     x, y = map(int, targets[0])
     if request.space.enabled("walk_to"):
         actions.append(ActionMatcher(script="walk_to", args={"x": x, "y": y}))

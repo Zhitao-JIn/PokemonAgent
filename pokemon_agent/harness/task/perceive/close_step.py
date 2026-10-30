@@ -30,7 +30,7 @@ def close_step(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
                 meta={
                     "source": "close_step",
                     "episode_id": state.episode_id,
-                    "task_id": state.task.task_id,
+                    "task_id": state.task_id,
                     "step": circle_step,
                 },
                 next_step=circle_step,

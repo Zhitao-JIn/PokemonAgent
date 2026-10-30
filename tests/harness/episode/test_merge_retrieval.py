@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.perceive.merge_retrieval import merge_retrieval
 from pokemon_agent.world import Facts, PlaceInWorld, TaskObservation, TaskScene
@@ -13,7 +13,7 @@ def state() -> EpisodeRunState:
         run_id="r",
         run_goal="g",
         episode_id="e",
-        goal=Task(task_id="t", goal="g", success_criteria="c", max_steps=1),
+        goal=Goal(goal_id="t", goal="g", success_criteria="c", max_steps=1),
         ep_ctx=EpisodeContext(
             observation=TaskObservation(
                 step=0,

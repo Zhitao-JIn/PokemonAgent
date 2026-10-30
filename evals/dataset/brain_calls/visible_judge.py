@@ -14,12 +14,16 @@ Decision: TypeAlias = tuple[bool, str, str] | None
 
 def visible_judge(request: FromHarnessToBrainToolJudgeReq) -> Decision:
     """当前状态标签；未知判据或缺字段返回不可判，不把缺证据当未达成。"""
-    current = request.observation or (request.history[-1].after if request.history else None)
+    current = request.observation or (
+        request.act_memories[-1].after if request.act_memories else None
+    )
     if current is None:
         return None
-    criterion = request.goal.criteria.strip()
+    criterion = request.goal.success_criteria.strip()
     locator = (
-        "request.observation" if request.observation is not None else "request.history[-1].after"
+        "request.observation"
+        if request.observation is not None
+        else "request.act_memories[-1].after"
     )
     position = _position(current, criterion, locator)
     if position is not None:
@@ -39,16 +43,16 @@ def visible_judge(request: FromHarnessToBrainToolJudgeReq) -> Decision:
             "对话框消失（overlay 不是 dialog），且历史里出现过 dialog_text",
             "历史里出现过 dialog_text，且这一帧 overlay 不是 dialog",
         )
-        and request.history
+        and request.act_memories
     ):
         had_dialog = any(
             memory.before.facts.dialog_text or memory.after.facts.dialog_text
-            for memory in request.history
+            for memory in request.act_memories
         )
         return (
             bool(had_dialog) and current.facts.overlay != "dialog",
             "dialog_finished",
-            "request.history",
+            "request.act_memories",
         )
     return None
 

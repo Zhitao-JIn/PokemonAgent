@@ -11,7 +11,7 @@ from evals.agent_short_goal_run.dataset.build.short_frozen import build_dataset
 from evals.agent_short_goal_run.dataset.loader import validate_tiers
 from evals.agent_short_goal_run.dataset.schemas import EvalSample
 from evals.agent_short_goal_run.solver.runner.one import loop_overrides, run_arguments
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 
 
 def _sample(sample_id: str, state_name: str) -> dict:
@@ -150,18 +150,21 @@ def test_short_sample_arguments_freeze_tasks_and_both_planning_layers() -> None:
     )
     sample = EvalSample.model_validate(data)
 
-    goals, frozen_tasks = run_arguments(sample)
+    goals, eval_frozen_subgoals = run_arguments(sample)
 
-    assert [(goal.task_id, goal.goal, goal.max_steps) for goal in goals] == [
+    assert [(goal.goal_id, goal.goal, goal.max_steps) for goal in goals] == [
         ("shop-g1", "talk to two customers", 2)
     ]
-    assert frozen_tasks == {
+    assert eval_frozen_subgoals == {
         "shop-g1": [
-            Task(task_id="shop-g1-t1", goal="customer one", success_criteria="one", max_steps=4),
-            Task(task_id="shop-g1-t2", goal="customer two", success_criteria="two", max_steps=4),
+            Goal(goal_id="shop-g1-t1", goal="customer one", success_criteria="one", max_steps=4),
+            Goal(goal_id="shop-g1-t2", goal="customer two", success_criteria="two", max_steps=4),
         ]
     }
-    assert loop_overrides(sample) == {"freeze_run_plan": True, "freeze_episode_plan": True}
+    assert loop_overrides(sample) == {
+        "eval_freeze_run_plan": True,
+        "eval_freeze_episode_plan": True,
+    }
 
 
 def test_builder_copies_states_and_version_files(tmp_path: Path) -> None:

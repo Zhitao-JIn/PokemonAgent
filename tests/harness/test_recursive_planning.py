@@ -5,7 +5,7 @@ from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
 from pokemon_agent.harness.episode.act.dispatch_task import dispatch_task
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
@@ -16,15 +16,14 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     ModelCall,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, TaskEntry, Termination
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, Termination
 from pokemon_agent.world import Facts, TaskObservation, TaskScene
 
 
-def entry(identity: str, status: EntryStatus = EntryStatus.PENDING) -> TaskEntry:
+def entry(identity: str, status: EntryStatus = EntryStatus.PENDING) -> PlanEntry:
     """一个具有稳定身份的逻辑目标。"""
-    return TaskEntry(
-        entry_id=identity,
-        task=Task(task_id=identity, goal="移动到门前", success_criteria="门前站位", max_steps=3),
+    return PlanEntry(
+        goal=Goal(goal_id=identity, goal="移动到门前", success_criteria="门前站位", max_steps=3),
         status=status,
         round=1,
     )
@@ -69,7 +68,7 @@ def test_reopening_one_logical_task_creates_a_new_execution_id() -> None:
         run_id="r",
         run_goal="进入建筑",
         episode_id="ep",
-        goal=entry("parent").task,
+        goal=entry("parent").goal,
         ep_ctx=EpisodeContext(),
         tasks=[entry("logical")],
         execution_order=["logical"],
@@ -84,8 +83,9 @@ def test_reopening_one_logical_task_creates_a_new_execution_id() -> None:
     table, order = apply_planning(updated.tasks, [], proposal, ["logical"])
     second = dispatch_task(updated.model_copy(update={"tasks": table, "execution_order": order}))
 
-    assert first["task_input"].entry_id == second["task_input"].entry_id == "logical"
-    assert first["task_input"].task.task_id != second["task_input"].task.task_id
+    assert first["task_input"].goal.goal_id == second["task_input"].goal.goal_id == "logical"
+    assert first["task_input"].goal.goal_id == second["task_input"].goal.goal_id
+    assert first["task_input"].task_id != second["task_input"].task_id
     assert second["tasks"][0].attempts == 2
 
 
@@ -111,7 +111,7 @@ def test_zero_execution_rejudgement_sees_latest_empty_plan_and_returns_blocked(t
         run_id="r1",
         run_goal="通关",
         episode_id="ep",
-        goal=entry("parent").task,
+        goal=entry("parent").goal,
         ep_ctx=EpisodeContext(
             observation=TaskObservation(step=0, scene=TaskScene.WALK, facts=Facts())
         ),
@@ -143,7 +143,7 @@ def test_empty_decomposition_closes_the_episode_and_returns_blockage_to_run(tmp_
     fake.run_rt.episode.decomposer = EmptyDecomposer()
     fake.run_rt.episode.judger = BlockedJudge()
     fake.run_rt.judger = BlockedJudge()
-    goal = entry("parent").task
+    goal = entry("parent").goal
 
     result = fake.harness.run("r1", [goal])
 
@@ -165,7 +165,7 @@ def test_continue_after_empty_decomposition_stops_at_the_planning_budget(tmp_pat
     fake.run_rt.episode.judger = ContinueJudge()
     reconfigure(fake.run_rt, budget={"max_decompositions": 2, "max_episodes": 1})
 
-    result = fake.harness.run("r1", [entry("parent").task])
+    result = fake.harness.run("r1", [entry("parent").goal])
 
     assert result.outcomes[0].termination is Termination.DECOMPOSITIONS_EXHAUSTED
     assert result.outcomes[0].tasks_used == 0

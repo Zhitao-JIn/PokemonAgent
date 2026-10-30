@@ -73,7 +73,7 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
     entry = memory()
     obs = TaskObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="g", criteria="c")],
+        goals=[Goal(goal="g", success_criteria="c")],
         obs=obs,
         space=ActionSpace(names=["a"]),
         memories=[entry],
@@ -101,7 +101,9 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
     summary = TaskSummarizer(brain, policy=policy, prompt_gateway=gateway)
 
     judged = judge.judge(
-        FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", criteria="c"), history=[entry])
+        FromHarnessToBrainToolJudgeReq(
+            goal=Goal(goal="g", success_criteria="c"), act_memories=[entry]
+        )
     )
     verified = verify.verify(FromHarnessToBrainToolVerifyReq(goal="g", entries=[entry]))
     summarized = summary.summarize_task(
@@ -137,7 +139,7 @@ def test_long_script_observations_are_not_truncated_in_memory_material() -> None
     entry = entry.model_copy(update={"observations": observations})
     obs = TaskObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="g", criteria="c")],
+        goals=[Goal(goal="g", success_criteria="c")],
         obs=obs,
         space=ActionSpace(names=["a"]),
         memories=[entry],

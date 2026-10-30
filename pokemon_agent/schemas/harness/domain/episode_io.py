@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.world import TaskObservation
 
 from .termination import Settled, Termination
@@ -18,15 +18,15 @@ class EpisodeInput(BaseModel):
     """run 的 `act` 派一局时给的全部初值（`dispatch` 写进 `RunState.episode_input`）。
 
     `goal.max_steps` 是父级建议task数；硬上限由配置budget.episode_max_tasks提供。
-    `tasks` 是目标条目带下来的样本冻结任务表：`loop.freeze_episode_plan` 打开时
+    `tasks` 是目标条目带下来的样本冻结任务表：`loop.eval_freeze_episode_plan` 打开时
     `begin_episode` 用它装初始任务表，关着时忽略（自由规划不看它）。
     """
 
     run_id: str = Field(description="所属 run")
     run_goal: str = Field(description="所属 run 的目标文本")
     episode_id: str = Field(description="本局标识 `{run_id}-ep{n}`")
-    goal: Task = Field(description="本局唯一目标（task_id 即目标表条目的 task_id）")
-    tasks: list[Task] = Field(
+    goal: Goal = Field(description="本局唯一目标（task_id 即目标表条目的 task_id）")
+    eval_frozen_subgoals: list[Goal] = Field(
         default_factory=list,
         description="冻结的 task 表（表序 = 派发顺序）；空 = 本局自己拆",
     )
@@ -42,7 +42,7 @@ class EpisodeOutput(Settled, BaseModel):
     """episode 交回 run 的结算——run 的 `review_and_judge` 据此盖章、判停。"""
 
     episode_id: str = Field(description="哪一局")
-    goal_id: str = Field(description="本局目标的 task_id——盖章回目标表用")
+    episode_goal_id: str = Field(description="本局目标 id——盖章回目标表用")
     termination: Termination = Field(description="终止类别（`success` 由它推出：goal_done 即达成）")
     judge_reason: str = Field(
         default="", description="本局判停时的判定依据（review_and_judge 写）；与下面的 reason 分开"

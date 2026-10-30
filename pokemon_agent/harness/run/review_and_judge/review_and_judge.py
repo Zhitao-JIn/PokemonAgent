@@ -7,7 +7,7 @@
 2. 机械三类：本圈 perceive 取的帧 `obs.done`（run 层自己取帧，0928 起不再借上一局
    结算带回的旧画面；首圈也有帧——世界起点的画面）/ `fail_streak >= loop.run_stall_limit` /
    `step >= RUN_MAX_EPISODES`。
-3. 问模型"run_goal 达成没有"（素材是 `plan_ctx.details` 的全部局详情）；判成时亮给人**审**——
+3. 问模型"run_goal 达成没有"（素材是 `plan_ctx.working_set` 的全部局详情）；判成时亮给人**审**——
    认账即 `GOAL_DONE`，推翻则 run 继续。run 继续跑时，判定员的话与人的推翻理由写进
    `last_judge`，由下一次 `plan_run` 带给规划。
 
@@ -28,7 +28,7 @@ from pokemon_agent.schemas.harness import (
     TraceEvent,
     TraceKind,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, GoalEntry, Termination
+from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
 from ...judging import ask_judger, judge_reason, mechanical_termination, record_verdict
@@ -98,7 +98,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     # 步骤 3：问模型"run_goal 达成没有"（素材是本 run 的局摘要）；判成时亮给人审，认账才覆盖。
     if last is not None or state.judge_trigger == "no_pending":
         ctx = state.plan_ctx
-        details = ctx.details if ctx is not None else []
+        details = ctx.working_set if ctx is not None else []
         meta = {
             "source": _SOURCE,
             "episode_id": state.run_id,
@@ -113,7 +113,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
             planning_round=state.planning_rounds_used,
             trigger=state.judge_trigger,
             episode_memories=details,
-            run_index=ctx.run_index if ctx is not None else [],
+            run_background=ctx.background if ctx is not None else [],
             knowledge="\n\n".join(ctx.knowledge) if ctx is not None else "",
             observation=state.observation,
             ram_observations=recent_ram_observations(
@@ -180,7 +180,9 @@ def _settle(deps: RunRuntime, state: RunState, outcome: EpisodeOutput) -> dict[s
     """按机械结算盖章，保留失败连击，记 `settle_goal`。"""
     index = _running_index(state.goals)
     assert index is not None, "review_and_judge found no RUNNING goal to stamp"
-    assert outcome.goal_id == state.goals[index].task.task_id, "最新结算与 RUNNING 条目对不上"
+    assert outcome.episode_goal_id == state.goals[index].goal.goal_id, (
+        "最新结算与 RUNNING 条目对不上"
+    )
     entry = state.goals[index]
 
     # 步骤 1：机械盖章。
@@ -213,7 +215,7 @@ def _settle(deps: RunRuntime, state: RunState, outcome: EpisodeOutput) -> dict[s
     }
 
 
-def _running_index(plan: list[GoalEntry]) -> int | None:
+def _running_index(plan: list[PlanEntry]) -> int | None:
     """表里那条 `RUNNING` 的下标；没有则 `None`。"""
     return next(
         (i for i, entry in enumerate(plan) if entry.status is EntryStatus.RUNNING),
@@ -221,7 +223,7 @@ def _running_index(plan: list[GoalEntry]) -> int | None:
     )
 
 
-def _stamp(entry: GoalEntry, success: bool, episode_id: str) -> GoalEntry:
+def _stamp(entry: PlanEntry, success: bool, episode_id: str) -> PlanEntry:
     """把一局的结果盖到目标上——**机械事实，只由 harness 调用**。
 
     `success=True`  → `COMPLETED`（终态，不再派发）；
@@ -243,12 +245,12 @@ def _stamp(entry: GoalEntry, success: bool, episode_id: str) -> GoalEntry:
     重开由 plan 做；两者一致——都是"失败不再自动重试"。）
 
     `last_episode_id` 两种情况都写——它是"这个状态从哪看来的"的追溯键，
-    没有来源的状态等于不可追溯的断言（见 `GoalEntry.last_episode_id` 的说明）。
+    没有来源的状态等于不可追溯的断言（见 `PlanEntry.last_child_id` 的说明）。
     """
     return entry.model_copy(
         update={
             "status": EntryStatus.COMPLETED if success else EntryStatus.FAILED,
-            "last_episode_id": episode_id,
+            "last_child_id": episode_id,
             "overturned": False,
         }
     )

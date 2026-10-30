@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在商店里找到店员，隔着柜台跟他说话，直到 BUY / SELL / QUIT 出现",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_shop_interaction",
+        "goal": {
+          "goal_id": "knowledge_shop_interaction",
           "goal": "在商店里找到店员，隔着柜台跟他说话，直到 BUY / SELL / QUIT 出现",
           "success_criteria": "overlay 是 choice，且 options 是 BUY / SELL / QUIT",
-          "max_steps": 15,
-          "initial_state_hint": "商店内地板上（地图42 x=3 y=5），店员在柜台里，店里另有两个顾客"
+          "max_steps": 15
         },
         "status": "abandoned",
         "attempts": 1,
@@ -22,12 +21,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_shop_interaction-1",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_shop_interaction-1",
           "goal": "从当前地图42的柜台区域走到店员柜台正前方，隔着柜台与店员对话，触发商店菜单（BUY/SELL/QUIT）",
           "success_criteria": "画面出现 BUY / SELL / QUIT 选项列表",
-          "max_steps": 6,
-          "initial_state_hint": ""
+          "max_steps": 6
         },
         "status": "failed",
         "attempts": 2,
@@ -36,12 +34,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_shop_interaction-2",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_shop_interaction-2",
           "goal": "在地图42中从当前位置(5,6)绕到店员(5,5)的正面，即站到(5,6)正对北侧店员并确认对话能触发商店菜单；若对话只显示商品介绍，则尝试在对话结束后继续按 a 推进到菜单出现",
           "success_criteria": "画面出现 BUY / SELL / QUIT 选项菜单",
-          "max_steps": 6,
-          "initial_state_hint": ""
+          "max_steps": 6
         },
         "status": "pending",
         "attempts": 0,
@@ -50,12 +47,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_shop_interaction-3",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_shop_interaction-3",
           "goal": "若与(5,5)店员对话始终只出商品介绍，则改去柜台另一侧与(3,3)店员对话，站到其正下方(3,4)并连续按 a 直到菜单出现",
           "success_criteria": "画面出现 BUY / SELL / QUIT 选项菜单",
-          "max_steps": 6,
-          "initial_state_hint": ""
+          "max_steps": 6
         },
         "status": "pending",
         "attempts": 0,

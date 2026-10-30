@@ -71,7 +71,9 @@ def compose(tmp_path_factory: pytest.TempPathFactory) -> Compose:
 def test_goal_preserves_text_and_only_adds_supplied_criteria(
     criteria: str, compose: Compose
 ) -> None:
-    params = GoalParams.model_validate({"entries": [{"goal": "目标全文", "criteria": criteria}]})
+    params = GoalParams.model_validate(
+        {"entries": [{"goal": "目标全文", "success_criteria": criteria}]}
+    )
 
     text = compose("goal", params)
 
@@ -177,11 +179,13 @@ def test_three_plans_omit_all_empty_optional_blocks(task: str) -> None:
     params = examples()[task]
     empty = dict(human_note="", knowledge="" if task == "decide_action" else [])
     if task == "run_plan":
-        empty.update(details=[], run_index=[], last_judge=None, plan=[], observation=None)
+        empty.update(
+            episode_memories=[], run_background=[], last_judge=None, plan=[], observation=None
+        )
     elif task == "decompose":
-        empty.update(task_memories=[], episode_index=[], last_judge=None, task_table=[])
+        empty.update(task_memories=[], episode_background=[], last_judge=None, task_table=[])
     else:
-        empty.update(memories=[], task_index=[])
+        empty.update(memories=[], task_background=[])
 
     text = PromptGateway(None).render(task, params.model_copy(update=empty)).text
 

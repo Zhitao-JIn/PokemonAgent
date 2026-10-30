@@ -72,7 +72,7 @@ def _reading() -> RamObservation:
 
 def test_run_judge_and_result_grader_receive_the_same_numeric_evidence(tmp_path) -> None:
     request = FromHarnessToBrainToolJudgeReq(
-        goal=Goal(goal="核对状态", criteria="字段符合目标值"), ram_observations=[_reading()]
+        goal=Goal(goal="核对状态", success_criteria="字段符合目标值"), ram_observations=[_reading()]
     )
     brain = _RecordingBrain()
 
@@ -117,7 +117,7 @@ def test_run_judge_and_result_grader_receive_the_same_numeric_evidence(tmp_path)
 
 
 def test_legacy_request_does_not_invent_ram_material() -> None:
-    request = FromHarnessToBrainToolJudgeReq(goal=Goal(goal="目标", criteria="条件"))
+    request = FromHarnessToBrainToolJudgeReq(goal=Goal(goal="目标", success_criteria="条件"))
     brain = _RecordingBrain()
 
     Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
@@ -131,5 +131,5 @@ def test_legacy_request_does_not_invent_ram_material() -> None:
 def test_judge_request_rejects_more_than_five_ram_observations() -> None:
     with pytest.raises(ValidationError):
         FromHarnessToBrainToolJudgeReq(
-            goal=Goal(goal="目标", criteria="条件"), ram_observations=[_reading()] * 6
+            goal=Goal(goal="目标", success_criteria="条件"), ram_observations=[_reading()] * 6
         )

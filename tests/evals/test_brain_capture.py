@@ -15,14 +15,14 @@ from pokemon_agent.harness.null_reviewer import NullReviewer
 class Envelope(BaseModel):
     """测试的类型化调用边界；嵌套字段模拟完整历史。"""
 
-    history: list[str]
+    act_memories: list[str]
 
 
 def test_invocation_saves_full_request_before_waiting_and_returns_same_response(
     tmp_path: Path,
 ) -> None:
-    request = Envelope(history=["first", "second"])
-    expected = Envelope(history=["result"])
+    request = Envelope(act_memories=["first", "second"])
+    expected = Envelope(act_memories=["result"])
 
     def invoke(actual: Envelope) -> Envelope:
         assert actual is request
@@ -40,7 +40,7 @@ def test_invocation_saves_full_request_before_waiting_and_returns_same_response(
     end = json.loads((tmp_path / "000001.end.json").read_text("utf-8"))
     assert end["status"] == "success"
     assert end["elapsed_s"] >= 0
-    assert request.history == ["first", "second"]
+    assert request.act_memories == ["first", "second"]
 
 
 @pytest.mark.parametrize(
@@ -53,7 +53,7 @@ def test_invocation_records_failure_and_preserves_exception_identity(
         raise error
 
     with pytest.raises(type(error)) as raised:
-        RecordingInvocation(invoke, tmp_path)(Envelope(history=[]))
+        RecordingInvocation(invoke, tmp_path)(Envelope(act_memories=[]))
 
     assert raised.value is error
     assert not (tmp_path / "000001.response.json").exists()
@@ -64,7 +64,7 @@ def test_invocation_records_failure_and_preserves_exception_identity(
 
 
 def test_all_runtime_ports_are_recorded_in_separate_layer_directories(tmp_path: Path) -> None:
-    expected = Envelope(history=["unchanged response"])
+    expected = Envelope(act_memories=["unchanged response"])
     seen: list[Envelope] = []
 
     def invoke(request: Envelope) -> Envelope:
@@ -102,7 +102,7 @@ def test_all_runtime_ports_are_recorded_in_separate_layer_directories(tmp_path: 
         judger=original,
         run_summarizer=original,
     )
-    request = Envelope(history=["all details", "background index"])
+    request = Envelope(act_memories=["all details", "background index"])
 
     record_brain_calls(runtime, tmp_path)
     for owner, field, method in (

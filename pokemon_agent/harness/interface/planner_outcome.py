@@ -24,7 +24,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.schemas.harness.domain import EntryStatus, GoalEntry
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry
 
 ALLOWED_UPDATE_STATUSES = frozenset({EntryStatus.PENDING, EntryStatus.ABANDONED})
 """`GoalUpdate.status` 允许出现的值——**主观决策**那一半，机械事实不在此列。"""
@@ -48,7 +48,7 @@ class PlannerOutcome(BaseModel):
     `why`：一句话规划理由（也是记账里那句话）。
     """
 
-    entries: list[GoalEntry] = Field(
+    entries: list[PlanEntry] = Field(
         default_factory=list, description="追加到表尾的新目标（未落表，`PENDING`）"
     )
     updates: list[GoalUpdate] = Field(

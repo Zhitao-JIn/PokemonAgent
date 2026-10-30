@@ -32,10 +32,10 @@
           "title": "Run Goal",
           "type": "string"
         },
-        "goal_id": {
+        "episode_goal_id": {
           "default": "",
-          "description": "所属 L1 goal 的身份；与 run_id 共同限定背景范围",
-          "title": "Goal Id",
+          "description": "所属 episode 目标的 id；与 run_id 共同限定背景范围",
+          "title": "Episode Goal Id",
           "type": "string"
         },
         "goal": {
@@ -151,6 +151,16 @@
           "description": "本局最后一个 task 的末帧（按执行序，PNG data URI；None = 缺帧或空章）",
           "title": "Last Frame"
         },
+        "pointers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pointers",
+          "type": "array"
+        },
+        "index": {
+          "$ref": "#/$defs/MemoryIndex"
+        },
         "markdown": {
           "default": "",
           "description": "LLM 生成的完整记忆正文（.md 主内容）",
@@ -165,30 +175,90 @@
         "steps",
         "summary",
         "quality_score",
-        "quality_rationale"
+        "quality_rationale",
+        "pointers",
+        "index"
       ],
       "title": "EpisodeMemory",
       "type": "object"
     },
-    "GoalEntry": {
-      "description": "目标表的一行：一个任务 + 它在 run 内的状态与追踪信息。\n\n字段注释里的\"权威\"读法见 `docs/PLAN_console_reviewer.md` §4.3 那张权限表。",
+    "Goal": {
+      "description": "描述一个目标、其成功判据与所在层建议预算。",
       "properties": {
-        "task": {
-          "$ref": "#/$defs/Task",
-          "description": "任务本体（brain 的领域模型，一字不改）"
+        "goal_id": {
+          "default": "",
+          "description": "目标标识",
+          "title": "Goal Id",
+          "type": "string"
+        },
+        "goal": {
+          "description": "想达成什么，一句话",
+          "minLength": 1,
+          "title": "Goal",
+          "type": "string"
+        },
+        "success_criteria": {
+          "description": "画面上出现什么才算达成。**要能只看一帧就判断**",
+          "minLength": 1,
+          "title": "Success Criteria",
+          "type": "string"
+        },
+        "max_steps": {
+          "default": 0,
+          "description": "建议预算，单位随所在层：episode 目标是 task 数，task 目标是键数；0 表示未指定",
+          "title": "Max Steps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "goal",
+        "success_criteria"
+      ],
+      "title": "Goal",
+      "type": "object"
+    },
+    "MemoryIndex": {
+      "properties": {
+        "headline": {
+          "default": "",
+          "title": "Headline",
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keys",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "title": "MemoryIndex",
+      "type": "object"
+    },
+    "PlanEntry": {
+      "description": "计划表的一行，目标身份始终来自 `goal.goal_id`。",
+      "properties": {
+        "goal": {
+          "$ref": "#/$defs/Goal"
         },
         "status": {
           "$ref": "#/$defs/EntryStatus",
-          "default": "pending",
-          "description": "编排状态。**至多一条 `RUNNING`**（dispatch 盖、review_and_judge 定案）"
+          "default": "pending"
         },
         "attempts": {
           "default": 0,
-          "description": "已派发次数（原来是平行列表，现在贴着目标走）。它不再被任何上限截断——'要不要再试'是 plan 读表后的决策，不是常量",
+          "minimum": 0,
           "title": "Attempts",
           "type": "integer"
         },
-        "last_episode_id": {
+        "last_child_id": {
           "anyOf": [
             {
               "type": "string"
@@ -198,65 +268,36 @@
             }
           ],
           "default": null,
-          "description": "最近一次派发 → 回查 step_memory / trace 的**指针**。`COMPLETED`/`FAILED` 的条目这一列必须非空——没有来源的状态等于不可追溯的断言",
-          "title": "Last Episode Id"
+          "title": "Last Child Id"
         },
         "note": {
           "default": "",
-          "description": "放弃/重开的理由（人或模型给的）。弃掉的条目留表时，这一列就是**教训**",
           "title": "Note",
           "type": "string"
         },
         "overturned": {
           "default": false,
-          "description": "这条定案是人审推翻来的（与记忆里的机器判定相反）；理由在 `note`",
           "title": "Overturned",
           "type": "boolean"
-        }
-      },
-      "required": [
-        "task"
-      ],
-      "title": "GoalEntry",
-      "type": "object"
-    },
-    "Task": {
-      "description": "一个有明确成败判据的任务。**episode 的边界就是任务的边界。**\n\n为什么不用\"通关\"做 episode：通关是几千步、只产出一个 0/1 结果，\n机制三的蒙特卡洛回填折扣一路乘下去，回填到前期步骤上几乎是噪声；\n评测也只能报\"通关了没有\"这一个二值数字。任务级则能报成功率、失败模式分布、\n有记忆 vs 无记忆的对比。\n\n但任务有**下界**：必须长到单靠上下文装不下、必须跨任务复用经验才做得好，\n否则记忆架构就失去了存在理由。\"打赢二号道馆\"合适，\"和 NPC 说句话\"不合适。",
-      "properties": {
-        "task_id": {
-          "description": "任务标识，同一任务的多次尝试共用它",
-          "title": "Task Id",
-          "type": "string"
         },
-        "goal": {
-          "description": "给 LLM 读的目标描述，会进 prompt",
-          "title": "Goal",
-          "type": "string"
-        },
-        "success_criteria": {
-          "description": "成败判据的人类可读描述；判定由 world 实现",
-          "title": "Success Criteria",
-          "type": "string"
-        },
-        "max_steps": {
-          "description": "本层预算，> 0。**单位随所在层**：作 episode 目标时是 task 数，作 task 时是键数",
-          "title": "Max Steps",
+        "round": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Round",
           "type": "integer"
         },
-        "initial_state_hint": {
-          "default": "",
-          "description": "实验采集起点要求；不参与模型 prompt，仅用于选择和核对 state 文件",
-          "title": "Initial State Hint",
-          "type": "string"
+        "eval_frozen_subgoals": {
+          "items": {
+            "$ref": "#/$defs/Goal"
+          },
+          "title": "Eval Frozen Subgoals",
+          "type": "array"
         }
       },
       "required": [
-        "task_id",
-        "goal",
-        "success_criteria",
-        "max_steps"
+        "goal"
       ],
-      "title": "Task",
+      "title": "PlanEntry",
       "type": "object"
     },
     "Termination": {
@@ -272,6 +313,7 @@
         "actions_exhausted",
         "tasks_exhausted",
         "decompositions_exhausted",
+        "eval_frozen_item_failed",
         "interrupted",
         "error"
       ],
@@ -285,13 +327,18 @@
       "title": "Run Id",
       "type": "string"
     },
+    "campaign_id": {
+      "default": "default",
+      "title": "Campaign Id",
+      "type": "string"
+    },
     "run_goal": {
       "title": "Run Goal",
       "type": "string"
     },
     "goals": {
       "items": {
-        "$ref": "#/$defs/GoalEntry"
+        "$ref": "#/$defs/PlanEntry"
       },
       "title": "Goals",
       "type": "array"
@@ -302,6 +349,13 @@
       },
       "minItems": 1,
       "title": "Episode Memories",
+      "type": "array"
+    },
+    "grounding_texts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Grounding Texts",
       "type": "array"
     },
     "termination": {

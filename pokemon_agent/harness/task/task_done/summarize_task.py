@@ -28,21 +28,21 @@ def summarize_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str,
     前置条件：`done`、`termination` 非空、`act_memories` 非空。
     """
     assert state.done and state.termination is not None, "summarize_task before the task finished"
-    assert state.task_ctx.act_memories, "summarize_task 不该在没有 ActMemory 时被调到"
+    assert state.task_ctx.working_set, "summarize_task 不该在没有 ActMemory 时被调到"
     deps = runtime.context
     meta = {
         "source": "summarize_task",
         "episode_id": state.episode_id,
-        "task_id": state.task.task_id,
+        "task_id": state.task_id,
         "step": state.step + 1,
     }
     req = FromHarnessToBrainToolSummarizeTaskReq(
-        entries=state.task_ctx.act_memories,
-        task_goal_id=state.entry_id,
-        task_id=state.task.task_id,
+        entries=state.task_ctx.working_set,
+        task_goal_id=state.goal.goal_id,
+        task_id=state.task_id,
         episode_id=state.episode_id,
         run_id=state.run_id,
-        goal=state.task.goal,
+        goal=state.goal.goal,
         termination=state.termination,
         judge_reason=state.judge_reason,
         steps_used=state.step,

@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.task_done.mechanical import mechanical_summary
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
 from pokemon_agent.memory.facts import task_facts, task_step_range
@@ -54,12 +54,12 @@ def _state(entries: list[ActMemory]) -> TaskState:
     return TaskState(
         run_id="run1",
         episode_id="ep1",
-        entry_id="goal1",
-        task=Task(task_id="task1", goal="到城镇", success_criteria="换图", max_steps=2),
+        task_id="task1",
+        goal=Goal(goal_id="goal1", goal="到城镇", success_criteria="换图", max_steps=2),
         total_acts=37,
         step=1,
         termination=Termination.BUDGET_EXHAUSTED,
-        task_ctx=TaskContext(act_memories=entries),
+        task_ctx=TaskContext(working_set=entries),
     )
 
 

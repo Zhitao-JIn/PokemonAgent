@@ -20,18 +20,18 @@ def test_task_can_exceed_parent_advice_but_stops_at_configured_actions(
     fake = build_fake(tmp_path, task=never)
     reconfigure(fake.run_rt, budget={"task_max_steps": 3})
     task_input = TaskInput(
-        entry_id="t",
+        task_id="t",
         run_id="r1",
         episode_id="ep",
         total_acts=0,
-        task=GOAL.model_copy(update={"goal": "子任务", "max_steps": advice}),
+        goal=GOAL.model_copy(update={"goal": "子任务", "max_steps": advice}),
     )
 
     output = run_task(fake.run_rt.episode.task, compile_task_graph(), task_input=task_input)
 
     assert output.steps_used == 3
     assert output.termination is Termination.BUDGET_EXHAUSTED
-    assert task_input.task.max_steps == advice
+    assert task_input.goal.max_steps == advice
 
 
 @pytest.mark.parametrize("advice", [1, 99])
@@ -77,7 +77,7 @@ def test_run_planning_sees_configured_limits_before_creating_child_advice(tmp_pa
         fake.run_rt, budget={"max_episodes": 2, "episode_max_tasks": 3, "task_max_steps": 4}
     )
 
-    fake.harness.run("r1", [], run_goal=Goal(goal="依次完成目标", criteria="目标达成"))
+    fake.harness.run("r1", [], run_goal=Goal(goal="依次完成目标", success_criteria="目标达成"))
 
     event = next(e for e in fake.trace.read_events({"run_id": "r1"}) if e.kind == "plan_call")
     prompt = json.loads(event.content)["prompt"]

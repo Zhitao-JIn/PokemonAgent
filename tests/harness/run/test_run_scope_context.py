@@ -94,7 +94,7 @@ def _state() -> RunState:
     )
     return RunState(
         run_id="r1",
-        run_goal=Goal(goal="总目标 中文", criteria="c"),
+        run_goal=Goal(goal="总目标 中文", success_criteria="c"),
         goals=[],
         observation=observation,
     )
@@ -126,8 +126,8 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
 
     context = read_plan_context(state, _runtime(tmp_path, memory))["plan_ctx"]
 
-    assert [item.run_id for item in context.run_index] == ["older-same", "older-other"]
-    assert [item.episode_id for item in context.details] == ["r1-ep2", "r1-ep10"]
+    assert [item.run_id for item in context.background] == ["older-same", "older-other"]
+    assert [item.episode_id for item in context.working_set] == ["r1-ep2", "r1-ep10"]
     assert [req.scope for req in memory.index_requests] == [
         {"run_id": "r1"},
         {"campaign_id": state.campaign_id},
@@ -163,8 +163,8 @@ def test_run_knowledge_is_retrieved_every_round_into_plan_ctx(tmp_path: Path) ->
         state = state.model_copy(update=retrieve_run_knowledge(state, runtime))
 
     assert memory.knowledge_queries == 2 and state.plan_ctx.knowledge == ["知识2"]
-    assert state.plan_ctx.details is original.details
-    assert state.plan_ctx.run_index is original.run_index
+    assert state.plan_ctx.working_set is original.working_set
+    assert state.plan_ctx.background is original.background
     requests = [req for req in memory.requests if req.query]
     assert all(req.limit == DEFAULT_APP_CONFIG.memory.recall_limit for req in requests)
     assert all(f"目标：{state.run_goal.goal}" in req.query for req in requests)
@@ -196,14 +196,16 @@ def test_run_perceive_passes_the_new_context_to_the_knowledge_unit(tmp_path: Pat
 
     assert updates["observation"] is not None
     assert updates["plan_ctx"].knowledge == ["知识1"]
-    assert [entry.episode_id for entry in updates["plan_ctx"].details] == ["r1-ep1"]
-    assert [entry.run_id for entry in updates["plan_ctx"].run_index] == ["past"]
+    assert [entry.episode_id for entry in updates["plan_ctx"].working_set] == ["r1-ep1"]
+    assert [entry.run_id for entry in updates["plan_ctx"].background] == ["past"]
     assert len(memory.requests) == 1 and memory.requests[0].query
     assert len(memory.index_requests) == 2
 
 
 def test_run_knowledge_requires_the_sensed_observation(tmp_path: Path) -> None:
-    state = _state().model_copy(update={"observation": None, "plan_ctx": PlanContext(details=[])})
+    state = _state().model_copy(
+        update={"observation": None, "plan_ctx": PlanContext(working_set=[])}
+    )
     memory = _RecordingMemory()
 
     with pytest.raises(AssertionError, match="before sense"):

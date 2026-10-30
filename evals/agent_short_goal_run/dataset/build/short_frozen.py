@@ -107,7 +107,7 @@ def build_dataset(
 
 def main() -> None:
     dataset_root = Path(__file__).resolve().parent.parent
-    tasks_path = Path(__file__).resolve().with_name("short_frozen_tasks.json")
+    tasks_path = Path(__file__).resolve().with_name("short_eval_frozen_subgoals.json")
     print(build_dataset(dataset_root, tasks_path))
 
 

@@ -1,4 +1,4 @@
-"""`EntryStatus`：run 目标表（`GoalEntry`）与 episode 任务表（`TaskEntry`）共用的**状态**。
+"""`EntryStatus`：run 目标表（`PlanEntry`）与 episode 任务表（`PlanEntry`）共用的**状态**。
 
 两层的五个状态含义完全相同；不同的只是"谁能改成什么"，那条权限写在各层改状态的代码里：
 

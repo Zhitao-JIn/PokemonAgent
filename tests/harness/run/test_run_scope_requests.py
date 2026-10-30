@@ -77,7 +77,9 @@ def _state() -> RunState:
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
     )
-    context = PlanContext(details=details, run_index=[background], knowledge=["知识甲", "知识乙"])
+    context = PlanContext(
+        working_set=details, background=[background], knowledge=["知识甲", "知识乙"]
+    )
     observation = TaskObservation(
         step=3,
         scene=TaskScene.WALK,
@@ -85,11 +87,15 @@ def _state() -> RunState:
         facts=Facts(overlay="none"),
     )
     outcome = EpisodeOutput(
-        episode_id="e2", goal_id="g", termination=Termination.GOAL_DONE, tasks_used=1, acts_used=2
+        episode_id="e2",
+        episode_goal_id="g",
+        termination=Termination.GOAL_DONE,
+        tasks_used=1,
+        acts_used=2,
     )
     return RunState(
         run_id="r",
-        run_goal=Goal(goal="总目标", criteria="c"),
+        run_goal=Goal(goal="总目标", success_criteria="c"),
         goals=[],
         step=3,
         observation=observation,
@@ -115,10 +121,11 @@ def test_plan_run_and_run_judge_read_the_same_episode_memories(tmp_path: Path) -
 
     plan, judge = _requests(state, tmp_path)
 
-    assert plan.details is judge.episode_memories is state.plan_ctx.details
-    assert [memory.episode_id for memory in plan.details] == ["e0", "e1", "e2"]
+    assert plan.episode_memories is judge.episode_memories is state.plan_ctx.working_set
+    assert [memory.episode_id for memory in plan.episode_memories] == ["e0", "e1", "e2"]
     assert all(
-        left is right for left, right in zip(plan.details, judge.episode_memories, strict=True)
+        left is right
+        for left, right in zip(plan.episode_memories, judge.episode_memories, strict=True)
     )
 
 
@@ -128,11 +135,11 @@ def test_run_judge_request_carries_run_index_knowledge_and_observation(tmp_path:
     plan, judge = _requests(state, tmp_path)
     blocks, prompt = memory_blocks(judge), build_prompt(judge)
 
-    assert plan.run_index == judge.run_index == state.plan_ctx.run_index
+    assert plan.run_background == judge.run_background == state.plan_ctx.background
     assert judge.knowledge == "\n\n".join(plan.knowledge) == "知识甲\n\n知识乙"
     assert plan.observation is judge.observation is state.observation
     assert blocks[-2].startswith("## 过往 run(背景,不是本 run 完成的证据)")
-    assert index_text(state.plan_ctx.run_index[0]) in blocks[-2]
+    assert index_text(state.plan_ctx.background[0]) in blocks[-2]
     assert "背景第二句" not in prompt
     assert blocks[-1] == "## 当前画面\n" + observation_text(state.observation)
     assert all(f"局{i}详情第二句" in prompt for i in range(3))
@@ -149,7 +156,7 @@ def test_run_judge_keeps_the_existing_empty_details_case_without_plan_context(
     review_and_judge(state, Runtime(context=fake.run_rt))
 
     request = judger.requests[0]
-    assert request.episode_memories == [] and request.run_index == []
+    assert request.episode_memories == [] and request.run_background == []
     assert request.knowledge == "" and request.observation is state.observation
 
 

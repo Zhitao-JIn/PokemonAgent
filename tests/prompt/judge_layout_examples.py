@@ -45,20 +45,23 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
     base = {"goal": choose["goals"][-1], "knowledge": choose["knowledge"]}
     data = {
         "task": dict(
-            base, history=choose["memories"], task_index=[task_data()], allow_interrupt=True
+            base,
+            act_memories=choose["memories"],
+            task_background=[task_data()],
+            allow_interrupt=True,
         ),
         "episode": dict(
             base,
             task_memories=[task_data()],
             task_table=episode["task_table"],
-            episode_index=details_data(),
+            episode_background=details_data(),
             observation=observation_data(),
         ),
         "run": dict(
             base,
             episode_memories=details_data(),
             goal_table=run["plan"],
-            run_index=run_index_data(),
+            run_background=run_index_data(),
             observation=observation_data(),
         ),
     }
@@ -68,9 +71,11 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
 def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
     """两层规划保留全部四组字段；三层均显式填写 RAM 窗口。"""
     data["ram_observations"] = []
+    if "criteria" in data["goal"]:
+        data["goal"]["success_criteria"] = data["goal"].pop("criteria")
     if name == "task":
-        data["history"] = [
-            {**entry, "observations": [], "outcome": None} for entry in data["history"]
+        data["act_memories"] = [
+            {**entry, "observations": [], "outcome": None} for entry in data["act_memories"]
         ]
     if name != "task":
         data.update(

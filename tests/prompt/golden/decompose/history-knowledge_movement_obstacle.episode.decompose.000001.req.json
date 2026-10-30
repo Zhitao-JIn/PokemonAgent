@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方",
-      "criteria": "where 那一行显示 map_id 仍是 12 且 y >= 14"
+      "success_criteria": "where 那一行显示 map_id 仍是 12 且 y >= 14"
     },
     "observation": {
       "step": 0,
@@ -49,7 +49,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

@@ -79,7 +79,7 @@ class ResettingHarness:
         run_goal=None,
         *,
         sample_id="",
-        frozen_tasks=None,
+        eval_frozen_subgoals=None,
     ):
         self.game.events.append("run")
         self.game.reset()

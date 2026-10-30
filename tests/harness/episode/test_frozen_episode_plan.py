@@ -1,4 +1,4 @@
-"""episode 层冻结任务表（`loop.freeze_episode_plan`）的用法示范：**表给什么就派什么，判负即收尾**。
+"""episode 层冻结任务表的用法示范：**表给什么就派什么，判负即收尾**。
 
 **为什么这个文件值钱**：冻结开关让 `plan_episode` 整段退场——不调 decomposer、不问人审、
 不写 `decompose_call` / `decompose_verdict`、不占 `decompositions_used`；任务表由
@@ -6,7 +6,7 @@
 这些都没有类型系统保护，改坏了只会表现成"评测样本的 task 被模型悄悄改写"。这里钉住：
 
 - 派发顺序等于表序，decomposer 替身 0 次调用；
-- 第一个 task 判负（`FAILED`）后**后面的 task 不再派发**，本局以 `FROZEN_ITEM_FAILED` 收尾；
+- 第一个 task 判负（`FAILED`）后**后面的 task 不再派发**，本局以 `EVAL_FROZEN_ITEM_FAILED` 收尾；
 - 表跑完仍未判成功时用现有 `DECOMPOSITIONS_EXHAUSTED` 收尾；
 - 开关开着却没给表：`begin_episode` 断言失败；表里 `task_id` 重复同样断言失败；
 - 开关关着：`tasks` 被忽略（初始表为空、仍由 decomposer 自由拆解）。
@@ -24,7 +24,7 @@ from _harness_fixtures.app_config import app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 import pokemon_agent.harness.episode.act as episode_act
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness.episode import compile_episode_graph, episode_entry
@@ -123,24 +123,26 @@ def _runtime(
         trace=TraceTool(LocalTrace(root=tmp_path)),
         reviewer=NullReviewer(),
         task_graph=None,  # type: ignore[arg-type]
-        config=app_config(loop={"freeze_episode_plan": freeze}, budget={"episode_max_tasks": 6}),
+        config=app_config(
+            loop={"eval_freeze_episode_plan": freeze}, budget={"episode_max_tasks": 6}
+        ),
         task=SimpleNamespace(),  # type: ignore[arg-type]
         selector=SelectorDouble(),
     )
 
 
-def _episode_input(tasks: list[Task]) -> EpisodeInput:
+def _episode_input(tasks: list[Goal]) -> EpisodeInput:
     return EpisodeInput(
         run_id="r1",
         run_goal="总目标",
         episode_id="r1-ep1",
-        goal=Task(task_id="g1", goal="本局目标", success_criteria="做完", max_steps=3),
-        tasks=tasks,
+        goal=Goal(goal_id="g1", goal="本局目标", success_criteria="做完", max_steps=3),
+        eval_frozen_subgoals=tasks,
     )
 
 
-def _task(task_id: str, goal: str) -> Task:
-    return Task(task_id=task_id, goal=goal, success_criteria=f"{goal}完成", max_steps=2)
+def _task(task_id: str, goal: str) -> Goal:
+    return Goal(goal_id=task_id, goal=goal, success_criteria=f"{goal}完成", max_steps=2)
 
 
 def _run_graph(
@@ -148,7 +150,7 @@ def _run_graph(
     monkeypatch: pytest.MonkeyPatch,
     *,
     freeze: bool,
-    tasks: list[Task],
+    tasks: list[Goal],
     script: list[bool],
     judger: _Judger,
     decomposer: _Decomposer | None = None,
@@ -157,11 +159,11 @@ def _run_graph(
     calls: list[str] = []
 
     def fake_run_task(deps, graph, *, task_input):
-        calls.append(task_input.entry_id)
+        calls.append(task_input.goal.goal_id)
         ok = script[len(calls) - 1] if len(calls) <= len(script) else True
         return TaskOutput(
-            entry_id=task_input.entry_id,
-            task_id=task_input.task.task_id,
+            task_goal_id=task_input.goal.goal_id,
+            task_id=task_input.task_id,
             termination=Termination.GOAL_DONE if ok else Termination.TASKS_EXHAUSTED,
             steps_used=2,
         )
@@ -201,7 +203,7 @@ def test_a_frozen_task_table_runs_in_order_without_asking_the_decomposer(
 
 
 def test_a_failed_frozen_task_ends_the_episode_before_the_next_one(tmp_path, monkeypatch) -> None:
-    """第一个 task 判负就收尾：后面的 task 不再派发，类别是 `frozen_item_failed`。"""
+    """第一个 task 判负就收尾：后面的 task 不再派发，类别是 `eval_frozen_item_failed`。"""
     decomposer = _Decomposer()
 
     final, calls = _run_graph(
@@ -215,7 +217,7 @@ def test_a_failed_frozen_task_ends_the_episode_before_the_next_one(tmp_path, mon
     )
 
     assert calls == ["t1"], "第二个 task 没有被派发"
-    assert final.termination is Termination.FROZEN_ITEM_FAILED
+    assert final.termination is Termination.EVAL_FROZEN_ITEM_FAILED
     assert [entry.status for entry in final.tasks] == [
         EntryStatus.FAILED,
         EntryStatus.PENDING,
@@ -248,12 +250,12 @@ def test_an_empty_table_with_the_switch_on_is_a_contract_violation(tmp_path) -> 
     """冻结开着却没有表：入口断言失败，不静默退回自由规划。"""
     deps = _runtime(tmp_path, freeze=True, decomposer=_Decomposer(), judger=_Judger(done_on=None))
 
-    with pytest.raises(AssertionError, match="freeze_episode_plan"):
+    with pytest.raises(AssertionError, match="eval_freeze_episode_plan"):
         episode_entry.begin_episode(deps, _episode_input([]))
 
 
 def test_duplicate_frozen_task_ids_are_a_contract_violation(tmp_path) -> None:
-    """同一局内 `task_id` 必须唯一（它同时是 `TaskEntry.entry_id`）。"""
+    """同一局内 `task_id` 必须唯一（它直接取 `PlanEntry.goal.goal_id`）。"""
     deps = _runtime(tmp_path, freeze=True, decomposer=_Decomposer(), judger=_Judger(done_on=None))
 
     with pytest.raises(AssertionError, match="unique"):
@@ -263,14 +265,14 @@ def test_duplicate_frozen_task_ids_are_a_contract_violation(tmp_path) -> None:
 
 
 def test_begin_episode_installs_the_frozen_table_in_order(tmp_path) -> None:
-    """初始任务表：每条 `round=1`、`PENDING`，`entry_id` 取样本的 `task_id`，顺序即表序。"""
+    """初始任务表：每条 `round=1`、`PENDING`，`goal.goal_id` 取样本的 `goal_id`，顺序即表序。"""
     deps = _runtime(tmp_path, freeze=True, decomposer=_Decomposer(), judger=_Judger(done_on=None))
 
     state = episode_entry.begin_episode(
         deps, _episode_input([_task("t1", "走到草丛"), _task("t2", "抓到一只")])
     )
 
-    assert [entry.entry_id for entry in state.tasks] == ["t1", "t2"]
+    assert [entry.goal.goal_id for entry in state.tasks] == ["t1", "t2"]
     assert [entry.round for entry in state.tasks] == [1, 1]
     assert all(entry.status is EntryStatus.PENDING for entry in state.tasks)
     assert state.execution_order == ["t1", "t2"]

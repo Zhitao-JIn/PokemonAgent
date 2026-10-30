@@ -2,7 +2,7 @@
 
     summarize_task → close_task
 
-素材是 perceive 装好的 `task_ctx.act_memories`（本格不查库）。没有 ActMemory 时跳过
+素材是 perceive 装好的 `task_ctx.working_set`（本格不查库）。没有 ActMemory 时跳过
 蒸（`reason` 留空、`memory` 为 None），结算照出。逐条正/负判断由 summarize_task 同一次调用完成。
 """
 
@@ -31,7 +31,7 @@ def task_done(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]
         return {**inc, **close_task(current, runtime)}
 
     # 步骤 1：有记忆才蒸。
-    if current.task_ctx.act_memories:
+    if current.task_ctx.working_set:
         inc = compose_units(current, runtime, (summarize_task,))
         updates.update(inc)
         current = current.model_copy(update=inc)

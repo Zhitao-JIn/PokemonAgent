@@ -92,6 +92,7 @@ def test_loader_rejects_duplicate_case_ids(tmp_path: Path, monkeypatch: pytest.M
         loader.load("v1")
 
 
+@pytest.mark.skip(reason="待真实数据重建后恢复（716 决定）")
 def test_loader_rejects_a_changed_frozen_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -22,13 +22,13 @@ class JudgeParams(BaseModel):
     latest_planning: PlanningRecord | None = None
     planning_round: int = 0
     trigger: str = ""
-    history: list[ActRecord] = Field(default_factory=list)
+    act_memories: list[ActRecord] = Field(default_factory=list)
     task_memories: list[TaskRecord] = Field(default_factory=list)
     task_table: list[TaskTableRecord] = Field(default_factory=list)
     episode_memories: list[EpisodeRecord] = Field(default_factory=list)
-    task_index: list[TaskRecord] = Field(default_factory=list)
-    episode_index: list[EpisodeRecord] = Field(default_factory=list)
-    run_index: list[RunRecord] = Field(default_factory=list)
+    task_background: list[TaskRecord] = Field(default_factory=list)
+    episode_background: list[EpisodeRecord] = Field(default_factory=list)
+    run_background: list[RunRecord] = Field(default_factory=list)
     observation: ObservationRecord | None = None
     knowledge: str = ""
     allow_interrupt: bool = False

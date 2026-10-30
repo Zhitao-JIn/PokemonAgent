@@ -21,7 +21,7 @@ import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
-from pokemon_agent.brain import Goal, RunPlan, Task
+from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.errors import AgentError
 from pokemon_agent.harness import RunRuntime
@@ -126,7 +126,7 @@ def _run(
             raise AgentError("桩：这一局炸了")
         return EpisodeOutput(
             episode_id=episode_input.episode_id,
-            goal_id=episode_input.goal.task_id,
+            episode_goal_id=episode_input.goal.goal_id,
             termination=Termination.GOAL_DONE if verdict else Termination.BUDGET_EXHAUSTED,
             tasks_used=1,
             acts_used=3,
@@ -157,12 +157,14 @@ def _run(
         selector=SelectorDouble(),
     )
     tasks = [
-        Task(task_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3),
-        Task(task_id="g2", goal="抓到一只", success_criteria="有宝可梦", max_steps=3),
+        Goal(goal_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3),
+        Goal(goal_id="g2", goal="抓到一只", success_criteria="有宝可梦", max_steps=3),
     ]
     final = compile_run_graph().invoke(
         RunState(
-            run_id="runstate", run_goal=Goal(goal="总", criteria="判"), goals=initial_plan(tasks)
+            run_id="runstate",
+            run_goal=Goal(goal="总", success_criteria="判"),
+            goals=initial_plan(tasks),
         ),
         {"recursion_limit": 200},
         context=deps,
@@ -177,7 +179,7 @@ def test_a_failed_goal_is_not_dispatched_again(tmp_path, monkeypatch) -> None:
     )
 
     assert calls == ["runstate-ep1", "runstate-ep2"]
-    by_goal = {e.task.task_id: e for e in final.goals}
+    by_goal = {e.goal.goal_id: e for e in final.goals}
     assert by_goal["g1"].status is EntryStatus.COMPLETED
     assert by_goal["g2"].status is EntryStatus.FAILED
     assert [e.attempts for e in final.goals] == [1, 1]
@@ -209,7 +211,7 @@ def test_an_episode_error_is_settled_as_a_failed_outcome(tmp_path, monkeypatch) 
     assert calls == ["runstate-ep1", "runstate-ep2"]
     assert final.episode_outputs[0].termination is Termination.ERROR
     assert final.goals[0].status is EntryStatus.FAILED
-    assert final.goals[0].last_episode_id == "runstate-ep1"
+    assert final.goals[0].last_child_id == "runstate-ep1"
     assert final.goals[1].status is EntryStatus.COMPLETED
     kinds = [ev.kind for ev in TraceTool(LocalTrace(root=tmp_path)).read_events()]
     assert kinds.count("episode_error") == 1 and kinds.count("write_episode_memory") == 1

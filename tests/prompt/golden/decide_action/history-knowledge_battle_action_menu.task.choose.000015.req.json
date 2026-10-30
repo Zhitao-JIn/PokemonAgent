@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "若进入战斗，把光标移到 FIGHT 并确认（若已在行动菜单则直接确认）",
-        "criteria": "屏幕底部出现 FIGHT/BAG/POKEMON/RUN 选项且光标在 FIGHT"
+        "success_criteria": "屏幕底部出现 FIGHT/BAG/POKEMON/RUN 选项且光标在 FIGHT"
       }
     ],
     "obs": {
@@ -295,7 +295,7 @@
     ],
     "last_result": "script:wait_until_scene(scene=battle, timeout_s=10) → ok",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

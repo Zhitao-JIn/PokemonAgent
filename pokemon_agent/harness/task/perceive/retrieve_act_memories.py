@@ -1,4 +1,4 @@
-"""`retrieve_act_memories`（task 层）：查本 task 的全部 ActMemory → `task_ctx.act_memories`。
+"""`read_task_working_set`（task 层）：查本 task 的全部 ActMemory → `task_ctx.working_set`。
 
 task 只读**直属下一级**的记忆（本 task 按过的键）：决策、判定、
 收尾的标记与蒸馏都取全部。排在两个 store 之后，所以上一键刚写的那条也在里面。
@@ -22,14 +22,14 @@ from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
 
 
-def retrieve_act_memories(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
-    """取这一局的 ActMemory，按 `task_id` 章筛出本 task 的，写 `task_ctx.act_memories`。
+def read_task_working_set(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
+    """取这一局的 ActMemory，按 `task_id` 章筛出本 task 的，写 `task_ctx.working_set`。
 
     记一条 `read_act_memory`（`refs` 只包含本 task 的条目）；双时刻定案
     （2026-09-27）：检索操作前后取时，进封套做排序与延迟统计的依据。
     """
     deps = runtime.context
-    ep, task_id = state.episode_id, state.task.task_id
+    ep, task_id = state.episode_id, state.task_id
     t0 = time.time()
     entries = [
         ActMemory.model_validate(item.payload)
@@ -52,7 +52,7 @@ def retrieve_act_memories(state: TaskState, runtime: Runtime[TaskRuntime]) -> di
             ended_at=t1,
         )
     )
-    return {"task_ctx": state.task_ctx.model_copy(update={"act_memories": mine})}
+    return {"task_ctx": state.task_ctx.model_copy(update={"working_set": mine})}
 
 
-__all__ = ["retrieve_act_memories"]
+__all__ = ["read_task_working_set"]

@@ -37,7 +37,7 @@ def get_action_space(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[st
             meta={
                 "source": "get_action_space",
                 "episode_id": state.episode_id,
-                "task_id": state.task.task_id,
+                "task_id": state.task_id,
                 "step": state.step + 1,
             },
             names=space.names,

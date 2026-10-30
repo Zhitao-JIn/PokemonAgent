@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "进门",
-        "criteria": "地图改变"
+        "success_criteria": "地图改变"
       }
     ],
     "obs": {
@@ -260,7 +260,7 @@
     "memories": [],
     "last_result": "walk_to → completed：到门口",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

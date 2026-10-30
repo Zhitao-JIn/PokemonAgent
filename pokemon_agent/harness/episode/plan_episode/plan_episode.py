@@ -1,8 +1,8 @@
 """L1 原子采纳任务表规划；已有待办仍可修订，无待办交 judge。
 
-`loop.freeze_episode_plan` 打开时整段拆解退场（`_frozen`）：不调 decomposer、不问人审、
+`loop.eval_freeze_episode_plan` 打开时整段拆解退场（`_frozen`）：不调 decomposer、不问人审、
 不写拆解账、不占拆解轮数，只按 `begin_episode` 装好的表逐条派发；任一条判负即
-`FROZEN_ITEM_FAILED` 收尾，表跑光则沿用 `DECOMPOSITIONS_EXHAUSTED`。
+`EVAL_FROZEN_ITEM_FAILED` 收尾，表跑光则沿用 `DECOMPOSITIONS_EXHAUSTED`。
 """
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ from typing import Any
 from langgraph.runtime import Runtime
 from pydantic import BaseModel
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
@@ -22,7 +22,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, ReviewMark, TaskEntry, Termination
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, ReviewMark, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
 from ...budget_nodes import stopped_updates
@@ -49,7 +49,7 @@ class Elicited(BaseModel):
 def plan_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
     """消费本次完整请求并返回结果；失败保留调用账，输入不被修改。"""
     deps = runtime.context
-    if deps.config.loop.freeze_episode_plan:
+    if deps.config.loop.eval_freeze_episode_plan:
         return _frozen(state, deps)
     meta = {
         "source": "plan_episode",
@@ -84,10 +84,10 @@ def _frozen(state: EpisodeRunState, deps: EpisodeRuntime) -> dict[str, Any]:
     后置条件：只可能是三种增量之一——机械收尾（任一条判负 / 表已无待办）或"有 PENDING，
     交给 `act`"；本函数从不改表，冻结层没有修订、重开与重试。
     """
-    assert state.tasks, "freeze_episode_plan needs a non-empty task table"
+    assert state.tasks, "eval_freeze_episode_plan needs a non-empty task table"
     if any(_is_judged_failed(entry) for entry in state.tasks):
         return stopped_updates(
-            state, deps, "episode", "plan_episode", Termination.FROZEN_ITEM_FAILED
+            state, deps, "episode", "plan_episode", Termination.EVAL_FROZEN_ITEM_FAILED
         )
     if not any(entry.status is EntryStatus.PENDING for entry in state.tasks):
         return stopped_updates(
@@ -96,7 +96,7 @@ def _frozen(state: EpisodeRunState, deps: EpisodeRuntime) -> dict[str, Any]:
     return {"judge_trigger": "normal"}
 
 
-def _is_judged_failed(entry: TaskEntry) -> bool:
+def _is_judged_failed(entry: PlanEntry) -> bool:
     """这一条是不是已经判负（冻结表里出现即为样本失败）。"""
     return entry.status in (EntryStatus.FAILED, EntryStatus.ABANDONED)
 
@@ -111,9 +111,9 @@ def _adopt(
 ) -> dict[str, Any]:
     """整版采纳后分配逻辑身份，记录修订与最终顺序。"""
     # 步骤 2：编 task_id 与版次，记结论，追加进表。
-    tasks = _to_tasks(proposal, state.goal.task_id, len(state.tasks))
+    tasks = _to_tasks(proposal, state.goal.goal_id, len(state.tasks))
     version = max((entry.round for entry in state.tasks), default=0) + 1
-    entries = [TaskEntry(entry_id=t.task_id, task=t, round=version) for t in tasks]
+    entries = [PlanEntry(goal=goal, round=version) for goal in tasks]
     table, order = apply_planning(state.tasks, entries, proposal, state.execution_order)
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(
@@ -228,9 +228,9 @@ def _request(
         execution_order=state.execution_order,
         goal=current_goal(state),
         observation=state.ep_ctx.observation,
-        task_memories=state.ep_ctx.task_memories,
+        task_memories=state.ep_ctx.working_set,
         task_table=state.tasks,
-        episode_index=state.ep_ctx.episode_index,
+        episode_background=state.ep_ctx.background,
         knowledge=current_knowledge(state),
         max_tasks=min(
             deps.config.loop.episode_max_tasks_per_plan,
@@ -239,7 +239,7 @@ def _request(
         last_judge=state.last_judge,
         human_note=note,
     )
-    req.task_memories = state.ep_ctx.task_memories
+    req.task_memories = state.ep_ctx.working_set
     return req
 
 
@@ -277,11 +277,11 @@ def _ask(
     return resp
 
 
-def _to_tasks(decomposition: Decomposition, goal_id: str, existing: int) -> list[Task]:
+def _to_tasks(decomposition: Decomposition, goal_id: str, existing: int) -> list[Goal]:
     """模型方言 → `Task`：身份按 `{goal_id}-t{n}` 编，`n` 接着表里已有的条数往下数。"""
     return [
-        Task(
-            task_id=f"{goal_id}-t{existing + offset + 1}",
+        Goal(
+            goal_id=f"{goal_id}-t{existing + offset + 1}",
             goal=planned.goal,
             success_criteria=planned.success_criteria,
             max_steps=planned.max_steps,

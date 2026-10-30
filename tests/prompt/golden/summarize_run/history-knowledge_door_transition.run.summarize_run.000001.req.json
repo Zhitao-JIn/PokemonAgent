@@ -8,12 +8,11 @@
     "run_goal": "依次完成：绕到建筑门口，走进去",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_door_transition",
+        "goal": {
+          "goal_id": "knowledge_door_transition",
           "goal": "绕到建筑门口，走进去",
           "success_criteria": "scene 是 indoor",
-          "max_steps": 15,
-          "initial_state_hint": "野外建筑门口，scene=field overlay=none"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

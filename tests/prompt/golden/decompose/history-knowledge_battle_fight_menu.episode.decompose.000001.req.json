@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "在行动菜单里选 FIGHT，打开招式列表",
-      "criteria": "overlay 是 choice，且 options 是招式名（不再是 FIGHT / PKMN / ITEM / RUN）"
+      "success_criteria": "overlay 是 choice，且 options 是招式名（不再是 FIGHT / PKMN / ITEM / RUN）"
     },
     "observation": {
       "step": 0,
@@ -117,7 +117,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

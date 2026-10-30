@@ -26,7 +26,7 @@ class CaptureRow(BaseModel):
     sample_id: str
     scene: str
     task_goal: str
-    task_criteria: str
+    task_success_criteria: str
     request: str
     context: str
 
@@ -37,7 +37,7 @@ class ReviewRow(BaseModel):
     case_id: str
     scene: str
     goal: str
-    criteria: str
+    success_criteria: str
     request: str
     context: str
     status: str
@@ -65,7 +65,10 @@ def read_request(batch: Path, row: CaptureRow) -> FromHarnessToBrainToolChooseOn
         raise ValueError(f"{row.id}: 感知与请求不一致")
     if row.scene != req.obs.scene or req.space.scene != req.obs.scene:
         raise ValueError(f"{row.id}: 场合不一致")
-    if (row.task_goal, row.task_criteria) != (req.goals[-1].goal, req.goals[-1].criteria):
+    if (row.task_goal, row.task_success_criteria) != (
+        req.goals[-1].goal,
+        req.goals[-1].success_criteria,
+    ):
         raise ValueError(f"{row.id}: task 目标不一致")
     if not sense.get("frame") or not any(req.space.mask.values()):
         raise ValueError(f"{row.id}: 缺图或动作空间为空")
@@ -110,7 +113,7 @@ def build_drafts(batch: Path, *, case_prefix: str = "") -> tuple[list[ChooseCase
                 case_id=row.id,
                 scene=row.scene,
                 goal=row.task_goal,
-                criteria=row.task_criteria,
+                success_criteria=row.task_success_criteria,
                 request=row.request,
                 context=row.context,
                 status=(

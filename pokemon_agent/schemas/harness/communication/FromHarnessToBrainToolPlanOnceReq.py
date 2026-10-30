@@ -8,7 +8,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Goal
-from pokemon_agent.schemas.harness.domain import GoalEntry, JudgeFeedback
+from pokemon_agent.schemas.harness.domain import JudgeFeedback, PlanEntry
 from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowance
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
 from pokemon_agent.world import TaskObservation
@@ -22,7 +22,7 @@ class FromHarnessToBrainToolPlanOnceReq(BaseModel):
         每一行带自己的 `status`/`attempts`/`note`/`overturned`——模型据此看见
         "哪些做过了、成没成、为什么没成"。
     details：本 run 全部局，按执行顺序，与 judge·L0 共用同一份详情。
-    run_index：过往 run 的一行背景，不含本 run，不限定 run_goal。
+    run_background：过往 run 的一行背景，不含本 run，不限定 run_goal。
     knowledge：本圈检索到的领域知识全文。
     observation：本圈 RAM 当前画面；尚未取得时为 None。
     last_judge：判定员上一次对 run 目标的看法，及人是否推翻、推翻理由；还没判过为 None。
@@ -37,11 +37,11 @@ class FromHarnessToBrainToolPlanOnceReq(BaseModel):
     remaining_planning_rounds: int | None = None
     execution_order: list[str] = Field(default_factory=list)
     run_id: str
-    plan: list[GoalEntry]
-    details: list[EpisodeMemory] = Field(
+    plan: list[PlanEntry]
+    episode_memories: list[EpisodeMemory] = Field(
         default_factory=list, description="本 run 全部局，与 judge·L0 同一份"
     )
-    run_index: list[RunMemory] = Field(
+    run_background: list[RunMemory] = Field(
         default_factory=list, description="过往 run 的一行背景，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list)

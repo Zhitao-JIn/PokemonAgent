@@ -8,12 +8,11 @@
     "run_goal": "依次完成：让护士把队伍治好",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_pokemon_center_heal",
+        "goal": {
+          "goal_id": "knowledge_pokemon_center_heal",
           "goal": "让护士把队伍治好",
           "success_criteria": "对话框里出现治疗完成文字（如 We hope to see you again!）",
-          "max_steps": 15,
-          "initial_state_hint": "宝可梦中心护士前，队伍至少一只受伤"
+          "max_steps": 15
         },
         "status": "abandoned",
         "attempts": 1,
@@ -22,12 +21,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_pokemon_center_heal-1",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_pokemon_center_heal-1",
           "goal": "从当前地图41的室内走到宝可梦中心护士台前并让护士治疗队伍",
           "success_criteria": "画面出现护士对话与治疗完成文字（如 We hope to see you again!），队伍恢复",
-          "max_steps": 8,
-          "initial_state_hint": ""
+          "max_steps": 8
         },
         "status": "abandoned",
         "attempts": 1,
@@ -36,12 +34,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_pokemon_center_heal-2",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_pokemon_center_heal-2",
           "goal": "从地图41室内当前位置走到宝可梦中心护士台前（找到柜台后的护士并与其对话）",
           "success_criteria": "画面出现护士对话文字（如 Welcome to the POKéMON CENTER! 或 Shall we heal your POKéMON?）",
-          "max_steps": 6,
-          "initial_state_hint": ""
+          "max_steps": 6
         },
         "status": "failed",
         "attempts": 1,
@@ -50,12 +47,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_pokemon_center_heal-3",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_pokemon_center_heal-3",
           "goal": "在护士对话中选择治疗选项，让护士把队伍治好",
           "success_criteria": "画面出现治疗完成文字（如 We hope to see you again! 或队伍已恢复的提示）",
-          "max_steps": 4,
-          "initial_state_hint": ""
+          "max_steps": 4
         },
         "status": "pending",
         "attempts": 0,

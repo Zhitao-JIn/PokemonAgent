@@ -66,7 +66,7 @@ class ReviewedRecord(BaseModel):
     decision: Decision
     scene: str
     goal: str
-    criteria: str
+    success_criteria: str
     evidence: ReviewEvidence
     reviewer: Literal["codex_ram_review"] = "codex_ram_review"
     full_action_set_verified: Literal[False] = False
@@ -118,7 +118,7 @@ def apply_review(
             sample_id=raw["case_id"].split("/")[-2],
             scene=raw["scene"],
             task_goal=raw["goal"],
-            task_criteria=raw["criteria"],
+            task_success_criteria=raw["success_criteria"],
             request=raw["request"],
             context=raw["context"],
         )
@@ -136,7 +136,7 @@ def apply_review(
                 decision=decision,
                 scene=row.scene,
                 goal=row.task_goal,
-                criteria=row.task_criteria,
+                success_criteria=row.task_success_criteria,
                 evidence=evidence_for(batch, row),
             )
         )

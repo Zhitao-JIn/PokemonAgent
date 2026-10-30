@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "若出现对话则按 a 推进，直到商店菜单出现",
-      "criteria": "屏幕出现 BUY / SELL / QUIT 选项列表"
+      "success_criteria": "屏幕出现 BUY / SELL / QUIT 选项列表"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 6,
@@ -593,9 +593,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

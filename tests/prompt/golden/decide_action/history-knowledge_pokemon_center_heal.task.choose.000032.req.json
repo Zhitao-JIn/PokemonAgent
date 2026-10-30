@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "从 x=3 y=3 走到门 x=3 y=7 并进去",
-        "criteria": "map_id 不再是 41"
+        "success_criteria": "map_id 不再是 41"
       }
     ],
     "obs": {
@@ -1189,7 +1189,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

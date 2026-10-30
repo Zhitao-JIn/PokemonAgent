@@ -102,14 +102,14 @@ def memory_blocks(params: JudgeParams, compose: Compose) -> list[str]:
     blocks += [
         _LABELS["L004"].format(m.episode_id, _record(m, compose)) for m in params.episode_memories
     ]
-    if params.task_index:
-        rows = "\n".join(_index(memory, compose) for memory in params.task_index)
+    if params.task_background:
+        rows = "\n".join(_index(memory, compose) for memory in params.task_background)
         blocks.append(_LABELS["L005"].format(rows))
-    if params.episode_index:
-        rows = "\n".join(_index(memory, compose) for memory in params.episode_index)
+    if params.episode_background:
+        rows = "\n".join(_index(memory, compose) for memory in params.episode_background)
         blocks.append(_LABELS["L006"].format(rows))
-    if params.run_index:
-        rows = "\n".join(_index(memory, compose) for memory in params.run_index)
+    if params.run_background:
+        rows = "\n".join(_index(memory, compose) for memory in params.run_background)
         blocks.append(_LABELS["L007"].format(rows))
     if params.observation is not None:
         blocks.append(
@@ -153,9 +153,9 @@ def _indices(params: JudgeParams, compose: Compose) -> str:
     """各层背景索引保持原有逐行渲染与来源提示。"""
     blocks: list[str] = []
     for entries, label in (
-        (params.task_index, "L005"),
-        (params.episode_index, "L006"),
-        (params.run_index, "L007"),
+        (params.task_background, "L005"),
+        (params.episode_background, "L006"),
+        (params.run_background, "L007"),
     ):
         if entries:
             blocks.append(_LABELS[label].format("\n".join(_index(m, compose) for m in entries)))
@@ -164,10 +164,10 @@ def _indices(params: JudgeParams, compose: Compose) -> str:
 
 def _executed(params: JudgeParams, compose: Compose) -> str:
     """只放执行历史；逐键序列及两级蒸馏记忆的全文与顺序保留。"""
-    steps = _sequence(params.history, compose)
+    steps = _sequence(params.act_memories, compose)
     blocks = [
         _LABELS["L009"].format(entry.step, rendered)
-        for entry, rendered in zip(params.history, steps, strict=True)
+        for entry, rendered in zip(params.act_memories, steps, strict=True)
     ]
     blocks += [_LABELS["L003"].format(m.task_id, _record(m, compose)) for m in params.task_memories]
     blocks += [
@@ -221,4 +221,4 @@ def assemble(params: JudgeParams, compose: Compose) -> str:
 
 def history(params: JudgeParams, compose: Compose) -> list[str]:
     """BrainPort 仍接收完整单条历史与上层记忆块。"""
-    return _records(params.history, "plain", compose) + memory_blocks(params, compose)
+    return _records(params.act_memories, "plain", compose) + memory_blocks(params, compose)

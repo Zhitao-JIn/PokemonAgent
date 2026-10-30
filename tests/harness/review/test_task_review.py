@@ -11,7 +11,7 @@ from _harness_fixtures.prompt_text import index_text
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
-from pokemon_agent.brain import Action, ActionSegment, Task
+from pokemon_agent.brain import Action, ActionSegment, Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.review_and_judge import review_and_judge
@@ -102,14 +102,14 @@ def _state() -> TaskState:
         for i in (1, 2)
     ]
     return TaskState(
-        entry_id=(Task(task_id="t1", goal="进门", success_criteria="在屋内", max_steps=5)).task_id,
+        task_id=(Goal(goal_id="t1", goal="进门", success_criteria="在屋内", max_steps=5)).goal_id,
         run_id="r1",
         episode_id="ep1",
         total_acts=0,
         step=2,
         knowledge=["门需要确认"],
         task_ctx=TaskContext(
-            task_index=[
+            background=[
                 TaskMemory(
                     run_id="r1",
                     episode_id="ep1",
@@ -125,12 +125,12 @@ def _state() -> TaskState:
                     index={"headline": "", "keys": [], "evidence": []},
                 )
             ],
-            task_index_loaded=True,
+            background_loaded=True,
             observation=observation,
             action_space=ActionSpace(names=["up"]),
-            act_memories=history,
+            working_set=history,
         ),
-        task=Task(task_id="t1", goal="进门", success_criteria="在屋内", max_steps=5),
+        goal=Goal(goal_id="t1", goal="进门", success_criteria="在屋内", max_steps=5),
     )
 
 
@@ -167,7 +167,7 @@ def test_enabled_task_graph_uses_the_injected_reviewer(tmp_path: Path) -> None:
 
     requests = [req for req in reviewer.requests if req.context.layer == "task"]
     assert requests
-    assert all(req.context.task_id and req.context.brain_input.history for req in requests)
+    assert all(req.context.task_id and req.context.brain_input.act_memories for req in requests)
     assert all(req.context.layer != "task" for req in reviewer.injections)
 
 
@@ -205,7 +205,7 @@ def test_task_review_context_carries_task_judge_req(tmp_path: Path) -> None:
     assert ctx.layer == "task" and ctx.task_id == "t1"
     assert ctx.goals is None and ctx.tasks is None
     assert ctx.brain_input is judger.requests[0]
-    assert ctx.brain_input.history is state.task_ctx.act_memories
+    assert ctx.brain_input.act_memories is state.task_ctx.working_set
     assert ctx.step == state.step + 1 and ctx.fail_streak == state.stall_count
     assert frames_of(ctx.brain_input) == [
         ("t1 第 1 键前帧", "data:image/png;base64,A"),
@@ -214,7 +214,7 @@ def test_task_review_context_carries_task_judge_req(tmp_path: Path) -> None:
     text = "\n\n".join(context_text(ctx, section) for section in context_sections(ctx))
     assert "data:image" not in text
     assert "图 2 张，用 brain-frames 查看" in text
-    assert index_text(ctx.brain_input.task_index[0]) in text
+    assert index_text(ctx.brain_input.task_background[0]) in text
     assert "背景全文不应展开" not in text
     for changes in ({"task_id": None}, {"goals": []}, {"tasks": []}):
         with pytest.raises(ValidationError):

@@ -53,7 +53,7 @@ def test_aggregate_usage_wallclock_and_bounds() -> None:
         _event(
             "episode_start",
             1,
-            EpisodeStartContent(goal_id="g", goal="g", success_criteria="c", max_steps=5),
+            EpisodeStartContent(episode_goal_id="g", goal="g", success_criteria="c", max_steps=5),
         ),  # fmt: skip
         _event("act_call", 2, {"key": "a"}),
         _event(

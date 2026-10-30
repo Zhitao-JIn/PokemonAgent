@@ -26,7 +26,7 @@ def replanned_stream(*later_frames: ParsedEvent) -> RunStream:
     """原目标第一局未换图，后续局在同一 run 内执行新目标。"""
     first = stream(frame(1, map_id=1), frame(2, map_id=1))
     next_goal = EpisodeStartContent(
-        goal_id="plan-r-1", goal="换一条路线", success_criteria="进入建筑", max_steps=4
+        episode_goal_id="plan-r-1", goal="换一条路线", success_criteria="进入建筑", max_steps=4
     )
     start = in_replanned_episode(_event("episode_start", 3, next_goal))
     return RunStream(
@@ -37,7 +37,7 @@ def replanned_stream(*later_frames: ParsedEvent) -> RunStream:
 def started_episode(episode_id: str, goal_id: str, n: int) -> ParsedEvent:
     """在指定局上放一条开局账；目标 id 由 planner 新建。"""
     content = EpisodeStartContent(
-        goal_id=goal_id, goal="换一条路线", success_criteria="进入建筑", max_steps=4
+        episode_goal_id=goal_id, goal="换一条路线", success_criteria="进入建筑", max_steps=4
     )
     return in_episode(episode_id, _event("episode_start", n, content))
 

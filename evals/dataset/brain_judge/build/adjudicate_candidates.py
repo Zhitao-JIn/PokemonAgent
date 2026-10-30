@@ -19,11 +19,11 @@ class Adjudication:
 
 def _observations(row: dict[str, Any]) -> list[tuple[str, dict[str, Any], dict[str, Any]]]:
     observations = []
-    for index, memory in enumerate(row["request"]["history"]):
+    for index, memory in enumerate(row["request"]["act_memories"]):
         for side in ("before", "after"):
             state = memory.get(side) or {}
             observations.append(
-                (f"request.history[{index}].{side}", state, state.get("facts") or {})
+                (f"request.act_memories[{index}].{side}", state, state.get("facts") or {})
             )
     return observations
 
@@ -35,8 +35,8 @@ def _coordinates(where: object) -> tuple[int, int] | None:
     return (int(match.group(1)), int(match.group(2))) if match else None
 
 
-def _facing(criteria: str) -> str | None:
-    match = re.search(r"facing\s*(?:为|朝)\s*(north|south|east|west|北|南|东|西)", criteria)
+def _facing(success_criteria: str) -> str | None:
+    match = re.search(r"facing\s*(?:为|朝)\s*(north|south|east|west|北|南|东|西)", success_criteria)
     if match is None:
         return None
     return {"北": "north", "南": "south", "东": "east", "西": "west"}.get(
@@ -50,12 +50,12 @@ def _decision(
     summary: str,
     locator: str | None = None,
 ) -> Adjudication:
-    criteria = row["criteria"]
+    success_criteria = row["success_criteria"]
     family = row["goal_family"]
     mode: str | None = None
     if not achieved:
-        if "where" in criteria or "相邻" in criteria:
-            target = re.search(r"x=(\d+)\s+y=(\d+)", criteria)
+        if "where" in success_criteria or "相邻" in success_criteria:
+            target = re.search(r"x=(\d+)\s+y=(\d+)", success_criteria)
             target_position = (
                 (int(target.group(1)), int(target.group(2))) if target is not None else None
             )
@@ -63,15 +63,19 @@ def _decision(
                 _coordinates(facts.get("where")) == target_position
                 for _, _, facts in _observations(row)
             )
-            mode = "near_miss" if near_target and _facing(criteria) else "wrong_map_or_location"
-        elif "投球" in criteria or "精灵球" in criteria:
+            mode = (
+                "near_miss"
+                if near_target and _facing(success_criteria)
+                else "wrong_map_or_location"
+            )
+        elif "投球" in success_criteria or "精灵球" in success_criteria:
             partial_throw = any(
                 facts.get("cursor") in {"POKé BALL", "POKEMON BALL", "POKéMON BALL"}
                 or "all right!" in str(facts.get("dialog_text", "")).lower()
                 for _, _, facts in _observations(row)
             )
             mode = "near_miss" if partial_throw else "required_state_missing"
-        elif "店员" in criteria or "对话框" in criteria:
+        elif "店员" in success_criteria or "对话框" in success_criteria:
             has_partial_dialogue = any(
                 "shop" in str(facts.get("dialog_text", "")).lower()
                 for _, _, facts in _observations(row)
@@ -90,31 +94,34 @@ def _decision(
     return Adjudication(
         achieved=achieved,
         negative_mode=mode,
-        evidence_locator=locator or "request.history",
+        evidence_locator=locator or "request.act_memories",
         evidence_summary=summary,
     )
 
 
 def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
     """依据当前状态或历史中已发生的目标事件裁定一条非机械样本。"""
-    criteria = row["criteria"]
+    success_criteria = row["success_criteria"]
     observations = _observations(row)
     if not observations:
         raise ValueError(f"{row['candidate_id']} has no request history")
 
-    if "foe_hp" in criteria:
-        threshold = re.search(r"低于\s*(\d+)", criteria)
-        last_facts = row["request"]["history"][-1].get("after", {}).get("facts", {})
+    if "foe_hp" in success_criteria:
+        threshold = re.search(r"低于\s*(\d+)", success_criteria)
+        last_facts = row["request"]["act_memories"][-1].get("after", {}).get("facts", {})
         hp = re.match(r"(\d+)", str(last_facts.get("foe_hp", "")))
         reached = bool(threshold and hp and int(hp.group(1)) < int(threshold.group(1)))
         return _decision(
             row,
             reached,
-            f"请求时最后状态 foe_hp={last_facts.get('foe_hp')!r}; criteria={criteria}",
-            f"request.history[{len(row['request']['history']) - 1}].after.facts.foe_hp",
+            (
+                f"请求时最后状态 foe_hp={last_facts.get('foe_hp')!r}; "
+                f"success_criteria={success_criteria}"
+            ),
+            f"request.act_memories[{len(row['request']['act_memories']) - 1}].after.facts.foe_hp",
         )
 
-    if "不再是 battle" in criteria or "scene 不再是 battle" in criteria:
+    if "不再是 battle" in success_criteria or "scene 不再是 battle" in success_criteria:
         was_in_battle = False
         for locator, state, facts in observations:
             dialog = str(facts.get("dialog_text", "")).lower()
@@ -136,11 +143,11 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
                 )
         return _decision(row, False, "完整请求历史中没有战斗退出状态或结束文字")
 
-    coordinates = re.search(r"x=(\d+)\s+y=(\d+)", criteria)
+    coordinates = re.search(r"x=(\d+)\s+y=(\d+)", success_criteria)
     if coordinates:
         target = (int(coordinates.group(1)), int(coordinates.group(2)))
-        facing = _facing(criteria)
-        adjacent = "相邻" in criteria and "facing" in criteria
+        facing = _facing(success_criteria)
+        adjacent = "相邻" in success_criteria and "facing" in success_criteria
         for locator, _, facts in observations:
             actual = _coordinates(facts.get("where"))
             matches_location = actual == target
@@ -162,7 +169,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
             f"完整请求历史没有达到位置 {target}" + (f" facing={facing}" if facing else ""),
         )
 
-    if "光标在 ITEM" in criteria:
+    if "光标在 ITEM" in success_criteria:
         for locator, _, facts in observations:
             if facts.get("cursor") == "ITEM" and set(facts.get("options") or []) >= {
                 "FIGHT",
@@ -175,7 +182,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
                 )
         return _decision(row, False, "完整请求历史中 ITEM 从未成为当前选项")
 
-    if "HEAL" in criteria and "CANCEL" in criteria:
+    if "HEAL" in success_criteria and "CANCEL" in success_criteria:
         for locator, _, facts in observations:
             if {"HEAL", "CANCEL"} <= set(facts.get("options") or []) and facts.get(
                 "cursor"
@@ -188,7 +195,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
                 )
         return _decision(row, False, "完整请求历史中未同时出现 HEAL/CANCEL 且光标在 HEAL")
 
-    if "店员" in criteria or "BUY / SELL / QUIT" in criteria:
+    if "店员" in success_criteria or "BUY / SELL / QUIT" in success_criteria:
         dialog_hits = [
             index
             for index, (_, _, facts) in enumerate(observations)
@@ -199,7 +206,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
             for index, (_, _, facts) in enumerate(observations)
             if set(facts.get("options") or []) & {"BUY", "SELL", "QUIT"}
         ]
-        if "且之后" in criteria or "之后出现" in criteria:
+        if "且之后" in success_criteria or "之后出现" in success_criteria:
             pair = next(((d, m) for d in dialog_hits for m in menu_hits if m > d), None)
             if pair is not None:
                 locator = observations[pair[1]][0] + ".facts.options"
@@ -217,7 +224,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
             )
         return _decision(row, False, "完整请求历史中未出现店员对话或商店选项")
 
-    if "治疗完成" in criteria or "We hope to see you again" in criteria:
+    if "治疗完成" in success_criteria or "We hope to see you again" in success_criteria:
         terms = ("see you again", "恢复", "欢迎再来")
         for locator, _, facts in observations:
             dialog = str(facts.get("dialog_text", "")).lower()
@@ -227,7 +234,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
                 )
         return _decision(row, False, "完整请求历史未出现治疗完成文字")
 
-    if "治疗进行/完成" in criteria:
+    if "治疗进行/完成" in success_criteria:
         for locator, _, facts in observations:
             dialog = str(facts.get("dialog_text", "")).lower()
             if "thank you! your pokémon are" in dialog or "have been healed" in dialog:
@@ -236,7 +243,11 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
                 )
         return _decision(row, False, "完整请求历史未出现治疗进行或完成文字")
 
-    if "投球结果" in criteria or "was caught!" in criteria or "broke free!" in criteria:
+    if (
+        "投球结果" in success_criteria
+        or "was caught!" in success_criteria
+        or "broke free!" in success_criteria
+    ):
         for locator, _, facts in observations:
             dialog = str(facts.get("dialog_text", "")).lower()
             if "was caught!" in dialog or "broke free!" in dialog:
@@ -245,7 +256,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
                 )
         return _decision(row, False, "完整请求历史没有 caught/broke free 结果文字")
 
-    if "投球" in criteria or "精灵球" in criteria or "投出球" in criteria:
+    if "投球" in success_criteria or "精灵球" in success_criteria or "投出球" in success_criteria:
         for locator, _, facts in observations:
             dialog = str(facts.get("dialog_text", "")).lower()
             if "all right!" in dialog or "broke free" in dialog or "used a poké ball" in dialog:
@@ -261,7 +272,7 @@ def adjudicate_candidate(row: dict[str, Any]) -> Adjudication:
             "已复核 CP2 建议与请求历史相符：" + str(row["evidence"][0]["summary"]),
             row["evidence"][0]["locator"],
         )
-    raise ValueError(f"unsupported criteria for {row['candidate_id']}: {criteria}")
+    raise ValueError(f"unsupported success_criteria for {row['candidate_id']}: {success_criteria}")
 
 
 __all__ = ["Adjudication", "adjudicate_candidate"]

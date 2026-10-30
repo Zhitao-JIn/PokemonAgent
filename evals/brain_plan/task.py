@@ -26,7 +26,7 @@ def brain_plan(
         dataset=[
             Sample(
                 id=case.case_id,
-                input=case.request.plan[0].task.goal if case.request.plan else case.case_id,
+                input=case.request.plan[0].goal.goal if case.request.plan else case.case_id,
                 metadata={"case": case.model_dump(mode="json")},
             )
             for case in cases

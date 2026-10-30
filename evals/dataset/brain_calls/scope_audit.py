@@ -8,7 +8,7 @@ from .dataset_contract import InputCase
 def verify_scope(case: InputCase, events: list[ParsedEvent]) -> list[str]:
     """返回不能核对的事项；已知身份不一致直接失败，不静默删记录。"""
     episode_goals = {
-        event.meta.episode_id: event.content.goal_id
+        event.meta.episode_id: event.content.episode_goal_id
         for event in events
         if event.kind == "episode_start"
     }
@@ -29,10 +29,10 @@ def verify_scope(case: InputCase, events: list[ParsedEvent]) -> list[str]:
 def _run_scope(case: InputCase) -> None:
     """L0 详情只属本 run，背景只属其他 run。"""
     request, meta = case.request, case.source.meta
-    details = request.details if case.family == "plan" else request.episode_memories
+    details = request.episode_memories
     if any(memory.run_id != meta["run_id"] for memory in details):
         raise ValueError(f"{case.case_id}: foreign run details")
-    if any(memory.run_id == meta["run_id"] for memory in request.run_index):
+    if any(memory.run_id == meta["run_id"] for memory in request.run_background):
         raise ValueError(f"{case.case_id}: current run in background")
 
 
@@ -47,9 +47,9 @@ def _episode_scope(case: InputCase, episode_goals: dict[str, str]) -> None:
         raise ValueError(f"{case.case_id}: foreign episode details")
     if any(
         memory.run_id != meta["run_id"]
-        or memory.goal_id != goal_id
+        or memory.episode_goal_id != goal_id
         or memory.episode_id == meta["episode_id"]
-        for memory in request.episode_index
+        for memory in request.episode_background
     ):
         raise ValueError(f"{case.case_id}: invalid L1 background")
 
@@ -57,7 +57,7 @@ def _episode_scope(case: InputCase, episode_goals: dict[str, str]) -> None:
 def _task_scope(case: InputCase) -> None:
     """L2 详情只属本 task；背景只属本 episode 内同目标文本的此前 task。"""
     request, meta = case.request, case.source.meta
-    memories = request.memories if case.family == "choose" else request.history
+    memories = request.memories if case.family == "choose" else request.act_memories
     if any(
         memory.task_id != meta["task_id"]
         or memory.episode_id != meta["episode_id"]
@@ -70,7 +70,7 @@ def _task_scope(case: InputCase) -> None:
         memory.episode_id != meta["episode_id"]
         or memory.task_id == meta["task_id"]
         or memory.goal != goal
-        for memory in request.task_index
+        for memory in request.task_background
     ):
         raise ValueError(f"{case.case_id}: invalid L2 background")
 
@@ -90,6 +90,6 @@ def _summary_scope(case: InputCase, episode_goals: dict[str, str]) -> None:
     if (
         case.layer == "episode"
         and request.episode_id in episode_goals
-        and request.goal_id != episode_goals[request.episode_id]
+        and request.episode_goal_id != episode_goals[request.episode_id]
     ):
         raise ValueError(f"{case.case_id}: summary goal identity mismatch")

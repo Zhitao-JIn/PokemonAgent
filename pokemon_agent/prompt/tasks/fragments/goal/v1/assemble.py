@@ -17,6 +17,6 @@ def assemble(params: GoalParams, compose: Compose) -> str:
     for index, entry in enumerate(params.entries):
         marker = _LABELS["current"] if index == params.current_index else ""
         lines.append(_LABELS["goal"].format(entry.goal, marker))
-        if entry.criteria:
-            lines.append(_LABELS["criteria"].format(entry.criteria))
+        if entry.success_criteria:
+            lines.append(_LABELS["criteria"].format(entry.success_criteria))
     return "\n".join(lines)

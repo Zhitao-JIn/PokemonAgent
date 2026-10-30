@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "买下一个买得起的商品",
-      "criteria": "对话框里出现购买成功文字（如 Here you are! Thank you!）"
+      "success_criteria": "对话框里出现购买成功文字（如 Here you are! Thank you!）"
     },
     "observation": {
       "step": 0,
@@ -105,7 +105,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

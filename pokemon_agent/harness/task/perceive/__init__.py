@@ -1,7 +1,7 @@
 """`perceive` 格（task 层）：取一帧、吸收上一键的后果，再给这一键备好动作空间。
 
     sense → detect_stall → store_step_episode_memory → close_step
-        → retrieve_act_memories → get_action_space
+        → read_task_working_set → get_action_space
 
 `sense` 每圈都取帧（RAM 档，task 层唯一取帧处）；首圈取到的就是这个 task 的开局帧。
 中间两个单元只在上一圈按过键（`action` 非空）时干活。顺序是契约：store 要
@@ -22,8 +22,8 @@ from ..task_state import TaskState
 from .close_step import close_step
 from .detect_stall import detect_stall
 from .get_action_space import get_action_space
-from .retrieve_act_memories import retrieve_act_memories
-from .retrieve_task_background import retrieve_task_background
+from .retrieve_act_memories import read_task_working_set
+from .retrieve_task_background import read_task_background
 from .sense import sense
 from .store_step_episode_memory import store_step_episode_memory
 
@@ -32,8 +32,8 @@ _UNITS = (
     detect_stall,
     store_step_episode_memory,
     close_step,
-    retrieve_act_memories,
-    retrieve_task_background,
+    read_task_working_set,
+    read_task_background,
     get_action_space,
 )
 

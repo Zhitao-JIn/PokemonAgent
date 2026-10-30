@@ -64,14 +64,14 @@ def _state() -> RunState:
     outputs = [
         EpisodeOutput(
             episode_id="r1-ep1",
-            goal_id="g1",
+            episode_goal_id="g1",
             termination=Termination.GOAL_DONE,
             tasks_used=1,
             acts_used=4,
         ),
         EpisodeOutput(
             episode_id="r1-ep2",
-            goal_id="g2",
+            episode_goal_id="g2",
             termination=Termination.STALLED,
             tasks_used=2,
             acts_used=7,
@@ -79,7 +79,7 @@ def _state() -> RunState:
     ]
     return RunState(
         run_id="r1",
-        run_goal=Goal(goal="总目标", criteria="c"),
+        run_goal=Goal(goal="总目标", success_criteria="c"),
         goals=[],
         step=2,
         episode_outputs=outputs,

@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在行动菜单里选 FIGHT，打开招式列表",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_battle_fight_menu",
+        "goal": {
+          "goal_id": "knowledge_battle_fight_menu",
           "goal": "在行动菜单里选 FIGHT，打开招式列表",
           "success_criteria": "overlay 是 choice，且 options 是招式名（不再是 FIGHT / PKMN / ITEM / RUN）",
-          "max_steps": 15,
-          "initial_state_hint": "战斗行动菜单，scene=battle overlay=choice"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,
@@ -22,12 +21,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_battle_fight_menu-1",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_battle_fight_menu-1",
           "goal": "在战斗中击败 RATTATA：选 FIGHT 打开招式列表，用攻击招式打倒对手",
           "success_criteria": "RATTATA 的 HP 归零，画面出现战斗胜利/获得经验或对手倒下",
-          "max_steps": 6,
-          "initial_state_hint": ""
+          "max_steps": 6
         },
         "status": "pending",
         "attempts": 0,

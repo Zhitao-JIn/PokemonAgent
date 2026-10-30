@@ -8,12 +8,11 @@
     "run_goal": "出发",
     "goals": [
       {
-        "task": {
-          "task_id": "goal-1",
+        "goal": {
+          "goal_id": "goal-1",
           "goal": "进门",
           "success_criteria": "地图改变",
-          "max_steps": 3,
-          "initial_state_hint": ""
+          "max_steps": 3
         },
         "status": "pending",
         "attempts": 0,

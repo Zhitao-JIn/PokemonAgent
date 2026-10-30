@@ -4,5 +4,5 @@
   "kind": "task",
   "params": "JudgeParams",
   "reason": "检查点 3：三层判定共用十块布局，执行历史先于动态反馈与现场",
-  "hash": "b88846bfc3a68fd148c6102c463684a6c76b15f1db011fad812d6f3e48f35bca"
+  "hash": "e66b5bbcea63fc37bd059f4da8b6ea5acde2f6aa1b5fc3e672c6435c669980a5"
 }

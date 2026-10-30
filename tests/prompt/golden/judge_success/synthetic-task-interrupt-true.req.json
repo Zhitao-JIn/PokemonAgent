@@ -10,9 +10,9 @@
     "trigger": "normal",
     "goal": {
       "goal": "进门",
-      "criteria": "地图改变"
+      "success_criteria": "地图改变"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 0,
@@ -133,11 +133,10 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [
+    "task_background": [
       {
         "run_id": "run-1",
         "episode_id": "ep-1",
-        "entry_id": null,
         "task_id": "task-1",
         "goal": "进门",
         "termination": "goal_done",
@@ -168,11 +167,12 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": null
       }
     ],
-    "episode_index": [],
-    "run_index": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

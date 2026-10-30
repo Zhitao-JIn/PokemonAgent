@@ -58,7 +58,9 @@ def assemble(params: SummarizeTaskParams, compose: Compose) -> str:
             _RULES.strip(),
         ]
     )
-    goal = compose("goal", GoalParams(entries=[GoalDefinition(goal=params.goal, criteria="")]))
+    goal = compose(
+        "goal", GoalParams(entries=[GoalDefinition(goal=params.goal, success_criteria="")])
+    )
     goal += "\n" + _LABELS["task_id"].format(params.task_id)
     budget = render_budgets(
         [

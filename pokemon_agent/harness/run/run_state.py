@@ -25,8 +25,8 @@ from pokemon_agent.brain.interface import RunPlan
 from pokemon_agent.schemas.harness.domain import (
     EpisodeInput,
     EpisodeOutput,
-    GoalEntry,
     JudgeFeedback,
+    PlanEntry,
     Settled,
     Termination,
 )
@@ -37,8 +37,8 @@ from pokemon_agent.world import TaskObservation
 class PlanContext(BaseModel):
     """perceive 格的产物：`plan_run` 与 `review_and_judge` 这一圈的素材。"""
 
-    details: list[EpisodeMemory] = Field(description="本 run 全部 EpisodeMemory，按执行顺序")
-    run_index: list[RunMemory] = Field(
+    working_set: list[EpisodeMemory] = Field(description="本 run 全部 EpisodeMemory，按执行顺序")
+    background: list[RunMemory] = Field(
         default_factory=list, description="过往 run 的一行背景，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list, description="本圈检索到的领域知识全文")
@@ -55,7 +55,7 @@ class RunState(Settled, BaseModel):
     run_id: str = Field(description="本 run 标识，trace 按它分组")
     campaign_id: str = Field(default=DEFAULT_CAMPAIGN_ID, description="所属 campaign 的标识")
     run_goal: Goal = Field(description="run 级总目标——review_and_judge 问模型的靶子")
-    goals: list[GoalEntry] = Field(description="目标表（表序 = 派发顺序；至多一条 RUNNING）")
+    goals: list[PlanEntry] = Field(description="目标表（表序 = 派发顺序；至多一条 RUNNING）")
 
     step: int = Field(default=0, ge=0, description="已派局数——预算判据 `step >= RUN_MAX_EPISODES`")
     fail_streak: int = Field(

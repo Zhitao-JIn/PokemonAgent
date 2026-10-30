@@ -1,4 +1,4 @@
-"""`retrieve_task_memories`（episode 层）：查本局全部 TaskMemory → `ep_ctx.task_memories`。
+"""`read_episode_working_set`（episode 层）：查本局全部 TaskMemory → `ep_ctx.working_set`。
 
 episode 只读**直属下一级**的记忆：判定、拆解、收尾的蒸馏都用这一份（按 `total_acts` 升序）。
 不读 ActMemory——按键层的细节由 task 层自己消化进 TaskMemory。
@@ -22,10 +22,10 @@ from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState
 
 
-def retrieve_task_memories(
+def read_episode_working_set(
     state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]
 ) -> dict[str, Any]:
-    """查本局全部 TaskMemory，写 `ep_ctx.task_memories`，记一条 `read_task_memory`。"""
+    """查本局全部 TaskMemory，写 episode 工作集，记一条 `read_task_memory`。"""
     deps = runtime.context
     ep, step = state.episode_id, state.step + 1  # 账面步号 = 圈号（0928 定稿）
     t0 = time.time()
@@ -49,7 +49,7 @@ def retrieve_task_memories(
             ended_at=t1,
         )
     )
-    return {"ep_ctx": state.ep_ctx.model_copy(update={"task_memories": memories})}
+    return {"ep_ctx": state.ep_ctx.model_copy(update={"working_set": memories})}
 
 
-__all__ = ["retrieve_task_memories"]
+__all__ = ["read_episode_working_set"]

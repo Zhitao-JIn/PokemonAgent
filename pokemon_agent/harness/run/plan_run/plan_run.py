@@ -1,7 +1,7 @@
 """L0 原子采纳规划，保存表与派发顺序；无待办交 judge 复判。
 
-`loop.freeze_run_plan` 打开时整段规划退场（`_frozen`）：不调 planner、不问人审、不写规划账、
-不占规划轮数，只按调用方给的表逐条派发；任一条判负即 `FROZEN_ITEM_FAILED` 收尾。
+`loop.eval_freeze_run_plan` 打开时整段规划退场（`_frozen`）：不调 planner、不问人审、不写规划账、
+不占规划轮数，只按调用方给的表逐条派发；任一条判负即 `EVAL_FROZEN_ITEM_FAILED` 收尾。
 """
 
 from typing import Any
@@ -9,7 +9,7 @@ from typing import Any
 from langgraph.runtime import Runtime
 from pydantic import BaseModel
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import RunPlan
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
@@ -21,7 +21,7 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import (
     EntryStatus,
-    GoalEntry,
+    PlanEntry,
     ReviewMark,
     Termination,
 )
@@ -46,7 +46,7 @@ class PlanDraft(BaseModel):
 def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
     """采纳整版后返回新表；无待办是正常调度状态。"""
     deps = runtime.context
-    if deps.config.loop.freeze_run_plan:
+    if deps.config.loop.eval_freeze_run_plan:
         return _frozen(state, deps)
     meta = {
         "source": "plan_run",
@@ -67,9 +67,9 @@ def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.PLAN_VERDICT,
             meta=meta,
-            pushed=[e.task.goal for e in entries],
+            pushed=[e.goal.goal for e in entries],
             updates=[
-                {"task_id": state.goals[u.index].task.task_id, "status": u.status, "note": u.note}
+                {"task_id": state.goals[u.index].goal.goal_id, "status": u.status, "note": u.note}
                 for u in proposal.updates
             ],
             why=proposal.why,
@@ -95,15 +95,15 @@ def _frozen(state: RunState, deps: RunRuntime) -> dict[str, Any]:
     后置条件：只可能是三种增量之一——机械收尾（任一条判负 / 表已无待办）或"有 PENDING，
     交给 `act`"；本函数从不改表，冻结层没有修订、重开与重试。
     """
-    assert state.goals, "freeze_run_plan needs a non-empty goal table"
+    assert state.goals, "eval_freeze_run_plan needs a non-empty goal table"
     if any(_is_judged_failed(entry) for entry in state.goals):
-        return stopped_updates(state, deps, "run", "plan_run", Termination.FROZEN_ITEM_FAILED)
+        return stopped_updates(state, deps, "run", "plan_run", Termination.EVAL_FROZEN_ITEM_FAILED)
     if not any(entry.status is EntryStatus.PENDING for entry in state.goals):
         return stopped_updates(state, deps, "run", "plan_run", Termination.PLANNING_EXHAUSTED)
     return {"judge_trigger": "normal"}
 
 
-def _is_judged_failed(entry: GoalEntry) -> bool:
+def _is_judged_failed(entry: PlanEntry) -> bool:
     """这一条是不是已经判负（冻结表里出现即为样本失败）。"""
     return entry.status in (EntryStatus.FAILED, EntryStatus.ABANDONED)
 
@@ -125,8 +125,8 @@ def _request(
         run_id=state.run_id,
         run_goal=state.run_goal,
         plan=state.goals,
-        details=ctx.details,
-        run_index=ctx.run_index,
+        episode_memories=ctx.working_set,
+        run_background=ctx.background,
         knowledge=ctx.knowledge,
         observation=state.observation,
         max_push=deps.config.loop.plan_max_new_goals,
@@ -135,7 +135,7 @@ def _request(
         execution_order=state.execution_order,
         remaining_planning_rounds=remaining,
     )
-    req.details = ctx.details
+    req.episode_memories = ctx.working_set
     return req
 
 
@@ -211,20 +211,20 @@ def _new_goal_id(state: RunState, offset: int) -> str:
     """跳过所有已用编号，初始外部目标不占生成器编号。"""
     prefix = f"plan-{state.run_id}-"
     suffixes = [
-        entry.task.task_id.removeprefix(prefix)
+        entry.goal.goal_id.removeprefix(prefix)
         for entry in state.goals
-        if entry.task.task_id.startswith(prefix)
+        if entry.goal.goal_id.startswith(prefix)
     ]
     used = max((int(suffix) for suffix in suffixes if suffix.isdigit()), default=0)
     return f"{prefix}{used + offset + 1}"
 
 
-def _new_entries(state: RunState, proposal: RunPlan) -> list[GoalEntry]:
+def _new_entries(state: RunState, proposal: RunPlan) -> list[PlanEntry]:
     """采纳后才分配逻辑身份；不修改旧表。"""
     return [
-        GoalEntry(
-            task=Task(
-                task_id=_new_goal_id(state, i),
+        PlanEntry(
+            goal=Goal(
+                goal_id=_new_goal_id(state, i),
                 goal=item.goal,
                 success_criteria=item.success_criteria,
                 max_steps=item.budget.limit,

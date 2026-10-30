@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "把对话一句一句按完，直到对话框消失",
-      "criteria": "历史里出现过 dialog_text，且这一帧 overlay 不是 dialog"
+      "success_criteria": "历史里出现过 dialog_text，且这一帧 overlay 不是 dialog"
     },
     "observation": {
       "step": 0,
@@ -71,7 +71,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

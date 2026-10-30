@@ -38,7 +38,7 @@ def test_runner_releases_world_after_success_or_run_error(
             run_goal=None,
             *,
             sample_id="",
-            frozen_tasks=None,
+            eval_frozen_subgoals=None,
         ):
             assert run_id == f"eval-{sample.sample_id}"
             assert sample_id == sample.sample_id
@@ -89,7 +89,7 @@ def test_consecutive_samples_can_acquire_the_same_world(
             run_goal=None,
             *,
             sample_id="",
-            frozen_tasks=None,
+            eval_frozen_subgoals=None,
         ):
             return SimpleNamespace(
                 model_dump_json=lambda **kwargs: '{"termination":"success"}', branch="main"

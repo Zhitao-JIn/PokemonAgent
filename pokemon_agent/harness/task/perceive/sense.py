@@ -25,7 +25,7 @@ _SOURCE = "task.sense"
 def sense(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
     """取一帧（只读内存与屏幕缓冲，带场合），写观察与同帧 RAM。"""
     deps = runtime.context
-    episode_id, task_id = state.episode_id, state.task.task_id
+    episode_id, task_id = state.episode_id, state.task_id
     # 观测的 step 是局内累计键数（帧槽 / ActMemory 的键控来源）；账面步号另盖：
     # 圈号 = step + 1（dispatch 落 0、每圈取帧 +1，同圈所有账共用，0928 定稿）。
     obs_step = state.total_acts + state.step

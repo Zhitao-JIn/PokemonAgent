@@ -140,17 +140,17 @@ def _invoke(
     if method == "plan":
         Planner(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).plan(
             FromHarnessToBrainToolPlanOnceReq(
-                run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+                run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
                 run_id="r",
                 plan=[],
-                details=episodes,
+                episode_memories=episodes,
                 max_push=1,
             )
         )
     elif method == "decompose":
         Decomposer(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).decompose(
             FromHarnessToBrainToolDecomposeReq(
-                goal=Goal(goal="局目标", criteria="c"),
+                goal=Goal(goal="局目标", success_criteria="c"),
                 observation=TaskObservation(
                     facts={"overlay": "none"}, step=0, scene=TaskScene.WALK
                 ),

@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "在战斗中打开背包，选精灵球扔出去",
-      "criteria": "对话框里出现投球结果文字（如 All right! ... was caught! / Darn! The POKéMON broke free!）"
+      "success_criteria": "对话框里出现投球结果文字（如 All right! ... was caught! / Darn! The POKéMON broke free!）"
     },
     "observation": {
       "step": 0,
@@ -136,7 +136,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

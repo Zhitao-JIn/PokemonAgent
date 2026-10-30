@@ -40,7 +40,7 @@ def test_ram_metadata_and_full_json_follow_current_observation() -> None:
 
 @pytest.mark.parametrize("explicit", [False, True])
 def test_omitted_and_empty_ram_have_the_same_contract_and_prompt(explicit: bool) -> None:
-    data = {"goal": {"goal": "目标", "criteria": "判据"}}
+    data = {"goal": {"goal": "目标", "success_criteria": "判据"}}
     omitted = FromHarnessToBrainToolJudgeReq.model_validate(data)
     request = FromHarnessToBrainToolJudgeReq.model_validate(
         {**data, "ram_observations": []} if explicit else data

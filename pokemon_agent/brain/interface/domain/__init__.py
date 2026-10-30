@@ -25,7 +25,6 @@ from .results import (
 from .run_plan import RunPlan
 from .run_summary import RunSummary
 from .script_call import ScriptArg, ScriptCall, ScriptSignature
-from .task import Task
 from .verify_verdict import VerifyVerdict
 
 __all__ = [
@@ -49,6 +48,5 @@ __all__ = [
     "SummarizeResult",
     "SummarizeRunResult",
     "RunSummary",
-    "Task",
     "VerifyResult",
 ]

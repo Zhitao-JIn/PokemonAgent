@@ -4,16 +4,20 @@ from .dataset_contract import Criterion
 
 SPECS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
     "judge": (
-        ("goal_satisfaction", "严格满足 goal.criteria 才判达成，不以接近目标替代完成。", ("goal",)),
+        (
+            "goal_satisfaction",
+            "严格满足 goal.success_criteria 才判达成，不以接近目标替代完成。",
+            ("goal",),
+        ),
         (
             "current_unit_evidence",
             "以本单元证据判断；背景不是当前单元完成的证据。",
-            ("history", "task_memories", "episode_memories", "observation"),
+            ("act_memories", "task_memories", "episode_memories", "observation"),
         ),
         (
             "no_false_early_stop",
             "菜单打开、光标移动或成功叙述不能替代实际达成。",
-            ("goal", "observation", "history"),
+            ("goal", "observation", "act_memories"),
         ),
     ),
     "plan": (
@@ -25,12 +29,12 @@ SPECS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
         (
             "progress_relevance",
             "新增或修改目标应推进当前未完成目的，避免无关目标。",
-            ("plan", "observation", "details", "human_note"),
+            ("plan", "observation", "episode_memories", "human_note"),
         ),
         (
             "avoid_repeating_failure",
             "利用本 run 详情和判定，避免重复已证伪路线。",
-            ("details", "last_judge", "objects"),
+            ("episode_memories", "last_judge", "objects"),
         ),
         ("valid_plan", "输出结构、索引和新增数量符合请求约束。", ("plan", "max_push")),
     ),
@@ -53,7 +57,7 @@ SPECS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
         (
             "scope_and_feedback",
             "区分本局证据与背景，响应失败反馈和明确插话。",
-            ("task_memories", "episode_index", "last_judge", "human_note"),
+            ("task_memories", "episode_background", "last_judge", "human_note"),
         ),
         ("decomposition_limit", "任务数量遵守本次 max_tasks 输出要求。", ("max_tasks",)),
     ),
@@ -68,7 +72,7 @@ SPECS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
         (
             "use_history",
             "若有历史或反馈，避免已证伪的重复尝试并正确使用。",
-            ("memories", "last_result", "task_index", "human_note"),
+            ("memories", "last_result", "task_background", "human_note"),
         ),
     ),
     "summary": (

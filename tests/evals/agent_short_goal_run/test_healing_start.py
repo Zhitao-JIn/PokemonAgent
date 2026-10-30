@@ -100,7 +100,7 @@ def test_valid_healing_start_reaches_run_after_perception(
             run_goal=None,
             *,
             sample_id="",
-            frozen_tasks=None,
+            eval_frozen_subgoals=None,
         ):
             events.append("run")
             return SimpleNamespace(

@@ -20,7 +20,7 @@ import pytest
 from _harness_fixtures.app_config import app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
-from pokemon_agent.brain import Goal, RunPlan, Task
+from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import ParsedEvent, TraceTool, parse
 from pokemon_agent.direct.trace.content import EpisodeStartContent, RunStartContent
 from pokemon_agent.harness import RunHarness, RunRuntime
@@ -41,7 +41,7 @@ from pokemon_agent.trace import LocalTrace
 from pokemon_agent.world import TaskObservation, TaskScene
 
 RUN_ID = "r-split"
-RUN_GOAL = Goal(goal="和两位不同的 NPC 各说一次话", criteria="两位 NPC 都开过口")
+RUN_GOAL = Goal(goal="和两位不同的 NPC 各说一次话", success_criteria="两位 NPC 都开过口")
 
 
 class _Planner:
@@ -148,7 +148,7 @@ def _harness(
         verdict = script[len(seen) - 1] if len(seen) <= len(script) else True
         return EpisodeOutput(
             episode_id=episode_input.episode_id,
-            goal_id=episode_input.goal.task_id,
+            episode_goal_id=episode_input.goal.goal_id,
             termination=Termination.GOAL_DONE if verdict else Termination.BUDGET_EXHAUSTED,
             tasks_used=1,
             acts_used=3,
@@ -179,7 +179,7 @@ def _events(tmp_path: pathlib.Path) -> list[ParsedEvent]:
 
 def _episode_goal_ids(events: list[ParsedEvent]) -> list[str]:
     return [
-        event.content.goal_id
+        event.content.episode_goal_id
         for event in events
         if event.kind == "episode_start" and isinstance(event.content, EpisodeStartContent)
     ]
@@ -210,7 +210,7 @@ def test_missing_both_a_goal_table_and_a_run_goal_is_a_contract_violation(
 
 def test_the_old_path_still_derives_the_run_goal_from_the_table(tmp_path, monkeypatch) -> None:
     """`goals` 非空、`run_goal` 缺省：仍按表文字拼总目标。"""
-    task = Task(task_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3)
+    task = Goal(goal_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3)
     harness, _game = _harness(
         tmp_path, monkeypatch, planner=_Planner(new_goals=()), judger=_Judger(done_on=1)
     )
@@ -237,7 +237,10 @@ def test_run_start_renders_and_parses_with_an_empty_goal_table(tmp_path, monkeyp
         event.content for event in _events(tmp_path) if isinstance(event.content, RunStartContent)
     )
     assert run_start.goals == [] and run_start.success_criteria == []
-    assert (run_start.run_goal, run_start.run_criteria) == (RUN_GOAL.goal, RUN_GOAL.criteria)
+    assert (run_start.run_goal, run_start.run_criteria) == (
+        RUN_GOAL.goal,
+        RUN_GOAL.success_criteria,
+    )
 
 
 def test_a_planner_that_never_adds_goals_ends_at_planning_exhaustion(tmp_path, monkeypatch) -> None:

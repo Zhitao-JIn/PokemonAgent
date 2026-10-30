@@ -27,7 +27,7 @@ def review_and_judge(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[st
     meta = {
         "source": _SOURCE,
         "episode_id": state.episode_id,
-        "task_id": state.task.task_id,
+        "task_id": state.task_id,
         "step": state.step + 1,
     }
     termination = mechanical_termination(
@@ -51,7 +51,7 @@ def review_and_judge(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[st
                     layer="task",
                     run_id=state.run_id,
                     episode_id=state.episode_id,
-                    task_id=state.task.task_id,
+                    task_id=state.task_id,
                     brain_input=req,
                     step=meta["step"],
                     fail_streak=state.stall_count,
@@ -70,13 +70,13 @@ def _request(state: TaskState) -> FromHarnessToBrainToolJudgeReq:
     """只装本 task 的目标、全部动作、背景与知识；绑定原始只读 history。"""
     req = FromHarnessToBrainToolJudgeReq(
         ram_observations=[],
-        goal=Goal(goal=state.task.goal, criteria=state.task.success_criteria),
-        history=state.task_ctx.act_memories,
+        goal=Goal(goal=state.goal.goal, success_criteria=state.goal.success_criteria),
+        act_memories=state.task_ctx.working_set,
         allow_interrupt=True,
-        task_index=state.task_ctx.task_index,
+        task_background=state.task_ctx.background,
         knowledge="\n\n".join(state.knowledge),
     )
-    req.history = state.task_ctx.act_memories
+    req.act_memories = state.task_ctx.working_set
     return req
 
 
@@ -99,7 +99,7 @@ def _finish(
         deps.trace,
         source=_SOURCE,
         episode_id=state.episode_id,
-        task_id=state.task.task_id,
+        task_id=state.task_id,
         step=state.step + 1,
         termination=termination,
         decision=verdict.decision if verdict is not None else None,

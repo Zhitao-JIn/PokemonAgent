@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "在战斗行动菜单中按 right 把光标从 FIGHT 移到 RUN",
-        "criteria": "光标显示为 RUN（选项仍为 FIGHT/PKMN/ITEM/RUN，场景仍为 battle）"
+        "success_criteria": "光标显示为 RUN（选项仍为 FIGHT/PKMN/ITEM/RUN，场景仍为 battle）"
       }
     ],
     "obs": {
@@ -244,7 +244,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

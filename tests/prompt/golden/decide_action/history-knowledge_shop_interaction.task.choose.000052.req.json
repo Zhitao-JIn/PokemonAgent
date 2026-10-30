@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "从 x=4 y=5 走到 x=5 y=5（店员正下方一格）",
-        "criteria": "where 显示 x=5 y=5"
+        "success_criteria": "where 显示 x=5 y=5"
       }
     ],
     "obs": {
@@ -153,7 +153,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

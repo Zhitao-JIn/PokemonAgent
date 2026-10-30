@@ -20,7 +20,7 @@ def settle_task_error(
     source：接住异常的位置（`"episode.act"`），
         记进 `task_error` 的 `meta.source`。
     """
-    task_id = task_input.task.task_id
+    task_id = task_input.task_id
     presses = sum(
         1
         for ev in deps.trace.read_events(
@@ -43,7 +43,7 @@ def settle_task_error(
     if not isinstance(exc, AgentError):
         raise exc
     return TaskOutput(
-        entry_id=task_input.entry_id,
+        task_goal_id=task_input.goal.goal_id,
         task_id=task_id,
         termination=Termination.ERROR,
         judge_reason="这个 task 抛错，未经判定",

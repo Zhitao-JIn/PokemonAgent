@@ -100,7 +100,7 @@ def leave_chapter(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
         runtime.context,
         run_id=state.run_id,
         run_goal=state.run_goal,
-        episode_goal_id=state.goal.task_id,
+        episode_goal_id=state.goal.goal_id,
         episode_id=state.episode_id,
         goal=state.goal.goal,
         termination=state.termination,

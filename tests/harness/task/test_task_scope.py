@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from _harness_fixtures.app_config import app_config
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Action, ActionSegment, Task
+from pokemon_agent.brain import Action, ActionSegment, Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.review_and_judge import review_and_judge
@@ -64,15 +64,15 @@ def _state() -> TaskState:
         for index in range(10)
     ]
     return TaskState(
-        entry_id=(Task(task_id="t1", goal="去门口", success_criteria="c", max_steps=12)).task_id,
+        task_id=(Goal(goal_id="t1", goal="去门口", success_criteria="c", max_steps=12)).goal_id,
         run_id="r1",
         episode_id="e1",
         total_acts=0,
         step=10,
-        task=Task(task_id="t1", goal="去门口", success_criteria="c", max_steps=12),
+        goal=Goal(goal_id="t1", goal="去门口", success_criteria="c", max_steps=12),
         knowledge=["知识一：门需要确认", "知识二：朝向要正确"],
         task_ctx=TaskContext(
-            act_memories=memories,
+            working_set=memories,
             observation=TaskObservation(facts={"overlay": "none"}, step=10, scene=TaskScene.WALK),
             action_space=ActionSpace(names=["up"]),
         ),
@@ -101,10 +101,12 @@ def test_plan_task_and_task_judge_read_all_act_memories(tmp_path: Path) -> None:
 
     choose, judge = _requests(state, tmp_path)
 
-    assert len(choose.memories) == len(judge.history) == 10
-    assert choose.memories == judge.history == state.task_ctx.act_memories
-    assert all(left is right for left, right in zip(choose.memories, judge.history, strict=True))
-    assert choose.task_index == judge.task_index == state.task_ctx.task_index
+    assert len(choose.memories) == len(judge.act_memories) == 10
+    assert choose.memories == judge.act_memories == state.task_ctx.working_set
+    assert all(
+        left is right for left, right in zip(choose.memories, judge.act_memories, strict=True)
+    )
+    assert choose.task_background == judge.task_background == state.task_ctx.background
 
 
 def test_judgement_carries_knowledge_for_the_task_layer(tmp_path: Path) -> None:

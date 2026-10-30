@@ -8,7 +8,7 @@ from _harness_fixtures.prompt_text import observation_text
 from _harness_fixtures.world import _Game
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Action, ActionSegment, Goal, Task
+from pokemon_agent.brain import Action, ActionSegment, Goal
 from pokemon_agent.direct.trace import parse
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.perceive.retrieve_knowledge_semantic_memory import (
@@ -60,7 +60,7 @@ def run_state(obs: TaskObservation | None = None) -> RunState:
     """本轮之前已派两局、累计十七个动作的 run 状态。"""
     return RunState(
         run_id="r1",
-        run_goal=Goal(goal="到达目标", criteria="坐标正确"),
+        run_goal=Goal(goal="到达目标", success_criteria="坐标正确"),
         goals=[],
         step=2,
         total_acts=17,
@@ -76,7 +76,7 @@ def episode_state(obs: TaskObservation | None = None) -> EpisodeRunState:
         episode_id="r1-ep1",
         step=2,
         total_acts=17,
-        goal=Task(task_id="g1", goal="到达目标", success_criteria="坐标正确", max_steps=6),
+        goal=Goal(episode_goal_id="g1", goal="到达目标", success_criteria="坐标正确", max_steps=6),
         ep_ctx=EpisodeContext(observation=obs),
     )
 
@@ -158,7 +158,7 @@ def test_scene_and_takeover_survive_json_round_trip(carrier: str) -> None:
     elif carrier == "output":
         value = EpisodeOutput(
             episode_id="r1-ep1",
-            goal_id="g1",
+            episode_goal_id="g1",
             termination=Termination.GOAL_DONE,
             tasks_used=1,
             acts_used=1,
@@ -167,7 +167,7 @@ def test_scene_and_takeover_survive_json_round_trip(carrier: str) -> None:
         restored = EpisodeOutput.model_validate_json(value.model_dump_json()).observation
     elif carrier == "decompose":
         value = FromHarnessToBrainToolDecomposeReq(
-            goal=Goal(goal="g", criteria="c"),
+            goal=Goal(goal="g", success_criteria="c"),
             observation=obs,
             max_tasks=2,
         )
@@ -224,7 +224,7 @@ def test_episode_prompt_keeps_existing_sections_after_memory_sense(tmp_path: Pat
     update = episode_sense(episode_state(), Runtime(context=fake.run_rt.episode))
     obs = update["ep_ctx"].observation
     req = FromHarnessToBrainToolDecomposeReq(
-        goal=Goal(goal="填写名字", criteria="名字为 RED"),
+        goal=Goal(goal="填写名字", success_criteria="名字为 RED"),
         observation=obs,
         max_tasks=2,
     )

@@ -37,7 +37,7 @@ def begin(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
                 "task_id": state.run_id,
                 "step": state.step,
             },
-            run_goals=[entry.task for entry in state.goals],
+            run_goals=[entry.goal for entry in state.goals],
             run_goal=state.run_goal,
         )
     )

@@ -23,11 +23,7 @@ def budget_meta(state: Any, layer: str, source: str) -> dict[str, object]:  # no
     return {
         "source": f"{layer}.{source}",
         "episode_id": state.run_id if layer == "run" else state.episode_id,
-        "task_id": state.run_id
-        if layer == "run"
-        else state.task.task_id
-        if layer == "task"
-        else "",
+        "task_id": state.run_id if layer == "run" else state.task_id if layer == "task" else "",
         "step": state.step + 1,
     }
 
@@ -73,9 +69,12 @@ def settle_running(
             "note": reason.value,
         }
         if layer == "run" and outcome is not None:
-            fields["last_episode_id"] = outcome.episode_id
+            fields["last_child_id"] = outcome.episode_id
         if layer == "episode" and outcome is not None:
-            assert outcome.entry_id == entry.entry_id and outcome.task_id == entry.last_task_id
+            assert (
+                outcome.task_goal_id == entry.goal.goal_id
+                and outcome.task_id == entry.last_child_id
+            )
         entries[index] = entry.model_copy(update=fields)
         deps.trace.append(
             FromHarnessToTraceToolAppendReq(

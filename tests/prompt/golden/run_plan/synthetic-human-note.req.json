@@ -6,14 +6,14 @@
   "request": {
     "run_goal": {
       "goal": "进门",
-      "criteria": "地图改变"
+      "success_criteria": "地图改变"
     },
     "remaining_planning_rounds": null,
     "execution_order": [],
     "run_id": "run-1",
     "plan": [],
-    "details": [],
-    "run_index": [],
+    "episode_memories": [],
+    "run_background": [],
     "knowledge": [],
     "observation": null,
     "objects": [],
