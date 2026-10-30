@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import os
+import tempfile
+from datetime import datetime as RealDatetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -16,12 +18,13 @@ def _install_fakes(monkeypatch, tmp_path: Path, *, fail_ready: str | None = None
     monkeypatch.delenv("MCP_WORLD_SERVER_URL", raising=False)
     monkeypatch.delenv("MCP_MEMORY_SERVER_URL", raising=False)
     calls: dict[str, list] = {"start": [], "ready": [], "stop": []}
-    roots = iter([tmp_path / f"service-root-{index}" for index in range(20)])
+    roots: list[Path] = []
+    timestamp = 0
     ports = iter(range(41000, 41020))
 
     def make_temp(**_kwargs):
-        root = next(roots)
-        root.mkdir()
+        root = Path(tempfile.mkdtemp(prefix="service-root-", dir=tmp_path))
+        roots.append(root)
         return str(root)
 
     def start(arguments, log, environment):
@@ -44,13 +47,20 @@ def _install_fakes(monkeypatch, tmp_path: Path, *, fail_ready: str | None = None
         path.write_text(f"{port}", encoding="utf-8")
         return path
 
-    monkeypatch.setattr(services.tempfile, "mkdtemp", make_temp)
+    def next_timestamp():
+        nonlocal timestamp
+        timestamp += 1
+        return RealDatetime(2026, 1, 1, 0, 0, timestamp)
+
+    monkeypatch.setattr(services, "tempfile", SimpleNamespace(mkdtemp=make_temp))
+    monkeypatch.setattr(services, "datetime", SimpleNamespace(now=next_timestamp))
     monkeypatch.setattr(services, "available_port", lambda: next(ports))
     monkeypatch.setattr(services, "start_process", start)
     monkeypatch.setattr(services, "wait_ready", ready)
     monkeypatch.setattr(services, "stop_process", stop)
     monkeypatch.setattr(services, "_memory_config", config)
     monkeypatch.setattr(services, "REPO_ROOT", tmp_path)
+    calls["roots"] = roots
     return calls
 
 
@@ -73,8 +83,7 @@ def test_eval_services_exports_clean_urls_and_restores_environment(monkeypatch, 
     assert "PYTHONIOENCODING" not in os.environ
     assert len(calls["start"]) == 2
     assert len(calls["stop"]) == 2
-    assert not (tmp_path / "service-root-0").exists()
-    assert not (tmp_path / "service-root-1").exists()
+    assert not calls["roots"][0].exists()
     copied = list((tmp_path / "eval_results" / "eval_runs").glob("*/*.log"))
     assert {path.name for path in copied} == {"world.log", "memory.log"}
 
@@ -122,7 +131,7 @@ def test_eval_services_reuses_both_urls_without_starting_processes(monkeypatch, 
 
 
 def test_eval_services_copies_only_knowledge_markdown(monkeypatch, tmp_path) -> None:
-    _install_fakes(monkeypatch, tmp_path)
+    calls = _install_fakes(monkeypatch, tmp_path)
     source = tmp_path / "knowledge-source"
     source.mkdir()
     (source / "lesson.md").write_text("lesson", encoding="utf-8")
@@ -132,10 +141,10 @@ def test_eval_services_copies_only_knowledge_markdown(monkeypatch, tmp_path) -> 
     with services.eval_services(
         world=False, memory=True, knowledge_source=source, export_env=False
     ):
-        target = tmp_path / "service-root-0" / "memory" / "knowledge_memory"
+        target = calls["roots"][0] / "memory" / "knowledge_memory"
         assert [path.name for path in target.iterdir()] == ["lesson.md"]
     with services.eval_services(world=False, memory=True, export_env=False):
-        target = tmp_path / "service-root-1" / "memory" / "knowledge_memory"
+        target = calls["roots"][1] / "memory" / "knowledge_memory"
         assert list(target.iterdir()) == []
 
 
@@ -151,7 +160,7 @@ def test_eval_services_skips_unrequested_services_and_knowledge_copy(monkeypatch
         assert "MCP_WORLD_SERVER_URL" in env and "MCP_MEMORY_SERVER_URL" not in env
     assert len(calls["start"]) == 1
     assert calls["start"][0][0][1] == "pokemon_agent.mcp_servers.world_server"
-    assert not (tmp_path / "service-root-0" / "memory").exists()
+    assert not (calls["roots"][0] / "memory").exists()
 
     with services.eval_services(
         world=False, memory=False, knowledge_source=source, export_env=False
@@ -165,7 +174,6 @@ def test_eval_services_always_stops_copies_logs_and_removes_temp_root(
     monkeypatch, tmp_path, failure
 ) -> None:
     calls = _install_fakes(monkeypatch, tmp_path)
-    root = tmp_path / "service-root-0"
 
     if failure is None:
         with services.eval_services(world=True, memory=False, export_env=False):
@@ -177,6 +185,7 @@ def test_eval_services_always_stops_copies_logs_and_removes_temp_root(
         ):
             raise failure
 
+    root = calls["roots"][0]
     assert len(calls["stop"]) == 1
     assert not root.exists()
     assert len(list((tmp_path / "eval_results" / "eval_runs").glob("*/world.log"))) == 1
@@ -195,7 +204,7 @@ def test_eval_services_cleans_up_when_second_service_fails_to_start(monkeypatch,
 
     assert len(calls["start"]) == 2
     assert len(calls["stop"]) == 2
-    assert not (tmp_path / "service-root-0").exists()
+    assert not calls["roots"][0].exists()
     copied = list((tmp_path / "eval_results" / "eval_runs").glob("*/*.log"))
     assert {path.name for path in copied} == {"world.log", "memory.log"}
 
@@ -209,7 +218,7 @@ def test_eval_services_overlapping_contexts_are_independent(monkeypatch, tmp_pat
     second = services.eval_services(world=True, memory=False, export_env=False)
     second_env = second.__enter__()
     assert first_env["MCP_WORLD_SERVER_URL"] != second_env["MCP_WORLD_SERVER_URL"]
-    assert (tmp_path / "service-root-0") != (tmp_path / "service-root-1")
+    assert calls["roots"][0] != calls["roots"][1]
 
     first_output_root = tmp_path / "first-output"
     monkeypatch.setattr(services, "REPO_ROOT", first_output_root)
@@ -250,7 +259,7 @@ def test_eval_services_seeds_and_filters_knowledge(monkeypatch, tmp_path) -> Non
     ) as environment:
         assert environment["MCP_MEMORY_SERVER_URL"] == "http://127.0.0.1:41000"
         assert len(calls["start"]) == 1
-        root = tmp_path / "service-root-0" / "memory"
+        root = calls["roots"][0] / "memory"
         assert (root / "run_memory" / "seed.json").read_text(encoding="utf-8") == "seed"
         assert [path.name for path in (root / "knowledge_memory").iterdir()] == ["keep.md"]
 
@@ -273,7 +282,7 @@ def test_eval_services_rejects_unsafe_memory_seed(monkeypatch, tmp_path, invalid
 
 
 def test_eval_services_exports_memory_without_derived_files(monkeypatch, tmp_path) -> None:
-    _install_fakes(monkeypatch, tmp_path)
+    calls = _install_fakes(monkeypatch, tmp_path)
     destination = tmp_path / "export"
     with services.eval_services(
         world=False,
@@ -281,7 +290,7 @@ def test_eval_services_exports_memory_without_derived_files(monkeypatch, tmp_pat
         export_memory_to=destination,
         export_env=False,
     ):
-        source = tmp_path / "service-root-0" / "memory"
+        source = calls["roots"][0] / "memory"
         records = source / "run_memory"
         records.mkdir()
         (records / "record.json").write_text("record", encoding="utf-8")

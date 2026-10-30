@@ -1,3 +1,9 @@
+## 2026-10-30（720）—— eval_services 测试临时根目录唯一化
+**改了什么**：测试替身改为在 `tmp_path` 下通过标准库生成唯一服务根目录、为日志产物生成可重复且不碰撞的时间戳，并从替身记录的实际根目录定位文件。
+**为什么这么改**：旧替身把 `tempfile.mkdtemp` 全局替换为固定 `service-root-N` 名称，重复使用相同 pytest 临时根时会在 `mkdir()` 处触发 `FileExistsError`；生产代码使用系统 `mkdtemp`，目录名本身唯一。全文件其余路径假设与日志时间戳也需隔离，避免重复上下文共享测试输出目录。
+**取舍**：只调整测试隔离和路径获取，不改生产生命周期行为；不触发模型或模拟器。
+**影响面**：仅 `tests/evals/test_eval_services.py` 与本日志；验证按要求单测三次、全量测试三次并使用独立 basetemp。
+
 ## 2026-10-30（719）—— 世界观测类型统一命名为 FrameObservation
 **改了什么**：将 `TaskObservation` 重命名为 `FrameObservation`，模块路径同步由 `task_observation.py` 改为 `frame_observation.py`；同步所有导入、类型注解与导出，并重生成 brain_calls 两个版本的 8 个请求 schema。
 **为什么这么改**：该观测类型由 run、episode、task 多层共用，名称应表达它是一帧观测，而不限定在 task 层。
