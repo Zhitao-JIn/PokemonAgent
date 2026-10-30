@@ -4,7 +4,7 @@ import re
 
 from evals.agent_short_goal_run.dataset.schemas import EvalSample
 from evals.dataset.errors import DatasetError
-from pokemon_agent.world import RamReadout, TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, RamReadout, TaskScene
 from pokemon_agent.world.interface.domain.takeover_view import BattleMenuView
 
 PREFLIGHT_CHECK_IDS = frozenset(
@@ -26,7 +26,7 @@ PARCEL = 70
 
 
 def validate_start(
-    sample: EvalSample, ram: RamReadout | None, observation: TaskObservation | None = None
+    sample: EvalSample, ram: RamReadout | None, observation: FrameObservation | None = None
 ) -> None:
     """拒绝不满足样本起点契约的真实世界状态。"""
     check_id = sample.check_id
@@ -121,7 +121,7 @@ def validate_start(
 def validate_parcel_start(
     sample: EvalSample,
     ram: RamReadout | None,
-    observation: TaskObservation | None = None,
+    observation: FrameObservation | None = None,
     event_flags: int | None = None,
 ) -> None:
     """校验包裹托付样本的商店起点，不自动注册为通用预检。"""
@@ -152,7 +152,7 @@ def _quantity(ram: RamReadout, item_id: int) -> int:
     return sum(item.quantity for item in ram.bag if item.item_id == item_id)
 
 
-def _decoded_hp_matches(observation: TaskObservation, hp: int, max_hp: int) -> bool:
+def _decoded_hp_matches(observation: FrameObservation, hp: int, max_hp: int) -> bool:
     """Require a screen-decoded HP fraction matching the first party member."""
     fractions = re.findall(r"(?<!\d)(\d+)\s*/\s*(\d+)(?!\d)", observation.facts.screen)
     return (str(hp), str(max_hp)) in fractions

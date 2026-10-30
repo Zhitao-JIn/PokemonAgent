@@ -25,7 +25,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallResp,
 )
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 
 class _RecordingMemory(_Memory):
@@ -86,7 +86,7 @@ def _run(run: str, goal: str) -> RunMemory:
 
 
 def _state() -> RunState:
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0,
         scene=TaskScene.WALK,
         place={"map_id": 12, "x": 3, "y": 5},

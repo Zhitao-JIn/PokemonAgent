@@ -17,7 +17,7 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 class _RecordingBrain(_Brain):
@@ -151,7 +151,7 @@ def _invoke(
         Decomposer(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).decompose(
             FromHarnessToBrainToolDecomposeReq(
                 goal=Goal(goal="局目标", success_criteria="c"),
-                observation=TaskObservation(
+                observation=FrameObservation(
                     facts={"overlay": "none"}, step=0, scene=TaskScene.WALK
                 ),
                 task_memories=tasks,

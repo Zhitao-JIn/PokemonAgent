@@ -8,8 +8,8 @@ from pokemon_agent.world import (
     BASIC_KEYS,
     OVERLAY_ACTIONS,
     Facts,
+    FrameObservation,
     PlaceInWorld,
-    TaskObservation,
     TaskScene,
 )
 from pokemon_agent.world.action_space import compute_action_space
@@ -18,13 +18,13 @@ from pokemon_agent.world.scripts.catalog import script_entries
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
 
 
-def _obs(scene: TaskScene, overlay: Facts.Overlay | None = None) -> TaskObservation:
-    return TaskObservation(
+def _obs(scene: TaskScene, overlay: Facts.Overlay | None = None) -> FrameObservation:
+    return FrameObservation(
         step=0, scene=scene, place=PlaceInWorld(map_id=12, x=13, y=8), facts=Facts(overlay=overlay)
     )
 
 
-class _TakeoverFlagLiar(TaskObservation):
+class _TakeoverFlagLiar(FrameObservation):
     """手写假件：场合是 walk（注册表里没有接管脚本），却自称被脚本接管。"""
 
     @property

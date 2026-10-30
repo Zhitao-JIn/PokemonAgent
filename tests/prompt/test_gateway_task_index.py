@@ -13,7 +13,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeReq,
 )
 from pokemon_agent.schemas.memory import TaskMemory
-from pokemon_agent.world import ActionEntry, ActionSpace, TaskObservation, TaskScene
+from pokemon_agent.world import ActionEntry, ActionSpace, FrameObservation, TaskScene
 from prompt import decision_example as _decide_action
 
 decide_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
@@ -44,7 +44,7 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
     )
     return FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="去门口", success_criteria="c")],
-        obs=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
+        obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=space,
         memories=[],
         task_background=index,

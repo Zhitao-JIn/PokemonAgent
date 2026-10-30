@@ -20,7 +20,7 @@ from pokemon_agent.schemas.harness import (
     ModelCall,
 )
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import ActionSpace, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
 
 class _Chooser:
@@ -73,7 +73,7 @@ def _state() -> TaskState:
         knowledge=["知识一：门需要确认", "知识二：朝向要正确"],
         task_ctx=TaskContext(
             working_set=memories,
-            observation=TaskObservation(facts={"overlay": "none"}, step=10, scene=TaskScene.WALK),
+            observation=FrameObservation(facts={"overlay": "none"}, step=10, scene=TaskScene.WALK),
             action_space=ActionSpace(names=["up"]),
         ),
     )

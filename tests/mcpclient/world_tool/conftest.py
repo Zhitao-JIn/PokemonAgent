@@ -9,7 +9,7 @@ import pytest
 
 from pokemon_agent.mcp_servers import world_server
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
-from pokemon_agent.world import PlaceInWorld, ScreenText, TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, PlaceInWorld, ScreenText, TaskScene
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
 
@@ -21,8 +21,8 @@ class _FakeWorld:
         self.calls: list[tuple[str, Any]] = []
         self._pos = (12, 13, 8)
 
-    def _observation(self) -> TaskObservation:
-        return TaskObservation(
+    def _observation(self) -> FrameObservation:
+        return FrameObservation(
             facts={"overlay": "none"},
             step=0,
             scene=TaskScene.WALK,

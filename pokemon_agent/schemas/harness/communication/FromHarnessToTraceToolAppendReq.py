@@ -50,7 +50,7 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
     TaskMemory,
 )
-from pokemon_agent.world import Observation, RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, Observation, RamReadout
 
 from .ModelCall import ModelCall
 from .RunResp import RunResp
@@ -144,7 +144,7 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     """task 的局内累计键数快照（`task_start` 带）。"""
 
     # ---- 决策 / 观测 ----
-    obs: TaskObservation | Observation | None = None
+    obs: FrameObservation | Observation | None = None
     goals: list[Goal] | None = None
     action: Action | None = None
     names: list[str] | None = None

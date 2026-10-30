@@ -19,7 +19,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolVerifyReq,
 )
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import ActionSpace, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
 
 def memory() -> ActMemory:
@@ -71,7 +71,7 @@ def memory() -> ActMemory:
 
 def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None:
     entry = memory()
-    obs = TaskObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
+    obs = FrameObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="g", success_criteria="c")],
         obs=obs,
@@ -137,7 +137,7 @@ def test_long_script_observations_are_not_truncated_in_memory_material() -> None
         for step in range(1, 201)
     ]
     entry = entry.model_copy(update={"observations": observations})
-    obs = TaskObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
+    obs = FrameObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="g", success_criteria="c")],
         obs=obs,

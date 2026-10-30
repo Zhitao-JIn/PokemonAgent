@@ -21,7 +21,7 @@ from prompt import decision_example as _decide_action
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
-from pokemon_agent.world import ActionSpace, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
 build_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
 
@@ -37,7 +37,7 @@ def _goal_section(goals: list[Goal]) -> str:
     prompt = build_prompt(
         FromHarnessToBrainToolChooseOnceReq(
             goals=goals,
-            obs=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
+            obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
             space=ActionSpace(names=["up"], descriptions={"up": "向上走"}),
             memories=[],
         )
@@ -96,7 +96,7 @@ def test_shop_prompt_lists_only_shop_scripts_and_requests_an_args_object() -> No
 
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="买一个精灵球", success_criteria="背包球数增加一")],
-        obs=TaskObservation(
+        obs=FrameObservation(
             facts={"overlay": "none"},
             step=0,
             scene=TaskScene.SHOP_ITEMS,
@@ -123,7 +123,7 @@ def test_battle_navigation_prompt_exposes_directions_scripts_and_cursor() -> Non
     from pokemon_agent.world import Facts
     from pokemon_agent.world.action_space import compute_action_space
 
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0,
         scene=TaskScene.BATTLE_MENU,
         facts=Facts(overlay=Facts.Overlay.CHOICE, cursor="FIGHT", screen="▶FIGHT PKMN\n ITEM RUN"),
@@ -147,7 +147,7 @@ def test_walk_prompt_prioritizes_navigation_scripts_for_long_or_blocked_routes()
     from pokemon_agent.world import Facts
     from pokemon_agent.world.action_space import compute_action_space
 
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0, scene=TaskScene.WALK, facts=Facts(overlay=Facts.Overlay.NONE)
     )
     request = FromHarnessToBrainToolChooseOnceReq(

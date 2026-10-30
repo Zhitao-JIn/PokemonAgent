@@ -15,7 +15,7 @@ from evals.agent_short_goal_run.dataset.build.long_start import (
 from evals.agent_short_goal_run.dataset.build.preconditions import validate_start
 from evals.agent_short_goal_run.dataset.loader import check, validate_tiers
 from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from pokemon_agent.world import RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 
 NEW_VERSION = "v20261028_long"
 DATA_ROOT = Path(__file__).resolve().parent.parent
@@ -60,7 +60,7 @@ def _route_oracle(route_path: Path) -> tuple[int, dict[str, int]]:
     return total, values
 
 
-def _readout(state: bytes) -> tuple[RamReadout, TaskObservation]:
+def _readout(state: bytes) -> tuple[RamReadout, FrameObservation]:
     """用生产 RAM 读取与 task 感知器读取起点。"""
     import io
 

@@ -41,7 +41,7 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.trace import LocalTrace
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 class _Planner:
@@ -148,7 +148,7 @@ def _run(
         # run 层每圈取帧（`perceive` 的 `sense`）；桩一个恒定画面（done=False，不触发判停）。
         game=SimpleNamespace(  # type: ignore[arg-type]
             perceive_task=lambda: FromHarnessToGameToolPerceiveTaskResp(
-                observation=TaskObservation(
+                observation=FrameObservation(
                     facts={"overlay": "none"}, step=0, scene=TaskScene.WALK
                 ),
                 frame_png="F",

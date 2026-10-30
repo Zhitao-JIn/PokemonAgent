@@ -20,7 +20,7 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
     TaskMemory,
 )
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 
 class FromHarnessToBrainToolJudgeReq(BaseModel):
@@ -63,7 +63,7 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_background: Sequence[TaskMemory] = ()
     episode_background: Sequence[EpisodeMemory] = ()
     run_background: Sequence[RunMemory] = ()
-    observation: TaskObservation | None = None
+    observation: FrameObservation | None = None
     knowledge: str = ""
     allow_interrupt: bool = False
 

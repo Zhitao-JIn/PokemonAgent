@@ -1,4 +1,4 @@
-"""task 层的观测（`TaskObservation`）：只读内存与屏幕缓冲、不调模型的那一档，多一个场合。
+"""task 层的观测（`FrameObservation`）：只读内存与屏幕缓冲、不调模型的那一档，多一个场合。
 
 与 episode 层的 `Observation` 是两种观测。形状上沿用 `Observation` 的全部字段
 （位置、状态行、`Facts`），再加 task 层自己的 `scene`，仅开放脚本的场合另带视图 `takeover`。
@@ -15,7 +15,7 @@ from .takeover_view import TakeoverView
 from .task_scene import SCRIPT_ONLY_SCENES, TaskScene
 
 
-class TaskObservation(Observation):
+class FrameObservation(Observation):
     """**task 层的一帧**：RAM 档观测 + 场合。"""
 
     scene: TaskScene = Field(description="这一帧属于哪个场合（`world/scene.py::classify_scene`）")
@@ -83,4 +83,4 @@ class TaskObservation(Observation):
         return flags
 
 
-__all__ = ["TaskObservation"]
+__all__ = ["FrameObservation"]

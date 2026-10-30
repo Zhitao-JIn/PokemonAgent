@@ -185,13 +185,13 @@ def test_new_geometry_and_menu_data_match_the_old_projection_on_the_same_frame()
 
 
 def test_observation_flags_are_structured_and_leave_the_old_notes_intact() -> None:
-    from pokemon_agent.world import TaskObservation
+    from pokemon_agent.world import FrameObservation
 
-    observation = TaskObservation(
+    observation = FrameObservation(
         facts={"overlay": "none"}, step=0, scene=TaskScene.BAG, menu_decode_complete=False
     )
 
-    restored = TaskObservation.model_validate_json(observation.model_dump_json())
+    restored = FrameObservation.model_validate_json(observation.model_dump_json())
 
     assert restored.observation_flags == ["no_text", "incomplete_menu", "missing_takeover"]
     assert "observation_notes" not in restored.model_dump()

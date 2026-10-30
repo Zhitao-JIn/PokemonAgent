@@ -5,7 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Action
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 
 class FromHarnessToGameToolExecuteReq(BaseModel):
@@ -22,7 +22,7 @@ class FromHarnessToGameToolExecuteReq(BaseModel):
     action: Action = Field(
         description="大脑选出的动作；执行层收到的恒为单键（单段、times=1）或一个脚本调用"
     )
-    observation: TaskObservation = Field(description="这个动作所依据的观测")
+    observation: FrameObservation = Field(description="这个动作所依据的观测")
     settle: bool = Field(
         default=True,
         description="按完之后要不要给世界一段无输入演化时间再交回控制权。"

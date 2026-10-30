@@ -29,13 +29,13 @@ from pydantic import BaseModel, Field
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
 from pokemon_agent.schemas.memory import ActMemory, TaskMemory
-from pokemon_agent.world import ActionSpace, RamReadout, TaskObservation
+from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
 
 
 class TaskContext(BaseModel):
     """perceive 格的产物束：当前帧 + 本 task 的 ActMemory + 本键受限动作空间。"""
 
-    observation: TaskObservation | None = Field(
+    observation: FrameObservation | None = Field(
         default=None, description="当前帧（下一个键按下之前的那一帧）；首圈 perceive 前为 None"
     )
     ram: RamReadout | None = Field(default=None, description="与 observation 同帧的内存读数")
@@ -84,7 +84,7 @@ class TaskState(Settled, BaseModel):
     task_ctx: TaskContext = Field(
         default_factory=TaskContext, description="当前帧 + 动作空间；首圈 perceive 前为空"
     )
-    after_observation: TaskObservation | None = Field(
+    after_observation: FrameObservation | None = Field(
         default=None, description="本圈 sense 刚取的新帧——perceive 格内流转，出格前恒为 None"
     )
 

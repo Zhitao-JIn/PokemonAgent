@@ -2,10 +2,10 @@
 
 import re
 
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 
-def menu_truth(current: TaskObservation, criterion: str) -> tuple[bool, str] | None:
+def menu_truth(current: FrameObservation, criterion: str) -> tuple[bool, str] | None:
     """不识别的句式返回 None；菜单别名 BAG/ITEM、POKEMON/PKMN 等义。"""
     facts = current.facts
     shop = {"BUY", "SELL", "QUIT"} <= set(facts.options)

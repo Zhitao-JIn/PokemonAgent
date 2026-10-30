@@ -26,10 +26,10 @@ from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, Trace
 from pokemon_agent.trace import LangfuseTrace
 from pokemon_agent.world import (
     Facts,
+    FrameObservation,
     Observation,
     PlaceInWorld,
     RamReadout,
-    TaskObservation,
     TaskScene,
 )
 from pokemon_agent.world.interface import (
@@ -134,7 +134,7 @@ def test_a_status_written_by_an_old_run_still_parses_but_new_ones_stop_writing_i
     tmp_path: Path, backend: str
 ) -> None:
     facts = Facts(overlay=Facts.Overlay.CHOICE, options=["FIGHT"], my_hp="20/20")
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0, facts=facts, scene=TaskScene.BATTLE, place=PlaceInWorld(map_id=1, x=2, y=3)
     )
     if backend == "local":

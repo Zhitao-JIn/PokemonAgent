@@ -14,16 +14,16 @@ from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import (
     TERRAIN_MEANING,
     Facts,
+    FrameObservation,
     PlaceInWorld,
     ScreenText,
-    TaskObservation,
     TaskScene,
 )
 from pokemon_agent.world.screen_text import overlay_of
 
 
-def observation() -> TaskObservation:
-    return TaskObservation(
+def observation() -> FrameObservation:
+    return FrameObservation(
         step=0,
         scene=TaskScene.WALK,
         place=PlaceInWorld(map_id=12, x=3, y=4),
@@ -130,7 +130,7 @@ def test_real_decomposition_entry_accepts_observation_without_status() -> None:
 
 def test_live_overlay_prevents_empty_facts_status_fallback() -> None:
     assert overlay_of(ScreenText()) is Facts.Overlay.NONE
-    assert "status" not in TaskObservation.model_fields
+    assert "status" not in FrameObservation.model_fields
     assert "status" not in ActMemory.Observation.model_fields
     assert not {"where", "neighbors", "walk_map"} & Facts.model_fields.keys()
     assert not {"where", "neighbors", "walk_map"} & ActMemory.Observation.Facts.model_fields.keys()

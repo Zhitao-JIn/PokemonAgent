@@ -20,7 +20,7 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
-from pokemon_agent.world import Facts, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 
 class _Planner:
@@ -80,7 +80,7 @@ def _state() -> RunState:
     context = PlanContext(
         working_set=details, background=[background], knowledge=["知识甲", "知识乙"]
     )
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=3,
         scene=TaskScene.WALK,
         place={"map_id": 12, "x": 3, "y": 5},

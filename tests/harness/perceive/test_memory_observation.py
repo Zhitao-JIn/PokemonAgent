@@ -30,17 +30,17 @@ from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import (
     TERRAIN_MEANING,
     Facts,
+    FrameObservation,
     Observation,
     RamReadout,
-    TaskObservation,
     TaskScene,
 )
 from pokemon_agent.world.interface.domain.takeover_view import NamingView
 
 
-def observation(scene: TaskScene = TaskScene.NAMING) -> TaskObservation:
+def observation(scene: TaskScene = TaskScene.NAMING) -> FrameObservation:
     """带确定文字和位置的内存观测，起名场合另带业务视图。"""
-    return TaskObservation(
+    return FrameObservation(
         step=0,
         scene=scene,
         takeover=NamingView(target="YOUR NAME?", typed="RED")
@@ -77,7 +77,7 @@ class ObservationGame(_Game):
         )
 
 
-def run_state(obs: TaskObservation | None = None) -> RunState:
+def run_state(obs: FrameObservation | None = None) -> RunState:
     """本轮之前已派两局、累计十七个动作的 run 状态。"""
     return RunState(
         run_id="r1",
@@ -89,7 +89,7 @@ def run_state(obs: TaskObservation | None = None) -> RunState:
     )
 
 
-def episode_state(obs: TaskObservation | None = None) -> EpisodeRunState:
+def episode_state(obs: FrameObservation | None = None) -> EpisodeRunState:
     """与 run 使用相同圈号、动作数的 episode 状态。"""
     return EpisodeRunState(
         run_id="r1",
@@ -120,7 +120,7 @@ def test_sense_uses_memory_observation_and_preserves_both_step_numbers(
         obs = update["ep_ctx"].observation
         actual_ram = update["ep_ctx"].ram
 
-    assert isinstance(obs, TaskObservation)
+    assert isinstance(obs, FrameObservation)
     assert actual_ram == game.ram and actual_ram.money == 321
     assert obs.scene is TaskScene.NAMING and obs.takeover is not None
     assert obs.step == 17
@@ -206,7 +206,7 @@ def test_scene_and_takeover_survive_json_round_trip(carrier: str) -> None:
         )
         restored = FromHarnessToTraceToolAppendReq.model_validate_json(value.model_dump_json()).obs
 
-    assert isinstance(restored, TaskObservation)
+    assert isinstance(restored, FrameObservation)
     assert restored.scene is obs.scene
     assert restored.takeover == obs.takeover
 
@@ -217,10 +217,10 @@ def test_legacy_trace_observation_without_task_scene_still_loads() -> None:
     )
 
     assert isinstance(req.obs, Observation)
-    assert not isinstance(req.obs, TaskObservation)
+    assert not isinstance(req.obs, FrameObservation)
 
 
-def test_task_observation_is_written_as_memory_with_retrieval_fields_filtered(
+def test_frame_observation_is_written_as_memory_with_retrieval_fields_filtered(
     tmp_path: Path,
 ) -> None:
     fake = build_fake(tmp_path)

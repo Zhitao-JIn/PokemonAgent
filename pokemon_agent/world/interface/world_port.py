@@ -71,7 +71,7 @@ class WorldPort(Protocol):
     def perceive_task(self) -> TaskPerceived:
         """感知当前这一帧（task 层）：**不调视觉模型**，只读内存与屏幕缓冲。
 
-        返回的 `TaskObservation` 带场合（`scene`），`perceived=False`；画面字段二选一——
+        返回的 `FrameObservation` 带场合（`scene`），`perceived=False`；画面字段二选一——
         屏上有字只给 `screen`，没字只给 `walk_map`。
         前置条件：已 `reset()`。
         后置条件：不会失败；返回的是此刻的新观测。

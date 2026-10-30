@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_seri
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowance
 from pokemon_agent.schemas.memory import ActMemory, TaskMemory
-from pokemon_agent.world import ActionSpace, TaskObservation
+from pokemon_agent.world import ActionSpace, FrameObservation
 
 
 class FromHarnessToBrainToolChooseOnceReq(BaseModel):
@@ -46,7 +46,7 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     """
 
     goals: list[Goal]
-    obs: TaskObservation
+    obs: FrameObservation
     space: ActionSpace
     memories: list[ActMemory]
     last_result: str = ""

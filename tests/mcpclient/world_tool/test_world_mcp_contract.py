@@ -17,13 +17,13 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
     FromHarnessToGameToolGetActionSpaceReq,
 )
-from pokemon_agent.world import Facts, PlaceInWorld, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, TaskScene
 from pokemon_agent.world.action_space import ALL_BUTTONS
 
 
-def _observation(scene: TaskScene, overlay: Facts.Overlay) -> TaskObservation:
+def _observation(scene: TaskScene, overlay: Facts.Overlay) -> FrameObservation:
     """同一位置的假观测，由测试选择场合与叠加层。"""
-    return TaskObservation(
+    return FrameObservation(
         step=0, scene=scene, place=PlaceInWorld(map_id=12, x=13, y=8), facts=Facts(overlay=overlay)
     )
 

@@ -2,7 +2,7 @@
 
 from .battle_status import read_battle_status
 from .frame_encoding import png_data_uri
-from .interface import Facts, Memory, ScreenText, TaskObservation, TaskPerceived, TerrainMap
+from .interface import Facts, FrameObservation, Memory, ScreenText, TaskPerceived, TerrainMap
 from .readout import read_readout
 from .scene import classify_scene
 from .screen_text import overlay_of
@@ -42,7 +42,7 @@ def observe_task(
         terrain_visible=terrain is not None and not text.screen,
     )
     return TaskPerceived(
-        observation=TaskObservation(
+        observation=FrameObservation(
             step=0,
             place=terrain.place() if terrain is not None else None,
             facts=facts,

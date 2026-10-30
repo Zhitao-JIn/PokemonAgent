@@ -17,7 +17,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
-from pokemon_agent.world import ActionSpace, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
 
 @pytest.mark.parametrize("identity", [{}, {"provider": "qwen", "model": "qwen3.8-flash"}])
@@ -52,7 +52,7 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
 
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="g", success_criteria="c")],
-        obs=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
+        obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=ActionSpace(names=["up"], descriptions={"up": "north"}),
         memories=[],
     )

@@ -40,7 +40,7 @@ __all__ = [
     "ScriptParam",
     "SCRIPT_ONLY_SCENES",
     "TERRAIN_MEANING",
-    "TaskObservation",
+    "FrameObservation",
     "TaskPerceived",
     "TaskScene",
     "TerrainMap",
@@ -67,6 +67,7 @@ from .action_semantics import BASIC_KEYS, BUTTON_FACING, DIRECTION_KEYS, FACING_
 from .action_space import ActionSpace
 from .battle_status import BattleStatus, Combatant
 from .facts import OVERLAY_ACTIONS, Facts
+from .frame_observation import FrameObservation
 from .observation import Observation
 from .place_in_world import PlaceInWorld
 from .ram_readout import BagItem, DecodedText, MenuVars, PartyMon, RamReadout, TextSource
@@ -107,7 +108,6 @@ from .takeover_view import (
     ShopItemsView,
     TakeoverView,
 )
-from .task_observation import TaskObservation
 from .task_perceived import TaskPerceived
 from .task_scene import SCRIPT_ONLY_SCENES, TaskScene
 from .terrain_map import TerrainMap

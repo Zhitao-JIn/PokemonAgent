@@ -3,11 +3,11 @@
 from pokemon_agent.brain import Action, ScriptCall
 from pokemon_agent.harness.task.perceive.detect_stall import compute_stall
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import TaskObservation, TaskScene
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 def test_failed_scripts_with_the_same_code_keep_the_same_signature() -> None:
-    obs = TaskObservation(step=0, scene=TaskScene.WALK)
+    obs = FrameObservation(step=0, scene=TaskScene.WALK)
     first = Action(script=ScriptCall(name="walk_to", args={"x": 1, "y": 2}))
     second = Action(script=ScriptCall(name="walk_to", args={"x": 4, "y": 5}))
     failed = ActMemory.ScriptOutcome(code="blocked", ok=False, reason="blocked")
@@ -19,7 +19,7 @@ def test_failed_scripts_with_the_same_code_keep_the_same_signature() -> None:
 
 
 def test_successful_scripts_with_different_summaries_have_different_signatures() -> None:
-    obs = TaskObservation(step=0, scene=TaskScene.WALK)
+    obs = FrameObservation(step=0, scene=TaskScene.WALK)
     action = Action(script=ScriptCall(name="walk_to", args={"x": 1, "y": 2}))
     first = ActMemory.ScriptOutcome(code="ok", ok=True, summary="HP 20")
     second = ActMemory.ScriptOutcome(code="ok", ok=True, summary="HP 10")

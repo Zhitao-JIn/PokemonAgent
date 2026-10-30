@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.memory import EpisodeMemory
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 from .judge_feedback import JudgeFeedback
 from .task_memory import TaskMemory
@@ -20,7 +20,7 @@ class FromHarnessToBrainToolDecomposeReq(BaseModel):
     """拆一版任务链要的全部素材。"""
 
     goal: Goal = Field(description="本局目标（含判据）")
-    observation: TaskObservation = Field(description="当前帧")
+    observation: FrameObservation = Field(description="当前帧")
     task_memories: list[TaskMemory] = Field(
         default_factory=list, description="本局已跑 task 的记忆，按执行序"
     )

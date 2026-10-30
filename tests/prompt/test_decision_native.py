@@ -13,7 +13,7 @@ from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.mcpclient.action_space import action_space_for
 from pokemon_agent.prompt import OutputRetryParams, PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
-from pokemon_agent.world import ActionSpace, Facts, PlaceInWorld, TaskObservation, TaskScene
+from pokemon_agent.world import ActionSpace, Facts, FrameObservation, PlaceInWorld, TaskScene
 from pokemon_agent.world.interface.domain.takeover_view import NamingView
 
 from .golden_cases import GoldenCase, active_version, parse_request
@@ -25,7 +25,7 @@ def native_request(
     overlay: Facts.Overlay, covered: bool = False, script_only: bool = False
 ) -> FromHarnessToBrainToolChooseOnceReq:
     place = PlaceInWorld(map_id=1, x=2, y=3)
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0,
         place=place,
         scene=TaskScene.NAMING

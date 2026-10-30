@@ -14,14 +14,14 @@ from langgraph.runtime import Runtime
 from pokemon_agent.brain import Action
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
 from pokemon_agent.schemas.memory import ActMemory
-from pokemon_agent.world import TaskObservation
+from pokemon_agent.world import FrameObservation
 
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
 
 
 def compute_stall(
-    after: TaskObservation,
+    after: FrameObservation,
     action: Action,
     prev_key: str | None,
     prev_count: int,

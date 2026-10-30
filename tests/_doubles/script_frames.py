@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from evals.world_script_execute.solver import ScriptReport, ScriptRun
-from pokemon_agent.world import Facts, PlaceInWorld, RamReadout, TaskObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, RamReadout, TaskScene
 from pokemon_agent.world.interface import BagItem, DecodedText, MenuVars, PartyMon
 
 POKE_BALL = 4
@@ -11,9 +11,9 @@ POKE_BALL = 4
 
 def frame(
     x: int = 9, y: int = 12, *, money: int = 3000, balls: int = 0, hp: int = 20
-) -> tuple[TaskObservation, RamReadout]:
+) -> tuple[FrameObservation, RamReadout]:
     """一帧 Route 1 上的 task 档观测 + 内存读数（只填判定要读的字段）。"""
-    observation = TaskObservation(
+    observation = FrameObservation(
         step=0,
         place=PlaceInWorld(map_id=12, x=x, y=y),
         facts=Facts(facing="south"),
@@ -34,8 +34,8 @@ def frame(
 
 def run_of(
     report: ScriptReport | None,
-    before: tuple[TaskObservation, RamReadout],
-    after: tuple[TaskObservation, RamReadout],
+    before: tuple[FrameObservation, RamReadout],
+    after: tuple[FrameObservation, RamReadout],
     crash: str = "",
 ) -> ScriptRun:
     """拼一份 solver 产物。"""

@@ -10,7 +10,7 @@ from evals.paths import REPO_ROOT
 from pokemon_agent.env import env_str, load_env_file
 from pokemon_agent.mcpclient import McpTransportError, assert_mcp_server_ready
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
-from pokemon_agent.world import RamReadout, TaskObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 
 ROM = REPO_ROOT / "assets" / "rom"
 
@@ -47,7 +47,7 @@ def start_world(state: Path, pre: Sequence[str], *, case_id: str) -> WorldMcpToo
     return world
 
 
-def read_frame(world: WorldMcpTool) -> tuple[TaskObservation, RamReadout]:
+def read_frame(world: WorldMcpTool) -> tuple[FrameObservation, RamReadout]:
     """读一帧 task 档观测与内存读数（不调模型）。
 
     后置条件：内存读数非空（task 档感知恒读内存）。
