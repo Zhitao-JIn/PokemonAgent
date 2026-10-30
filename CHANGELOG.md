@@ -1,3 +1,14 @@
+## 2026-10-30（722）—— 渐进策略单元冒烟（脚本化 provider）
+
+**改了什么**：新增 `tests/harness/memory_reads/test_progressive_smoke_unit.py`，在本地内存中跑通渐进读取链路：run→episode→task 下钻与目录顺序、叶子不再下钻、空选择/轮数上限/连续选择失败/deadline 终止、missing 跳过、非法输出计为失败并重试、selection 与 expansion 账及严格解析、固定策略对照、三层 situation 白名单与缺失观测、以及无模型调用守卫。不改生产代码。
+
+**为什么这么改**：717 的渐进路径此前只有分散的单元测试，缺少一条覆盖完整读取链路的回归测试；冒烟前需要先确认渐进链路在脚本化 provider 下的行为。
+
+**取舍**：使用脚本化假件，不 import 真实 provider，不启动模拟器，不调用模型；效果评测不在本次范围。
+
+**影响面**：仅新增测试文件，无生产代码变化。测试网络入口（urlopen、http.client、httpx 同步与异步）全部替换为失败守卫，触发次数为 0。
+
+**验证**：基线 3034 tests、0 failures、0 errors、77 skipped；加入本测试后 3051 tests、0 failures、0 errors、77 skipped；ruff check 与 ruff format --check 通过；守卫四条与 world、trace 守卫 [ OK ]。
 ## 2026-10-30（721）—— 固定策略链路冒烟与 situation 场景来源修正
 
 **改了什么**：situation 的场景行统一改为读取 `observation.scene`（`FrameObservation.scene`），不再读取 `facts.scene`；`observation` 为空时省略场景行。spec（`docs/progressive_memory/spec.md`）的 D6 同步更新。新增 `scripts/smoke_chain_fixed.py`：在真实模拟器与真实三层 harness 上，把 brain 换成脚本化实现，并断言整局没有模型请求，用于固定策略链路冒烟。
