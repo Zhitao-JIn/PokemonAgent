@@ -1,3 +1,13 @@
+## 2026-10-30（721）—— 固定策略链路冒烟与 situation 场景来源修正
+
+**改了什么**：situation 的场景行统一改为读取 `observation.scene`（`FrameObservation.scene`），不再读取 `facts.scene`；`observation` 为空时省略场景行。spec（`docs/progressive_memory/spec.md`）的 D6 同步更新。新增 `scripts/smoke_chain_fixed.py`：在真实模拟器与真实三层 harness 上，把 brain 换成脚本化实现，并断言整局没有模型请求，用于固定策略链路冒烟。
+
+**为什么这么改**：冒烟在真实帧上发现 `facts.scene` 为空，导致三层 situation 都没有场景信息；`observation.scene` 在三层都有值，且与 `FrameObservation` 的字段定义一致。
+
+**取舍**：场景来源只保留一处（`observation.scene`），不再回退到 `facts.scene`。冒烟只跑了 situation 检查点的复验，没有重跑整条路线；路线结果不作为判断依据。
+
+**影响面**：situation 字段白名单不变，仅场景来源改变；新增冒烟脚本，不进入评测。测试：`test_situation.py` 增加场景来源与观测为空两类用例。全量 pytest：3034 tests、0 failed、77 skipped。
+
 ## 2026-10-30（720）—— eval_services 测试临时根目录唯一化
 **改了什么**：测试替身改为在 `tmp_path` 下通过标准库生成唯一服务根目录、为日志产物生成可重复且不碰撞的时间戳，并从替身记录的实际根目录定位文件。
 **为什么这么改**：旧替身把 `tempfile.mkdtemp` 全局替换为固定 `service-root-N` 名称，重复使用相同 pytest 临时根时会在 `mkdir()` 处触发 `FileExistsError`；生产代码使用系统 `mkdtemp`，目录名本身唯一。全文件其余路径假设与日志时间戳也需隔离，避免重复上下文共享测试输出目录。
