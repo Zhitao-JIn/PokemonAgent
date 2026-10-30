@@ -152,7 +152,7 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
     capability = _build_capability(tmp_path)
     first = capability.memorize([{"kind": "act", "payload": _act_payload()}])[0]
 
-    async def flow(session: Any) -> tuple[dict, dict, dict, dict]:
+    async def flow(session: Any) -> tuple[dict, dict, dict, dict, dict, dict]:
         rows = await _call(session, "index", {"scope": {"task_id": "t1"}})
         bad_scope = await _call(session, "index", {"scope": {"unknown": "x"}})
         expanded = await _call(session, "expand", {"ids": [first["uuid"], "missing"]})
@@ -196,15 +196,26 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
                 ]
             },
         )
-        return rows, bad_scope, expanded, repeated
+        first_task = await _call(
+            session, "memorize", {"records": [{"kind": "task", "payload": _task_payload()}]}
+        )
+        repeated_task = await _call(
+            session, "memorize", {"records": [{"kind": "task", "payload": _task_payload()}]}
+        )
+        return rows, bad_scope, expanded, repeated, first_task, repeated_task
 
-    rows, bad_scope, expanded, repeated = asyncio.run(_with_server(flow))
+    rows, bad_scope, expanded, repeated, first_task, repeated_task = asyncio.run(_with_server(flow))
     assert rows["ok"] is True and len(rows["data"]["rows"]) == 1
     assert bad_scope["ok"] is False and bad_scope["code"] == "rejected"
     assert expanded["ok"] is True and expanded["data"]["items"][0]["uuid"] == first["uuid"]
     assert expanded["data"]["missing"] == ["missing"]
     assert repeated["ok"] is True and repeated["data"]["existing"] == [
         {"kind": "run", "uuid": repeated["data"]["stored"][0]["uuid"]}
+    ]
+    assert first_task["ok"] is True and len(first_task["data"]["stored"]) == 1
+    assert repeated_task["ok"] is True and repeated_task["data"]["stored"] == []
+    assert repeated_task["data"]["existing"] == [
+        {"kind": "task", "uuid": first_task["data"]["stored"][0]["uuid"]}
     ]
 
 

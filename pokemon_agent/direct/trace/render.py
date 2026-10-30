@@ -704,6 +704,23 @@ def task_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
+def task_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+    assert req.meta.get("task_id") and req.fallback_act_count is not None
+    assert req.fallback_summary_source and req.fallback_cause and req.fallback_write_result
+    return Rendered(
+        EventType.MEMORY_IO,
+        TraceKind.TASK_SUMMARY_FALLBACK,
+        {
+            "task_id": req.meta["task_id"],
+            "act_count": req.fallback_act_count,
+            "summary_source": req.fallback_summary_source,
+            "cause": req.fallback_cause,
+            "write_result": req.fallback_write_result,
+            "failure_type": req.fallback_failure_type or "",
+        },
+    )
+
+
 def check_stall(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """`detect_stall`（L2 护栏）每一步算出的停摆键/连续计数快照。
 

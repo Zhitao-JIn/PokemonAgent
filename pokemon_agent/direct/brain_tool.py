@@ -926,6 +926,7 @@ class TaskSummarizer:
             goal=req.goal,
             termination=req.termination.value,
             reason=summary.reason,
+            summary_source=req.summary_source,
             steps_used=req.steps_used,
             total_acts=req.entries[0].step if req.entries else 0,
             summary=summary.summary,

@@ -17,9 +17,11 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
+from pokemon_agent.schemas.harness.domain import TaskInput
 
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
+from .fallback import write_fallback_task_memory
 
 
 def summarize_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
@@ -62,6 +64,20 @@ def summarize_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str,
             FromHarnessToTraceToolAppendReq(
                 kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_task"
             )
+        )
+        write_fallback_task_memory(
+            deps,
+            TaskInput(
+                run_id=state.run_id,
+                episode_id=state.episode_id,
+                goal=state.goal,
+                task_id=state.task_id,
+                total_acts=state.total_acts,
+                knowledge=state.knowledge,
+            ),
+            stop_reason=f"summary retries exhausted: {type(exc).__name__}",
+            cause="summary_retries_exhausted",
+            original_error=exc,
         )
         raise
     deps.trace.append(

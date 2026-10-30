@@ -7,6 +7,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
@@ -24,6 +26,7 @@ class FromHarnessToBrainToolSummarizeTaskReq(Settled, BaseModel):
     episode_id: str = Field(description="所属 episode 的标识（来源章）")
     run_id: str = Field(description="所属 run 的标识（来源章）")
     goal: str = Field(description="本 task 的目标")
+    summary_source: Literal["llm"] = Field(default="llm", description="task 摘要来源")
     grounding_texts: list[str] = Field(default_factory=list)
     termination: Termination = Field(description="终止类别（`success` 由它推出）")
     judge_reason: str = Field(

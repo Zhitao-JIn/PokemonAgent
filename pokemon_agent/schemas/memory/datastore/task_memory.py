@@ -24,6 +24,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from .fact import Fact
@@ -49,6 +51,9 @@ class TaskMemory(BaseModel):
         description="终止类别：goal_done / world_ended / stalled / budget_exhausted / interrupted",
     )
     reason: str = Field(default="", description="task_done 里 LLM 写的结论说明")
+    summary_source: Literal["llm", "mechanical", "fallback_empty"] = Field(
+        default="llm", description="本 task 摘要的生成来源"
+    )
     steps_used: int = Field(ge=0, description="本 task 消耗的键数")
     total_acts: int = Field(
         ge=0, description="本 task 的局内累计键数起点（ActMemory 步号区间下界，进 task 时的快照）"

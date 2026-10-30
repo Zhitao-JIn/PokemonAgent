@@ -172,6 +172,7 @@ class TraceKind(StrEnum):
     # ——同一个东西两个名字。现在值就是账名。
     WRITE_ACT_MEMORY = "write_act_memory"
     WRITE_TASK_MEMORY = "write_task_memory"
+    TASK_SUMMARY_FALLBACK = "task_summary_fallback"
     WRITE_EPISODE_MEMORY = "write_episode_memory"
     WRITE_RUN_MEMORY = "write_run_memory"
     BUDGET_CLAMPED = "budget_clamped"
