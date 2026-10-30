@@ -4,8 +4,8 @@ from types import SimpleNamespace
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Task
-from pokemon_agent.harness.task.perceive.retrieve_act_memories import retrieve_act_memories
+from pokemon_agent.brain import Goal
+from pokemon_agent.harness.task.perceive.retrieve_act_memories import read_task_working_set
 from pokemon_agent.harness.task.task_state import TaskState
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandResp,
@@ -57,15 +57,15 @@ def test_act_memory_read_uses_task_scope_and_task_scoped_refs() -> None:
     state = TaskState(
         run_id="r1",
         episode_id="e1",
-        entry_id="g1",
-        task=Task(task_id="t1", goal="g", success_criteria="c", max_steps=2),
+        task_id="t1",
+        goal=Goal(goal_id="t1", goal="g", success_criteria="c", max_steps=2),
         total_acts=0,
     )
 
-    result = retrieve_act_memories(
+    result = read_task_working_set(
         state, Runtime(context=SimpleNamespace(memory=Memory(), trace=trace))
     )
 
-    assert result["task_ctx"].act_memories == [memory]
+    assert result["task_ctx"].working_set == [memory]
     assert trace.events[0].query == "task_id=t1"
     assert trace.events[0].refs == ["(e1, 1)"]

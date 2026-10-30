@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 
 from .termination import Settled, Termination
 
@@ -22,8 +22,8 @@ class TaskInput(BaseModel):
 
     run_id: str = Field(description="所属 run（记忆归属章）")
     episode_id: str = Field(description="所属 episode（记忆按局分组）")
-    entry_id: str
-    task: Task = Field(description="本 task：目标、判据、键预算（max_steps）")
+    goal: Goal = Field(description="本 task 的目标、判据与键预算（max_steps）")
+    task_id: str = Field(description="本次执行标识")
     total_acts: int = Field(
         ge=0,
         description="进 task 时定格的局内累计键数快照（episode 派发时从 `EpisodeRunState."
@@ -45,7 +45,7 @@ class TaskInput(BaseModel):
 class TaskOutput(Settled, BaseModel):
     """task 交回 episode 的结算——episode 的 `perceive` 吸收、`review_and_judge` 据此判。"""
 
-    entry_id: str
+    task_goal_id: str
     task_id: str = Field(description="哪一个 task")
     termination: Termination = Field(description="终止类别（`success` 由它推出：goal_done 即达成）")
     judge_reason: str = Field(

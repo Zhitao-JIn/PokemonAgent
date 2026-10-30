@@ -44,11 +44,11 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         facts=Facts(overlay="none"),
     )
     return FromHarnessToBrainToolPlanOnceReq(
-        run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+        run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
         run_id="r",
         plan=[],
-        details=details,
-        run_index=[background],
+        episode_memories=details,
+        run_background=[background],
         knowledge=["知识甲", "知识乙"],
         observation=observation,
         max_push=1,
@@ -65,7 +65,7 @@ def test_run_plan_prompt_renders_all_details_run_index_knowledge_observation() -
     )
 
     assert all(f"局{i}正文第二句" in prompt for i in range(3))
-    assert index_text(request.run_index[0]) in prompt and "背景第二句" not in prompt
+    assert index_text(request.run_background[0]) in prompt and "背景第二句" not in prompt
     assert "知识甲\n\n知识乙" in prompt and "地图12 x=3 y=5" in prompt
     assert "## 本层历史" in prompt
     assert "## 背景索引" in prompt
@@ -82,14 +82,14 @@ def test_run_history_starts_with_all_details_then_past_run_background() -> None:
         "run_plan", RunPlanParams.model_validate(request.model_dump(mode="json"))
     )
 
-    assert blocks[:3] == [record_text(memory) for memory in request.details]
-    assert blocks[3] == index_text(request.run_index[0])
+    assert blocks[:3] == [record_text(memory) for memory in request.episode_memories]
+    assert blocks[3] == index_text(request.run_background[0])
     assert len(blocks) == 4
 
 
 def test_an_empty_run_context_omits_optional_blocks_without_the_old_index_field() -> None:
     request = FromHarnessToBrainToolPlanOnceReq(
-        run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+        run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
         run_id="r",
         plan=[],
         max_push=1,

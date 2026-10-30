@@ -15,7 +15,7 @@ from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.harness.task.task_entry import begin_task
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolDecomposeReq, TraceKind
-from pokemon_agent.schemas.harness.domain import GoalEntry, TaskInput, Termination
+from pokemon_agent.schemas.harness.domain import PlanEntry, TaskInput, Termination
 from pokemon_agent.world import TaskObservation, TaskScene
 
 
@@ -113,16 +113,16 @@ def test_episode_limits_produce_failed_outcomes_and_run_end(tmp_path, limit, exp
 def test_task_preserves_parent_advice_without_clamping_the_input(tmp_path):
     fake = build_fake(tmp_path)
     task_input = TaskInput(
-        entry_id=(GOAL.model_copy(update={"max_steps": 30})).task_id,
+        task_id=(GOAL.model_copy(update={"max_steps": 30})).goal_id,
         run_id="r1",
         episode_id="r1-ep1",
         total_acts=0,
-        task=GOAL.model_copy(update={"max_steps": 30}),
+        goal=GOAL.model_copy(update={"max_steps": 30}),
     )
 
     state = begin_task(fake.run_rt.episode.task, task_input)
 
-    assert task_input.task.max_steps == 30 and state.task.max_steps == 30
+    assert task_input.goal.max_steps == 30 and state.goal.max_steps == 30
     assert not [event for event in events(fake) if event.kind == TraceKind.BUDGET_CLAMPED]
 
 
@@ -131,8 +131,8 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
     configure(fake, max_total_actions=3)
     run = RunState(
         run_id="r1",
-        run_goal=Goal(goal="g", criteria="c"),
-        goals=[GoalEntry(task=GOAL)],
+        run_goal=Goal(goal="g", success_criteria="c"),
+        goals=[PlanEntry(goal=GOAL)],
         actions_used=3,
         total_acts=3,
     )
@@ -179,7 +179,7 @@ def test_missing_task_steps_still_use_the_existing_parse_retry():
         Brain(plan_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
     )
     req = FromHarnessToBrainToolDecomposeReq(
-        goal=Goal(goal="g", criteria="c"),
+        goal=Goal(goal="g", success_criteria="c"),
         observation=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         max_tasks=2,
     )

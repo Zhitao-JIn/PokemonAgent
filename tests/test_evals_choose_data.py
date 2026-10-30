@@ -24,7 +24,7 @@ def request(
     """最小生产信封，不引入模拟器或模型。"""
     return FromHarnessToBrainToolChooseOnceReq.model_validate(
         {
-            "goals": [{"goal": goal, "criteria": criteria}],
+            "goals": [{"goal": goal, "success_criteria": criteria}],
             "obs": {
                 "step": 0,
                 "status": "测试现场",
@@ -117,7 +117,7 @@ def capture(tmp_path: Path) -> CaptureRow:
         sample_id="sample",
         scene="walk",
         task_goal="移动",
-        task_criteria="到达",
+        task_success_criteria="到达",
         request="request.json",
         context="context.json",
     )

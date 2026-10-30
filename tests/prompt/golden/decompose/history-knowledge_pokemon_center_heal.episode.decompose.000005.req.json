@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "从地图41室内当前位置走到宝可梦中心护士台前（找到柜台后的护士并与其对话）",
-      "criteria": "画面出现护士对话文字（如 Welcome to the POKéMON CENTER! 或 Shall we heal your POKéMON?）"
+      "success_criteria": "画面出现护士对话文字（如 Welcome to the POKéMON CENTER! 或 Shall we heal your POKéMON?）"
     },
     "observation": {
       "step": 0,
@@ -67,7 +67,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

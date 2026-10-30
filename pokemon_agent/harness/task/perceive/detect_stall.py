@@ -63,7 +63,7 @@ def detect_stall(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, A
             meta={
                 "source": "detect_stall",
                 "episode_id": state.episode_id,
-                "task_id": state.task.task_id,
+                "task_id": state.task_id,
                 "step": state.step + 1,
             },
             stall_key=key,

@@ -23,7 +23,7 @@ def inject_request(*, frames: bool = False) -> FromHarnessToReviewerInjectReq:
         second.update(
             before_frame="data:image/png;base64,Yg==", after_frame="data:image/png;base64,Yw=="
         )
-        ctx.brain_input.history = [
+        ctx.brain_input.act_memories = [
             ActMemory.model_validate(first),
             ActMemory.model_validate(second),
         ]

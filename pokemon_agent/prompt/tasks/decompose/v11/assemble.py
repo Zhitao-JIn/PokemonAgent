@@ -95,7 +95,7 @@ def material_blocks(params: DecomposeParams, compose: Compose) -> dict[Block, st
         Block.KNOWLEDGE: compose("knowledge", KnowledgeParams(entries=params.knowledge))
         if params.knowledge
         else "",
-        Block.INDEX: "\n".join(_index(entry, compose) for entry in params.episode_index),
+        Block.INDEX: "\n".join(_index(entry, compose) for entry in params.episode_background),
         Block.OBJECTS: "",
         Block.HISTORY: "\n\n".join(_record(entry, compose) for entry in params.task_memories),
         Block.FEEDBACK: "\n".join(
@@ -119,5 +119,5 @@ def assemble(params: DecomposeParams, compose: Compose) -> str:
 def history(params: DecomposeParams, compose: Compose) -> list[str]:
     """只产出本层历史与背景索引，不渲染规则或地形图例。"""
     records = _records(params.task_memories, "plain", compose)
-    indices = _records(params.episode_index, "index", compose)
+    indices = _records(params.episode_background, "index", compose)
     return records + indices

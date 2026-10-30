@@ -14,7 +14,7 @@ def render_frame(*, explicit: bool) -> str:
         observation["observation_flags"] = ["no_text", "incomplete_menu"]
     params = DecideActionParams.model_validate(
         {
-            "goals": [{"goal": "g", "criteria": "c"}],
+            "goals": [{"goal": "g", "success_criteria": "c"}],
             "observation": observation,
             "space": {"names": ["a"]},
             "max_segments": 1,

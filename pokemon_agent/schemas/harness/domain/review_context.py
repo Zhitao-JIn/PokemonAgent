@@ -14,8 +14,7 @@ from pokemon_agent.schemas.harness.communication.FromHarnessToBrainToolPlanOnceR
     FromHarnessToBrainToolPlanOnceReq,
 )
 
-from .goal_entry import GoalEntry
-from .task_entry import TaskEntry
+from .plan_entry import PlanEntry
 
 BrainInput = (
     FromHarnessToBrainToolPlanOnceReq
@@ -32,8 +31,8 @@ class ReviewContext(BaseModel):
     episode_id: str
     task_id: str | None = None
     brain_input: BrainInput
-    goals: list[GoalEntry] | None = None
-    tasks: list[TaskEntry] | None = None
+    goals: list[PlanEntry] | None = None
+    tasks: list[PlanEntry] | None = None
     step: int
     fail_streak: int
 
@@ -61,7 +60,7 @@ def frames_of(brain_input: BrainInput) -> list[tuple[str, str]]:
     本函数不读取外部状态；task 层逐条提取 history 的前后帧。
     """
     if isinstance(brain_input, FromHarnessToBrainToolPlanOnceReq):
-        memories = brain_input.details
+        memories = brain_input.episode_memories
     elif isinstance(brain_input, FromHarnessToBrainToolDecomposeReq):
         memories = brain_input.task_memories
     else:
@@ -72,7 +71,7 @@ def frames_of(brain_input: BrainInput) -> list[tuple[str, str]]:
         for label, frame in (("首帧", memory.first_frame), ("末帧", memory.last_frame)):
             candidates.append((f"{identifier} {label}", frame))
     if isinstance(brain_input, FromHarnessToBrainToolJudgeReq):
-        for memory in brain_input.history:
+        for memory in brain_input.act_memories:
             for label, frame in (("前帧", memory.before_frame), ("后帧", memory.after_frame)):
                 candidates.append((f"{memory.task_id} 第 {memory.step} 键{label}", frame))
     frames: list[tuple[str, str]] = []

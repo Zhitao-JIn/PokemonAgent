@@ -42,7 +42,7 @@ def _index_line(item: object) -> str:
 def context_sections(ctx: ReviewContext) -> dict[str, str]:
     """返回四节全文；输入不变，目标表与任务表不在大脑素材里重复出现。"""
     fields = ctx.brain_input.model_dump(mode="json", exclude={"plan", "task_table"})
-    for name in ("run_index", "episode_index", "task_index"):
+    for name in ("run_background", "episode_background", "task_background"):
         if hasattr(ctx.brain_input, name):
             fields[name] = [_index_line(item) for item in getattr(ctx.brain_input, name)]
     counts = ctx.model_dump(exclude={"brain_input", "goals", "tasks"})

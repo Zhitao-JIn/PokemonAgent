@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "在战斗选单里把光标从 FIGHT 移到 ITEM 并确认",
-      "criteria": "光标曾显示在 ITEM 上，且确认后屏幕出现背包/物品列表界面（不再是 FIGHT/PKMN/ITEM/RUN 四选项选单）"
+      "success_criteria": "光标曾显示在 ITEM 上，且确认后屏幕出现背包/物品列表界面（不再是 FIGHT/PKMN/ITEM/RUN 四选项选单）"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 0,
@@ -295,9 +295,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

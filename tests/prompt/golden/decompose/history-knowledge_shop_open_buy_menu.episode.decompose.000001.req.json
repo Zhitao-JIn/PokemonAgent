@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "在商店里选 BUY，打开商品列表",
-      "criteria": "scene 是 shop，且 options 是商品名（如 POKé BALL / POTION / ANTIDOTE）"
+      "success_criteria": "scene 是 shop，且 options 是商品名（如 POKé BALL / POTION / ANTIDOTE）"
     },
     "observation": {
       "step": 0,
@@ -103,7 +103,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

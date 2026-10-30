@@ -26,7 +26,7 @@ from _doubles.memory_server import memory_server_context
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 from _harness_fixtures.prompt_text import record_text
 
-from pokemon_agent.brain import Goal, Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.harness.episode.episode_done.leave_chapter import store_empty_chapter
 from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run.review_and_judge import review_and_judge
@@ -41,7 +41,7 @@ from pokemon_agent.schemas.harness import (
     ModelCall,
     TraceKind,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, GoalEntry, Termination
+from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
 
 # ---- 假件 ----
@@ -93,9 +93,9 @@ def _deps(memory: MemoryTool) -> SimpleNamespace:
     )
 
 
-def _running_entry(task_id: str = "g1") -> GoalEntry:
-    return GoalEntry(
-        task=Task(task_id=task_id, goal=f"目标 {task_id}", success_criteria="判据", max_steps=10),
+def _running_entry(task_id: str = "g1") -> PlanEntry:
+    return PlanEntry(
+        goal=Goal(goal_id=task_id, goal=f"目标 {task_id}", success_criteria="判据", max_steps=10),
         status=EntryStatus.RUNNING,
     )
 
@@ -103,13 +103,13 @@ def _running_entry(task_id: str = "g1") -> GoalEntry:
 def _failed_state(episode_id: str = "r1-ep1") -> RunState:
     return RunState(
         run_id="r1",
-        run_goal=Goal(goal="总目标", criteria="判据"),
+        run_goal=Goal(goal="总目标", success_criteria="判据"),
         goals=[_running_entry()],
         step=1,
         episode_outputs=[
             EpisodeOutput(
                 episode_id=episode_id,
-                goal_id="g1",
+                episode_goal_id="g1",
                 termination=Termination.ERROR,
                 reason="error: IllegalAction",
                 tasks_used=0,

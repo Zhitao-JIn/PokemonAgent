@@ -10,7 +10,7 @@ from types import SimpleNamespace
 
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_entry import (
     NODES_PER_DECISION,
@@ -25,10 +25,10 @@ from pokemon_agent.schemas.harness.domain import TaskInput
 
 def _input(max_steps: int = 10) -> TaskInput:
     return TaskInput(
-        entry_id=(Task(task_id="t1", goal="g", success_criteria="c", max_steps=max_steps)).task_id,
+        task_id=(Goal(goal_id="t1", goal="g", success_criteria="c", max_steps=max_steps)).goal_id,
         run_id="r1",
         episode_id="r1-ep1",
-        task=Task(task_id="t1", goal="g", success_criteria="c", max_steps=max_steps),
+        goal=Goal(goal_id="t1", goal="g", success_criteria="c", max_steps=max_steps),
         total_acts=7,
     )
 

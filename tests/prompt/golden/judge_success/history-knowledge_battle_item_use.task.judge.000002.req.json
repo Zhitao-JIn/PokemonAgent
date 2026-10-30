@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "按 a 确认 ITEM，打开道具袋",
-      "criteria": "overlay 仍是 choice，且 options 变成道具名（如 POKé BALL / POTION / ANTIDOTE）"
+      "success_criteria": "overlay 仍是 choice，且 options 变成道具名（如 POKé BALL / POTION / ANTIDOTE）"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 1,
@@ -120,9 +120,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

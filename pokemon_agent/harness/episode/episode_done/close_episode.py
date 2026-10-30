@@ -18,7 +18,7 @@ def close_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
     assert state.done and state.termination is not None, "close_episode before the episode finished"
     output = EpisodeOutput(
         episode_id=state.episode_id,
-        goal_id=state.goal.task_id,
+        episode_goal_id=state.goal.goal_id,
         termination=state.termination,
         judge_reason=state.judge_reason,
         reason=state.reason,

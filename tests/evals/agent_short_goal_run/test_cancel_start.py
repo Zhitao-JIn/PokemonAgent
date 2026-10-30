@@ -59,7 +59,7 @@ def test_cancel_start_validation_controls_run(
             run_goal=None,
             *,
             sample_id="",
-            frozen_tasks=None,
+            eval_frozen_subgoals=None,
         ):
             run_calls.append((run_id, sample_id))
             return SimpleNamespace(

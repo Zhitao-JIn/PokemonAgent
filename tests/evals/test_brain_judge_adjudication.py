@@ -3,14 +3,14 @@
 from evals.dataset.brain_judge.build.adjudicate_candidates import adjudicate_candidate
 
 
-def _row(criteria: str, history: list[dict]) -> dict:
+def _row(criteria: str, act_memories: list[dict]) -> dict:
     return {
         "candidate_id": "sample@1",
         "event_uuid": "event-1",
         "goal_family": "interaction",
-        "criteria": criteria,
+        "success_criteria": criteria,
         "suggested_achieved": None,
-        "request": {"history": history},
+        "request": {"act_memories": act_memories},
     }
 
 
@@ -51,7 +51,7 @@ def test_adjudication_keeps_a_location_goal_once_history_reached_it() -> None:
     result = adjudicate_candidate(row)
 
     assert result.achieved is True
-    assert "history[0].after" in result.evidence_locator
+    assert "act_memories[0].after" in result.evidence_locator
 
 
 def test_adjudication_requires_both_shop_dialogue_and_later_menu() -> None:

@@ -45,7 +45,7 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
     meta = {
         "source": "act",
         "episode_id": state.episode_id,
-        "task_id": state.task.task_id,
+        "task_id": state.task_id,
         "step": state.step + 1,
     }
     if state.action.script is not None:

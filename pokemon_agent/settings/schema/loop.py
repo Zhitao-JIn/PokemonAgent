@@ -30,8 +30,8 @@ class LoopConfig(Section):
     episode_recursion_limit: int = Field(gt=0)
     run_recursion_limit: int = Field(gt=0)
     memory_expansion: Literal["fixed", "progressive"]
-    freeze_run_plan: bool
-    freeze_episode_plan: bool
+    eval_freeze_run_plan: bool
+    eval_freeze_episode_plan: bool
 
 
 class BudgetConfig(Section):

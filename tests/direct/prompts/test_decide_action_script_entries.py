@@ -45,7 +45,7 @@ def test_decide_prompt_lists_script_entries() -> None:
     )
     prompt = build_prompt(
         FromHarnessToBrainToolChooseOnceReq(
-            goals=[Goal(goal="g", criteria="c")],
+            goals=[Goal(goal="g", success_criteria="c")],
             obs=_obs(TaskScene.WALK),
             space=space,
             memories=[],

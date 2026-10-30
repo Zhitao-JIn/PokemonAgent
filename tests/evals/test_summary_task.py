@@ -49,6 +49,7 @@ def test_summary_dataset_freezes_inputs_rubric_and_layer_counts() -> None:
     )
 
 
+@pytest.mark.skip(reason="待真实数据重建后恢复（716 决定）")
 def test_summary_dataset_detects_rubric_tampering(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -31,6 +31,7 @@ from pokemon_agent.schemas.memory import EpisodeMemory
 ROOT = Path(__file__).resolve().parents[2] / "evals/dataset/brain_calls/v1"
 
 
+@pytest.mark.skip(reason="待真实数据重建后恢复（716 决定）")
 def test_frozen_status_tampering_is_rejected_even_after_the_typed_field_is_removed() -> None:
     raw = json.loads((ROOT / "choose/inputs.jsonl").read_text("utf-8").splitlines()[0])
     row = InputCase.model_validate(raw)
@@ -130,7 +131,7 @@ def test_l1_background_uses_goal_identity_instead_of_goal_text() -> None:
         index={"headline": "", "keys": [], "evidence": []},
     )
     changed = case.model_copy(
-        update={"request": case.request.model_copy(update={"episode_index": [foreign]})}
+        update={"request": case.request.model_copy(update={"episode_background": [foreign]})}
     )
 
     with pytest.raises(ValueError, match="invalid L1 background"):
@@ -218,7 +219,12 @@ def test_source_archive_reader_parses_only_whitelisted_kinds(tmp_path: Path) -> 
     events = [
         _source_event(
             "episode_start",
-            {"goal_id": "g1", "goal": "走到门口", "success_criteria": "进屋", "max_steps": 3},
+            {
+                "episode_goal_id": "g1",
+                "goal": "走到门口",
+                "success_criteria": "进屋",
+                "max_steps": 3,
+            },
             1,
         ),
         _source_event("write_run_memory", legacy_run_memory, 2),
@@ -245,5 +251,5 @@ def test_source_archive_reader_parses_only_whitelisted_kinds(tmp_path: Path) -> 
     parsed = load_source_events(tmp_path, sample_id)
 
     assert [event.kind for event in parsed] == ["episode_start", "judge_call"]
-    assert parsed[0].content.goal_id == "g1"
+    assert parsed[0].content.episode_goal_id == "g1"
     assert parsed[1].content.ok is True

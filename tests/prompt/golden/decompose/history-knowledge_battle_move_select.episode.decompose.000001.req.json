@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "在招式列表里选一个招式，按 a 把它打出去",
-      "criteria": "对话框里出现招式执行的结果文字（如 Critical hit! / It's super effective! / But, it failed! / Enemy ... fainted!），或对手 HP 挡位下降"
+      "success_criteria": "对话框里出现招式执行的结果文字（如 Critical hit! / It's super effective! / But, it failed! / Enemy ... fainted!），或对手 HP 挡位下降"
     },
     "observation": {
       "step": 0,
@@ -117,7 +117,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

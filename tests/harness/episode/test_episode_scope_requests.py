@@ -7,7 +7,7 @@ from _harness_fixtures.harness import build_fake
 from _harness_fixtures.prompt_text import index_text, observation_text
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
 from pokemon_agent.harness.episode.episode_done.leave_chapter import leave_chapter
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
@@ -25,7 +25,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToReviewerInjectResp,
     ModelCall,
 )
-from pokemon_agent.schemas.harness.domain import TaskEntry, Termination
+from pokemon_agent.schemas.harness.domain import PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
 from pokemon_agent.world import TERRAIN_MEANING, Facts, TaskObservation, TaskScene
 
@@ -113,11 +113,11 @@ def _state() -> EpisodeRunState:
         run_goal="总目标",
         episode_id="e",
         step=1,
-        goal=Task(task_id="g", goal="局目标", success_criteria="c", max_steps=4),
+        goal=Goal(goal_id="g", goal="局目标", success_criteria="c", max_steps=4),
         ep_ctx=EpisodeContext(
             observation=observation,
-            task_memories=[task],
-            episode_index=[episode],
+            working_set=[task],
+            background=[episode],
             knowledge_semantic_memory=["知识甲", "知识乙"],
         ),
     )
@@ -142,11 +142,11 @@ def test_decompose_context_lists_episode_index_lines_not_full_text(tmp_path: Pat
 
     text = "\n".join(context_lines(request))
 
-    assert index_text(state.ep_ctx.episode_index[0]) in text
+    assert index_text(state.ep_ctx.background[0]) in text
     assert "前局第二句" not in text and "data:image" not in text
     assert "task 第二句仍需完整读取" in text
-    empty = request.model_copy(update={"episode_index": []})
-    assert index_text(state.ep_ctx.episode_index[0]) not in "\n".join(context_lines(empty))
+    empty = request.model_copy(update={"episode_background": []})
+    assert index_text(state.ep_ctx.background[0]) not in "\n".join(context_lines(empty))
     params = DecomposeParams.model_validate(
         {**request.model_dump(mode="json"), "terrain_meanings": TERRAIN_MEANING}
     )
@@ -174,19 +174,19 @@ def test_agent_revisions_respect_remaining_decomposition_budget(tmp_path: Path) 
 
 def test_plan_and_judge_at_episode_level_read_the_same_task_memories(tmp_path: Path) -> None:
     state = _state()
-    state.ep_ctx.task_memories.append(
-        state.ep_ctx.task_memories[0].model_copy(update={"task_id": "t2", "total_acts": 1})
+    state.ep_ctx.working_set.append(
+        state.ep_ctx.working_set[0].model_copy(update={"task_id": "t2", "total_acts": 1})
     )
 
     plan, judge = _requests(state, tmp_path)
 
-    assert plan.task_memories is judge.task_memories is state.ep_ctx.task_memories
+    assert plan.task_memories is judge.task_memories is state.ep_ctx.working_set
     assert len(plan.task_memories) == 2
     assert plan.task_memories == judge.task_memories
     assert all(
         left is right for left, right in zip(plan.task_memories, judge.task_memories, strict=True)
     )
-    assert plan.episode_index == judge.episode_index == state.ep_ctx.episode_index
+    assert plan.episode_background == judge.episode_background == state.ep_ctx.background
 
 
 def test_episode_judge_request_carries_knowledge_observation_and_index(tmp_path: Path) -> None:
@@ -198,7 +198,7 @@ def test_episode_judge_request_carries_knowledge_observation_and_index(tmp_path:
     assert judge.knowledge == "\n\n".join(plan.knowledge) == "知识甲\n\n知识乙"
     assert judge.observation is state.ep_ctx.observation
     assert blocks[-2].startswith("## 同目标的过往局(背景,不是本局完成的证据)")
-    assert index_text(state.ep_ctx.episode_index[0]) in blocks[-2]
+    assert index_text(state.ep_ctx.background[0]) in blocks[-2]
     assert "前局第二句" not in blocks[-2]
     assert blocks[-1] == "## 当前画面\n" + observation_text(state.ep_ctx.observation)
     assert judge.knowledge in prompt and "地图12 x=3 y=5" in prompt
@@ -208,12 +208,12 @@ def test_episode_judge_request_carries_knowledge_observation_and_index(tmp_path:
 def test_judge_memory_blocks_keep_the_contractual_order(tmp_path: Path) -> None:
     state = _state()
     _plan, judge = _requests(state, tmp_path)
-    task = Task(task_id="t", goal="任务", success_criteria="c", max_steps=1)
+    task = Goal(goal_id="t", goal="任务", success_criteria="c", max_steps=1)
     judge = judge.model_copy(
         update={
-            "task_table": [TaskEntry(entry_id=(task).task_id, task=task, round=1)],
-            "episode_memories": state.ep_ctx.episode_index,
-            "task_index": state.ep_ctx.task_memories,
+            "task_table": [PlanEntry(goal=task, round=1)],
+            "episode_memories": state.ep_ctx.background,
+            "task_background": state.ep_ctx.working_set,
         }
     )
 
@@ -254,7 +254,7 @@ def context_lines(req: FromHarnessToBrainToolDecomposeReq) -> list[str]:
 def test_budget_episode_chapter_points_to_existing_task_memories(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     state = _state().model_copy(update={"termination": Termination.BUDGET_EXHAUSTED})
-    fake.memory.tasks = list(state.ep_ctx.task_memories)
+    fake.memory.tasks = list(state.ep_ctx.working_set)
 
     result = leave_chapter(state, Runtime(context=fake.run_rt.episode))
     memory = fake.memory.episodes[0]

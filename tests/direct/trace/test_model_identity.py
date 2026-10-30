@@ -51,7 +51,7 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
     trace = TraceTool.build(run_id="r1", trace_root=tmp_path)
 
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="g", criteria="c")],
+        goals=[Goal(goal="g", success_criteria="c")],
         obs=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=ActionSpace(names=["up"], descriptions={"up": "north"}),
         memories=[],

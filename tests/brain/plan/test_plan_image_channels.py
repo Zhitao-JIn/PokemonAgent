@@ -131,10 +131,10 @@ def test_visual_empty_reply_retry_records_false_without_a_thinking_field() -> No
         index={"headline": "", "keys": [], "evidence": []},
     )
     request = FromHarnessToBrainToolPlanOnceReq(
-        run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+        run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
         run_id="r",
         plan=[],
-        details=[memory],
+        episode_memories=[memory],
         max_push=1,
     )
 

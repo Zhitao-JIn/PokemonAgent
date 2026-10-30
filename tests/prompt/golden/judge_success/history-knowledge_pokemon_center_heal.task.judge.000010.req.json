@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "走到护士（人 x=3 y=1）正下方一格 x=3 y=2 并面朝 north",
-      "criteria": "where 显示 x=3 y=2 且 facing 为 north"
+      "success_criteria": "where 显示 x=3 y=2 且 facing 为 north"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 0,
@@ -1173,9 +1173,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

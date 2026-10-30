@@ -28,11 +28,13 @@ def test_planning_and_judging_stamp_all_failed_and_successful_attempts(
     )
     req = parse_request(GoldenCase.model_validate_json(path.read_bytes()))
     if task == "run_plan":
-        req = req.model_copy(update={"details": []})
+        req = req.model_copy(update={"episode_memories": []})
     elif task == "decompose":
         req = req.model_copy(update={"task_memories": []})
     else:
-        req = req.model_copy(update={"history": [], "task_memories": [], "episode_memories": []})
+        req = req.model_copy(
+            update={"act_memories": [], "task_memories": [], "episode_memories": []}
+        )
     valid = (
         '{"decision":"continue","why":"继续"}'
         if task == "judge_success"
@@ -78,7 +80,7 @@ def test_planning_retries_omit_the_action_space_note(task: str) -> None:
     )
     req = parse_request(GoldenCase.model_validate_json(path.read_bytes()))
     if task == "run_plan":
-        req = req.model_copy(update={"details": []})
+        req = req.model_copy(update={"episode_memories": []})
     else:
         req = req.model_copy(update={"task_memories": []})
     provider = ScriptedLLM(

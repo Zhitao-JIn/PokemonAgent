@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_battle_action_menu",
+        "goal": {
+          "goal_id": "knowledge_battle_action_menu",
           "goal": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
           "success_criteria": "scene 是 battle、overlay 是 choice，且 cursor 是 RUN",
-          "max_steps": 15,
-          "initial_state_hint": "起点已是战斗行动菜单，scene=battle、overlay=choice；这里只需菜单导航，结束时保持 cursor=RUN，不需推进战斗或返回地图"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 2,
@@ -22,12 +21,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_battle_action_menu-1",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_battle_action_menu-1",
           "goal": "在野外草丛区域走动直到触发一场野生宝可梦战斗，进入战斗行动菜单",
           "success_criteria": "画面出现战斗界面，底部行动菜单显示 FIGHT/BAG/POKEMON/RUN 等选项",
-          "max_steps": 4,
-          "initial_state_hint": ""
+          "max_steps": 4
         },
         "status": "completed",
         "attempts": 1,
@@ -36,12 +34,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_battle_action_menu-2",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_battle_action_menu-2",
           "goal": "在当前战斗行动菜单中仅用方向键把光标从 FIGHT 移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单",
           "success_criteria": "画面叠加层仍为 choice，光标 ▶ 停在 RUN 上（RUN 项高亮），未发生任何逃跑或战斗推进",
-          "max_steps": 3,
-          "initial_state_hint": ""
+          "max_steps": 3
         },
         "status": "pending",
         "attempts": 0,

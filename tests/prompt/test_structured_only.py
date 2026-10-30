@@ -64,7 +64,7 @@ def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task:
         if task == "decompose":
             params = DecomposeParams.model_validate(
                 {
-                    "goal": {"goal": "g", "criteria": "c"},
+                    "goal": {"goal": "g", "success_criteria": "c"},
                     "observation": value,
                     "max_tasks": 1,
                     "terrain_meanings": TERRAIN_MEANING,
@@ -72,12 +72,12 @@ def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task:
             )
         elif task == "judge_success":
             params = JudgeParams.model_validate(
-                {"goal": {"goal": "g", "criteria": "c"}, "observation": value}
+                {"goal": {"goal": "g", "success_criteria": "c"}, "observation": value}
             )
         elif task == "decide_action":
             req = FromHarnessToBrainToolChooseOnceReq.model_validate(
                 {
-                    "goals": [{"goal": "g", "criteria": "c"}],
+                    "goals": [{"goal": "g", "success_criteria": "c"}],
                     "obs": raw,
                     "space": {"names": ["a"]},
                     "memories": [],
@@ -110,7 +110,7 @@ def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task:
 def test_real_decomposition_entry_accepts_observation_without_status() -> None:
     req = FromHarnessToBrainToolDecomposeReq.model_validate(
         {
-            "goal": {"goal": "g", "criteria": "c"},
+            "goal": {"goal": "g", "success_criteria": "c"},
             "observation": observation().model_dump(mode="json"),
             "max_tasks": 1,
         }

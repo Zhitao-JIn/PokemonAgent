@@ -122,7 +122,7 @@ def test_mid_builder_keeps_only_episode_goals_and_copies_starts(tmp_path: Path) 
         goals, frozen = run_arguments(EvalSample.model_validate(row))
         assert [(goal.goal, goal.max_steps) for goal in goals] == [("episode", 4)]
         assert frozen is None
-        assert loop_overrides(EvalSample.model_validate(row)) == {"freeze_run_plan": True}
+        assert loop_overrides(EvalSample.model_validate(row)) == {"eval_freeze_run_plan": True}
     assert (output / "rubric.json").read_bytes() == (
         dataset_root / "v20261021_retest5" / "rubric.json"
     ).read_bytes()

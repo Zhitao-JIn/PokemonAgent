@@ -29,7 +29,7 @@ class Termination(StrEnum):
     ACTIONS_EXHAUSTED = "actions_exhausted"
     TASKS_EXHAUSTED = "tasks_exhausted"
     DECOMPOSITIONS_EXHAUSTED = "decompositions_exhausted"
-    FROZEN_ITEM_FAILED = "frozen_item_failed"
+    EVAL_FROZEN_ITEM_FAILED = "eval_frozen_item_failed"
     """冻结的规划表里有条目判负（`FAILED` / `ABANDONED`）：本层不重开、不续派后面的条目，
     直接以失败收尾——冻结表不允许被本层改写，失败即样本失败
     （语义见 `plan_run` / `plan_episode`）。"""

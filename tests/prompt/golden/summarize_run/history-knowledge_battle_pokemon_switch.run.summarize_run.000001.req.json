@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在战斗中打开宝可梦列表",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_battle_pokemon_switch",
+        "goal": {
+          "goal_id": "knowledge_battle_pokemon_switch",
           "goal": "在战斗中打开宝可梦列表",
           "success_criteria": "overlay 是 choice，且 options 不再是 FIGHT / PKMN / ITEM / RUN，而是宝可梦名字",
-          "max_steps": 15,
-          "initial_state_hint": "战斗行动菜单，至少有两只可用宝可梦"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

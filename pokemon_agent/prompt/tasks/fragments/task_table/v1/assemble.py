@@ -27,15 +27,15 @@ def task_table_lines(table: Sequence[TaskTableRecord]) -> list[str]:
         lines.append(
             _LABELS["L003"].format(
                 index,
-                entry.entry_id,
+                entry.goal.goal_id,
                 entry.round,
                 entry.status,
                 overturned,
-                entry.task.goal,
-                entry.task.success_criteria,
-                entry.task.max_steps,
+                entry.goal.goal,
+                entry.goal.success_criteria,
+                entry.goal.max_steps,
                 entry.attempts,
-                entry.last_task_id or _LABELS["L002"],
+                entry.last_child_id or _LABELS["L002"],
                 note,
             )
         )

@@ -10,7 +10,7 @@
 
 外加两条权限边界：`updates` 只能写"重开/放弃"（机械事实由 harness 盖章），
 以及 **plan 节点把模型方言（表内序号 + `RunPlan`）翻成编排方言（`task_id` +
-`GoalEntry`）**——0922 第 184 条撤销 `BrainPlanner` 壳后，这层翻译就是节点自己的活。
+`PlanEntry`）**——0922 第 184 条撤销 `BrainPlanner` 壳后，这层翻译就是节点自己的活。
 
 最后两条钉**停机不归 plan**（196）：`plan_run` 从不写 `done`；规划完表里没有
 `PENDING` 时 fail-fast 抛 `NoGoalToDispatch`，而不是静默收手。
@@ -26,7 +26,7 @@ import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
-from pokemon_agent.brain import Goal, RunPlan, Task
+from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.harness import RunRuntime
 from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.plan_run import plan_run
@@ -41,7 +41,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, GoalEntry, Termination
+from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, MemoryIndexRow
 from pokemon_agent.world import TaskObservation, TaskScene
 
@@ -166,19 +166,19 @@ def _memory(episode_id: str, success: bool, goal: str = "某目标") -> EpisodeM
 def _outcome(episode_id: str) -> EpisodeOutput:
     return EpisodeOutput(
         episode_id=episode_id,
-        goal_id="g1",
+        episode_goal_id="g1",
         termination=Termination.GOAL_DONE,
         tasks_used=1,
         acts_used=5,
     )
 
 
-_RUN_GOAL = Goal(goal="总目标", criteria="判据")
+_RUN_GOAL = Goal(goal="总目标", success_criteria="判据")
 
 
-def _entry(task_id: str, status: EntryStatus = EntryStatus.PENDING, note: str = "") -> GoalEntry:
-    return GoalEntry(
-        task=Task(task_id=task_id, goal=f"目标 {task_id}", success_criteria="判据", max_steps=10),
+def _entry(task_id: str, status: EntryStatus = EntryStatus.PENDING, note: str = "") -> PlanEntry:
+    return PlanEntry(
+        goal=Goal(goal_id=task_id, goal=f"目标 {task_id}", success_criteria="判据", max_steps=10),
         status=status,
         note=note,
     )
@@ -212,7 +212,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
 
 
 def _run_once(
-    plan_table: list[GoalEntry],
+    plan_table: list[PlanEntry],
     summaries: list[EpisodeMemory],
     outcomes: list[str],
     run_plan: RunPlan | None = None,
@@ -259,7 +259,7 @@ def test_plan_details_order_is_the_memorys_not_resorted() -> None:
     summaries = [_memory("r1-ep2", True), _memory("r1-ep10", True)]
     _, deps, planner = _run_once([_entry("g1")], summaries, ["r1-ep2", "r1-ep10"])
 
-    assert [m.episode_id for m in planner.reqs[0].details] == ["r1-ep2", "r1-ep10"]
+    assert [m.episode_id for m in planner.reqs[0].episode_memories] == ["r1-ep2", "r1-ep10"]
 
 
 def test_run_plan_details_are_all_episodes_of_this_run() -> None:
@@ -275,18 +275,18 @@ def test_run_plan_details_are_all_episodes_of_this_run() -> None:
 
     req = planner.reqs[0]
 
-    assert [m.episode_id for m in req.details] == outcomes, "详情包含全部局"
+    assert [m.episode_id for m in req.episode_memories] == outcomes, "详情包含全部局"
     assert "index" not in type(req).model_fields
 
     _, _, all_success = _run_once(
         [_entry("g1")], [_memory("r1-ep1", True), _memory("r1-ep2", True)], ["r1-ep1", "r1-ep2"]
     )
-    assert [m.episode_id for m in all_success.reqs[0].details] == ["r1-ep1", "r1-ep2"], (
+    assert [m.episode_id for m in all_success.reqs[0].episode_memories] == ["r1-ep1", "r1-ep2"], (
         "更早的成功局也保留"
     )
 
     _, _, first_round = _run_once([_entry("g1")], [], [])
-    assert first_round.reqs[0].details == [], "首轮没有任何局"
+    assert first_round.reqs[0].episode_memories == [], "首轮没有任何局"
 
 
 # ---- 目标表的写入 ----
@@ -348,7 +348,7 @@ def test_plan_cannot_stamp_machine_facts() -> None:
 
 def test_plan_translates_indices_into_task_ids() -> None:
     """模型按**序号**指名、按 `PlanGoal` 给新目标；
-    翻译成 `task_id` + `GoalEntry` 的是 plan 节点。
+    翻译成 `task_id` + `PlanEntry` 的是 plan 节点。
     """
     run_plan = RunPlan(
         new_items=[
@@ -366,11 +366,11 @@ def test_plan_translates_indices_into_task_ids() -> None:
     got, deps, planner = _run_once(table, [], [], run_plan)
 
     assert got["goals"][0].status is EntryStatus.ABANDONED and got["goals"][0].note == "门锁着"
-    assert [e.task.task_id for e in got["goals"]] == ["seed", "plan-r1-1", "plan-r1-2"], (
+    assert [e.goal.goal_id for e in got["goals"]] == ["seed", "plan-r1-1", "plan-r1-2"], (
         "新目标接着表里已有的号往下编"
     )
     assert got["goals"][2].status is EntryStatus.PENDING
-    assert [e.task.task_id for e in planner.reqs[0].plan] == ["seed", "plan-r1-1"], (
+    assert [e.goal.goal_id for e in planner.reqs[0].plan] == ["seed", "plan-r1-1"], (
         "目标表原样随信封递下去"
     )
     assert deps.trace.reqs[-1].why == "先补状态"
@@ -441,4 +441,4 @@ def test_the_plan_verdict_event_carries_the_new_goals() -> None:
     )
     assert not hasattr(verdict, "done"), "plan_verdict 不带 done（停判不归规划）"
     assert verdict.pushed == ["目标 plan-r1-1"]
-    assert [e.task.task_id for e in got["goals"]] == ["a", "plan-r1-1"], "新条目排在表尾"
+    assert [e.goal.goal_id for e in got["goals"]] == ["a", "plan-r1-1"], "新条目排在表尾"

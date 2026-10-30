@@ -207,36 +207,37 @@ class VerdictRecord(BaseModel):
 
 
 class TaskSpecRecord(BaseModel):
-    task_id: str
+    goal_id: str
     goal: str
     success_criteria: str = ""
     max_steps: int = 1
-    initial_state_hint: str = ""
 
 
 class GoalRecord(BaseModel):
-    task: TaskSpecRecord
+    goal: TaskSpecRecord
     status: str = "pending"
     attempts: int = 0
-    last_episode_id: str | None = None
+    last_child_id: str | None = None
     note: str = ""
     overturned: bool = False
+    round: int = 1
+    eval_frozen_subgoals: list[TaskSpecRecord] = Field(default_factory=list)
 
 
 class GoalDefinition(BaseModel):
     goal: str
-    criteria: str
+    success_criteria: str
 
 
 class TaskTableRecord(BaseModel):
-    entry_id: str
     attempts: int = 0
-    last_task_id: str | None = None
-    task: TaskSpecRecord
+    last_child_id: str | None = None
+    goal: TaskSpecRecord
     status: str = "pending"
     note: str = ""
     overturned: bool = False
-    round: int
+    round: int = 1
+    eval_frozen_subgoals: list[TaskSpecRecord] = Field(default_factory=list)
 
 
 class JudgeFeedbackRecord(BaseModel):

@@ -4,12 +4,12 @@ import pytest
 from _doubles.llm import ScriptedJudge, text_reply, vision_reply
 from _harness_fixtures.app_config import call_policy
 
-from pokemon_agent.brain import Brain, RunSummary, Task
+from pokemon_agent.brain import Brain, Goal, RunSummary
 from pokemon_agent.brain.errors import SummarizeAttemptFailed
 from pokemon_agent.direct.brain_tool import RunSummarizer
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolSummarizeRunReq
-from pokemon_agent.schemas.harness.domain import EntryStatus, GoalEntry, Termination
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory
 
 
@@ -73,7 +73,7 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
         index={"headline": "阶段结论", "keys": [], "evidence": []},
     )
     provider = ScriptedJudge(vision_reply(summary.model_dump_json()), multimodal=True)
-    task = Task(task_id="g1", goal="局目标", success_criteria="c", max_steps=2)
+    task = Goal(goal_id="g1", goal="局目标", success_criteria="c", max_steps=2)
     memory = EpisodeMemory(
         run_id="r1",
         run_goal="总目标",
@@ -91,7 +91,7 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
     req = FromHarnessToBrainToolSummarizeRunReq(
         run_id="r1",
         run_goal="总目标",
-        goals=[GoalEntry(task=task, status=EntryStatus.FAILED, note="人工判失败", overturned=True)],
+        goals=[PlanEntry(goal=task, status=EntryStatus.FAILED, note="人工判失败", overturned=True)],
         episode_memories=[memory],
         termination=Termination.STALLED,
         judge_reason="停摆",

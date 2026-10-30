@@ -1,11 +1,11 @@
-"""run 层冻结规划（`loop.freeze_run_plan`）的用法示范：**表给什么就派什么，判负即收尾**。
+"""run 层冻结规划（`loop.eval_freeze_run_plan`）的用法示范：**表给什么就派什么，判负即收尾**。
 
 **为什么这个文件值钱**：冻结开关把 `plan_run` 整段退场——不调 planner、不问人审、不写
 `plan_call` / `plan_verdict`、不占规划轮数。这四件事没有类型系统保护，改坏了只会表现成
 "评测样本的目标被模型悄悄改写"或"该停的时候还在派"。这里钉住：
 
 - 派发顺序等于表序，planner 替身 0 次调用；
-- 第一条判负（`FAILED`）后**后面的条目不再派发**，run 以 `FROZEN_ITEM_FAILED` 收尾；
+- 第一条判负（`FAILED`）后**后面的条目不再派发**，run 以 `EVAL_FROZEN_ITEM_FAILED` 收尾；
 - 表跑完仍未判成功时用现有 `PLANNING_EXHAUSTED` 收尾；
 - 开关开着却没给表：入口断言失败，不静默退回自由规划；
 - 开关关着：planner 照旧在环里（本文件只做对照，行为由既有用例继续覆盖）。
@@ -22,7 +22,7 @@ import pytest
 from _harness_fixtures.app_config import app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
-from pokemon_agent.brain import Goal, RunPlan, Task
+from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness import RunHarness, RunRuntime
 from pokemon_agent.harness.episode import episode_entry
@@ -43,7 +43,7 @@ from pokemon_agent.trace import LocalTrace
 from pokemon_agent.world import TaskObservation, TaskScene
 
 RUN_ID = "r-frozen"
-RUN_GOAL = Goal(goal="依次走完两步", criteria="两步都走完")
+RUN_GOAL = Goal(goal="依次走完两步", success_criteria="两步都走完")
 
 
 class _Planner:
@@ -129,11 +129,11 @@ def _harness(
     seen: list[str] = []
 
     def fake_run_episode(deps, graph, *, episode_input):
-        seen.append(episode_input.goal.task_id)
+        seen.append(episode_input.goal.goal_id)
         verdict = episodes[len(seen) - 1] if len(seen) <= len(episodes) else True
         return EpisodeOutput(
             episode_id=episode_input.episode_id,
-            goal_id=episode_input.goal.task_id,
+            episode_goal_id=episode_input.goal.goal_id,
             termination=Termination.GOAL_DONE if verdict else Termination.BUDGET_EXHAUSTED,
             tasks_used=1,
             acts_used=3,
@@ -143,7 +143,7 @@ def _harness(
     trace, memory, game = TraceTool(LocalTrace(root=tmp_path)), _Memory(), _Game()
     deps = RunRuntime(
         config=app_config(
-            loop={"freeze_run_plan": freeze},
+            loop={"eval_freeze_run_plan": freeze},
             budget={"max_episodes": 3, "max_planning_rounds": 2},
         ),
         trace=trace,
@@ -165,10 +165,10 @@ def _kinds(harness: RunHarness) -> list[str]:
     return [event.kind for event in harness.read_events()]
 
 
-def _two_goals() -> list[Task]:
+def _two_goals() -> list[Goal]:
     return [
-        Task(task_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3),
-        Task(task_id="g2", goal="抓到一只", success_criteria="有宝可梦", max_steps=3),
+        Goal(goal_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3),
+        Goal(goal_id="g2", goal="抓到一只", success_criteria="有宝可梦", max_steps=3),
     ]
 
 
@@ -191,7 +191,7 @@ def test_a_frozen_table_dispatches_in_table_order_without_asking_the_planner(
 
 
 def test_a_failed_frozen_goal_ends_the_run_before_the_next_entry(tmp_path, monkeypatch) -> None:
-    """第一条判负就收尾：后面的条目不再派发，类别是 `frozen_item_failed`。"""
+    """第一条判负就收尾：后面的条目不再派发，类别是 `eval_frozen_item_failed`。"""
     planner, judger = _Planner(), _Judger(done_on=None)
     harness, seen = _harness(
         tmp_path, monkeypatch, freeze=True, episodes=[False], planner=planner, judger=judger
@@ -200,7 +200,7 @@ def test_a_failed_frozen_goal_ends_the_run_before_the_next_entry(tmp_path, monke
     result = harness.run(RUN_ID, _two_goals(), run_goal=RUN_GOAL)
 
     assert seen == ["g1"], "第二条没有被派发"
-    assert result.termination == Termination.FROZEN_ITEM_FAILED
+    assert result.termination == Termination.EVAL_FROZEN_ITEM_FAILED
     assert result.succeeded == 0 and len(result.outcomes) == 1
     assert planner.calls == 0
 
@@ -231,7 +231,7 @@ def test_an_empty_table_with_the_switch_on_is_a_contract_violation(tmp_path, mon
         judger=_Judger(done_on=None),
     )
 
-    with pytest.raises(AssertionError, match="freeze_run_plan"):
+    with pytest.raises(AssertionError, match="eval_freeze_run_plan"):
         harness.run(RUN_ID, [], run_goal=RUN_GOAL)
 
     assert seen == []
@@ -256,6 +256,6 @@ def test_initial_plan_keeps_every_entry_pending_and_ordered() -> None:
     """`initial_plan` 只包表、不排序也不盖章：表序即派发序，全部 `PENDING`。"""
     entries = initial_plan(_two_goals())
 
-    assert [entry.task.task_id for entry in entries] == ["g1", "g2"]
+    assert [entry.goal.goal_id for entry in entries] == ["g1", "g2"]
     assert all(entry.status is EntryStatus.PENDING for entry in entries)
     assert [entry.attempts for entry in entries] == [0, 0]

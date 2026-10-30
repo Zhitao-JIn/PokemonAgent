@@ -26,7 +26,7 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.brain import Action, Task
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
 from pokemon_agent.schemas.memory import ActMemory, TaskMemory
 from pokemon_agent.world import ActionSpace, RamReadout, TaskObservation
@@ -40,11 +40,11 @@ class TaskContext(BaseModel):
     )
     ram: RamReadout | None = Field(default=None, description="与 observation 同帧的内存读数")
     action_space: ActionSpace | None = Field(default=None, description="本键允许的动作边界")
-    act_memories: list[ActMemory] = Field(
+    working_set: list[ActMemory] = Field(
         default_factory=list, description="本 task 已写的全部 ActMemory（按 step 升序）"
     )
-    task_index: list[TaskMemory] = Field(default_factory=list)
-    task_index_loaded: bool = False
+    background: list[TaskMemory] = Field(default_factory=list)
+    background_loaded: bool = False
 
 
 class TaskState(Settled, BaseModel):
@@ -52,8 +52,8 @@ class TaskState(Settled, BaseModel):
 
     run_id: str = Field(description="所属 run（ActMemory 归属章）")
     episode_id: str = Field(description="所属 episode（记忆按局分组）")
-    entry_id: str
-    task: Task = Field(description="本 task：目标、判据、父级建议键数 `max_steps`，硬限来自配置")
+    goal: Goal = Field(description="本 task：目标、判据、父级建议键数 `max_steps`，硬限来自配置")
+    task_id: str = Field(description="本次执行标识")
     total_acts: int = Field(
         ge=0,
         description=(

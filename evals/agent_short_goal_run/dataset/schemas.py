@@ -27,7 +27,7 @@ class SampleStart(BaseModel):
 
 
 class SampleTask(BaseModel):
-    """短期档冻结的一个 task（`task_id` 由评测入口按样本 id 编号，不在数据里写）。"""
+    """短期档冻结的一个 task（`goal_id` 由评测入口按样本 id 编号，不在数据里写）。"""
 
     goal: str = Field(description="这一步要做什么")
     success_criteria: str = Field(description="给 agent 内部 judge 的判据原文")
@@ -87,7 +87,9 @@ class InitialMemory(BaseModel):
 class EvalSample(BaseModel):
     """一条样本。"""
 
-    sample_id: str = Field(description="与目标的 task_id 同值（episode_start.goal_id 就是它）")
+    sample_id: str = Field(
+        description="与 episode_goal_id 同值（episode_start.episode_goal_id 就是它）"
+    )
     dataset_version: str
     granularity: Literal["task", "episode", "run"] = "run"
     tier: Literal["short", "mid", "long"] = Field(

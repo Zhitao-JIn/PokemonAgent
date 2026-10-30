@@ -8,12 +8,11 @@
     "run_goal": "依次完成：把对话一句一句按完，直到对话框消失",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_dialogue_advance",
+        "goal": {
+          "goal_id": "knowledge_dialogue_advance",
           "goal": "把对话一句一句按完，直到对话框消失",
           "success_criteria": "历史里出现过 dialog_text，且这一帧 overlay 不是 dialog",
-          "max_steps": 15,
-          "initial_state_hint": "对话框已打开，scene=indoor overlay=dialog"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,
@@ -22,12 +21,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_dialogue_advance-1",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_dialogue_advance-1",
           "goal": "从当前对话中脱身，走出这扇门进入 1 号道路方向，确认已离开室内/城镇边界",
           "success_criteria": "对话框消失，玩家移动到新地图（地图编号变化），画面显示道路或草地",
-          "max_steps": 4,
-          "initial_state_hint": ""
+          "max_steps": 4
         },
         "status": "pending",
         "attempts": 0,

@@ -8,10 +8,10 @@ from collections import deque
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
 
 
-def walking_keys(walk_map: str, start: tuple[int, int], criteria: str) -> list[str]:
+def walking_keys(walk_map: str, start: tuple[int, int], success_criteria: str) -> list[str]:
     """返回可见普通地面内通往唯一明确坐标的最短路首键；门、台阶均留待人工。"""
-    targets = re.findall(r"x\s*=\s*(\d+)\s*[,，]?\s*y\s*=\s*(\d+)", criteria)
-    if len(targets) != 1 or re.search(r"!=|≠|>=|<=|至少|以上|以下", criteria):
+    targets = re.findall(r"x\s*=\s*(\d+)\s*[,，]?\s*y\s*=\s*(\d+)", success_criteria)
+    if len(targets) != 1 or re.search(r"!=|≠|>=|<=|至少|以上|以下", success_criteria):
         return []
     target = tuple(map(int, targets[0]))
     grid: dict[tuple[int, int], str] = {}
@@ -55,7 +55,7 @@ def candidate_keys(req: FromHarnessToBrainToolChooseOnceReq) -> tuple[list[str],
         keys = walking_keys(
             (facts.model_extra or {}).get("walk_map", ""),
             (req.obs.place.x, req.obs.place.y),
-            req.goals[-1].criteria,
+            req.goals[-1].success_criteria,
         )
         reason = "唯一目标坐标，可见普通地面最短路；脚本、台阶与屏外路线需人工补审"
     else:

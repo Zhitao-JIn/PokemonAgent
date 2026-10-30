@@ -148,7 +148,7 @@
         "why": "与目标有关"
       }
     ],
-    "entry_id": "entry-1",
+    "task_goal_id": "entry-1",
     "task_id": "task-1",
     "episode_id": "ep-1",
     "run_id": "run-1",

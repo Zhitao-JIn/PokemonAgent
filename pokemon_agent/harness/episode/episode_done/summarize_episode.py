@@ -25,12 +25,12 @@ from ..episode_state import EpisodeRunState
 def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
     """问 summarizer → 落 EpisodeMemory → 返回 reason。
 
-    前置条件：`done`、`termination` 非空、`task_memories` 非空。
+    前置条件：`done`、`termination` 非空、`ep_ctx.working_set` 非空。
     """
     assert state.done and state.termination is not None, (
         "summarize_episode before the episode finished"
     )
-    assert state.ep_ctx.task_memories, "summarize_episode 不该在没有 task 记忆时被调到"
+    assert state.ep_ctx.working_set, "summarize_episode 不该在没有 task 记忆时被调到"
     deps = runtime.context
     meta = {
         "source": "summarize_episode",
@@ -39,11 +39,11 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
         "step": state.step + 1,  # 收尾账同圈中式：圈号 = 已派 task 数 + 1（0928 定稿）
     }
     req = FromHarnessToBrainToolSummarizeReq(
-        entries=state.ep_ctx.task_memories,
+        entries=state.ep_ctx.working_set,
         episode_id=state.episode_id,
         run_id=state.run_id,
         run_goal=state.run_goal,
-        episode_goal_id=state.goal.task_id,
+        episode_goal_id=state.goal.goal_id,
         goal=state.goal.goal,
         termination=state.termination,
         judge_reason=state.judge_reason,

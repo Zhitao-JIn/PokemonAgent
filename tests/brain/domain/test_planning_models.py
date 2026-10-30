@@ -88,9 +88,9 @@ def test_a_plan_update_requires_a_reason() -> None:
 
 @pytest.mark.parametrize(
     "kwargs",
-    [{"goal": "", "criteria": "c"}, {"goal": "g", "criteria": ""}],
+    [{"goal": "", "success_criteria": "c"}, {"goal": "g", "success_criteria": ""}],
 )
-def test_a_goal_requires_a_non_empty_goal_and_criteria(kwargs: dict) -> None:
+def test_a_goal_requires_a_non_empty_goal_and_success_criteria(kwargs: dict) -> None:
     with pytest.raises(ValidationError):
         Goal(**kwargs)
 
@@ -128,8 +128,8 @@ def test_episode_summary_defaults_its_optional_fields() -> None:
 def test_a_task_with_a_positive_max_steps_is_accepted() -> None:
     """`max_steps=1` 是合法下界。"""
 
-    from pokemon_agent.brain.interface.domain import Task
+    from pokemon_agent.brain.interface.domain import Goal
 
-    task = Task(task_id="t1", goal="g", success_criteria="s", max_steps=1)
+    task = Goal(goal_id="t1", goal="g", success_criteria="s", max_steps=1)
 
     assert task.max_steps == 1

@@ -17,7 +17,7 @@ from typing import Any
 from test_evals_checks import sample
 
 from evals.agent_short_goal_run.scorer import RunStream, mechanical_scorer
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
 from pokemon_agent.world import Facts, TaskObservation, TaskScene
@@ -54,8 +54,8 @@ def _write_run(root: pathlib.Path, run_id: str, *, branch: str = "main") -> None
         tool,
         TraceKind.EPISODE_START,
         episode_id=f"{run_id}-ep1",
-        task=Task(
-            task_id=f"{run_id}-g1",
+        task=Goal(
+            goal_id=f"{run_id}-g1",
             goal="换一条路线",
             success_criteria="进入建筑",
             max_steps=3,

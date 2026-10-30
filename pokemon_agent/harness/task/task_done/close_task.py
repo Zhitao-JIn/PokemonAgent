@@ -17,8 +17,8 @@ def close_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
     """前置条件：`done` 且 `termination` 非空。"""
     assert state.done and state.termination is not None, "close_task before the task finished"
     output = TaskOutput(
-        entry_id=state.entry_id,
-        task_id=state.task.task_id,
+        task_goal_id=state.goal.goal_id,
+        task_id=state.task_id,
         termination=state.termination,
         judge_reason=state.judge_reason,
         reason=state.reason,
@@ -30,7 +30,7 @@ def close_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
             meta={
                 "source": "close_task",
                 "episode_id": state.episode_id,
-                "task_id": state.task.task_id,
+                "task_id": state.task_id,
                 "step": state.step + 1,
             },
             outcome_task=output,

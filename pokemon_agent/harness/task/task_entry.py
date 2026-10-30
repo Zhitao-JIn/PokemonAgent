@@ -31,7 +31,7 @@ RECURSION_MARGIN = 20
 
 def begin_task(deps: TaskRuntime, task_input: TaskInput) -> TaskState:
     """写 `task_start`，把 `TaskInput` 装成进图初值。不取帧：开局帧由图内 perceive 取。"""
-    assert task_input.task.max_steps > 0, "task max_steps must be > 0"
+    assert task_input.goal.max_steps > 0, "task max_steps must be > 0"
 
     # 步骤 1：开局账。账面步号 dispatch 落 0（0928 定稿：圈号语义，每圈取帧 +1）；
     # content.total_acts 保留局内累计键数快照（记忆 / 帧槽键控用，与账面步号解耦）。
@@ -41,11 +41,11 @@ def begin_task(deps: TaskRuntime, task_input: TaskInput) -> TaskState:
             meta={
                 "source": "task_entry.begin_task",
                 "episode_id": task_input.episode_id,
-                "task_id": task_input.task.task_id,
+                "task_id": task_input.task_id,
                 "step": 0,
             },
-            task=task_input.task,
-            entry_id=task_input.entry_id,
+            task=task_input.goal,
+            task_goal_id=task_input.goal.goal_id,
             total_acts=task_input.total_acts,
         )
     )
@@ -54,8 +54,8 @@ def begin_task(deps: TaskRuntime, task_input: TaskInput) -> TaskState:
     state = TaskState(
         run_id=task_input.run_id,
         episode_id=task_input.episode_id,
-        entry_id=task_input.entry_id,
-        task=task_input.task,
+        goal=task_input.goal,
+        task_id=task_input.task_id,
         total_acts=task_input.total_acts,
         knowledge=task_input.knowledge,
         actions_budget=task_input.actions_budget,

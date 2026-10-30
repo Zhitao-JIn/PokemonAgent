@@ -6,7 +6,7 @@
     感知    ep_ctx（当前帧 + 本局 TaskMemory + 跨局摘要 + 知识）  perceive 写
             pending_task（刚跑完的 TaskOutput，格间流转）        act 写、perceive 吸收后清
             task_outputs（本局全部 TaskOutput）                 perceive 写
-    规划    tasks（任务表 TaskEntry）   plan_episode 追加、act 标 RUNNING、review 盖章
+    规划    tasks（任务表 PlanEntry）   plan_episode 追加、act 标 RUNNING、review 盖章
     判定    termination（done / success 由它推出）              review_and_judge 写
     收尾    reason / memory / output            episode_done 写
 
@@ -29,13 +29,13 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.brain import Goal, Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
 from pokemon_agent.schemas.harness.domain import (
     EpisodeOutput,
     JudgeFeedback,
+    PlanEntry,
     Settled,
-    TaskEntry,
     TaskOutput,
     Termination,
 )
@@ -49,12 +49,12 @@ class EpisodeContext(BaseModel):
     observation: TaskObservation | None = Field(
         default=None, description="本圈 sense 取的当前帧（内存观测）；进图前为 None"
     )
-    task_memories: list[TaskMemory] = Field(
+    working_set: list[TaskMemory] = Field(
         default_factory=list, description="本局全部 TaskMemory（按 total_acts 升序）"
     )
-    episode_index: list[EpisodeMemory] = Field(
+    background: list[EpisodeMemory] = Field(
         default_factory=list,
-        description="本 run 内同一个 L1 goal 的其他 episode，不含本局；只用 index_line 渲染",
+        description="本 run 内同一个 episode 目标的其他局，不含本局；只用 index_line 渲染",
     )
     knowledge_semantic_memory: list[str] | None = Field(
         default=None, description="知识库检索结果；None = 本局还没查过。之后沿用，到下次重查为止"
@@ -77,7 +77,7 @@ class EpisodeRunState(Settled, BaseModel):
     run_id: str = Field(description="所属 run")
     run_goal: str = Field(description="所属 run 的目标文本")
     episode_id: str = Field(description="本局标识")
-    goal: Task = Field(description="本局唯一目标；`max_steps` 单位是 task 数")
+    goal: Goal = Field(description="本局唯一目标；`max_steps` 单位是 task 数")
 
     step: int = Field(
         default=0,
@@ -118,7 +118,7 @@ class EpisodeRunState(Settled, BaseModel):
         default_factory=list, description="本局全部 task 结算，按执行序"
     )
 
-    tasks: list[TaskEntry] = Field(
+    tasks: list[PlanEntry] = Field(
         default_factory=list,
         description="任务表：本局拆出的全部 task（表序 = 派发顺序；至多一条 RUNNING）；"
         "没有 PENDING = plan_episode 该拆下一版",
@@ -145,7 +145,7 @@ class EpisodeRunState(Settled, BaseModel):
 
 def current_goal(state: EpisodeRunState) -> Goal:
     """本局判据与决策共用的 `Goal`（`state.goal` 的判据形态）。"""
-    return Goal(goal=state.goal.goal, criteria=state.goal.success_criteria)
+    return Goal(goal=state.goal.goal, success_criteria=state.goal.success_criteria)
 
 
 def current_knowledge(state: EpisodeRunState) -> list[str]:

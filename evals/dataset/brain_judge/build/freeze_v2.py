@@ -108,7 +108,8 @@ def _coverage(cases: list[JudgeCaseV2]) -> str:
         f"未达成 {truth[('history_adjudicated', False)]})",
         f"- 达成 / 未达成：{sum(case.achieved for case in cases)} / "
         f"{sum(not case.achieved for case in cases)}",
-        "- 112 条非机械标签由专用确定性历史裁定器依据 criteria 与完整 request.history 生成；"
+        "- 112 条非机械标签由专用确定性历史裁定器依据 success_criteria 与完整 "
+        "request.act_memories 生成；"
         "不读取 judge `done`/`why`、后续步骤或 episode 最终结果。这不是独立人工复核。",
         "- 状态目标检查整个请求历史中是否曾达成；当前数值目标检查请求时最后状态；"
         "多条件事件要求满足完整条件与先后顺序。",

@@ -1,5 +1,132 @@
 {
   "$defs": {
+    "Fact": {
+      "description": "由相邻观察机械摘取的一条带来源事实。",
+      "properties": {
+        "step": {
+          "title": "Step",
+          "type": "integer"
+        },
+        "sub": {
+          "title": "Sub",
+          "type": "integer"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SnapshotPlace"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "object": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SnapshotFacingObject"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "task_id": {
+          "title": "Task Id",
+          "type": "string"
+        },
+        "episode_id": {
+          "title": "Episode Id",
+          "type": "string"
+        }
+      },
+      "required": [
+        "step",
+        "sub",
+        "kind",
+        "place",
+        "object",
+        "text",
+        "task_id",
+        "episode_id"
+      ],
+      "title": "Fact",
+      "type": "object"
+    },
+    "MemoryIndex": {
+      "properties": {
+        "headline": {
+          "default": "",
+          "title": "Headline",
+          "type": "string"
+        },
+        "keys": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Keys",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence",
+          "type": "array"
+        }
+      },
+      "title": "MemoryIndex",
+      "type": "object"
+    },
+    "SnapshotFacingObject": {
+      "properties": {
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "place": {
+          "$ref": "#/$defs/SnapshotPlace"
+        }
+      },
+      "required": [
+        "kind",
+        "place"
+      ],
+      "title": "SnapshotFacingObject",
+      "type": "object"
+    },
+    "SnapshotPlace": {
+      "description": "独立的地图坐标快照。",
+      "properties": {
+        "map_id": {
+          "title": "Map Id",
+          "type": "integer"
+        },
+        "x": {
+          "title": "X",
+          "type": "integer"
+        },
+        "y": {
+          "title": "Y",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "map_id",
+        "x",
+        "y"
+      ],
+      "title": "SnapshotPlace",
+      "type": "object"
+    },
     "TaskMemory": {
       "description": "一条 task 记忆——**本 task ActMemory 的派生视图**（一 task 一条）。",
       "properties": {
@@ -11,6 +138,12 @@
         "episode_id": {
           "description": "所属 episode 的标识",
           "title": "Episode Id",
+          "type": "string"
+        },
+        "task_goal_id": {
+          "default": "",
+          "description": "所属 task 目标的 id",
+          "title": "Task Goal Id",
           "type": "string"
         },
         "task_id": {
@@ -122,6 +255,23 @@
           "description": "本 task 末键的 after 帧（PNG data URI，可空）",
           "title": "Last Frame"
         },
+        "facts": {
+          "items": {
+            "$ref": "#/$defs/Fact"
+          },
+          "title": "Facts",
+          "type": "array"
+        },
+        "pointers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Pointers",
+          "type": "array"
+        },
+        "index": {
+          "$ref": "#/$defs/MemoryIndex"
+        },
         "markdown": {
           "default": "",
           "description": "LLM 生成的完整记忆正文（.md 主内容）",
@@ -138,7 +288,10 @@
         "total_acts",
         "summary",
         "quality_score",
-        "quality_rationale"
+        "quality_rationale",
+        "facts",
+        "pointers",
+        "index"
       ],
       "title": "TaskMemory",
       "type": "object"
@@ -146,6 +299,8 @@
     "Termination": {
       "description": "一层循环的终止类别。三层各自独立计数：run 数局、episode 数 task、task 数键。",
       "enum": [
+        "blocked",
+        "planning_exhausted",
         "goal_done",
         "world_ended",
         "stalled",
@@ -154,39 +309,12 @@
         "actions_exhausted",
         "tasks_exhausted",
         "decompositions_exhausted",
+        "eval_frozen_item_failed",
         "interrupted",
         "error"
       ],
       "title": "Termination",
       "type": "string"
-    },
-    "VerifyVerdict": {
-      "description": "对一条 entries（ActMemory 或 TaskMemory）的判定。",
-      "properties": {
-        "index": {
-          "description": "对应 entries 的下标",
-          "minimum": 0,
-          "title": "Index",
-          "type": "integer"
-        },
-        "positive": {
-          "description": "这条行为/总结是否符合 goal：符合=正样本",
-          "title": "Positive",
-          "type": "boolean"
-        },
-        "why": {
-          "description": "依据——判负样本时要说清不符合在哪",
-          "title": "Why",
-          "type": "string"
-        }
-      },
-      "required": [
-        "index",
-        "positive",
-        "why"
-      ],
-      "title": "VerifyVerdict",
-      "type": "object"
     }
   },
   "description": "harness 侧组装、交给 `BrainTool` 的 episode 蒸馏请求。",
@@ -198,14 +326,6 @@
       },
       "minItems": 1,
       "title": "Entries",
-      "type": "array"
-    },
-    "verdicts": {
-      "description": "与 entries 等长的正/负标注",
-      "items": {
-        "$ref": "#/$defs/VerifyVerdict"
-      },
-      "title": "Verdicts",
       "type": "array"
     },
     "episode_id": {
@@ -223,16 +343,23 @@
       "title": "Run Goal",
       "type": "string"
     },
-    "goal_id": {
+    "episode_goal_id": {
       "default": "",
-      "description": "来源章：本局所属 L1 goal 的 task_id",
-      "title": "Goal Id",
+      "description": "来源章：本局所属 episode 目标的 id",
+      "title": "Episode Goal Id",
       "type": "string"
     },
     "goal": {
       "description": "本局目标",
       "title": "Goal",
       "type": "string"
+    },
+    "grounding_texts": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Grounding Texts",
+      "type": "array"
     },
     "termination": {
       "$ref": "#/$defs/Termination",
@@ -263,7 +390,6 @@
   },
   "required": [
     "entries",
-    "verdicts",
     "episode_id",
     "run_id",
     "run_goal",

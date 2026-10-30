@@ -23,7 +23,7 @@
 
 **产出模型留在这一层**：`PlannerOutcome`（新增 + 定点更新 + 收手判定）与
 `GoalUpdate`。它们住这里而不是 `schemas/`——产出是 run 级**编排**词汇
-（`GoalEntry` 的状态迁移），不是跨层的通用数据形状。
+（`PlanEntry` 的状态迁移），不是跨层的通用数据形状。
 
 **没有懒加载**：这个 Protocol 零依赖（只 import `schemas` 与同包的
 `planner_outcome`），不会和 `schemas.harness` 形成初始化循环——

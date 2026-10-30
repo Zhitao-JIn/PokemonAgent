@@ -245,7 +245,7 @@ class Planner:
         current_prompt = rendered_prompt
         goal_stack = self._prompt_gateway.render_history("run_plan", params, part="goals")
         history = self._prompt_gateway.render_history("run_plan", params)
-        images = cap_images(collect_frames(req.details), self._policy.image_cap)
+        images = cap_images(collect_frames(req.episode_memories), self._policy.image_cap)
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
             nonlocal current_prompt
@@ -298,7 +298,7 @@ class Decomposer:
         )
         rendered_prompt = render_and_stamp(self._prompt_gateway, "decompose", params, [])
         current_prompt = rendered_prompt
-        goal = f"{req.goal.goal}（判据：{req.goal.criteria}）"
+        goal = f"{req.goal.goal}（判据：{req.goal.success_criteria}）"
         context = self._prompt_gateway.render_history("decompose", params)
         images = cap_images(collect_frames(req.task_memories), self._policy.image_cap)
 
@@ -574,17 +574,17 @@ class Judger:
     def judge(self, req: FromHarnessToBrainToolJudgeReq) -> FromHarnessToBrainToolJudgeResp:
         """渲染本层执行证据并判定；不允许的中断按解析失败重试，调用账保留版本戳。"""
         params = judge_prompt_params(req)
-        params.history = _act_records(req.history, params.history)
+        params.act_memories = _act_records(req.act_memories, params.act_memories)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "judge_success", params, [])
         prompt = rendered_prompt.text
         goal = req.goal.goal
         history = self._prompt_gateway.render_history("judge_success", params)
-        if not req.history:
+        if not req.act_memories:
             images = cap_images(
                 collect_frames([*req.task_memories, *req.episode_memories]), self._policy.image_cap
             )
         else:
-            images, _snapshots = dedup_snapshots(list(req.history))
+            images, _snapshots = dedup_snapshots(list(req.act_memories))
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
             result = self._brain.judge(prompt=prompt, goal=goal, history=history, images=images)

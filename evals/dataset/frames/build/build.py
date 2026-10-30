@@ -38,8 +38,14 @@ def build_v2(capture_dir: Path, version: str = "v2") -> Path:
 
 def _from_capture(capture_dir: Path) -> list[ScreenSample]:
     """采集目录里的 `manifest.jsonl`：一帧一条，缓冲与 WRAM 都是真的；WRAM 全零的帧不收。"""
+    manifest = capture_dir / "manifest.jsonl"
+    if not manifest.is_file():
+        raise FileNotFoundError(f"missing capture manifest: {manifest}")
+    lines = manifest.read_text(encoding="utf-8").splitlines()
+    if not lines:
+        raise ValueError(f"capture manifest is empty: {manifest}")
     samples = []
-    for line in (capture_dir / "manifest.jsonl").read_text(encoding="utf-8").splitlines():
+    for line in lines:
         row = json.loads(line)
         if not any(zlib.decompress(base64.b64decode(row["wram_zlib_b64"]))):
             continue
@@ -127,7 +133,11 @@ def _from_probe(spec_path: Path) -> list[ScreenSample]:
 
     from pokemon_agent.world import W_IS_IN_BATTLE, read_tiles
 
+    if not spec_path.is_file():
+        raise FileNotFoundError(f"missing probe specification: {spec_path}")
     spec = json.loads(spec_path.read_text(encoding="utf-8"))
+    if not spec.get("scenarios"):
+        raise ValueError(f"probe specification has no scenarios: {spec_path}")
     samples = []
     for scenario in spec["scenarios"]:
         pb = PyBoy(str(ROM), window="null", sound_emulated=False)

@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "在战斗选单里确认 FIGHT（光标已在 FIGHT 上，按 a）",
-        "criteria": "屏幕出现招式列表（选项变为各招式名），或对话框出现招式名"
+        "success_criteria": "屏幕出现招式列表（选项变为各招式名），或对话框出现招式名"
       }
     ],
     "obs": {
@@ -244,7 +244,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

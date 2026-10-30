@@ -36,14 +36,12 @@ from pokemon_agent.brain.interface import (
     Decomposition,
     Goal,
     RunPlan,
-    Task,
     VerifyVerdict,
 )
 from pokemon_agent.schemas.harness.domain import TraceKind
 from pokemon_agent.schemas.harness.domain.episode_io import EpisodeOutput
-from pokemon_agent.schemas.harness.domain.goal_entry import GoalEntry
+from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
 from pokemon_agent.schemas.harness.domain.review_mark import ReviewMark
-from pokemon_agent.schemas.harness.domain.task_entry import TaskEntry
 from pokemon_agent.schemas.harness.domain.task_io import TaskOutput
 from pokemon_agent.schemas.harness.domain.termination import Termination
 from pokemon_agent.schemas.memory import (
@@ -133,8 +131,8 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     膨胀三倍，而"按失败模式聚合"这个更值钱的切法会被埋掉。"""
 
     # ---- 边界 / 结算 ----
-    task: Task | None = None
-    run_goals: list[Task] | None = None
+    task: Goal | None = None
+    run_goals: list[Goal] | None = None
     """run 级边界的初始目标栈（`sense_frame` 的 goals 是 Goal，
     两处词表不同，各用各的字段）。"""
     outcome_run: RunResp | None = None
@@ -223,11 +221,11 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     decision: str | None = None
     judge_trigger: str | None = None
     execution_order: list[str] | None = None
-    entry_id: str | None = None
-    tasks: list[Task] | None = None
+    task_goal_id: str | None = None
+    tasks: list[Goal] | None = None
     """拆解出的任务链（`decompose_verdict` 带），`task_id` 已由 harness 编好。"""
-    goal: GoalEntry | None = None
-    task_entry: TaskEntry | None = None
+    goal: PlanEntry | None = None
+    task_entry: PlanEntry | None = None
     abandoned: list[str] | None = None
     """刚盖完章的目标表行（`settle_goal` 带）。"""
     audit: str | None = None

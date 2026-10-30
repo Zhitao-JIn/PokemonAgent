@@ -50,7 +50,7 @@ class ErrorEndContent(_Content):
 
 
 class EpisodeStartContent(_Content):
-    goal_id: str
+    episode_goal_id: str
     goal: str
     success_criteria: str
     max_steps: int
@@ -65,7 +65,7 @@ class EpisodeEndContent(_Content):
 
 
 class TaskStartContent(_Content):
-    entry_id: str | None = None
+    task_goal_id: str | None = None
     goal: str
     success_criteria: str
     max_steps: int
@@ -73,7 +73,7 @@ class TaskStartContent(_Content):
 
 
 class TaskEndContent(_Content):
-    entry_id: str | None = None
+    task_goal_id: str | None = None
     termination: str
     judge_reason: str
     steps_used: int
@@ -208,7 +208,7 @@ class SummaryParseErrorContent(_Content):
 
 
 class SettleGoalContent(_Content):
-    goal_id: str
+    episode_goal_id: str
     status: str
     episode_id: str
     attempts: int

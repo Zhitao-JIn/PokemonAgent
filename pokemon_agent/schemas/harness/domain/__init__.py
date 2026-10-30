@@ -3,8 +3,8 @@
 - `TraceKind` —— harness 的**账目词表**（各节点声明"我记哪一笔账"）；
 - `TraceEvent` —— 一条已落盘的事件（跨层数据形状：两个信封的字段类型）；
 - `EntryStatus` —— 目标表与任务表共用的五个状态；
-- `GoalEntry` —— run 级目标表的一行（`RunState.goals` 的元素）；
-- `TaskEntry` —— episode 任务表的一行（`EpisodeRunState.tasks` 的元素）；
+- `PlanEntry` —— run 级目标表的一行（`RunState.goals` 的元素）；
+- `PlanEntry` —— episode 任务表的一行（`EpisodeRunState.tasks` 的元素）；
 - `Termination` —— 三层同构的机械终止类别；
 - `TaskInput`/`TaskOutput`、`EpisodeInput`/`EpisodeOutput` —— 父子图交界契约；
 - `AuditVerdict` —— 人对一条结论的表态（认 / 推翻）；
@@ -13,7 +13,7 @@
 `TraceEvent` 是 0913 下午从 `pokemon_agent/trace/datastore/` 搬来的：它出现在
 信封里，按"契约层不许反向依赖实现包"必须住这边。判据见 `AGENTS.md` 铁律 2。
 
-`GoalEntry` 是 0914 控制台改造新增：它取代了 `RunState` 上原先的两个平行列表
+`PlanEntry` 是 0914 控制台改造新增：它取代了 `RunState` 上原先的两个平行列表
 （`goals` + `attempts`），把"状态"贴到目标自己身上。见
 `docs/PLAN_console_reviewer.md` §4。
 
@@ -39,11 +39,10 @@ from __future__ import annotations
 from .audit_verdict import AuditVerdict
 from .entry_status import EntryStatus
 from .episode_io import EpisodeInput, EpisodeOutput
-from .goal_entry import GoalEntry
 from .judge_feedback import JudgeFeedback
+from .plan_entry import PlanEntry
 from .review_mark import ReviewMark
 from .run_io import EpisodeBound, LineCounts, LinkUse, RunResult, UsageSummary
-from .task_entry import TaskEntry
 from .task_io import TaskInput, TaskOutput
 from .termination import Settled, Termination
 from .trace_event import TraceEvent
@@ -60,9 +59,8 @@ __all__ = [
     "UsageSummary",
     "ReviewMark",
     "EntryStatus",
-    "GoalEntry",
     "JudgeFeedback",
-    "TaskEntry",
+    "PlanEntry",
     "TaskInput",
     "TaskOutput",
     "Settled",

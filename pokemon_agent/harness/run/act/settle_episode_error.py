@@ -26,7 +26,7 @@ def settle_episode_error(
         deps,
         run_id=run_id,
         run_goal=episode_input.run_goal,
-        episode_goal_id=episode_input.goal.task_id,
+        episode_goal_id=episode_input.goal.goal_id,
         episode_id=episode_id,
         goal=episode_input.goal.goal,
         termination=Termination.ERROR,
@@ -45,7 +45,7 @@ def settle_episode_error(
         raise exc
     return EpisodeOutput(
         episode_id=episode_id,
-        goal_id=episode_input.goal.task_id,
+        episode_goal_id=episode_input.goal.goal_id,
         termination=Termination.ERROR,
         judge_reason="这一局抛错，未经判定",
         reason=reason,

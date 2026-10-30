@@ -88,7 +88,7 @@ TERMINATIONS: frozenset[str] = frozenset(
         Termination.ACTIONS_EXHAUSTED.value,
         Termination.TASKS_EXHAUSTED.value,
         Termination.DECOMPOSITIONS_EXHAUSTED.value,
-        Termination.FROZEN_ITEM_FAILED.value,
+        Termination.EVAL_FROZEN_ITEM_FAILED.value,
         Termination.INTERRUPTED.value,
         Termination.ERROR.value,
     }
@@ -504,7 +504,9 @@ _contract(
     "照抄一份写死的零等于声称这个 run 一局都没跑）",
 )
 _contract(
-    ("lifecycle", "episode_start"), "goal_id goal success_criteria max_steps", "这一局的判据快照"
+    ("lifecycle", "episode_start"),
+    "episode_goal_id goal success_criteria max_steps",
+    "这一局的判据快照",
 )
 _contract(
     ("lifecycle", "episode_end"),
@@ -513,11 +515,13 @@ _contract(
 )
 _contract(
     ("lifecycle", "task_start"),
-    "goal success_criteria max_steps total_acts",
+    "task_goal_id goal success_criteria max_steps total_acts",
     "这个 task 的判据快照与局内累计键数基数",
 )
 _contract(
-    ("lifecycle", "task_end"), "termination judge_reason steps_used reason", "这个 task 的结算"
+    ("lifecycle", "task_end"),
+    "task_goal_id termination judge_reason steps_used reason",
+    "这个 task 的结算",
 )
 _contract(
     ("lifecycle", "task_error"),
@@ -526,7 +530,7 @@ _contract(
 )
 _contract(
     ("lifecycle", "settle_goal"),
-    "goal_id status episode_id attempts audit note overturned fail_streak",
+    "episode_goal_id status episode_id attempts audit note overturned fail_streak",
     "run 级目标表盖章 + 人审表态",
 )
 _contract(
@@ -1341,8 +1345,8 @@ def check_content_invariants(events: Sequence[Event], episode_id: str) -> None:
             planned |= set(ids)
         elif token == TASK_TOKEN:
             task_id = _task_of(event)
-            entry_id = content_of(event).get("entry_id") or task_id
-            assert entry_id in planned, f"task {task_id} 被派出去了，但此前没有哪一版拆解给过它"
+            task_goal_id = content_of(event).get("task_goal_id") or task_id
+            assert task_goal_id in planned, f"task {task_id} 被派出去了，但此前没有哪一版拆解给过它"
 
     _check_task_stamps(events, episode_id)
 

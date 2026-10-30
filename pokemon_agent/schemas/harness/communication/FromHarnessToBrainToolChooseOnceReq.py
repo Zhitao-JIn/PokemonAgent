@@ -26,7 +26,7 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     memories：本局内情景记忆（`ActMemory`）。
     last_result：上一步脚本的结果一句话（调用 → 结局码：摘要或原因），渲染在观测之后；
         上一步不是脚本时为空。
-    knowledge/task_index/human_note：分开放，各自在 prompt 里有独立
+    knowledge/task_background/human_note：分开放，各自在 prompt 里有独立
         占位符与可信度说明（混在一起模型没法区分对待）。
 
     `human_note` 由 `build_prompt()` 拼在**整个 prompt 的最末尾**（0914 控制台
@@ -53,7 +53,7 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     last_outcome: ActMemory.ScriptOutcome | None = None
     last_changes: list[ActMemory.Change] = Field(default_factory=list)
     knowledge: str = ""
-    task_index: list[TaskMemory] = Field(
+    task_background: list[TaskMemory] = Field(
         default_factory=list,
         description="本 episode 内、goal 与本 task 相同的此前 task，已去掉两张帧",
     )

@@ -3,7 +3,7 @@
     summarize_episode → close_episode
     （没有 TaskMemory 时）leave_chapter → close_episode
 
-素材是 perceive 装好的 `ep_ctx.task_memories`（本格不查库）。没有 TaskMemory 时跳过蒸，
+素材是 perceive 装好的 `ep_ctx.working_set`（本格不查库）。没有 TaskMemory 时跳过蒸，
 改补一张空章（`reason` 留空），保证一局恰好一条 EpisodeMemory；结算照出。
 """
 
@@ -37,7 +37,7 @@ def episode_done(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> di
         return {"reason": reason, **inc, **close_episode(current, runtime)}
 
     # 步骤 1：有记忆才蒸；没有就补空章。
-    if current.ep_ctx.task_memories:
+    if current.ep_ctx.working_set:
         inc = compose_units(current, runtime, (summarize_episode,))
     else:
         inc = leave_chapter(current, runtime)

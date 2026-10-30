@@ -160,7 +160,7 @@ def write_act_memory_event(
 
 def stream(*frames: ParsedEvent) -> RunStream:
     """一局：开局账 + 这些帧。"""
-    start = EpisodeStartContent(goal_id=GOAL, goal="g", success_criteria="c", max_steps=15)
+    start = EpisodeStartContent(episode_goal_id=GOAL, goal="g", success_criteria="c", max_steps=15)
     return RunStream([_event("episode_start", 0, start), *frames])
 
 

@@ -3,30 +3,28 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import TYPE_CHECKING, TypeVar
+from typing import TYPE_CHECKING
 
 from pokemon_agent.brain.interface import Decomposition, RunPlan
 from pokemon_agent.direct.planning_validation import pending_references
-from pokemon_agent.schemas.harness.domain import EntryStatus, GoalEntry, TaskEntry
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry
 
 if TYPE_CHECKING:
     from .episode.episode_state import EpisodeRunState
     from .run.run_state import RunState
 
-Entry = TypeVar("Entry", GoalEntry, TaskEntry)
 
-
-def entry_identity(entry: GoalEntry | TaskEntry) -> str:
-    """逻辑目标身份；L2 不使用本次执行 task_id。"""
-    return entry.entry_id if isinstance(entry, TaskEntry) else entry.task.task_id
+def entry_identity(entry: PlanEntry) -> str:
+    """计划表条目的逻辑目标身份。"""
+    return entry.goal.goal_id
 
 
 def apply_planning(
-    table: Sequence[Entry],
-    new_entries: Sequence[Entry],
+    table: Sequence[PlanEntry],
+    new_entries: Sequence[PlanEntry],
     proposal: RunPlan | Decomposition,
     previous_order: Sequence[str],
-) -> tuple[list[Entry], list[str]]:
+) -> tuple[list[PlanEntry], list[str]]:
     """验证后原子生成新表及稳定身份顺序；输入不变，非法提案抛 ValueError。"""
     assert all(change.status in ("pending", "abandoned") for change in proposal.updates)
     refs = pending_references(proposal, [entry.status.value for entry in table])
@@ -45,7 +43,7 @@ def apply_planning(
     return combined, order
 
 
-def dispatch_index(table: Sequence[GoalEntry | TaskEntry], order: Sequence[str]) -> int:
+def dispatch_index(table: Sequence[PlanEntry], order: Sequence[str]) -> int:
     """调用方保证存在待办、无运行条目；优先按保存的派发顺序选择。"""
     assert not any(entry.status is EntryStatus.RUNNING for entry in table)
     pending = {entry_identity(e): i for i, e in enumerate(table) if e.status is EntryStatus.PENDING}

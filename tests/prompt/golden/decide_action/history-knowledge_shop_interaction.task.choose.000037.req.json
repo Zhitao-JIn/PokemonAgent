@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "若出现对话则按 a 推进，直到商店菜单出现",
-        "criteria": "屏幕出现 BUY / SELL / QUIT 选项列表"
+        "success_criteria": "屏幕出现 BUY / SELL / QUIT 选项列表"
       }
     ],
     "obs": {
@@ -728,7 +728,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

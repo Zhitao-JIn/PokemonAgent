@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "从当前地图41的室内走到宝可梦中心护士台前并让护士治疗队伍",
-      "criteria": "画面出现护士对话与治疗完成文字（如 We hope to see you again!），队伍恢复"
+      "success_criteria": "画面出现护士对话与治疗完成文字（如 We hope to see you again!），队伍恢复"
     },
     "observation": {
       "step": 0,
@@ -67,7 +67,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

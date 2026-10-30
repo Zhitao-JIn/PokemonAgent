@@ -34,7 +34,7 @@ class Clock:
 
 def plan_request():
     return FromHarnessToBrainToolPlanOnceReq(
-        run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+        run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
         run_id="budget",
         plan=[],
         max_push=3,

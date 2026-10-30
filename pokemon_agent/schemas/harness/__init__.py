@@ -14,16 +14,16 @@ Frontend 发起的信封已在 0914 控制台改造中**整个删除**（`schema
 消费方只写 `from pokemon_agent.schemas.harness import X`，不深到 communication/ 等子目录。
 
 **信封的"内部类型"也在这里转交**：harness 组装信封时会用到藏在字段里的领域类型
-（`TraceKind` / `TraceEvent` / `GoalEntry` / `ModelCall` / `ModelCallLog`…），
+（`TraceKind` / `TraceEvent` / `PlanEntry` / `ModelCall` / `ModelCallLog`…），
 那些类型的家各自在自己的包（`ModelCall` / `ModelCallLog`——主读者是带 `calls`
 字段的信封与攒账的重试循环，就住在 `communication/ModelCall.py`），
 但 **harness 从本文件拿**——"harness 只认 schemas"这条边界因此没有例外。
 
-`TraceKind` / `TraceEvent` / `GoalEntry` / `EntryStatus` 几件**就住在 `domain/` 下**：
+`TraceKind` / `TraceEvent` / `PlanEntry` / `EntryStatus` 几件**就住在 `domain/` 下**：
 它们是 harness 自己声明的东西（"我记哪一笔账" / "一条事件长什么样" /
 "一个目标在 run 内的状态表长什么样"），消费者是 harness 与本层读取方
 （读者见各自模块的文档）。0913 下午 `TraceEvent` 从 `pokemon_agent.trace`
-搬过来、0914 凌晨 `GoalEntry` 从"裸 `Task` 列表 + `attempts` 平行数组"改成
+搬过来、0914 凌晨 `PlanEntry` 从"裸 `Task` 列表 + `attempts` 平行数组"改成
 状态表，两者都在 `domain/`。**全仓对 `pokemon_agent.trace` 的 import 只剩
 `tools/` 一层**——trace 是独立第三方模块，只有 tool 层（桥）认识它。
 
@@ -103,7 +103,7 @@ __all__ = [
     "FromHarnessToReviewerInjectReq",
     "FromHarnessToReviewerInjectResp",
     "FromHarnessToTraceToolAppendReq",
-    "GoalEntry",
+    "PlanEntry",
     "EntryStatus",
     "JudgeFeedback",
     "ModelCall",
@@ -234,4 +234,4 @@ from .communication.FromHarnessToReviewerInjectResp import FromHarnessToReviewer
 from .communication.FromHarnessToTraceToolAppendReq import FromHarnessToTraceToolAppendReq
 from .communication.ModelCall import ModelCall, ModelCallLog
 from .communication.RunResp import RunResp
-from .domain import AuditVerdict, EntryStatus, GoalEntry, JudgeFeedback, TraceEvent, TraceKind
+from .domain import AuditVerdict, EntryStatus, JudgeFeedback, PlanEntry, TraceEvent, TraceKind

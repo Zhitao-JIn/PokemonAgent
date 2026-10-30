@@ -16,8 +16,8 @@ from ...records import (
 class RunPlanParams(BaseModel):
     run_goal: GoalDefinition
     plan: list[GoalRecord] = Field(default_factory=list)
-    details: list[EpisodeRecord] = Field(default_factory=list)
-    run_index: list[RunRecord] = Field(default_factory=list)
+    episode_memories: list[EpisodeRecord] = Field(default_factory=list)
+    run_background: list[RunRecord] = Field(default_factory=list)
     knowledge: list[str] = Field(default_factory=list)
     observation: ObservationRecord | None = None
     last_judge: JudgeFeedbackRecord | None = None

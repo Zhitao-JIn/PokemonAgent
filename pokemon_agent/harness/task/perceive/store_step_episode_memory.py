@@ -59,8 +59,8 @@ def store_step_episode_memory(state: TaskState, runtime: Runtime[TaskRuntime]) -
     ).entry.model_copy(
         update={
             "run_id": state.run_id,
-            "task_id": state.task.task_id,
-            "task_goal_id": state.entry_id,
+            "task_id": state.task_id,
+            "task_goal_id": state.goal.goal_id,
             "before_frame": frame_b64(deps, ep, before.step),
             "after_frame": frame_b64(deps, ep, before.step + 1),
         }
@@ -84,7 +84,7 @@ def _write_entry(deps: TaskRuntime, state: TaskState, entry: ActMemory) -> None:
             meta={
                 "source": "store_step_episode_memory",
                 "episode_id": state.episode_id,
-                "task_id": state.task.task_id,
+                "task_id": state.task_id,
                 "step": state.step + 1,
             },
             entry=entry,

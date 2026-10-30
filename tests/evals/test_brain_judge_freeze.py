@@ -10,8 +10,8 @@ from evals.dataset.brain_judge.loader import load
 
 
 def _row(base_request: dict, event_uuid: str, truth_method: str) -> dict:
-    history = base_request["history"]
-    request = {**base_request, "history": history}
+    act_memories = base_request["act_memories"]
+    request = {**base_request, "act_memories": act_memories}
     return {
         "candidate_id": f"candidate-{event_uuid}",
         "event_uuid": event_uuid,
@@ -20,7 +20,7 @@ def _row(base_request: dict, event_uuid: str, truth_method: str) -> dict:
         "task_id": f"task-{event_uuid}",
         "step": 1,
         "goal_family": "navigation",
-        "criteria": "where 显示 x=9 y=14",
+        "success_criteria": "where 显示 x=9 y=14",
         "request": request,
         "request_sha256": hashlib.sha256(
             json.dumps(request, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -56,7 +56,7 @@ def test_v2_build_marks_rule_based_history_adjudication_separately() -> None:
     assert adjudicated.truth_method == "history_adjudicated"
     assert adjudicated.achieved is True
     assert adjudicated.evidence[0].source == "request_history"
-    assert "request.history" in adjudicated.evidence[0].locator
+    assert "request.act_memories" in adjudicated.evidence[0].locator
 
 
 @pytest.mark.skip(reason="D33: 冻结旧格式数据，待新框架重新生成后取消跳过")
@@ -81,7 +81,7 @@ def test_frozen_v2_is_hash_verified_and_keeps_complete_history() -> None:
         sum(
             1
             for case in cases
-            for memory in case.request.history
+            for memory in case.request.act_memories
             if memory.before_frame and memory.after_frame
         )
         == 1063

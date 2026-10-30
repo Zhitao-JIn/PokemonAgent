@@ -155,8 +155,8 @@ def _write_dataset(
                 )
                 if issues:
                     raise ValueError(f"M3 HP/HUD inconsistency: {', '.join(issues)}")
-        goals_for_runner, frozen_tasks = run_arguments(model)
-        if not goals_for_runner or frozen_tasks is not None:
+        goals_for_runner, eval_frozen_subgoals = run_arguments(model)
+        if not goals_for_runner or eval_frozen_subgoals is not None:
             raise ValueError(f"mid plan assembly invalid for {model.sample_id}")
         updated.append(json.dumps(sample, ensure_ascii=False, separators=(",", ":")))
         source_name = original["start"]["source_state"]

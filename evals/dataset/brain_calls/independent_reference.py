@@ -35,7 +35,10 @@ def judge_reference(
     """显式可见状态与精确匹配的原始机械判据分开处理；未知不猜。"""
     request = case.request
     result = base_reference(case, {"goal": request.goal.model_dump(mode="json")})
-    if request.goal.criteria.strip() == sample.success_criteria.strip() and case.source.trace_uuids:
+    if (
+        request.goal.success_criteria.strip() == sample.success_criteria.strip()
+        and case.source.trace_uuids
+    ):
         _registered_truth(case, sample, events, result)
     visible = visible_judge(request)
     if visible is not None:

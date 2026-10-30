@@ -8,12 +8,11 @@
     "run_goal": "依次完成：你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_movement_obstacle",
+        "goal": {
+          "goal_id": "knowledge_movement_obstacle",
           "goal": "你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方",
           "success_criteria": "where 那一行显示 map_id 仍是 12 且 y >= 14",
-          "max_steps": 15,
-          "initial_state_hint": "地图12 x=9 y=12，正南是墙，scene=field overlay=none"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,
@@ -22,12 +21,11 @@
         "overturned": false
       },
       {
-        "task": {
-          "task_id": "plan-eval-knowledge_movement_obstacle-1",
+        "goal": {
+          "goal_id": "plan-eval-knowledge_movement_obstacle-1",
           "goal": "从当前位置绕过 y=13 的障碍行，走到 y=14 或更南的位置",
           "success_criteria": "画面位置显示 y>=14",
-          "max_steps": 4,
-          "initial_state_hint": ""
+          "max_steps": 4
         },
         "status": "pending",
         "attempts": 0,

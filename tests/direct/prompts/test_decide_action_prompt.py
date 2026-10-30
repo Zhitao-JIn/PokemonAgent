@@ -51,9 +51,9 @@ def _three_goals() -> list[Goal]:
     186 单投后 `goals` 恒一层，`走到草丛` 就是这一局的靶子。
     """
     return [
-        Goal(goal="向北走一步看看反应", criteria="坐标变化或有对话框"),
-        Goal(goal="找到宝可梦中心", criteria="地图上出现中心"),
-        Goal(goal="走到草丛", criteria="进草地"),
+        Goal(goal="向北走一步看看反应", success_criteria="坐标变化或有对话框"),
+        Goal(goal="找到宝可梦中心", success_criteria="地图上出现中心"),
+        Goal(goal="走到草丛", success_criteria="进草地"),
     ]
 
 
@@ -67,7 +67,7 @@ def test_the_goal_this_episode_must_finish_is_marked_and_listed_first() -> None:
 
 
 def test_a_single_goal_renders_as_one_bullet_with_its_criteria() -> None:
-    section = _goal_section([Goal(goal="向北走一步看看反应", criteria="坐标变化")])
+    section = _goal_section([Goal(goal="向北走一步看看反应", success_criteria="坐标变化")])
 
     assert section.count("- ") == 1
     assert "判据：坐标变化" in section
@@ -95,7 +95,7 @@ def test_shop_prompt_lists_only_shop_scripts_and_requests_an_args_object() -> No
     from pokemon_agent.world.scripts.catalog import script_entries
 
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="买一个精灵球", criteria="背包球数增加一")],
+        goals=[Goal(goal="买一个精灵球", success_criteria="背包球数增加一")],
         obs=TaskObservation(
             facts={"overlay": "none"},
             step=0,
@@ -129,7 +129,7 @@ def test_battle_navigation_prompt_exposes_directions_scripts_and_cursor() -> Non
         facts=Facts(overlay=Facts.Overlay.CHOICE, cursor="FIGHT", screen="▶FIGHT PKMN\n ITEM RUN"),
     )
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="光标停在 RUN，不确认", criteria="cursor=RUN")],
+        goals=[Goal(goal="光标停在 RUN，不确认", success_criteria="cursor=RUN")],
         obs=observation,
         space=compute_action_space(observation, ["up", "down", "left", "right", "a", "b"]),
         memories=[],
@@ -151,7 +151,7 @@ def test_walk_prompt_prioritizes_navigation_scripts_for_long_or_blocked_routes()
         step=0, scene=TaskScene.WALK, facts=Facts(overlay=Facts.Overlay.NONE)
     )
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="绕过障碍走到门口", criteria="到达门口")],
+        goals=[Goal(goal="绕过障碍走到门口", success_criteria="到达门口")],
         obs=observation,
         space=compute_action_space(observation, ["up", "down", "left", "right", "a", "b"]),
         memories=[],

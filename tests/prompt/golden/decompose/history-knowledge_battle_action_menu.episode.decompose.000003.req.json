@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "在野外草丛区域走动直到触发一场野生宝可梦战斗，进入战斗行动菜单",
-      "criteria": "画面出现战斗界面，底部行动菜单显示 FIGHT/BAG/POKEMON/RUN 等选项"
+      "success_criteria": "画面出现战斗界面，底部行动菜单显示 FIGHT/BAG/POKEMON/RUN 等选项"
     },
     "observation": {
       "step": 0,
@@ -49,7 +49,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

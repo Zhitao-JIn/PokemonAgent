@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "在草丛里来回走动（如向南到 y=9 再向北回 y=8）直到遇敌",
-        "criteria": "scene 是 battle，或对话框里出现 WILD ... appeared!"
+        "success_criteria": "scene 是 battle，或对话框里出现 WILD ... appeared!"
       }
     ],
     "obs": {
@@ -307,7 +307,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

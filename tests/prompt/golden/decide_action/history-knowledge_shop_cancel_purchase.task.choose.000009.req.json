@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "在商品列表里选一个商品按 a，进入购买确认框",
-        "criteria": "屏幕出现 YES/NO 确认选项"
+        "success_criteria": "屏幕出现 YES/NO 确认选项"
       }
     ],
     "obs": {
@@ -357,7 +357,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

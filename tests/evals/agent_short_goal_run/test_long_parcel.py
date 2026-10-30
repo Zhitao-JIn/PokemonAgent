@@ -69,7 +69,7 @@ def _frame(
 
 def _stream(*frames: Frame) -> RunStream:
     start = EpisodeStartContent(
-        goal_id="parcel_sample", goal="g", success_criteria="c", max_steps=200
+        episode_goal_id="parcel_sample", goal="g", success_criteria="c", max_steps=200
     )
     meta = EventMeta(
         run_id="r", branch="main", source="test", episode_id="episode", task_id="task", step=0

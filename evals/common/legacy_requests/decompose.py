@@ -8,11 +8,11 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Goal
+from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.world import TaskObservation
 
 from .judge_feedback import JudgeFeedback
-from .task_entry import TaskEntry
 from .task_memory import TaskMemory
 
 
@@ -24,11 +24,11 @@ class FromHarnessToBrainToolDecomposeReq(BaseModel):
     task_memories: list[TaskMemory] = Field(
         default_factory=list, description="本局已跑 task 的记忆，按执行序"
     )
-    task_table: list[TaskEntry] = Field(
+    task_table: list[PlanEntry] = Field(
         default_factory=list,
         description="本局任务表：已定案的成败（以表为准，含人审推翻）、被放弃的条目与版次",
     )
-    episode_index: list[EpisodeMemory] = Field(
+    episode_background: list[EpisodeMemory] = Field(
         default_factory=list,
         description="本 run 内同一个 L1 goal 的其他 episode，不含本局；只用 index_line 渲染",
     )

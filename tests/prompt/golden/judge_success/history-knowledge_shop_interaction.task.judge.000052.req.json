@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "从 x=4 y=5 走到 x=5 y=5（店员正下方一格）",
-      "criteria": "where 显示 x=5 y=5"
+      "success_criteria": "where 显示 x=5 y=5"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 6,
@@ -135,9 +135,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

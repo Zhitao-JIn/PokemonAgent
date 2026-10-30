@@ -8,12 +8,11 @@
     "run_goal": "依次完成：在商店里选 BUY，打开商品列表",
     "goals": [
       {
-        "task": {
-          "task_id": "knowledge_shop_open_buy_menu",
+        "goal": {
+          "goal_id": "knowledge_shop_open_buy_menu",
           "goal": "在商店里选 BUY，打开商品列表",
           "success_criteria": "scene 是 shop，且 options 是商品名（如 POKé BALL / POTION / ANTIDOTE）",
-          "max_steps": 15,
-          "initial_state_hint": "商店 NPC 对话结束后的菜单，scene=shop overlay=choice"
+          "max_steps": 15
         },
         "status": "completed",
         "attempts": 1,

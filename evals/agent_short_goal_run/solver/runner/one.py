@@ -6,8 +6,8 @@
 起点校验不通过记 `invalid`，run 自己出错只记 `error`——它是被测系统的问题，由红线 R1 判。
 
 **三档的组装（spec D9/D10）**：`long` 与现状一致（空目标表 + run goal，规划自由）；
-`mid` 把样本的目标表传进去并在样本级配置里打开 `freeze_run_plan`；`short` 只给一条目标、
-把它的 task 表经 `frozen_tasks` 传进去，两个冻结开关都打开。目标 / task 的 `task_id`
+`mid` 把样本的目标表传进去并在样本级配置里打开 `eval_freeze_run_plan`；`short` 只给一条目标、
+把它的 task 表经 `eval_frozen_subgoals` 传进去，两个冻结开关都打开。目标 / task 的 `task_id`
 按样本 id 编号（`<sample_id>-g<n>` / `<sample_id>-g<n>-t<m>`），run goal 仍显式传入。
 
 评测 solver 会为每条样本启动独立 world 与 memory 服务，并复制仓库 knowledge；若设置了
@@ -31,7 +31,7 @@ from evals.agent_short_goal_run.solver.runner.failure import exception_leaves
 from evals.common.overlay import sample_overlay, write_overlay
 from evals.dataset.errors import DatasetError
 from evals.paths import REPO_ROOT
-from pokemon_agent.brain import Goal, Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.build import build_real
 from pokemon_agent.env import load_env_file
 from pokemon_agent.schemas.harness import (
@@ -47,32 +47,32 @@ def loop_overrides(sample: EvalSample) -> dict[str, bool]:
     if sample.tier == "long":
         return {}
     if sample.tier == "mid":
-        return {"freeze_run_plan": True}
-    return {"freeze_run_plan": True, "freeze_episode_plan": True}
+        return {"eval_freeze_run_plan": True}
+    return {"eval_freeze_run_plan": True, "eval_freeze_episode_plan": True}
 
 
-def run_arguments(sample: EvalSample) -> tuple[list[Task], dict[str, list[Task]] | None]:
-    """档位 → `harness.run` 的目标表与 `frozen_tasks`（键 = 目标条目的 `task_id`）。
+def run_arguments(sample: EvalSample) -> tuple[list[Goal], dict[str, list[Goal]] | None]:
+    """档位 → `harness.run` 的目标表与冻结子目标表（键 = 目标条目的 `goal_id`）。
 
-    `long` 与现状一致：空目标表、不传 `frozen_tasks`（None）。`mid` 只给目标表；
+    `long` 与现状一致：空目标表、不传冻结子目标表（None）。`mid` 只给目标表；
     `short` 还给每条目标带着自己的 task 表。身份按 D10 编：目标 `<sample_id>-g<n>`，
     它下面第 m 个 task 是 `<sample_id>-g<n>-t<m>`（都从 1 起）。
     """
     if sample.tier == "long":
         return [], None
     goals = [
-        Task(
-            task_id=f"{sample.sample_id}-g{index}",
+        Goal(
+            goal_id=f"{sample.sample_id}-g{index}",
             goal=item.goal,
             success_criteria=item.success_criteria,
             max_steps=item.max_steps,
         )
         for index, item in enumerate(sample.goals, start=1)
     ]
-    frozen = {
-        goal.task_id: [
-            Task(
-                task_id=f"{goal.task_id}-t{offset}",
+    eval_frozen_subgoals = {
+        goal.goal_id: [
+            Goal(
+                goal_id=f"{goal.goal_id}-t{offset}",
                 goal=task.goal,
                 success_criteria=task.success_criteria,
                 max_steps=task.max_steps,
@@ -82,7 +82,7 @@ def run_arguments(sample: EvalSample) -> tuple[list[Task], dict[str, list[Task]]
         for goal, item in zip(goals, sample.goals, strict=True)
         if item.tasks
     }
-    return goals, frozen or None
+    return goals, eval_frozen_subgoals or None
 
 
 def run_one(
@@ -129,15 +129,15 @@ def run_one(
             if not _valid_start(sample, perceived, work, run_id, effective_budget):
                 return
         stage = "harness_run"
-        # 目标表与 frozen_tasks 由档位决定（`run_arguments`）：long 仍是空表 + None，
+        # 目标表与冻结子目标表由档位决定（`run_arguments`）：long 仍是空表 + None，
         # 执行目标全部由 run planner 建；mid / short 用样本给的表（id 按样本编）。
-        goals, frozen_tasks = run_arguments(sample)
+        goals, eval_frozen_subgoals = run_arguments(sample)
         result = harness.run(
             run_id,
             goals,
-            run_goal=Goal(goal=sample.goal, criteria=sample.success_criteria),
+            run_goal=Goal(goal=sample.goal, success_criteria=sample.success_criteria),
             sample_id=sample.sample_id,
-            frozen_tasks=frozen_tasks,
+            eval_frozen_subgoals=eval_frozen_subgoals,
         )
         stage = "write_result"
         (work / RUN_RESULT).write_text(result.model_dump_json(indent=2), encoding="utf-8")

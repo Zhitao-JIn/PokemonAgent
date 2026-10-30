@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "在 (3,3) 面朝 north 按 a，把对话推到出现治疗完成文字",
-        "criteria": "对话框里出现过 We hope to see you again! 之类的治疗完成文字"
+        "success_criteria": "对话框里出现过 We hope to see you again! 之类的治疗完成文字"
       }
     ],
     "obs": {
@@ -752,7 +752,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

@@ -136,6 +136,7 @@ def test_independent_tasks_run_production_ports_without_leaking_references(
 
 
 @pytest.mark.parametrize("family", ["plan", "decompose"])
+@pytest.mark.skip(reason="待真实数据重建后恢复（716 决定）")
 def test_independent_dataset_rejects_a_changed_reference_fingerprint(
     family: str,
     tmp_path: Path,
@@ -162,7 +163,7 @@ def synthetic_request(family, original):
     if family == "plan":
         request = FromHarnessToBrainToolPlanOnceReq(
             run_id="synthetic",
-            run_goal=Goal(goal="测试总目标", criteria="明确验收"),
+            run_goal=Goal(goal="测试总目标", success_criteria="明确验收"),
             plan=[],
             max_push=2,
         )

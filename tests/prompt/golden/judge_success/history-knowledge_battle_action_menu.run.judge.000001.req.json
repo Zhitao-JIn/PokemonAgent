@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "依次完成：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
-      "criteria": "scene 是 battle、overlay 是 choice，且 cursor 是 RUN"
+      "success_criteria": "scene 是 battle、overlay 是 choice，且 cursor 是 RUN"
     },
-    "history": [],
+    "act_memories": [],
     "task_memories": [],
     "task_table": [],
     "episode_memories": [
@@ -41,9 +41,9 @@
         }
       }
     ],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": {
       "step": 9,
       "place": {

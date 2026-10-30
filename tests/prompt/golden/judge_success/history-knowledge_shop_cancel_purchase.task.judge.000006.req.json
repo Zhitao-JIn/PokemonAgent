@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "面朝西边 x=0 y=5 的人按 a，重新打开商店菜单",
-      "criteria": "屏幕出现 BUY/SELL/QUIT 选项，光标在 BUY"
+      "success_criteria": "屏幕出现 BUY/SELL/QUIT 选项，光标在 BUY"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 3,
@@ -402,9 +402,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

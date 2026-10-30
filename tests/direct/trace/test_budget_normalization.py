@@ -40,7 +40,7 @@ def test_scalar_budget_and_provider_identity_survive_real_assembly_and_disk(
 
     response = tools.planner.plan(
         FromHarnessToBrainToolPlanOnceReq(
-            run_goal=Goal(goal="parent", criteria="done"), run_id="r1", plan=[], max_push=1
+            run_goal=Goal(goal="parent", success_criteria="done"), run_id="r1", plan=[], max_push=1
         )
     )
     trace.append(

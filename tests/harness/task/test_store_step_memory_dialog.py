@@ -10,7 +10,7 @@ from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
-from pokemon_agent.brain import Action, ActionSegment, ScriptCall, Task
+from pokemon_agent.brain import Action, ActionSegment, Goal, ScriptCall
 from pokemon_agent.direct.brain_tool import Reflector
 from pokemon_agent.harness.task.perceive.close_step import close_step
 from pokemon_agent.harness.task.perceive.sense import sense
@@ -76,8 +76,8 @@ def _state(action: Action, report: dict[str, Any] | None) -> TaskState:
     return TaskState(
         run_id="r",
         episode_id="ep",
-        entry_id="e1",
-        task=Task(task_id="t1", goal="走到商店", success_criteria="进店", max_steps=5),
+        task_id="e1",
+        goal=Goal(goal_id="t1", goal="走到商店", success_criteria="进店", max_steps=5),
         total_acts=0,
         action=action,
         last_report=report,
@@ -115,7 +115,7 @@ def test_script_call_carries_observations_and_outcome_into_memory() -> None:
 
     payload = _store(state, memory, trace)
 
-    assert payload["task_goal_id"] == state.entry_id
+    assert payload["task_goal_id"] == state.goal.goal_id
     assert payload["outcome"] == {"ok": True, "code": "ok", "summary": "对话推到底", "reason": ""}
     assert len(payload["observations"]) == 1
     assert payload["observations"][0]["dialog_text"] == "第二行"

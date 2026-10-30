@@ -22,7 +22,7 @@ from pokemon_agent.world import ActionSpace, TaskObservation
 def request() -> FromHarnessToBrainToolChooseOnceReq:
     """手造一份生产信封，不接帧集、模拟器或模型。"""
     return FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="向上走一格", criteria="主角位于上一格")],
+        goals=[Goal(goal="向上走一格", success_criteria="主角位于上一格")],
         obs=TaskObservation(facts={"overlay": "none"}, step=0, scene="walk"),
         space=ActionSpace(names=["up"], mask={"up": True, "a": False}),
         memories=[],
@@ -198,7 +198,7 @@ def test_collection_wires_only_task_chooser_budget_state_and_releases_lease(
     def run(run_id, tasks, *, run_goal):
         events.append("run")
         assert tasks[0].goal == run_goal.goal == "目标"
-        assert tasks[0].success_criteria == run_goal.criteria == "判据"
+        assert tasks[0].success_criteria == run_goal.success_criteria == "判据"
         assert tasks[0].max_steps == 7
         assert isinstance(task_runtime.chooser, RecordingChooser)
         task_runtime.chooser.choose(request())
@@ -260,7 +260,7 @@ def test_collection_cli_passes_all_five_required_arguments(tmp_path, monkeypatch
                 "scene.state",
                 "--goal",
                 "目标",
-                "--criteria",
+                "--success-criteria",
                 "判据",
                 "--steps",
                 "9",

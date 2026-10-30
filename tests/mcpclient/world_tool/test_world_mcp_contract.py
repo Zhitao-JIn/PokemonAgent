@@ -74,7 +74,7 @@ def test_get_action_space_matches_the_local_raw_contract_and_gateway(
     assert remote.model_dump() == local.model_dump()
     assert remote.model_dump() == action_space_for(observation, list(ALL_BUTTONS)).model_dump()
     request = FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="走到目标", criteria="到达目标格")],
+        goals=[Goal(goal="走到目标", success_criteria="到达目标格")],
         obs=observation,
         space=local,
         memories=[],

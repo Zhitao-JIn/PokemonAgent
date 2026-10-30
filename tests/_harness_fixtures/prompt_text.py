@@ -21,9 +21,9 @@ def index_text(memory: EpisodeMemory | RunMemory | TaskMemory) -> str:
     if isinstance(memory, RunMemory):
         params = RunPlanParams.model_validate(
             {
-                "run_goal": {"goal": "g", "criteria": "c"},
+                "run_goal": {"goal": "g", "success_criteria": "c"},
                 "run_id": "r",
-                "run_index": [data],
+                "run_background": [data],
                 "max_push": 1,
             }
         )
@@ -31,9 +31,9 @@ def index_text(memory: EpisodeMemory | RunMemory | TaskMemory) -> str:
     if isinstance(memory, EpisodeMemory):
         params = DecomposeParams.model_validate(
             {
-                "goal": {"goal": "g", "criteria": "c"},
+                "goal": {"goal": "g", "success_criteria": "c"},
                 "observation": {"step": 0, "facts": {"overlay": "none"}},
-                "episode_index": [data],
+                "episode_background": [data],
                 "max_tasks": 1,
                 "terrain_meanings": {},
             }
@@ -42,7 +42,7 @@ def index_text(memory: EpisodeMemory | RunMemory | TaskMemory) -> str:
             line for line in gateway.render_history("decompose", params) if line.startswith("- ")
         )
     params = JudgeParams.model_validate(
-        {"goal": {"goal": "g", "criteria": "c"}, "task_index": [data]}
+        {"goal": {"goal": "g", "success_criteria": "c"}, "task_background": [data]}
     )
     return gateway.render_history("judge_success", params)[-1].splitlines()[-1]
 
@@ -60,7 +60,10 @@ def record_text(memory: ActMemory | TaskMemory | EpisodeMemory) -> str:
 def observation_text(observation: BaseModel) -> str:
     """经判定任务取完整当前观测文本。"""
     params = JudgeParams.model_validate(
-        {"goal": {"goal": "g", "criteria": "c"}, "observation": observation.model_dump(mode="json")}
+        {
+            "goal": {"goal": "g", "success_criteria": "c"},
+            "observation": observation.model_dump(mode="json"),
+        }
     )
     return (
         PromptGateway(None)

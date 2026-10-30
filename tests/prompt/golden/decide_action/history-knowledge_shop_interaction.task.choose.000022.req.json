@@ -7,7 +7,7 @@
     "goals": [
       {
         "goal": "面朝 south 按 a 与下方店员 x=3 y=7 对话，把对话推到出现选项",
-        "criteria": "选项里出现 BUY / SELL / QUIT"
+        "success_criteria": "选项里出现 BUY / SELL / QUIT"
       }
     ],
     "obs": {
@@ -922,7 +922,7 @@
     ],
     "last_result": "",
     "knowledge": "",
-    "task_index": [],
+    "task_background": [],
     "human_note": ""
   },
   "max_segments": 3,

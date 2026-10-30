@@ -46,7 +46,7 @@ def _seed_details(fake: FakeRun) -> None:
         EpisodeMemory(
             run_id="r1",
             run_goal=RUN_GOAL,
-            episode_goal_id=GOAL.task_id,
+            episode_goal_id=GOAL.goal_id,
             episode_id=f"r1-ep{index + 1}",
             goal="旧局",
             steps=1,
@@ -165,13 +165,13 @@ def _record_requests(monkeypatch: pytest.MonkeyPatch, fake: FakeRun, recording: 
 def _details(request: BaseModel) -> Sequence[ActMemory | TaskMemory | EpisodeMemory]:
     """各层的规划与判定只比较各自的详情通道。"""
     if isinstance(request, FromHarnessToBrainToolPlanOnceReq):
-        return request.details
+        return request.episode_memories
     if isinstance(request, FromHarnessToBrainToolDecomposeReq):
         return request.task_memories
     if isinstance(request, FromHarnessToBrainToolChooseOnceReq):
         return request.memories
     assert isinstance(request, FromHarnessToBrainToolJudgeReq)
-    return request.history or request.task_memories or request.episode_memories
+    return request.act_memories or request.task_memories or request.episode_memories
 
 
 def _assert_shared_details(recording: _Recording) -> None:
@@ -210,13 +210,13 @@ def _assert_indexes(recording: _Recording, seeded: bool, episode_goals: dict[str
         for seen in recording.requests[name]:
             request = seen.request
             if name.startswith("L0"):
-                index = request.run_index
+                index = request.run_background
                 assert {memory.run_id for memory in index} == ({"past-run"} if seeded else set())
                 assert all(memory.run_id != "r1" for memory in index)
             elif name.startswith("L1"):
                 episode_id = request.task_memories[0].episode_id
                 goal_id = episode_goals[episode_id]
-                index = request.episode_index
+                index = request.episode_background
                 assert {memory.episode_id for memory in index} == {
                     memory.episode_id
                     for memory in seen.episodes
@@ -230,12 +230,12 @@ def _assert_indexes(recording: _Recording, seeded: bool, episode_goals: dict[str
                 )
                 assert "foreign-episode" not in {memory.episode_id for memory in index}
             else:
-                index = request.task_index
+                index = request.task_background
                 if not index:
                     continue
                 episode_id = index[0].episode_id
                 goal_id = index[0].task_goal_id
-                current_task_id = request.history[0].task_id if request.history else None
+                current_task_id = request.act_memories[0].task_id if request.act_memories else None
                 expected = [
                     memory.model_copy(update={"first_frame": None, "last_frame": None})
                     for memory in seen.tasks
@@ -304,7 +304,7 @@ def test_brain_scope_consistency_across_three_graphs(
 
         _assert_shared_details(recording)
         episode_goals = {
-            event.meta.episode_id: event.content.goal_id
+            event.meta.episode_id: event.content.episode_goal_id
             for raw in fake.run_rt.trace.read_events()
             if (event := parse(raw)).kind == "episode_start"
         }

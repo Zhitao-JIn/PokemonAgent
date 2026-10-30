@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.schemas.harness.domain.goal_entry import GoalEntry
+from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory
 
@@ -13,7 +13,7 @@ class FromHarnessToBrainToolSummarizeRunReq(Settled, BaseModel):
     run_id: str
     campaign_id: str = Field(default=DEFAULT_CAMPAIGN_ID)
     run_goal: str
-    goals: list[GoalEntry]
+    goals: list[PlanEntry]
     episode_memories: list[EpisodeMemory] = Field(min_length=1)
     grounding_texts: list[str] = Field(default_factory=list)
     termination: Termination

@@ -77,7 +77,7 @@ def test_independent_reviewer_process_supports_stdin_answers_and_png_queries(
             png = BytesIO()
             Image.new("RGB", (3, 2), "red").save(png, format="PNG")
             uri = "data:image/png;base64," + base64.b64encode(png.getvalue()).decode()
-            for memory in request.context.brain_input.history:
+            for memory in request.context.brain_input.act_memories:
                 memory.before_frame = memory.after_frame = uri
             asking = asyncio.create_task(asyncio.to_thread(client.inject, request))
             await read_until(process, "[1 inject]")

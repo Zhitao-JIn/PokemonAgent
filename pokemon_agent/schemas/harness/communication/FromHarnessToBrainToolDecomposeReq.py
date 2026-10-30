@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_seri
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowance
 from pokemon_agent.schemas.harness.domain.judge_feedback import JudgeFeedback
-from pokemon_agent.schemas.harness.domain.task_entry import TaskEntry
+from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
 from pokemon_agent.world import TaskObservation
 
@@ -25,13 +25,13 @@ class FromHarnessToBrainToolDecomposeReq(BaseModel):
     task_memories: list[TaskMemory] = Field(
         default_factory=list, description="本局已跑 task 的记忆，按执行序"
     )
-    task_table: list[TaskEntry] = Field(
+    task_table: list[PlanEntry] = Field(
         default_factory=list,
         description="本局任务表：已定案的成败（以表为准，含人审推翻）、被放弃的条目与版次",
     )
-    episode_index: list[EpisodeMemory] = Field(
+    episode_background: list[EpisodeMemory] = Field(
         default_factory=list,
-        description="本 run 内同一个 L1 goal 的其他 episode，不含本局；只用 index_line 渲染",
+        description="本 run 内同一个 episode 目标 的其他 episode，不含本局；只用 index_line 渲染",
     )
     knowledge: list[str] = Field(
         default_factory=list, description="episode 层检索到的领域知识全文，一篇一条（不筛）"

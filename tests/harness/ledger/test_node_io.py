@@ -101,7 +101,7 @@ def test_a_failed_task_is_followed_by_a_fresh_decomposition(tmp_path: Path) -> N
     ends = [_content(e)["termination"] for e in events if e["kind"] == "task_end"]
     assert ends == ["budget_exhausted", "budget_exhausted"]
     stamps = [_content(e) for e in events if e["kind"] == "settle_task"]
-    assert [s["entry_id"] for s in stamps] == ["g1-t1", "g1-t2"]
+    assert [s["task_goal_id"] for s in stamps] == ["g1-t1", "g1-t2"]
     assert [s["task_id"] for s in stamps] == ["r1-ep1-task1", "r1-ep1-task2"]
     assert all(s["status"] == "failed" and not s["abandoned"] for s in stamps)
 

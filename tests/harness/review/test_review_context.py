@@ -8,7 +8,7 @@ from _harness_fixtures.prompt_text import index_text
 from _review_context import review_context
 from pydantic import ValidationError
 
-from pokemon_agent.brain import Goal, Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.reviewer.hub.context import context_sections, context_text
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
@@ -17,7 +17,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToReviewerAuditReq,
     FromHarnessToReviewerInjectReq,
 )
-from pokemon_agent.schemas.harness.domain import GoalEntry, TaskEntry
+from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.harness.domain.review_context import BrainInput, ReviewContext, frames_of
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
 from pokemon_agent.world import TaskObservation, TaskScene
@@ -64,8 +64,8 @@ def _task(identifier: str, first: str | None, last: str | None) -> TaskMemory:
 
 
 def _brain_input(kind: str) -> BrainInput:
-    goal = Goal(goal="当前目标", criteria="已到达")
-    table_task = Task(task_id="table1", goal="唯一表目标", success_criteria="完成", max_steps=3)
+    goal = Goal(goal="当前目标", success_criteria="已到达")
+    table_task = Goal(goal_id="table1", goal="唯一表目标", success_criteria="完成", max_steps=3)
     episodes = [
         _episode("ep1", FRAME_A, FRAME_B),
         _episode("ep2", FRAME_A, FRAME_C),
@@ -75,12 +75,12 @@ def _brain_input(kind: str) -> BrainInput:
     observation = TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK)
     if kind == "plan":
         return FromHarnessToBrainToolPlanOnceReq(
-            run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+            run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
             run_id="r1",
-            plan=[GoalEntry(task=table_task)],
-            details=episodes,
+            plan=[PlanEntry(goal=table_task)],
+            episode_memories=episodes,
             max_push=2,
-            run_index=[
+            run_background=[
                 RunMemory(
                     run_id="older",
                     run_goal="旧目标",
@@ -99,8 +99,8 @@ def _brain_input(kind: str) -> BrainInput:
             goal=goal,
             observation=observation,
             task_memories=tasks,
-            task_table=[TaskEntry(entry_id=(table_task).task_id, task=table_task, round=1)],
-            episode_index=[_episode("older", FRAME_B, FRAME_C)],
+            task_table=[PlanEntry(goal=table_task, round=1)],
+            episode_background=[_episode("older", FRAME_B, FRAME_C)],
             max_tasks=2,
         )
     return FromHarnessToBrainToolJudgeReq(
@@ -108,24 +108,22 @@ def _brain_input(kind: str) -> BrainInput:
         observation=observation,
         episode_memories=episodes if kind == "judge_run" else [],
         task_memories=tasks if kind == "judge_episode" else [],
-        task_table=[]
-        if kind == "judge_run"
-        else [TaskEntry(entry_id=(table_task).task_id, task=table_task, round=1)],
-        episode_index=[] if kind == "judge_run" else [_episode("older", FRAME_B, FRAME_C)],
+        task_table=[] if kind == "judge_run" else [PlanEntry(goal=table_task, round=1)],
+        episode_background=[] if kind == "judge_run" else [_episode("older", FRAME_B, FRAME_C)],
     )
 
 
 def _context(kind: str) -> ReviewContext:
     req = _brain_input(kind)
     is_run = kind in {"plan", "judge_run"}
-    task = Task(task_id="table1", goal="唯一表目标", success_criteria="完成", max_steps=3)
+    task = Goal(goal_id="table1", goal="唯一表目标", success_criteria="完成", max_steps=3)
     return ReviewContext(
         layer="run" if is_run else "episode",
         run_id="r1",
         episode_id="r1" if is_run else "ep1",
         brain_input=req,
-        goals=[GoalEntry(task=task)] if is_run else None,
-        tasks=None if is_run else [TaskEntry(entry_id=(task).task_id, task=task, round=1)],
+        goals=[PlanEntry(goal=task)] if is_run else None,
+        tasks=None if is_run else [PlanEntry(goal=task, round=1)],
         step=4,
         fail_streak=2,
     )
@@ -165,11 +163,11 @@ def test_frames_of_dedups_and_labels(kind: str) -> None:
 
 def test_frames_of_keeps_later_unique_frames_and_has_no_image_cap() -> None:
     req = FromHarnessToBrainToolPlanOnceReq(
-        run_goal=Goal(goal="测试父目标", criteria="测试父验收条件"),
+        run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
         run_id="r1",
         plan=[],
         max_push=2,
-        details=[_episode(str(i), f"data:image/png;base64,{i}", None) for i in range(25)],
+        episode_memories=[_episode(str(i), f"data:image/png;base64,{i}", None) for i in range(25)],
     )
 
     frames = frames_of(req)
@@ -208,11 +206,11 @@ def test_render_context_follows_brain_scope_fields(kind: str) -> None:
         assert "ep1 全文" in text and "ep2 全文" in text
     else:
         assert "t1 全文" in text and "t2 全文" in text
-        assert index_text(ctx.brain_input.episode_index[0]) in text
+        assert index_text(ctx.brain_input.episode_background[0]) in text
         assert "older 全文" not in text
     if kind == "plan":
-        assert '"details":' in text
-        assert index_text(ctx.brain_input.run_index[0]) in text
+        assert '"episode_memories":' in text
+        assert index_text(ctx.brain_input.run_background[0]) in text
         assert '"plan":' not in text
     assert '"task_table":' not in text
 
@@ -268,10 +266,10 @@ def test_reviewer_index_lines_are_byte_equal_to_the_memory_methods(
         for item in memories
     ]
     req = FromHarnessToBrainToolJudgeReq(
-        goal=Goal(goal="当前目标", criteria="已到达"),
-        episode_index=[memories[0]],
-        task_index=[memories[1]],
-        run_index=[memories[2]],
+        goal=Goal(goal="当前目标", success_criteria="已到达"),
+        episode_background=[memories[0]],
+        task_background=[memories[1]],
+        run_background=[memories[2]],
     )
     ctx = ReviewContext(
         layer="task",
@@ -287,6 +285,8 @@ def test_reviewer_index_lines_are_byte_equal_to_the_memory_methods(
     text = context_sections(ctx)["大脑输入"]
     rendered = json.loads(text.rsplit("\n图 ", 1)[0])
 
-    for field, memory in zip(("episode_index", "task_index", "run_index"), memories, strict=True):
+    for field, memory in zip(
+        ("episode_background", "task_background", "run_background"), memories, strict=True
+    ):
         assert rendered[field] == [index_text(memory)]
     assert req.model_dump_json() == original

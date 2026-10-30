@@ -131,7 +131,7 @@ def assemble(params: DecideActionParams, compose: Compose) -> str:
         Block.KNOWLEDGE: compose("knowledge", KnowledgeParams(entries=[params.knowledge]))
         if params.knowledge
         else "",
-        Block.INDEX: "\n".join(_memory_lines(params.task_index, "index", compose)),
+        Block.INDEX: "\n".join(_memory_lines(params.task_background, "index", compose)),
         Block.OBJECTS: "",
         Block.HISTORY: "\n\n".join(_memory_lines(params.memories, "sequence", compose)),
         Block.FEEDBACK: "",

@@ -12,10 +12,10 @@ from collections.abc import Sequence
 from pydantic import BaseModel
 
 from pokemon_agent.brain.interface import Goal
+from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory
 from pokemon_agent.world import TaskObservation
 
-from .task_entry import TaskEntry
 from .task_memory import TaskMemory
 
 
@@ -23,16 +23,16 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     """harness 侧组装、交给 `BrainTool` 的判定请求。
 
     goal：要判的目标。
-    history：本 task 全部动作记忆（prompt 渲 `$history` 时与决策记忆同一渲染
+    act_memories：本 task 全部动作记忆（prompt 渲 `$history` 时与决策记忆同一渲染
         滤掉——判定看"发生了什么"，不看决策者的主张）。**要带的截图也由
         `BrainTool.judge()` 从这同一批 history 取**（`dedup_snapshots()`，
         0915 130 收权）——信封不另开 images 通道。
     task_memories：episode 层判定的素材（本局已跑 task 的记忆）；task 层留空。
     task_table：episode 层判定的素材（本局任务表——成败以表为准，含人审推翻）；另两层留空。
     episode_memories：L0 详情，本 run 全部局，与 plan·L0 的 details 共用；下两层留空。
-    run_index：L0 背景，过往 run 的一行记录，不含本 run。
-    task_index：本 episode 内此前同目标 task 的无帧背景索引，只有 task 层填写。
-    episode_index：本 run 内同一个 L1 goal 的其他局背景，只用 index_line 渲染。
+    run_background：L0 背景，过往 run 的一行记录，不含本 run。
+    task_background：本 episode 内此前同目标 task 的无帧背景索引，只有 task 层填写。
+    episode_background：本 run 内同一个 L1 goal 的其他局背景，只用 index_line 渲染。
     observation：episode / run 层当前画面；task 层留空。
     knowledge：三层各自检索到的领域知识。
     allow_interrupt：只有 task 层置真——prompt 多一段「是不是被打断了」的判法，
@@ -47,13 +47,13 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     """
 
     goal: Goal
-    history: Sequence[ActMemory] = ()
+    act_memories: Sequence[ActMemory] = ()
     task_memories: Sequence[TaskMemory] = ()
-    task_table: Sequence[TaskEntry] = ()
+    task_table: Sequence[PlanEntry] = ()
     episode_memories: Sequence[EpisodeMemory] = ()
-    task_index: Sequence[TaskMemory] = ()
-    episode_index: Sequence[EpisodeMemory] = ()
-    run_index: Sequence[RunMemory] = ()
+    task_background: Sequence[TaskMemory] = ()
+    episode_background: Sequence[EpisodeMemory] = ()
+    run_background: Sequence[RunMemory] = ()
     observation: TaskObservation | None = None
     knowledge: str = ""
     allow_interrupt: bool = False

@@ -43,11 +43,11 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
         entries=[ActionEntry(kind="script", name="advance_dialog")] if script else [],
     )
     return FromHarnessToBrainToolChooseOnceReq(
-        goals=[Goal(goal="去门口", criteria="c")],
+        goals=[Goal(goal="去门口", success_criteria="c")],
         obs=TaskObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=space,
         memories=[],
-        task_index=index,
+        task_background=index,
     )
 
 
@@ -55,7 +55,7 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
 def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> None:
     memory = _memory()
     choose = _choose(script, [memory])
-    judge = FromHarnessToBrainToolJudgeReq(goal=choose.goals[0], task_index=[memory])
+    judge = FromHarnessToBrainToolJudgeReq(goal=choose.goals[0], task_background=[memory])
 
     decision, verdict = decide_prompt(choose), render_verdict(judge)
 

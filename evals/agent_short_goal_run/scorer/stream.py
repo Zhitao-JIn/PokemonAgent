@@ -132,7 +132,7 @@ class RunStream:
         return [
             e.meta.episode_id
             for e in self.of_kind(TraceKind.EPISODE_START)
-            if isinstance(e.content, EpisodeStartContent) and e.content.goal_id == goal_id
+            if isinstance(e.content, EpisodeStartContent) and e.content.episode_goal_id == goal_id
         ]
 
     def episode_end(self, episode_id: str) -> EpisodeEndContent | None:

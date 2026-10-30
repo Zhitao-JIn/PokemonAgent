@@ -20,7 +20,7 @@ import json
 
 from _harness_fixtures import node_io
 
-from pokemon_agent.brain import Action, ActionSegment, Task
+from pokemon_agent.brain import Action, ActionSegment, Goal
 from pokemon_agent.direct.trace import render
 from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
@@ -48,7 +48,7 @@ def _run_start(goals: list[str]) -> dict[str, object]:
                 "step": 0,
             },
             run_goals=[
-                Task(task_id=f"t{i}", goal=g, success_criteria="到位", max_steps=20)
+                Goal(goal_id=f"t{i}", goal=g, success_criteria="到位", max_steps=20)
                 for i, g in enumerate(goals)
             ],
         )

@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "走进宝可梦中心",
-      "criteria": "scene 是 indoor，且 map_id 和历史里门外那几步不同（已经换过一次图）"
+      "success_criteria": "scene 是 indoor，且 map_id 和历史里门外那几步不同（已经换过一次图）"
     },
     "observation": {
       "step": 0,
@@ -61,7 +61,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

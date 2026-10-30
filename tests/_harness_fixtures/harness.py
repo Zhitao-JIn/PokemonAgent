@@ -17,7 +17,7 @@ from pathlib import Path
 
 from langgraph.graph.state import CompiledStateGraph
 
-from pokemon_agent.brain import Task
+from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import (
     Chooser,
     Decomposer,
@@ -84,7 +84,7 @@ class FakeRun:
     memory: _Memory
 
 
-GOAL = Task(task_id="g1", goal="到达A", success_criteria="在A", max_steps=3)
+GOAL = Goal(goal_id="g1", goal="到达A", success_criteria="在A", max_steps=3)
 """假 run 的唯一目标。"""
 
 

@@ -6,7 +6,7 @@
   "request": {
     "goal": {
       "goal": "从当前地图42的柜台区域走到店员柜台正前方，隔着柜台与店员对话，触发商店菜单（BUY/SELL/QUIT）",
-      "criteria": "画面出现 BUY / SELL / QUIT 选项列表"
+      "success_criteria": "画面出现 BUY / SELL / QUIT 选项列表"
     },
     "observation": {
       "step": 0,
@@ -73,7 +73,7 @@
     },
     "task_memories": [],
     "task_table": [],
-    "episode_index": [],
+    "episode_background": [],
     "knowledge": [],
     "last_judge": null,
     "max_tasks": 5,

@@ -67,7 +67,7 @@ from pydantic import BaseModel
 
 from pokemon_agent.brain import (
     Action,
-    Task,
+    Goal,
 )
 from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
@@ -119,14 +119,14 @@ def run_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 
     前置条件：`req.meta.source` 非空（`RunHarness.new_run` 自报）。
     """
-    goals: list[Task] = req.run_goals or []
+    goals: list[Goal] = req.run_goals or []
     content: dict[str, Any] = {
         "goals": [g.goal for g in goals],
         "success_criteria": [g.success_criteria for g in goals],
     }
     if req.run_goal is not None:
         content["run_goal"] = req.run_goal.goal
-        content["run_criteria"] = req.run_goal.criteria
+        content["run_criteria"] = req.run_goal.success_criteria
     return Rendered(EventType.LIFECYCLE, TraceKind.RUN_START, content)
 
 
@@ -195,12 +195,12 @@ def episode_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 
     前置条件：req.task 非 None。
     """
-    task: Task = req.task
+    task: Goal = req.task
     return Rendered(
         EventType.LIFECYCLE,
         TraceKind.EPISODE_START,
         {
-            "goal_id": task.task_id,
+            "episode_goal_id": task.goal_id,
             "goal": task.goal,
             "success_criteria": task.success_criteria,
             "max_steps": str(task.max_steps),
@@ -956,7 +956,7 @@ def task_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 
     前置条件：req.task、req.total_acts 非 None。
     """
-    task: Task = req.task
+    task: Goal = req.task
     return Rendered(
         EventType.LIFECYCLE,
         TraceKind.TASK_START,
@@ -965,7 +965,7 @@ def task_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
             "success_criteria": task.success_criteria,
             "max_steps": str(task.max_steps),
             "total_acts": str(req.total_acts),
-            "entry_id": req.entry_id,
+            "task_goal_id": req.task_goal_id,
         },
     )
 
@@ -980,7 +980,7 @@ def task_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
             "termination": out.termination.value,
             "judge_reason": out.judge_reason,
             "steps_used": str(out.steps_used),
-            "entry_id": out.entry_id,
+            "task_goal_id": out.task_goal_id,
             "reason": out.reason,
         },
     )
@@ -999,7 +999,7 @@ def decompose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     content: dict[str, Any] = {
         "tasks": [
             {
-                "task_id": t.task_id,
+                "task_id": t.goal_id,
                 "goal": t.goal,
                 "success_criteria": t.success_criteria,
                 "max_steps": str(t.max_steps),
@@ -1025,9 +1025,9 @@ def settle_goal(req: FromHarnessToTraceToolAppendReq) -> Rendered:
         EventType.LIFECYCLE,
         TraceKind.SETTLE_GOAL,
         {
-            "goal_id": goal.task.task_id,
+            "episode_goal_id": goal.goal.goal_id,
             "status": goal.status.value,
-            "episode_id": goal.last_episode_id or "",
+            "episode_id": goal.last_child_id or "",
             "attempts": str(goal.attempts),
             "audit": req.audit or "",
             "note": goal.note,
@@ -1093,8 +1093,8 @@ def settle_task(req: FromHarnessToTraceToolAppendReq) -> Rendered:
         EventType.LIFECYCLE,
         TraceKind.SETTLE_TASK,
         {
-            "task_id": entry.last_task_id or entry.task.task_id,
-            "entry_id": entry.entry_id,
+            "task_id": entry.last_child_id or entry.goal.goal_id,
+            "task_goal_id": entry.goal.goal_id,
             "attempts": str(entry.attempts),
             "status": entry.status.value,
             "round": str(entry.round),

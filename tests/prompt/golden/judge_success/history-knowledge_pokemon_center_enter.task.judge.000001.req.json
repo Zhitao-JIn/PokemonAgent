@@ -6,9 +6,9 @@
   "request": {
     "goal": {
       "goal": "走到门 x=23 y=25 并进去",
-      "criteria": "map_id 不再是 1，或 where 显示已进入门后的地图"
+      "success_criteria": "map_id 不再是 1，或 where 显示已进入门后的地图"
     },
-    "history": [
+    "act_memories": [
       {
         "before": {
           "step": 0,
@@ -117,9 +117,9 @@
     "task_memories": [],
     "task_table": [],
     "episode_memories": [],
-    "task_index": [],
-    "episode_index": [],
-    "run_index": [],
+    "task_background": [],
+    "episode_background": [],
+    "run_background": [],
     "observation": null,
     "knowledge": "",
     "allow_interrupt": true

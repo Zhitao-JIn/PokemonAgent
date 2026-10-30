@@ -77,8 +77,8 @@ def run_index_lines(memories: Sequence[RunRecord], compose: Compose) -> list[str
 
 def history_blocks(params: RunPlanParams, compose: Compose) -> list[str]:
     """消费独立原料，保留旧措辞、条件与顺序。"""
-    blocks = detail_blocks(params.details, compose)
-    background = run_index_lines(params.run_index, compose)
+    blocks = detail_blocks(params.episode_memories, compose)
+    background = run_index_lines(params.run_background, compose)
     return blocks + background
 
 
@@ -111,9 +111,9 @@ def assemble(params: RunPlanParams, compose: Compose) -> str:
         Block.KNOWLEDGE: compose("knowledge", KnowledgeParams(entries=params.knowledge))
         if params.knowledge
         else "",
-        Block.INDEX: "\n".join(run_index_lines(params.run_index, compose)),
+        Block.INDEX: "\n".join(run_index_lines(params.run_background, compose)),
         Block.OBJECTS: "",
-        Block.HISTORY: "\n\n".join(detail_blocks(params.details, compose)),
+        Block.HISTORY: "\n\n".join(detail_blocks(params.episode_memories, compose)),
         Block.FEEDBACK: "\n".join(
             _goal_table(params.plan, compose)
             + (_last_judge(params.last_judge, compose) if params.last_judge is not None else [])

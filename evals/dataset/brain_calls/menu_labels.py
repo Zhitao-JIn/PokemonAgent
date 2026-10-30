@@ -19,7 +19,7 @@ def cursor_actions(case: InputCase) -> tuple[list[ActionMatcher], str]:
     """目标仅为光标位置且现场布局完整时，允许通向目标的单次方向键。"""
     request = case.request
     facts = request.obs.facts
-    target = TARGETS.get(request.goals[-1].criteria.strip())
+    target = TARGETS.get(request.goals[-1].success_criteria.strip())
     expected = ["FIGHT", "PKMN", "ITEM", "RUN"]
     layout = str(getattr(facts, "option_layout", ""))
     if (
