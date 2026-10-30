@@ -1,7 +1,7 @@
 """Situation text includes only available structured fields, never frames or routes."""
 
 from pokemon_agent.harness.memory_reads import build_situation
-from pokemon_agent.world import FrameObservation, Observation, PlaceInWorld, RamReadout, TaskScene
+from pokemon_agent.world import FrameObservation, PlaceInWorld, RamReadout, TaskScene
 from pokemon_agent.world.interface.domain.ram_readout import (
     DecodedText,
     MenuVars,
@@ -15,7 +15,7 @@ def test_situation_includes_whitelisted_fields_and_omits_coordinates_and_other_d
         place=PlaceInWorld(map_id=12, x=3, y=7),
         scene=TaskScene.WALK,
         facts={
-            "scene": "indoor",
+            "scene": None,
             "screen": "screen text must not be copied",
             "dialog_text": "dialog must not be copied",
             "options": ["option must not be copied"],
@@ -40,7 +40,7 @@ def test_situation_includes_whitelisted_fields_and_omits_coordinates_and_other_d
     text = build_situation("goal text", observation, ram)
 
     assert text == (
-        "goal: goal text\nmap_id: 12\nscene: indoor\n"
+        "goal: goal text\nmap_id: 12\nscene: walk\n"
         "party: species_id=25, level=8, hp=20/24, status=ok\n"
         "money: 125\nin_battle: false"
     )
@@ -60,23 +60,21 @@ def test_situation_omits_fields_that_are_unavailable() -> None:
     assert build_situation("", None) == ""
 
 
-def test_run_and_episode_situation_uses_fact_scene() -> None:
-    observation = Observation(step=0, facts={"scene": "indoor"})
+def test_run_and_episode_situation_uses_observation_scene() -> None:
+    observation = FrameObservation(step=0, scene=TaskScene.DIALOG, facts={"scene": None})
 
-    assert build_situation("objective", observation) == "goal: objective\nscene: indoor"
+    assert build_situation("objective", observation) == "goal: objective\nscene: dialog"
 
 
-def test_task_situation_uses_facts_scene_instead_of_task_scene() -> None:
+def test_situation_uses_observation_scene_when_facts_scene_is_empty() -> None:
     observation = FrameObservation(
         step=0,
         scene=TaskScene.WALK,
-        facts={"scene": "battle"},
+        facts={"scene": None},
     )
 
-    assert build_situation("objective", observation) == "goal: objective\nscene: battle"
+    assert build_situation("objective", observation) == "goal: objective\nscene: walk"
 
 
-def test_task_situation_omits_scene_when_facts_scene_is_empty() -> None:
-    observation = FrameObservation(step=0, scene=TaskScene.WALK, facts={})
-
-    assert build_situation("objective", observation) == "goal: objective"
+def test_situation_omits_scene_when_observation_is_none() -> None:
+    assert build_situation("objective", None) == "goal: objective"
