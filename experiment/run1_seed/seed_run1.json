@@ -1,0 +1,77 @@
+{
+  "probe": {
+    "start_state": "D:/Users/GummiGu/PycharmProjects/Pokemon_Agent/experiment/oracle_out/new_game_bedroom.state",
+    "expected_sha256": "95B2CABD5B83D7D6922F4504F6602BD4D121DE146B34C1A59DB13C8A8A977158",
+    "expected_start": {
+      "map_name": "REDS_HOUSE_2F",
+      "map_id": 38,
+      "x": 3,
+      "y": 6,
+      "scene": "walk"
+    },
+    "wall_clock_s": 3600,
+    "model": "deepseek-flash",
+    "run_id_prefix": "run1-seed",
+    "rom": "assets/rom",
+    "world_server_url": "http://127.0.0.1:18767",
+    "memory_server_url": "http://127.0.0.1:18766"
+  },
+  "run": {
+    "run_id": "run1-seed"
+  },
+  "models": {
+    "text": {
+      "model": "deepseek-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 90,
+      "thinking": true
+    },
+    "judge": {
+      "model": "deepseek-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 90,
+      "thinking": true
+    },
+    "summary": {
+      "model": "deepseek-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 90,
+      "thinking": true
+    },
+    "plan": {
+      "model": "deepseek-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 90,
+      "thinking": true
+    },
+    "node_thinking": {},
+    "json_mode": true
+  },
+  "budget": {
+    "max_episodes": 1000000,
+    "max_total_actions": null,
+    "wall_clock_s": 3600,
+    "reserve_s": 30,
+    "min_request_s": 1
+  },
+  "review": {
+    "mode": "off"
+  },
+  "trace": {
+    "backend": "local"
+  },
+  "paths": {
+    "runs_root": ".",
+    "trace": "tracelog",
+    "memory": "memory",
+    "config_snapshot": "config_snapshots"
+  },
+  "services": {
+    "memory_server_url": "http://127.0.0.1:18766",
+    "world_server_url": "http://127.0.0.1:18767"
+  }
+}
