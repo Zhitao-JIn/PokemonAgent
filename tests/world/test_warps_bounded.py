@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 from pokemon_agent.world.interface.domain.map_names import MAP_NAMES
+from pokemon_agent.world.interface.domain.place_in_world import PlaceInWorld
+from pokemon_agent.world.interface.domain.terrain_map import TerrainMap
 from pokemon_agent.world.scripts.navigation import exit_map
 from pokemon_agent.world.scripts.tables import WARPS
 
@@ -141,6 +143,14 @@ class _MapIdOnlyConsole:
     def map_id(self) -> int:
         return self._map_id
 
+    def pos(self) -> PlaceInWorld:
+        return PlaceInWorld(map_id=self._map_id, x=0, y=0)
+
+    def terrain(self) -> TerrainMap:
+        from _doubles.world_console import grid_terrain
+
+        return grid_terrain(self.pos(), set())
+
 
 def test_bounded_warp_table_keeps_legacy_entries_and_satisfies_anchors() -> None:
     assert set(LEGACY_ENTRY_IDS) <= set(WARPS)
@@ -164,9 +174,9 @@ def test_new_warp_entries_have_valid_targets_and_the_expected_shape() -> None:
             assert exit_item["to_map"] in MAP_NAMES
 
 
-def test_every_uncovered_source_map_returns_unsupported_map() -> None:
+def test_every_uncovered_source_map_without_visible_doors_returns_no_visible_door() -> None:
     assert len(UNCOVERED_SOURCE_MAP_IDS) == 125
     for map_id in UNCOVERED_SOURCE_MAP_IDS:
         assert str(map_id) not in WARPS
         result = exit_map(_MapIdOnlyConsole(map_id))  # type: ignore[arg-type]
-        assert not result.ok and result.code == "unsupported_map"
+        assert not result.ok and result.code == "no_visible_door"
