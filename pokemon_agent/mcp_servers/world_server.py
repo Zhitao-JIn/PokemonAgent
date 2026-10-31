@@ -31,6 +31,12 @@ from pokemon_agent.mcp_servers.common import (
     fail,
     health_payload,
 )
+from pokemon_agent.schemas.harness.communication.FromHarnessToGameToolSaveStateReq import (
+    FromHarnessToGameToolSaveStateReq,
+)
+from pokemon_agent.schemas.harness.communication.FromHarnessToGameToolSaveStateResp import (
+    FromHarnessToGameToolSaveStateResp,
+)
 
 if TYPE_CHECKING:  # 只为类型标注：world 的协议是零依赖的纯 Protocol
     from pokemon_agent.world import WorldPort
@@ -138,6 +144,15 @@ def perceive_task() -> dict[str, Any]:
 def read_wram() -> dict[str, Any]:
     """数据集冻结用的只读 WRAM 导出（8192 字节 base64），不占租约、不推进世界。"""
     return envelope(data={"wram_base64": base64.b64encode(_w().read_wram()).decode("ascii")})
+
+
+@mcp.tool()
+def save_state(path: str) -> dict[str, Any]:
+    """将当前模拟器状态保存到指定路径；文件系统失败由 MCP 工具错误返回。"""
+    request = FromHarnessToGameToolSaveStateReq(path=path)
+    saved_path, size = _w().save_state(request.path)
+    response = FromHarnessToGameToolSaveStateResp(path=saved_path, size=size)
+    return envelope(data=response.model_dump(mode="json"))
 
 
 # ---- 变更面（占租约）----

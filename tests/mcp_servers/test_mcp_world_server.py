@@ -260,6 +260,7 @@ def test_registry_lists_the_atomic_layer() -> None:
         "step",
         "read_wram",
         "load_state",
+        "save_state",
         "release_lease",
         # 脚本层（§7，一脚本一 API）
         "face_direction",

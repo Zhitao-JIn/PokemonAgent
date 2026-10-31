@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import io
+import os
 import pathlib
+import tempfile
 
 from pyboy import PyBoy
 
@@ -104,6 +106,33 @@ class PyBoyWorld:
         """字节串 → 模拟器完整状态（`pyboy.load_state`）。**读档后不 tick**。"""
         assert data, "load_state() got empty bytes"
         self._pyboy.load_state(io.BytesIO(data))
+
+    def save_state(self, path: str) -> tuple[str, int]:
+        """将当前模拟器状态原子写入目标路径并返回绝对路径与字节数。
+
+        父目录必须已存在且可写；失败时抛出文件系统或模拟器异常，不留下临时文件。
+        """
+        target = pathlib.Path(path).resolve()
+        temporary_path: str | None = None
+        try:
+            with tempfile.NamedTemporaryFile(
+                mode="w+b", dir=target.parent, prefix=f".{target.name}.", suffix=".tmp", delete=False
+            ) as stream:
+                temporary_path = stream.name
+                self._pyboy.save_state(stream)
+                stream.flush()
+                size = stream.tell()
+            if size <= 0:
+                raise OSError("PyBoy produced an empty state file")
+            os.replace(temporary_path, target)
+            temporary_path = None
+            return str(target), size
+        finally:
+            if temporary_path is not None:
+                try:
+                    os.unlink(temporary_path)
+                except FileNotFoundError:
+                    pass
 
     def get_action_space(self) -> ActionSpace:
         """按当前这一帧算能力掩码（纯函数委托，见 `world/action_space.py`）。"""
