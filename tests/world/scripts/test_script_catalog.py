@@ -49,6 +49,8 @@ def test_transition_scene_gets_only_transition_wait_script() -> None:
 
     assert {entry.name for entry in entries} == {"wait_until_scene"}
     assert [param.name for param in entries[0].params] == ["timeout_s"]
+    assert entries[0].params[0].type == "int"
+    assert entries[0].params[0].default == 10
 
 
 def test_battle_scene_gets_no_scripts() -> None:

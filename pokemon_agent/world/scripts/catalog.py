@@ -104,7 +104,7 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         params=[
             ScriptParam(name="timeout_s", type="int", default=10),
         ],
-        description="不按键干等 transition 结束；场景离开 transition 时成功并返回新场景，超时如实上报。",
+        description="timeout_s 以整数秒计；不按键干等 transition 结束，离开时成功并返回新场景，超时如实上报。",
     ),
     ActionEntry(
         kind="script",

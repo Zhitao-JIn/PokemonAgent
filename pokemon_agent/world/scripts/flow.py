@@ -55,12 +55,12 @@ def _adv_extra(console: WorldConsole, presses: int) -> dict[str, Any]:
     }
 
 
-def wait_until_scene(console: WorldConsole, timeout_s: float = 10.0) -> ScriptResult:
+def wait_until_scene(console: WorldConsole, timeout_s: int = 10) -> ScriptResult:
     """等待当前帧退出 `transition`：不按键、只 tick；超时 → `timeout`。
 
     约 60fps 估算帧预算。若调用时已经不在 transition，立即成功并返回当前场合。
     """
-    frames_budget = max(int(timeout_s * 60), POLL_FRAMES)
+    frames_budget = max(timeout_s * 60, POLL_FRAMES)
     run = ScriptRun(
         console,
         budget=frames_budget,
@@ -76,8 +76,9 @@ def wait_until_scene(console: WorldConsole, timeout_s: float = 10.0) -> ScriptRe
             extra={"waited_frames": waited, "scene": current_scene},
         )
     while waited < frames_budget:
-        console.tick(POLL_FRAMES)
-        waited += POLL_FRAMES
+        tick_frames = min(POLL_FRAMES, frames_budget - waited)
+        console.tick(tick_frames)
+        waited += tick_frames
         current_scene = console.scene()
         if current_scene != _TRANSITION:
             return run.finish(

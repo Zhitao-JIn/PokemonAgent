@@ -1,3 +1,9 @@
+## 2026-10-31（748）—— 修复 wait_until_scene 超时步长与 timeout_s 类型
+**改了什么**：wait_until_scene 的 timeout_s 在脚本、catalog 与 MCP 签名统一为 int，默认值为 10 秒；catalog 描述明确以整数秒计。transition 等待按剩余帧预算缩短最后一次 tick，保证实际 tick 总数不超过 frames_budget。新增非对齐帧预算边界测试和 catalog/MCP 整数签名测试。JUnit：58 tests、0 failures、0 errors、0 skipped。生产提交：b452974b256252f7797482e5281022ca1185e4ae。
+**为什么这么改**：避免最后一次轮询超出帧预算，并让对外动作 schema 与 Python/MCP 参数类型一致。
+**取舍**：保持原有 transition 检测、立即成功和超时判定语义；不合并到 main，不运行探针、模拟器或模型。
+**影响面**：仅 flow.py、catalog.py、field_menu.py 及相关测试；CHANGELOG 本条单独提交。main 未变。
+
 ## 2026-10-31（747）—— 将阁楼探针整理为可复用实验入口
 **改了什么**：把起点存档、预期 SHA-256 与初始观测、墙钟预算、模型及 run ID 配置化；默认预算 720 秒、模型 deepseek-flash，run ID 默认使用配置前缀加 UTC 时间戳。每轮产物仍写入 probes/attic-exit/runs/<run_id>/。语法检查通过，相关测试 56 项通过。逐项审查 wait_until_scene：正常场景即时成功、transition 下只 tick、scene 与实际 tick 数按最后一次采样返回、4 帧 POLL_FRAMES 与帧单位一致；发现非 4 帧对齐的 timeout 可能多 tick 最多 3 帧，且 catalog 参数类型为 int、Python/MCP 签名为 float。本条探针入口提交为 f062b319a2f5d3eaa7dd467d2eed98650914f357，不含生产文件；生产逻辑另行提交于 e9f9f5a35cc0c5e08fdbc253edb6cf47b8babf1a，包含 flow.py、catalog.py、navigation.py、field_menu.py、field_places.py 与 warps.json。runs/ 与 ROM 不纳入提交。
 **为什么这么改**：让同一入口能按配置启动不同实验轮次并隔离保存产物，同时记录 transition 等待实现的边界问题。
