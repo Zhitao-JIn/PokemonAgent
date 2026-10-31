@@ -8,7 +8,6 @@ SnapFacts = ActMemory.Observation.Facts
 
 def live_facts() -> Facts:
     return Facts(
-        scene=Facts.Scene.FIELD,
         overlay=Facts.Overlay.CHOICE,
         facing="north",
         map_id=12,
@@ -24,7 +23,9 @@ def live_facts() -> Facts:
 
 
 def test_dual_copy_declares_the_same_structured_fields_in_order() -> None:
-    assert list(Facts.model_fields) == [key for key in SnapFacts.model_fields if key != "overview"]
+    assert list(Facts.model_fields) == [
+        key for key in SnapFacts.model_fields if key not in {"overview", "scene"}
+    ]
 
 
 def test_snapshot_preserves_structured_data_byte_for_byte() -> None:
@@ -32,7 +33,13 @@ def test_snapshot_preserves_structured_data_byte_for_byte() -> None:
 
     snapshot = SnapFacts.model_validate_json(facts.model_dump_json())
 
-    assert snapshot.model_dump(mode="json", exclude={"overview"}) == facts.model_dump(mode="json")
+    assert snapshot.model_dump(mode="json", exclude={"overview", "scene"}) == facts.model_dump(
+        mode="json"
+    )
+
+
+def test_facts_serialization_does_not_include_scene() -> None:
+    assert "scene" not in live_facts().model_dump(mode="json")
 
 
 def test_unknown_frozen_keys_survive_in_both_copies() -> None:
@@ -70,7 +77,7 @@ def test_live_snapshot_contains_no_retired_text_keys() -> None:
 
 
 def test_legacy_facts_dump_does_not_invent_incremental_fields() -> None:
-    fields = {"scene": "field", "overlay": "none", "where": "old position"}
+    fields = {"overlay": "none", "where": "old position"}
     real, snapshot = Facts.model_validate(fields), SnapFacts.model_validate(fields)
 
     for name in (

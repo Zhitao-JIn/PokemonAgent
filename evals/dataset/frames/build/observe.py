@@ -82,7 +82,6 @@ def _layout_fields(text: ScreenText) -> dict[str, str]:
 def task_facts(text: ScreenText) -> Facts:
     """task 层 `Facts` 里与屏幕有关的那几项（地形 / 位置 / 地标不在这里测）。"""
     return Facts(
-        scene=Facts.Scene.BATTLE if text.in_battle else None,
         overlay=overlay_of(text),
         dialog_text=text.dialog_text,
         options=text.options,
@@ -101,8 +100,6 @@ def _retired(facts: Facts, name: str) -> str:
 def _facts_items(facts: Facts) -> list[tuple[str, str]]:
     """旧 `Facts.items()` 的冻结副本：重放历史样本的 `- key: value` 行序。"""
     entries: list[tuple[str, str]] = []
-    if facts.scene is not None:
-        entries.append(("scene", facts.scene.value))
     if facts.overlay is not None:
         entries.append(("overlay", facts.overlay.value))
     where = _retired(facts, "where")

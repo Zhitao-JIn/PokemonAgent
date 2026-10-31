@@ -105,9 +105,7 @@ def test_a_sense_frame_with_a_ram_readout_round_trips(tmp_path) -> None:
         ),
         decoded=DecodedText(dialog_text="", options=["FIGHT", "PKMN"], cursor="FIGHT"),
     )
-    facts = Facts(
-        scene=None, overlay=Facts.Overlay.CHOICE, options=["FIGHT", "PKMN"], my_hp="20/20"
-    )
+    facts = Facts(overlay=Facts.Overlay.CHOICE, options=["FIGHT", "PKMN"], my_hp="20/20")
     trace = TraceTool.build(run_id="r1", trace_root=tmp_path)
     trace.append(
         FromHarnessToTraceToolAppendReq(

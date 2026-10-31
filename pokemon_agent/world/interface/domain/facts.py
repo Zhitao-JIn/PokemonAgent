@@ -18,21 +18,9 @@ from .battle_status import BattleStatus
 
 
 class Facts(BaseModel):
-    """场景、叠加层与原始观测字段。extra仅保留冻结输入和额外事实，不生产旧文本投影。"""
+    """叠加层与原始观测字段。extra仅保留冻结输入和额外事实，不生产旧文本投影。"""
 
     model_config = ConfigDict(extra="allow")
-
-    class Scene(StrEnum):
-        """你在什么场合。决定**要读哪些字段**。"""
-
-        FIELD = "field"  # 野外：城镇、路线，可自由走动
-        INDOOR = "indoor"  # 室内：研究所、民宅、道馆内部
-        BATTLE = "battle"  # 战斗中
-        MENU = "menu"  # 系统菜单：START 菜单 / 背包 / 精灵列表 / 状态页
-        SHOP = "shop"  # 商店买卖界面
-        TRANSITION = "transition"  # 过场：黑屏、进出门、白闪、精灵进化动画
-        NAMING = "naming"  # 起名字母键盘：给主角/对手/精灵起名字
-        MAP_VIEW = "map_view"  # 区域总览地图：TOWN MAP 弹出的静态大地图，按 B 关闭，不能走动
 
     class Overlay(StrEnum):
         """屏幕上盖着什么等你操作。决定**可以按什么键**。"""
@@ -75,7 +63,6 @@ class Facts(BaseModel):
 
             return PlaceInWorld(map_id=self.map_id, x=self.x, y=self.y)
 
-    scene: Scene | None = Field(default=None, description="这一帧在什么场合")
     overlay: Overlay | None = Field(default=None, description="这一帧屏幕上盖着什么")
     facing: str = Field(
         default="", description="朝向（up/down/left/right），来自精灵表，不是按键推断"
@@ -128,15 +115,8 @@ class Facts(BaseModel):
         return data
 
     @property
-    def scene_value(self) -> str:
-        """`scene` 的文本值；`scene` 为 `None` 时给空串。给只要文本、不需要结构化
-        对象的调用方用（记忆检索 query、trace payload）——**唯一**做这一转换的地方，
-        散落多份的话，加一种新枚举成员时容易漏改一处。"""
-        return self.scene.value if self.scene is not None else ""
-
-    @property
     def overlay_value(self) -> str:
-        """同 `scene_value`，针对 `overlay`。"""
+        """`overlay` 的文本值；`overlay` 为 `None` 时给空串。"""
         return self.overlay.value if self.overlay is not None else ""
 
     def exclude(self, keys: frozenset[str]) -> Facts:
@@ -158,12 +138,12 @@ class Facts(BaseModel):
     def stall_key_part(self) -> str:
         """停摆检测键里由 facts 贡献的那一段，给 `Observation.stall_key()` 用。
 
-        只含不会因重读而变化的字段：`scene`/`overlay`/`cursor`/`dialog_text`。
+        只含不会因重读而变化的字段：`overlay`/`cursor`/`dialog_text`。
         `dialog_text` **在键里**是刻意的：长对话逐句推进时，场景/光标/位置全都
         不变，唯一在变的就是对话文本；反过来，同一句对话原地重按（键不变）才是
         真的打转。它是 world 机械读出的文本，不是视觉模型的自由措辞，同帧重读稳定。
         """
-        return "|".join((self.scene_value, self.overlay_value, self.cursor or "", self.dialog_text))
+        return "|".join((self.overlay_value, self.cursor or "", self.dialog_text))
 
 
 _OPEN_KEYS: tuple[str, ...] = ("up", "down", "left", "right", "a", "b", "start")

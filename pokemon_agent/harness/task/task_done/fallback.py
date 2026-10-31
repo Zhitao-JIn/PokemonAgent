@@ -35,7 +35,7 @@ def _mechanical_memory(
     task_input: TaskInput, acts: list[ActMemory], stop_reason: str
 ) -> TaskMemory:
     source: Literal["mechanical", "fallback_empty"] = "mechanical" if acts else "fallback_empty"
-    scene = acts[-1].after.facts.scene_value if acts else ""
+    scene = acts[-1].after.scene if acts else ""
     count = len(acts)
     summary = f"摘要生成失败；已落盘动作数：{count}；停止原因：{stop_reason}"
     if scene:

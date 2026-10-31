@@ -1,7 +1,7 @@
 """地形模型：格子常量、地形符号表。
 
 `Scene`/`Overlay`/`OVERLAY_ACTIONS` 原来在这个文件——它们搬到了
-`world/interface/domain/facts.py`，变成 `Facts.Scene`/`Facts.Overlay`
+`world/interface/domain/facts.py`，变成 `TaskScene`/`Facts.Overlay`
 （内部类，`OVERLAY_ACTIONS` 仍是模块级常量，只是键的类型改了）。这里剩下的是
 纯地形/网格常量，跟"世界事实长什么样"（`Facts`）不是同一个关注点，不该
 挤在一个模型协议子系统的文件里。

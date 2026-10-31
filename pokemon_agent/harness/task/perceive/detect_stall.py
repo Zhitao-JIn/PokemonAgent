@@ -40,7 +40,7 @@ def compute_stall(
         tail = f"{action.script.name} → {outcome.code}"
         if detail:
             tail += f"：{detail}"
-    key = f"{after.stall_key()}|{tail}"
+    key = f"{after.stall_key()}|{after.scene.value}|{tail}"
     count = prev_count + 1 if prev_key == key else 1
     return key, count
 

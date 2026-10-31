@@ -146,7 +146,7 @@ def test_current_and_legacy_memory_render_without_blind_note(snapshot: bool) -> 
     assert text == observation_text(obs)
 
 
-def test_knowledge_refresh_uses_task_scene_when_facts_scene_does_not_change(
+def test_knowledge_refresh_uses_task_scene_when_only_task_scene_changes(
     tmp_path: Path,
 ) -> None:
     fake = build_fake(tmp_path)
@@ -155,7 +155,7 @@ def test_knowledge_refresh_uses_task_scene_when_facts_scene_does_not_change(
     state = state.model_copy(update=retrieve_knowledge_semantic_memory(state, runtime))
     assert retrieve_knowledge_semantic_memory(state, runtime) == {}
     next_obs = observation(TaskScene.SHOP)
-    assert next_obs.facts.scene == state.ep_ctx.observation.facts.scene
+    assert next_obs.scene is TaskScene.SHOP
     state = state.model_copy(
         update={"ep_ctx": state.ep_ctx.model_copy(update={"observation": next_obs})}
     )
