@@ -1,7 +1,7 @@
 """对话推进与场合等待。
 
 advance_dialog 显式选择地图操作的战斗、选项与换图中断；wait_until_scene 只推进帧，
-以指定场合与时间预算为停止条件。"""
+以 transition 场合结束与时间预算为停止条件。"""
 
 from __future__ import annotations
 
@@ -12,6 +12,7 @@ from .movement import _run
 from .timing import POLL_FRAMES
 
 _WALK = "walk"
+_TRANSITION = "transition"
 
 
 def advance_dialog(console: WorldConsole, max_presses: int = 30) -> ScriptResult:
@@ -54,11 +55,10 @@ def _adv_extra(console: WorldConsole, presses: int) -> dict[str, Any]:
     }
 
 
-def wait_until_scene(console: WorldConsole, scene: str, timeout_s: float = 10.0) -> ScriptResult:
-    """干等画面变成 `scene`：不按键、只 tick，逐帧判场合；超时 → `timeout`。
+def wait_until_scene(console: WorldConsole, timeout_s: float = 10.0) -> ScriptResult:
+    """等待当前帧退出 `transition`：不按键、只 tick；超时 → `timeout`。
 
-    用于过场 / 淡入 / 战斗结束这类"等它自己变"的窗口（退出地图后的新图淡入、
-    进化动画、回血白闪等）。约 60fps 估算帧预算；预算内任一次判等即 `ok`。
+    约 60fps 估算帧预算。若调用时已经不在 transition，立即成功并返回当前场合。
     """
     frames_budget = max(int(timeout_s * 60), POLL_FRAMES)
     run = ScriptRun(
@@ -68,17 +68,27 @@ def wait_until_scene(console: WorldConsole, scene: str, timeout_s: float = 10.0)
         start_pos=console.pos(),
     )
     waited = 0
+    current_scene = console.scene()
+    if current_scene != _TRANSITION:
+        return run.finish(
+            ok=True,
+            code="ok",
+            extra={"waited_frames": waited, "scene": current_scene},
+        )
     while waited < frames_budget:
-        if console.scene() == scene:
-            return run.finish(ok=True, code="ok", extra={"waited_frames": waited})
         console.tick(POLL_FRAMES)
         waited += POLL_FRAMES
-    if console.scene() == scene:
-        return run.finish(ok=True, code="ok", extra={"waited_frames": waited})
+        current_scene = console.scene()
+        if current_scene != _TRANSITION:
+            return run.finish(
+                ok=True,
+                code="ok",
+                extra={"waited_frames": waited, "scene": current_scene},
+            )
     return run.finish(
         ok=False,
         code="timeout",
-        extra={"waited_frames": waited, "scene": console.scene()},
+        extra={"waited_frames": waited, "scene": current_scene},
     )
 
 
