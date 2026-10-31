@@ -1,3 +1,9 @@
+## 2026-10-31（751）—— 实验目录入库与阁楼探针迁移
+**改了什么**：清理 `experiment/mid_verify/old_code/`、`experiment/archive/` 和 189 个 `__pycache__/` 目录；将 `probes/attic-exit/` 的 3 个已跟踪文件迁入 `experiment/attic_exit/`，并移除空的 `probes/`。取消 `experiment/`、`real_check/` 的本地排除，experiment 下 294 个文件与 3 个迁移文件入库。排除 `__pycache__/`、`*.zip`、`old_code.zip`、`probe_settle_report3.json`、`probes/` 和 `attic_exit/runs/`。实验目录提交：`04f4c347630a06f0888594b0839d573461179777`。
+**为什么这么改**：让实验脚本、存档、结果与截图随项目版本管理，同时把阁楼探针归档在 experiment，并继续排除运行产物和明确指定的大文件包。
+**取舍**：保留 `assets/`、`experiment_results/`、`docs/experiments/` 与 `/eval_assets_pack*/` 规则；不推送、不合并其他分支。`old_code.zip` 与 `probe_settle_report3.json` 保留在本地并排除入库。
+**影响面**：`.gitignore`、`experiment/`、原 `probes/attic-exit/` 跟踪路径与本条日志；主工作区 `assets/rom.ram` 及其他未跟踪项未纳入提交。
+
 ## 2026-10-31（750）—— 状态保存出口与测试辅助修复
 **改了什么**：新增 PyBoy 当前状态原子保存方法与 world MCP `save_state` 入口，返回目标路径和字节数；MCP 文件错误走现有工具错误通道。补齐未覆盖地图用例 stub 的 `map_id()` / `pos()` / `terrain()`，并将其判据修正为无可见门时的 `no_visible_door`。单用例：1 passed；`tests/world` + `tests/mcp_servers`：JUnit 340 tests、0 failures、0 errors、0 skipped。代码提交：辅助修复 `17b305a661e295c9a78b704a8e0469a302579cbb`；状态保存 `dcc2f6d1bb7c316b1cfdad9d227795843572b9f8`。
 **为什么这么改**：让 harness 可通过既有 SaveStateReq 请求保存可恢复的模拟器状态，并使地图探针测试辅助对象与 exit_map 当前控制台接口和返回语义一致。
