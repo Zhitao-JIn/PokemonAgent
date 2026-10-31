@@ -1,6 +1,6 @@
 # 失败模式索引
 
-整理于2026-10-25，当前共 **53个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
+整理于2026-10-31，当前共 **58个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
 
 ## 最新预算设计结论（用户已确认，待实现）
 
@@ -72,6 +72,11 @@
 | FM-051 | [记忆写入路径回读 trace 账](FM-051-memory-write-path-reads-trace-ledger.md) | 编排执行/性能与耦合 | 评审阶段发现，修法已定（D17），待合入 |
 | FM-052 | [脚本结果摘要读错报告层级，只剩结局码](FM-052-script-result-line-reads-nested-data.md) | 编排执行/观测缺失 | 已由 step-observation CP2 取代；影响未做对照实验 |
 | FM-053 | [脚本内的对话与自动过场不进账](FM-053-script-internal-dialog-not-recorded.md) | 观测与记忆缺失 | 逐键观察已合入分支，自动过场需实测核对 |
+| FM-054 | [合入工具拒绝功能分支中的有意删除](FM-054-merge-helper-rejects-intentional-branch-deletions.md) | 工程/集成 | 已复现；726 经原生 `git merge --no-ff` 合入成功，工具未修改 |
+| FM-055 | [长程冒烟中摘要校验失败后任务错误收尾丢失记忆](FM-055-long-smoke-summary-parse-failure-drops-task-memory.md) | 记忆/错误收尾 | 723 首次长程运行已复核；724/725 增加兜底与追踪，尚未以同一场景复测 |
+| FM-056 | [室内地图未进入 exit_map 白名单导致反复换图失败](FM-056-exit-map-unsupported-for-house-map.md) | 世界脚本/地图切换 | 723 首次长程运行中8次 `unsupported_map`；地图37未配置出口，未验证修复 |
+| FM-057 | [wait_until_scene 使用了另一套场景词表的 field](FM-057-wait-until-scene-wrong-scene-vocabulary.md) | 世界脚本/场景词表 | 723 探针 step 2 实际超时；TaskScene 期望 walk，未加别名 |
+| FM-058 | [把红家楼层切换误判为已经离开房子](FM-058-indoor-floor-transition-misjudged-as-exit.md) | 目标判定/地图语义 | 723 探针误以 goal_done 结束；38 与 37 都是室内，外部 map 未观测到 |
 
 ## 来源覆盖与追溯
 
@@ -124,6 +129,10 @@
 | [eval_results/overnight3/iter18/ANALYSIS.json](../../eval_results/overnight3/iter18/ANALYSIS.json) | FM-025 |
 | [eval_results/overnight3/iter19/ANALYSIS.json](../../eval_results/overnight3/iter19/ANALYSIS.json) | FM-001, FM-002 |
 | [eval_results/overnight3/iter03/PROBE_REPORT.md](../../eval_results/overnight3/iter03/PROBE_REPORT.md) | FM-007, FM-033 |
+| [.coordination/merge_branch.py](../../.coordination/merge_branch.py) | FM-054 |
+| [.worktrees/long-run1/.run1_723_retry1/ARCHIVE_STATUS.json](../../.worktrees/long-run1/.run1_723_retry1/ARCHIVE_STATUS.json) 与 trace / memory 账 | FM-055 |
+| [.worktrees/long-run1/pokemon_agent/world/scripts/navigation.py](../../.worktrees/long-run1/pokemon_agent/world/scripts/navigation.py)、`tables/warps.json` 与 723 trace | FM-056 |
+| [.worktrees/long-run1-v2/probe_723_report.json](../../.worktrees/long-run1-v2/probe_723_report.json) 与 probe trace | FM-057, FM-058 |
 
 ## 不误列为当前失败的情况
 
