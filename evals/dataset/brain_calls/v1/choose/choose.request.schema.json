@@ -443,6 +443,112 @@
       "title": "Fact",
       "type": "object"
     },
+    "FrameObservation": {
+      "description": "**task 层的一帧**：RAM 档观测 + 场合。",
+      "properties": {
+        "step": {
+          "description": "本局累计键数，从 0 开始（局内跨 task 连续不归零）：这一帧是本局第几个键按下之后的世界状态。world 恒填 0 占位，由 harness 盖章（task 的 total_acts 快照 + task 内键序）；帧槽 / ActMemory 按它做键。run 层的局外帧盖全局累计键数（跨局累加——局外帧没有局内语义，0928 定稿）",
+          "title": "Step",
+          "type": "integer"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlaceInWorld"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "主角所在的格子。**结构化的那一份**——位置仅传结构化原料，文字由prompt模块生成；而记忆的键要拿这三个数去算，不能靠反解字符串"
+        },
+        "facts": {
+          "$ref": "#/$defs/pokemon_agent__world__interface__domain__facts__Facts",
+          "description": "结构化事实容器（场景、叠加层、地标、位置文本、HP……）。`Facts` 本身是 Pydantic 模型，字段该是什么类型就是什么类型——结构化的东西（`scene`/`overlay`/`landmarks`）不再被迫先渲染成文本塞进一个 `dict[str, str]`，判定层/记忆检索也不用再从文本反解回来（定义见 `pokemon_agent/world/interface/domain/facts.py`）。机制一的 state key 未来从这里派生"
+        },
+        "done": {
+          "default": false,
+          "description": "**世界层自己的信号**：这个观测产生时，世界本身是不是已经不在了（目前唯一来源是模拟器窗口被关闭）。**不是**「这一局该不该结束」——那是 harness 综合三类机械条件 + judge 判定之后的结论，归 `EpisodeRunState.done`，不借用/覆写这个字段。这里只读不写：世界层产出观测时给一次值，之后没有任何人再改它",
+          "title": "Done",
+          "type": "boolean"
+        },
+        "scene": {
+          "$ref": "#/$defs/TaskScene",
+          "description": "这一帧属于哪个场合（`world/scene.py::classify_scene`）"
+        },
+        "takeover": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "bag": "#/$defs/BagView",
+                  "battle_menu": "#/$defs/BattleMenuView",
+                  "battle_switch": "#/$defs/BattleSwitchView",
+                  "learn_move": "#/$defs/LearnMoveView",
+                  "naming": "#/$defs/NamingView",
+                  "party": "#/$defs/PartyView",
+                  "pc": "#/$defs/PcView",
+                  "shop_items": "#/$defs/ShopItemsView"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ShopItemsView"
+                },
+                {
+                  "$ref": "#/$defs/NamingView"
+                },
+                {
+                  "$ref": "#/$defs/BattleMenuView"
+                },
+                {
+                  "$ref": "#/$defs/BattleSwitchView"
+                },
+                {
+                  "$ref": "#/$defs/BagView"
+                },
+                {
+                  "$ref": "#/$defs/PartyView"
+                },
+                {
+                  "$ref": "#/$defs/PcView"
+                },
+                {
+                  "$ref": "#/$defs/LearnMoveView"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "当前场合的业务视图；不适用或尚无对应视图时为 None",
+          "title": "Takeover"
+        },
+        "menu_decode_complete": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ScreenText.covered 的选单切分完整性；None 表示未测，不能证明整帧识别正确或画面稳定",
+          "title": "Menu Decode Complete"
+        }
+      },
+      "required": [
+        "step",
+        "scene"
+      ],
+      "title": "FrameObservation",
+      "type": "object"
+    },
     "Goal": {
       "description": "描述一个目标、其成功判据与所在层建议预算。",
       "properties": {
@@ -877,6 +983,12 @@
         "map_id": {
           "title": "Map Id",
           "type": "integer"
+        },
+        "map_name": {
+          "default": "",
+          "description": "当前地图的游戏常量名，由 map_id 映射",
+          "title": "Map Name",
+          "type": "string"
         },
         "x": {
           "title": "X",
@@ -1354,6 +1466,17 @@
           "title": "Reason",
           "type": "string"
         },
+        "summary_source": {
+          "default": "llm",
+          "description": "本 task 摘要的生成来源",
+          "enum": [
+            "llm",
+            "mechanical",
+            "fallback_empty"
+          ],
+          "title": "Summary Source",
+          "type": "string"
+        },
         "steps_used": {
           "description": "本 task 消耗的键数",
           "minimum": 0,
@@ -1480,112 +1603,6 @@
         "index"
       ],
       "title": "TaskMemory",
-      "type": "object"
-    },
-    "FrameObservation": {
-      "description": "**task 层的一帧**：RAM 档观测 + 场合。",
-      "properties": {
-        "step": {
-          "description": "本局累计键数，从 0 开始（局内跨 task 连续不归零）：这一帧是本局第几个键按下之后的世界状态。world 恒填 0 占位，由 harness 盖章（task 的 total_acts 快照 + task 内键序）；帧槽 / ActMemory 按它做键。run 层的局外帧盖全局累计键数（跨局累加——局外帧没有局内语义，0928 定稿）",
-          "title": "Step",
-          "type": "integer"
-        },
-        "place": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PlaceInWorld"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "主角所在的格子。**结构化的那一份**——位置仅传结构化原料，文字由prompt模块生成；而记忆的键要拿这三个数去算，不能靠反解字符串"
-        },
-        "facts": {
-          "$ref": "#/$defs/pokemon_agent__world__interface__domain__facts__Facts",
-          "description": "结构化事实容器（场景、叠加层、地标、位置文本、HP……）。`Facts` 本身是 Pydantic 模型，字段该是什么类型就是什么类型——结构化的东西（`scene`/`overlay`/`landmarks`）不再被迫先渲染成文本塞进一个 `dict[str, str]`，判定层/记忆检索也不用再从文本反解回来（定义见 `pokemon_agent/world/interface/domain/facts.py`）。机制一的 state key 未来从这里派生"
-        },
-        "done": {
-          "default": false,
-          "description": "**世界层自己的信号**：这个观测产生时，世界本身是不是已经不在了（目前唯一来源是模拟器窗口被关闭）。**不是**「这一局该不该结束」——那是 harness 综合三类机械条件 + judge 判定之后的结论，归 `EpisodeRunState.done`，不借用/覆写这个字段。这里只读不写：世界层产出观测时给一次值，之后没有任何人再改它",
-          "title": "Done",
-          "type": "boolean"
-        },
-        "scene": {
-          "$ref": "#/$defs/TaskScene",
-          "description": "这一帧属于哪个场合（`world/scene.py::classify_scene`）"
-        },
-        "takeover": {
-          "anyOf": [
-            {
-              "discriminator": {
-                "mapping": {
-                  "bag": "#/$defs/BagView",
-                  "battle_menu": "#/$defs/BattleMenuView",
-                  "battle_switch": "#/$defs/BattleSwitchView",
-                  "learn_move": "#/$defs/LearnMoveView",
-                  "naming": "#/$defs/NamingView",
-                  "party": "#/$defs/PartyView",
-                  "pc": "#/$defs/PcView",
-                  "shop_items": "#/$defs/ShopItemsView"
-                },
-                "propertyName": "kind"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/$defs/ShopItemsView"
-                },
-                {
-                  "$ref": "#/$defs/NamingView"
-                },
-                {
-                  "$ref": "#/$defs/BattleMenuView"
-                },
-                {
-                  "$ref": "#/$defs/BattleSwitchView"
-                },
-                {
-                  "$ref": "#/$defs/BagView"
-                },
-                {
-                  "$ref": "#/$defs/PartyView"
-                },
-                {
-                  "$ref": "#/$defs/PcView"
-                },
-                {
-                  "$ref": "#/$defs/LearnMoveView"
-                }
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "当前场合的业务视图；不适用或尚无对应视图时为 None",
-          "title": "Takeover"
-        },
-        "menu_decode_complete": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "ScreenText.covered 的选单切分完整性；None 表示未测，不能证明整帧识别正确或画面稳定",
-          "title": "Menu Decode Complete"
-        }
-      },
-      "required": [
-        "step",
-        "scene"
-      ],
-      "title": "FrameObservation",
       "type": "object"
     },
     "TaskScene": {

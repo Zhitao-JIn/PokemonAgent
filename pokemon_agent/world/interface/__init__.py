@@ -18,6 +18,7 @@ from .domain import (
     LEDGE_LEFT,
     LEDGE_RIGHT,
     MAP_CHARS,
+    MAP_NAMES,
     OVERLAY_ACTIONS,
     PERSON,
     PLAYER_CELL,
@@ -58,6 +59,7 @@ from .domain import (
     TaskScene,
     TerrainMap,
     TextSource,
+    map_name,
     terrain_legend,
 )
 from .memory import Memory
@@ -86,6 +88,7 @@ __all__ = [
     "DecodedText",
     "ITEM",
     "MAP_CHARS",
+    "MAP_NAMES",
     "Memory",
     "MenuVars",
     "Observation",
@@ -122,4 +125,5 @@ __all__ = [
     "TextSource",
     "WorldPort",
     "terrain_legend",
+    "map_name",
 ]

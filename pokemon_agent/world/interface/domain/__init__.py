@@ -26,6 +26,7 @@ __all__ = [
     "DecodedText",
     "ITEM",
     "MAP_CHARS",
+    "MAP_NAMES",
     "MenuVars",
     "Observation",
     "OVERLAY_ACTIONS",
@@ -46,6 +47,7 @@ __all__ = [
     "TerrainMap",
     "TextSource",
     "terrain_legend",
+    "map_name",
     "BagEntry",
     "NamingView",
     "ShopItem",
@@ -68,6 +70,7 @@ from .action_space import ActionSpace
 from .battle_status import BattleStatus, Combatant
 from .facts import OVERLAY_ACTIONS, Facts
 from .frame_observation import FrameObservation
+from .map_names import MAP_NAMES, map_name
 from .observation import Observation
 from .place_in_world import PlaceInWorld
 from .ram_readout import BagItem, DecodedText, MenuVars, PartyMon, RamReadout, TextSource

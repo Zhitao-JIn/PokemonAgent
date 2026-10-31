@@ -70,7 +70,12 @@ def test_task_perception_assembles_location_dialog_and_closed() -> None:
         _terrain(), text, PNG, memory=Mem(), rom=b"", closed=True
     ).observation
 
-    assert observation.place.model_dump() == {"map_id": 12, "x": 13, "y": 8}
+    assert observation.place.model_dump() == {
+        "map_id": 12,
+        "map_name": "ROUTE_1",
+        "x": 13,
+        "y": 8,
+    }
     assert observation.done is True
     assert observation.facts.facing == "north"
     assert observation.facts.map_id == 12

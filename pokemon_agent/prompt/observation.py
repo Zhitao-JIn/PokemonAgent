@@ -107,6 +107,10 @@ TakeoverView = Annotated[
 
 
 class ObservationRecord(ActRecord.Observation):
+    class Place(ActRecord.Observation.Place):
+        map_name: str = ""
+
+    place: Place | None = None
     takeover: TakeoverView | None = None
     menu_decode_complete: bool | None = None
     covered_by_script: bool = False

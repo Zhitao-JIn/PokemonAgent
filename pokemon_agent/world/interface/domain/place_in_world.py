@@ -8,9 +8,10 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field, model_validator
 
 from .action_semantics import FACING_STEP
+from .map_names import map_name as map_name_for_id
 
 
 class PlaceInWorld(BaseModel):
@@ -23,8 +24,15 @@ class PlaceInWorld(BaseModel):
     """
 
     map_id: int
+    map_name: str = Field(default="", description="当前地图的游戏常量名，由 map_id 映射")
     x: int
     y: int
+
+    @model_validator(mode="after")
+    def _derive_map_name(self) -> PlaceInWorld:
+        """地图名只从 map_id 派生，调用方不需要手工维护映射。"""
+        self.map_name = map_name_for_id(self.map_id)
+        return self
 
     def step_toward(self, facing: str) -> PlaceInWorld:
         """面朝 `facing` 时，`a` 会作用到的那一格。"""
