@@ -1,3 +1,15 @@
+## 2026-10-31（730）—— 删除 Facts.scene 与 Facts.Scene，场景统一为 TaskScene
+
+**改了什么**：移除 `Facts.Scene`、`Facts.scene` 及其文本投影；task perception 与 frame 数据构建不再写入或渲染该字段。停摆键由 `FrameObservation.scene` 补入场景，task fallback 从最后一条 act 的 observation scene 取值。
+
+**为什么这么改**：`Facts.scene` 只在战斗时赋值，其余为 `None`；与每帧都有值的 `TaskScene` 重复且不一致。室内外由 726 提供的 `map_name` 承担，FM-058 的场景部分不再依赖 `Facts.scene`。
+
+**取舍**：停摆键改用 `TaskScene` 后，场景变化会重置连续停摆计数；其余位置、叠加层、光标、对话文本和动作签名保持原有构成。frame JSONL 未包含 `facts.scene`，无需重生成。
+
+**影响面**：删除 `Facts.scene` 与 `Facts.Scene`；更新 task perception、停摆检测、fallback、frame 样本构建和必要测试。TaskScene 取值、overlay、decode、judge、prompt、eval 判分及数据集样本不变；无快照变化。FM-058 的场景部分不再依赖 `Facts.scene`。
+
+**验证**：基线 `3014 passed, 77 skipped`；最终 `3016 passed, 77 skipped`，0 failures、0 errors。`ruff check`、`ruff format --check`、prompt boundary A–D、world A–C、trace A–C 全过；代码范围内 `Facts.Scene` 引用为 0；`git diff --stat` 与忽略行尾差异的 stat 一致。frames 下 3 份 JSONL 无 `facts.scene`，无需重生成。相同 8 帧序列中，停摆判定变化见本次验收记录。
+
 ## 2026-10-31（726）—— PlaceInWorld 地图名映射与契约重生成
 
 **改了什么**：`PlaceInWorld` 新增只读派生字段 `map_name`；生成 248 项 map ID→常量名映射，来源为 pret/pokered `constants/map_constants.asm`（2026-10-31 获取），未知 ID 返回 `unknown:<id>`。提示帧增加单独的 `map_name` 行；situation 白名单不变。按 `dataset_contract.REQUESTS` 重新生成 v1 与 v20261020_1846 下 choose、decompose、judge、plan 的 8 份 request schema，并更新 D9 中受影响的 judge_episode、judge_run 两个快照哈希。 删除 676 之前的 decide_action 旧快照 synthetic-overlay-none（由 choose 节点渲染，未被任何测试读取）

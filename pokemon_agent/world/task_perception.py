@@ -24,7 +24,6 @@ def observe_task(
     scene = classify_scene(text, mem)
     battle = read_battle_status(mem)
     facts = Facts(
-        scene=Facts.Scene.BATTLE if text.in_battle else None,
         overlay=overlay,
         facing=terrain.facing or "" if terrain is not None else "",
         landmarks=terrain.landmarks() if terrain is not None else [],

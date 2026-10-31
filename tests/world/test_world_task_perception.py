@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from pokemon_agent.world import Facts, ScreenText, TaskScene, TerrainMap
+from pokemon_agent.world import ScreenText, TaskScene, TerrainMap
 from pokemon_agent.world.frame_encoding import png_data_uri
 from pokemon_agent.world.ram import (
     NAME_END,
@@ -146,7 +146,8 @@ def test_task_perception_exposes_both_combatants() -> None:
         _terrain(), ScreenText(in_battle=True), PNG, memory=memory, rom=b"", closed=False
     ).observation
 
-    assert observation.facts.scene is Facts.Scene.BATTLE
+    assert observation.scene is TaskScene.TRANSITION
+    assert "scene" not in observation.facts.model_dump(mode="json")
     assert not observation.facts.model_extra
     mine, foe = observation.facts.battle_status.mine, observation.facts.battle_status.foe
     assert mine.model_dump() == {

@@ -1,6 +1,6 @@
 """task 层的场合（`TaskScene`）：人在哪、在做什么——决定给 JEV 什么观测、什么动作空间。
 
-与 episode 层视觉链路的 `Facts.Scene` 是两套词表、两种观测，只是都叫"场景"，互不引用。
+这是 task 层每帧使用的场合词表。
 判别规则在 `world/scene.py::classify_scene`，词表与脚本的对应见
 `docs/perceive/spec.md` 第三、五节。
 """

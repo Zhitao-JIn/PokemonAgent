@@ -20,14 +20,15 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.harness.domain import TaskInput, Termination, TraceKind
 from pokemon_agent.schemas.memory import ActMemory
+from pokemon_agent.world import TaskScene
 
 
-def _snapshot(step: int, scene: str) -> ActMemory.Observation:
+def _snapshot(step: int, scene: TaskScene) -> ActMemory.Observation:
     return ActMemory.Observation.model_validate(
         {
             "step": step,
-            "scene": scene,
-            "facts": {"scene": scene},
+            "scene": scene.value,
+            "facts": {},
             "place": {"map_id": 1, "x": 2, "y": 3},
         }
     )
@@ -35,9 +36,9 @@ def _snapshot(step: int, scene: str) -> ActMemory.Observation:
 
 def _act() -> ActMemory:
     return ActMemory(
-        before=_snapshot(10, "room"),
+        before=_snapshot(10, TaskScene.WALK),
         action="up",
-        after=_snapshot(11, "town"),
+        after=_snapshot(11, TaskScene.SHOP),
         step=10,
         episode_id="e1",
         task_id="t1",
@@ -83,7 +84,7 @@ def test_fallback_reads_persisted_acts_and_writes_mechanical_memory(tmp_path: Pa
     assert memory.termination == Termination.ERROR.value
     assert memory.pointers == ["10-11"]
     assert "摘要生成失败" in memory.summary
-    assert "town" in memory.summary
+    assert "shop" in memory.summary
     assert fake.memory.index_requests[-1].scope == {"task_id": "t1"}
     fallback_event = next(
         event
