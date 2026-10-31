@@ -7,7 +7,11 @@ from _doubles.world_console import StubConsole
 from pokemon_agent.world.scripts.catalog import SCRIPT_SPECS, run_script_by_name, script_entries
 from pokemon_agent.world.scripts.scenes import SCRIPT_DEFINITIONS
 
-FIELD_SCRIPTS = set(SCRIPT_SPECS) - set(SCRIPT_DEFINITIONS) - {"buy_item", "sell_item"}
+FIELD_SCRIPTS = (
+    set(SCRIPT_SPECS)
+    - set(SCRIPT_DEFINITIONS)
+    - {"buy_item", "sell_item", "wait_until_scene"}
+)
 
 
 # ---- 1. 目录与场合可用性 ----
@@ -37,10 +41,14 @@ def test_start_menu_gets_menu_navigation_script() -> None:
 
 
 def test_dialog_scene_gets_only_dialog_scripts() -> None:
-    assert {e.name for e in script_entries("dialog")} == {
-        "advance_dialog",
-        "wait_until_scene",
-    }
+    assert {e.name for e in script_entries("dialog")} == {"advance_dialog"}
+
+
+def test_transition_scene_gets_only_transition_wait_script() -> None:
+    entries = script_entries("transition")
+
+    assert {entry.name for entry in entries} == {"wait_until_scene"}
+    assert [param.name for param in entries[0].params] == ["timeout_s"]
 
 
 def test_battle_scene_gets_no_scripts() -> None:

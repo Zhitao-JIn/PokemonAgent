@@ -210,25 +210,31 @@ def test_advance_dialog_observations_keep_repeated_frames() -> None:
 
 
 def test_wait_until_scene_report_has_no_observations() -> None:
-    """不按键的脚本调用没有逐键观察。"""
-    console = SceneConsole(["walk", "party", "party"])
-    res = wait_until_scene(console, "party", timeout_s=5.0)
+    """已不在 transition 时立即成功，且不按键也不记录逐键观察。"""
+    console = SceneConsole(["walk", "walk"])
+    res = wait_until_scene(console, timeout_s=5.0)
 
     assert res.ok
+    assert res.data["waited_frames"] == 0
+    assert res.data["scene"] == "walk"
     assert res.observations == []
     assert "dialog" not in vars(res)
 
 
-def test_wait_until_scene_success() -> None:
-    """① 预设场合在 tick 中变化 → 成功。"""
-    console = SceneConsole(["transition", "transition", "party", "party"])
-    res = wait_until_scene(console, "party", timeout_s=5.0)
+def test_wait_until_scene_succeeds_when_transition_changes_to_walk() -> None:
+    """过渡场景结束到住宅 walk 后成功，无需预测最终场景。"""
+    console = SceneConsole(["transition", "transition", "walk", "walk"])
+    res = wait_until_scene(console, timeout_s=5.0)
+
     assert res.ok and res.code == "ok"
+    assert res.data["scene"] == "walk"
+    assert res.data["waited_frames"] > 0
 
 
 def test_wait_until_scene_timeout() -> None:
-    """② 场合始终不变 → timeout。"""
-    console = SceneConsole(["walk", "walk", "walk"])
-    res = wait_until_scene(console, "battle", timeout_s=0.3)
+    """预算耗尽时仍处于 transition 才返回 timeout。"""
+    console = SceneConsole(["transition", "transition"])
+    res = wait_until_scene(console, timeout_s=0.3)
+
     assert not res.ok and res.code == "timeout"
-    assert res.data["scene"] == "walk"
+    assert res.data["scene"] == "transition"

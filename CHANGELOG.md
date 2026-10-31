@@ -1,3 +1,76 @@
+## 2026-10-31（747）—— 将阁楼探针整理为可复用实验入口
+**改了什么**：把起点存档、预期 SHA-256 与初始观测、墙钟预算、模型及 run ID 配置化；默认预算 720 秒、模型 deepseek-flash，run ID 默认使用配置前缀加 UTC 时间戳。每轮产物仍写入 probes/attic-exit/runs/<run_id>/。语法检查通过，相关测试 56 项通过。逐项审查 wait_until_scene：正常场景即时成功、transition 下只 tick、scene 与实际 tick 数按最后一次采样返回、4 帧 POLL_FRAMES 与帧单位一致；发现非 4 帧对齐的 timeout 可能多 tick 最多 3 帧，且 catalog 参数类型为 int、Python/MCP 签名为 float。未改生产代码。提交哈希与 no-ff 合并生成的 main HEAD 在合并后的交接记录中给出；它们在本条目所属提交生成前不可预知。runs/ 与 ROM 不纳入提交。
+**为什么这么改**：让同一入口能按配置启动不同实验轮次并隔离保存产物，同时记录 transition 等待实现的边界问题。
+**取舍**：保留原有阁楼出口成功判据、起点门槛、日志与 trace 读回行为；不运行实验。timeout 的少量帧超额与参数类型不一致只记录，不改生产代码。
+**影响面**：探针脚本、探针配置、相关测试、已有分析脚本、.gitignore 与变更日志；不含 pokemon_agent 生产代码、runs/ 运行产物或 ROM。
+
+## 2026-10-31（746）—— 校对探针改动、修复测试并整理运行产物
+**改了什么**：在 feat/probe-727、HEAD 59a7bb0fe8c628d79c5c55c65646f56dec7146b9 上核对出口脚本与 transition 等待逻辑；更新/补充 flow、navigation、catalog、action-space 与 MCP 脚本测试，JUnit 为 56 tests、0 failures、0 errors、0 skipped。将 ROM 从 probes/attic-exit/runs/pokemon_rom_probe_727.gb 移到主工作区 _local_roms/pokemon_rom_probe_727.gb（SHA-256 保持 5CA7BA01642A3B27B0CC0B5349B52792795B62D3ED977E98A09390659AF96B7B）；.gitignore 仅新增 probes/**/runs/**/*.gb。七个运行目录全部保留：110835 启动失败；111046 住宅内预算耗尽；115051 无结果文件；115221 DeepSeek 超时并中断；121344 住宅内预算耗尽；123331 到达 PALLET_TOWN 后预算耗尽；130843 到达 PALLET_TOWN 并 goal_reached。
+**为什么这么改**：让测试符合 exit_map 的可见门查询和 wait_until_scene 的 transition 结束语义，同时避免运行 ROM 被误纳入探针产物跟踪。
+**取舍**：不改生产代码。最新运行 130843 使用当前出口脚本，720 秒预算下实际运行 504.156 秒、40 次调用；到达 PALLET_TOWN (5,6) 后结束。它没有触发 wait_until_scene，也未覆盖门上按方向及离开重踩的失败重试分支。
+**影响面**：仅测试、.gitignore、本条日志和 ROM 的工作区外移动；未运行探针、模拟器或模型。未完成事项：115051 缺 report/trace，无法判定其结果及查询模式；115221 的结束涉及模型超时与 MCP ConnectError；更早运行版本与当前代码不同，123331 仅验证出口行为，不能代表当前 wait_until_scene 版本。
+
+## 2026-10-31（745）—— 使用 transition 结束等待逻辑重跑阁楼探针
+**改了什么**：在 `feat/probe-727`、HEAD `59a7bb0fe8c628d79c5c55c65646f56dec7146b9` 上从指定起点重跑 12 分钟探针。存档 SHA-256 为 `95B2CABD5B83D7D6922F4504F6602BD4D121DE146B34C1A59DB13C8A8A977158`；日志记录运行 504.156 秒、40 次模型调用且全部为 `deepseek-flash`。第 9 步、运行 379.039 秒、累计 31 次调用时首次到达 `PALLET_TOWN` (5,6)，随后在室外移动到 (5,7)；`stop_reason=goal_reached`。trace 222 条，经 `direct.trace.parse.parse` 读回且无解析错误。
+**为什么这么改**：需要用已更新的出口脚本和等待接口重新观察从阁楼离屋的实际路线。
+**取舍**：本轮通过 `walk_to` 自动跨层，没有调用 `wait_until_scene`，因此没有直接验证 transition 等待分支；只观察到 21 帧 `walk`、12 次 stall 检查，未进入菜单或商店。
+**影响面**：新增本次探针运行产物与本条记录；未改起点存档、主工作区或提示词。
+
+## 2026-10-31（744）—— 让 wait_until_scene 等待 transition 结束
+**改了什么**：`wait_until_scene` 移除目标 `scene` 参数，改为只在当前场景为 `transition` 时逐帧等待；第一次读到非 `transition` 即成功，并在结果中返回实际场景。超时仍返回 `timeout` 与最后场景。该脚本只在 `transition` 场景开放，MCP 工具与动作签名同步更新。
+**为什么这么改**：换层结束后场景可能是住宅内的 `walk`，等待 `field` 会把已经完成的换层误报为超时；脚本职责应是确认过渡帧结束，不预设换图后的场景。
+**取舍**：起始时已经不在 `transition` 则零等待成功；超时预算与 tick 粒度保持原样。不改提示词正文或数据文件，未运行测试。
+**影响面**：修改 `pokemon_agent/world/scripts/flow.py`、`catalog.py`、`pokemon_agent/mcp_servers/world_script_tools/field_menu.py` 与本条变更日志；动作 schema 不再向模型提供可指定的目标场景。
+
+## 2026-10-31（743）—— 延长阁楼离屋探针至 12 分钟
+**改了什么**：探针预算设为 720 秒并重跑。起点 SHA-256 为 `95B2CABD5B83D7D6922F4504F6602BD4D121DE146B34C1A59DB13C8A8A977158`，门槛读值为 `REDS_HOUSE_2F`、map_id 38、(3, 6)、scene `walk`。日志跨度 727.611 秒，trace 跨度 721.986 秒；65 次模型调用全部为 `deepseek-flash`。首次离屋在 trace 起点后 708.488 秒，step 6、调用计数 64；位置为 `PALLET_TOWN` (5, 6)，判据通过。trace 404 条，经 `direct.trace.parse.parse` 读回且无解析错误。
+**为什么这么改**：前一轮 480 秒在抵达户外前结束；增加到 12 分钟以观察完整离屋流程。
+**取舍**：运行在 `summarize_run` 阶段因预算耗尽退出；菜单/商店 scene 未出现，仅观察到 33 个 `walk` 与 5 个 `transition` 帧，21 个 stall 检查均为 count 1。三次 DeepSeek 调用失败（两次 judge 调用各约 60 秒、另一次失败）；未完成运行总结。
+**影响面**：仅调整探针墙钟配置/日志上限并新增本次运行产物与分析记录；未改生产代码、提示词、起点存档或主工作区文件。
+
+## 2026-10-31（742）—— 增加阁楼探针 trace 耗时与错误分析器
+**改了什么**：新增 `probes/attic-exit/analyze_probe_trace.py`，用 `direct.trace.parse.parse` 只读解析指定运行目录，汇总 trace 事件数、各类模型调用延迟、失败、脚本动作、地图位置与运行日志跨度；将 `map_changed` 单独列为换图事件，不误判成脚本失败。
+**为什么这么改**：单看最终地图和 stop_reason 看不出 480 秒花在哪，也容易把地图切换中断当作动作失败；结构化汇总能区分慢调用、超时、动作结果和预算终止。
+**取舍**：分析器只输出 JSON，不修改 trace 或运行产物；对 `attic-exit-20261031T121344Z` 读回 183 条、解析错误 0、29 个 DeepSeek 模型调用事件（27 成功、2 超时）、调用延迟合计 455.909 秒，trace 末因 `summarize_run` 预算耗尽停止。未运行测试或模拟器。
+**影响面**：新增 `probes/attic-exit/analyze_probe_trace.py` 与本条变更日志；不改模型提示词、测试、模拟器状态或旧运行数据。
+
+## 2026-10-31（741）—— 区分视野内无门与地图不支持
+**改了什么**：`exit_map` 在当前视野没有可见 D、且当前地图没有静态边缘出口时返回 `no_visible_door`，并附上 `map_id`、空 `visible_doors` 与“当前视图无可见门”说明。同步脚本目录和 MCP 工具描述。
+**为什么这么改**：`unsupported_map` 暗示地图不在支持范围，无法表达角色当前视野暂时看不到门；探针在 map 38 `(1,6)` 的实际返回正是后一种情况。
+**取舍**：保留静态边缘出口可用时的原有处理；未改测试、提示词或 warp 表，未运行模拟器、模型或测试。
+**影响面**：修改 `pokemon_agent/world/scripts/navigation.py`、`pokemon_agent/world/scripts/catalog.py`、`pokemon_agent/mcp_servers/world_script_tools/field_places.py` 与本条变更日志。
+
+## 2026-10-31（740）—— 为未触发门 warp 增加离开后重踩
+**改了什么**：在 739 的两种触发尝试之后，`exit_map` 会枚举门格四周当前可走的相邻格，逐个尝试离开再走回 `D`；任何一步换图即返回成功。更新脚本与工具说明。
+**为什么这么改**：部分门格需要玩家离开后再次踩入才触发 warp；仅踩一次或在门格上按边界方向都不足以覆盖这种行为。
+**取舍**：只从实时地形确认可走的相邻格进行往返，不尝试视野外位置；不运行模拟器、模型或测试，`assets/rom.ram` 保持原样。
+**影响面**：修改 `pokemon_agent/world/scripts/navigation.py`、`pokemon_agent/world/scripts/catalog.py`、`pokemon_agent/mcp_servers/world_script_tools/field_places.py` 与本条变更日志；无运行验证。
+
+## 2026-10-31（739）—— 修正 exit_map 对需方向按键门的触发方式
+**改了什么**：`exit_map` 走到可见 `D` 后先检查是否立即换图；若没有，就保持站在该格，依据相邻 `#` 推导外向方向并按键。静态 `dir` 仅用于优先排序或缺少可见边界时回退，不再先离开 `D` 再走回来。补充说明 `warp_event` 源数据没有方向字段，表内 `dir` 是从源地图几何推导的。
+**为什么这么改**：游戏中的 warp 有两种触发方式：踏上门格立即换图，或站在门格后朝边界按方向键。旧实现移动离开门格，再尝试走回，无法触发后一种方式，导致 `warp_failed`。
+**取舍**：只对当前可见并由调用方明确选择的 `D` 操作；方向以实时相邻 `#` 为主，表方向作提示。不运行模拟器、模型或测试；`assets/rom.ram` 保持原样。
+**影响面**：更新 `pokemon_agent/world/scripts/navigation.py`、脚本目录和 MCP 工具说明、`pokemon_agent/world/tables/warps.json` 来源描述；无运行验证。
+
+## 2026-10-31（738）—— 让 exit_map 按实时门标记尝试 warp 方向
+**改了什么**：`exit_map` 只把当前 `TerrainMap` 可见的 `D` 坐标作为门候选；静态表只为同坐标门提供方向与目标提示，不再补入视野外门。未传 `target_warp` 时返回可见出口坐标、索引并以 `target_required` 停止；选中后走到门格，从相邻可达位置试四个进入方向。工具说明明确要求先查看本帧可见门、按坐标选索引，换图后重新观察。
+**为什么这么改**：出口选择必须以当前实际看到的门为依据，避免把完整静态表中视野外的门交给模型或擅自默认第一个出口；脚下 warp 也必须能进入候选清单。
+**取舍**：保留边缘出口表与 `target_warp` 的索引选择；不扩大 TerrainMap 数据契约，也不猜测 `LAST_MAP` 的动态目标编号。未运行测试，相关旧用例尚未更新。
+**影响面**：修改 `pokemon_agent/world/scripts/navigation.py`、`pokemon_agent/world/scripts/catalog.py` 与 `pokemon_agent/mcp_servers/world_script_tools/field_places.py`；未改测试、提示词、`assets/rom.ram` 或其他生产模块。
+
+
+## 2026-10-31（737）—— 说明 LAST_MAP warp 的动态返回目标
+**改了什么**：更新 `warps.json` 来源说明，明确 `LAST_MAP` warp 会返回最近访问的户外地图，目标是动态值，因此不作为固定目的地写入静态表。
+**为什么这么改**：避免把静态表未收录误解为游戏里没有该出口或没有返回目标。
+**取舍**：保留现有静态表数据和排除规则，只澄清 `LAST_MAP` 的运行时语义。
+**影响面**：仅 `pokemon_agent/world/tables/warps.json` 的说明和本条变更日志；未修改 `assets/rom.ram` 及其它文件。
+
+## 2026-10-31（736）—— 阁楼探针运行与预算耗尽记录
+**改了什么**：分支 `feat/probe-727`、HEAD `59a7bb0fe8c628d79c5c55c65646f56dec7146b9` 新增 `probes/attic-exit/probe_attic_exit.py` 与 `config.json`。起点存档 SHA-256 为 `95B2CABD5B83D7D6922F4504F6602BD4D121DE146B34C1A59DB13C8A8A977158`；密钥存在性检查通过；build 门槛读值为 `REDS_HOUSE_2F`、map_id 38、(3, 6)、scene `walk`。使用主工作区 venv 启动后，运行墙钟从 trace 计为 482.063 秒，52 次模型调用均为 `deepseek-flash`；未离开住宅，末帧位置 `REDS_HOUSE_2F` (7, 1)，step 8。
+**为什么这么改**：按授权通过项目 `build_real()` 启动 harness；首轮系统 Python 缺少 MCP 依赖后，依用户指示改用主工作区 venv 完成唯一一次探针。结果 trace 表明时间预算在 `summarize_run` 收尾时耗尽。
+**取舍**：`direct.trace.parse.parse` 读回 329 条事件，0 条解析错误；记录到 2 次 `wait_until_scene` 超时。完整产物留在 `probes/attic-exit/runs/attic-exit-20261031T111046Z/`，包含首轮启动失败记录，不删除任何产物。
+**影响面**：仅探针目录脚本、配置、运行证据及本条变更日志；未改主工作区、生产代码、提示词、evals、测试或起点存档。未完成事项：未达成离宅判据；预算耗尽时 run 摘要请求未完成。
+
 ## 2026-10-31（734）—— 更新摘要提示词 D9 渲染 SHA 常量
 **改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上，仅更新 `tests/prompt/test_d9_render_goldens.py` 三个常量：summarize_task `53f628850939d122eef8b856b12bb7c47e5e4ec8e97acc9be62b5b3cd0eb036d` → `2daae9ee9dd61201300d1ddd816b93b16efa8281cceb81149d7722b6de075bc8`；summarize `09e549187ee5676828784e0e02916c6e6352755fd6671d306e47408e76007aab` → `3b2420fe12d312c6bf13b9a8edb19cf58d3496eae43a75d9829ff984feb6a83d`；summarize_run `034d82e8d1bdf9f76fd400f93e57c94725ab61790c329c67e4e0726cc9c542b4` → `2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c`。
 **为什么这么改**：三份摘要提示词的渲染输出按预期更新，原 D9 SHA 期望值仍对应改前内容。

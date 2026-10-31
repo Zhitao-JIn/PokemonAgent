@@ -122,6 +122,15 @@ def test_advance_dialog_envelope_uses_observations(console: StubConsole) -> None
     assert res["data"]["presses"] == 2
 
 
+def test_wait_until_scene_tool_waits_for_transition_to_end_without_scene_arg(
+    console: StubConsole,
+) -> None:
+    res = _call("wait_until_scene", {"timeout_s": 1.0, "client_id": "t"})
+
+    assert res["data"]["ok"] is True
+    assert res["data"]["scene"] == console.scene()
+
+
 def test_walk_to_adjacent_blocked_envelope(console: StubConsole) -> None:
     """blocked 也是合法结局码：信封 ok=False 但不是 transport 错误。"""
     res = _call("walk_to_adjacent", {"direction": "east", "client_id": "t"})
