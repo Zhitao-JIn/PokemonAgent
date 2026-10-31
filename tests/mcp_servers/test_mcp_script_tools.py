@@ -125,10 +125,28 @@ def test_advance_dialog_envelope_uses_observations(console: StubConsole) -> None
 def test_wait_until_scene_tool_waits_for_transition_to_end_without_scene_arg(
     console: StubConsole,
 ) -> None:
-    res = _call("wait_until_scene", {"timeout_s": 1.0, "client_id": "t"})
+    res = _call("wait_until_scene", {"timeout_s": 1, "client_id": "t"})
 
     assert res["data"]["ok"] is True
     assert res["data"]["scene"] == console.scene()
+
+
+def test_wait_until_scene_tool_declares_integer_timeout() -> None:
+    from mcp.shared.memory import create_connected_server_and_client_session
+
+    async def run() -> dict[str, Any]:
+        async with create_connected_server_and_client_session(
+            world_server.mcp._mcp_server
+        ) as session:
+            await session.initialize()
+            tools = await session.list_tools()
+            tool = next(item for item in tools.tools if item.name == "wait_until_scene")
+            return tool.inputSchema["properties"]["timeout_s"]
+
+    parameter = asyncio.run(run())
+
+    assert parameter["type"] == "integer"
+    assert parameter["default"] == 10
 
 
 def test_walk_to_adjacent_blocked_envelope(console: StubConsole) -> None:

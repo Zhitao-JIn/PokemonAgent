@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
 from pokemon_agent.world import PlaceInWorld, ScreenText
 from pokemon_agent.world.scripts.flow import advance_dialog, wait_until_scene
 
@@ -85,6 +87,7 @@ class SceneConsole:
     def __init__(self, scenes: list[str], *, map_id: int = MAP) -> None:
         self._scenes = scenes
         self._i = 0
+        self.ticked_frames: list[int] = []
         self._map_id = map_id
         self.x, self.y = 15, 8
         self._facing = "south"
@@ -94,7 +97,8 @@ class SceneConsole:
     def press(self, key: str) -> None:  # noqa: ARG002
         pass
 
-    def tick(self, frames: int) -> None:  # noqa: ARG002
+    def tick(self, frames: int) -> None:
+        self.ticked_frames.append(frames)
         if self._i < len(self._scenes):
             self._i += 1
 
@@ -238,3 +242,19 @@ def test_wait_until_scene_timeout() -> None:
 
     assert not res.ok and res.code == "timeout"
     assert res.data["scene"] == "transition"
+
+
+def test_wait_until_scene_does_not_exceed_unaligned_frame_budget(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """The last poll is shortened when the remaining budget is below POLL_FRAMES."""
+    from pokemon_agent.world.scripts import flow
+
+    monkeypatch.setattr(flow, "POLL_FRAMES", 7)
+    console = SceneConsole(["transition"])
+    res = wait_until_scene(console, timeout_s=1)
+
+    assert not res.ok and res.code == "timeout"
+    assert sum(console.ticked_frames) == 60
+    assert console.ticked_frames[-1] == 4
+    assert res.data["waited_frames"] == sum(console.ticked_frames)
