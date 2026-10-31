@@ -102,16 +102,27 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         kind="script",
         name="wait_until_scene",
         params=[
-            ScriptParam(name="scene", type="str", description="要等到的场合，如 walk/battle"),
             ScriptParam(name="timeout_s", type="int", default=10),
         ],
-        description="不按键干等画面变成指定场合（过场/淡入/回血白闪）；超时如实上报。",
+        description="不按键干等 transition 结束；场景离开 transition 时成功并返回新场景，超时如实上报。",
     ),
     ActionEntry(
         kind="script",
         name="exit_map",
-        params=[ScriptParam(name="target_warp", type="int", default=-1)],
-        description="沿静态表出口离开当前地图（换图即成功）。适合跨图移动的第一步。",
+        params=[
+            ScriptParam(
+                name="target_warp",
+                type="int",
+                default=-1,
+                description="先传 -1 获取本帧可见 D 门的坐标与索引（不移动、不列视野外门）；再按坐标选择索引调用",
+            )
+        ],
+        description=(
+            "先用 target_warp=-1 查看本帧地形：只列当前可见的 D 门及坐标，不列视野外门，也不移动。"
+            "若当前视图没有 D 且没有边缘出口，返回 no_visible_door。"
+            "按目标门坐标选择返回的索引，再调用 exit_map(index)。脚本走到 D；若未立即换图，"
+            "会留在 D 上朝相邻 # 按方向键；仍未换图则离开并重新踩入 D。换图后重新观察并选择。"
+        ),
     ),
     ActionEntry(
         kind="script",
@@ -142,8 +153,10 @@ SCRIPT_SPECS: dict[str, ActionEntry] = {
 # ---- 场合可用性（唯一一份规则）----
 
 _SHOP_SCRIPTS = frozenset({"buy_item", "sell_item"})
-_FIELD_SCRIPTS: frozenset[str] = frozenset(e.name for e in _SCRIPT_SPECS) - _SHOP_SCRIPTS
-_DIALOG_SCRIPTS = frozenset({"advance_dialog", "wait_until_scene"})
+_FIELD_SCRIPTS: frozenset[str] = (
+    frozenset(e.name for e in _SCRIPT_SPECS) - _SHOP_SCRIPTS - {"wait_until_scene"}
+)
+_DIALOG_SCRIPTS = frozenset({"advance_dialog"})
 _INTERNAL_SCRIPTS = frozenset({"shop_buy", "shop_sell"})
 """只经 `buy_item` / `sell_item` 组合调用、不单独给模型的脚本（外层负责白名单与对账）。"""
 

@@ -1,13 +1,13 @@
 ## 2026-10-31（747）—— 将阁楼探针整理为可复用实验入口
-**改了什么**：把起点存档、预期 SHA-256 与初始观测、墙钟预算、模型及 run ID 配置化；默认预算 720 秒、模型 deepseek-flash，run ID 默认使用配置前缀加 UTC 时间戳。每轮产物仍写入 probes/attic-exit/runs/<run_id>/。语法检查通过，相关测试 56 项通过。逐项审查 wait_until_scene：正常场景即时成功、transition 下只 tick、scene 与实际 tick 数按最后一次采样返回、4 帧 POLL_FRAMES 与帧单位一致；发现非 4 帧对齐的 timeout 可能多 tick 最多 3 帧，且 catalog 参数类型为 int、Python/MCP 签名为 float。未改生产代码。提交哈希与 no-ff 合并生成的 main HEAD 在合并后的交接记录中给出；它们在本条目所属提交生成前不可预知。runs/ 与 ROM 不纳入提交。
+**改了什么**：把起点存档、预期 SHA-256 与初始观测、墙钟预算、模型及 run ID 配置化；默认预算 720 秒、模型 deepseek-flash，run ID 默认使用配置前缀加 UTC 时间戳。每轮产物仍写入 probes/attic-exit/runs/<run_id>/。语法检查通过，相关测试 56 项通过。逐项审查 wait_until_scene：正常场景即时成功、transition 下只 tick、scene 与实际 tick 数按最后一次采样返回、4 帧 POLL_FRAMES 与帧单位一致；发现非 4 帧对齐的 timeout 可能多 tick 最多 3 帧，且 catalog 参数类型为 int、Python/MCP 签名为 float。本条探针入口提交为 f062b319a2f5d3eaa7dd467d2eed98650914f357，不含生产文件；生产逻辑另行提交于 e9f9f5a35cc0c5e08fdbc253edb6cf47b8babf1a，包含 flow.py、catalog.py、navigation.py、field_menu.py、field_places.py 与 warps.json。runs/ 与 ROM 不纳入提交。
 **为什么这么改**：让同一入口能按配置启动不同实验轮次并隔离保存产物，同时记录 transition 等待实现的边界问题。
 **取舍**：保留原有阁楼出口成功判据、起点门槛、日志与 trace 读回行为；不运行实验。timeout 的少量帧超额与参数类型不一致只记录，不改生产代码。
-**影响面**：探针脚本、探针配置、相关测试、已有分析脚本、.gitignore 与变更日志；不含 pokemon_agent 生产代码、runs/ 运行产物或 ROM。
+**影响面**：探针脚本、探针配置、相关测试、已有分析脚本、.gitignore 与变更日志；生产逻辑已由提交 e9f9f5a35cc0c5e08fdbc253edb6cf47b8babf1a 单独提交；本条不含 runs/ 运行产物或 ROM。
 
 ## 2026-10-31（746）—— 校对探针改动、修复测试并整理运行产物
 **改了什么**：在 feat/probe-727、HEAD 59a7bb0fe8c628d79c5c55c65646f56dec7146b9 上核对出口脚本与 transition 等待逻辑；更新/补充 flow、navigation、catalog、action-space 与 MCP 脚本测试，JUnit 为 56 tests、0 failures、0 errors、0 skipped。将 ROM 从 probes/attic-exit/runs/pokemon_rom_probe_727.gb 移到主工作区 _local_roms/pokemon_rom_probe_727.gb（SHA-256 保持 5CA7BA01642A3B27B0CC0B5349B52792795B62D3ED977E98A09390659AF96B7B）；.gitignore 仅新增 probes/**/runs/**/*.gb。七个运行目录全部保留：110835 启动失败；111046 住宅内预算耗尽；115051 无结果文件；115221 DeepSeek 超时并中断；121344 住宅内预算耗尽；123331 到达 PALLET_TOWN 后预算耗尽；130843 到达 PALLET_TOWN 并 goal_reached。
 **为什么这么改**：让测试符合 exit_map 的可见门查询和 wait_until_scene 的 transition 结束语义，同时避免运行 ROM 被误纳入探针产物跟踪。
-**取舍**：不改生产代码。最新运行 130843 使用当前出口脚本，720 秒预算下实际运行 504.156 秒、40 次调用；到达 PALLET_TOWN (5,6) 后结束。它没有触发 wait_until_scene，也未覆盖门上按方向及离开重踩的失败重试分支。
+**取舍**：生产改动未包含在本条校对与产物整理提交中，已于后续生产提交 e9f9f5a35cc0c5e08fdbc253edb6cf47b8babf1a 单独提交，涉及 flow.py、catalog.py、navigation.py、field_menu.py、field_places.py 与 warps.json。最新运行 130843 使用当前出口脚本，720 秒预算下实际运行 504.156 秒、40 次调用；到达 PALLET_TOWN (5,6) 后结束。它没有触发 wait_until_scene，也未覆盖门上按方向及离开重踩的失败重试分支。
 **影响面**：仅测试、.gitignore、本条日志和 ROM 的工作区外移动；未运行探针、模拟器或模型。未完成事项：115051 缺 report/trace，无法判定其结果及查询模式；115221 的结束涉及模型超时与 MCP ConnectError；更早运行版本与当前代码不同，123331 仅验证出口行为，不能代表当前 wait_until_scene 版本。
 
 ## 2026-10-31（745）—— 使用 transition 结束等待逻辑重跑阁楼探针
