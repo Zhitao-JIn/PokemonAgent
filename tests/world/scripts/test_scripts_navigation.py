@@ -12,7 +12,7 @@ from typing import Any
 from _doubles.world_console import grid_terrain
 
 from pokemon_agent.world import PlaceInWorld, ScreenText
-from pokemon_agent.world.interface import BUTTON_FACING, TerrainMap
+from pokemon_agent.world.interface import BUTTON_FACING, PLAYER_CELL, TerrainMap
 from pokemon_agent.world.ram import (
     W_PARTY_COUNT,
     W_PARTY_MON1_HP,
@@ -104,6 +104,37 @@ class NavConsole:
         raise AssertionError("导航测试不应组合调用别的脚本")
 
 
+class VisibleDoorConsole(NavConsole):
+    """在滚动地形视野内投影指定 D 门，静态表仍独立控制哪些目标可匹配。"""
+
+    def __init__(
+        self,
+        walkable: set[tuple[int, int]],
+        *,
+        visible_doors: set[tuple[int, int]],
+        start: tuple[int, int],
+        map_id: int,
+    ) -> None:
+        super().__init__(walkable, start=start, map_id=map_id)
+        self._visible_doors = visible_doors
+
+    def terrain(self) -> TerrainMap:
+        terrain = super().terrain()
+        cells = [list(row) for row in terrain.cells]
+        player_column, player_row = PLAYER_CELL
+        for x, y in self._visible_doors:
+            column = player_column + x - self.x
+            row = player_row + y - self.y
+            if 0 <= row < len(cells) and 0 <= column < len(cells[row]):
+                cells[row][column] = "D"
+        return TerrainMap(
+            cells=["".join(row) for row in cells],
+            map_id=self.map_id(),
+            player_x=self.x,
+            player_y=self.y,
+        )
+
+
 # ---- exit_map（附录 A #6）----
 
 
@@ -112,9 +143,9 @@ def _ground() -> set[tuple[int, int]]:
 
 
 def test_exit_map_warp_success() -> None:
-    """① 朝触发方向走 → 换图成功（map 12 北出口 → map 1）。"""
+    """明确选择 map 12 的北边缘出口后换图成功。"""
     console = NavConsole(_ground(), start=(15, 8), map_id=12, warp_on={"up"})
-    res = exit_map(console)
+    res = exit_map(console, target_warp=0)
     assert res.ok and res.code == "ok"
     assert res.data["to_map"] == 1
 
@@ -122,15 +153,47 @@ def test_exit_map_warp_success() -> None:
 def test_exit_map_stops_when_path_hits_an_obstacle() -> None:
     """无出口的有限地面最终被挡，应停止并报告 blocked。"""
     console = NavConsole(_ground(), start=(15, 8), map_id=12, warp_on=set())
-    res = exit_map(console)
+    res = exit_map(console, target_warp=0)
     assert not res.ok and res.code == "blocked"
 
 
-def test_exit_map_unsupported_map() -> None:
-    """map 不在白名单 → unsupported_map。"""
+def test_exit_map_reports_no_visible_door_when_map_has_no_visible_exit() -> None:
+    """未知地图没有可见 D 或边缘出口时返回 no_visible_door，且不移动。"""
     console = NavConsole(_ground(), start=(15, 8), map_id=999)
-    res = exit_map(console)
-    assert not res.ok and res.code == "unsupported_map"
+    start = console.pos()
+
+    res = exit_map(console, target_warp=-1)
+
+    assert not res.ok and res.code == "no_visible_door"
+    assert res.data["visible_doors"] == []
+    assert console.pos() == start
+
+
+def test_exit_map_query_lists_only_visible_door_coordinates_without_moving() -> None:
+    """查询只返回当前视野内 D 的坐标与索引，不补入静态表中的视野外门。"""
+    fake = {
+        "door_warps": [
+            {"x": 6, "y": 8, "dir": "right", "to_map": 1},
+            {"x": 15, "y": 15, "dir": "down", "to_map": 2},
+        ],
+        "edge_exits": [],
+    }
+    scripts_engine.WARPS["99"] = fake
+    try:
+        console = VisibleDoorConsole(
+            _ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=99
+        )
+        start = console.pos()
+
+        res = exit_map(console, target_warp=-1)
+
+        assert not res.ok and res.code == "target_required"
+        assert res.data["visible_exits"] == [
+            {"index": 0, "kind": "door", "x": 6, "y": 8, "to_map": 1}
+        ]
+        assert console.pos() == start
+    finally:
+        del scripts_engine.WARPS["99"]
 
 
 def test_exit_map_door_warp_blocked() -> None:
@@ -140,8 +203,10 @@ def test_exit_map_door_warp_blocked() -> None:
     scripts_engine.WARPS["99"] = fake
     try:
         # 只有 (5,5) 可走、起点 (5,8) → walk_to(5,5) 够不到 → blocked
-        console = NavConsole({(5, 5)}, start=(5, 8), map_id=99)
-        res = exit_map(console)
+        console = VisibleDoorConsole(
+            {(5, 5)}, visible_doors={(5, 5)}, start=(5, 8), map_id=99
+        )
+        res = exit_map(console, target_warp=0)
         assert not res.ok and res.code == "blocked"
     finally:
         del scripts_engine.WARPS["99"]

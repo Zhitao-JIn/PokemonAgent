@@ -7,7 +7,11 @@ from pokemon_agent.world.action_space import compute_action_space
 from pokemon_agent.world.scripts.catalog import SCRIPT_SPECS
 from pokemon_agent.world.scripts.scenes import SCRIPT_DEFINITIONS
 
-FIELD_SCRIPTS = set(SCRIPT_SPECS) - set(SCRIPT_DEFINITIONS) - {"buy_item", "sell_item"}
+FIELD_SCRIPTS = (
+    set(SCRIPT_SPECS)
+    - set(SCRIPT_DEFINITIONS)
+    - {"buy_item", "sell_item", "wait_until_scene"}
+)
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
 
@@ -38,6 +42,13 @@ def test_action_space_takeover_scene_keeps_directions_with_its_takeover_scripts(
     assert all(entry.name.startswith("party_") and space.enabled(entry.name) for entry in scripts)
     assert space.enabled("a") and space.enabled("b")
     assert not space.enabled("start") and not space.enabled("select")
+
+
+def test_action_space_transition_exposes_wait_until_scene() -> None:
+    space = compute_action_space(_obs(TaskScene.TRANSITION), ALL_BUTTONS)
+
+    assert space.enabled("wait_until_scene")
+    assert space.entry("wait_until_scene").params[0].name == "timeout_s"
 
 
 def test_action_space_shop_floor_exposes_buy_and_npc_interaction_scripts() -> None:
