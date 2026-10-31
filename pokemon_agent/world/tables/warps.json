@@ -1,7 +1,8 @@
 {
-  "_source": "pret/pokered（本机 ROM sha1=ea9bcae6... 与官方 Red 一致）+ rom_fight.state 离线读档亲证（2026-09-29）：wCurMap=12 时游戏 RAM 自报 H=18/W=10、wNumWarps=0、wNumSigns=1，与官方 headers/Route1.asm（connection north ViridianCity(-5) / south PalletTown(0)、def_warp_events 空）逐字吻合。",
+  "_source": "pret/pokered commit c9181e91388686b6e8618cf6bef58506d93214f8; generated from constants/map_constants.asm, data/maps/objects/*.asm warp_event/def_warps_to, and data/maps/headers/*.asm connection; LAST_MAP, placeholders, and direction-ambiguous doors excluded",
   "_coords": "⚠ 坐标系语义（rom_fight.state 实证）：Gen1 的 wXCoord/wYCoord 是**过图连续坐标**（跨 connection 按官方 offset 延续、warp 时显式设置），不是图内 0..W-1 坐标——玩家在 10x18 的 Route1 上读到 (15,30)。项目感知与 pokered objects 原文坐标同属此连续系，彼此一致（NPC2 (15,13) 与 1168 次实测吻合、路牌 y=27 吻合）。edge_exits 的 y 触发值属连续系，P4 exit_map 运行时以 wCurMap 变化判定为准。",
   "_note": "门 warp 数=0；出口全部走地图边缘 connection（走到边缘继续朝外）。此前'项目实测与官方尺寸矛盾'已结案：尺寸 10x18 是图内真尺寸，坐标越界是连续系语义，两者不冲突。",
+  "_indoor_source": "pokered indoor warp definitions; existing frozen state annotations independently verified the center/mart doors (3,7) and Oak lab door (4,11).",
   "12": {
     "name": "Route 1",
     "size": {
@@ -64,5 +65,2320 @@
     ],
     "edge_exits": []
   },
-  "_indoor_source": "pokered indoor warp definitions; existing frozen state annotations independently verified the center/mart doors (3,7) and Oak lab door (4,11)."
+  "0": {
+    "name": "Pallet Town",
+    "size": {
+      "w": 10,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 12,
+        "to_name": "Route 1",
+        "conn_offset": 0
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 32,
+        "to_name": "Route 21",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "1": {
+    "name": "Viridian City",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 13,
+        "to_name": "Route 2",
+        "conn_offset": 5
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 12,
+        "to_name": "Route 1",
+        "conn_offset": 5
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 33,
+        "to_name": "Route 22",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "2": {
+    "name": "Pewter City",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 13,
+        "to_name": "Route 2",
+        "conn_offset": 5
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 14,
+        "to_name": "Route 3",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "3": {
+    "name": "Cerulean City",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 35,
+        "to_name": "Route 24",
+        "conn_offset": 5
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 16,
+        "to_name": "Route 5",
+        "conn_offset": 5
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 15,
+        "to_name": "Route 4",
+        "conn_offset": 4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 20,
+        "to_name": "Route 9",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "4": {
+    "name": "Lavender Town",
+    "size": {
+      "w": 10,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 21,
+        "to_name": "Route 10",
+        "conn_offset": 0
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 23,
+        "to_name": "Route 12",
+        "conn_offset": 0
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 19,
+        "to_name": "Route 8",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "5": {
+    "name": "Vermilion City",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 17,
+        "to_name": "Route 6",
+        "conn_offset": 5
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 22,
+        "to_name": "Route 11",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "6": {
+    "name": "Celadon City",
+    "size": {
+      "w": 25,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 27,
+        "to_name": "Route 16",
+        "conn_offset": 4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 18,
+        "to_name": "Route 7",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "7": {
+    "name": "Fuchsia City",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 30,
+        "to_name": "Route 19",
+        "conn_offset": 5
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 29,
+        "to_name": "Route 18",
+        "conn_offset": 4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 26,
+        "to_name": "Route 15",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "8": {
+    "name": "Cinnabar Island",
+    "size": {
+      "w": 10,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 32,
+        "to_name": "Route 21",
+        "conn_offset": 0
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 31,
+        "to_name": "Route 20",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "9": {
+    "name": "Indigo Plateau",
+    "size": {
+      "w": 10,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 34,
+        "to_name": "Route 23",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "10": {
+    "name": "Saffron City",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 16,
+        "to_name": "Route 5",
+        "conn_offset": 5
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 17,
+        "to_name": "Route 6",
+        "conn_offset": 5
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 18,
+        "to_name": "Route 7",
+        "conn_offset": 4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 19,
+        "to_name": "Route 8",
+        "conn_offset": 4
+      }
+    ]
+  },
+  "13": {
+    "name": "Route 2",
+    "size": {
+      "w": 10,
+      "h": 36
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 2,
+        "to_name": "Pewter City",
+        "conn_offset": -5
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 1,
+        "to_name": "Viridian City",
+        "conn_offset": -5
+      }
+    ]
+  },
+  "14": {
+    "name": "Route 3",
+    "size": {
+      "w": 35,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 15,
+        "to_name": "Route 4",
+        "conn_offset": 25
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 2,
+        "to_name": "Pewter City",
+        "conn_offset": -4
+      }
+    ]
+  },
+  "15": {
+    "name": "Route 4",
+    "size": {
+      "w": 45,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 14,
+        "to_name": "Route 3",
+        "conn_offset": -25
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 3,
+        "to_name": "Cerulean City",
+        "conn_offset": -4
+      }
+    ]
+  },
+  "16": {
+    "name": "Route 5",
+    "size": {
+      "w": 10,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 3,
+        "to_name": "Cerulean City",
+        "conn_offset": -5
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 10,
+        "to_name": "Saffron City",
+        "conn_offset": -5
+      }
+    ]
+  },
+  "17": {
+    "name": "Route 6",
+    "size": {
+      "w": 10,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 10,
+        "to_name": "Saffron City",
+        "conn_offset": -5
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 5,
+        "to_name": "Vermilion City",
+        "conn_offset": -5
+      }
+    ]
+  },
+  "18": {
+    "name": "Route 7",
+    "size": {
+      "w": 10,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 6,
+        "to_name": "Celadon City",
+        "conn_offset": -4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 10,
+        "to_name": "Saffron City",
+        "conn_offset": -4
+      }
+    ]
+  },
+  "19": {
+    "name": "Route 8",
+    "size": {
+      "w": 30,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 10,
+        "to_name": "Saffron City",
+        "conn_offset": -4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 4,
+        "to_name": "Lavender Town",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "20": {
+    "name": "Route 9",
+    "size": {
+      "w": 30,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 3,
+        "to_name": "Cerulean City",
+        "conn_offset": -4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 21,
+        "to_name": "Route 10",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "21": {
+    "name": "Route 10",
+    "size": {
+      "w": 10,
+      "h": 36
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 4,
+        "to_name": "Lavender Town",
+        "conn_offset": 0
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 20,
+        "to_name": "Route 9",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "22": {
+    "name": "Route 11",
+    "size": {
+      "w": 30,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 5,
+        "to_name": "Vermilion City",
+        "conn_offset": -4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 23,
+        "to_name": "Route 12",
+        "conn_offset": -27
+      }
+    ]
+  },
+  "23": {
+    "name": "Route 12",
+    "size": {
+      "w": 10,
+      "h": 54
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 4,
+        "to_name": "Lavender Town",
+        "conn_offset": 0
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 24,
+        "to_name": "Route 13",
+        "conn_offset": -20
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 22,
+        "to_name": "Route 11",
+        "conn_offset": 27
+      }
+    ]
+  },
+  "24": {
+    "name": "Route 13",
+    "size": {
+      "w": 30,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 23,
+        "to_name": "Route 12",
+        "conn_offset": 20
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 25,
+        "to_name": "Route 14",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "25": {
+    "name": "Route 14",
+    "size": {
+      "w": 10,
+      "h": 27
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 26,
+        "to_name": "Route 15",
+        "conn_offset": 18
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 24,
+        "to_name": "Route 13",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "26": {
+    "name": "Route 15",
+    "size": {
+      "w": 30,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 7,
+        "to_name": "Fuchsia City",
+        "conn_offset": -4
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 25,
+        "to_name": "Route 14",
+        "conn_offset": -18
+      }
+    ]
+  },
+  "27": {
+    "name": "Route 16",
+    "size": {
+      "w": 20,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 28,
+        "to_name": "Route 17",
+        "conn_offset": 0
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 6,
+        "to_name": "Celadon City",
+        "conn_offset": -4
+      }
+    ]
+  },
+  "28": {
+    "name": "Route 17",
+    "size": {
+      "w": 10,
+      "h": 72
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 27,
+        "to_name": "Route 16",
+        "conn_offset": 0
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 29,
+        "to_name": "Route 18",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "29": {
+    "name": "Route 18",
+    "size": {
+      "w": 25,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 28,
+        "to_name": "Route 17",
+        "conn_offset": 0
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 7,
+        "to_name": "Fuchsia City",
+        "conn_offset": -4
+      }
+    ]
+  },
+  "30": {
+    "name": "Route 19",
+    "size": {
+      "w": 10,
+      "h": 27
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 7,
+        "to_name": "Fuchsia City",
+        "conn_offset": -5
+      },
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 31,
+        "to_name": "Route 20",
+        "conn_offset": 18
+      }
+    ]
+  },
+  "31": {
+    "name": "Route 20",
+    "size": {
+      "w": 50,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 8,
+        "to_name": "Cinnabar Island",
+        "conn_offset": 0
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 30,
+        "to_name": "Route 19",
+        "conn_offset": -18
+      }
+    ]
+  },
+  "32": {
+    "name": "Route 21",
+    "size": {
+      "w": 10,
+      "h": 45
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 0,
+        "to_name": "Pallet Town",
+        "conn_offset": 0
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 8,
+        "to_name": "Cinnabar Island",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "33": {
+    "name": "Route 22",
+    "size": {
+      "w": 20,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 34,
+        "to_name": "Route 23",
+        "conn_offset": 0
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 1,
+        "to_name": "Viridian City",
+        "conn_offset": -4
+      }
+    ]
+  },
+  "34": {
+    "name": "Route 23",
+    "size": {
+      "w": 10,
+      "h": 72
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "north",
+        "dir": "up",
+        "trigger": "step_off_edge",
+        "to_map": 9,
+        "to_name": "Indigo Plateau",
+        "conn_offset": 0
+      },
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 33,
+        "to_name": "Route 22",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "35": {
+    "name": "Route 24",
+    "size": {
+      "w": 10,
+      "h": 18
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "south",
+        "dir": "down",
+        "trigger": "step_off_edge",
+        "to_map": 3,
+        "to_name": "Cerulean City",
+        "conn_offset": -5
+      },
+      {
+        "edge": "east",
+        "dir": "right",
+        "trigger": "step_off_edge",
+        "to_map": 36,
+        "to_name": "Route 25",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "36": {
+    "name": "Route 25",
+    "size": {
+      "w": 30,
+      "h": 9
+    },
+    "door_warps": [],
+    "edge_exits": [
+      {
+        "edge": "west",
+        "dir": "left",
+        "trigger": "step_off_edge",
+        "to_map": 35,
+        "to_name": "Route 24",
+        "conn_offset": 0
+      }
+    ]
+  },
+  "37": {
+    "name": "Reds House 1F",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 38
+      }
+    ],
+    "edge_exits": []
+  },
+  "38": {
+    "name": "Reds House 2F",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 37
+      }
+    ],
+    "edge_exits": []
+  },
+  "47": {
+    "name": "Viridian Forest North Gate",
+    "size": {
+      "w": 5,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 4,
+        "y": 7,
+        "dir": "down",
+        "to_map": 51
+      }
+    ],
+    "edge_exits": []
+  },
+  "50": {
+    "name": "Viridian Forest South Gate",
+    "size": {
+      "w": 5,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 4,
+        "y": 0,
+        "dir": "up",
+        "to_map": 51
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "dir": "up",
+        "to_map": 51
+      }
+    ],
+    "edge_exits": []
+  },
+  "51": {
+    "name": "Viridian Forest",
+    "size": {
+      "w": 17,
+      "h": 24
+    },
+    "door_warps": [
+      {
+        "x": 1,
+        "y": 0,
+        "dir": "up",
+        "to_map": 47
+      },
+      {
+        "x": 2,
+        "y": 0,
+        "dir": "up",
+        "to_map": 47
+      },
+      {
+        "x": 15,
+        "y": 47,
+        "dir": "down",
+        "to_map": 50
+      }
+    ],
+    "edge_exits": []
+  },
+  "52": {
+    "name": "Museum 1F",
+    "size": {
+      "w": 10,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 7,
+        "dir": "down",
+        "to_map": 53
+      }
+    ],
+    "edge_exits": []
+  },
+  "53": {
+    "name": "Museum 2F",
+    "size": {
+      "w": 7,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 7,
+        "dir": "down",
+        "to_map": 52
+      }
+    ],
+    "edge_exits": []
+  },
+  "60": {
+    "name": "Mt Moon B1F",
+    "size": {
+      "w": 14,
+      "h": 14
+    },
+    "door_warps": [
+      {
+        "x": 13,
+        "y": 27,
+        "dir": "down",
+        "to_map": 61
+      }
+    ],
+    "edge_exits": []
+  },
+  "95": {
+    "name": "S.S. Anne 1F",
+    "size": {
+      "w": 20,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 94
+      }
+    ],
+    "edge_exits": []
+  },
+  "97": {
+    "name": "S.S. Anne 3F",
+    "size": {
+      "w": 10,
+      "h": 3
+    },
+    "door_warps": [
+      {
+        "x": 0,
+        "y": 3,
+        "dir": "left",
+        "to_map": 99
+      },
+      {
+        "x": 19,
+        "y": 3,
+        "dir": "right",
+        "to_map": 96
+      }
+    ],
+    "edge_exits": []
+  },
+  "100": {
+    "name": "S.S. Anne Kitchen",
+    "size": {
+      "w": 7,
+      "h": 8
+    },
+    "door_warps": [
+      {
+        "x": 6,
+        "y": 0,
+        "dir": "up",
+        "to_map": 95
+      }
+    ],
+    "edge_exits": []
+  },
+  "102": {
+    "name": "S.S. Anne 1F Rooms",
+    "size": {
+      "w": 12,
+      "h": 8
+    },
+    "door_warps": [
+      {
+        "x": 10,
+        "y": 0,
+        "dir": "up",
+        "to_map": 95
+      },
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 95
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "dir": "left",
+        "to_map": 95
+      }
+    ],
+    "edge_exits": []
+  },
+  "103": {
+    "name": "S.S. Anne 2F Rooms",
+    "size": {
+      "w": 12,
+      "h": 8
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 15,
+        "dir": "down",
+        "to_map": 96
+      },
+      {
+        "x": 12,
+        "y": 15,
+        "dir": "down",
+        "to_map": 96
+      }
+    ],
+    "edge_exits": []
+  },
+  "104": {
+    "name": "S.S. Anne B1F Rooms",
+    "size": {
+      "w": 12,
+      "h": 8
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 15,
+        "dir": "down",
+        "to_map": 98
+      },
+      {
+        "x": 12,
+        "y": 15,
+        "dir": "down",
+        "to_map": 98
+      }
+    ],
+    "edge_exits": []
+  },
+  "113": {
+    "name": "Lances Room",
+    "size": {
+      "w": 13,
+      "h": 13
+    },
+    "door_warps": [
+      {
+        "x": 5,
+        "y": 0,
+        "dir": "up",
+        "to_map": 120
+      }
+    ],
+    "edge_exits": []
+  },
+  "118": {
+    "name": "Hall Of Fame",
+    "size": {
+      "w": 5,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 4,
+        "y": 7,
+        "dir": "down",
+        "to_map": 120
+      },
+      {
+        "x": 5,
+        "y": 7,
+        "dir": "down",
+        "to_map": 120
+      }
+    ],
+    "edge_exits": []
+  },
+  "120": {
+    "name": "Champions Room",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 3,
+        "y": 7,
+        "dir": "down",
+        "to_map": 113
+      },
+      {
+        "x": 4,
+        "y": 7,
+        "dir": "down",
+        "to_map": 113
+      },
+      {
+        "x": 3,
+        "y": 0,
+        "dir": "up",
+        "to_map": 118
+      }
+    ],
+    "edge_exits": []
+  },
+  "127": {
+    "name": "Celadon Mart Elevator",
+    "size": {
+      "w": 2,
+      "h": 2
+    },
+    "door_warps": [
+      {
+        "x": 1,
+        "y": 3,
+        "dir": "down",
+        "to_map": 122
+      }
+    ],
+    "edge_exits": []
+  },
+  "128": {
+    "name": "Celadon Mansion 1F",
+    "size": {
+      "w": 4,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 129
+      }
+    ],
+    "edge_exits": []
+  },
+  "129": {
+    "name": "Celadon Mansion 2F",
+    "size": {
+      "w": 4,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 128
+      }
+    ],
+    "edge_exits": []
+  },
+  "130": {
+    "name": "Celadon Mansion 3F",
+    "size": {
+      "w": 4,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 131
+      }
+    ],
+    "edge_exits": []
+  },
+  "132": {
+    "name": "Celadon Mansion Roof House",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 131
+      }
+    ],
+    "edge_exits": []
+  },
+  "156": {
+    "name": "Safari Zone Gate",
+    "size": {
+      "w": 4,
+      "h": 3
+    },
+    "door_warps": [
+      {
+        "x": 3,
+        "y": 0,
+        "dir": "up",
+        "to_map": 220
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "dir": "up",
+        "to_map": 220
+      }
+    ],
+    "edge_exits": []
+  },
+  "161": {
+    "name": "Seafoam Islands B3F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 20,
+        "y": 17,
+        "dir": "down",
+        "to_map": 162
+      },
+      {
+        "x": 21,
+        "y": 17,
+        "dir": "down",
+        "to_map": 162
+      }
+    ],
+    "edge_exits": []
+  },
+  "162": {
+    "name": "Seafoam Islands B4F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 20,
+        "y": 17,
+        "dir": "down",
+        "to_map": 161
+      },
+      {
+        "x": 21,
+        "y": 17,
+        "dir": "down",
+        "to_map": 161
+      }
+    ],
+    "edge_exits": []
+  },
+  "168": {
+    "name": "Cinnabar Lab Trade Room",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 167
+      }
+    ],
+    "edge_exits": []
+  },
+  "169": {
+    "name": "Cinnabar Lab Metronome Room",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 167
+      }
+    ],
+    "edge_exits": []
+  },
+  "170": {
+    "name": "Cinnabar Lab Fossil Room",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 167
+      }
+    ],
+    "edge_exits": []
+  },
+  "174": {
+    "name": "Indigo Plateau Lobby",
+    "size": {
+      "w": 8,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 8,
+        "y": 0,
+        "dir": "up",
+        "to_map": 245
+      }
+    ],
+    "edge_exits": []
+  },
+  "175": {
+    "name": "Copycats House 1F",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 176
+      }
+    ],
+    "edge_exits": []
+  },
+  "176": {
+    "name": "Copycats House 2F",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 7,
+        "y": 1,
+        "dir": "right",
+        "to_map": 175
+      }
+    ],
+    "edge_exits": []
+  },
+  "178": {
+    "name": "Saffron Gym",
+    "size": {
+      "w": 10,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 1,
+        "y": 17,
+        "dir": "down",
+        "to_map": 178
+      },
+      {
+        "x": 5,
+        "y": 17,
+        "dir": "down",
+        "to_map": 178
+      },
+      {
+        "x": 19,
+        "y": 3,
+        "dir": "right",
+        "to_map": 178
+      },
+      {
+        "x": 19,
+        "y": 5,
+        "dir": "right",
+        "to_map": 178
+      },
+      {
+        "x": 19,
+        "y": 9,
+        "dir": "right",
+        "to_map": 178
+      },
+      {
+        "x": 19,
+        "y": 11,
+        "dir": "right",
+        "to_map": 178
+      },
+      {
+        "x": 19,
+        "y": 15,
+        "dir": "right",
+        "to_map": 178
+      },
+      {
+        "x": 15,
+        "y": 17,
+        "dir": "down",
+        "to_map": 178
+      }
+    ],
+    "edge_exits": []
+  },
+  "181": {
+    "name": "Silph Co 1F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 207
+      },
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "194": {
+    "name": "Victory Road 2F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 0,
+        "y": 8,
+        "dir": "left",
+        "to_map": 108
+      }
+    ],
+    "edge_exits": []
+  },
+  "198": {
+    "name": "Victory Road 3F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 0,
+        "dir": "up",
+        "to_map": 194
+      }
+    ],
+    "edge_exits": []
+  },
+  "207": {
+    "name": "Silph Co 2F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 24,
+        "y": 0,
+        "dir": "up",
+        "to_map": 181
+      },
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 208
+      },
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "208": {
+    "name": "Silph Co 3F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 207
+      },
+      {
+        "x": 24,
+        "y": 0,
+        "dir": "up",
+        "to_map": 209
+      },
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "209": {
+    "name": "Silph Co 4F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 24,
+        "y": 0,
+        "dir": "up",
+        "to_map": 208
+      },
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 210
+      },
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "210": {
+    "name": "Silph Co 5F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 24,
+        "y": 0,
+        "dir": "up",
+        "to_map": 211
+      },
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 209
+      },
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "211": {
+    "name": "Silph Co 6F",
+    "size": {
+      "w": 13,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 16,
+        "y": 0,
+        "dir": "up",
+        "to_map": 212
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "dir": "up",
+        "to_map": 210
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "212": {
+    "name": "Silph Co 7F",
+    "size": {
+      "w": 13,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 16,
+        "y": 0,
+        "dir": "up",
+        "to_map": 213
+      },
+      {
+        "x": 22,
+        "y": 0,
+        "dir": "up",
+        "to_map": 211
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "213": {
+    "name": "Silph Co 8F",
+    "size": {
+      "w": 13,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 16,
+        "y": 0,
+        "dir": "up",
+        "to_map": 233
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "dir": "up",
+        "to_map": 212
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "217": {
+    "name": "Safari Zone East",
+    "size": {
+      "w": 15,
+      "h": 13
+    },
+    "door_warps": [
+      {
+        "x": 0,
+        "y": 4,
+        "dir": "left",
+        "to_map": 218
+      },
+      {
+        "x": 0,
+        "y": 5,
+        "dir": "left",
+        "to_map": 218
+      },
+      {
+        "x": 0,
+        "y": 22,
+        "dir": "left",
+        "to_map": 220
+      }
+    ],
+    "edge_exits": []
+  },
+  "218": {
+    "name": "Safari Zone North",
+    "size": {
+      "w": 20,
+      "h": 18
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 35,
+        "dir": "down",
+        "to_map": 219
+      },
+      {
+        "x": 3,
+        "y": 35,
+        "dir": "down",
+        "to_map": 219
+      },
+      {
+        "x": 8,
+        "y": 35,
+        "dir": "down",
+        "to_map": 219
+      },
+      {
+        "x": 9,
+        "y": 35,
+        "dir": "down",
+        "to_map": 219
+      },
+      {
+        "x": 20,
+        "y": 35,
+        "dir": "down",
+        "to_map": 220
+      },
+      {
+        "x": 21,
+        "y": 35,
+        "dir": "down",
+        "to_map": 220
+      },
+      {
+        "x": 39,
+        "y": 30,
+        "dir": "right",
+        "to_map": 217
+      },
+      {
+        "x": 39,
+        "y": 31,
+        "dir": "right",
+        "to_map": 217
+      }
+    ],
+    "edge_exits": []
+  },
+  "219": {
+    "name": "Safari Zone West",
+    "size": {
+      "w": 15,
+      "h": 13
+    },
+    "door_warps": [
+      {
+        "x": 20,
+        "y": 0,
+        "dir": "up",
+        "to_map": 218
+      },
+      {
+        "x": 21,
+        "y": 0,
+        "dir": "up",
+        "to_map": 218
+      },
+      {
+        "x": 26,
+        "y": 0,
+        "dir": "up",
+        "to_map": 218
+      },
+      {
+        "x": 27,
+        "y": 0,
+        "dir": "up",
+        "to_map": 218
+      },
+      {
+        "x": 29,
+        "y": 22,
+        "dir": "right",
+        "to_map": 220
+      },
+      {
+        "x": 29,
+        "y": 23,
+        "dir": "right",
+        "to_map": 220
+      }
+    ],
+    "edge_exits": []
+  },
+  "220": {
+    "name": "Safari Zone Center",
+    "size": {
+      "w": 15,
+      "h": 13
+    },
+    "door_warps": [
+      {
+        "x": 14,
+        "y": 25,
+        "dir": "down",
+        "to_map": 156
+      },
+      {
+        "x": 15,
+        "y": 25,
+        "dir": "down",
+        "to_map": 156
+      },
+      {
+        "x": 0,
+        "y": 10,
+        "dir": "left",
+        "to_map": 219
+      },
+      {
+        "x": 0,
+        "y": 11,
+        "dir": "left",
+        "to_map": 219
+      },
+      {
+        "x": 14,
+        "y": 0,
+        "dir": "up",
+        "to_map": 218
+      },
+      {
+        "x": 15,
+        "y": 0,
+        "dir": "up",
+        "to_map": 218
+      },
+      {
+        "x": 29,
+        "y": 10,
+        "dir": "right",
+        "to_map": 217
+      },
+      {
+        "x": 29,
+        "y": 11,
+        "dir": "right",
+        "to_map": 217
+      }
+    ],
+    "edge_exits": []
+  },
+  "221": {
+    "name": "Safari Zone Center Rest House",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 220
+      }
+    ],
+    "edge_exits": []
+  },
+  "222": {
+    "name": "Safari Zone Secret House",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 219
+      }
+    ],
+    "edge_exits": []
+  },
+  "223": {
+    "name": "Safari Zone West Rest House",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 219
+      }
+    ],
+    "edge_exits": []
+  },
+  "224": {
+    "name": "Safari Zone East Rest House",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 217
+      }
+    ],
+    "edge_exits": []
+  },
+  "225": {
+    "name": "Safari Zone North Rest House",
+    "size": {
+      "w": 4,
+      "h": 4
+    },
+    "door_warps": [
+      {
+        "x": 2,
+        "y": 7,
+        "dir": "down",
+        "to_map": 218
+      }
+    ],
+    "edge_exits": []
+  },
+  "226": {
+    "name": "Cerulean Cave 2F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 29,
+        "y": 1,
+        "dir": "right",
+        "to_map": 228
+      }
+    ],
+    "edge_exits": []
+  },
+  "228": {
+    "name": "Cerulean Cave 1F",
+    "size": {
+      "w": 15,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 0,
+        "y": 6,
+        "dir": "left",
+        "to_map": 227
+      }
+    ],
+    "edge_exits": []
+  },
+  "233": {
+    "name": "Silph Co 9F",
+    "size": {
+      "w": 13,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 14,
+        "y": 0,
+        "dir": "up",
+        "to_map": 234
+      },
+      {
+        "x": 16,
+        "y": 0,
+        "dir": "up",
+        "to_map": 213
+      },
+      {
+        "x": 18,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "234": {
+    "name": "Silph Co 10F",
+    "size": {
+      "w": 8,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 8,
+        "y": 0,
+        "dir": "up",
+        "to_map": 233
+      },
+      {
+        "x": 10,
+        "y": 0,
+        "dir": "up",
+        "to_map": 235
+      },
+      {
+        "x": 12,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "235": {
+    "name": "Silph Co 11F",
+    "size": {
+      "w": 9,
+      "h": 9
+    },
+    "door_warps": [
+      {
+        "x": 9,
+        "y": 0,
+        "dir": "up",
+        "to_map": 234
+      },
+      {
+        "x": 13,
+        "y": 0,
+        "dir": "up",
+        "to_map": 236
+      }
+    ],
+    "edge_exits": []
+  },
+  "245": {
+    "name": "Loreleis Room",
+    "size": {
+      "w": 5,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 4,
+        "y": 11,
+        "dir": "down",
+        "to_map": 174
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "dir": "up",
+        "to_map": 246
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "dir": "up",
+        "to_map": 246
+      }
+    ],
+    "edge_exits": []
+  },
+  "246": {
+    "name": "Brunos Room",
+    "size": {
+      "w": 5,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 4,
+        "y": 11,
+        "dir": "down",
+        "to_map": 245
+      },
+      {
+        "x": 5,
+        "y": 11,
+        "dir": "down",
+        "to_map": 245
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "dir": "up",
+        "to_map": 247
+      },
+      {
+        "x": 5,
+        "y": 0,
+        "dir": "up",
+        "to_map": 247
+      }
+    ],
+    "edge_exits": []
+  },
+  "247": {
+    "name": "Agathas Room",
+    "size": {
+      "w": 5,
+      "h": 6
+    },
+    "door_warps": [
+      {
+        "x": 4,
+        "y": 11,
+        "dir": "down",
+        "to_map": 246
+      },
+      {
+        "x": 5,
+        "y": 11,
+        "dir": "down",
+        "to_map": 246
+      },
+      {
+        "x": 4,
+        "y": 0,
+        "dir": "up",
+        "to_map": 113
+      }
+    ],
+    "edge_exits": []
+  }
 }
