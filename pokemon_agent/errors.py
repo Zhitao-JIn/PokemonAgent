@@ -4,7 +4,8 @@
 大脑的 `AttemptFailed` 由 tool 层 `BrainTool._attempt_loop` 捕获并翻译；
 重试耗尽才以 `MaxRetriesExceeded` 跨到 harness，由调用节点决定结算方式。
 
-`BudgetExhausted` 表示剩余预算不够，harness 直接机械收尾，不作为模型失败重试。
+`BudgetExhausted` 表示剩余时间或执行额度耗尽，由 harness 作为异常向上抛并走 summary
+兜底；它不作为模型失败重试。
 world 的视觉感知调用链已从 tool 层移除，不再在这里翻译它的内部异常。
 """
 
@@ -26,15 +27,16 @@ if TYPE_CHECKING:
 class AgentError(Exception):
     """本项目所有预期内失败的基类。捕获它意味着"我知道这里会出问题"。
 
-    **它不是"所有模块异常的共同祖先"**（docstring 曾这么写，0915 更正）——
-    brain/world 的异常 0913 起各自成根（`BrainError`/`WorldError`），在 tool 层
-    的桥上就被翻译掉，走不到 harness 的捕获点；真正继承它的只有本文件的
-    `MaxRetriesExceeded`。见本文件模块 docstring 的"跨桥判据"。
+        **它不是"所有模块异常的共同祖先"**（docstring 曾这么写，0915 更正）——
+        brain/world 的异常 0913 起各自成根（`BrainError`/`WorldError`），在 tool 层
+    的桥上就被翻译掉，走不到 harness 的捕获点；跨到 harness 的预期失败包括
+    `MaxRetriesExceeded`、`BudgetExhausted` 与 `MechanicalTermination`。见本文件模块 docstring
+    的"跨桥判据"。
     """
 
 
 class BudgetExhausted(AgentError):
-    """剩余时间不足以启动一次有用请求；由 harness 机械结算，不作为模型重试。"""
+    """时间或执行上限耗尽；作为异常向上抛，由接收层完成 summary 兜底。"""
 
     def __init__(
         self, source: str, calls: Sequence[ModelCall] = (), reason: str = "time_exhausted"
@@ -44,6 +46,16 @@ class BudgetExhausted(AgentError):
         self.source = source
         self.reason = reason
         self.calls = list(calls)
+
+
+class MechanicalTermination(AgentError):
+    """世界状态或固定评测表触发机械终止；由 harness 异常路径执行 summary 兜底。"""
+
+    def __init__(self, source: str, reason: str) -> None:
+        """保留触发位置与机械判停类别。"""
+        super().__init__(f"[{source}] mechanical termination: {reason}")
+        self.source = source
+        self.reason = reason
 
 
 class MaxRetriesExceeded(AgentError):
@@ -99,4 +111,10 @@ class NoGoalToDispatch(AgentError):
     """
 
 
-__all__ = ["BudgetExhausted", "AgentError", "MaxRetriesExceeded", "NoGoalToDispatch"]
+__all__ = [
+    "BudgetExhausted",
+    "AgentError",
+    "MaxRetriesExceeded",
+    "MechanicalTermination",
+    "NoGoalToDispatch",
+]

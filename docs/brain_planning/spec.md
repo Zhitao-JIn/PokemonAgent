@@ -171,13 +171,13 @@ perceive → review_and_judge
 episode 每次实际拆解均消耗已有 max_decompositions，包括空规划和 review 重写；
 tool 内格式重试只消耗模型尝试预算。run 新增独立 max_planning_rounds 及已用计数，
 配置集中于 RunBudget/config，采集与 checkpoint 显式记录。
-达到轮数上限机械终止为 PLANNING_EXHAUSTED（run）或 DECOMPOSITIONS_EXHAUSTED（episode），
-不伪称 judge 判了 blocked。
+达到轮数上限分别以 `BudgetExhausted` 异常结束（原因保留 `PLANNING_EXHAUSTED` 或
+`DECOMPOSITIONS_EXHAUSTED`），再由对应层 summary 兜底；不伪称 judge 判了 blocked。
 生产默认 max_planning_rounds 为 20，max_decompositions 从 2 调整为 12，
 分别按现有最多 10 个 episode、6 个 task 的两倍提供有限规划余量。
 本轮二十场景显式配置 max_planning_rounds=6、max_decompositions=12，
 保留 max_episodes=3、max_total_actions=60 和 wall_clock_s=600。
-review 重写也会消耗这些额度，因此余量不保证每次可用尝试数，耗尽仍机械停止。
+review 重写也会消耗这些额度，因此余量不保证每次可用尝试数；耗尽走异常 summary 路径。
 预算变更必须进入新配置及 manifest，旧批次与新批次不宣称是相同规划预算下的直接对照。
 LangGraph 承载全部重规划和复判循环，不在节点内部手写循环。
 

@@ -1,7 +1,7 @@
 """L0 原子采纳规划，保存表与派发顺序；无待办交 judge 复判。
 
 `loop.eval_freeze_run_plan` 打开时整段规划退场（`_frozen`）：不调 planner、不问人审、不写规划账、
-不占规划轮数，只按调用方给的表逐条派发；任一条判负即 `EVAL_FROZEN_ITEM_FAILED` 收尾。
+不占规划轮数，只按调用方给的表逐条派发；任一条判负抛出 `EVAL_FROZEN_ITEM_FAILED`。
 """
 
 from typing import Any
@@ -92,8 +92,8 @@ def _frozen(state: RunState, deps: RunRuntime) -> dict[str, Any]:
     """冻结的目标表：只按表序派发，不调 planner、不问人审、不写规划账、不占规划轮数。
 
     前置条件：目标表非空（`new_run` 在开关打开时已断言）。
-    后置条件：只可能是三种增量之一——机械收尾（任一条判负 / 表已无待办）或"有 PENDING，
-    交给 `act`"；本函数从不改表，冻结层没有修订、重开与重试。
+    后置条件：只可能是两种结果之一——任一条判负时抛机械终止异常，或"有 PENDING，交给 `act`"；
+    规划耗尽也抛异常进入上层 summary。本函数从不改表，冻结层没有修订、重开与重试。
     """
     assert state.goals, "eval_freeze_run_plan needs a non-empty goal table"
     if any(_is_judged_failed(entry) for entry in state.goals):

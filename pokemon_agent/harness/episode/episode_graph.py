@@ -32,7 +32,7 @@ def compile_episode_graph() -> CompiledStateGraph:
     """把 5 个格装配成图，返回编译好的对象。
 
     **两个分叉**：`review_and_judge` 出口的 `done` 决定进收尾还是继续循环；
-    `plan_episode` 出口按机械终止、待办、无待办分别收尾、派 task、返回 judge。
+    `plan_episode` 出口在机械判停时抛异常；其余情况派 task 或返回 judge。
     `act` 出口无条件回 `perceive`（每个 task 的结算都要先吸收、再判停）；
     队列还有没有 task 由 `plan_episode` 自己看。
 

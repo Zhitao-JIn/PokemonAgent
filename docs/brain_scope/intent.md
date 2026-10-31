@@ -56,7 +56,7 @@
 ## 六、记忆侧改动（用户已授权，写通道仅限于此）
 
 1. **EpisodeMemory** 来源章保存 `run_goal` 文本和 `goal_id`（所属 L1 goal 身份），只有 `(run_id, goal_id)` 用于限定 L1 背景；另有可空的 `first_frame` / `last_frame`（PNG data URI），由 harness 取该局首个 task 首帧与末个 task 末帧，不调模型。
-2. **新增 run 级记忆**：每个 run 收尾留一条，由 harness 盖来源章，正文由 LLM 从本 run 全部 EpisodeMemory 蒸馏（每条带成败标注，成败以目标表的最终定案为准，含人审推翻）。蒸馏失败或没有可蒸的 EpisodeMemory 时落一条只有来源章、正文为空的记录，保证每个正常收尾的 run 恰好一条（正常收尾含预算、时间、动作数耗尽等机械终止；异常上抛的 run 不写，从存档续跑到收尾时才写）。它补上记忆阶梯的最高一级（Act → Task → Episode → Run），它和 EpisodeMemory 一样是派生物：可重建、可丢弃，成败只认章。
+2. **新增 run 级记忆**：每个 run 收尾留一条，由 harness 盖来源章，正文由 LLM 从本 run 全部 EpisodeMemory 蒸馏（每条带成败标注，成败以目标表的最终定案为准，含人审推翻）。蒸馏失败或没有可蒸的 EpisodeMemory 时落一条 summary 兜底记录。正常判定走常规 summary；机械终止或其它异常由 run 入口从已落盘 EpisodeMemory 写 RunMemory 兜底、记录 `RUN_ERROR` 后重抛，不生成正常 `run_end`。它补上记忆阶梯的最高一级（Act → Task → Episode → Run），它和 EpisodeMemory 一样是派生物：可重建、可丢弃，成败只认章。
 3. **召回口**增加两种取法：按 `(run_id, goal_id)` 取 episode；列出 run 级记忆。L2 的背景索引不走召回：它取自 episode 层已装好的本 episode 全部 TaskMemory，按目标文本相同机械筛出，所以 TaskMemory 不加字段。
 4. 旧记忆文件缺新字段时读作默认值，但不为旧数据写任何兼容逻辑；没有 `goal_id` 的旧 episode 在存档重打时随整库清空。
 5. 既有的蒸馏 prompt 不动；新增一个 run 级蒸馏 prompt、一次模型调用，以及它的账（蒸馏调用、读 run 记忆、写 run 记忆三本，已与用户确认）。

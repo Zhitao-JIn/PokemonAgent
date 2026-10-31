@@ -1,8 +1,8 @@
 """L1 原子采纳任务表规划；已有待办仍可修订，无待办交 judge。
 
 `loop.eval_freeze_episode_plan` 打开时整段拆解退场（`_frozen`）：不调 decomposer、不问人审、
-不写拆解账、不占拆解轮数，只按 `begin_episode` 装好的表逐条派发；任一条判负即
-`EVAL_FROZEN_ITEM_FAILED` 收尾，表跑光则沿用 `DECOMPOSITIONS_EXHAUSTED`。
+不写拆解账、不占拆解轮数，只按 `begin_episode` 装好的表逐条派发；任一条判负抛出
+`EVAL_FROZEN_ITEM_FAILED`，表跑光则以 `DECOMPOSITIONS_EXHAUSTED` 异常结束。
 """
 
 from __future__ import annotations
@@ -32,9 +32,6 @@ from ...reviewing import ReviewRound, ask_inject, elicit_with_review
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState, current_goal, current_knowledge
 
-EXHAUSTED_REASON = "拆解耗尽重试，没有 task 可派"
-"""拆解耗尽时写进 `judge_reason` 的机械说明（本局以 `Termination.ERROR` 收尾）。"""
-
 
 class Elicited(BaseModel):
     """一次逻辑拆解的结果与已用轮数；内部模型重试不增加轮数。"""
@@ -58,15 +55,9 @@ def plan_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> di
         "step": state.step + 1,  # 账面步号 = 圈号（0928 定稿）
     }
 
-    # 步骤 1：要一版（含插话循环）；拆解耗尽重试时本局按 ERROR 收尾，不再上抛。
+    # 步骤 1：要一版（含插话循环）；请求失败沿异常路径交给上层收尾。
     result = _elicit(deps, state, meta)
     if result.termination is not None:
-        if result.termination is Termination.ERROR:
-            return {
-                "termination": Termination.ERROR,
-                "judge_reason": EXHAUSTED_REASON,
-                "decompositions_used": result.used,
-            }
         return {
             **stopped_updates(state, deps, "episode", "plan_episode", result.termination),
             "decompositions_used": result.used,
@@ -81,8 +72,8 @@ def _frozen(state: EpisodeRunState, deps: EpisodeRuntime) -> dict[str, Any]:
     """冻结的任务表：只按表序派发，不调 decomposer、不问人审、不写拆解账、不占拆解轮数。
 
     前置条件：任务表非空（`begin_episode` 在开关打开时已断言）。
-    后置条件：只可能是三种增量之一——机械收尾（任一条判负 / 表已无待办）或"有 PENDING，
-    交给 `act`"；本函数从不改表，冻结层没有修订、重开与重试。
+    后置条件：只可能是两种结果之一——任一条判负时抛机械终止异常，或"有 PENDING，交给 `act`"；
+    耗尽类终止也会抛异常进入上层 summary。本函数从不改表，冻结层没有修订、重开与重试。
     """
     assert state.tasks, "eval_freeze_episode_plan needs a non-empty task table"
     if any(_is_judged_failed(entry) for entry in state.tasks):
@@ -161,13 +152,8 @@ def _ask_version(
     used = state.decompositions_used + number
     if used > deps.config.budget.max_decompositions:
         return Elicited(note=note, used=used - 1, termination=Termination.DECOMPOSITIONS_EXHAUSTED)
-    try:
-        req = _request(deps, state.model_copy(update={"decompositions_used": used - 1}), note)
-        resp = _ask(deps, meta, req)
-    except MaxRetriesExceeded:
-        return Elicited(note=note, used=used, termination=Termination.ERROR)
-    except BudgetExhausted:
-        return Elicited(note=note, used=used, termination=Termination.TIME_EXHAUSTED)
+    req = _request(deps, state.model_copy(update={"decompositions_used": used - 1}), note)
+    resp = _ask(deps, meta, req)
     return Elicited(response=resp, request=req, note=note, used=used)
 
 

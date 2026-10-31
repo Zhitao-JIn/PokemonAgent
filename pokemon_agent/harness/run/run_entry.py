@@ -36,7 +36,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, RunResult
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, RunResult, Termination
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID
 
 from .run_done import settle_run
@@ -160,7 +160,12 @@ def new_run(
         deps.game.reset()
         final = invoke_run(deps, graph, state)
     except Exception as exc:
-        # 异常路径：谁接住谁记账——这里接住的是整个 run 的异常，记 RUN_ERROR 再原样抛出，不吞。
+        # 步骤 1：异常路径先写 run 级机械 summary，再记 RUN_ERROR 并原样抛出。
+        if not getattr(exc, "_run_summary_fallback_attempted", False):
+            from .summarize_run.fallback import write_fallback_run_memory
+
+            error_state = state.model_copy(update={"termination": Termination.ERROR})
+            write_fallback_run_memory(deps, error_state, cause="graph_error", original_error=exc)
         record_run_error(deps, run_id, exc, source="run_entry.new_run")
         raise
     return close(final, deps, run_id, sample_id=sample_id)

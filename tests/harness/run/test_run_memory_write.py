@@ -280,16 +280,22 @@ def test_run_summary_cells_run_after_done_in_a_full_graph_run(
     if actions_exhausted:
         reconfigure(fake.run_rt, budget={"max_total_actions": 0})
 
-    fake.harness.run("r1", [GOAL], campaign_id="c1")
+    if actions_exhausted:
+        with pytest.raises(BudgetExhausted, match="actions_exhausted"):
+            fake.harness.run("r1", [GOAL], campaign_id="c1")
+    else:
+        fake.harness.run("r1", [GOAL], campaign_id="c1")
     events = fake.trace.read_events({})
 
     assert len(fake.memory.runs) == 1
     assert fake.memory.runs[0].campaign_id == "c1"
     assert sum(event.kind == "write_run_memory" for event in events) == 1
-    assert events[-1].kind == "run_end"
+    assert events[-1].kind == ("run_error" if actions_exhausted else "run_end")
     assert any(event.kind == "read_run_memory" for event in events) == (not actions_exhausted)
     if actions_exhausted:
-        assert fake.memory.runs[0].termination == "actions_exhausted"
+        assert fake.memory.runs[0].termination == Termination.ERROR.value
+        assert any(event.kind == "run_summary_fallback" for event in events)
+        assert "摘要生成失败" in fake.memory.runs[0].summary
     else:
         assert fake.memory.runs[0].summary == "run summary"
     write = next(event for event in events if event.kind == "write_run_memory")

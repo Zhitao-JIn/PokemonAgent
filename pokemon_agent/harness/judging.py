@@ -1,12 +1,14 @@
-"""三层 `review_and_judge` 共用的两件事：机械三类的判定顺序、问 judger 并记账。
+"""三层 `review_and_judge` 共用的判定次序、机械异常出口、问 judger 并记账。
 
 与 `compose.py` 同级的共享层：只依赖 tools 门面与 schemas，不认识任何一层的 state。
 """
 
 from __future__ import annotations
 
+from typing import NoReturn
+
 from pokemon_agent.direct.interface import JudgePort, TraceToolPort
-from pokemon_agent.errors import MaxRetriesExceeded
+from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded, MechanicalTermination
 from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
@@ -125,4 +127,40 @@ def record_verdict(
     )
 
 
-__all__ = ["ask_judger", "judge_reason", "mechanical_termination", "record_verdict"]
+def raise_mechanical_termination(
+    trace: TraceToolPort,
+    *,
+    source: str,
+    episode_id: str,
+    task_id: str,
+    step: int,
+    termination: Termination,
+) -> NoReturn:
+    """Record the mechanical verdict and raise it instead of ending the layer normally."""
+    assert termination in {
+        Termination.WORLD_ENDED,
+        Termination.STALLED,
+        Termination.BUDGET_EXHAUSTED,
+    }
+    reason = termination.value
+    record_verdict(
+        trace,
+        source=source,
+        episode_id=episode_id,
+        task_id=task_id,
+        step=step,
+        termination=termination,
+        judge_reason=f"机械终止：{reason}",
+    )
+    if termination is Termination.BUDGET_EXHAUSTED:
+        raise BudgetExhausted(source=source, reason=reason)
+    raise MechanicalTermination(source=source, reason=reason)
+
+
+__all__ = [
+    "ask_judger",
+    "judge_reason",
+    "mechanical_termination",
+    "raise_mechanical_termination",
+    "record_verdict",
+]

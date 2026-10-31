@@ -1,4 +1,4 @@
-"""task 判停：机械边界、模型裁决与可选复核；反馈随状态保存并进入下一次决策。"""
+"""task 判停：机械边界抛异常，模型裁决与可选复核负责正常终止。"""
 
 from typing import Any
 
@@ -13,7 +13,13 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
-from ...judging import ask_judger, judge_reason, mechanical_termination, record_verdict
+from ...judging import (
+    ask_judger,
+    judge_reason,
+    mechanical_termination,
+    raise_mechanical_termination,
+    record_verdict,
+)
 from ...reviewing import audit_judgement
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
@@ -22,7 +28,7 @@ _SOURCE = "task.review_and_judge"
 
 
 def review_and_judge(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
-    """第零键不问模型；启用 task 审点后，判成只有认账才覆盖机械边界。"""
+    """机械终止抛异常；其余状态询问模型并按配置复核。"""
     deps = runtime.context
     meta = {
         "source": _SOURCE,
@@ -35,6 +41,15 @@ def review_and_judge(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[st
         stalled=state.stall_count >= deps.config.loop.act_stall_limit,
         exhausted=state.step >= deps.config.budget.task_max_steps,
     )
+    if termination is not None:
+        raise_mechanical_termination(
+            deps.trace,
+            source=_SOURCE,
+            episode_id=state.episode_id,
+            task_id=state.task_id,
+            step=state.step + 1,
+            termination=termination,
+        )
     verdict = None
     feedback = None
     if state.step > 0:

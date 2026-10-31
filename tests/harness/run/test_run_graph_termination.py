@@ -18,12 +18,12 @@ import pathlib
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, app_config
+from _harness_fixtures.app_config import app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import TraceTool
-from pokemon_agent.errors import AgentError
+from pokemon_agent.errors import AgentError, BudgetExhausted, MechanicalTermination
 from pokemon_agent.harness import RunRuntime
 from pokemon_agent.harness.episode import episode_entry
 from pokemon_agent.harness.null_reviewer import NullReviewer
@@ -115,6 +115,7 @@ def _run(
     *,
     planner: _Planner,
     judger: _Judger,
+    max_episodes: int = 3,
 ) -> tuple[RunState, list[str]]:
     """跑真 run 图；第 i 局按 `script[i]` 回成 / 败 / 抛（`"raise"`），超出脚本按败。"""
     calls: list[str] = []
@@ -127,7 +128,7 @@ def _run(
         return EpisodeOutput(
             episode_id=episode_input.episode_id,
             episode_goal_id=episode_input.goal.goal_id,
-            termination=Termination.GOAL_DONE if verdict else Termination.BUDGET_EXHAUSTED,
+            termination=Termination.GOAL_DONE if verdict else Termination.ERROR,
             tasks_used=1,
             acts_used=3,
         )
@@ -135,7 +136,7 @@ def _run(
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
     trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
     deps = RunRuntime(
-        config=app_config(budget={"max_episodes": 3}),
+        config=app_config(budget={"max_episodes": max_episodes}),
         trace=trace,
         memory=memory,  # type: ignore[arg-type]
         reviewer=NullReviewer(),
@@ -187,16 +188,17 @@ def test_a_failed_goal_is_not_dispatched_again(tmp_path, monkeypatch) -> None:
     assert final.pending_episode is None, "结算被 perceive 收进 outcomes 后清空"
 
 
-def test_consecutive_failures_stop_the_run_mechanically(tmp_path, monkeypatch) -> None:
-    """planner 一直重开失败目标、judge 永不判成——连续失败到上限时机械停机。"""
-    final, calls = _run(
-        tmp_path, monkeypatch, [], planner=_Planner(reopen=True), judger=_Judger(done_on=None)
-    )
-
-    assert len(calls) == DEFAULT_APP_CONFIG.loop.run_stall_limit
-    assert final.done and not final.success
-    assert final.termination is Termination.STALLED
-    assert final.fail_streak == DEFAULT_APP_CONFIG.loop.run_stall_limit
+def test_consecutive_failures_raise_mechanical_termination(tmp_path, monkeypatch) -> None:
+    """planner 一直重开失败目标、judge 永不判成——达到停摆线就抛异常。"""
+    with pytest.raises(MechanicalTermination, match="stalled"):
+        _run(
+            tmp_path,
+            monkeypatch,
+            [],
+            planner=_Planner(reopen=True),
+            judger=_Judger(done_on=None),
+            max_episodes=10,
+        )
 
 
 def test_an_episode_error_is_settled_as_a_failed_outcome(tmp_path, monkeypatch) -> None:
@@ -222,18 +224,14 @@ def test_an_episode_error_is_settled_as_a_failed_outcome(tmp_path, monkeypatch) 
 def test_episode_budget_stops_a_run_even_when_success_resets_the_failure_streak(
     tmp_path, monkeypatch
 ) -> None:
-    """局部成功打断连续失败时，总派局预算仍会结束未达成的 run。"""
-    final, calls = _run(
-        tmp_path,
-        monkeypatch,
-        [False, True, False],
-        planner=_Planner(reopen=True),
-        judger=_Judger(done_on=None),
-    )
-
-    assert len(calls) == 3
-    assert final.fail_streak < DEFAULT_APP_CONFIG.loop.run_stall_limit
-    assert final.termination is Termination.BUDGET_EXHAUSTED
-    assert final.done and not final.success
+    """局部成功打断连续失败时，总派局预算仍以异常终止图。"""
+    with pytest.raises(BudgetExhausted, match="budget_exhausted"):
+        _run(
+            tmp_path,
+            monkeypatch,
+            [False, True, False],
+            planner=_Planner(reopen=True),
+            judger=_Judger(done_on=None),
+        )
     events = TraceTool(LocalTrace(root=tmp_path)).read_events()
-    assert events[-1].kind == "run_end"
+    assert events[-1].kind == "budget_skipped"

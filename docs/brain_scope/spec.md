@@ -159,9 +159,9 @@ EpisodeMemory(episode_id="r1-ep2", goal="走到门口并进去", termination="go
 - **门面**：`direct/brain_tool.py` 新增 `RunSummarizer`；`direct/interface/ports.py` 新增 `RunSummarizePort`；`BrainTool.build()` 产出并经 `build.py` 注入 `RunRuntime`（依赖注入，装配点仍只递裸字段）。provider 槽位复用 `summarize` 那一档，不新增 `BrainTool.build()` 参数。
 - **prompt**：`prompt/` 中 `summarize_run` 任务的 `prompt.md` + `assemble.py`（按注册表版本生效）；既有 `summarize` / `summarize_task` 不动。
 - **收尾位置**（v1.3 对 `run_graph.py` 核实后改）：`run_done` 有两条入边——`review_and_judge` 判停、`plan_run` 之后已 `done`——两条条件边的目标都改为新格 `summarize_run`，其后 `summarize_run → store_run_memory → run_done → END`。`run_done`（记 `run_end`，`settle_run()` 不变）仍是终止唯一出口，`run_end` 仍是 run 的最后一条账；新格运行时 `state.done` 与 `termination` 已定，`RunState` 不变。`summarize_run` 问模型并记账；`store_run_memory` 先查 `run_id` 再写，已有记录一字不动。`run_graph.py` 的模块 docstring（『6 格 + 1 条条件边』）随之更新。
-- **失败降级**：蒸馏耗尽重试（`MaxRetriesExceeded`）、预算耗尽（`BudgetExhausted`）、没有 EpisodeMemory——都**不上抛**，落空章，并记 `call_exhausted`。理由：run 已经结束，上抛会丢掉 `RunResp`；这与 episode 层的「耗尽即上抛」不同（Q7 已确认）。
+- **失败降级（当前实现已更新，CHANGELOG 754）**：正常 run 收尾时，蒸馏耗尽重试（`MaxRetriesExceeded`）、预算耗尽（`BudgetExhausted`）或没有 EpisodeMemory 会落 summary 兜底。若 run 本身异常退出，图外入口从已落盘 EpisodeMemory 写 RunMemory 兜底，记录 `RUN_ERROR` 后重抛原异常；因此异常 run 也留 summary 证据，但不会伪造正常 `run_end`。
 - **图**：素材带各局首末帧，过 `SCOPE_IMAGE_CAP`（D9）（Q2 已确认带图）。
-- **收尾路径核实（v1.3）**：正常终止只有 `run_done` 一个出口（`run_graph.py` 唯一通向 END 的边）；`run_entry.close()` 只做结算与账聚合，不是终止出口；`checkpoint.restore` 续跑进同一张图，同样经过新格。异常路径（`new_run` 的 `except` 记 `run_error` 后原样上抛）**不写 RunMemory**：run 没有可信的终态，且从存档续跑到收尾时由新格补写（先查 `run_id` 再写保证不重复）。这把 intent 的『含异常收尾』收窄为『正常收尾』，intent 已同步，见 Q10。执行方发现图外另有终止路径则停下汇报（停止条件）。
+- **收尾路径核实（v1.3；异常记忆行为由 CHANGELOG 754 更新）**：正常终止只有 `run_done` 一个出口（`run_graph.py` 唯一通向 END 的边）；`run_entry.close()` 只做结算与账聚合，不是终止出口；`checkpoint.restore` 续跑进同一张图，同样经过新格。异常路径由 `new_run` 写 RunMemory 兜底与 `RUN_ERROR` 后原样上抛，不生成正常 `run_end`。这取代本段旧版“异常 run 不写 RunMemory”的决定。
 
 ### D6 记忆存储与召回口
 

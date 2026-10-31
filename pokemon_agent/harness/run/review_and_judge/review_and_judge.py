@@ -31,7 +31,13 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
-from ...judging import ask_judger, judge_reason, mechanical_termination, record_verdict
+from ...judging import (
+    ask_judger,
+    judge_reason,
+    mechanical_termination,
+    raise_mechanical_termination,
+    record_verdict,
+)
 from ...reviewing import audit_judgement
 from ..run_state import RunState
 from ..runtime import RunRuntime
@@ -70,7 +76,7 @@ def _meta_episode_id(event: TraceEvent) -> str:
 
 
 def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
-    """定案上一局（机械盖章）→ 机械三类 + 问模型，写 `termination`。
+    """定案上一局后检查机械终止；无机械终止时问模型写正常 `termination`。
 
     上一局的结算已由 `perceive` 收进 `episode_outputs`（与 episode / task 两层同构：吸收在
     perceive、判定在这里）。表里有 `RUNNING` 就说明刚跑完一局，用 `outcomes[-1]` 定案。
@@ -84,7 +90,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     fail_streak = updates.get("fail_streak", state.fail_streak)
     last = state.episode_outputs[-1] if state.episode_outputs else None
 
-    # 步骤 2：机械三类；还没跑过局时不问模型。
+    # 步骤 2：机械终止直接抛异常，不让模型或人审覆盖。
     # world_ended 读本圈 perceive 刚取的帧（世界层自己的信号）——旧口径读上一局
     # 结算带回的画面（首圈还是 None），run 层自己取帧后这里看的是当前画面。
     termination = mechanical_termination(
@@ -92,10 +98,19 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
         stalled=fail_streak >= deps.config.loop.run_stall_limit,
         exhausted=state.step >= deps.config.budget.max_episodes,
     )
+    if termination is not None:
+        raise_mechanical_termination(
+            deps.trace,
+            source=_SOURCE,
+            episode_id=state.run_id,
+            task_id=state.run_id,
+            step=state.step + 1,
+            termination=termination,
+        )
     verdict = None
     feedback = None
 
-    # 步骤 3：问模型"run_goal 达成没有"（素材是本 run 的局摘要）；判成时亮给人审，认账才覆盖。
+    # 步骤 3：问模型"run_goal 达成没有"（素材是本 run 的局摘要）；判成时亮给人审。
     if last is not None or state.judge_trigger == "no_pending":
         ctx = state.plan_ctx
         details = ctx.working_set if ctx is not None else []

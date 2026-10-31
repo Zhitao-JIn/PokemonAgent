@@ -115,6 +115,7 @@ def write_fallback_run_memory(
         _record_failure(deps, state, episodes, cause, fallback_error)
         if original_error is None:
             raise
+        original_error._run_summary_fallback_attempted = True
         original_error.add_note(f"fallback RunMemory write failed: {type(fallback_error).__name__}")
         return _build_memory(state, episodes)
     trace_error: Exception | None = None
@@ -140,6 +141,8 @@ def write_fallback_run_memory(
         if original_error is None:
             raise trace_error
         original_error.add_note(f"run fallback trace failed: {type(trace_error).__name__}")
+    if original_error is not None:
+        original_error._run_summary_fallback_attempted = True
     return memory
 
 

@@ -7,6 +7,7 @@ from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake
 
 from pokemon_agent.brain import Action, ActionSegment, Goal, ScriptCall
+from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_entry import run_task
 from pokemon_agent.schemas.harness import (
@@ -77,12 +78,15 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
         total_acts=0,
         goal=Goal(goal_id="t1", goal="子任务", success_criteria="c", max_steps=1),
     )
-    output = run_task(runtime, compile_task_graph(), task_input=task_input)
+    with pytest.raises(BudgetExhausted, match="budget_exhausted"):
+        run_task(runtime, compile_task_graph(), task_input=task_input)
     writes = [event for event in fake.trace.read_events({}) if event.kind == "write_act_memory"]
 
-    assert output.steps_used == 1
     assert len(fake.memory.acts) == len(writes) == 1
     assert fake.memory.acts[0].task_id == "t1"
     assert fake.memory.acts[0].before_frame and fake.memory.acts[0].after_frame
+    assert len(fake.memory.tasks) == 1
+    assert fake.memory.tasks[0].summary_source == "mechanical"
+    assert any(event.kind == "task_summary_fallback" for event in fake.trace.read_events({}))
     if script:
         assert "script:advance_dialog" in fake.memory.acts[0].action

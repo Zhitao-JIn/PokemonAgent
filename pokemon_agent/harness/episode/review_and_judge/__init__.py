@@ -7,8 +7,7 @@ TaskMemory 的章与任务表均保留机器判定，失败连击沿用 state �
 
 停没停、成没成都由 `termination` 推出（`Settled`）。
 
-①机械：世界结束（`obs.done`）/ 停摆（`fail_streak >= loop.episode_stall_limit`）/
-task 数预算尽（`step >= config.budget.episode_max_tasks`，父级max_steps仅建议）。
+①机械：世界结束、停摆或 task 数预算耗尽时记录判据并抛异常，由图外入口写 summary 兜底。
 ②模型：派过 task 或规划后无待办时问
 "本局目标达成没有"（素材是 perceive 装好的本局 TaskMemory）；判成时亮给人**审**——
 认账即 `GOAL_DONE`，推翻则本局继续。审格不重问模型：本局继续跑时，判定员的话与人的
@@ -30,7 +29,13 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.domain import EntryStatus, TaskOutput, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
-from ...judging import ask_judger, judge_reason, mechanical_termination, record_verdict
+from ...judging import (
+    ask_judger,
+    judge_reason,
+    mechanical_termination,
+    raise_mechanical_termination,
+    record_verdict,
+)
 from ...reviewing import audit_judgement
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState, current_goal, current_knowledge
@@ -57,6 +62,15 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
         stalled=stalled,
         exhausted=state.step >= deps.config.budget.episode_max_tasks,
     )
+    if termination is not None:
+        raise_mechanical_termination(
+            deps.trace,
+            source=_SOURCE,
+            episode_id=ep,
+            task_id="",
+            step=step,
+            termination=termination,
+        )
     verdict = None
     feedback = None
 

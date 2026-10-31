@@ -4,6 +4,8 @@
 
 > **2026-10-21 起已被取代**：`RunBudget` / `RunConfig` / `load_run_config` 与 `run_config.json` 已随统一配置系统删除，预算现为 `AppConfig.budget`（`pokemon_agent/settings/`，CHANGELOG 567–573）；`build_real(config=…)` 的入参形态也已改为只收配置路径。本文保留为分层预算的设计依据，实现细节以代码为准。
 
+> **当前退出语义（2026-10-31，CHANGELOG 754）**：本文件下文记录 2026-10-14 的历史决定；实现已改为异常退出。硬上限或 deadline 耗尽抛 `BudgetExhausted`，由 task / episode / run 对应的异常边界写 summary 兜底。它不再把预算耗尽写成正常 `termination` 后进入 `run_end`。世界结束、停摆、冻结评测条目失败属于另一类 `MechanicalTermination`，见 [FM-059](../failure_modes/FM-059-mechanical-termination-routed-through-exception-summary.md)。模型重试耗尽仍使用 `MaxRetriesExceeded`。
+
 状态：v1.3，2026-10-14（v1.2：D13 接受哈希变化并重打存档，B3b 并入 B3；v1.3：D7 取消“模型漏给 max_steps 时补默认值”，删除 `task_default_steps`，原因见 D7）。用户已确认第七节第 1、1a 项（共用层数值、生产行为变严、评测与生产仅总量不同）；B1–B5 均可执行。第七节第 2、3 项仍待定，本项不实现。
 证据：`eval_results/recent_status_20261014/REPORT.md`（现状与各层上限表）、
 `eval_results/remove_vision_baseline_d40aedb_inproc/SHOP_TIMEOUT_ANALYSIS.md`（第六例超时）。
