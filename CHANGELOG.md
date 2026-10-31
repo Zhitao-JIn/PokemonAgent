@@ -1,3 +1,9 @@
+## 2026-10-31（752）—— 新增 Run 1 播种脚本（60 分钟，带 state 与记忆保存，启动前校验起点）
+**改了什么**：从 main 基线 `c8e13260a2e790db8369091305ce01f9e8d0f853` 建立 `feat/run1-seed`，新增 `experiment/run1_seed/seed_run1.py` 与 `seed_run1.json`。脚本配置 3600 秒与 `deepseek-flash`，不限模型总调用次数；启动前校验起点 SHA-256、地图名、map_id、坐标与场景。运行结束时导出保存 state、memory、resume 与地图获取前后的对话及 trace 步骤。脚本提交：`a6a464e32dcd143a3396e5a564682278b20c8213`。
+**为什么这么改**：为从固定卧室存档执行 Run 1 播种，并保留机械判据、人工校对所需材料和可恢复状态。
+**取舍**：成功判据由背包里的 TOWN MAP 道具 ID 5 机械识别；脚本只导出对话证据，不作人工通过判断。项目根 venv 的语法编译与 JSON 解析通过，Ruff check 通过；未运行播种脚本或调用模型。
+**影响面**：仅新增上述脚本与配置及本条日志；未改生产代码、提示词、起点存档或 attic 探针。运行输出目标为 `experiment/run1_seed/runs/run1-seed/<时间戳>/`。
+
 ## 2026-10-31（751）—— 实验目录入库与阁楼探针迁移
 **改了什么**：清理 `experiment/mid_verify/old_code/`、`experiment/archive/` 和 189 个 `__pycache__/` 目录；将 `probes/attic-exit/` 的 3 个已跟踪文件迁入 `experiment/attic_exit/`，并移除空的 `probes/`。取消 `experiment/`、`real_check/` 的本地排除，experiment 下 294 个文件与 3 个迁移文件入库。排除 `__pycache__/`、`*.zip`、`old_code.zip`、`probe_settle_report3.json`、`probes/` 和 `attic_exit/runs/`。实验目录提交：`04f4c347630a06f0888594b0839d573461179777`。
 **为什么这么改**：让实验脚本、存档、结果与截图随项目版本管理，同时把阁楼探针归档在 experiment，并继续排除运行产物和明确指定的大文件包。
