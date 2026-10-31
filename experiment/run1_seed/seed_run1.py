@@ -32,7 +32,6 @@ ROOT = Path(__file__).resolve().parents[2]
 MAIN_ROOT = Path(r"D:\Users\GummiGu\PycharmProjects\Pokemon_Agent")
 SCRIPT_ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = SCRIPT_ROOT / "seed_run1.json"
-RUNS_ROOT = SCRIPT_ROOT / "runs" / "run1-seed"
 EXPECTED_MAP_ITEM_ID = 5
 
 
@@ -47,6 +46,7 @@ class SeedSettings:
     model: str
     run_id: str
     rom: Path
+    output_root: Path
     world_server_url: str
     memory_server_url: str
     app_config: dict[str, Any]
@@ -87,6 +87,7 @@ def _load_settings() -> SeedSettings:
         model=str(probe["model"]),
         run_id=run_id,
         rom=Path(probe["rom"]),
+        output_root=Path(probe["output_root"]),
         world_server_url=str(probe["world_server_url"]),
         memory_server_url=str(probe["memory_server_url"]),
         app_config=app_config,
@@ -410,7 +411,7 @@ def _set_stop_reason(record: RunRecord, result: RunResult) -> None:
 def main() -> int:
     """Run one configured seed episode and finalize recoverable artifacts."""
     settings = _load_settings()
-    run_dir = RUNS_ROOT / datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
+    run_dir = settings.output_root / "run1-seed" / datetime.now(UTC).strftime("%Y%m%dT%H%M%S.%fZ")
     run_dir.mkdir(parents=True, exist_ok=False)
     record = RunRecord(run_id=settings.run_id, run_dir=run_dir)
     runtime_config = run_dir / "runtime-config.json"

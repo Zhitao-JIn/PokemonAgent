@@ -12,7 +12,8 @@
     "wall_clock_s": 3600,
     "model": "deepseek-flash",
     "run_id_prefix": "run1-seed",
-    "rom": "assets/rom",
+    "rom": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\assets\\rom",
+    "output_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\_run1_seed_runs\\",
     "world_server_url": "http://127.0.0.1:18767",
     "memory_server_url": "http://127.0.0.1:18766"
   },

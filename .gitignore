@@ -52,3 +52,4 @@ eval_results/
 eval_results/decode/
 config_snapshots/
 probes/**/runs/**/*.gb
+/_run1_seed_runs/

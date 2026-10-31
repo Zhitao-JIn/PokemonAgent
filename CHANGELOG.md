@@ -1,3 +1,9 @@
+## 2026-10-31（753）—— Run 1 播种输出目录迁出并忽略
+**改了什么**：将播种输出根目录配置为主工作区 `_run1_seed_runs/`，输出写入 `run1-seed/<时间戳>/`；该目录加入 `.gitignore`。播种脚本读取配置中的输出根目录，并使用主工作区现有 ROM 的绝对路径。
+**为什么这么改**：输出目录需要独立于源码目录，避免运行产物混入实验源文件，同时便于运行后挑选 state 与 memory 归档。
+**取舍**：`_run1_seed_runs/` 保持忽略；正式 state 与 memory 在运行后另行复制至 `experiment/run1_seed/`。本条只记录目录与脚本配置调整，不包含运行产物。
+**影响面**：`.gitignore`、`experiment/run1_seed/seed_run1.json`、`experiment/run1_seed/seed_run1.py` 与本条日志；未改 ROM、起点存档、生产代码或提示词。
+
 ## 2026-10-31（752）—— 新增 Run 1 播种脚本（60 分钟，带 state 与记忆保存，启动前校验起点）
 **改了什么**：从 main 基线 `c8e13260a2e790db8369091305ce01f9e8d0f853` 建立 `feat/run1-seed`，新增 `experiment/run1_seed/seed_run1.py` 与 `seed_run1.json`。脚本配置 3600 秒与 `deepseek-flash`，不限模型总调用次数；启动前校验起点 SHA-256、地图名、map_id、坐标与场景。运行结束时导出保存 state、memory、resume 与地图获取前后的对话及 trace 步骤。脚本提交：`a6a464e32dcd143a3396e5a564682278b20c8213`。
 **为什么这么改**：为从固定卧室存档执行 Run 1 播种，并保留机械判据、人工校对所需材料和可恢复状态。
