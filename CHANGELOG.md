@@ -1,3 +1,9 @@
+## 2026-10-31（750）—— 状态保存出口与测试辅助修复
+**改了什么**：新增 PyBoy 当前状态原子保存方法与 world MCP `save_state` 入口，返回目标路径和字节数；MCP 文件错误走现有工具错误通道。补齐未覆盖地图用例 stub 的 `map_id()` / `pos()` / `terrain()`，并将其判据修正为无可见门时的 `no_visible_door`。单用例：1 passed；`tests/world` + `tests/mcp_servers`：JUnit 340 tests、0 failures、0 errors、0 skipped。代码提交：辅助修复 `17b305a661e295c9a78b704a8e0469a302579cbb`；状态保存 `dcc2f6d1bb7c316b1cfdad9d227795843572b9f8`。
+**为什么这么改**：让 harness 可通过既有 SaveStateReq 请求保存可恢复的模拟器状态，并使地图探针测试辅助对象与 exit_map 当前控制台接口和返回语义一致。
+**取舍**：响应仍使用既有 `path` / `size` schema；SHA-256 由调用方读回文件计算。保存先写同目录临时文件再原子替换，写入失败时清理本次临时文件。未运行探针或真实模型。
+**影响面**：`pokemon_agent/world/pyboy_world.py`、`pokemon_agent/mcp_servers/world_server.py`、保存测试、`tests/world/test_warps_bounded.py` 与本条日志；仅在 `feat/state-save`，未合并 main。
+
 ## 2026-10-31（748）—— 修复 wait_until_scene 超时步长与 timeout_s 类型
 **改了什么**：wait_until_scene 的 timeout_s 在脚本、catalog 与 MCP 签名统一为 int，默认值为 10 秒；catalog 描述明确以整数秒计。transition 等待按剩余帧预算缩短最后一次 tick，保证实际 tick 总数不超过 frames_budget。新增非对齐帧预算边界测试和 catalog/MCP 整数签名测试。JUnit：58 tests、0 failures、0 errors、0 skipped。生产提交：b452974b256252f7797482e5281022ca1185e4ae。
 **为什么这么改**：避免最后一次轮询超出帧预算，并让对外动作 schema 与 Python/MCP 参数类型一致。
