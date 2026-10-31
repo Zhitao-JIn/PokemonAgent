@@ -156,6 +156,15 @@ ActMemory、episode 读本局 TaskMemory、run 读 EpisodeMemory。`object_memor
 事件流的原样落盘，本层不折叠不派生；`knowledge_memory` 与坐标解耦，`run_id` / `episode_id`
 只是来源不是身份。
 
+**重复询问时的记忆完整性判据**：记录已落盘，不等于 brain 已看见。task 的 `working_set` 以
+`task_id` 查询 ActMemory，对返回的每个 index row 调用 `expand`；读路径断言展开结果 ID 与索引 ID
+完全一致。该 task 的 choose/judge 再接收这份完整工作集。跨 task 的 `background` 不同：先按目标身份
+筛候选，再由 selector / progressive expansion 选取，受配置轮数和 ID 数限制；episode 层只读
+TaskMemory 蒸馏稿，不会直接拿到各 task 的原始 ActMemory。因此，重复对话时要沿
+`READ_ACT_MEMORY.refs` → index / expand 结果 → brain 请求 → 渲染后的 prompt 核对：若原始对话不在
+展开结果，查存储/索引；若展开了但不在请求或 prompt，查上下文装配/渲染；若 prompt 已含完整的
+“刚问过且没有新信息”，则属于模型未利用已有上下文，不能归咎于 expand。
+
 ## 六、provider 与选型
 
 两个协议是 memory **要求调用方注入**的东西（`LocalMemoryStore.__init__` 收实例，不自己 new）：
