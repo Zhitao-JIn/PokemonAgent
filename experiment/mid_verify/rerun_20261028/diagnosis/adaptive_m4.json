@@ -1,0 +1,3065 @@
+{
+  "initial": {
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": "",
+    "map_id": 42,
+    "x": 3,
+    "y": 5,
+    "scene": "shop",
+    "money": 3000,
+    "bag": {
+      "POTION": 1
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 0,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      0
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3
+  },
+  "clerk_lines": [
+    "Hi there! May I help you?"
+  ],
+  "customer_results": [
+    {
+      "picture_id": 4,
+      "interaction_direction": "south",
+      "interaction_code": "no_response",
+      "lines": [
+        "This shop sells many ANTIDOTEs."
+      ],
+      "dismiss": [
+        {
+          "key": "a",
+          "before": {
+            "screen": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│This shop sells   │\n│                  │\n│many ANTIDOTEs.   │\n└──────────────────┘",
+            "dialog_text": "This shop sells many ANTIDOTEs.",
+            "options": [],
+            "cursor": "",
+            "map_id": 42,
+            "x": 5,
+            "y": 6,
+            "scene": "shop",
+            "money": 3000,
+            "bag": {
+              "POTION": 1
+            },
+            "bag_raw": [
+              [
+                20,
+                1
+              ]
+            ],
+            "party": [
+              {
+                "species_id": 153,
+                "level": 7,
+                "hp": 5,
+                "max_hp": 25,
+                "status": "ok"
+              }
+            ],
+            "in_battle": false,
+            "enemy_hp": 0,
+            "enemy_max_hp": 15,
+            "enemy_hp_bytes": [
+              0,
+              0
+            ],
+            "enemy_max_hp_bytes": [
+              0,
+              15
+            ],
+            "enemy_level": 3
+          },
+          "observations": [
+            {
+              "step": 1,
+              "place": {
+                "map_id": 42,
+                "x": 5,
+                "y": 6
+              },
+              "facing": "south",
+              "scene": "shop",
+              "overlay": "none",
+              "dialog_text": "",
+              "options": [],
+              "cursor": "",
+              "screen": "",
+              "ram": {
+                "in_battle": false,
+                "money": 3000,
+                "bag": [
+                  {
+                    "item_id": 20,
+                    "quantity": 1
+                  }
+                ],
+                "party": [
+                  {
+                    "species": 153,
+                    "level": 7,
+                    "hp": 5,
+                    "max_hp": 25,
+                    "status": "ok"
+                  }
+                ]
+              },
+              "facing_object": {
+                "kind": "人",
+                "place": {
+                  "map_id": 42,
+                  "x": 5,
+                  "y": 7
+                }
+              },
+              "battle_status": null,
+              "settled": true
+            }
+          ],
+          "after": {
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "map_id": 42,
+            "x": 5,
+            "y": 6,
+            "scene": "shop",
+            "money": 3000,
+            "bag": {
+              "POTION": 1
+            },
+            "bag_raw": [
+              [
+                20,
+                1
+              ]
+            ],
+            "party": [
+              {
+                "species_id": 153,
+                "level": 7,
+                "hp": 5,
+                "max_hp": 25,
+                "status": "ok"
+              }
+            ],
+            "in_battle": false,
+            "enemy_hp": 0,
+            "enemy_max_hp": 15,
+            "enemy_hp_bytes": [
+              0,
+              0
+            ],
+            "enemy_max_hp_bytes": [
+              0,
+              15
+            ],
+            "enemy_level": 3
+          },
+          "keypresses": [
+            "a"
+          ]
+        }
+      ],
+      "npc_after": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "player_after": {
+        "map_id": 42,
+        "x": 5,
+        "y": 6
+      }
+    },
+    {
+      "picture_id": 7,
+      "interaction_direction": "north",
+      "interaction_code": "no_response",
+      "lines": [
+        "No! POTIONs are all sold out."
+      ],
+      "dismiss": [
+        {
+          "key": "a",
+          "before": {
+            "screen": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│No! POTIONs are   │\n│                  │\n│all sold out.     │\n└──────────────────┘",
+            "dialog_text": "No! POTIONs are all sold out.",
+            "options": [],
+            "cursor": "",
+            "map_id": 42,
+            "x": 3,
+            "y": 4,
+            "scene": "shop",
+            "money": 3000,
+            "bag": {
+              "POTION": 1
+            },
+            "bag_raw": [
+              [
+                20,
+                1
+              ]
+            ],
+            "party": [
+              {
+                "species_id": 153,
+                "level": 7,
+                "hp": 5,
+                "max_hp": 25,
+                "status": "ok"
+              }
+            ],
+            "in_battle": false,
+            "enemy_hp": 0,
+            "enemy_max_hp": 15,
+            "enemy_hp_bytes": [
+              0,
+              0
+            ],
+            "enemy_max_hp_bytes": [
+              0,
+              15
+            ],
+            "enemy_level": 3
+          },
+          "observations": [
+            {
+              "step": 1,
+              "place": {
+                "map_id": 42,
+                "x": 3,
+                "y": 4
+              },
+              "facing": "north",
+              "scene": "shop",
+              "overlay": "none",
+              "dialog_text": "",
+              "options": [],
+              "cursor": "",
+              "screen": "",
+              "ram": {
+                "in_battle": false,
+                "money": 3000,
+                "bag": [
+                  {
+                    "item_id": 20,
+                    "quantity": 1
+                  }
+                ],
+                "party": [
+                  {
+                    "species": 153,
+                    "level": 7,
+                    "hp": 5,
+                    "max_hp": 25,
+                    "status": "ok"
+                  }
+                ]
+              },
+              "facing_object": {
+                "kind": "人",
+                "place": {
+                  "map_id": 42,
+                  "x": 3,
+                  "y": 3
+                }
+              },
+              "battle_status": null,
+              "settled": true
+            }
+          ],
+          "after": {
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "map_id": 42,
+            "x": 3,
+            "y": 4,
+            "scene": "shop",
+            "money": 3000,
+            "bag": {
+              "POTION": 1
+            },
+            "bag_raw": [
+              [
+                20,
+                1
+              ]
+            ],
+            "party": [
+              {
+                "species_id": 153,
+                "level": 7,
+                "hp": 5,
+                "max_hp": 25,
+                "status": "ok"
+              }
+            ],
+            "in_battle": false,
+            "enemy_hp": 0,
+            "enemy_max_hp": 15,
+            "enemy_hp_bytes": [
+              0,
+              0
+            ],
+            "enemy_max_hp_bytes": [
+              0,
+              15
+            ],
+            "enemy_level": 3
+          },
+          "keypresses": [
+            "a"
+          ]
+        }
+      ],
+      "npc_after": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "player_after": {
+        "map_id": 42,
+        "x": 3,
+        "y": 4
+      }
+    }
+  ],
+  "treatment": {
+    "travel": "ok",
+    "center": "map_changed",
+    "heal": "ok",
+    "exit_center": "ok",
+    "shop": "map_changed",
+    "purchase": "ok",
+    "quit": "ok",
+    "frames": 9328
+  },
+  "healed": {
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": "",
+    "map_id": 41,
+    "x": 3,
+    "y": 3,
+    "scene": "walk",
+    "money": 3000,
+    "bag": {
+      "POTION": 1
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 0,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      0
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3
+  },
+  "final": {
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": "",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "scene": "shop",
+    "money": 2900,
+    "bag": {
+      "POTION": 1,
+      "ANTIDOTE": 1
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ],
+      [
+        11,
+        1
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 0,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      0
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3
+  },
+  "predicate_passed": true,
+  "script_calls": 20,
+  "internal_keypresses": 84,
+  "oracle_steps": 104,
+  "map_changes": 4,
+  "settled_false": [],
+  "decision_log": [
+    {
+      "seq": 1,
+      "script": "walk_to",
+      "args": {
+        "x": 2,
+        "y": 5,
+        "max_steps": 40
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 5,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 0,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 94,
+      "settled_false": 0
+    },
+    {
+      "seq": 2,
+      "script": "face_direction",
+      "args": {
+        "direction": "west"
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 94,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": null,
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 0,
+      "settled_false": 0
+    },
+    {
+      "seq": 3,
+      "script": "interact_facing",
+      "args": {},
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 94,
+      "code": "choice_presented",
+      "scene": "shop_items",
+      "overlay": "choice",
+      "dialog_text": "Hi there! May I help you?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 174,
+      "settled_false": 0
+    },
+    {
+      "seq": 4,
+      "script": "shop_quit",
+      "args": {},
+      "before": {
+        "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+        "dialog_text": "Hi there! May I help you?",
+        "options": [
+          "BUY",
+          "SELL",
+          "QUIT"
+        ],
+        "cursor": "BUY",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop_items",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 268,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 236,
+      "settled_false": 0
+    },
+    {
+      "seq": 5,
+      "script": "walk_to",
+      "args": {
+        "x": 5,
+        "y": 6,
+        "max_steps": 60
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 504,
+      "code": "blocked",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 3,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 94,
+      "settled_false": 0
+    },
+    {
+      "seq": 6,
+      "script": "walk_to",
+      "args": {
+        "x": 5,
+        "y": 5,
+        "max_steps": 60
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 5,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 598,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 5,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 184,
+      "settled_false": 0
+    },
+    {
+      "seq": 7,
+      "script": "walk_to",
+      "args": {
+        "x": 5,
+        "y": 6,
+        "max_steps": 60
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 5,
+        "y": 5,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 782,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 5,
+        "y": 6
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 94,
+      "settled_false": 0
+    },
+    {
+      "seq": 8,
+      "script": "face_direction",
+      "args": {
+        "direction": "south"
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 5,
+        "y": 6,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 876,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": null,
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 5,
+        "y": 6
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 0,
+      "settled_false": 0
+    },
+    {
+      "seq": 9,
+      "script": "talk_to_adjacent_npc",
+      "args": {
+        "direction": "south"
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 5,
+        "y": 6,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 876,
+      "code": "no_response",
+      "scene": "shop",
+      "overlay": "dialog",
+      "dialog_text": "This shop sells many ANTIDOTEs.",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 5,
+        "y": 6
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 256,
+      "settled_false": 0
+    },
+    {
+      "seq": 10,
+      "script": "walk_to",
+      "args": {
+        "x": 3,
+        "y": 4,
+        "max_steps": 60
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 5,
+        "y": 6,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 1190,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 3,
+        "y": 4
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 376,
+      "settled_false": 0
+    },
+    {
+      "seq": 11,
+      "script": "face_direction",
+      "args": {
+        "direction": "north"
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 4,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 1566,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": null,
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 3,
+        "y": 4
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 0,
+      "settled_false": 0
+    },
+    {
+      "seq": 12,
+      "script": "talk_to_adjacent_npc",
+      "args": {
+        "direction": "north"
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 4,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 1566,
+      "code": "no_response",
+      "scene": "shop",
+      "overlay": "dialog",
+      "dialog_text": "No! POTIONs are all sold out.",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 3,
+        "y": 4
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 252,
+      "settled_false": 0
+    },
+    {
+      "seq": 13,
+      "script": "exit_map",
+      "args": {
+        "target_warp": -1
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 4,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 1876,
+      "code": "ok",
+      "scene": "walk",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 1,
+        "x": 29,
+        "y": 20
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 416,
+      "settled_false": 0
+    },
+    {
+      "seq": 14,
+      "script": "walk_to",
+      "args": {
+        "x": 23,
+        "y": 25,
+        "max_steps": 100
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 1,
+        "x": 29,
+        "y": 20,
+        "scene": "walk",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 2292,
+      "code": "map_changed",
+      "scene": "walk",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 41,
+        "x": 3,
+        "y": 7
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 41,
+          "xy": [
+            3,
+            1
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 16,
+          "xy": [
+            10,
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            4,
+            3
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 42,
+          "xy": [
+            11,
+            2
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 1234,
+      "settled_false": 0
+    },
+    {
+      "seq": 15,
+      "script": "heal_at_center",
+      "args": {
+        "max_steps": 80
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 41,
+        "x": 3,
+        "y": 7,
+        "scene": "walk",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 5,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 41,
+          "xy": [
+            3,
+            1
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 16,
+          "xy": [
+            10,
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            4,
+            3
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 42,
+          "xy": [
+            11,
+            2
+          ]
+        }
+      ],
+      "frame_start": 3526,
+      "code": "ok",
+      "scene": "walk",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 41,
+        "x": 3,
+        "y": 3
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 41,
+          "xy": [
+            3,
+            1
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 16,
+          "xy": [
+            10,
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            4,
+            3
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 42,
+          "xy": [
+            11,
+            2
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 4280,
+      "settled_false": 0
+    },
+    {
+      "seq": 16,
+      "script": "exit_map",
+      "args": {
+        "target_warp": -1
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 41,
+        "x": 3,
+        "y": 3,
+        "scene": "walk",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 41,
+          "xy": [
+            3,
+            1
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 16,
+          "xy": [
+            10,
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            4,
+            3
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 42,
+          "xy": [
+            11,
+            2
+          ]
+        }
+      ],
+      "frame_start": 7806,
+      "code": "ok",
+      "scene": "walk",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 1,
+        "x": 23,
+        "y": 26
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 510,
+      "settled_false": 0
+    },
+    {
+      "seq": 17,
+      "script": "walk_to",
+      "args": {
+        "x": 29,
+        "y": 19,
+        "max_steps": 100
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 1,
+        "x": 23,
+        "y": 26,
+        "scene": "walk",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 8316,
+      "code": "map_changed",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 3,
+        "y": 7
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "frames": 1238,
+      "settled_false": 0
+    },
+    {
+      "seq": 18,
+      "script": "buy_item",
+      "args": {
+        "item": "ANTIDOTE",
+        "count": 1
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 7,
+        "scene": "shop",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 9554,
+      "code": "ok",
+      "scene": "shop_items",
+      "overlay": "choice",
+      "dialog_text": "Is there anything else I can do?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 2900,
+      "bag": {
+        "POTION": 1,
+        "ANTIDOTE": 1
+      },
+      "frames": 594,
+      "settled_false": 0
+    },
+    {
+      "seq": 19,
+      "script": "shop_buy",
+      "args": {
+        "item": "ANTIDOTE",
+        "quantity": 1
+      },
+      "before": {
+        "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+        "dialog_text": "Hi there! May I help you?",
+        "options": [
+          "BUY",
+          "SELL",
+          "QUIT"
+        ],
+        "cursor": "BUY",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop_items",
+        "money": 3000,
+        "bag": {
+          "POTION": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 10148,
+      "code": "ok",
+      "scene": "shop_items",
+      "overlay": "choice",
+      "dialog_text": "Is there anything else I can do?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 2900,
+      "bag": {
+        "POTION": 1,
+        "ANTIDOTE": 1
+      },
+      "frames": 820,
+      "settled_false": 0
+    },
+    {
+      "seq": 20,
+      "script": "shop_quit",
+      "args": {},
+      "before": {
+        "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥2900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+        "dialog_text": "Is there anything else I can do?",
+        "options": [
+          "BUY",
+          "SELL",
+          "QUIT"
+        ],
+        "cursor": "BUY",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop_items",
+        "money": 2900,
+        "bag": {
+          "POTION": 1,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 0,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          0
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 10968,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 2900,
+      "bag": {
+        "POTION": 1,
+        "ANTIDOTE": 1
+      },
+      "frames": 236,
+      "settled_false": 0
+    }
+  ]
+}

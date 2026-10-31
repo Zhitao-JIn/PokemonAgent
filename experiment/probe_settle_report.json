@@ -1,0 +1,2510 @@
+[
+ {
+  "state": "knowledge_battle_action_menu",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 332,
+    "last_change_frame": 424,
+    "early": true,
+    "late_gap_frames": 92,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 80,
+    "last_change_frame": 164,
+    "early": true,
+    "late_gap_frames": 84,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 5,
+    "settle_frame": 104,
+    "last_change_frame": 220,
+    "early": true,
+    "late_gap_frames": 116,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 6,
+    "settle_frame": 52,
+    "last_change_frame": 28,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 7,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 332,
+    "last_change_frame": 420,
+    "early": true,
+    "late_gap_frames": 88,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋  "
+   },
+   {
+    "n": 9,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 320,
+    "last_change_frame": 296,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             "
+   },
+   {
+    "n": 11,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 12,
+    "settle_frame": 44,
+    "last_change_frame": 20,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_battle_fight_menu",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 332,
+    "last_change_frame": 424,
+    "early": true,
+    "late_gap_frames": 92,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 80,
+    "last_change_frame": 164,
+    "early": true,
+    "late_gap_frames": 84,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 5,
+    "settle_frame": 104,
+    "last_change_frame": 220,
+    "early": true,
+    "late_gap_frames": 116,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 6,
+    "settle_frame": 52,
+    "last_change_frame": 28,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 7,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 332,
+    "last_change_frame": 420,
+    "early": true,
+    "late_gap_frames": 88,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋  "
+   },
+   {
+    "n": 9,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 320,
+    "last_change_frame": 296,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             "
+   },
+   {
+    "n": 11,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 12,
+    "settle_frame": 44,
+    "last_change_frame": 20,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_battle_item_use",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 332,
+    "last_change_frame": 424,
+    "early": true,
+    "late_gap_frames": 92,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 80,
+    "last_change_frame": 164,
+    "early": true,
+    "late_gap_frames": 84,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 5,
+    "settle_frame": 104,
+    "last_change_frame": 220,
+    "early": true,
+    "late_gap_frames": 116,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 6,
+    "settle_frame": 52,
+    "last_change_frame": 28,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 7,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 332,
+    "last_change_frame": 420,
+    "early": true,
+    "late_gap_frames": 88,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋  "
+   },
+   {
+    "n": 9,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 320,
+    "last_change_frame": 296,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             "
+   },
+   {
+    "n": 11,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 12,
+    "settle_frame": 44,
+    "last_change_frame": 20,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_battle_move_select",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 332,
+    "last_change_frame": 424,
+    "early": true,
+    "late_gap_frames": 92,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 80,
+    "last_change_frame": 164,
+    "early": true,
+    "late_gap_frames": 84,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 5,
+    "settle_frame": 104,
+    "last_change_frame": 220,
+    "early": true,
+    "late_gap_frames": 116,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 6,
+    "settle_frame": 52,
+    "last_change_frame": 28,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 7,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 332,
+    "last_change_frame": 420,
+    "early": true,
+    "late_gap_frames": 88,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋  "
+   },
+   {
+    "n": 9,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 320,
+    "last_change_frame": 296,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             "
+   },
+   {
+    "n": 11,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 12,
+    "settle_frame": 44,
+    "last_change_frame": 20,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_battle_pokemon_switch",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 316,
+    "last_change_frame": 496,
+    "early": true,
+    "late_gap_frames": 180,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 308,
+    "last_change_frame": 488,
+    "early": true,
+    "late_gap_frames": 180,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌"
+   },
+   {
+    "n": 5,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 6,
+    "settle_frame": 312,
+    "last_change_frame": 288,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy PIDGEY      │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy PIDGEY      │\n│             "
+   },
+   {
+    "n": 7,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 8,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_battle_run_attempt",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 332,
+    "last_change_frame": 424,
+    "early": true,
+    "late_gap_frames": 92,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 80,
+    "last_change_frame": 164,
+    "early": true,
+    "late_gap_frames": 84,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████"
+   },
+   {
+    "n": 5,
+    "settle_frame": 104,
+    "last_change_frame": 220,
+    "early": true,
+    "late_gap_frames": 116,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[█████",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 6,
+    "settle_frame": 52,
+    "last_change_frame": 28,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ "
+   },
+   {
+    "n": 7,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[████  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 332,
+    "last_change_frame": 420,
+    "early": true,
+    "late_gap_frames": 88,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[███▌ ",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋  "
+   },
+   {
+    "n": 9,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········",
+    "screen_final": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L5\n│TYPE/    │········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 320,
+    "last_change_frame": 296,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy RATTATA     │\n│             "
+   },
+   {
+    "n": 11,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██▋   ]\n ·······     9/ 20·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 12,
+    "settle_frame": 44,
+    "last_change_frame": 20,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_catch_throw_ball",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 316,
+    "last_change_frame": 496,
+    "early": true,
+    "late_gap_frames": 180,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 308,
+    "last_change_frame": 488,
+    "early": true,
+    "late_gap_frames": 180,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌"
+   },
+   {
+    "n": 5,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 6,
+    "settle_frame": 312,
+    "last_change_frame": 288,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy PIDGEY      │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy PIDGEY      │\n│             "
+   },
+   {
+    "n": 7,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 8,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_catch_weaken_target",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 316,
+    "last_change_frame": 496,
+    "early": true,
+    "late_gap_frames": 180,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████"
+   },
+   {
+    "n": 3,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[███▌  ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 308,
+    "last_change_frame": 488,
+    "early": true,
+    "late_gap_frames": 180,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[█████",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌"
+   },
+   {
+    "n": 5,
+    "settle_frame": 32,
+    "last_change_frame": 8,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········",
+    "screen_final": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[█▌    ] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n┌─────────┐   :L7\n│TYPE/    │········"
+   },
+   {
+    "n": 6,
+    "settle_frame": 312,
+    "last_change_frame": 288,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy PIDGEY      │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Enemy PIDGEY      │\n│             "
+   },
+   {
+    "n": 7,
+    "settle_frame": 112,
+    "last_change_frame": 88,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             ",
+    "screen_final": "\n\n\n\n\n ·······\n ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[████▌ ]\n ·······    19/ 25·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│BULBASAUR gained  │\n│             "
+   },
+   {
+    "n": 8,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_dialogue_advance",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 196,
+    "last_change_frame": 172,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 144,
+    "last_change_frame": 120,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 3,
+    "settle_frame": 56,
+    "last_change_frame": 32,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 100,
+    "last_change_frame": 76,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 5,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 136,
+    "last_change_frame": 112,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 7,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 136,
+    "last_change_frame": 112,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 9,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 136,
+    "last_change_frame": 112,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 11,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 136,
+    "last_change_frame": 112,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_door_transition",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 5,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_movement_obstacle",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 5,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_npc_dialogue",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 5,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_pokemon_center_enter",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 5,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_pokemon_center_heal",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 132,
+    "last_change_frame": 108,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 124,
+    "last_change_frame": 100,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 3,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········"
+   },
+   {
+    "n": 5,
+    "settle_frame": 120,
+    "last_change_frame": 448,
+    "early": true,
+    "late_gap_frames": 328,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 6,
+    "settle_frame": 72,
+    "last_change_frame": 48,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 7,
+    "settle_frame": 48,
+    "last_change_frame": 124,
+    "early": true,
+    "late_gap_frames": 76,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 132,
+    "last_change_frame": 108,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 124,
+    "last_change_frame": 100,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 11,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_pokemon_center_heal_injured",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 132,
+    "last_change_frame": 108,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 2,
+    "settle_frame": 124,
+    "last_change_frame": 100,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 3,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········"
+   },
+   {
+    "n": 5,
+    "settle_frame": 120,
+    "last_change_frame": 448,
+    "early": true,
+    "late_gap_frames": 328,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 6,
+    "settle_frame": 72,
+    "last_change_frame": 48,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 7,
+    "settle_frame": 48,
+    "last_change_frame": 124,
+    "early": true,
+    "late_gap_frames": 76,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 8,
+    "settle_frame": 48,
+    "last_change_frame": 24,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 132,
+    "last_change_frame": 108,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 10,
+    "settle_frame": 124,
+    "last_change_frame": 100,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 11,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n···········"
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········",
+    "screen_final": "····················\n····················\n····················\n····················\n····················\n····················\n···········┌───────┐\n···········│       │\n···········│▶HEAL  │\n···········"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_shop_cancel_purchase",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 76,
+    "last_change_frame": 52,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 3,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 4,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 5,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 6,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 8,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 9,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 10,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 11,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_shop_cancel_purchase_confirm",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 2,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 4,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 5,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 6,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 7,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 9,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 10,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 11,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2400│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2400│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 12,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2400│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2400│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_shop_confirm_purchase",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 2,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 3,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 4,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 5,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 7,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 8,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 9,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 10,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 12,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_shop_interaction",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 5,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_shop_open_buy_menu",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 76,
+    "last_change_frame": 52,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 3,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 4,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 5,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 6,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 8,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 9,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 10,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 11,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_shop_select_item",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 2,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 3,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 4,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 5,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 7,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 8,
+    "settle_frame": 64,
+    "last_change_frame": 40,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2800│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌───"
+   },
+   {
+    "n": 9,
+    "settle_frame": 128,
+    "last_change_frame": 104,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────└───────┘\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 10,
+    "settle_frame": 40,
+    "last_change_frame": 16,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      ",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│      "
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   },
+   {
+    "n": 12,
+    "settle_frame": 80,
+    "last_change_frame": 56,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───",
+    "screen_final": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2600│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───"
+   }
+  ],
+  "idle_changes": 0
+ },
+ {
+  "state": "knowledge_wild_encounter",
+  "presses": [
+   {
+    "n": 1,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 2,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 3,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 4,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 5,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 6,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 7,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 8,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 9,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 10,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 11,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   },
+   {
+    "n": 12,
+    "settle_frame": 28,
+    "last_change_frame": 4,
+    "early": false,
+    "late_gap_frames": 0,
+    "screen_at_settle": "",
+    "screen_final": ""
+   }
+  ],
+  "idle_changes": 0
+ }
+]

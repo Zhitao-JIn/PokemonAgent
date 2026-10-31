@@ -1,0 +1,950 @@
+[
+  {
+    "state": "assets\\rom.state",
+    "map_id": 51,
+    "x": 26,
+    "y": 34,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 8,
+        "hp": 16,
+        "max_hp": 26,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 6,
+        "hp": 9,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 5,
+        "item": "TOWN MAP",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 3
+      },
+      {
+        "item_id": 11,
+        "item": "ANTIDOTE",
+        "quantity": 1
+      },
+      {
+        "item_id": 15,
+        "item": "PARLYZ HEAL",
+        "quantity": 1
+      },
+      {
+        "item_id": 12,
+        "item": "BURN HEAL",
+        "quantity": 1
+      }
+    ],
+    "money": 85,
+    "D74E": 3,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "assets\\rom_field.state",
+    "map_id": 0,
+    "x": 10,
+    "y": 2,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "assets\\rom_fight.state",
+    "map_id": 12,
+    "x": 15,
+    "y": 30,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "·······",
+    "screen": "            ·······\n            ·······\n            ·······\n            ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······\n ·······\n ·······\n ·······          ·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Wild RATTATA      │\n│                  │\n│appeared!         │\n└──────────────────┘",
+    "dialog_text": "Wild RATTATA appeared!",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "assets\\rom_indoor.state",
+    "map_id": 37,
+    "x": 2,
+    "y": 7,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_action_menu.state",
+    "map_id": 12,
+    "x": 12,
+    "y": 24,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "RATTATA    ·······",
+    "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_fight_menu.state",
+    "map_id": 12,
+    "x": 12,
+    "y": 24,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "RATTATA    ·······",
+    "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_item_use.state",
+    "map_id": 12,
+    "x": 12,
+    "y": 24,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "RATTATA    ·······",
+    "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_move_select.state",
+    "map_id": 12,
+    "x": 12,
+    "y": 24,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "RATTATA    ·······",
+    "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_pokemon_switch.state",
+    "map_id": 12,
+    "x": 13,
+    "y": 7,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "PIDGEY     ·······",
+    "screen": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[██████]\n ·······    25/ 25·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_run_attempt.state",
+    "map_id": 12,
+    "x": 12,
+    "y": 24,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "RATTATA    ·······",
+    "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_catch_throw_ball.state",
+    "map_id": 12,
+    "x": 13,
+    "y": 7,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "PIDGEY     ·······",
+    "screen": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[██████]\n ·······    25/ 25·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_catch_weaken_target.state",
+    "map_id": 12,
+    "x": 13,
+    "y": 7,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "PIDGEY     ·······",
+    "screen": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[██████]\n ·······    25/ 25·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+    "dialog_text": "",
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "cursor": "FIGHT"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_dialogue_advance.state",
+    "map_id": 42,
+    "x": 3,
+    "y": 7,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 17,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "····················",
+    "screen": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hey! You came from│\n│                  │\n│PALLET TOWN?      │\n└──────────────────┘",
+    "dialog_text": "Hey! You came from PALLET TOWN?",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_door_transition.state",
+    "map_id": 0,
+    "x": 10,
+    "y": 2,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_movement_obstacle.state",
+    "map_id": 12,
+    "x": 9,
+    "y": 12,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_npc_dialogue.state",
+    "map_id": 40,
+    "x": 4,
+    "y": 4,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 5,
+        "hp": 20,
+        "max_hp": 20,
+        "status": "ok"
+      }
+    ],
+    "bag": [],
+    "money": 3000,
+    "D74E": 0,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_enter.state",
+    "map_id": 1,
+    "x": 20,
+    "y": 26,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_heal.state",
+    "map_id": 41,
+    "x": 3,
+    "y": 3,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_heal_injured.state",
+    "map_id": 41,
+    "x": 3,
+    "y": 3,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 12,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_cancel_purchase.state",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "┌─────────┐┌─MONEY─┐",
+    "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥2000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+    "dialog_text": "Hi there! May I help you?",
+    "options": [
+      "BUY",
+      "SELL",
+      "QUIT"
+    ],
+    "cursor": "BUY"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_cancel_purchase_confirm.state",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 3,
+    "screen_line": "┌─────────┐┌─MONEY─┐",
+    "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌──────│    │\n····│ B│×01   │ NO │\n····│  └──────└────┘\n┌──────────────────┐\n│                  │\n│That will be      │\n│                  │\n│¥200. OK?         │\n└──────────────────┘",
+    "dialog_text": "That will be ¥200. OK?",
+    "options": [
+      "YES",
+      "NO"
+    ],
+    "cursor": "YES"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_confirm_purchase.state",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 3,
+    "screen_line": "┌─────────┐┌─MONEY─┐",
+    "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+    "dialog_text": "Take your time.",
+    "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+    ],
+    "cursor": "POKé BALL"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
+    "map_id": 42,
+    "x": 3,
+    "y": 5,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 3,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_open_buy_menu.state",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 3,
+    "screen_line": "┌─────────┐┌─MONEY─┐",
+    "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+    "dialog_text": "Is there anything else I can do?",
+    "options": [
+      "BUY",
+      "SELL",
+      "QUIT"
+    ],
+    "cursor": "BUY"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_select_item.state",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      }
+    ],
+    "money": 3000,
+    "D74E": 3,
+    "screen_line": "┌─────────┐┌─MONEY─┐",
+    "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+    "dialog_text": "Take your time.",
+    "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+    ],
+    "cursor": "POKé BALL"
+  },
+  {
+    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_wild_encounter.state",
+    "map_id": 12,
+    "x": 13,
+    "y": 8,
+    "party": [
+      {
+        "species_id": 153,
+        "species": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "species": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "bag": [
+      {
+        "item_id": 20,
+        "item": "POTION",
+        "quantity": 1
+      },
+      {
+        "item_id": 4,
+        "item": "POKé BALL",
+        "quantity": 4
+      }
+    ],
+    "money": 2000,
+    "D74E": 3,
+    "screen_line": "",
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": ""
+  }
+]

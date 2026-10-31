@@ -1,0 +1,692 @@
+{
+  "source_state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
+  "start": {
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": "",
+    "map_id": 42,
+    "x": 3,
+    "y": 5,
+    "scene": "shop",
+    "money": 3000,
+    "bag": {
+      "POTION": 1
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 0,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      0
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3,
+    "D74E": 3,
+    "D74E_bit1": 1,
+    "item70_present": false
+  },
+  "movement": {
+    "name": "walk_to",
+    "args": {
+      "x": 2,
+      "y": 5,
+      "max_steps": 40
+    },
+    "ok": true,
+    "code": "ok",
+    "data": {
+      "pos": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "scene": "shop",
+      "screen_text": "",
+      "final_pos": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "steps_used": 1
+    },
+    "before": {
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "map_id": 42,
+      "x": 3,
+      "y": 5,
+      "scene": "shop",
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 0,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        0
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3,
+      "D74E": 3,
+      "D74E_bit1": 1,
+      "item70_present": false
+    },
+    "after": {
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 0,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        0
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3,
+      "D74E": 3,
+      "D74E_bit1": 1,
+      "item70_present": false
+    },
+    "observations": [
+      {
+        "step": 1,
+        "place": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        },
+        "facing": "west",
+        "scene": "shop",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 3000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 5,
+              "max_hp": 25,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      }
+    ],
+    "dialog": [],
+    "keypresses": [
+      "left",
+      "a"
+    ]
+  },
+  "facing": {
+    "name": "face_direction",
+    "args": {
+      "direction": "west"
+    },
+    "ok": true,
+    "code": "ok",
+    "data": {
+      "pos": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "scene": "shop",
+      "screen_text": "",
+      "moved": false,
+      "facing": "west",
+      "final_pos": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      }
+    },
+    "before": {
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 0,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        0
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3,
+      "D74E": 3,
+      "D74E_bit1": 1,
+      "item70_present": false
+    },
+    "after": {
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 0,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        0
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3,
+      "D74E": 3,
+      "D74E_bit1": 1,
+      "item70_present": false
+    },
+    "observations": [],
+    "dialog": [],
+    "keypresses": [
+      "left",
+      "a"
+    ]
+  },
+  "first_clerk_interaction": {
+    "name": "interact_facing",
+    "args": {},
+    "ok": false,
+    "code": "choice_presented",
+    "data": {
+      "pos": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "scene": "shop_items",
+      "screen_text": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+      "final_screen_text": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+      "choice": "BUY / SELL / QUIT"
+    },
+    "before": {
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 0,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        0
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3,
+      "D74E": 3,
+      "D74E_bit1": 1,
+      "item70_present": false
+    },
+    "after": {
+      "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+      "dialog_text": "Hi there! May I help you?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop_items",
+      "money": 3000,
+      "bag": {
+        "POTION": 1
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 0,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        0
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3,
+      "D74E": 3,
+      "D74E_bit1": 1,
+      "item70_present": false
+    },
+    "observations": [
+      {
+        "step": 1,
+        "place": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        },
+        "facing": "west",
+        "scene": "shop_items",
+        "overlay": "choice",
+        "dialog_text": "Hi there! May I help you?",
+        "options": [
+          "BUY",
+          "SELL",
+          "QUIT"
+        ],
+        "cursor": "BUY",
+        "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+        "ram": {
+          "in_battle": false,
+          "money": 3000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 5,
+              "max_hp": 25,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      }
+    ],
+    "dialog": [
+      "Hi there! May I help you?"
+    ],
+    "keypresses": [
+      "left",
+      "a"
+    ]
+  },
+  "final": {
+    "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+    "dialog_text": "Hi there! May I help you?",
+    "options": [
+      "BUY",
+      "SELL",
+      "QUIT"
+    ],
+    "cursor": "BUY",
+    "map_id": 42,
+    "x": 2,
+    "y": 5,
+    "scene": "shop_items",
+    "money": 3000,
+    "bag": {
+      "POTION": 1
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 5,
+        "max_hp": 25,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 0,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      0
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3,
+    "D74E": 3,
+    "D74E_bit1": 1,
+    "item70_present": false
+  },
+  "counts": {
+    "script_calls": 3,
+    "keypresses": 2,
+    "oracle_steps": 5
+  },
+  "script_call_log": [
+    {
+      "name": "walk_to",
+      "args": {
+        "x": 2,
+        "y": 5,
+        "max_steps": 40
+      },
+      "keypress_start": 0,
+      "ok": true,
+      "code": "ok",
+      "data": {
+        "pos": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        },
+        "scene": "shop",
+        "screen_text": "",
+        "final_pos": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        },
+        "steps_used": 1
+      },
+      "observations": [
+        {
+          "step": 1,
+          "place": {
+            "map_id": 42,
+            "x": 2,
+            "y": 5
+          },
+          "facing": "west",
+          "scene": "shop",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 3000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 5,
+                "max_hp": 25,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        }
+      ],
+      "keypress_end": 1
+    },
+    {
+      "name": "face_direction",
+      "args": {
+        "direction": "west"
+      },
+      "keypress_start": 1,
+      "ok": true,
+      "code": "ok",
+      "data": {
+        "pos": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        },
+        "scene": "shop",
+        "screen_text": "",
+        "moved": false,
+        "facing": "west",
+        "final_pos": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        }
+      },
+      "observations": [],
+      "keypress_end": 1
+    },
+    {
+      "name": "interact_facing",
+      "args": {},
+      "keypress_start": 1,
+      "ok": false,
+      "code": "choice_presented",
+      "data": {
+        "pos": {
+          "map_id": 42,
+          "x": 2,
+          "y": 5
+        },
+        "scene": "shop_items",
+        "screen_text": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+        "final_screen_text": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+        "choice": "BUY / SELL / QUIT"
+      },
+      "observations": [
+        {
+          "step": 1,
+          "place": {
+            "map_id": 42,
+            "x": 2,
+            "y": 5
+          },
+          "facing": "west",
+          "scene": "shop_items",
+          "overlay": "choice",
+          "dialog_text": "Hi there! May I help you?",
+          "options": [
+            "BUY",
+            "SELL",
+            "QUIT"
+          ],
+          "cursor": "BUY",
+          "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+          "ram": {
+            "in_battle": false,
+            "money": 3000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 5,
+                "max_hp": 25,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        }
+      ],
+      "keypress_end": 2
+    }
+  ],
+  "conclusion": "no_parcel_trigger"
+}

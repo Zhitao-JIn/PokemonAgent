@@ -1,0 +1,5464 @@
+{
+  "inventory": [
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 51,
+      "x": 26,
+      "y": 34,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 8,
+          "hp": 16,
+          "max_hp": 26,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 6,
+          "hp": 9,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 5,
+          "item": "TOWN MAP",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 3
+        },
+        {
+          "item_id": 11,
+          "item": "ANTIDOTE",
+          "quantity": 1
+        },
+        {
+          "item_id": 15,
+          "item": "PARLYZ HEAL",
+          "quantity": 1
+        },
+        {
+          "item_id": 12,
+          "item": "BURN HEAL",
+          "quantity": 1
+        }
+      ],
+      "money": 85,
+      "D74E": 3,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "assets/rom.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 0,
+      "x": 10,
+      "y": 2,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "assets/rom_field.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle",
+      "map_id": 12,
+      "x": 15,
+      "y": 30,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "│Wild RATTATA      │",
+      "screen": "            ·······\n            ·······\n            ·······\n            ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······\n ·······\n ·······\n ·······          ·\n ······· └────────┘\n┌──────────────────┐\n│                  │\n│Wild RATTATA      │\n│                  │\n│appeared!         │\n└──────────────────┘",
+      "dialog_text": "Wild RATTATA appeared!",
+      "options": [],
+      "cursor": "",
+      "state": "assets/rom_fight.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 37,
+      "x": 2,
+      "y": 7,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "assets/rom_indoor.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 12,
+      "y": 24,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "RATTATA    ·······",
+      "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_action_menu.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 12,
+      "y": 24,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "RATTATA    ·······",
+      "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_fight_menu.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 12,
+      "y": 24,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "RATTATA    ·······",
+      "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_item_use.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 12,
+      "y": 24,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "RATTATA    ·······",
+      "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_move_select.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 13,
+      "y": 7,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "PIDGEY     ·······",
+      "screen": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[██████]\n ·······    25/ 25·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_pokemon_switch.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 12,
+      "y": 24,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "RATTATA    ·······",
+      "screen": " RATTATA    ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L5\n ·······  HP:[██████]\n ·······    20/ 20·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_run_attempt.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 13,
+      "y": 7,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "PIDGEY     ·······",
+      "screen": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[██████]\n ·······    25/ 25·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_catch_throw_ball.state"
+    },
+    {
+      "frame": 0,
+      "scene": "battle_menu",
+      "map_id": 12,
+      "x": 13,
+      "y": 7,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "PIDGEY     ·······",
+      "screen": " PIDGEY     ·······\n    :L3      ·······\n ·HP:[██████] ·······\n ·────────│ ·······\n            ·······\n ·······    ·······\n ·······    ·······\n ·······  BULBASAUR\n ·······      :L7\n ·······  HP:[██████]\n ·······    25/ 25·\n ······· └────────┘\n┌───────┌──────────┐\n│       │          │\n│       │▶FIGHT PKMN │\n│       │          │\n│       │ ITEM  RUN│\n└───────└──────────┘",
+      "dialog_text": "",
+      "options": [
+        "FIGHT",
+        "PKMN",
+        "ITEM",
+        "RUN"
+      ],
+      "cursor": "FIGHT",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop",
+      "map_id": 42,
+      "x": 3,
+      "y": 7,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 17,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "│Hey! You came from│",
+      "screen": "····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hey! You came from│\n│                  │\n│PALLET TOWN?      │\n└──────────────────┘",
+      "dialog_text": "Hey! You came from PALLET TOWN?",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_dialogue_advance.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 0,
+      "x": 10,
+      "y": 2,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_door_transition.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 12,
+      "x": 9,
+      "y": 12,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_movement_obstacle.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 40,
+      "x": 4,
+      "y": 4,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_npc_dialogue.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 1,
+      "x": 20,
+      "y": 26,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_enter.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 41,
+      "x": 3,
+      "y": 3,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_heal.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 41,
+      "x": 3,
+      "y": 3,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 12,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_heal_injured.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop_items",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "┌─────────┐┌─MONEY─┐",
+      "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥2000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+      "dialog_text": "Hi there! May I help you?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_cancel_purchase.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop_items",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 3,
+      "screen_line": "┌─────────┐┌─MONEY─┐",
+      "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▷POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌──────│    │\n····│ B│×01   │ NO │\n····│  └──────└────┘\n┌──────────────────┐\n│                  │\n│That will be      │\n│                  │\n│¥200. OK?         │\n└──────────────────┘",
+      "dialog_text": "That will be ¥200. OK?",
+      "options": [
+        "YES",
+        "NO"
+      ],
+      "cursor": "YES",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_cancel_purchase_confirm.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop_items",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 3,
+      "screen_line": "┌─────────┐┌─MONEY─┐",
+      "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+      "dialog_text": "Take your time.",
+      "options": [
+        "POKé BALL",
+        "ANTIDOTE",
+        "PARLYZ HEAL",
+        "BURN HEAL"
+      ],
+      "cursor": "POKé BALL",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_confirm_purchase.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop",
+      "map_id": 42,
+      "x": 3,
+      "y": 5,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 3,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_interaction.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop_items",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 3,
+      "screen_line": "┌─────────┐┌─MONEY─┐",
+      "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+      "dialog_text": "Is there anything else I can do?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_open_buy_menu.state"
+    },
+    {
+      "frame": 0,
+      "scene": "shop_items",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 5,
+          "max_hp": 25,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        }
+      ],
+      "money": 3000,
+      "D74E": 3,
+      "screen_line": "┌─────────┐┌─MONEY─┐",
+      "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+      "dialog_text": "Take your time.",
+      "options": [
+        "POKé BALL",
+        "ANTIDOTE",
+        "PARLYZ HEAL",
+        "BURN HEAL"
+      ],
+      "cursor": "POKé BALL",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_select_item.state"
+    },
+    {
+      "frame": 0,
+      "scene": "walk",
+      "map_id": 12,
+      "x": 13,
+      "y": 8,
+      "party": [
+        {
+          "species_id": 153,
+          "species": "BULBASAUR",
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "species": "PIDGEY",
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "bag": [
+        {
+          "item_id": 20,
+          "item": "POTION",
+          "quantity": 1
+        },
+        {
+          "item_id": 4,
+          "item": "POKé BALL",
+          "quantity": 4
+        }
+      ],
+      "money": 2000,
+      "D74E": 3,
+      "screen_line": "",
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_wild_encounter.state"
+    }
+  ],
+  "cold_start_runs": [
+    {
+      "replica": 1,
+      "frames": 9000,
+      "keys": [
+        {
+          "key": "start",
+          "held_frames": 60,
+          "frame": 3060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3160
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3480
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3670
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3860
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4050
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4240
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4430
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4620
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4810
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5000
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5190
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5380
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5570
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5760
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 5950
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5960
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6150
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6340
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6530
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6720
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6910
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7100
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 7290
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7300
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7490
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7680
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7870
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8250
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8440
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8630
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8820
+        }
+      ],
+      "key_count": 33,
+      "events": [
+        {
+          "event": "title_ready",
+          "snapshot": {
+            "frame": 3000,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "new_game_menu",
+          "snapshot": {
+            "frame": 3150,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "│▶NEW GAME    │",
+            "screen": "┌─────────────┐\n│             │\n│▶NEW GAME    │\n│             │\n│ OPTION      │\n└─────────────┘\n\n\n\n\n\n\n\n\n\n\n\n",
+            "dialog_text": "",
+            "options": [
+              "NEW GAME",
+              "OPTION"
+            ],
+            "cursor": "NEW GAME"
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 1,
+          "snapshot": {
+            "frame": 3470,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Hello there!      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Hello there!      │\n│                  │\n│Welcome to the    │\n└──────────────────┘",
+            "dialog_text": "Hello there! Welcome to the",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 2,
+          "snapshot": {
+            "frame": 3660,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Welcome to the    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Welcome to the    │\n│                  │\n│world of POKéMON! │\n└──────────────────┘",
+            "dialog_text": "Welcome to the world of POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 3,
+          "snapshot": {
+            "frame": 3850,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│My name is OAK!   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│My name is OAK!   │\n│                  │\n│People call me   ▼│\n└──────────────────┘",
+            "dialog_text": "My name is OAK! People call me",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 4,
+          "snapshot": {
+            "frame": 4040,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│People call me    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│People call me    │\n│                  │\n│the POKéMON PROF! │\n└──────────────────┘",
+            "dialog_text": "People call me the POKéMON PROF!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 5,
+          "snapshot": {
+            "frame": 4230,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This world is     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This world is     │\n│                  │\n│inhabited by     ▼│\n└──────────────────┘",
+            "dialog_text": "This world is inhabited by",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 6,
+          "snapshot": {
+            "frame": 4420,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│inhabited by      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│inhabited by      │\n│                  │\n│creatures called  │\n└──────────────────┘",
+            "dialog_text": "inhabited by creatures called",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 7,
+          "snapshot": {
+            "frame": 4610,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│creatures called  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│creatures called  │\n│                  │\n│POKéMON!          │\n└──────────────────┘",
+            "dialog_text": "creatures called POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 8,
+          "snapshot": {
+            "frame": 4800,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│For some people,  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│For some people,  │\n│                  │\n│POKéMON are      ▼│\n└──────────────────┘",
+            "dialog_text": "For some people, POKéMON are",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 9,
+          "snapshot": {
+            "frame": 4990,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON are       │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON are       │\n│                  │\n│pets. Others use  │\n└──────────────────┘",
+            "dialog_text": "POKéMON are pets. Others use",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 10,
+          "snapshot": {
+            "frame": 5180,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│pets. Others use  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│pets. Others use  │\n│                  │\n│them for fights.  │\n└──────────────────┘",
+            "dialog_text": "pets. Others use them for fights.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 11,
+          "snapshot": {
+            "frame": 5370,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Myself...         │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Myself...         │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "Myself...",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 12,
+          "snapshot": {
+            "frame": 5560,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│I study POKéMON   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│I study POKéMON   │\n│                  │\n│as a profession. ▼│\n└──────────────────┘",
+            "dialog_text": "I study POKéMON as a profession.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 13,
+          "snapshot": {
+            "frame": 5750,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│First, what is    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?       ▼│\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 14,
+          "snapshot": {
+            "frame": 5940,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_RED",
+          "snapshot": {
+            "frame": 5950,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "RED"
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 1,
+          "snapshot": {
+            "frame": 6140,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Right! So your    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│Right! So your    │\n│                  │\n│name is RED!     ▼│\n└──────────────────┘",
+            "dialog_text": "Right! So your name is RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 2,
+          "snapshot": {
+            "frame": 6330,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son.              │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 3,
+          "snapshot": {
+            "frame": 6520,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son. He's been     │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son. He's been",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 4,
+          "snapshot": {
+            "frame": 6710,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│son. He's been     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│son. He's been     │\n│                  │\n│your rival since  │\n└──────────────────┘",
+            "dialog_text": "son. He's been your rival since",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 5,
+          "snapshot": {
+            "frame": 6900,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│your rival since  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│your rival since  │\n│                  │\n│you were a baby.  │\n└──────────────────┘",
+            "dialog_text": "your rival since you were a baby.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 6,
+          "snapshot": {
+            "frame": 7090,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│...Erm, what is   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?  ▼│\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 7,
+          "snapshot": {
+            "frame": 7280,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_BLUE",
+          "snapshot": {
+            "frame": 7290,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "BLUE"
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 1,
+          "snapshot": {
+            "frame": 7480,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│That's right! I    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│That's right! I    │\n│                  │\n│remember now! His │\n└──────────────────┘",
+            "dialog_text": "That's right! I remember now! His",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 2,
+          "snapshot": {
+            "frame": 7670,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│remember now! His │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│remember now! His │\n│                  │\n│name is BLUE!     │\n└──────────────────┘",
+            "dialog_text": "remember now! His name is BLUE!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 3,
+          "snapshot": {
+            "frame": 7860,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│RED!              │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│RED!              │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 4,
+          "snapshot": {
+            "frame": 8050,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Your very own     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Your very own     │\n│                  │\n│POKéMON legend is▼│\n└──────────────────┘",
+            "dialog_text": "Your very own POKéMON legend is",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 5,
+          "snapshot": {
+            "frame": 8240,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON legend is │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON legend is │\n│                  │\n│about to unfold!  │\n└──────────────────┘",
+            "dialog_text": "POKéMON legend is about to unfold!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 6,
+          "snapshot": {
+            "frame": 8430,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│A world of dreams │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│A world of dreams │\n│                  │\n│and adventures   ▼│\n└──────────────────┘",
+            "dialog_text": "A world of dreams and adventures",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 7,
+          "snapshot": {
+            "frame": 8620,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│and adventures    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│and adventures    │\n│                  │\n│with POKéMON     ▼│\n└──────────────────┘",
+            "dialog_text": "and adventures with POKéMON",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 8,
+          "snapshot": {
+            "frame": 8810,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│with POKéMON      │",
+            "screen": "\n\n\n\n      ·······\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│with POKéMON      │\n│                  │\n│awaits! Let's go!  │\n└──────────────────┘",
+            "dialog_text": "with POKéMON awaits! Let's go!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 9,
+          "snapshot": {
+            "frame": 9000,
+            "scene": "walk",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        }
+      ],
+      "final": {
+        "frame": 9000,
+        "scene": "walk",
+        "map_id": 38,
+        "x": 3,
+        "y": 6,
+        "party": [],
+        "bag": [],
+        "money": 3000,
+        "D74E": 0,
+        "screen_line": "",
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": ""
+      },
+      "state_sha256": "95b2cabd5b83d7d6922f4504f6602bd4d121de146b34c1a59db13c8a8a977158",
+      "state_bytes": 167677
+    },
+    {
+      "replica": 2,
+      "frames": 9000,
+      "keys": [
+        {
+          "key": "start",
+          "held_frames": 60,
+          "frame": 3060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3160
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3480
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3670
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3860
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4050
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4240
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4430
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4620
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4810
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5000
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5190
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5380
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5570
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5760
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 5950
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5960
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6150
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6340
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6530
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6720
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6910
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7100
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 7290
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7300
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7490
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7680
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7870
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8250
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8440
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8630
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8820
+        }
+      ],
+      "key_count": 33,
+      "events": [
+        {
+          "event": "title_ready",
+          "snapshot": {
+            "frame": 3000,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "new_game_menu",
+          "snapshot": {
+            "frame": 3150,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "│▶NEW GAME    │",
+            "screen": "┌─────────────┐\n│             │\n│▶NEW GAME    │\n│             │\n│ OPTION      │\n└─────────────┘\n\n\n\n\n\n\n\n\n\n\n\n",
+            "dialog_text": "",
+            "options": [
+              "NEW GAME",
+              "OPTION"
+            ],
+            "cursor": "NEW GAME"
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 1,
+          "snapshot": {
+            "frame": 3470,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Hello there!      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Hello there!      │\n│                  │\n│Welcome to the    │\n└──────────────────┘",
+            "dialog_text": "Hello there! Welcome to the",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 2,
+          "snapshot": {
+            "frame": 3660,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Welcome to the    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Welcome to the    │\n│                  │\n│world of POKéMON! │\n└──────────────────┘",
+            "dialog_text": "Welcome to the world of POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 3,
+          "snapshot": {
+            "frame": 3850,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│My name is OAK!   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│My name is OAK!   │\n│                  │\n│People call me   ▼│\n└──────────────────┘",
+            "dialog_text": "My name is OAK! People call me",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 4,
+          "snapshot": {
+            "frame": 4040,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│People call me    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│People call me    │\n│                  │\n│the POKéMON PROF! │\n└──────────────────┘",
+            "dialog_text": "People call me the POKéMON PROF!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 5,
+          "snapshot": {
+            "frame": 4230,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This world is     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This world is     │\n│                  │\n│inhabited by     ▼│\n└──────────────────┘",
+            "dialog_text": "This world is inhabited by",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 6,
+          "snapshot": {
+            "frame": 4420,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│inhabited by      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│inhabited by      │\n│                  │\n│creatures called  │\n└──────────────────┘",
+            "dialog_text": "inhabited by creatures called",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 7,
+          "snapshot": {
+            "frame": 4610,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│creatures called  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│creatures called  │\n│                  │\n│POKéMON!          │\n└──────────────────┘",
+            "dialog_text": "creatures called POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 8,
+          "snapshot": {
+            "frame": 4800,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│For some people,  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│For some people,  │\n│                  │\n│POKéMON are      ▼│\n└──────────────────┘",
+            "dialog_text": "For some people, POKéMON are",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 9,
+          "snapshot": {
+            "frame": 4990,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON are       │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON are       │\n│                  │\n│pets. Others use  │\n└──────────────────┘",
+            "dialog_text": "POKéMON are pets. Others use",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 10,
+          "snapshot": {
+            "frame": 5180,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│pets. Others use  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│pets. Others use  │\n│                  │\n│them for fights.  │\n└──────────────────┘",
+            "dialog_text": "pets. Others use them for fights.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 11,
+          "snapshot": {
+            "frame": 5370,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Myself...         │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Myself...         │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "Myself...",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 12,
+          "snapshot": {
+            "frame": 5560,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│I study POKéMON   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│I study POKéMON   │\n│                  │\n│as a profession. ▼│\n└──────────────────┘",
+            "dialog_text": "I study POKéMON as a profession.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 13,
+          "snapshot": {
+            "frame": 5750,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│First, what is    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?       ▼│\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 14,
+          "snapshot": {
+            "frame": 5940,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_RED",
+          "snapshot": {
+            "frame": 5950,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "RED"
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 1,
+          "snapshot": {
+            "frame": 6140,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Right! So your    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│Right! So your    │\n│                  │\n│name is RED!     ▼│\n└──────────────────┘",
+            "dialog_text": "Right! So your name is RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 2,
+          "snapshot": {
+            "frame": 6330,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son.              │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 3,
+          "snapshot": {
+            "frame": 6520,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son. He's been     │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son. He's been",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 4,
+          "snapshot": {
+            "frame": 6710,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│son. He's been     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│son. He's been     │\n│                  │\n│your rival since  │\n└──────────────────┘",
+            "dialog_text": "son. He's been your rival since",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 5,
+          "snapshot": {
+            "frame": 6900,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│your rival since  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│your rival since  │\n│                  │\n│you were a baby.  │\n└──────────────────┘",
+            "dialog_text": "your rival since you were a baby.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 6,
+          "snapshot": {
+            "frame": 7090,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│...Erm, what is   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?  ▼│\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 7,
+          "snapshot": {
+            "frame": 7280,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_BLUE",
+          "snapshot": {
+            "frame": 7290,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "BLUE"
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 1,
+          "snapshot": {
+            "frame": 7480,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│That's right! I    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│That's right! I    │\n│                  │\n│remember now! His │\n└──────────────────┘",
+            "dialog_text": "That's right! I remember now! His",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 2,
+          "snapshot": {
+            "frame": 7670,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│remember now! His │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│remember now! His │\n│                  │\n│name is BLUE!     │\n└──────────────────┘",
+            "dialog_text": "remember now! His name is BLUE!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 3,
+          "snapshot": {
+            "frame": 7860,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│RED!              │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│RED!              │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 4,
+          "snapshot": {
+            "frame": 8050,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Your very own     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Your very own     │\n│                  │\n│POKéMON legend is▼│\n└──────────────────┘",
+            "dialog_text": "Your very own POKéMON legend is",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 5,
+          "snapshot": {
+            "frame": 8240,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON legend is │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON legend is │\n│                  │\n│about to unfold!  │\n└──────────────────┘",
+            "dialog_text": "POKéMON legend is about to unfold!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 6,
+          "snapshot": {
+            "frame": 8430,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│A world of dreams │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│A world of dreams │\n│                  │\n│and adventures   ▼│\n└──────────────────┘",
+            "dialog_text": "A world of dreams and adventures",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 7,
+          "snapshot": {
+            "frame": 8620,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│and adventures    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│and adventures    │\n│                  │\n│with POKéMON     ▼│\n└──────────────────┘",
+            "dialog_text": "and adventures with POKéMON",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 8,
+          "snapshot": {
+            "frame": 8810,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│with POKéMON      │",
+            "screen": "\n\n\n\n      ·······\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│with POKéMON      │\n│                  │\n│awaits! Let's go!  │\n└──────────────────┘",
+            "dialog_text": "with POKéMON awaits! Let's go!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 9,
+          "snapshot": {
+            "frame": 9000,
+            "scene": "walk",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        }
+      ],
+      "final": {
+        "frame": 9000,
+        "scene": "walk",
+        "map_id": 38,
+        "x": 3,
+        "y": 6,
+        "party": [],
+        "bag": [],
+        "money": 3000,
+        "D74E": 0,
+        "screen_line": "",
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": ""
+      },
+      "state_sha256": "95b2cabd5b83d7d6922f4504f6602bd4d121de146b34c1a59db13c8a8a977158",
+      "state_bytes": 167677
+    },
+    {
+      "replica": 3,
+      "frames": 9000,
+      "keys": [
+        {
+          "key": "start",
+          "held_frames": 60,
+          "frame": 3060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3160
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3480
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3670
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3860
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4050
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4240
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4430
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4620
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4810
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5000
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5190
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5380
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5570
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5760
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 5950
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5960
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6150
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6340
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6530
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6720
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6910
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7100
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 7290
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7300
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7490
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7680
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7870
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8250
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8440
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8630
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8820
+        }
+      ],
+      "key_count": 33,
+      "events": [
+        {
+          "event": "title_ready",
+          "snapshot": {
+            "frame": 3000,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "new_game_menu",
+          "snapshot": {
+            "frame": 3150,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "│▶NEW GAME    │",
+            "screen": "┌─────────────┐\n│             │\n│▶NEW GAME    │\n│             │\n│ OPTION      │\n└─────────────┘\n\n\n\n\n\n\n\n\n\n\n\n",
+            "dialog_text": "",
+            "options": [
+              "NEW GAME",
+              "OPTION"
+            ],
+            "cursor": "NEW GAME"
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 1,
+          "snapshot": {
+            "frame": 3470,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Hello there!      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Hello there!      │\n│                  │\n│Welcome to the    │\n└──────────────────┘",
+            "dialog_text": "Hello there! Welcome to the",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 2,
+          "snapshot": {
+            "frame": 3660,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Welcome to the    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Welcome to the    │\n│                  │\n│world of POKéMON! │\n└──────────────────┘",
+            "dialog_text": "Welcome to the world of POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 3,
+          "snapshot": {
+            "frame": 3850,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│My name is OAK!   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│My name is OAK!   │\n│                  │\n│People call me   ▼│\n└──────────────────┘",
+            "dialog_text": "My name is OAK! People call me",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 4,
+          "snapshot": {
+            "frame": 4040,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│People call me    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│People call me    │\n│                  │\n│the POKéMON PROF! │\n└──────────────────┘",
+            "dialog_text": "People call me the POKéMON PROF!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 5,
+          "snapshot": {
+            "frame": 4230,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This world is     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This world is     │\n│                  │\n│inhabited by     ▼│\n└──────────────────┘",
+            "dialog_text": "This world is inhabited by",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 6,
+          "snapshot": {
+            "frame": 4420,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│inhabited by      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│inhabited by      │\n│                  │\n│creatures called  │\n└──────────────────┘",
+            "dialog_text": "inhabited by creatures called",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 7,
+          "snapshot": {
+            "frame": 4610,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│creatures called  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│creatures called  │\n│                  │\n│POKéMON!          │\n└──────────────────┘",
+            "dialog_text": "creatures called POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 8,
+          "snapshot": {
+            "frame": 4800,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│For some people,  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│For some people,  │\n│                  │\n│POKéMON are      ▼│\n└──────────────────┘",
+            "dialog_text": "For some people, POKéMON are",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 9,
+          "snapshot": {
+            "frame": 4990,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON are       │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON are       │\n│                  │\n│pets. Others use  │\n└──────────────────┘",
+            "dialog_text": "POKéMON are pets. Others use",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 10,
+          "snapshot": {
+            "frame": 5180,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│pets. Others use  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│pets. Others use  │\n│                  │\n│them for fights.  │\n└──────────────────┘",
+            "dialog_text": "pets. Others use them for fights.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 11,
+          "snapshot": {
+            "frame": 5370,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Myself...         │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Myself...         │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "Myself...",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 12,
+          "snapshot": {
+            "frame": 5560,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│I study POKéMON   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│I study POKéMON   │\n│                  │\n│as a profession. ▼│\n└──────────────────┘",
+            "dialog_text": "I study POKéMON as a profession.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 13,
+          "snapshot": {
+            "frame": 5750,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│First, what is    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?       ▼│\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 14,
+          "snapshot": {
+            "frame": 5940,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_RED",
+          "snapshot": {
+            "frame": 5950,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "RED"
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 1,
+          "snapshot": {
+            "frame": 6140,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Right! So your    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│Right! So your    │\n│                  │\n│name is RED!     ▼│\n└──────────────────┘",
+            "dialog_text": "Right! So your name is RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 2,
+          "snapshot": {
+            "frame": 6330,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son.              │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 3,
+          "snapshot": {
+            "frame": 6520,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son. He's been     │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son. He's been",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 4,
+          "snapshot": {
+            "frame": 6710,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│son. He's been     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│son. He's been     │\n│                  │\n│your rival since  │\n└──────────────────┘",
+            "dialog_text": "son. He's been your rival since",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 5,
+          "snapshot": {
+            "frame": 6900,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│your rival since  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│your rival since  │\n│                  │\n│you were a baby.  │\n└──────────────────┘",
+            "dialog_text": "your rival since you were a baby.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 6,
+          "snapshot": {
+            "frame": 7090,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│...Erm, what is   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?  ▼│\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 7,
+          "snapshot": {
+            "frame": 7280,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_BLUE",
+          "snapshot": {
+            "frame": 7290,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "BLUE"
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 1,
+          "snapshot": {
+            "frame": 7480,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│That's right! I    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│That's right! I    │\n│                  │\n│remember now! His │\n└──────────────────┘",
+            "dialog_text": "That's right! I remember now! His",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 2,
+          "snapshot": {
+            "frame": 7670,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│remember now! His │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│remember now! His │\n│                  │\n│name is BLUE!     │\n└──────────────────┘",
+            "dialog_text": "remember now! His name is BLUE!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 3,
+          "snapshot": {
+            "frame": 7860,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│RED!              │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│RED!              │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 4,
+          "snapshot": {
+            "frame": 8050,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Your very own     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Your very own     │\n│                  │\n│POKéMON legend is▼│\n└──────────────────┘",
+            "dialog_text": "Your very own POKéMON legend is",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 5,
+          "snapshot": {
+            "frame": 8240,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON legend is │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON legend is │\n│                  │\n│about to unfold!  │\n└──────────────────┘",
+            "dialog_text": "POKéMON legend is about to unfold!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 6,
+          "snapshot": {
+            "frame": 8430,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│A world of dreams │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│A world of dreams │\n│                  │\n│and adventures   ▼│\n└──────────────────┘",
+            "dialog_text": "A world of dreams and adventures",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 7,
+          "snapshot": {
+            "frame": 8620,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│and adventures    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│and adventures    │\n│                  │\n│with POKéMON     ▼│\n└──────────────────┘",
+            "dialog_text": "and adventures with POKéMON",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 8,
+          "snapshot": {
+            "frame": 8810,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│with POKéMON      │",
+            "screen": "\n\n\n\n      ·······\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│with POKéMON      │\n│                  │\n│awaits! Let's go!  │\n└──────────────────┘",
+            "dialog_text": "with POKéMON awaits! Let's go!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 9,
+          "snapshot": {
+            "frame": 9000,
+            "scene": "walk",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        }
+      ],
+      "final": {
+        "frame": 9000,
+        "scene": "walk",
+        "map_id": 38,
+        "x": 3,
+        "y": 6,
+        "party": [],
+        "bag": [],
+        "money": 3000,
+        "D74E": 0,
+        "screen_line": "",
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": ""
+      },
+      "state_sha256": "95b2cabd5b83d7d6922f4504f6602bd4d121de146b34c1a59db13c8a8a977158",
+      "state_bytes": 167677
+    },
+    {
+      "replica": 4,
+      "frames": 9000,
+      "keys": [
+        {
+          "key": "start",
+          "held_frames": 60,
+          "frame": 3060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3160
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3480
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3670
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3860
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4050
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4240
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4430
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4620
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4810
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5000
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5190
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5380
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5570
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5760
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 5950
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5960
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6150
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6340
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6530
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6720
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6910
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7100
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 7290
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7300
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7490
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7680
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7870
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8250
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8440
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8630
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8820
+        }
+      ],
+      "key_count": 33,
+      "events": [
+        {
+          "event": "title_ready",
+          "snapshot": {
+            "frame": 3000,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "new_game_menu",
+          "snapshot": {
+            "frame": 3150,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "│▶NEW GAME    │",
+            "screen": "┌─────────────┐\n│             │\n│▶NEW GAME    │\n│             │\n│ OPTION      │\n└─────────────┘\n\n\n\n\n\n\n\n\n\n\n\n",
+            "dialog_text": "",
+            "options": [
+              "NEW GAME",
+              "OPTION"
+            ],
+            "cursor": "NEW GAME"
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 1,
+          "snapshot": {
+            "frame": 3470,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Hello there!      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Hello there!      │\n│                  │\n│Welcome to the    │\n└──────────────────┘",
+            "dialog_text": "Hello there! Welcome to the",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 2,
+          "snapshot": {
+            "frame": 3660,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Welcome to the    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Welcome to the    │\n│                  │\n│world of POKéMON! │\n└──────────────────┘",
+            "dialog_text": "Welcome to the world of POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 3,
+          "snapshot": {
+            "frame": 3850,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│My name is OAK!   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│My name is OAK!   │\n│                  │\n│People call me   ▼│\n└──────────────────┘",
+            "dialog_text": "My name is OAK! People call me",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 4,
+          "snapshot": {
+            "frame": 4040,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│People call me    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│People call me    │\n│                  │\n│the POKéMON PROF! │\n└──────────────────┘",
+            "dialog_text": "People call me the POKéMON PROF!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 5,
+          "snapshot": {
+            "frame": 4230,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This world is     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This world is     │\n│                  │\n│inhabited by     ▼│\n└──────────────────┘",
+            "dialog_text": "This world is inhabited by",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 6,
+          "snapshot": {
+            "frame": 4420,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│inhabited by      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│inhabited by      │\n│                  │\n│creatures called  │\n└──────────────────┘",
+            "dialog_text": "inhabited by creatures called",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 7,
+          "snapshot": {
+            "frame": 4610,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│creatures called  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│creatures called  │\n│                  │\n│POKéMON!          │\n└──────────────────┘",
+            "dialog_text": "creatures called POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 8,
+          "snapshot": {
+            "frame": 4800,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│For some people,  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│For some people,  │\n│                  │\n│POKéMON are      ▼│\n└──────────────────┘",
+            "dialog_text": "For some people, POKéMON are",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 9,
+          "snapshot": {
+            "frame": 4990,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON are       │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON are       │\n│                  │\n│pets. Others use  │\n└──────────────────┘",
+            "dialog_text": "POKéMON are pets. Others use",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 10,
+          "snapshot": {
+            "frame": 5180,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│pets. Others use  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│pets. Others use  │\n│                  │\n│them for fights.  │\n└──────────────────┘",
+            "dialog_text": "pets. Others use them for fights.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 11,
+          "snapshot": {
+            "frame": 5370,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Myself...         │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Myself...         │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "Myself...",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 12,
+          "snapshot": {
+            "frame": 5560,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│I study POKéMON   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│I study POKéMON   │\n│                  │\n│as a profession. ▼│\n└──────────────────┘",
+            "dialog_text": "I study POKéMON as a profession.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 13,
+          "snapshot": {
+            "frame": 5750,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│First, what is    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?       ▼│\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 14,
+          "snapshot": {
+            "frame": 5940,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_RED",
+          "snapshot": {
+            "frame": 5950,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "RED"
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 1,
+          "snapshot": {
+            "frame": 6140,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Right! So your    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│Right! So your    │\n│                  │\n│name is RED!     ▼│\n└──────────────────┘",
+            "dialog_text": "Right! So your name is RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 2,
+          "snapshot": {
+            "frame": 6330,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son.              │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 3,
+          "snapshot": {
+            "frame": 6520,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son. He's been     │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son. He's been",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 4,
+          "snapshot": {
+            "frame": 6710,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│son. He's been     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│son. He's been     │\n│                  │\n│your rival since  │\n└──────────────────┘",
+            "dialog_text": "son. He's been your rival since",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 5,
+          "snapshot": {
+            "frame": 6900,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│your rival since  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│your rival since  │\n│                  │\n│you were a baby.  │\n└──────────────────┘",
+            "dialog_text": "your rival since you were a baby.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 6,
+          "snapshot": {
+            "frame": 7090,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│...Erm, what is   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?  ▼│\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 7,
+          "snapshot": {
+            "frame": 7280,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_BLUE",
+          "snapshot": {
+            "frame": 7290,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "BLUE"
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 1,
+          "snapshot": {
+            "frame": 7480,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│That's right! I    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│That's right! I    │\n│                  │\n│remember now! His │\n└──────────────────┘",
+            "dialog_text": "That's right! I remember now! His",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 2,
+          "snapshot": {
+            "frame": 7670,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│remember now! His │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│remember now! His │\n│                  │\n│name is BLUE!     │\n└──────────────────┘",
+            "dialog_text": "remember now! His name is BLUE!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 3,
+          "snapshot": {
+            "frame": 7860,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│RED!              │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│RED!              │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 4,
+          "snapshot": {
+            "frame": 8050,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Your very own     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Your very own     │\n│                  │\n│POKéMON legend is▼│\n└──────────────────┘",
+            "dialog_text": "Your very own POKéMON legend is",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 5,
+          "snapshot": {
+            "frame": 8240,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON legend is │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON legend is │\n│                  │\n│about to unfold!  │\n└──────────────────┘",
+            "dialog_text": "POKéMON legend is about to unfold!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 6,
+          "snapshot": {
+            "frame": 8430,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│A world of dreams │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│A world of dreams │\n│                  │\n│and adventures   ▼│\n└──────────────────┘",
+            "dialog_text": "A world of dreams and adventures",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 7,
+          "snapshot": {
+            "frame": 8620,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│and adventures    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│and adventures    │\n│                  │\n│with POKéMON     ▼│\n└──────────────────┘",
+            "dialog_text": "and adventures with POKéMON",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 8,
+          "snapshot": {
+            "frame": 8810,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│with POKéMON      │",
+            "screen": "\n\n\n\n      ·······\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│with POKéMON      │\n│                  │\n│awaits! Let's go!  │\n└──────────────────┘",
+            "dialog_text": "with POKéMON awaits! Let's go!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 9,
+          "snapshot": {
+            "frame": 9000,
+            "scene": "walk",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        }
+      ],
+      "final": {
+        "frame": 9000,
+        "scene": "walk",
+        "map_id": 38,
+        "x": 3,
+        "y": 6,
+        "party": [],
+        "bag": [],
+        "money": 3000,
+        "D74E": 0,
+        "screen_line": "",
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": ""
+      },
+      "state_sha256": "95b2cabd5b83d7d6922f4504f6602bd4d121de146b34c1a59db13c8a8a977158",
+      "state_bytes": 167677
+    },
+    {
+      "replica": 5,
+      "frames": 9000,
+      "keys": [
+        {
+          "key": "start",
+          "held_frames": 60,
+          "frame": 3060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3160
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3480
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3670
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 3860
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4050
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4240
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4430
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4620
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 4810
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5000
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5190
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5380
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5570
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5760
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 5950
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 5960
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6150
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6340
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6530
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6720
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 6910
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7100
+        },
+        {
+          "key": "down",
+          "held_frames": 10,
+          "frame": 7290
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7300
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7490
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7680
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 7870
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8060
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8250
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8440
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8630
+        },
+        {
+          "key": "a",
+          "held_frames": 10,
+          "frame": 8820
+        }
+      ],
+      "key_count": 33,
+      "events": [
+        {
+          "event": "title_ready",
+          "snapshot": {
+            "frame": 3000,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "new_game_menu",
+          "snapshot": {
+            "frame": 3150,
+            "scene": "title",
+            "map_id": 0,
+            "x": 0,
+            "y": 0,
+            "party": [],
+            "bag": [],
+            "money": 0,
+            "D74E": 0,
+            "screen_line": "│▶NEW GAME    │",
+            "screen": "┌─────────────┐\n│             │\n│▶NEW GAME    │\n│             │\n│ OPTION      │\n└─────────────┘\n\n\n\n\n\n\n\n\n\n\n\n",
+            "dialog_text": "",
+            "options": [
+              "NEW GAME",
+              "OPTION"
+            ],
+            "cursor": "NEW GAME"
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 1,
+          "snapshot": {
+            "frame": 3470,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Hello there!      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Hello there!      │\n│                  │\n│Welcome to the    │\n└──────────────────┘",
+            "dialog_text": "Hello there! Welcome to the",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 2,
+          "snapshot": {
+            "frame": 3660,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Welcome to the    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Welcome to the    │\n│                  │\n│world of POKéMON! │\n└──────────────────┘",
+            "dialog_text": "Welcome to the world of POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 3,
+          "snapshot": {
+            "frame": 3850,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│My name is OAK!   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│My name is OAK!   │\n│                  │\n│People call me   ▼│\n└──────────────────┘",
+            "dialog_text": "My name is OAK! People call me",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 4,
+          "snapshot": {
+            "frame": 4040,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│People call me    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│People call me    │\n│                  │\n│the POKéMON PROF! │\n└──────────────────┘",
+            "dialog_text": "People call me the POKéMON PROF!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 5,
+          "snapshot": {
+            "frame": 4230,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This world is     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This world is     │\n│                  │\n│inhabited by     ▼│\n└──────────────────┘",
+            "dialog_text": "This world is inhabited by",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 6,
+          "snapshot": {
+            "frame": 4420,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│inhabited by      │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│inhabited by      │\n│                  │\n│creatures called  │\n└──────────────────┘",
+            "dialog_text": "inhabited by creatures called",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 7,
+          "snapshot": {
+            "frame": 4610,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│creatures called  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│creatures called  │\n│                  │\n│POKéMON!          │\n└──────────────────┘",
+            "dialog_text": "creatures called POKéMON!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 8,
+          "snapshot": {
+            "frame": 4800,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│For some people,  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│For some people,  │\n│                  │\n│POKéMON are      ▼│\n└──────────────────┘",
+            "dialog_text": "For some people, POKéMON are",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 9,
+          "snapshot": {
+            "frame": 4990,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON are       │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON are       │\n│                  │\n│pets. Others use  │\n└──────────────────┘",
+            "dialog_text": "POKéMON are pets. Others use",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 10,
+          "snapshot": {
+            "frame": 5180,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│pets. Others use  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│pets. Others use  │\n│                  │\n│them for fights.  │\n└──────────────────┘",
+            "dialog_text": "pets. Others use them for fights.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 11,
+          "snapshot": {
+            "frame": 5370,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Myself...         │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Myself...         │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "Myself...",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 12,
+          "snapshot": {
+            "frame": 5560,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│I study POKéMON   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│I study POKéMON   │\n│                  │\n│as a profession. ▼│\n└──────────────────┘",
+            "dialog_text": "I study POKéMON as a profession.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 13,
+          "snapshot": {
+            "frame": 5750,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│First, what is    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?       ▼│\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_RED",
+          "index": 14,
+          "snapshot": {
+            "frame": 5940,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_RED",
+          "snapshot": {
+            "frame": 5950,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶RED     │········\n│         │ ·······\n│ ASH     │ ·······\n│         │ ·······\n│ JACK    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│First, what is    │\n│                  │\n│your name?        │\n└──────────────────┘",
+            "dialog_text": "First, what is your name?",
+            "options": [
+              "NEW NAME",
+              "RED",
+              "ASH",
+              "JACK"
+            ],
+            "cursor": "RED"
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 1,
+          "snapshot": {
+            "frame": 6140,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Right! So your    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│Right! So your    │\n│                  │\n│name is RED!     ▼│\n└──────────────────┘",
+            "dialog_text": "Right! So your name is RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 2,
+          "snapshot": {
+            "frame": 6330,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son.              │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 3,
+          "snapshot": {
+            "frame": 6520,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│This is my grand- │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│This is my grand- │\n│                  │\n│son. He's been     │\n└──────────────────┘",
+            "dialog_text": "This is my grand- son. He's been",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 4,
+          "snapshot": {
+            "frame": 6710,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│son. He's been     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│son. He's been     │\n│                  │\n│your rival since  │\n└──────────────────┘",
+            "dialog_text": "son. He's been your rival since",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 5,
+          "snapshot": {
+            "frame": 6900,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│your rival since  │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│your rival since  │\n│                  │\n│you were a baby.  │\n└──────────────────┘",
+            "dialog_text": "your rival since you were a baby.",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 6,
+          "snapshot": {
+            "frame": 7090,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│...Erm, what is   │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?  ▼│\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "intro_BLUE",
+          "index": 7,
+          "snapshot": {
+            "frame": 7280,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│▶NEW NAME│\n│         │\n│ BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "NEW NAME"
+          }
+        },
+        {
+          "event": "selected_default_BLUE",
+          "snapshot": {
+            "frame": 7290,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "┌──NAME───┐",
+            "screen": "┌──NAME───┐\n│         │\n│ NEW NAME│\n│         │\n│▶BLUE    │········\n│         │ ·······\n│ GARY    │ ·······\n│         │ ·······\n│ JOHN    │ ·······\n│         │ ·······\n│         │ ·····\n└─────────┘\n┌──────────────────┐\n│                  │\n│...Erm, what is   │\n│                  │\n│his name again?   │\n└──────────────────┘",
+            "dialog_text": "...Erm, what is his name again?",
+            "options": [
+              "NEW NAME",
+              "BLUE",
+              "GARY",
+              "JOHN"
+            ],
+            "cursor": "BLUE"
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 1,
+          "snapshot": {
+            "frame": 7480,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│That's right! I    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│That's right! I    │\n│                  │\n│remember now! His │\n└──────────────────┘",
+            "dialog_text": "That's right! I remember now! His",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 2,
+          "snapshot": {
+            "frame": 7670,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│remember now! His │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ···········\n\n┌──────────────────┐\n│                  │\n│remember now! His │\n│                  │\n│name is BLUE!     │\n└──────────────────┘",
+            "dialog_text": "remember now! His name is BLUE!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 3,
+          "snapshot": {
+            "frame": 7860,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│RED!              │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│RED!              │\n│                  │\n│                 ▼│\n└──────────────────┘",
+            "dialog_text": "RED!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 4,
+          "snapshot": {
+            "frame": 8050,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│Your very own     │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│Your very own     │\n│                  │\n│POKéMON legend is▼│\n└──────────────────┘",
+            "dialog_text": "Your very own POKéMON legend is",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 5,
+          "snapshot": {
+            "frame": 8240,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│POKéMON legend is │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│POKéMON legend is │\n│                  │\n│about to unfold!  │\n└──────────────────┘",
+            "dialog_text": "POKéMON legend is about to unfold!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 6,
+          "snapshot": {
+            "frame": 8430,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│A world of dreams │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│A world of dreams │\n│                  │\n│and adventures   ▼│\n└──────────────────┘",
+            "dialog_text": "A world of dreams and adventures",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 7,
+          "snapshot": {
+            "frame": 8620,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│and adventures    │",
+            "screen": "\n\n\n\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n      ·······\n\n┌──────────────────┐\n│                  │\n│and adventures    │\n│                  │\n│with POKéMON     ▼│\n└──────────────────┘",
+            "dialog_text": "and adventures with POKéMON",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 8,
+          "snapshot": {
+            "frame": 8810,
+            "scene": "dialog",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "│with POKéMON      │",
+            "screen": "\n\n\n\n      ·······\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│with POKéMON      │\n│                  │\n│awaits! Let's go!  │\n└──────────────────┘",
+            "dialog_text": "with POKéMON awaits! Let's go!",
+            "options": [],
+            "cursor": ""
+          }
+        },
+        {
+          "event": "post_name_intro",
+          "index": 9,
+          "snapshot": {
+            "frame": 9000,
+            "scene": "walk",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "party": [],
+            "bag": [],
+            "money": 3000,
+            "D74E": 0,
+            "screen_line": "",
+            "screen": "",
+            "dialog_text": "",
+            "options": [],
+            "cursor": ""
+          }
+        }
+      ],
+      "final": {
+        "frame": 9000,
+        "scene": "walk",
+        "map_id": 38,
+        "x": 3,
+        "y": 6,
+        "party": [],
+        "bag": [],
+        "money": 3000,
+        "D74E": 0,
+        "screen_line": "",
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": ""
+      },
+      "state_sha256": "95b2cabd5b83d7d6922f4504f6602bd4d121de146b34c1a59db13c8a8a977158",
+      "state_bytes": 167677
+    }
+  ],
+  "state_hashes_equal": true,
+  "same_key_sequence": true,
+  "bedroom_state": "experiment/long_verify/states/new_game_bedroom.state"
+}

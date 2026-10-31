@@ -1,0 +1,722 @@
+{
+ "state": "knowledge_shop_open_buy_menu",
+ "presses": [
+  {
+   "n": 1,
+   "pre_action_scene": "shop_items",
+   "samples": [
+    {
+     "frame": 4,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│T                 │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "T",
+     "options": []
+    },
+    {
+     "frame": 8,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take              │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take",
+     "options": []
+    },
+    {
+     "frame": 12,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take you          │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take you",
+     "options": []
+    },
+    {
+     "frame": 16,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take your         │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your",
+     "options": []
+    },
+    {
+     "frame": 20,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take your t       │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your t",
+     "options": []
+    },
+    {
+     "frame": 24,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take your ti      │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your ti",
+     "options": []
+    },
+    {
+     "frame": 28,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take your tim     │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your tim",
+     "options": []
+    },
+    {
+     "frame": 32,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": []
+    },
+    {
+     "frame": 36,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │              │\n│ QU│              │\n└───│              │\n····│              │\n····│              │\n····│              │\n····│              │\n····│              │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "无",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": []
+    },
+    {
+     "frame": 48,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │ POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 52,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 76,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 96,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 120,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 140,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 164,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 184,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 208,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 228,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 252,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 272,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 296,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 316,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 336,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 360,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 380,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 404,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 424,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 448,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 468,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 492,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 512,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 536,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 556,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 580,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250▼│\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": true,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    },
+    {
+     "frame": 600,
+     "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥3000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+     "arrow": false,
+     "position": {
+      "map_id": 42,
+      "x": 2,
+      "y": 5
+     },
+     "overlay": "菜单",
+     "hp_lines": [],
+     "in_battle": false,
+     "task_scene": "shop_items",
+     "dialog_text": "Take your time.",
+     "options": [
+      "POKé BALL",
+      "ANTIDOTE",
+      "PARLYZ HEAL",
+      "BURN HEAL"
+     ]
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,3700 @@
+{
+  "start": {
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": "",
+    "map_id": 1,
+    "x": 20,
+    "y": 26,
+    "scene": "walk",
+    "money": 2000,
+    "bag": {
+      "POTION": 1,
+      "POKé BALL": 4
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 15,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3
+  },
+  "viridian_south_edge": {
+    "name": "walk_to",
+    "args": {
+      "x": 21,
+      "y": 35,
+      "max_steps": 120
+    },
+    "code": "ok",
+    "before": null,
+    "after": {
+      "map_id": 1,
+      "x": 21,
+      "y": 35
+    },
+    "data": {
+      "pos": {
+        "map_id": 1,
+        "x": 21,
+        "y": 35
+      },
+      "scene": "walk",
+      "screen_text": "",
+      "final_pos": {
+        "map_id": 1,
+        "x": 21,
+        "y": 35
+      },
+      "steps_used": 9
+    },
+    "observations": [
+      {
+        "step": 1,
+        "place": {
+          "map_id": 1,
+          "x": 20,
+          "y": 28
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 2,
+        "place": {
+          "map_id": 1,
+          "x": 20,
+          "y": 29
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 3,
+        "place": {
+          "map_id": 1,
+          "x": 20,
+          "y": 30
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 4,
+        "place": {
+          "map_id": 1,
+          "x": 20,
+          "y": 31
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 5,
+        "place": {
+          "map_id": 1,
+          "x": 21,
+          "y": 31
+        },
+        "facing": "east",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 6,
+        "place": {
+          "map_id": 1,
+          "x": 21,
+          "y": 32
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 7,
+        "place": {
+          "map_id": 1,
+          "x": 21,
+          "y": 33
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 8,
+        "place": {
+          "map_id": 1,
+          "x": 21,
+          "y": 34
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 9,
+        "place": {
+          "map_id": 1,
+          "x": 21,
+          "y": 35
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      }
+    ]
+  },
+  "enter_route1": {
+    "name": "walk_to_adjacent",
+    "args": {
+      "direction": "south"
+    },
+    "code": "map_changed",
+    "before": null,
+    "after": {
+      "map_id": 12,
+      "x": 11,
+      "y": 0
+    },
+    "data": {
+      "pos": {
+        "map_id": 12,
+        "x": 11,
+        "y": 0
+      },
+      "scene": "walk",
+      "screen_text": "",
+      "map_id": 12,
+      "final_pos": {
+        "map_id": 12,
+        "x": 11,
+        "y": 0
+      },
+      "entered_grass": false
+    },
+    "observations": [
+      {
+        "step": 1,
+        "place": {
+          "map_id": 12,
+          "x": 11,
+          "y": 0
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      }
+    ]
+  },
+  "route1_to_pallet_segments": [
+    {
+      "name": "walk_to",
+      "args": {
+        "x": 15,
+        "y": 20,
+        "max_steps": 180
+      },
+      "code": "ok",
+      "before": null,
+      "after": {
+        "map_id": 12,
+        "x": 15,
+        "y": 20
+      },
+      "data": {
+        "pos": {
+          "map_id": 12,
+          "x": 15,
+          "y": 20
+        },
+        "scene": "walk",
+        "screen_text": "",
+        "final_pos": {
+          "map_id": 12,
+          "x": 15,
+          "y": 20
+        },
+        "steps_used": 22
+      },
+      "observations": [
+        {
+          "step": 1,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 1
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 2,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 2
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 3,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 3
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 4,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 4
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 5,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 6
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 6,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 7
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 7,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 8
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 8,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 9
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 9,
+          "place": {
+            "map_id": 12,
+            "x": 12,
+            "y": 9
+          },
+          "facing": "east",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 10,
+          "place": {
+            "map_id": 12,
+            "x": 13,
+            "y": 9
+          },
+          "facing": "east",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 11,
+          "place": {
+            "map_id": 12,
+            "x": 14,
+            "y": 9
+          },
+          "facing": "east",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 12,
+          "place": {
+            "map_id": 12,
+            "x": 14,
+            "y": 10
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 13,
+          "place": {
+            "map_id": 12,
+            "x": 14,
+            "y": 11
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 14,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 11
+          },
+          "facing": "east",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 15,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 12
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 16,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 13
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 17,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 14
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 18,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 15
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 19,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 16
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 20,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 17
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 21,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 18
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 22,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 20
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        }
+      ]
+    },
+    {
+      "name": "walk_to",
+      "args": {
+        "x": 15,
+        "y": 26,
+        "max_steps": 180
+      },
+      "code": "ok",
+      "before": null,
+      "after": {
+        "map_id": 12,
+        "x": 15,
+        "y": 26
+      },
+      "data": {
+        "pos": {
+          "map_id": 12,
+          "x": 15,
+          "y": 26
+        },
+        "scene": "walk",
+        "screen_text": "",
+        "final_pos": {
+          "map_id": 12,
+          "x": 15,
+          "y": 26
+        },
+        "steps_used": 6
+      },
+      "observations": [
+        {
+          "step": 1,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 21
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 2,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 22
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 3,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 23
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 4,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 24
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 5,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 25
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 6,
+          "place": {
+            "map_id": 12,
+            "x": 15,
+            "y": 26
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        }
+      ]
+    },
+    {
+      "name": "walk_to",
+      "args": {
+        "x": 11,
+        "y": 26,
+        "max_steps": 180
+      },
+      "code": "ok",
+      "before": null,
+      "after": {
+        "map_id": 12,
+        "x": 11,
+        "y": 26
+      },
+      "data": {
+        "pos": {
+          "map_id": 12,
+          "x": 11,
+          "y": 26
+        },
+        "scene": "walk",
+        "screen_text": "",
+        "final_pos": {
+          "map_id": 12,
+          "x": 11,
+          "y": 26
+        },
+        "steps_used": 4
+      },
+      "observations": [
+        {
+          "step": 1,
+          "place": {
+            "map_id": 12,
+            "x": 14,
+            "y": 26
+          },
+          "facing": "west",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 2,
+          "place": {
+            "map_id": 12,
+            "x": 13,
+            "y": 26
+          },
+          "facing": "west",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 3,
+          "place": {
+            "map_id": 12,
+            "x": 12,
+            "y": 26
+          },
+          "facing": "west",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 4,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 26
+          },
+          "facing": "west",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        }
+      ]
+    },
+    {
+      "name": "walk_to",
+      "args": {
+        "x": 13,
+        "y": 33,
+        "max_steps": 180
+      },
+      "code": "map_changed",
+      "before": null,
+      "after": {
+        "map_id": 0,
+        "x": 11,
+        "y": 0
+      },
+      "data": {
+        "pos": {
+          "map_id": 0,
+          "x": 11,
+          "y": 0
+        },
+        "scene": "walk",
+        "screen_text": "",
+        "final_pos": {
+          "map_id": 0,
+          "x": 11,
+          "y": 0
+        },
+        "steps_used": 9,
+        "map_id": 0
+      },
+      "observations": [
+        {
+          "step": 1,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 28
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 2,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 29
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 3,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 30
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 4,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 31
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 5,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 32
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 6,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 33
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 7,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 34
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 8,
+          "place": {
+            "map_id": 12,
+            "x": 11,
+            "y": 35
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        },
+        {
+          "step": 9,
+          "place": {
+            "map_id": 0,
+            "x": 11,
+            "y": 0
+          },
+          "facing": "south",
+          "scene": "walk",
+          "overlay": "none",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "screen": "",
+          "ram": {
+            "in_battle": false,
+            "money": 2000,
+            "bag": [
+              {
+                "item_id": 20,
+                "quantity": 1
+              },
+              {
+                "item_id": 4,
+                "quantity": 4
+              }
+            ],
+            "party": [
+              {
+                "species": 153,
+                "level": 7,
+                "hp": 25,
+                "max_hp": 25,
+                "status": "ok"
+              },
+              {
+                "species": 36,
+                "level": 3,
+                "hp": 15,
+                "max_hp": 15,
+                "status": "ok"
+              }
+            ]
+          },
+          "facing_object": null,
+          "battle_status": null,
+          "settled": true
+        }
+      ]
+    }
+  ],
+  "pallet_warps": {
+    "pos": {
+      "map_id": 0,
+      "x": 11,
+      "y": 0
+    },
+    "warp_count": 3,
+    "warp_rows_y_x_destwarp_destmap": [
+      [
+        5,
+        5,
+        0,
+        37
+      ],
+      [
+        5,
+        13,
+        0,
+        39
+      ],
+      [
+        11,
+        12,
+        1,
+        40
+      ]
+    ],
+    "terrain": {
+      "cells": [
+        "###GG#####",
+        "..#GG#....",
+        "..#GG#....",
+        "..#GG#....",
+        "..#GG#....",
+        "###GG#####",
+        "..........",
+        "#....####.",
+        "#....####."
+      ],
+      "map_id": 0,
+      "player_x": 11,
+      "player_y": 0,
+      "facing": "south",
+      "ambiguous_cells": 0
+    }
+  },
+  "enter_lab": {
+    "name": "walk_to",
+    "args": {
+      "x": 12,
+      "y": 11,
+      "max_steps": 180
+    },
+    "code": "map_changed",
+    "before": null,
+    "after": {
+      "map_id": 40,
+      "x": 5,
+      "y": 11
+    },
+    "data": {
+      "pos": {
+        "map_id": 40,
+        "x": 5,
+        "y": 11
+      },
+      "scene": "walk",
+      "screen_text": "",
+      "final_pos": {
+        "map_id": 40,
+        "x": 5,
+        "y": 11
+      },
+      "steps_used": 18,
+      "map_id": 40
+    },
+    "observations": [
+      {
+        "step": 1,
+        "place": {
+          "map_id": 0,
+          "x": 11,
+          "y": 1
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 2,
+        "place": {
+          "map_id": 0,
+          "x": 11,
+          "y": 2
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 3,
+        "place": {
+          "map_id": 0,
+          "x": 11,
+          "y": 3
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 4,
+        "place": {
+          "map_id": 0,
+          "x": 11,
+          "y": 4
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": {
+          "kind": "招牌",
+          "place": {
+            "map_id": 0,
+            "x": 11,
+            "y": 5
+          }
+        },
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 5,
+        "place": {
+          "map_id": 0,
+          "x": 10,
+          "y": 4
+        },
+        "facing": "west",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 6,
+        "place": {
+          "map_id": 0,
+          "x": 10,
+          "y": 5
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 7,
+        "place": {
+          "map_id": 0,
+          "x": 10,
+          "y": 6
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 8,
+        "place": {
+          "map_id": 0,
+          "x": 10,
+          "y": 7
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 9,
+        "place": {
+          "map_id": 0,
+          "x": 9,
+          "y": 7
+        },
+        "facing": "west",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 10,
+        "place": {
+          "map_id": 0,
+          "x": 9,
+          "y": 8
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 11,
+        "place": {
+          "map_id": 0,
+          "x": 9,
+          "y": 9
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 12,
+        "place": {
+          "map_id": 0,
+          "x": 9,
+          "y": 10
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 13,
+        "place": {
+          "map_id": 0,
+          "x": 9,
+          "y": 11
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 14,
+        "place": {
+          "map_id": 0,
+          "x": 9,
+          "y": 12
+        },
+        "facing": "south",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 15,
+        "place": {
+          "map_id": 0,
+          "x": 10,
+          "y": 12
+        },
+        "facing": "east",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 16,
+        "place": {
+          "map_id": 0,
+          "x": 11,
+          "y": 12
+        },
+        "facing": "east",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 17,
+        "place": {
+          "map_id": 0,
+          "x": 12,
+          "y": 12
+        },
+        "facing": "east",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      },
+      {
+        "step": 18,
+        "place": {
+          "map_id": 40,
+          "x": 5,
+          "y": 11
+        },
+        "facing": "north",
+        "scene": "walk",
+        "overlay": "none",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "screen": "",
+        "ram": {
+          "in_battle": false,
+          "money": 2000,
+          "bag": [
+            {
+              "item_id": 20,
+              "quantity": 1
+            },
+            {
+              "item_id": 4,
+              "quantity": 4
+            }
+          ],
+          "party": [
+            {
+              "species": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ]
+        },
+        "facing_object": null,
+        "battle_status": null,
+        "settled": true
+      }
+    ]
+  },
+  "end": {
+    "screen": "",
+    "dialog_text": "",
+    "options": [],
+    "cursor": "",
+    "map_id": 40,
+    "x": 5,
+    "y": 11,
+    "scene": "walk",
+    "money": 2000,
+    "bag": {
+      "POTION": 1,
+      "POKé BALL": 4
+    },
+    "bag_raw": [
+      [
+        20,
+        1
+      ],
+      [
+        4,
+        4
+      ]
+    ],
+    "party": [
+      {
+        "species_id": 153,
+        "level": 7,
+        "hp": 25,
+        "max_hp": 25,
+        "status": "ok"
+      },
+      {
+        "species_id": 36,
+        "level": 3,
+        "hp": 15,
+        "max_hp": 15,
+        "status": "ok"
+      }
+    ],
+    "in_battle": false,
+    "enemy_hp": 15,
+    "enemy_max_hp": 15,
+    "enemy_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_max_hp_bytes": [
+      0,
+      15
+    ],
+    "enemy_level": 3
+  }
+}

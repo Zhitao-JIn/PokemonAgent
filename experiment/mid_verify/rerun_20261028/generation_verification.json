@@ -1,0 +1,46 @@
+{
+  "m3_sha256": "6d936589a796280a4f8db78f961d1b2021a4cdf618363dd83d50c6e8de26c3b9",
+  "m3_party_hp": [
+    12,
+    25
+  ],
+  "m3_battle_cache_hp": [
+    12,
+    25
+  ],
+  "m3_battle_menu_view": [
+    12,
+    25
+  ],
+  "m3_screen_hp_line": [
+    "·······    12/ 25·"
+  ],
+  "m3_hud_bar_tiles_row9_col12_17": [
+    "0x6B",
+    "0x6B",
+    "0x6A",
+    "0x63",
+    "0x63",
+    "0x63"
+  ],
+  "m3_hud_number_tiles_row10_col12_14": [
+    "0xF7",
+    "0xF8",
+    "0xF3"
+  ],
+  "other_state_hashes_match_head": true,
+  "samples_jsonl_matches_only_m3_hash_update": true,
+  "samples_jsonl_sha256_repeat": [
+    "58402304d3f124832a835223d3afe2ac7d5d70ce3ebab7c6df30b17a4b1c867a",
+    "58402304d3f124832a835223d3afe2ac7d5d70ce3ebab7c6df30b17a4b1c867a"
+  ],
+  "revision_json_sha256_repeat": [
+    "d9db4a66cf6f093506dbee425728e3aa2488f51f1bcc93271fcef8a82275a268",
+    "d9db4a66cf6f093506dbee425728e3aa2488f51f1bcc93271fcef8a82275a268"
+  ],
+  "loader_count": 5,
+  "loader_check": "passed",
+  "validate_tiers": "passed",
+  "validate_start": "passed",
+  "run_arguments_goals": 2
+}

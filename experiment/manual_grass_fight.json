@@ -1,0 +1,15 @@
+{
+  "models": {
+    "text": {"model": "deepseek-flash"},
+    "judge": {"model": "deepseek-flash"},
+    "verify": {"model": "deepseek-flash"},
+    "plan": {"model": "deepseek-flash"}
+  },
+  "budget": {"task_max_steps": 19},
+  "review": {"mode": "both", "link_url": "ws://127.0.0.1:8765"},
+  "services": {
+    "world_server_url": "http://127.0.0.1:8767",
+    "memory_server_url": "http://127.0.0.1:8766"
+  },
+  "paths": {"runs_root": "eval_results/manual-grass-fight"}
+}

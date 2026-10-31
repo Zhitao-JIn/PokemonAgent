@@ -1,0 +1,176 @@
+[
+  [
+    {
+      "stage": "enter_mart",
+      "result": "map_changed",
+      "map_id": 42,
+      "x": 3,
+      "y": 7,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "Hey! You came from PALLET TOWN?"
+    },
+    {
+      "stage": "clerk_dialogue_page_1",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "You know PROF. OAK, right?"
+    },
+    {
+      "stage": "clerk_dialogue_page_2",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "His order came in. Will you take it"
+    },
+    {
+      "stage": "clerk_dialogue_page_3",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "Will you take it to him?"
+    }
+  ],
+  [
+    {
+      "stage": "enter_mart",
+      "result": "map_changed",
+      "map_id": 42,
+      "x": 3,
+      "y": 7,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "Hey! You came from PALLET TOWN?"
+    },
+    {
+      "stage": "clerk_dialogue_page_1",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "You know PROF. OAK, right?"
+    },
+    {
+      "stage": "clerk_dialogue_page_2",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "His order came in. Will you take it"
+    },
+    {
+      "stage": "clerk_dialogue_page_3",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "scene": "shop",
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": 0,
+      "in_battle": 0,
+      "dialog_text": "Will you take it to him?"
+    }
+  ]
+]

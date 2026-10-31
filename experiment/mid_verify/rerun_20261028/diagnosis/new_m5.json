@@ -1,0 +1,6024 @@
+{
+  "oracle": {
+    "initial": {
+      "screen": "",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "map_id": 1,
+      "x": 20,
+      "y": 26,
+      "scene": "walk",
+      "money": 2000,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4
+      },
+      "bag_raw": [
+        [
+          20,
+          1
+        ],
+        [
+          4,
+          4
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "PSN"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 15,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3
+    },
+    "calls": [
+      {
+        "name": "walk_to",
+        "args": {
+          "x": 29,
+          "y": 19,
+          "max_steps": 120
+        },
+        "code": "map_changed",
+        "ok": false,
+        "before": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "walk",
+          "money": 2000,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 42,
+          "x": 3,
+          "y": 7,
+          "scene": "shop",
+          "money": 2000,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 11,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "pos": {
+            "map_id": 42,
+            "x": 3,
+            "y": 7
+          },
+          "scene": "shop",
+          "screen_text": "",
+          "final_pos": {
+            "map_id": 42,
+            "x": 3,
+            "y": 7
+          },
+          "steps_used": 16,
+          "map_id": 42
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 25
+            },
+            "facing": "north",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 24
+            },
+            "facing": "north",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 14,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 23
+            },
+            "facing": "north",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 14,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 22
+            },
+            "facing": "north",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 14,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 5,
+            "place": {
+              "map_id": 1,
+              "x": 21,
+              "y": 22
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 14,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 6,
+            "place": {
+              "map_id": 1,
+              "x": 21,
+              "y": 21
+            },
+            "facing": "north",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 13,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 7,
+            "place": {
+              "map_id": 1,
+              "x": 22,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 13,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 8,
+            "place": {
+              "map_id": 1,
+              "x": 23,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 13,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 9,
+            "place": {
+              "map_id": 1,
+              "x": 24,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 13,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 10,
+            "place": {
+              "map_id": 1,
+              "x": 25,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 12,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 11,
+            "place": {
+              "map_id": 1,
+              "x": 26,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 12,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 12,
+            "place": {
+              "map_id": 1,
+              "x": 27,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 12,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 13,
+            "place": {
+              "map_id": 1,
+              "x": 28,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 12,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 14,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 21
+            },
+            "facing": "east",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 15,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 20
+            },
+            "facing": "north",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": {
+              "kind": "门",
+              "place": {
+                "map_id": 1,
+                "x": 29,
+                "y": 19
+              }
+            },
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 16,
+            "place": {
+              "map_id": 42,
+              "x": 3,
+              "y": 7
+            },
+            "facing": "north",
+            "scene": "shop",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "up",
+          "up",
+          "up",
+          "up",
+          "right",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "up",
+          "up"
+        ],
+        "call_count": 1,
+        "frames": 0,
+        "settled_false": []
+      },
+      {
+        "name": "buy_item",
+        "args": {
+          "item": "ANTIDOTE",
+          "count": 1
+        },
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 42,
+          "x": 3,
+          "y": 7,
+          "scene": "shop",
+          "money": 2000,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 11,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥1900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+          "dialog_text": "Is there anything else I can do?",
+          "options": [
+            "BUY",
+            "SELL",
+            "QUIT"
+          ],
+          "cursor": "BUY",
+          "map_id": 42,
+          "x": 2,
+          "y": 5,
+          "scene": "shop_items",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 11,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "item": "ANTIDOTE",
+          "count": 1,
+          "spent": 100,
+          "remaining_money": 1900,
+          "stock": 1
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Take your time.",
+            "options": [
+              "POKé BALL",
+              "ANTIDOTE",
+              "PARLYZ HEAL",
+              "BURN HEAL"
+            ],
+            "cursor": "POKé BALL",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Take your time.",
+            "options": [
+              "POKé BALL",
+              "ANTIDOTE",
+              "PARLYZ HEAL",
+              "BURN HEAL"
+            ],
+            "cursor": "ANTIDOTE",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │ POKé BALL    │\n│ QU│         ¥200 │\n└───│▶ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Take your time.",
+            "options": [],
+            "cursor": "",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │ POKé BALL    │\n│ QU│         ¥200 │\n└───│▷ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───────────┐\n····│ B│×01    ¥100│\n····│  └───────────┘\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "ANTIDOTE? That will be",
+            "options": [],
+            "cursor": "",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │ POKé BALL    │\n│ QU│         ¥200 │\n└───│▷ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───────────┐\n····│ B│×01    ¥100│\n····│  └───────────┘\n┌──────────────────┐\n│                  │\n│ANTIDOTE?         │\n│                  │\n│That will be     ▼│\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 5,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "That will be ¥100. OK?",
+            "options": [
+              "YES",
+              "NO"
+            ],
+            "cursor": "YES",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥2000│\n│   ┌──────────────┐\n│ SE│              │\n│   │ POKé BALL    │\n│ QU│         ¥200 │\n└───│▷ANTIDOTE     │\n····│         ┌────┐\n····│ PARLYZ H│▶YES│\n····│  ┌──────│    │\n····│ B│×01   │ NO │\n····│  └──────└────┘\n┌──────────────────┐\n│                  │\n│That will be      │\n│                  │\n│¥100. OK?         │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 2000,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 6,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Here you are! Thank you!",
+            "options": [],
+            "cursor": "",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1900│\n│   ┌──────└───────┘\n│ SE│              │\n│   │ POKé BALL    │\n│ QU│         ¥200 │\n└───│▷ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│  ┌───────────┐\n····│ B│×01    ¥100│\n····│  └───────────┘\n┌──────────────────┐\n│                  │\n│Here you are!     │\n│                  │\n│Thank you!       ▼│\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 7,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Take your time.",
+            "options": [
+              "POKé BALL",
+              "ANTIDOTE",
+              "PARLYZ HEAL",
+              "BURN HEAL"
+            ],
+            "cursor": "POKé BALL",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▷BUY     ││  ¥1900│\n│   ┌──────────────┐\n│ SE│              │\n│   │▶POKé BALL    │\n│ QU│         ¥200 │\n└───│ ANTIDOTE     │\n····│         ¥100 │\n····│ PARLYZ HEAL  │\n····│         ¥200 │\n····│ BURN HEAL    │\n····│         ¥250 │\n┌───└──────────────┘\n│                  │\n│Take your time.   │\n│                  │\n│                  │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 8,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Is there anything else I can do?",
+            "options": [
+              "BUY",
+              "SELL",
+              "QUIT"
+            ],
+            "cursor": "BUY",
+            "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥1900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "left",
+          "up",
+          "up",
+          "left",
+          "a",
+          "a",
+          "down",
+          "a",
+          "a",
+          "a",
+          "a",
+          "b",
+          "b"
+        ],
+        "call_count": 2,
+        "frames": 0,
+        "settled_false": []
+      },
+      {
+        "name": "shop_quit",
+        "args": {},
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥1900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+          "dialog_text": "Is there anything else I can do?",
+          "options": [
+            "BUY",
+            "SELL",
+            "QUIT"
+          ],
+          "cursor": "BUY",
+          "map_id": 42,
+          "x": 2,
+          "y": 5,
+          "scene": "shop_items",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 11,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 42,
+          "x": 2,
+          "y": 5,
+          "scene": "shop",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 11,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "pos": {
+            "map_id": 42,
+            "x": 2,
+            "y": 5
+          },
+          "scene": "shop_items",
+          "screen_text": "",
+          "status": "done",
+          "reason": "",
+          "summary": "离开买卖菜单",
+          "steps": [
+            {
+              "key": "down",
+              "frames": 28,
+              "expect": "主菜单光标 → 2",
+              "actual": "▶SELL；Is there anything else I can do?",
+              "ok": true
+            },
+            {
+              "key": "down",
+              "frames": 28,
+              "expect": "主菜单光标 → 2",
+              "actual": "▶QUIT；Is there anything else I can do?",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 44,
+              "expect": "离开买卖菜单",
+              "actual": "Thank you!",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 24,
+              "expect": "离开买卖菜单",
+              "actual": "Thank you!",
+              "ok": false
+            },
+            {
+              "key": "a",
+              "frames": 48,
+              "expect": "离开买卖菜单",
+              "actual": "（屏上没有文字）",
+              "ok": true
+            }
+          ]
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Is there anything else I can do?",
+            "options": [
+              "BUY",
+              "SELL",
+              "QUIT"
+            ],
+            "cursor": "SELL",
+            "screen": "┌─────────┐┌─MONEY─┐\n│ BUY     ││  ¥1900│\n│         │└───────┘\n│▶SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "choice",
+            "dialog_text": "Is there anything else I can do?",
+            "options": [
+              "BUY",
+              "SELL",
+              "QUIT"
+            ],
+            "cursor": "QUIT",
+            "screen": "┌─────────┐┌─MONEY─┐\n│ BUY     ││  ¥1900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│▶QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop_items",
+            "overlay": "none",
+            "dialog_text": "Thank you!",
+            "options": [],
+            "cursor": "",
+            "screen": "┌─────────┐┌─MONEY─┐\n│ BUY     ││  ¥1900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│▷QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Thank you!        │\n│                  │\n│                  │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 42,
+              "x": 2,
+              "y": 5
+            },
+            "facing": "west",
+            "scene": "shop",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 11,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "down",
+          "down",
+          "a",
+          "a"
+        ],
+        "call_count": 1,
+        "frames": 172,
+        "settled_false": []
+      },
+      {
+        "name": "exit_map",
+        "args": {
+          "target_warp": -1
+        },
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 42,
+          "x": 2,
+          "y": 5,
+          "scene": "shop",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 11,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 1,
+          "x": 29,
+          "y": 20,
+          "scene": "walk",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 10,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "pos": {
+            "map_id": 1,
+            "x": 29,
+            "y": 20
+          },
+          "scene": "walk",
+          "screen_text": "",
+          "dir": "down",
+          "to_map": 1
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 20
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 10,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "right",
+          "down",
+          "down",
+          "down"
+        ],
+        "call_count": 1,
+        "frames": 0,
+        "settled_false": []
+      },
+      {
+        "name": "walk_to",
+        "args": {
+          "x": 20,
+          "y": 26,
+          "max_steps": 120
+        },
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 1,
+          "x": 29,
+          "y": 20,
+          "scene": "walk",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 10,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "walk",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 7,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "pos": {
+            "map_id": 1,
+            "x": 20,
+            "y": 26
+          },
+          "scene": "walk",
+          "screen_text": "",
+          "final_pos": {
+            "map_id": 1,
+            "x": 20,
+            "y": 26
+          },
+          "steps_used": 15
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 21
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 10,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 22
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 10,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 23
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 10,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 24
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 9,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 5,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 25
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 9,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 6,
+            "place": {
+              "map_id": 1,
+              "x": 29,
+              "y": 26
+            },
+            "facing": "south",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 9,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 7,
+            "place": {
+              "map_id": 1,
+              "x": 28,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 9,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 8,
+            "place": {
+              "map_id": 1,
+              "x": 27,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 8,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 9,
+            "place": {
+              "map_id": 1,
+              "x": 26,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 8,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 10,
+            "place": {
+              "map_id": 1,
+              "x": 25,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 8,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 11,
+            "place": {
+              "map_id": 1,
+              "x": 24,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 8,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 12,
+            "place": {
+              "map_id": 1,
+              "x": 23,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 13,
+            "place": {
+              "map_id": 1,
+              "x": 22,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 14,
+            "place": {
+              "map_id": 1,
+              "x": 21,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 15,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "down",
+          "down",
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "call_count": 1,
+        "frames": 0,
+        "settled_false": []
+      },
+      {
+        "name": "open_menu_to",
+        "args": {
+          "target": "ITEM"
+        },
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "",
+          "dialog_text": "",
+          "options": [],
+          "cursor": "",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "walk",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 7,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POTION       │\n····│         × 1  │\n····│ POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "dialog_text": "",
+          "options": [
+            "POTION",
+            "POKé BALL",
+            "ANTIDOTE",
+            "CANCEL"
+          ],
+          "cursor": "POTION",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "bag",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 7,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "scene": "bag",
+          "target": "ITEM"
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "start_menu",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "POKéDEX",
+              "POKéMON",
+              "ITEM",
+              "RED",
+              "SAVE",
+              "OPTION",
+              "EXIT"
+            ],
+            "cursor": "POKéDEX",
+            "screen": "··········┌────────┐\n··········│        │\n··········│▶POKéDEX│\n··········│        │\n··········│ POKéMON│\n··········│        │\n··········│ ITEM   │\n··········│        │\n··········│ RED    │\n··········│        │\n··········│ SAVE   │\n··········│        │\n··········│ OPTION │\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "start_menu",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "POKéDEX",
+              "POKéMON",
+              "ITEM",
+              "RED",
+              "SAVE",
+              "OPTION",
+              "EXIT"
+            ],
+            "cursor": "POKéMON",
+            "screen": "··········┌────────┐\n··········│        │\n··········│ POKéDEX│\n··········│        │\n··········│▶POKéMON│\n··········│        │\n··········│ ITEM   │\n··········│        │\n··········│ RED    │\n··········│        │\n··········│ SAVE   │\n··········│        │\n··········│ OPTION │\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "start_menu",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "POKéDEX",
+              "POKéMON",
+              "ITEM",
+              "RED",
+              "SAVE",
+              "OPTION",
+              "EXIT"
+            ],
+            "cursor": "ITEM",
+            "screen": "··········┌────────┐\n··········│        │\n··········│ POKéDEX│\n··········│        │\n··········│ POKéMON│\n··········│        │\n··········│▶ITEM   │\n··········│        │\n··········│ RED    │\n··········│        │\n··········│ SAVE   │\n··········│        │\n··········│ OPTION │\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "POTION",
+              "POKé BALL",
+              "ANTIDOTE",
+              "CANCEL"
+            ],
+            "cursor": "POTION",
+            "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POTION       │\n····│         × 1  │\n····│ POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "start",
+          "down",
+          "down",
+          "a"
+        ],
+        "call_count": 1,
+        "frames": 0,
+        "settled_false": []
+      },
+      {
+        "name": "bag_use",
+        "args": {
+          "item": "POTION",
+          "pokemon": "PIDGEY"
+        },
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POTION       │\n····│         × 1  │\n····│ POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "dialog_text": "",
+          "options": [
+            "POTION",
+            "POKé BALL",
+            "ANTIDOTE",
+            "CANCEL"
+          ],
+          "cursor": "POTION",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "bag",
+          "money": 1900,
+          "bag": {
+            "POTION": 1,
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              20,
+              1
+            ],
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 7,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "dialog_text": "",
+          "options": [
+            "POKé BALL",
+            "ANTIDOTE",
+            "CANCEL"
+          ],
+          "cursor": "POKé BALL",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "bag",
+          "money": 1900,
+          "bag": {
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "pos": {
+            "map_id": 1,
+            "x": 20,
+            "y": 26
+          },
+          "scene": "bag",
+          "screen_text": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "status": "done",
+          "reason": "",
+          "summary": "用 POTION（对 PIDGEY）：HP 7→15，状态 PSN；回到背包列表",
+          "steps": [
+            {
+              "key": "a",
+              "frames": 28,
+              "expect": "选 POTION",
+              "actual": "▶USE",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 24,
+              "expect": "USE / TOSS 子菜单出现",
+              "actual": "▶USE",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 48,
+              "expect": "选 USE",
+              "actual": "▶BULBASAUR；Use item on which POKéMON?",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 24,
+              "expect": "选对象的队伍列表出现",
+              "actual": "▶BULBASAUR；Use item on which POKéMON?",
+              "ok": true
+            },
+            {
+              "key": "down",
+              "frames": 28,
+              "expect": "队伍光标（PIDGEY） → 1",
+              "actual": "▶PIDGEY；Use item on which POKéMON?",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 100,
+              "expect": "选 PIDGEY",
+              "actual": "PIDGEY recovered by 8!",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 28,
+              "expect": "推进文字",
+              "actual": "（屏上没有文字）",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 336,
+              "expect": "推进文字",
+              "actual": "▶POKé BALL",
+              "ok": true
+            }
+          ]
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "USE",
+              "TOSS"
+            ],
+            "cursor": "USE",
+            "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▷POTION       │\n····│         × 1  │\n····│ POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL ┌─────┐\n····│        │▶USE │\n····└────────│     │\n··········│  │ TOSS│\n··········│ E└─────┘\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "Use item on which POKéMON?",
+            "options": [
+              "BULBASAUR",
+              "PIDGEY"
+            ],
+            "cursor": "BULBASAUR",
+            "screen": "   BULBASAUR :L7\n▶   HP:[██████] 25/ 25\n   PIDGEY    :L3  PSN\n    HP:[██▊   ]  7/ 15\n\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│Use item on which │\n│                  │\n│POKéMON?          │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "Use item on which POKéMON?",
+            "options": [
+              "BULBASAUR",
+              "PIDGEY"
+            ],
+            "cursor": "PIDGEY",
+            "screen": "   BULBASAUR :L7\n    HP:[██████] 25/ 25\n   PIDGEY    :L3  PSN\n▶   HP:[██▊   ]  7/ 15\n\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│Use item on which │\n│                  │\n│POKéMON?          │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 20,
+                  "quantity": 1
+                },
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 7,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "party",
+            "overlay": "dialog",
+            "dialog_text": "PIDGEY recovered by 8!",
+            "options": [],
+            "cursor": "",
+            "screen": "   BULBASAUR :L7\n    HP:[██████] 25/ 25\n   PIDGEY    :L3  PSN\n    HP:[██████] 15/ 15\n\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│PIDGEY            │\n│                  │\n│recovered by 8!   │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 5,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "a",
+          "a",
+          "down",
+          "a",
+          "a"
+        ],
+        "call_count": 1,
+        "frames": 616,
+        "settled_false": []
+      },
+      {
+        "name": "bag_use",
+        "args": {
+          "item": "ANTIDOTE",
+          "pokemon": "PIDGEY"
+        },
+        "code": "ok",
+        "ok": true,
+        "before": {
+          "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "dialog_text": "",
+          "options": [
+            "POKé BALL",
+            "ANTIDOTE",
+            "CANCEL"
+          ],
+          "cursor": "POKé BALL",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "bag",
+          "money": 1900,
+          "bag": {
+            "POKé BALL": 4,
+            "ANTIDOTE": 1
+          },
+          "bag_raw": [
+            [
+              4,
+              4
+            ],
+            [
+              11,
+              1
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "PSN"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "after": {
+          "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "dialog_text": "",
+          "options": [
+            "POKé BALL",
+            "CANCEL"
+          ],
+          "cursor": "POKé BALL",
+          "map_id": 1,
+          "x": 20,
+          "y": 26,
+          "scene": "bag",
+          "money": 1900,
+          "bag": {
+            "POKé BALL": 4
+          },
+          "bag_raw": [
+            [
+              4,
+              4
+            ]
+          ],
+          "party": [
+            {
+              "species_id": 153,
+              "level": 7,
+              "hp": 25,
+              "max_hp": 25,
+              "status": "ok"
+            },
+            {
+              "species_id": 36,
+              "level": 3,
+              "hp": 15,
+              "max_hp": 15,
+              "status": "ok"
+            }
+          ],
+          "in_battle": false,
+          "enemy_hp": 15,
+          "enemy_max_hp": 15,
+          "enemy_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_max_hp_bytes": [
+            0,
+            15
+          ],
+          "enemy_level": 3
+        },
+        "data": {
+          "pos": {
+            "map_id": 1,
+            "x": 20,
+            "y": 26
+          },
+          "scene": "bag",
+          "screen_text": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+          "status": "done",
+          "reason": "",
+          "summary": "用 ANTIDOTE（对 PIDGEY）：HP 15→15，状态 ok；回到背包列表",
+          "steps": [
+            {
+              "key": "down",
+              "frames": 28,
+              "expect": "列表光标（ANTIDOTE） → 1",
+              "actual": "▶ANTIDOTE",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 28,
+              "expect": "选 ANTIDOTE",
+              "actual": "▶USE",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 24,
+              "expect": "USE / TOSS 子菜单出现",
+              "actual": "▶USE",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 48,
+              "expect": "选 USE",
+              "actual": "▶PIDGEY；Use item on which POKéMON?",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 24,
+              "expect": "选对象的队伍列表出现",
+              "actual": "▶PIDGEY；Use item on which POKéMON?",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 52,
+              "expect": "选 PIDGEY",
+              "actual": "PIDGEY was cured of poison!",
+              "ok": true
+            },
+            {
+              "key": "a",
+              "frames": 28,
+              "expect": "推进文字",
+              "actual": "（屏上没有文字）",
+              "ok": true
+            },
+            {
+              "key": "",
+              "frames": 336,
+              "expect": "推进文字",
+              "actual": "▶POKé BALL",
+              "ok": true
+            }
+          ]
+        },
+        "observations": [
+          {
+            "step": 1,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "POKé BALL",
+              "ANTIDOTE",
+              "CANCEL"
+            ],
+            "cursor": "ANTIDOTE",
+            "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│ POKé BALL    │\n····│         × 4  │\n····│▶ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 2,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "",
+            "options": [
+              "USE",
+              "TOSS"
+            ],
+            "cursor": "USE",
+            "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│ POKé BALL    │\n····│         × 4  │\n····│▷ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····│        ┌─────┐\n····│        │▶USE │\n····└────────│     │\n··········│  │ TOSS│\n··········│ E└─────┘\n··········└────────┘\n····················\n····················",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 3,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "bag",
+            "overlay": "choice",
+            "dialog_text": "Use item on which POKéMON?",
+            "options": [
+              "BULBASAUR",
+              "PIDGEY"
+            ],
+            "cursor": "PIDGEY",
+            "screen": "   BULBASAUR :L7\n    HP:[██████] 25/ 25\n   PIDGEY    :L3  PSN\n▶   HP:[██████] 15/ 15\n\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│Use item on which │\n│                  │\n│POKéMON?          │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                },
+                {
+                  "item_id": 11,
+                  "quantity": 1
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "PSN"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 4,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "party",
+            "overlay": "dialog",
+            "dialog_text": "PIDGEY was cured of poison!",
+            "options": [],
+            "cursor": "",
+            "screen": "   BULBASAUR :L7\n    HP:[██████] 25/ 25\n   PIDGEY    :L3\n    HP:[██████] 15/ 15\n\n\n\n\n\n\n\n\n┌──────────────────┐\n│                  │\n│PIDGEY was        │\n│                  │\n│cured of poison!  │\n└──────────────────┘",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "ok"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          },
+          {
+            "step": 5,
+            "place": {
+              "map_id": 1,
+              "x": 20,
+              "y": 26
+            },
+            "facing": "west",
+            "scene": "walk",
+            "overlay": "none",
+            "dialog_text": "",
+            "options": [],
+            "cursor": "",
+            "screen": "",
+            "ram": {
+              "in_battle": false,
+              "money": 1900,
+              "bag": [
+                {
+                  "item_id": 4,
+                  "quantity": 4
+                }
+              ],
+              "party": [
+                {
+                  "species": 153,
+                  "level": 7,
+                  "hp": 25,
+                  "max_hp": 25,
+                  "status": "ok"
+                },
+                {
+                  "species": 36,
+                  "level": 3,
+                  "hp": 15,
+                  "max_hp": 15,
+                  "status": "ok"
+                }
+              ]
+            },
+            "facing_object": null,
+            "battle_status": null,
+            "settled": true
+          }
+        ],
+        "calls": [],
+        "keys": [
+          "down",
+          "a",
+          "a",
+          "a",
+          "a"
+        ],
+        "call_count": 1,
+        "frames": 568,
+        "settled_false": []
+      }
+    ],
+    "final": {
+      "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+      "dialog_text": "",
+      "options": [
+        "POKé BALL",
+        "CANCEL"
+      ],
+      "cursor": "POKé BALL",
+      "map_id": 1,
+      "x": 20,
+      "y": 26,
+      "scene": "bag",
+      "money": 1900,
+      "bag": {
+        "POKé BALL": 4
+      },
+      "bag_raw": [
+        [
+          4,
+          4
+        ]
+      ],
+      "party": [
+        {
+          "species_id": 153,
+          "level": 7,
+          "hp": 25,
+          "max_hp": 25,
+          "status": "ok"
+        },
+        {
+          "species_id": 36,
+          "level": 3,
+          "hp": 15,
+          "max_hp": 15,
+          "status": "ok"
+        }
+      ],
+      "in_battle": false,
+      "enemy_hp": 15,
+      "enemy_max_hp": 15,
+      "enemy_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_max_hp_bytes": [
+        0,
+        15
+      ],
+      "enemy_level": 3
+    },
+    "oracle_steps": 9,
+    "internal_keys": 66,
+    "script_calls": 9
+  },
+  "decision_log": [
+    {
+      "seq": 1,
+      "script": "walk_to",
+      "args": {
+        "x": 29,
+        "y": 19,
+        "max_steps": 120
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 1,
+        "x": 20,
+        "y": 26,
+        "scene": "walk",
+        "money": 2000,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 15,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 0,
+      "code": "map_changed",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 3,
+        "y": 7
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 2000,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4
+      },
+      "frames": 1520,
+      "settled_false": 0
+    },
+    {
+      "seq": 2,
+      "script": "buy_item",
+      "args": {
+        "item": "ANTIDOTE",
+        "count": 1
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 3,
+        "y": 7,
+        "scene": "shop",
+        "money": 2000,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 11,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            5
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 1520,
+      "code": "ok",
+      "scene": "shop_items",
+      "overlay": "choice",
+      "dialog_text": "Is there anything else I can do?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 590,
+      "settled_false": 0
+    },
+    {
+      "seq": 3,
+      "script": "shop_buy",
+      "args": {
+        "item": "ANTIDOTE",
+        "quantity": 1
+      },
+      "before": {
+        "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥2000│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Hi there!         │\n│                  │\n│May I help you?   │\n└──────────────────┘",
+        "dialog_text": "Hi there! May I help you?",
+        "options": [
+          "BUY",
+          "SELL",
+          "QUIT"
+        ],
+        "cursor": "BUY",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop_items",
+        "money": 2000,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 11,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 2110,
+      "code": "ok",
+      "scene": "shop_items",
+      "overlay": "choice",
+      "dialog_text": "Is there anything else I can do?",
+      "options": [
+        "BUY",
+        "SELL",
+        "QUIT"
+      ],
+      "cursor": "BUY",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 824,
+      "settled_false": 0
+    },
+    {
+      "seq": 4,
+      "script": "shop_quit",
+      "args": {},
+      "before": {
+        "screen": "┌─────────┐┌─MONEY─┐\n│▶BUY     ││  ¥1900│\n│         │└───────┘\n│ SELL    │·········\n│         │·········\n│ QUIT    │·········\n└─────────┘·········\n····················\n····················\n····················\n····················\n····················\n┌──────────────────┐\n│                  │\n│Is there anything │\n│                  │\n│else I can do?    │\n└──────────────────┘",
+        "dialog_text": "Is there anything else I can do?",
+        "options": [
+          "BUY",
+          "SELL",
+          "QUIT"
+        ],
+        "cursor": "BUY",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop_items",
+        "money": 1900,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 11,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            6
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 2934,
+      "code": "ok",
+      "scene": "shop",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 42,
+        "x": 2,
+        "y": 5
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 236,
+      "settled_false": 0
+    },
+    {
+      "seq": 5,
+      "script": "exit_map",
+      "args": {
+        "target_warp": -1
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 42,
+        "x": 2,
+        "y": 5,
+        "scene": "shop",
+        "money": 1900,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 11,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 38,
+          "xy": [
+            0,
+            5
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 4,
+          "xy": [
+            5,
+            7
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 7,
+          "xy": [
+            3,
+            3
+          ]
+        }
+      ],
+      "frame_start": 3170,
+      "code": "ok",
+      "scene": "walk",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 1,
+        "x": 29,
+        "y": 20
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 416,
+      "settled_false": 0
+    },
+    {
+      "seq": 6,
+      "script": "walk_to",
+      "args": {
+        "x": 20,
+        "y": 26,
+        "max_steps": 120
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 1,
+        "x": 29,
+        "y": 20,
+        "scene": "walk",
+        "money": 1900,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 10,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            30,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 3586,
+      "code": "ok",
+      "scene": "walk",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 1,
+        "x": 20,
+        "y": 26
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 1382,
+      "settled_false": 0
+    },
+    {
+      "seq": 7,
+      "script": "open_menu_to",
+      "args": {
+        "target": "ITEM"
+      },
+      "before": {
+        "screen": "",
+        "dialog_text": "",
+        "options": [],
+        "cursor": "",
+        "map_id": 1,
+        "x": 20,
+        "y": 26,
+        "scene": "walk",
+        "money": 1900,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 7,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 4968,
+      "code": "ok",
+      "scene": "bag",
+      "overlay": "choice",
+      "dialog_text": "",
+      "options": [
+        "POTION",
+        "POKé BALL",
+        "ANTIDOTE",
+        "CANCEL"
+      ],
+      "cursor": "POTION",
+      "position": {
+        "map_id": 1,
+        "x": 20,
+        "y": 26
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POTION": 1,
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 344,
+      "settled_false": 0
+    },
+    {
+      "seq": 8,
+      "script": "bag_use",
+      "args": {
+        "item": "POTION",
+        "pokemon": "PIDGEY"
+      },
+      "before": {
+        "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POTION       │\n····│         × 1  │\n····│ POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+        "dialog_text": "",
+        "options": [
+          "POTION",
+          "POKé BALL",
+          "ANTIDOTE",
+          "CANCEL"
+        ],
+        "cursor": "POTION",
+        "map_id": 1,
+        "x": 20,
+        "y": 26,
+        "scene": "bag",
+        "money": 1900,
+        "bag": {
+          "POTION": 1,
+          "POKé BALL": 4,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            20,
+            1
+          ],
+          [
+            4,
+            4
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 7,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 5312,
+      "code": "ok",
+      "scene": "bag",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 1,
+        "x": 20,
+        "y": 26
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POKé BALL": 4,
+        "ANTIDOTE": 1
+      },
+      "frames": 834,
+      "settled_false": 0
+    },
+    {
+      "seq": 9,
+      "script": "bag_use",
+      "args": {
+        "item": "ANTIDOTE",
+        "pokemon": "PIDGEY"
+      },
+      "before": {
+        "screen": "··········┌────────┐\n··········│        │\n····┌──────────────┐\n····│              │\n····│▶POKé BALL    │\n····│         × 4  │\n····│ ANTIDOTE     │\n····│         × 1  │\n····│ CANCEL       │\n····│              │\n····│              │\n····│              │\n····└──────────────┘\n··········│        │\n··········│ EXIT   │\n··········└────────┘\n····················\n····················",
+        "dialog_text": "",
+        "options": [
+          "POKé BALL",
+          "ANTIDOTE",
+          "CANCEL"
+        ],
+        "cursor": "POKé BALL",
+        "map_id": 1,
+        "x": 20,
+        "y": 26,
+        "scene": "bag",
+        "money": 1900,
+        "bag": {
+          "POKé BALL": 4,
+          "ANTIDOTE": 1
+        },
+        "bag_raw": [
+          [
+            4,
+            4
+          ],
+          [
+            11,
+            1
+          ]
+        ],
+        "party": [
+          {
+            "species_id": 153,
+            "level": 7,
+            "hp": 25,
+            "max_hp": 25,
+            "status": "ok"
+          },
+          {
+            "species_id": 36,
+            "level": 3,
+            "hp": 15,
+            "max_hp": 15,
+            "status": "PSN"
+          }
+        ],
+        "in_battle": false,
+        "enemy_hp": 15,
+        "enemy_max_hp": 15,
+        "enemy_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_max_hp_bytes": [
+          0,
+          15
+        ],
+        "enemy_level": 3
+      },
+      "before_npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "frame_start": 6146,
+      "code": "ok",
+      "scene": "bag",
+      "overlay": "none",
+      "dialog_text": "",
+      "options": [],
+      "cursor": "",
+      "position": {
+        "map_id": 1,
+        "x": 20,
+        "y": 26
+      },
+      "npcs": [
+        {
+          "slot": 1,
+          "id": 4,
+          "xy": [
+            13,
+            20
+          ]
+        },
+        {
+          "slot": 2,
+          "id": 11,
+          "xy": [
+            30,
+            8
+          ]
+        },
+        {
+          "slot": 3,
+          "id": 4,
+          "xy": [
+            27,
+            25
+          ]
+        },
+        {
+          "slot": 4,
+          "id": 13,
+          "xy": [
+            17,
+            9
+          ]
+        },
+        {
+          "slot": 5,
+          "id": 72,
+          "xy": [
+            18,
+            9
+          ]
+        },
+        {
+          "slot": 6,
+          "id": 47,
+          "xy": [
+            6,
+            23
+          ]
+        },
+        {
+          "slot": 7,
+          "id": 11,
+          "xy": [
+            17,
+            5
+          ]
+        }
+      ],
+      "money": 1900,
+      "bag": {
+        "POKé BALL": 4
+      },
+      "frames": 786,
+      "settled_false": 0
+    }
+  ]
+}

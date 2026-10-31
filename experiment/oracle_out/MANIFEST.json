@@ -1,0 +1,62 @@
+{
+  "states": [
+    {
+      "name": "new_game_bedroom",
+      "filename": "new_game_bedroom.state",
+      "sha256": "95b2cabd5b83d7d6922f4504f6602bd4d121de146b34c1a59db13c8a8a977158",
+      "map_id": 38,
+      "x": 3,
+      "y": 6,
+      "party": [],
+      "bag": [],
+      "money": 3000,
+      "D74E": "0x00",
+      "oracle": "cold_start",
+      "step": 0
+    },
+    {
+      "name": "viridian_city_arrival",
+      "filename": "viridian_city_arrival.state",
+      "sha256": "7d642b5999e837735f6328b90a06020d4a644ccbc90d2c6f12a3e3c06a50d14d",
+      "map_id": 1,
+      "x": 21,
+      "y": 35,
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": "0x00",
+      "oracle": "long_route",
+      "step": 327
+    },
+    {
+      "name": "viridian_mart_clerk_prompt",
+      "filename": "viridian_mart_clerk_prompt.state",
+      "sha256": "b97f2c8d5f1b374eb2a67b6b56ee9a086b9cba171eb5aea51c78620345948f03",
+      "map_id": 42,
+      "x": 2,
+      "y": 5,
+      "party": [
+        {
+          "species": 153,
+          "level": 5,
+          "hp": 20,
+          "max_hp": 20,
+          "status": "ok"
+        }
+      ],
+      "bag": [],
+      "money": 3000,
+      "D74E": "0x00",
+      "oracle": "long_shop",
+      "step": 52
+    }
+  ]
+}

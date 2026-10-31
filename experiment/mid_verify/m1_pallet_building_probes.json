@@ -1,0 +1,206 @@
+[
+  {
+    "door": [
+      5,
+      5
+    ],
+    "from": {
+      "map_id": 0,
+      "x": 11,
+      "y": 0
+    },
+    "route": {
+      "ok": true,
+      "records": [
+        {
+          "name": "walk_to",
+          "target": [
+            5,
+            5
+          ],
+          "code": "map_changed",
+          "before": {
+            "map_id": 0,
+            "x": 11,
+            "y": 0
+          },
+          "after": {
+            "map_id": 37,
+            "x": 2,
+            "y": 7
+          },
+          "steps_used": 13
+        }
+      ]
+    },
+    "map": 37,
+    "pos": {
+      "map_id": 37,
+      "x": 2,
+      "y": 7
+    },
+    "screen": "",
+    "dialog": "",
+    "terrain": {
+      "cells": [
+        "##........",
+        "##...##N..",
+        "##...##...",
+        "##........",
+        "##..DD....",
+        "##########",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "map_id": 37,
+      "player_x": 2,
+      "player_y": 7,
+      "facing": "north",
+      "ambiguous_cells": 2
+    },
+    "warp_count": 3,
+    "warps": [
+      [
+        7,
+        2,
+        0,
+        255
+      ],
+      [
+        7,
+        3,
+        0,
+        255
+      ],
+      [
+        1,
+        7,
+        0,
+        38
+      ]
+    ],
+    "encounters": [
+      {
+        "index": 1,
+        "map_id": 12,
+        "x": 11,
+        "y": 9,
+        "route_target": [
+          15,
+          20
+        ],
+        "intro_keys": 13,
+        "escape_attempts": [
+          {
+            "ok": true,
+            "code": "ok",
+            "summary": "逃走了；战斗结束"
+          }
+        ],
+        "escape_wait_code": "ok",
+        "escape_script_calls": 4,
+        "escape_key_count": 17
+      }
+    ]
+  },
+  {
+    "door": [
+      13,
+      5
+    ],
+    "from": {
+      "map_id": 0,
+      "x": 11,
+      "y": 0
+    },
+    "route": {
+      "ok": true,
+      "records": [
+        {
+          "name": "walk_to",
+          "target": [
+            13,
+            5
+          ],
+          "code": "map_changed",
+          "before": {
+            "map_id": 0,
+            "x": 11,
+            "y": 0
+          },
+          "after": {
+            "map_id": 39,
+            "x": 2,
+            "y": 7
+          },
+          "steps_used": 11
+        }
+      ]
+    },
+    "map": 39,
+    "pos": {
+      "map_id": 39,
+      "x": 2,
+      "y": 7
+    },
+    "screen": "",
+    "dialog": "",
+    "terrain": {
+      "cells": [
+        "##..NI#...",
+        "##...##...",
+        "##........",
+        "###......#",
+        "###.DD...#",
+        "##########",
+        "##########",
+        "##########",
+        "##########"
+      ],
+      "map_id": 39,
+      "player_x": 2,
+      "player_y": 7,
+      "facing": "north",
+      "ambiguous_cells": 6
+    },
+    "warp_count": 2,
+    "warps": [
+      [
+        7,
+        2,
+        1,
+        255
+      ],
+      [
+        7,
+        3,
+        1,
+        255
+      ]
+    ],
+    "encounters": [
+      {
+        "index": 1,
+        "map_id": 12,
+        "x": 11,
+        "y": 9,
+        "route_target": [
+          15,
+          20
+        ],
+        "intro_keys": 13,
+        "escape_attempts": [
+          {
+            "ok": true,
+            "code": "ok",
+            "summary": "逃走了；战斗结束"
+          }
+        ],
+        "escape_wait_code": "ok",
+        "escape_script_calls": 4,
+        "escape_key_count": 17
+      }
+    ]
+  }
+]
