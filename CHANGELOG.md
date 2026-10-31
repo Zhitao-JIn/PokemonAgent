@@ -1,3 +1,27 @@
+## 2026-10-31（734）—— 更新摘要提示词 D9 渲染 SHA 常量
+**改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上，仅更新 `tests/prompt/test_d9_render_goldens.py` 三个常量：summarize_task `53f628850939d122eef8b856b12bb7c47e5e4ec8e97acc9be62b5b3cd0eb036d` → `2daae9ee9dd61201300d1ddd816b93b16efa8281cceb81149d7722b6de075bc8`；summarize `09e549187ee5676828784e0e02916c6e6352755fd6671d306e47408e76007aab` → `3b2420fe12d312c6bf13b9a8edb19cf58d3496eae43a75d9829ff984feb6a83d`；summarize_run `034d82e8d1bdf9f76fd400f93e57c94725ab61790c329c67e4e0726cc9c542b4` → `2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c`。
+**为什么这么改**：三份摘要提示词的渲染输出按预期更新，原 D9 SHA 期望值仍对应改前内容。
+**取舍**：用 D9 测试相同的 `PromptGateway.render()` 与 SHA-256 算法计算；不改其它常量或快照。验证 D9 1 项、retry 4 项、takeover 8 项均通过；覆盖面检查另 1 项通过。
+**影响面**：仅上述三个 SHA 常量及本变更日志；JUnit 为 14 tests、0 failures、0 errors、0 skipped；未完成事项：无。
+
+## 2026-10-31（733）—— 修复摘要提示词 active hash
+**改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上，仅更新三份摘要 `meta.json` 的 hash 字段：task v9 `9d17472c…172cafce` → `70f20b95…3db49b4`；episode/summarize v8 `e8c23b8b…c3f77d0` → `35415a3d…551480c8`；run v7 `946de835…439d0fad` → `8aa28076…5d324996`。
+**为什么这么改**：PromptRegistry 按 `version_hash()` 校验提示词内容；登记 hash 过期导致 registry 拒绝加载。
+**取舍**：用项目 hash 工具生成并复核三项；不改提示词正文、不重生成 golden、不调用模型或模拟器。
+**影响面**：仅三份摘要 `meta.json` 的 hash 字段及本变更日志；定向 JUnit 为 58 tests、0 failures、0 errors、0 skipped；未完成事项：无。
+
+## 2026-10-31（732）—— 摘要提示词结构约束验证
+**改了什么**：在分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上验证 task v9、episode v8、run v7 与 brain index 校验；相关定向用例 JUnit 为 58 tests、32 failures、6 errors、0 skipped。
+**为什么这么改**：确认提示词中的 keys 上限/长度、evidence 词表和 headline 结局词与 `_valid_summary_index` 一致，并记录当前验证阻塞点。
+**取舍**：不改提示词、meta、judge、evals、数据集或 golden 快照；测试日志与 basetemp 留在项目根目录。
+**影响面**：仅追加本条 CHANGELOG 验证记录。测试未完成：PromptRegistry 因 active `summarize v8` 版本 hash 不匹配拒绝加载；修复 meta hash 需另行授权。
+
+## 2026-10-31（731）—— 同步三层摘要 index 的提示词约束
+**改了什么**：为 active 的 task、episode、run 摘要提示词补充 `index.keys` 数量与长度、`index.evidence` 词表、headline 类型及结局词限制。
+**为什么这么改**：Brain 解析器已有这些结构校验，提示词未完整告知模型，导致合法语义摘要因 keys 超限被拒收并重试或走 fallback。
+**取舍**：保留现有解析规则与关键词来源要求，只同步生成约束；未改解析器、记忆数据、数据集或模型配置。
+**影响面**：仅更新三个 active prompt 版本及本变更日志；未运行测试。
+
 ## 2026-10-31（730）—— 删除 Facts.scene 与 Facts.Scene，场景统一为 TaskScene
 
 **改了什么**：移除 `Facts.Scene`、`Facts.scene` 及其文本投影；task perception 与 frame 数据构建不再写入或渲染该字段。停摆键由 `FrameObservation.scene` 补入场景，task fallback 从最后一条 act 的 observation scene 取值。
