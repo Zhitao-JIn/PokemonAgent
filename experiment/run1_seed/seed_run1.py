@@ -26,14 +26,11 @@ from pokemon_agent.schemas.harness.communication.FromHarnessToGameToolSaveStateR
     FromHarnessToGameToolSaveStateResp,
 )
 from pokemon_agent.schemas.harness.domain import RunResult
-from pokemon_agent.world import RamReadout
-from pokemon_agent.world.items import item_name
 
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_ROOT = Path(r"D:\Users\GummiGu\PycharmProjects\Pokemon_Agent")
 SCRIPT_ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = SCRIPT_ROOT / "seed_run1.json"
-EXPECTED_MAP_ITEM_ID = 5
 
 
 @dataclass(frozen=True)
@@ -63,9 +60,7 @@ class RunRecord:
     run_started_epoch: float | None = None
     run_started_monotonic: float | None = None
     model_call_count: int = 0
-    first_map_seen: dict[str, Any] | None = None
     final_map_name: str | None = None
-    bag_has_map: bool = False
     stop_reason: str = "not_started"
     run_termination: str | None = None
     exception_type: str | None = None
@@ -215,15 +210,8 @@ def _gate_start(game: WorldMcpTool, settings: SeedSettings) -> str:
     return state_hash
 
 
-def _ram_has_map(ram: RamReadout | None) -> bool:
-    """Return the mechanical bag condition using the ROM item ID for Town Map."""
-    return ram is not None and any(
-        item.item_id == EXPECTED_MAP_ITEM_ID and item.quantity > 0 for item in ram.bag
-    )
-
-
 def _summarize_trace(events: list[TraceEvent], record: RunRecord) -> list[dict[str, Any]]:
-    """Count model attempts and collect map acquisition plus trace-linked dialogues."""
+    """Count model attempts and collect dialog text with its trace step."""
     dialogues: list[dict[str, Any]] = []
     calls = 0
     for event in events:
@@ -235,19 +223,6 @@ def _summarize_trace(events: list[TraceEvent], record: RunRecord) -> list[dict[s
             continue
         content = parsed.content
         ram = content.ram
-        has_map = _ram_has_map(ram)
-        if has_map and record.first_map_seen is None:
-            elapsed = (
-                max(0.0, event.ended_at - record.run_started_epoch)
-                if record.run_started_epoch is not None
-                else None
-            )
-            record.first_map_seen = {
-                "wall_clock_s": elapsed,
-                "step": parsed.meta.step,
-                "model_call_count": calls,
-                "trace_uuid": event.uuid,
-            }
         if ram is not None and ram.decoded.dialog_text.strip():
             dialogues.append(
                 {
@@ -255,25 +230,11 @@ def _summarize_trace(events: list[TraceEvent], record: RunRecord) -> list[dict[s
                     "trace_step": parsed.meta.step,
                     "trace_ended_at": event.ended_at,
                     "dialog_text": ram.decoded.dialog_text,
-                    "map_in_bag": has_map,
                 }
             )
         if content.place is not None:
             record.final_map_name = content.place.map_name
-        record.bag_has_map = has_map
     record.model_call_count = calls
-    if record.first_map_seen is not None:
-        acquisition_step = record.first_map_seen["step"]
-        for dialogue in dialogues:
-            if dialogue["trace_step"] < acquisition_step:
-                dialogue["relative_to_map"] = "before"
-            elif dialogue["trace_step"] == acquisition_step:
-                dialogue["relative_to_map"] = "acquisition_step"
-            else:
-                dialogue["relative_to_map"] = "after"
-    else:
-        for dialogue in dialogues:
-            dialogue["relative_to_map"] = "map_not_seen_in_trace"
     return dialogues
 
 
@@ -337,15 +298,10 @@ def _finalize(
         try:
             record.events = harness.read_events({"run_id": record.run_id})
             dialogues = _summarize_trace(record.events, record)
-            if record.first_map_seen is not None:
-                record.stop_reason = "map_acquired"
             _write_json(
-                record.run_dir / "map_dialogue_trace.json",
+                record.run_dir / "dialogue_trace.json",
                 {
                     "run_id": record.run_id,
-                    "map_item_id": EXPECTED_MAP_ITEM_ID,
-                    "map_item_name": item_name(EXPECTED_MAP_ITEM_ID),
-                    "first_map_seen": record.first_map_seen,
                     "dialogues": dialogues,
                 },
             )
@@ -357,7 +313,6 @@ def _finalize(
             place = final_frame.observation.place
             if place is not None:
                 record.final_map_name = place.map_name
-            record.bag_has_map = _ram_has_map(final_frame.ram)
         except Exception as error:
             record.artifact_errors.append(f"final_observation:{type(error).__name__}")
         try:
@@ -379,10 +334,8 @@ def _write_resume(record: RunRecord) -> None:
             "run_id": record.run_id,
             "start_state_sha256": record.start_state_sha256,
             "final_map_name": record.final_map_name,
-            "bag_has_map": record.bag_has_map,
             "wall_clock_s": _elapsed(record),
             "model_call_count": record.model_call_count,
-            "first_map_seen": record.first_map_seen,
             "run_termination": record.run_termination,
             "stop_reason": record.stop_reason,
             "state_path": str(record.run_dir / "state.state"),
@@ -396,12 +349,10 @@ def _write_resume(record: RunRecord) -> None:
 
 
 def _set_stop_reason(record: RunRecord, result: RunResult) -> None:
-    """Translate run termination while leaving the mechanical map verdict in trace data."""
+    """Translate the run termination without applying an item-based success check."""
     termination = str(result.termination)
     record.run_termination = termination
-    if record.first_map_seen is not None:
-        record.stop_reason = "map_acquired"
-    elif termination == "time_exhausted":
+    if termination == "time_exhausted":
         record.stop_reason = "wall_clock_timeout"
     elif termination == "budget_exhausted":
         record.stop_reason = "budget_exhausted"
@@ -441,8 +392,11 @@ def main() -> int:
             settings.run_id,
             [],
             run_goal=Goal(
-                goal="取得地图道具",
-                success_criteria="背包中出现地图道具（TOWN MAP，item_id 5）即达成目标。",
+                goal="在真新镇持续探索，并根据游戏中观察到的线索决定下一步行动。",
+                success_criteria=(
+                    "本次探索没有预设的完成目标；在 60 分钟运行时限内持续探索，"
+                    "不要把任何单个道具或事件判为目标达成。"
+                ),
             ),
         )
         _set_stop_reason(record, result)
