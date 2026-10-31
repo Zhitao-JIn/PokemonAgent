@@ -86,6 +86,14 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
         assert "YES" in actual.text and "NO" in actual.text
 
 
+def test_current_frame_renders_the_place_map_name() -> None:
+    req = native_request(Facts.Overlay.NONE)
+
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+
+    assert "- map_name: VIRIDIAN_CITY" in actual.text
+
+
 def test_a_script_only_action_space_lists_scripts_without_basic_keys() -> None:
     req = native_request(Facts.Overlay.NONE, covered=True, script_only=True)
 

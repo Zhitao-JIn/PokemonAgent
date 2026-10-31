@@ -20,6 +20,7 @@ from .interface import (
     INTERACT_KEY,
     ITEM,
     MAP_CHARS,
+    MAP_NAMES,
     OVERLAY_ACTIONS,
     PERSON,
     PLAYER_CELL,
@@ -55,6 +56,7 @@ from .interface import (
     TaskScene,
     TerrainMap,
     WorldPort,
+    map_name,
     terrain_legend,
 )
 from .interface.domain.step_observation import FacingObject, RamState, StepObservation
@@ -83,6 +85,7 @@ __all__ = [
     "INTERACT_KEY",
     "ITEM",
     "MAP_CHARS",
+    "MAP_NAMES",
     "Memory",
     "Observation",
     "OVERLAY_ACTIONS",
@@ -123,6 +126,7 @@ __all__ = [
     "read_screen_tiles",
     "read_terrain",
     "terrain_legend",
+    "map_name",
     "overlay_of",
     "W_TILEMAP",
     "W_IS_IN_BATTLE",

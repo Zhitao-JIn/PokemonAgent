@@ -281,7 +281,7 @@
       "type": "string"
     },
     "EpisodeMemory": {
-      "description": "一条跨局摘要记忆——**本局 TaskMemory 的派生视图**，不是第二份事实。\n\n## 它是派的，不是记的\n\n**正文**（`reason` 与 `summary` 起）由 LLM 从本局全部 TaskMemory 蒸馏而来；\n每条 TaskMemory 都带 verify 的正/负标注一起送进去（负样本是 `failure_points`\n的主要来源）。蒸馏点在 `harness/episode/episode_done/summarize_episode.py`。\n\n**来源章**（`episode_id` / `run_id` / `goal` / `success` / `steps` / `acts_used` /\n`termination`）是 harness 从 episode state 盖的，与正文无关。装配点\n`direct/brain_tool.py::Summarizer.summarize()` 把 `EpisodeSummary` 与这些字段拼在一起。\n\n## 三条推论（改这里之前先读）\n\n1. **可重建**——同一批 TaskMemory + 同样的章，重跑蒸馏得**等价**的一条\n   （LLM 非确定，不逐字节相同）。所以\"换 prompt / 换模型重蒸\"是合法操作，\n   不是危险操作。\n2. **可丢弃**——`rm memory/episode_memory/*.md` 只损失算力，不损失事实。\n   这是它作为派生物的定义性质，也是\"什么时候可以放心重来\"的判据。\n3. **成败只认章，不认正文**——`success` 是 harness 的机械判定；LLM 被**告知**了\n   本局结果，所以它可能把\"成功\"写进叙述里。**读的人必须以字段为准**，不许从\n   `summary` 正文反推成败（`render()` 把章摆在第一行，就是这个意思）。\n\n## \"一局一条\"是硬约束\n\n每一局跑完都恰好留一条本类记录——**包括正文产不出来的那些**（整局异常、\n收尾时没有 TaskMemory 可蒸）：那时落一条**只有来源章、正文全空**的记录，\n写入点是 `harness/episode/episode_done/leave_chapter.py::store_empty_chapter()`\n（episode 收尾没有 TaskMemory 时由 `leave_chapter` 单元调、整局异常时由接住它的\nrun `act` 调）。所以\"这局我试过没有\"永远能从记忆里读出来，`plan` 不会对同一个\n目标反复做同一件蠢事。\n\n**空不空看正文自己**（0914 99）：早先另设过一枚 `chapter_only` 标记，\n已连字段一起删掉——\"这条记录有没有正文\"从 `markdown` / `summary` 为空\n就读得出来，多一枚标记就是同一件事的第二个真相来源。",
+      "description": "一条跨局摘要记忆——**本局 TaskMemory 的派生视图**，不是第二份事实。\n\n## 它是派的，不是记的\n\n**正文**（`reason` 与 `summary` 起）由 LLM 从本局全部 TaskMemory 蒸馏而来；\n每条 TaskMemory 都带 verify 的正/负标注一起送进去（负样本是 `failure_points`\n的主要来源）。蒸馏点在 `harness/episode/episode_done/summarize_episode.py`。\n\n**来源章**（`episode_id` / `run_id` / `goal` / `success` / `steps` / `acts_used` /\n`termination`）是 harness 从 episode state 盖的，与正文无关。装配点\n`direct/brain_tool.py::Summarizer.summarize()` 把 `EpisodeSummary` 与这些字段拼在一起。\n\n## 三条推论（改这里之前先读）\n\n1. **可重建**——同一批 TaskMemory + 同样的章，重跑蒸馏得**等价**的一条\n   （LLM 非确定，不逐字节相同）。所以\"换 prompt / 换模型重蒸\"是合法操作，\n   不是危险操作。\n2. **可丢弃**——`rm memory/episode_memory/*.md` 只损失算力，不损失事实。\n   这是它作为派生物的定义性质，也是\"什么时候可以放心重来\"的判据。\n3. **成败只认章，不认正文**——`success` 是 harness 的机械判定；LLM 被**告知**了\n   本局结果，所以它可能把\"成功\"写进叙述里。**读的人必须以字段为准**，不许从\n   `summary` 正文反推成败（`render()` 把章摆在第一行，就是这个意思）。\n\n## \"一局一条\"是硬约束\n\n每一局跑完都恰好留一条本类记录——**包括正文产不出来的那些**（整局异常、\n收尾时没有 TaskMemory 可蒸或摘要重试耗尽）：episode 兜底从已落盘的 TaskMemory\n机械生成计数、停止类别与指针；没有 task 记录时写 `fallback_empty` 空章。\n所以\"这局我试过没有\"永远能从记忆里读出来，`plan` 不会对同一个目标反复做同一件蠢事。\n\n**空不空看正文自己**（0914 99）：早先另设过一枚 `chapter_only` 标记，\n已连字段一起删掉——\"这条记录有没有正文\"从 `markdown` / `summary` 为空\n就读得出来，多一枚标记就是同一件事的第二个真相来源。",
       "properties": {
         "episode_id": {
           "description": "蒸馏自哪一局",
@@ -331,8 +331,19 @@
         },
         "reason": {
           "default": "",
-          "description": "episode_done 里 LLM 写的结论说明；空章版为异常摘要",
+          "description": "episode_done 里 LLM 写的结论说明；机械兜底写入事实摘要",
           "title": "Reason",
+          "type": "string"
+        },
+        "summary_source": {
+          "default": "llm",
+          "description": "本 episode 摘要的生成来源",
+          "enum": [
+            "llm",
+            "mechanical",
+            "fallback_empty"
+          ],
+          "title": "Summary Source",
           "type": "string"
         },
         "summary": {
@@ -615,6 +626,112 @@
         }
       },
       "title": "Facts",
+      "type": "object"
+    },
+    "FrameObservation": {
+      "description": "**task 层的一帧**：RAM 档观测 + 场合。",
+      "properties": {
+        "step": {
+          "description": "本局累计键数，从 0 开始（局内跨 task 连续不归零）：这一帧是本局第几个键按下之后的世界状态。world 恒填 0 占位，由 harness 盖章（task 的 total_acts 快照 + task 内键序）；帧槽 / ActMemory 按它做键。run 层的局外帧盖全局累计键数（跨局累加——局外帧没有局内语义，0928 定稿）",
+          "title": "Step",
+          "type": "integer"
+        },
+        "place": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlaceInWorld"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "主角所在的格子。**结构化的那一份**——位置仅传结构化原料，文字由prompt模块生成；而记忆的键要拿这三个数去算，不能靠反解字符串"
+        },
+        "facts": {
+          "$ref": "#/$defs/Facts",
+          "description": "结构化事实容器（场景、叠加层、地标、位置文本、HP……）。`Facts` 本身是 Pydantic 模型，字段该是什么类型就是什么类型——结构化的东西（`scene`/`overlay`/`landmarks`）不再被迫先渲染成文本塞进一个 `dict[str, str]`，判定层/记忆检索也不用再从文本反解回来（定义见 `pokemon_agent/world/interface/domain/facts.py`）。机制一的 state key 未来从这里派生"
+        },
+        "done": {
+          "default": false,
+          "description": "**世界层自己的信号**：这个观测产生时，世界本身是不是已经不在了（目前唯一来源是模拟器窗口被关闭）。**不是**「这一局该不该结束」——那是 harness 综合三类机械条件 + judge 判定之后的结论，归 `EpisodeRunState.done`，不借用/覆写这个字段。这里只读不写：世界层产出观测时给一次值，之后没有任何人再改它",
+          "title": "Done",
+          "type": "boolean"
+        },
+        "scene": {
+          "$ref": "#/$defs/TaskScene",
+          "description": "这一帧属于哪个场合（`world/scene.py::classify_scene`）"
+        },
+        "takeover": {
+          "anyOf": [
+            {
+              "discriminator": {
+                "mapping": {
+                  "bag": "#/$defs/BagView",
+                  "battle_menu": "#/$defs/BattleMenuView",
+                  "battle_switch": "#/$defs/BattleSwitchView",
+                  "learn_move": "#/$defs/LearnMoveView",
+                  "naming": "#/$defs/NamingView",
+                  "party": "#/$defs/PartyView",
+                  "pc": "#/$defs/PcView",
+                  "shop_items": "#/$defs/ShopItemsView"
+                },
+                "propertyName": "kind"
+              },
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/ShopItemsView"
+                },
+                {
+                  "$ref": "#/$defs/NamingView"
+                },
+                {
+                  "$ref": "#/$defs/BattleMenuView"
+                },
+                {
+                  "$ref": "#/$defs/BattleSwitchView"
+                },
+                {
+                  "$ref": "#/$defs/BagView"
+                },
+                {
+                  "$ref": "#/$defs/PartyView"
+                },
+                {
+                  "$ref": "#/$defs/PcView"
+                },
+                {
+                  "$ref": "#/$defs/LearnMoveView"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "当前场合的业务视图；不适用或尚无对应视图时为 None",
+          "title": "Takeover"
+        },
+        "menu_decode_complete": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "ScreenText.covered 的选单切分完整性；None 表示未测，不能证明整帧识别正确或画面稳定",
+          "title": "Menu Decode Complete"
+        }
+      },
+      "required": [
+        "step",
+        "scene"
+      ],
+      "title": "FrameObservation",
       "type": "object"
     },
     "Goal": {
@@ -980,6 +1097,12 @@
           "title": "Map Id",
           "type": "integer"
         },
+        "map_name": {
+          "default": "",
+          "description": "当前地图的游戏常量名，由 map_id 映射",
+          "title": "Map Name",
+          "type": "string"
+        },
         "x": {
           "title": "X",
           "type": "integer"
@@ -1103,6 +1226,17 @@
           "default": "",
           "description": "run 蒸馏的结论说明；空章为异常摘要",
           "title": "Reason",
+          "type": "string"
+        },
+        "summary_source": {
+          "default": "llm",
+          "description": "本 run 摘要的生成来源",
+          "enum": [
+            "llm",
+            "mechanical",
+            "fallback_empty"
+          ],
+          "title": "Summary Source",
           "type": "string"
         },
         "summary": {
@@ -1265,112 +1399,6 @@
         "money"
       ],
       "title": "ShopItemsView",
-      "type": "object"
-    },
-    "FrameObservation": {
-      "description": "**task 层的一帧**：RAM 档观测 + 场合。",
-      "properties": {
-        "step": {
-          "description": "本局累计键数，从 0 开始（局内跨 task 连续不归零）：这一帧是本局第几个键按下之后的世界状态。world 恒填 0 占位，由 harness 盖章（task 的 total_acts 快照 + task 内键序）；帧槽 / ActMemory 按它做键。run 层的局外帧盖全局累计键数（跨局累加——局外帧没有局内语义，0928 定稿）",
-          "title": "Step",
-          "type": "integer"
-        },
-        "place": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/PlaceInWorld"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "主角所在的格子。**结构化的那一份**——位置仅传结构化原料，文字由prompt模块生成；而记忆的键要拿这三个数去算，不能靠反解字符串"
-        },
-        "facts": {
-          "$ref": "#/$defs/Facts",
-          "description": "结构化事实容器（场景、叠加层、地标、位置文本、HP……）。`Facts` 本身是 Pydantic 模型，字段该是什么类型就是什么类型——结构化的东西（`scene`/`overlay`/`landmarks`）不再被迫先渲染成文本塞进一个 `dict[str, str]`，判定层/记忆检索也不用再从文本反解回来（定义见 `pokemon_agent/world/interface/domain/facts.py`）。机制一的 state key 未来从这里派生"
-        },
-        "done": {
-          "default": false,
-          "description": "**世界层自己的信号**：这个观测产生时，世界本身是不是已经不在了（目前唯一来源是模拟器窗口被关闭）。**不是**「这一局该不该结束」——那是 harness 综合三类机械条件 + judge 判定之后的结论，归 `EpisodeRunState.done`，不借用/覆写这个字段。这里只读不写：世界层产出观测时给一次值，之后没有任何人再改它",
-          "title": "Done",
-          "type": "boolean"
-        },
-        "scene": {
-          "$ref": "#/$defs/TaskScene",
-          "description": "这一帧属于哪个场合（`world/scene.py::classify_scene`）"
-        },
-        "takeover": {
-          "anyOf": [
-            {
-              "discriminator": {
-                "mapping": {
-                  "bag": "#/$defs/BagView",
-                  "battle_menu": "#/$defs/BattleMenuView",
-                  "battle_switch": "#/$defs/BattleSwitchView",
-                  "learn_move": "#/$defs/LearnMoveView",
-                  "naming": "#/$defs/NamingView",
-                  "party": "#/$defs/PartyView",
-                  "pc": "#/$defs/PcView",
-                  "shop_items": "#/$defs/ShopItemsView"
-                },
-                "propertyName": "kind"
-              },
-              "oneOf": [
-                {
-                  "$ref": "#/$defs/ShopItemsView"
-                },
-                {
-                  "$ref": "#/$defs/NamingView"
-                },
-                {
-                  "$ref": "#/$defs/BattleMenuView"
-                },
-                {
-                  "$ref": "#/$defs/BattleSwitchView"
-                },
-                {
-                  "$ref": "#/$defs/BagView"
-                },
-                {
-                  "$ref": "#/$defs/PartyView"
-                },
-                {
-                  "$ref": "#/$defs/PcView"
-                },
-                {
-                  "$ref": "#/$defs/LearnMoveView"
-                }
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "当前场合的业务视图；不适用或尚无对应视图时为 None",
-          "title": "Takeover"
-        },
-        "menu_decode_complete": {
-          "anyOf": [
-            {
-              "type": "boolean"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "ScreenText.covered 的选单切分完整性；None 表示未测，不能证明整帧识别正确或画面稳定",
-          "title": "Menu Decode Complete"
-        }
-      },
-      "required": [
-        "step",
-        "scene"
-      ],
-      "title": "FrameObservation",
       "type": "object"
     },
     "TaskScene": {

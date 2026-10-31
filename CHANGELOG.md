@@ -1,3 +1,15 @@
+## 2026-10-31（726）—— PlaceInWorld 地图名映射与契约重生成
+
+**改了什么**：`PlaceInWorld` 新增只读派生字段 `map_name`；生成 248 项 map ID→常量名映射，来源为 pret/pokered `constants/map_constants.asm`（2026-10-31 获取），未知 ID 返回 `unknown:<id>`。提示帧增加单独的 `map_name` 行；situation 白名单不变。按 `dataset_contract.REQUESTS` 重新生成 v1 与 v20261020_1846 下 choose、decompose、judge、plan 的 8 份 request schema，并更新 D9 中受影响的 judge_episode、judge_run 两个快照哈希。 删除 676 之前的 decide_action 旧快照 synthetic-overlay-none（由 choose 节点渲染，未被任何测试读取）
+
+**为什么这么改**：仅凭地图 ID 变化无法判断角色是否走到室外；地图常量名提供可核对的地点身份，使后续判定可以区分同一住宅内不同楼层与室外地图。
+
+**取舍**：映射保留游戏源码常量名，不另做中文名或室内外分类；未知 ID 显式保留编号。`map_name` 只用于位置观测与渲染，不进入 situation。契约重生成包含三类差异：`$defs` 字母序排列、`map_name`、以及 724/725 后未重生成的 `summary_source` 字段和 episode 兜底描述漂移。
+
+**影响面**：world 导出与 `PlaceInWorld` 序列化增加 `map_name`；prompt task_frame 新增该行；8 份 schema 文件为 `v1/{choose,decompose,judge,plan}` 与 `v20261020_1846/{choose,decompose,judge,plan}` 下各自的 `*.request.schema.json`；新增地图映射/序列化/渲染测试。未修改 judge 判定逻辑、situation 白名单、world 其它契约、eval 判分、数据样本或 docs。
+
+**验证**：最终全量 pytest 3092 tests、0 failures、0 errors、77 skipped；ruff check 与 ruff format --check 全绿；prompt boundary A–D、world 与 trace guards 全部 [ OK ]。
+
 ## 2026-10-30（725）—— episode 与 run 摘要机械兜底
 
 **改了什么**：EpisodeMemory 与 RunMemory 增加 `summary_source`；episode 摘要失败、收尾无素材或整局异常时，按已落盘 TaskMemory 写机械兜底章；run 摘要失败或无可蒸素材时，按已落盘 EpisodeMemory 写机械兜底章；新增 `EPISODE_SUMMARY_FALLBACK` 与 `RUN_SUMMARY_FALLBACK` trace 账。

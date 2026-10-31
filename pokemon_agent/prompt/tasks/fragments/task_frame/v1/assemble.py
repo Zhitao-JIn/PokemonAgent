@@ -14,6 +14,7 @@ from .params import TaskFrameParams
 _FRAME_FACT_KEYS = frozenset(
     {
         "where",
+        "map_name",
         "facing",
         "landmarks",
         "walk_map",
@@ -30,6 +31,7 @@ _FRAME_FACT_KEYS = frozenset(
 _FRAME_FACT_KEYS = frozenset(
     {
         "where",
+        "map_name",
         "facing",
         "landmarks",
         "walk_map",
@@ -82,10 +84,14 @@ def render_frame(observation: ObservationRecord, compose: Compose) -> str:
                         )
                     ).get("where", "")
                 )
+            if observation.place is not None and observation.place.map_name:
+                body += _LABELS["L020"].format(observation.place.map_name)
         return _with_notes(_LABELS["L007"].format(header, body), observation)
     facts = json.loads(
         compose("memory_records", MemoryParams(mode="facts", entries=[], observation=observation))
     )
+    if observation.place is not None:
+        facts["map_name"] = observation.place.map_name
     facts = {
         key: value
         for key, value in facts.items()
@@ -117,13 +123,15 @@ def _visible_fields(observation: ObservationRecord, facts: dict[str, str]) -> li
     """按场合投影原始字段，保留旧条件与排版。"""
     overlay = observation.facts.overlay or "none"
     if observation.scene in {"walk", "shop"} and overlay == "none":
-        keys = ["where", "facing", "landmarks"]
+        keys = ["where", "map_name", "facing", "landmarks"]
         keys.append("walk_map" if facts.get("walk_map") else "neighbors")
         fields = [(key, facts.get(key, "")) for key in keys]
     elif overlay == "dialog" and observation.scene not in {"pokemon_info", "start_menu", "title"}:
         fields = []
         if observation.scene in {"dialog", "shop"}:
-            fields.append(("where", facts.get("where", "")))
+            fields.extend(
+                (("where", facts.get("where", "")), ("map_name", facts.get("map_name", "")))
+            )
         fields.append(("dialog_text", facts.get("dialog_text", "")))
         if not facts.get("dialog_text"):
             fields.append(("screen", _compact_screen(observation.facts.screen)))
