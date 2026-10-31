@@ -1,3 +1,27 @@
+## 2026-10-31（757）—— 将完整历史目录与摘要提供给 choose
+**改了什么**：task background 读取同时保留筛选后的完整候选目录，传入 decide_action v13；choose prompt 展示展开正文索引与完整候选目录摘要。播种脚本在异常退出时额外保存 Python traceback。定向测试 52 项通过。
+**为什么这么改**：selector 看过但未展开的记录摘要此前没有进入 brain 的动作选择输入；提供目录与摘要可让模型看见历史候选，同时仍以展开正文和当前观测作为具体证据。
+**取舍**：候选目录摘要只是概括，不能替代正文或当前事实；不由脚本或 memory 自动判定“人工通过”。
+**影响面**：harness memory 背景上下文、choose 请求与 decide_action v13、prompt registry、相关测试及播种脚本异常诊断；不改 memory 存储格式与生产模型接口。
+
+## 2026-10-31（756）—— 建立错误模式修正台账与单模式讨论约定
+**改了什么**：新增 `docs/failure_modes/CORRECTIONS.md` 作为逐次修正台账，规定每个错误模式独立维护一份讨论文件；FM-060 记录 memory/index 只保存客观观察与中性定位信息，不保存判断性结论或行动建议。
+**为什么这么改**：把错误证据、设计讨论与实际修正分开追踪，避免同一错误模式散落多个讨论稿，也避免推断性记忆被固化为事实。
+**取舍**：台账只记改动和验证状态；根因边界与讨论细节留在对应 FM 文件。Run 1 的重复对话仍待逐层核验。
+**影响面**：`docs/failure_modes/INDEX.md`、`CORRECTIONS.md`、FM-060；未改代码、记忆数据或提示词。
+
+## 2026-10-31（755）—— 记录重复询问与记忆上下文完整性排查路径
+**改了什么**：新增 FM-060，记录 Run 1 重复询问 NPC 的症状及 ActMemory、TaskMemory、background、brain 请求与 prompt 的逐层核验方法；在 memory SPEC 补充工作集完整展开与背景选择性展开的区别。
+**为什么这么改**：重复行为可能源于历史记录未进入模型上下文，也可能是模型未利用已收到的内容；按层核对可避免把两类原因混为一谈。
+**取舍**：记录为根因待核验模式，不宣称 expand 已损坏或模型必然忽略记忆；需要用同一轮次的 trace、memory 和渲染 prompt 定位首个缺失点。
+**影响面**：`docs/failure_modes/INDEX.md`、新增 FM-060、`docs/spec/memory/SPEC.md`；未改 memory 实现、提示词或模型调用。
+
+## 2026-10-31（754）—— 将任务与运行上限耗尽统一转入异常摘要兜底
+**改了什么**：时间、动作、任务、拆解、规划及 run episode 上限耗尽抛出 `BudgetExhausted`；世界结束、连续失败停摆、冻结评测条目失败抛出 `MechanicalTermination`；拆解模型重试耗尽保留 `MaxRetriesExceeded`。三层异常入口分别写入 task、episode、run 级机械 summary，移除 done 格中绕过 summary 的耗尽分支。
+**为什么这么改**：机械判停应一律进入异常汇总路径，避免把上限耗尽、世界结束或停摆伪装成正常终止，并确保异常也能留下各层摘要。
+**取舍**：模型判定的达成、阻塞与中断仍走正常 summary；异常汇总失败时保留原异常并附加兜底错误说明。task/run 相关定向测试通过。
+**影响面**：错误类型、harness 预算闸门与三层判定节点、task/episode planner 和 done 格、run 异常入口及其 summary fallback；同步 `docs/budget/`、`docs/failure_modes/`、`docs/brain_scope/` 与 `docs/brain_planning/` 的退出语义；未改提示词与记忆 schema。
+
 ## 2026-10-31（753）—— Run 1 播种输出目录迁出并忽略
 **改了什么**：将播种输出根目录配置为主工作区 `_run1_seed_runs/`，输出写入 `run1-seed/<时间戳>/`；该目录加入 `.gitignore`。播种脚本读取配置中的输出根目录，并使用主工作区现有 ROM 的绝对路径。
 **为什么这么改**：输出目录需要独立于源码目录，避免运行产物混入实验源文件，同时便于运行后挑选 state 与 memory 归档。

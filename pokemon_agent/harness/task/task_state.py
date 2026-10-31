@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory, TaskMemory
+from pokemon_agent.schemas.memory import ActMemory, MemoryIndexRow, TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
 
 
@@ -44,6 +44,7 @@ class TaskContext(BaseModel):
         default_factory=list, description="本 task 已写的全部 ActMemory（按 step 升序）"
     )
     background: list[TaskMemory] = Field(default_factory=list)
+    background_directory: list[MemoryIndexRow] = Field(default_factory=list)
     background_loaded: bool = False
 
 

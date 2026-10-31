@@ -5,7 +5,7 @@ from types import SimpleNamespace
 import pytest
 
 from pokemon_agent.brain import ExpansionChoice
-from pokemon_agent.harness.memory_reads import read_background
+from pokemon_agent.harness.memory_reads import read_background, read_background_with_directory
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToMemoryToolExpandResp,
@@ -77,6 +77,23 @@ def test_background_returns_catalog_order_and_stops_after_one_round() -> None:
     assert [item.uuid for item in result] == ["a", "b"]
     assert memory.expanded == [["b", "a"]]
     assert len(selector.requests) == 1
+
+
+def test_background_directory_retains_summaries_for_unexpanded_candidates() -> None:
+    memory, selector = _Memory(), _Selector([["b"]])
+
+    items, directory = read_background_with_directory(
+        memory,
+        selector,
+        {"episode_id": "ep"},
+        keep=lambda _row: True,
+        purpose="task.background",
+        max_rounds=1,
+    )
+
+    assert [item.uuid for item in items] == ["b"]
+    assert [row.id for row in directory] == ["a", "b"]
+    assert [row.summary for row in directory] == ["s", "s"]
 
 
 @pytest.mark.parametrize("choice", [["outside"], ["a", "a"]])

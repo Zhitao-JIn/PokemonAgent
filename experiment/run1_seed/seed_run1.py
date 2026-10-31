@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import time
+import traceback
 import urllib.request
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -450,6 +451,14 @@ def main() -> int:
         record.exception_type = type(error).__name__
         if record.stop_reason == "not_started":
             record.stop_reason = "exception"
+        try:
+            (record.run_dir / "python-traceback.txt").write_text(
+                traceback.format_exc(), encoding="utf-8"
+            )
+        except OSError as trace_error:
+            record.artifact_errors.append(
+                f"python_traceback:{type(trace_error).__name__}:{trace_error}"
+            )
     finally:
         try:
             _finalize(record, harness, game)

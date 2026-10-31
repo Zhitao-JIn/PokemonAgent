@@ -44,6 +44,37 @@ def read_background(
     trace: TraceToolPort | None = None,
     trace_meta: dict[str, str | int] | None = None,
 ) -> list[FromHarnessToMemoryToolRecallItem]:
+    items, _directory = read_background_with_directory(
+        memory,
+        selector,
+        scope,
+        keep=keep,
+        purpose=purpose,
+        situation=situation,
+        max_rounds=max_rounds,
+        max_ids=max_ids,
+        descend=descend,
+        trace=trace,
+        trace_meta=trace_meta,
+    )
+    return items
+
+
+def read_background_with_directory(
+    memory: MemoryToolPort,
+    selector: SelectExpansionPort,
+    scope: dict[str, str],
+    *,
+    keep: Callable[[MemoryIndexRow], bool],
+    purpose: str,
+    situation: str = "",
+    max_rounds: int = 2,
+    max_ids: int = 2,
+    descend: bool = False,
+    trace: TraceToolPort | None = None,
+    trace_meta: dict[str, str | int] | None = None,
+) -> tuple[list[FromHarnessToMemoryToolRecallItem], list[MemoryIndexRow]]:
+    """Read selected background records and return the full filtered directory."""
     assert purpose
     assert max_rounds >= 0
     assert max_ids > 0
@@ -80,18 +111,21 @@ def read_background(
             )
             items.update({item.uuid: item for item in response.items})
             expanded.update(ids)
-        return [items[row.id] for row in selected_rows if row.id in items]
+        return [items[row.id] for row in selected_rows if row.id in items], selected_rows
 
-    return _read_progressive_background(
-        memory,
-        selector,
+    return (
+        _read_progressive_background(
+            memory,
+            selector,
+            selected_rows,
+            purpose=purpose,
+            situation=situation,
+            max_rounds=max_rounds,
+            max_ids=max_ids,
+            trace=trace,
+            trace_meta=trace_meta,
+        ),
         selected_rows,
-        purpose=purpose,
-        situation=situation,
-        max_rounds=max_rounds,
-        max_ids=max_ids,
-        trace=trace,
-        trace_meta=trace_meta,
     )
 
 
@@ -372,4 +406,9 @@ def _meta(meta: dict[str, str | int] | None) -> dict[str, str | int]:
     }
 
 
-__all__ = ["build_situation", "read_background", "read_working_set"]
+__all__ = [
+    "build_situation",
+    "read_background",
+    "read_background_with_directory",
+    "read_working_set",
+]
