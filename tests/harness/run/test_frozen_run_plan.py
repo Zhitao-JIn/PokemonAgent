@@ -24,6 +24,7 @@ from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import TraceTool
+from pokemon_agent.errors import BudgetExhausted, MechanicalTermination
 from pokemon_agent.harness import RunHarness, RunRuntime
 from pokemon_agent.harness.episode import episode_entry
 from pokemon_agent.harness.null_reviewer import NullReviewer
@@ -197,11 +198,11 @@ def test_a_failed_frozen_goal_ends_the_run_before_the_next_entry(tmp_path, monke
         tmp_path, monkeypatch, freeze=True, episodes=[False], planner=planner, judger=judger
     )
 
-    result = harness.run(RUN_ID, _two_goals(), run_goal=RUN_GOAL)
+    with pytest.raises(MechanicalTermination) as exc_info:
+        harness.run(RUN_ID, _two_goals(), run_goal=RUN_GOAL)
 
+    assert exc_info.value.reason == "eval_frozen_item_failed"
     assert seen == ["g1"], "第二条没有被派发"
-    assert result.termination == Termination.EVAL_FROZEN_ITEM_FAILED
-    assert result.succeeded == 0 and len(result.outcomes) == 1
     assert planner.calls == 0
 
 
@@ -212,11 +213,11 @@ def test_a_frozen_table_that_runs_out_ends_at_planning_exhaustion(tmp_path, monk
         tmp_path, monkeypatch, freeze=True, episodes=[True], planner=planner, judger=judger
     )
 
-    result = harness.run(RUN_ID, _two_goals()[:1], run_goal=RUN_GOAL)
+    with pytest.raises(BudgetExhausted) as exc_info:
+        harness.run(RUN_ID, _two_goals()[:1], run_goal=RUN_GOAL)
 
+    assert exc_info.value.reason == "planning_exhausted"
     assert seen == ["g1"]
-    assert result.termination == Termination.PLANNING_EXHAUSTED
-    assert result.succeeded == 1, "那一局本身跑成了，但 run 没判达成"
     assert planner.calls == 0
 
 
@@ -244,12 +245,13 @@ def test_the_switch_off_leaves_the_planner_in_charge(tmp_path, monkeypatch) -> N
         tmp_path, monkeypatch, freeze=False, episodes=[True], planner=planner, judger=judger
     )
 
-    result = harness.run(RUN_ID, _two_goals()[:1], run_goal=RUN_GOAL)
+    with pytest.raises(BudgetExhausted) as exc_info:
+        harness.run(RUN_ID, _two_goals()[:1], run_goal=RUN_GOAL)
 
+    assert exc_info.value.reason == "planning_exhausted"
     assert seen == ["g1"]
     assert planner.calls > 0, "开关关着时 planner 仍在环里"
     assert "plan_call" in _kinds(harness)
-    assert result.termination == Termination.PLANNING_EXHAUSTED
 
 
 def test_initial_plan_keeps_every_entry_pending_and_ordered() -> None:

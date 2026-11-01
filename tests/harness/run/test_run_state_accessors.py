@@ -33,12 +33,18 @@ _RUN_DIR = pathlib.Path(run_pkg.__file__).parent
 def _state_attrs(path: pathlib.Path) -> set[str]:
     """源码里所有 `state.<attr>` 形式的属性名（只看名字叫 `state` 的那个对象）。"""
     tree = ast.parse(path.read_text(encoding="utf-8"))
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     return {
         node.attr
         for node in ast.walk(tree)
         if isinstance(node, ast.Attribute)
         and isinstance(node.value, ast.Name)
         and node.value.id == "state"
+        and not (
+            node.attr in {"model_copy", "model_dump", "model_validate"}
+            and isinstance(parents.get(node), ast.Call)
+            and parents[node].func is node
+        )
     }
 
 

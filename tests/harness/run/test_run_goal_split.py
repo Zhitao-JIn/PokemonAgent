@@ -23,6 +23,7 @@ from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import ParsedEvent, TraceTool, parse
 from pokemon_agent.direct.trace.content import EpisodeStartContent, RunStartContent
+from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness import RunHarness, RunRuntime
 from pokemon_agent.harness.episode import episode_entry
 from pokemon_agent.harness.null_reviewer import NullReviewer
@@ -248,10 +249,10 @@ def test_a_planner_that_never_adds_goals_ends_at_planning_exhaustion(tmp_path, m
     planner, judger = _Planner(new_goals=()), _Judger(done_on=None)
     harness, _ = _harness(tmp_path, monkeypatch, planner=planner, judger=judger)
 
-    result = harness.run(RUN_ID, [], run_goal=RUN_GOAL)
+    with pytest.raises(BudgetExhausted) as exc_info:
+        harness.run(RUN_ID, [], run_goal=RUN_GOAL)
 
-    assert result.termination == Termination.PLANNING_EXHAUSTED
-    assert result.total == 0, "没有任何目标被派成一局"
+    assert exc_info.value.reason == "planning_exhausted"
     assert _episode_goal_ids(_events(tmp_path)) == []
     assert planner.calls == 2, "两次规划轮各问一次；第三次进 plan_run 时预算已满，不再问模型"
     assert judger.asked == 2, "每次 planner 无新增都回 judge 复问一次"

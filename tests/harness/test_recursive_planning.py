@@ -7,6 +7,7 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
+from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness.episode.act.dispatch_task import dispatch_task
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.review_and_judge import review_and_judge
@@ -165,7 +166,7 @@ def test_continue_after_empty_decomposition_stops_at_the_planning_budget(tmp_pat
     fake.run_rt.episode.judger = ContinueJudge()
     reconfigure(fake.run_rt, budget={"max_decompositions": 2, "max_episodes": 1})
 
-    result = fake.harness.run("r1", [entry("parent").goal])
+    with pytest.raises(BudgetExhausted) as exc_info:
+        fake.harness.run("r1", [entry("parent").goal])
 
-    assert result.outcomes[0].termination is Termination.DECOMPOSITIONS_EXHAUSTED
-    assert result.outcomes[0].tasks_used == 0
+    assert exc_info.value.reason == "budget_exhausted"

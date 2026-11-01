@@ -13,6 +13,7 @@ from pydantic import ValidationError
 
 from pokemon_agent.brain import Action, ActionSegment, Goal
 from pokemon_agent.direct.trace import TraceTool
+from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.review_and_judge import review_and_judge
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
@@ -239,9 +240,10 @@ def test_overturn_does_not_remove_the_mechanical_budget_boundary(tmp_path: Path)
     runtime = _runtime(tmp_path, reviewer, Judger(True))
     state.step = runtime.context.config.budget.task_max_steps
 
-    updates = review_and_judge(state, runtime)
+    with pytest.raises(BudgetExhausted) as exc_info:
+        review_and_judge(state, runtime)
 
-    assert updates["termination"] is Termination.BUDGET_EXHAUSTED
+    assert exc_info.value.reason == "budget_exhausted"
 
 
 def test_disabled_task_review_retains_the_original_trace(tmp_path: Path) -> None:

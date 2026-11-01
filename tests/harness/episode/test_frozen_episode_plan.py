@@ -27,6 +27,7 @@ import pokemon_agent.harness.episode.act as episode_act
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
 from pokemon_agent.direct.trace import TraceTool
+from pokemon_agent.errors import BudgetExhausted, MechanicalTermination
 from pokemon_agent.harness.episode import compile_episode_graph, episode_entry
 from pokemon_agent.harness.episode.episode_runtime import EpisodeRuntime
 from pokemon_agent.harness.episode.episode_state import EpisodeRunState
@@ -206,22 +207,18 @@ def test_a_failed_frozen_task_ends_the_episode_before_the_next_one(tmp_path, mon
     """第一个 task 判负就收尾：后面的 task 不再派发，类别是 `eval_frozen_item_failed`。"""
     decomposer = _Decomposer()
 
-    final, calls = _run_graph(
-        tmp_path,
-        monkeypatch,
-        freeze=True,
-        tasks=[_task("t1", "走到草丛"), _task("t2", "抓到一只")],
-        script=[False],
-        judger=_Judger(done_on=None),
-        decomposer=decomposer,
-    )
+    with pytest.raises(MechanicalTermination) as exc_info:
+        _run_graph(
+            tmp_path,
+            monkeypatch,
+            freeze=True,
+            tasks=[_task("t1", "走到草丛"), _task("t2", "抓到一只")],
+            script=[False],
+            judger=_Judger(done_on=None),
+            decomposer=decomposer,
+        )
 
-    assert calls == ["t1"], "第二个 task 没有被派发"
-    assert final.termination is Termination.EVAL_FROZEN_ITEM_FAILED
-    assert [entry.status for entry in final.tasks] == [
-        EntryStatus.FAILED,
-        EntryStatus.PENDING,
-    ]
+    assert exc_info.value.reason == "eval_frozen_item_failed"
     assert decomposer.calls == 0
 
 
@@ -231,18 +228,18 @@ def test_a_frozen_task_table_that_runs_out_ends_at_decomposition_exhaustion(
     """表跑完仍未判成功：用现有 `decompositions_exhausted` 收尾，不重开、不新增。"""
     decomposer = _Decomposer()
 
-    final, calls = _run_graph(
-        tmp_path,
-        monkeypatch,
-        freeze=True,
-        tasks=[_task("t1", "走到草丛")],
-        script=[True],
-        judger=_Judger(done_on=None),
-        decomposer=decomposer,
-    )
+    with pytest.raises(BudgetExhausted) as exc_info:
+        _run_graph(
+            tmp_path,
+            monkeypatch,
+            freeze=True,
+            tasks=[_task("t1", "走到草丛")],
+            script=[True],
+            judger=_Judger(done_on=None),
+            decomposer=decomposer,
+        )
 
-    assert calls == ["t1"]
-    assert final.termination is Termination.DECOMPOSITIONS_EXHAUSTED
+    assert exc_info.value.reason == "decompositions_exhausted"
     assert decomposer.calls == 0
 
 
