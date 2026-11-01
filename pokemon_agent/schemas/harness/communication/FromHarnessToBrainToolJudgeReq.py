@@ -31,8 +31,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
         滤掉——判定看"发生了什么"，不看决策者的主张）。**要带的截图也由
         `BrainTool.judge()` 从这同一批 history 取**（`dedup_snapshots()`，
         0915 130 收权）——信封不另开 images 通道。
+    goal_table：judge 不以此表作为验收判据，也不将其渲染进提示词。
     task_memories：episode 层判定的素材（本局已跑 task 的记忆）；task 层留空。
-    task_table：episode 层判定的素材（本局任务表——成败以表为准，含人审推翻）；另两层留空。
+    task_table：judge 不以此表作为验收判据，也不将其渲染进提示词。
     episode_memories：L0 详情，本 run 全部局，与 plan·L1 的 episode_memories 共用；下两层留空。
     run_background：L0 背景，过往 run 的一行记录，不含本 run。
     task_background：本 episode 内此前同目标 task 的无帧背景索引，只有 task 层填写。

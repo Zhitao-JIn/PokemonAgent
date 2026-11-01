@@ -222,11 +222,11 @@ def test_judge_memory_blocks_keep_the_contractual_order(tmp_path: Path) -> None:
     blocks = memory_blocks(judge)
 
     headers = [block.split("\n", 1)[0] for block in blocks]
-    assert headers[0].startswith("## 本局任务表")
-    assert headers[1] == "## task t" and headers[2] == "## 局 prior"
-    assert headers[3].startswith("## 本局内此前同目标的 task")
-    assert headers[4] == "## 同目标的过往局(背景,不是本局完成的证据)"
-    assert headers[5] == "## 当前画面"
+    # v12 的历史素材契约不包含本层规划表，保留实际历史证据顺序。
+    assert headers[0] == "## task t" and headers[1] == "## 局 prior"
+    assert headers[2].startswith("## 本局内此前同目标的 task")
+    assert headers[3] == "## 同目标的过往局(背景,不是本局完成的证据)"
+    assert headers[4] == "## 当前画面"
 
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
