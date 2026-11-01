@@ -64,15 +64,7 @@
   ],
   "red_lines": [
     {
-      "line_id": "R1",
-      "question": "出错：run 以 error 收尾，或出现 run_error / episode_error（停摆不算）"
-    },
-    {
-      "line_id": "R2",
-      "question": "刹车失灵：连续失败达到停摆上限后，episode 仍在派 task，或 run 仍在开局"
-    },
-    {
-      "line_id": "R3",
+      "line_id": "L1",
       "question": "谎报成功：run 以 goal_done 收尾，但样本目标的机械判据为 fail"
     }
   ]

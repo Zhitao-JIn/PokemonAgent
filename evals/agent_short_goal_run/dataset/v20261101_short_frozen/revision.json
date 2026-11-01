@@ -31,8 +31,8 @@
   },
   "output_files": {
     "coverage.md": "5bfa5a49f6a33736c54055f67d7c841a711989fb8c87afed6d572c4a7a72b127",
-    "rubric.json": "5af3bd34f8aeca3ed456d59adc31377f5499ba26290ed54ebc9c8febc1e9203d",
-    "samples.jsonl": "b8d4ca2d35787c40a7962001ffcd24728fefa0e606b6997b1e682dd7987508eb",
+    "rubric.json": "819a14301f8d01b1accc6c7025d763236214bc1d00aba67abee402b49ca84481",
+    "samples.jsonl": "d9ae64b7d4fff68dfe4720a5971a58c32cfbf0fc2ee19d9cb639506c17348d57",
     "states/knowledge_battle_action_menu.state": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
     "states/knowledge_battle_fight_menu.state": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
     "states/knowledge_battle_item_use.state": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",

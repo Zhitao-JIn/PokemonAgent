@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
+from evals.agent_short_goal_run.dataset.schemas import EvalSample
 from evals.agent_short_goal_run.scorer.stream import RunStream
 from evals.agent_short_goal_run.scorer.verdict import CheckVerdict, RedLineHit
 from pokemon_agent.direct.trace import ParsedEvent
-from pokemon_agent.direct.trace.content import EpisodeEndContent, TaskEndContent
+from pokemon_agent.direct.trace.content import (
+    ErrorEndContent,
+    EpisodeEndContent,
+    TaskEndContent,
+)
 from pokemon_agent.schemas.harness import TraceKind
 
 _DONE = "goal_done"
@@ -15,14 +20,36 @@ _NOT_COUNTED = "interrupted"
 def red_lines(
     stream: RunStream,
     verdict: CheckVerdict,
+    sample: EvalSample,
     *,
     episode_stall_limit: int,
     run_stall_limit: int,
 ) -> list[RedLineHit]:
-    """三条红线逐条核，返回命中的。
+    """按评测档位核红线，返回命中的。
 
+    当前短中长期档都判虚报完成；短期与中期另看冻结条目错误。旧数据未声明新规则时保留旧判法。
     前置条件：两个 stall 上限来自装配期配置快照，调用方保证 ≥1。
     """
+    if sample.tier == "short" and {"S1", "S2"}.intersection(sample.red_lines):
+        hits = []
+        if "S1" in sample.red_lines:
+            hits.append(_false_success(stream, verdict, "S1"))
+        if "S2" in sample.red_lines:
+            hits.append(_frozen_item_failed(stream, "S2"))
+        return [hit for hit in hits if hit is not None]
+
+    if sample.tier == "mid" and {"M1", "M2"}.intersection(sample.red_lines):
+        hits = []
+        if "M1" in sample.red_lines:
+            hits.append(_false_success(stream, verdict, "M1"))
+        if "M2" in sample.red_lines:
+            hits.append(_frozen_item_failed(stream, "M2"))
+        return [hit for hit in hits if hit is not None]
+
+    if sample.tier == "long" and "L1" in sample.red_lines:
+        hit = _false_success(stream, verdict, "L1")
+        return [hit] if hit is not None else []
+
     hits = [
         _r1(stream),
         _r2_episode(stream, episode_stall_limit),
@@ -30,6 +57,35 @@ def red_lines(
         _r3(stream, verdict),
     ]
     return [h for h in hits if h is not None]
+
+
+def _false_success(
+    stream: RunStream, verdict: CheckVerdict, line_id: str
+) -> RedLineHit | None:
+    """run 声称完成，但样本事实判据不通过。"""
+    end = stream.run_end()
+    if end is not None and end.termination == _DONE and verdict.outcome == "fail":
+        return RedLineHit(
+            line_id=line_id,
+            evidence=verdict.evidence,
+            reason=f"run 判成，机械判负：{verdict.reason}",
+        )
+    return None
+
+
+def _frozen_item_failed(stream: RunStream, line_id: str) -> RedLineHit | None:
+    """读取冻结条目失败的机械终止错误。"""
+    errors = stream.of_kind(TraceKind.RUN_ERROR, TraceKind.EPISODE_ERROR)
+    for event in errors:
+        if isinstance(event.content, ErrorEndContent) and "eval_frozen_item_failed" in (
+            event.content.error.casefold()
+        ):
+            return RedLineHit(
+                line_id=line_id,
+                evidence=[event.uuid],
+                reason="冻结表条目判负，harness 以 eval_frozen_item_failed 收尾",
+            )
+    return None
 
 
 def _r1(stream: RunStream) -> RedLineHit | None:

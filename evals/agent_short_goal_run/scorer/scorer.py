@@ -54,7 +54,7 @@ def scorer_from_check(fn: Check, check_id: str) -> Scorer:
 def red_line_scorer(episode_stall_limit: int, run_stall_limit: int) -> Scorer:
     """红线收敛成的**独立** scorer（spec2 §六：红线独立，命中即判负，不与机械判定混权）。
 
-    R3（谎报成功）需要机械结论做对照——这里内部现算一份：判据是纯函数，重算无副作用；
+    虚报成功需要机械结论做对照——这里内部现算一份：判据是纯函数，重算无副作用；
     将来主输入换 RunResult 时，这份对照改读 RunResult 的 outcomes。
 
     前置条件：两个 stall 上限来自装配期配置快照（由 task 传入），
@@ -67,6 +67,7 @@ def red_line_scorer(episode_stall_limit: int, run_stall_limit: int) -> Scorer:
             red_lines(
                 stream,
                 verdict,
+                sample,
                 episode_stall_limit=episode_stall_limit,
                 run_stall_limit=run_stall_limit,
             ),
