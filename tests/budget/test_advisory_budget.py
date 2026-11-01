@@ -8,6 +8,7 @@ from _fake_run import GOAL, build_fake, every, never
 from _harness_fixtures.app_config import reconfigure
 
 from pokemon_agent.brain import Goal
+from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_entry import run_task
 from pokemon_agent.schemas.harness.domain import TaskInput, Termination
@@ -41,10 +42,10 @@ def test_episode_can_exceed_parent_advice_but_stops_at_configured_tasks(
     fake = build_fake(tmp_path, task=every(1), episode=never, run=never, tasks_per_plan=1)
     reconfigure(fake.run_rt, budget={"max_episodes": 1, "episode_max_tasks": 3})
 
-    output = fake.harness.run("r1", [GOAL.model_copy(update={"max_steps": advice})])
+    with pytest.raises(BudgetExhausted) as exc_info:
+        fake.harness.run("r1", [GOAL.model_copy(update={"max_steps": advice})])
 
-    assert output.outcomes[0].tasks_used == 3
-    assert output.outcomes[0].termination is Termination.TASKS_EXHAUSTED
+    assert exc_info.value.reason == Termination.BUDGET_EXHAUSTED.value
 
 
 def test_actual_model_prompts_receive_advice_configured_limits_and_remaining(

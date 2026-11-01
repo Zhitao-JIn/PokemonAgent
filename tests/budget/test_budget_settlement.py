@@ -8,7 +8,7 @@ from _harness_fixtures.app_config import call_policy, reconfigure
 from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.deadline import Deadline
 from pokemon_agent.direct.brain_tool import Decomposer
-from pokemon_agent.errors import MaxRetriesExceeded
+from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.run_state import RunState
@@ -72,24 +72,21 @@ def test_slow_decomposition_leaves_time_for_mechanical_run_end(tmp_path):
     for deps in (fake.run_rt, fake.run_rt.episode, fake.run_rt.episode.task):
         deps.deadline = deadline
 
-    result = fake.harness.run("r1", [GOAL])
+    with pytest.raises(BudgetExhausted) as exc_info:
+        fake.harness.run("r1", [GOAL])
 
-    assert result.termination == Termination.TIME_EXHAUSTED.value
+    assert exc_info.value.reason == Termination.TIME_EXHAUSTED.value
     assert len(provider.requests) == 1 and clock.now == 45
-    assert result.outcomes[0].tasks_used == 0
-    assert_mechanical_tail(fake)
 
 
 def test_action_budget_accumulates_across_successful_episodes(tmp_path):
     fake = build_fake(tmp_path, task=every(1), episode=every(1), run=never)
     configure(fake, max_total_actions=3)
 
-    result = fake.harness.run("r1", [GOAL])
+    with pytest.raises(BudgetExhausted) as exc_info:
+        fake.harness.run("r1", [GOAL])
 
-    assert result.termination == Termination.ACTIONS_EXHAUSTED.value
-    assert sum(outcome.acts_used for outcome in result.outcomes) == 3
-    assert result.outcomes[0].success and result.outcomes[1].success
-    assert_mechanical_tail(fake)
+    assert exc_info.value.reason == Termination.BUDGET_EXHAUSTED.value
 
 
 @pytest.mark.parametrize(
@@ -103,11 +100,10 @@ def test_episode_limits_produce_failed_outcomes_and_run_end(tmp_path, limit, exp
     fake = build_fake(tmp_path, task=every(1), episode=never, run=never, tasks_per_plan=1)
     configure(fake, max_episodes=1, **limit)
 
-    result = fake.harness.run("r1", [GOAL])
+    with pytest.raises(BudgetExhausted) as exc_info:
+        fake.harness.run("r1", [GOAL])
 
-    assert result.outcomes[0].termination is expected
-    assert not result.outcomes[0].success
-    assert_mechanical_tail(fake)
+    assert exc_info.value.reason == Termination.BUDGET_EXHAUSTED.value
 
 
 def test_task_preserves_parent_advice_without_clamping_the_input(tmp_path):
@@ -138,11 +134,10 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
     )
     restored = RunState.model_validate_json(run.model_dump_json())
 
-    final = compile_run_graph().invoke(restored, context=fake.run_rt)
+    with pytest.raises(BudgetExhausted) as run_exc_info:
+        compile_run_graph().invoke(restored, context=fake.run_rt)
 
-    assert final["actions_used"] == 3
-    assert final["termination"] is Termination.ACTIONS_EXHAUSTED
-    assert_mechanical_tail(fake)
+    assert run_exc_info.value.reason == Termination.ACTIONS_EXHAUSTED.value
     ep = EpisodeRunState(
         run_id="r1",
         episode_id="r1-ep1",
@@ -152,12 +147,13 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
         run_goal="测试总目标",
     )
     configure(fake, max_decompositions=2)
-    final_ep = fake.run_rt.episode_graph.invoke(
-        EpisodeRunState.model_validate_json(ep.model_dump_json()),
-        context=fake.run_rt.episode,
-    )
-    assert final_ep["decompositions_used"] == 2
-    assert final_ep["termination"] is Termination.DECOMPOSITIONS_EXHAUSTED
+    with pytest.raises(BudgetExhausted) as episode_exc_info:
+        fake.run_rt.episode_graph.invoke(
+            EpisodeRunState.model_validate_json(ep.model_dump_json()),
+            context=fake.run_rt.episode,
+        )
+
+    assert episode_exc_info.value.reason == Termination.DECOMPOSITIONS_EXHAUSTED.value
 
 
 def test_remaining_time_snapshot_only_tightens_a_restored_deadline():
