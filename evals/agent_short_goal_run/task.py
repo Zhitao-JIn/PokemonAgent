@@ -68,6 +68,7 @@ def agent_short_goal_run(
     trace_backend: str | None = None,
     transcript: bool = True,
     grader_model: str | None = None,
+    prompt_registry: str | None = None,
 ) -> Task:
     """e2e 测评：dataset + solver + scorer（指标挂 scorer，epochs 走 `inspect eval --epochs`）。
 
@@ -92,10 +93,16 @@ def agent_short_goal_run(
     cfg["timeout"] = timeout
     report_dir = log_dir or str(cfg["log_dir"])
     trace_backend = trace_backend or str(cfg.get("trace_backend", "local"))
+    prompt_registry = prompt_registry or (
+        str(cfg["prompt_registry"]) if cfg.get("prompt_registry") else None
+    )
     models = resolve_models(cfg.get("models", {}))
     grader = _result_grader(cfg["evaluation_models"], grader_model)
     chosen = _select(load(version, rule_ids=set(RULES)), split, sample_ids)
-    overlay = eval_overlay({**cfg, "trace_backend": trace_backend})
+    overlay_config = {**cfg, "trace_backend": trace_backend}
+    if prompt_registry is not None:
+        overlay_config["prompt_registry"] = prompt_registry
+    overlay = eval_overlay(overlay_config)
     run_config_path, run_config_sha256 = write_run_config(report_dir, overlay)
     app_config = load_app_config(run_config_path).config
     (run_config_path.parent / "baseline_context.json").write_text(
@@ -111,6 +118,7 @@ def agent_short_goal_run(
                     sample.sample_id: derive_sample_budget(sample, cfg) for sample in chosen
                 },
                 "trace_backend": trace_backend,
+                "prompt_registry": prompt_registry,
             },
             ensure_ascii=False,
             indent=2,
@@ -149,6 +157,7 @@ def agent_short_goal_run(
             "split": split,
             "timeout": timeout,
             "trace_backend": trace_backend,
+            "prompt_registry": prompt_registry,
             "transcript": transcript,
             "models": models,
             "stall_limits": list(stall_limits),

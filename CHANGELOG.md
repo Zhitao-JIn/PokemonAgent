@@ -1,3 +1,9 @@
+## 2026-11-01（764）—— 允许短期评测选择并记录 prompt registry
+**改了什么**：短期评测入口新增 `prompt_registry` 参数，将所选 registry 写入 build 覆盖、baseline context 与 Inspect metadata；新增配置传递用例。
+**为什么这么改**：prompt 对照必须保证实际运行使用指定版本，并能从 run 配置快照追溯，不能只在计划文件里标注实验组。
+**取舍**：未指定时沿用默认 registry；本条只接通选择和记录，不改变 prompt 内容或模型配置。
+**影响面**：短期评测 task、配置 overlay 与对应测试；不改 harness 决策逻辑。
+
 ## 2026-11-01（763）—— 准备短期测评 prompt 矩阵与冻结数据集
 **改了什么**：新增 `v20261101_short_frozen`，仅修正样本、rubric、coverage 的版本标识并记录源文件与产物 SHA-256；原 `v20261028_short_frozen` 保持不动。新增 6 条小集、20 条全量回归的选择清单，以及 judge v11/v12 × choose v12/v13 的四组 prompt registry。
 **为什么这么改**：先修复目录版本与 rubric/coverage 标记不一致的问题，并用 2×2 对照把 judge 范围修复和 memory 目录摘要分别作为单变量比较。

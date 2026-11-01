@@ -28,13 +28,17 @@ _LINK_OF_PARAM = {
 
 
 def eval_overlay(cfg: Mapping[str, Any]) -> dict[str, Any]:
-    """`config.json` → settings 覆盖层：预算、四条链路型号、trace 后端。"""
+    """`config.json` → settings 覆盖层：预算、型号、trace 后端与可选 prompt registry。"""
     models = resolve_models(cfg["models"])
-    return {
+    overlay: dict[str, Any] = {
         "budget": dict(cfg["budget"]),
         "trace": {"backend": str(cfg.get("trace_backend", "local"))},
         "models": {_LINK_OF_PARAM[param]: {"model": name} for param, name in models.items()},
     }
+    prompt_registry = cfg.get("prompt_registry")
+    if prompt_registry:
+        overlay["prompt"] = {"registry": str(prompt_registry)}
+    return overlay
 
 
 def sample_overlay(

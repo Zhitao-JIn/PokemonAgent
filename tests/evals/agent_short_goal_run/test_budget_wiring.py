@@ -23,6 +23,7 @@ from pokemon_agent.settings import ConfigValidationError
 from pokemon_agent.settings import load_config as load_app_config
 
 SAMPLE_ID = "knowledge_door_transition"
+PROMPT_REGISTRY = "evals/agent_short_goal_run/prompt_registry/combined.json"
 
 
 def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypatch):
@@ -30,11 +31,21 @@ def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypa
     cfg = load_config()
 
     task = agent_short_goal_run(
-        samples=[SAMPLE_ID], log_dir=str(tmp_path), grader_model=None, transcript=False
+        samples=[SAMPLE_ID],
+        log_dir=str(tmp_path),
+        grader_model=None,
+        transcript=False,
+        prompt_registry=PROMPT_REGISTRY,
     )
 
     path = tmp_path / "run_config.json"
-    overlay = eval_overlay({**cfg, "trace_backend": cfg.get("trace_backend", "local")})
+    overlay = eval_overlay(
+        {
+            **cfg,
+            "trace_backend": cfg.get("trace_backend", "local"),
+            "prompt_registry": PROMPT_REGISTRY,
+        }
+    )
     raw = (json.dumps(overlay, ensure_ascii=False, indent=2) + "\n").encode()
     context = json.loads((tmp_path / "baseline_context.json").read_text(encoding="utf-8"))
     app = load_app_config(path).config
@@ -43,6 +54,9 @@ def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypa
     assert context["run_config_path"] == str(path)
     assert context["run_config_sha256"] == hashlib.sha256(raw).hexdigest()
     assert task.metadata["run_config_sha256"] == context["run_config_sha256"]
+    assert context["prompt_registry"] == PROMPT_REGISTRY
+    assert task.metadata["prompt_registry"] == PROMPT_REGISTRY
+    assert app.prompt.registry == PROMPT_REGISTRY
     assert (budget.wall_clock_s, budget.max_episodes, budget.max_total_actions) == (600, 3, 60)
     assert (budget.reserve_s, budget.episode_max_tasks, budget.max_decompositions) == (60, 6, 12)
     assert (budget.task_max_steps, budget.min_request_s) == (12, 3)
