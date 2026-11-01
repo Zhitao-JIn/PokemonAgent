@@ -274,7 +274,6 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     0914 控制台改造后它挂在 `THINK` 上——插话的唯一落点是决策那一格
     （`press_key` 自己没有 LLM 调用），所以"人说了什么"天然属于那条链的账。"""
     report: dict[str, Any] | None = None
-    """脚本执行账（`act_call` script 形）的素材：脚本终态报告
-    （`{ok, code, data, events, calls}` 的 JSON 形状）原样。"""
+    """脚本执行账（`act_call` script 形）的素材：标准 MCP `CallToolResult` 原样。"""
     review: ReviewMark | None = None
     """问人两本账（`review_inject` / `review_audit`）的素材。"""

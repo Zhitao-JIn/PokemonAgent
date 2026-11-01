@@ -163,11 +163,11 @@ class WorldMcpTool:
             assert entry is not None and entry.kind == "script" and space.enabled(entry.name), (
                 f"execute() got script {action.script.name!r} outside {script_names}"
             )
-            body = self._client.call_tool_sync(
+            body = self._client.call_tool_result_sync(
                 action.script.name,
                 {**action.script.args, "client_id": self._client_id},
             )
-            return FromHarnessToGameToolExecuteResp(report=body["data"])
+            return FromHarnessToGameToolExecuteResp(report=body)
         assert len(action.sequence) == 1, (
             "execute() 只接受单键动作；连按应由 Harness 的循环展开成多步"
         )

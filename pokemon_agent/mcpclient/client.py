@@ -158,7 +158,17 @@ class McpClient:
         )
         return future.result(timeout=self._timeout)
 
-    async def _call_remote_async(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    def call_tool_result_sync(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        """调用 tool 并保留标准 `CallToolResult` 外层，不解包内容或错误结果。"""
+        assert self._loop is not None, "call start() before call_tool_result_sync()"
+        future = asyncio.run_coroutine_threadsafe(
+            self._call_remote_async(name, arguments, preserve_result=True), self._loop
+        )
+        return future.result(timeout=self._timeout)
+
+    async def _call_remote_async(
+        self, name: str, arguments: dict[str, Any], *, preserve_result: bool = False
+    ) -> dict[str, Any]:
         from mcp import ClientSession
         from mcp.client.streamable_http import streamablehttp_client
 
@@ -171,6 +181,8 @@ class McpClient:
                 tools = await session.list_tools()
                 return {"tools": [t.name for t in tools.tools]}
             result = await session.call_tool(name, arguments)
+            if preserve_result:
+                return result.model_dump(mode="json", by_alias=True, exclude_none=True)
             if result.isError:
                 text = result.content[0].text if result.content else "tool error"
                 raise McpToolError(text)

@@ -59,11 +59,21 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
     def execute(req: FromHarnessToGameToolExecuteReq) -> FromHarnessToGameToolExecuteResp:
         return FromHarnessToGameToolExecuteResp(
             report={
-                "ok": True,
-                "code": "ok",
-                "data": {"internal_presses": 5},
-                "events": [],
-                "calls": [],
+                "content": [{"type": "text", "text": "script complete"}],
+                "isError": False,
+                "structuredContent": {
+                    "ok": True,
+                    "code": "ok",
+                    "data": {
+                        "ok": True,
+                        "code": "ok",
+                        "internal_presses": 5,
+                        "events": [],
+                        "calls": [],
+                        "observations": [],
+                    },
+                    "error": None,
+                },
             }
             if req.action.script
             else None
@@ -90,3 +100,5 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
     assert any(event.kind == "task_summary_fallback" for event in fake.trace.read_events({}))
     if script:
         assert "script:advance_dialog" in fake.memory.acts[0].action
+        assert fake.memory.acts[0].outcome is not None
+        assert fake.memory.acts[0].outcome.content == [{"type": "text", "text": "script complete"}]

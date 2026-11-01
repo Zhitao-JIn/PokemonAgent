@@ -81,10 +81,12 @@ def _state(action: Action, report: dict[str, Any] | None) -> TaskState:
         total_acts=0,
         action=action,
         last_report=report,
-        last_outcome=ActMemory.ScriptOutcome.model_validate(report) if report else None,
+        last_outcome=ActMemory.CallToolResult.model_validate(report) if report else None,
         last_observations=[
             ActMemory.Observation.StepObs.model_validate(item)
-            for item in (report or {}).get("observations", [])
+            for item in (
+                (report or {}).get("structuredContent", {}).get("data", {}).get("observations", [])
+            )
         ],
         task_ctx=TaskContext(observation=obs),
         after_observation=obs,
@@ -110,13 +112,28 @@ def test_script_call_carries_observations_and_outcome_into_memory() -> None:
     }
     state = _state(
         Action(script=ScriptCall(name="advance_dialog", args={"max_presses": 10})),
-        {"ok": True, "code": "ok", "summary": "对话推到底", "observations": [observation]},
+        {
+            "content": [{"type": "text", "text": "script result"}],
+            "isError": False,
+            "structuredContent": {
+                "ok": True,
+                "code": "ok",
+                "data": {
+                    "ok": True,
+                    "code": "ok",
+                    "summary": "对话推到底",
+                    "observations": [observation],
+                },
+                "error": None,
+            },
+        },
     )
 
     payload = _store(state, memory, trace)
 
     assert payload["task_goal_id"] == state.goal.goal_id
-    assert payload["outcome"] == {"ok": True, "code": "ok", "summary": "对话推到底", "reason": ""}
+    assert payload["outcome"]["content"] == [{"type": "text", "text": "script result"}]
+    assert payload["outcome"]["structuredContent"]["data"]["summary"] == "对话推到底"
     assert len(payload["observations"]) == 1
     assert payload["observations"][0]["dialog_text"] == "第二行"
     assert payload["observations"][0]["ram"]["money"] == 3000

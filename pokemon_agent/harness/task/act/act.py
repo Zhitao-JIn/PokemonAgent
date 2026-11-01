@@ -49,18 +49,21 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
         "step": state.step + 1,
     }
     if state.action.script is not None:
+        report = resp.report or {}
+        structured = report.get("structuredContent") or {}
+        data = structured.get("data", {}) if isinstance(structured, dict) else {}
         deps.trace.append(
             FromHarnessToTraceToolAppendReq(
-                kind=TraceKind.ACT_CALL, meta=meta, action=state.action, report=resp.report
+                kind=TraceKind.ACT_CALL, meta=meta, action=state.action, report=report
             )
         )
         return {
             "step": state.step + 1,
-            "last_report": resp.report,
-            "last_outcome": ActMemory.ScriptOutcome.model_validate(resp.report or {}),
+            "last_report": report,
+            "last_outcome": ActMemory.CallToolResult.model_validate(report),
             "last_observations": [
                 ActMemory.Observation.StepObs.model_validate(item)
-                for item in (resp.report or {}).get("observations", [])
+                for item in data.get("observations", [])
             ],
         }
     deps.trace.append(

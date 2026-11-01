@@ -96,12 +96,13 @@ def test_shop_quit_returns_its_report_over_real_mcp_transport(tool: WorldMcpTool
     finally:
         world_server.set_console_factory(None)
 
-    assert response.report["ok"] is True
-    assert response.report["code"] == "ok"
-    assert response.report["status"] == "done"
-    assert response.report["steps"]
-    assert "events" not in response.report and "dialog" not in response.report
-    assert response.report["observations"]
+    report_data = response.report["structuredContent"]["data"]
+    assert response.report["structuredContent"]["ok"] is True
+    assert response.report["structuredContent"]["code"] == "ok"
+    assert report_data["status"] == "done"
+    assert report_data["steps"]
+    assert "events" not in report_data and "dialog" not in report_data
+    assert report_data["observations"]
 
 
 def test_shop_quit_rejects_wrong_scene_with_a_named_report(tool: WorldMcpTool) -> None:
@@ -121,7 +122,8 @@ def test_shop_quit_rejects_wrong_scene_with_a_named_report(tool: WorldMcpTool) -
     finally:
         world_server.set_console_factory(None)
 
-    assert response.report["ok"] is False
-    assert response.report["code"] == "unknown_script"
-    assert response.report["status"] == "rejected"
-    assert response.report["steps"] == []
+    report_data = response.report["structuredContent"]["data"]
+    assert response.report["structuredContent"]["ok"] is False
+    assert response.report["structuredContent"]["code"] == "unknown_script"
+    assert report_data["status"] == "rejected"
+    assert report_data["steps"] == []

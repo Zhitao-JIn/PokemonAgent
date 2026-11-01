@@ -6,7 +6,7 @@
             after_observation / after_ram（本圈新帧与其内存读数） sense 写、close_step 清
     停摆    stall_key / stall_count                          perceive 写
     决策    action（本圈那一个键或一条脚本）                  plan_task 写，perceive 消费后清
-            last_report / last_outcome / last_observations（上一脚本报告、结局与逐键观察） act 写
+            last_report / last_outcome / last_observations（MCP 结果、停摆输入、逐键观察） act 写
     判定    termination（done / success 由它推出）                     review_and_judge 写
     收尾    reason / memory / output                 task_done 写
 
@@ -103,10 +103,9 @@ class TaskState(Settled, BaseModel):
     )
     last_report: dict[str, Any] | None = Field(
         default=None,
-        description="上一个动作是脚本时它的终态报告（{ok, code, data, events, calls}）；"
-        "其它动作时为 None（act 每次覆盖）",
+        description="上个动作是脚本时的 MCP CallToolResult；其它动作时为 None（act 每次覆盖）",
     )
-    last_outcome: ActMemory.ScriptOutcome | None = None
+    last_outcome: ActMemory.CallToolResult | None = None
     last_observations: list[ActMemory.Observation.StepObs] = Field(default_factory=list)
 
     termination: Termination | None = Field(

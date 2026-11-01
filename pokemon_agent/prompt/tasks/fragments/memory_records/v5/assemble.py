@@ -152,7 +152,13 @@ def script_render(entry: ActRecord) -> list[str]:
     if entry.outcome is not None:
         outcome = entry.outcome
         lines.append(
-            _LABELS["outcome"].format(outcome.code, outcome.ok, outcome.summary, outcome.reason)
+            _LABELS["outcome"].format(
+                outcome.is_error,
+                "\n".join(
+                    str(block.get("text", json.dumps(block, ensure_ascii=False, sort_keys=True)))
+                    for block in outcome.content
+                ),
+            )
         )
     for change in entry.changes:
         place = change.place

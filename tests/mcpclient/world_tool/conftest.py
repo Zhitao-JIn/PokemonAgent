@@ -109,6 +109,18 @@ class _InMemoryClient:
 
         return asyncio.run(call())
 
+    def call_tool_result_sync(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        self.calls.append((name, arguments))
+        from mcp.shared.memory import create_connected_server_and_client_session
+
+        async def call() -> dict[str, Any]:
+            async with create_connected_server_and_client_session(self._server) as session:
+                await session.initialize()
+                result = await session.call_tool(name, arguments)
+                return result.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+        return asyncio.run(call())
+
 
 @pytest.fixture
 def world(monkeypatch: pytest.MonkeyPatch) -> _FakeWorld:

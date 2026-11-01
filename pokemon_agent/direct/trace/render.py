@@ -566,16 +566,18 @@ def act_call(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     action: Action | None = req.action
     if action is not None and action.script is not None:
         report = dict(req.report or {})
+        structured = report.get("structuredContent") or {}
+        data = structured.get("data", {}) if isinstance(structured, dict) else {}
         content: dict[str, Any] = {
             "script": action.script.name,
             "args": dict(action.script.args),
-            "ok": str(report.get("ok", False)).lower(),
-            "code": report.get("code", ""),
+            "ok": str(data.get("ok", False)).lower(),
+            "code": data.get("code", ""),
         }
-        if "data" in report:
-            content["data"] = report["data"]
-        if "observations" in report:
-            content["observations"] = report["observations"]
+        if data:
+            content["data"] = data
+        if "observations" in data:
+            content["observations"] = data["observations"]
         return Rendered(EventType.ACT, TraceKind.ACT_CALL, content)
     assert action is not None, "act_call 账要带动作（键形 action 或脚本 report）"
     return Rendered(EventType.ACT, TraceKind.ACT_CALL, {"sequence": action_sequence(action)})

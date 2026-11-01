@@ -241,7 +241,7 @@ y=6  .......#GG  (x=11..20)
   "L008": "业务脚本（目标本身要求完整业务操作时优先考虑）：\n",
   "L009": "基础按键：\n",
   "L014": "\n### 上一个脚本的结果\n\n{0}\n",
-  "outcome": "\n### 上一个脚本的结局\n\ncode={0} ok={1} summary={2} reason={3}\n",
+  "outcome": "\n### 上一个 MCP 工具结果\n\nisError={0}\ncontent={1}\n",
   "changes_header": "\n### 上一个脚本的观察变化\n\n",
   "change": "- step={0} kind={1} place={2} object={3}：{4}\n"
 }

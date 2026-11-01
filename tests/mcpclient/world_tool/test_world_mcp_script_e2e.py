@@ -41,6 +41,19 @@ class _InlineClient:
 
         return asyncio.run(run())
 
+    def call_tool_result_sync(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+        from mcp.shared.memory import create_connected_server_and_client_session
+
+        async def run() -> dict[str, Any]:
+            async with create_connected_server_and_client_session(
+                self._server.mcp._mcp_server
+            ) as session:
+                await session.initialize()
+                result = await session.call_tool(name, arguments)
+                return result.model_dump(mode="json", by_alias=True, exclude_none=True)
+
+        return asyncio.run(run())
+
 
 class _NoWorld:
     """脚本 tool 不经原子层——给个可辨识的占位即可。"""
@@ -87,8 +100,10 @@ def test_world_mcp_tool_executes_script_over_mcp() -> None:
             observation=_obs(TaskScene.WALK),
         )
     )
-    assert resp.report is not None and resp.report["ok"] is True
-    assert resp.report["code"] == "ok"
+    assert resp.report is not None
+    assert resp.report["isError"] is False
+    assert resp.report["structuredContent"]["ok"] is True
+    assert resp.report["structuredContent"]["code"] == "ok"
     assert console.facing() == "west"
 
 
@@ -112,8 +127,9 @@ def test_world_mcp_tool_rebuilt_report_has_observations_without_legacy_fields() 
         )
     )
     assert resp.report is not None
-    assert "events" not in resp.report and "dialog" not in resp.report
-    assert [item["dialog_text"] for item in resp.report["observations"]] == ["第三行", ""]
+    report_data = resp.report["structuredContent"]["data"]
+    assert "events" not in report_data and "dialog" not in report_data
+    assert [item["dialog_text"] for item in report_data["observations"]] == ["第三行", ""]
 
 
 def test_script_observations_survive_the_server_client_and_trace_round_trip() -> None:
@@ -143,8 +159,8 @@ def test_script_observations_survive_the_server_client_and_trace_round_trip() ->
     )
 
     assert response.report is not None
-    snapshots = response.report["observations"]
-    assert len(snapshots) == response.report["presses"] == 2
+    snapshots = response.report["structuredContent"]["data"]["observations"]
+    assert len(snapshots) == response.report["structuredContent"]["data"]["presses"] == 2
     assert [snapshot["dialog_text"] for snapshot in snapshots] == ["第二行", ""]
     assert all(snapshot["ram"] is not None and snapshot["settled"] for snapshot in snapshots)
     with TemporaryDirectory() as directory:
@@ -160,5 +176,6 @@ def test_script_observations_survive_the_server_client_and_trace_round_trip() ->
         (event,) = trace.read_events(meta={"run_id": "r"})
         parsed = parse(event)
     assert parsed.content.observations == [StepObservation.model_validate(s) for s in snapshots]
-    assert "dialog" not in response.report and "events" not in response.report
+    assert "dialog" not in response.report["structuredContent"]["data"]
+    assert "events" not in response.report["structuredContent"]["data"]
     assert "dialog" not in parsed.content.model_fields_set

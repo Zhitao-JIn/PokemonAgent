@@ -37,10 +37,19 @@ def test_act_call_script_form_carries_report() -> None:
     render, req = _trace_req(
         Action(script=ScriptCall(name="walk_to", args={"x": 5, "y": 2})),
         report={
-            "ok": True,
-            "code": "ok",
-            "data": {"final_pos": {"x": 5, "y": 2}},
-            "calls": [],
+            "content": [{"type": "text", "text": "script result"}],
+            "isError": False,
+            "structuredContent": {
+                "ok": True,
+                "code": "ok",
+                "data": {
+                    "ok": True,
+                    "code": "ok",
+                    "final_pos": {"x": 5, "y": 2},
+                    "calls": [],
+                    "observations": [],
+                },
+            },
         },
     )
     rendered = render.act_call(req)
@@ -49,6 +58,7 @@ def test_act_call_script_form_carries_report() -> None:
     assert rendered.content["args"] == {"x": 5, "y": 2}
     assert rendered.content["ok"] == "true"  # 账本布尔 = 小写字符串
     assert rendered.content["code"] == "ok"
+    assert rendered.content["data"]["final_pos"] == {"x": 5, "y": 2}
     assert "sequence" not in rendered.content
     assert "events" not in rendered.content and "dialog" not in rendered.content
 
@@ -67,10 +77,13 @@ def test_act_call_script_form_omits_legacy_event_and_dialog_fields() -> None:
     render, req = _trace_req(
         Action(script=ScriptCall(name="advance_dialog", args={"max_presses": 10})),
         report={
-            "ok": True,
-            "code": "ok",
-            "presses": 3,
-            "calls": [],
+            "content": [{"type": "text", "text": "script result"}],
+            "isError": False,
+            "structuredContent": {
+                "ok": True,
+                "code": "ok",
+                "data": {"ok": True, "code": "ok", "presses": 3, "calls": []},
+            },
         },
     )
     rendered = render.act_call(req)

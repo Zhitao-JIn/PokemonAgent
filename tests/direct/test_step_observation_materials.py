@@ -64,7 +64,15 @@ def memory() -> ActMemory:
             "task_id": "t",
             "action": "script:advance_dialog()",
             "observations": observations,
-            "outcome": {"ok": True, "code": "ok", "summary": "完成对话"},
+            "outcome": {
+                "content": [
+                    {
+                        "type": "text",
+                        "text": '{"visible_exits":[{"map_id":40,"warp":0}]}',
+                    }
+                ],
+                "structuredContent": {"visible_exits": [{"map_id": 40, "warp": 0}]},
+            },
         }
     )
 
@@ -85,8 +93,10 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
 
     assert [change.text for change in params.memories[0].changes] == ["ALPHA", "BETA", "ALPHA"]
     assert params.last_changes == params.memories[0].changes
+    assert params.last_outcome is not None
+    assert params.last_outcome.content[0]["text"].find('"visible_exits"') >= 0
     assert "observations" not in params.memories[0].model_dump()
-    assert "上一个脚本的结局" in text and "完成对话" in text
+    assert "上一个 MCP 工具结果" in text and '"visible_exits"' in text and '"warp":0' in text
     assert "上一个脚本的观察变化" in text and "BETA" in text
     assert text.count("ALPHA") >= 2
 
@@ -123,7 +133,7 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
 
     for result in (judged, verified, summarized):
         prompt = result.calls[0].payload["prompt"]
-        assert "ALPHA" in prompt and "BETA" in prompt and "完成对话" in prompt
+        assert "ALPHA" in prompt and "BETA" in prompt and "visible_exits" in prompt
     assert summarized.memory.task_goal_id == "e"
 
 

@@ -30,7 +30,7 @@ class FromHarnessToBrainToolReflectReq(BaseModel):
     after: FrameObservation
     episode_id: str = ""
     step: int = 0
-    outcome: ActMemory.ScriptOutcome | None = None
+    outcome: ActMemory.CallToolResult | None = None
     observations: list[ActMemory.Observation.StepObs] = Field(default_factory=list)
     before_ram: RamReadout | None = None
     after_ram: RamReadout | None = None

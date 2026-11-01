@@ -196,8 +196,9 @@ class GameToolPort(Protocol):
         req.observation：这个动作据以选出的那份观测。
         req.settle：按完要不要等世界把过场走完（链中间的键不等，见该字段说明）。
         前置条件：动作的按键或脚本名属于 get_action_space(req.observation) 的结果（实现方 assert）。
-        后置条件：脚本动作时 `resp.report` 是终态报告，按键动作时为 None。
-        失败：服务端拒绝按键时抛 McpToolError；脚本业务失败由终态报告表达。
+        后置条件：脚本动作时 `resp.report` 是标准 MCP `CallToolResult`，按键动作时为 None。
+        失败：服务端拒绝按键时抛 McpToolError；脚本结果（含 MCP `isError`）由标准
+        `CallToolResult` 表达。
         """
         ...
 

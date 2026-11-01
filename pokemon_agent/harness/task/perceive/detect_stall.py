@@ -25,7 +25,7 @@ def compute_stall(
     action: Action,
     prev_key: str | None,
     prev_count: int,
-    outcome: ActMemory.ScriptOutcome | None = None,
+    outcome: ActMemory.CallToolResult | None = None,
 ) -> tuple[str, int]:
     """纯函数：这一个动作的停摆键与连续计数（与上一个相同则 +1，否则归 1）。
 
@@ -33,16 +33,55 @@ def compute_stall(
     """
     if outcome is None or action.script is None:
         tail = action.describe()
-    elif not outcome.ok:
-        tail = f"{action.script.name} → {outcome.code}"
+    elif not _script_ok(outcome):
+        tail = f"{action.script.name} → {_script_code(outcome)}"
     else:
-        detail = outcome.summary or outcome.reason
-        tail = f"{action.script.name} → {outcome.code}"
+        detail = _script_detail(outcome)
+        tail = f"{action.script.name} → {_script_code(outcome)}"
         if detail:
             tail += f"：{detail}"
     key = f"{after.stall_key()}|{after.scene.value}|{tail}"
     count = prev_count + 1 if prev_key == key else 1
     return key, count
+
+
+def _script_payload(outcome: ActMemory.CallToolResult) -> dict[str, Any]:
+    """取脚本服务的业务 envelope；MCP 协议状态留在 CallToolResult 外层。"""
+    return outcome.structured_content or {}
+
+
+def _script_ok(outcome: ActMemory.CallToolResult) -> bool:
+    if outcome.is_error:
+        return False
+    payload = _script_payload(outcome)
+    data = payload.get("data")
+    return (
+        bool(data.get("ok", payload.get("ok", False)))
+        if isinstance(data, dict)
+        else bool(payload.get("ok", False))
+    )
+
+
+def _script_code(outcome: ActMemory.CallToolResult) -> str:
+    if outcome.is_error:
+        return "mcp_error"
+    payload = _script_payload(outcome)
+    data = payload.get("data")
+    if isinstance(data, dict):
+        return str(data.get("code", payload.get("code", "")))
+    return str(payload.get("code", ""))
+
+
+def _script_detail(outcome: ActMemory.CallToolResult) -> str:
+    if outcome.is_error:
+        return " ".join(
+            str(block.get("text", "")) for block in outcome.content if block.get("type") == "text"
+        )
+    payload = _script_payload(outcome)
+    data = payload.get("data")
+    if isinstance(data, dict):
+        return str(data.get("summary") or data.get("reason") or payload.get("error") or "")
+    return str(payload.get("summary") or payload.get("reason") or payload.get("error") or "")
 
 
 def detect_stall(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:

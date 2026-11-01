@@ -82,7 +82,7 @@
   "L077": "（无正文）",
   "terrain_header": "这一屏 10 列 × 9 行；每行末尾括号里是该行首尾两格的全局 x",
   "terrain_row": "y={0} {1}  (x={2}..{3})",
-  "outcome": "  脚本结局 code={0} ok={1} summary={2} reason={3}",
+  "outcome": "  MCP 工具结果 isError={0} content={1}",
   "change": "  观察变化 step={0} kind={1} place={2} object={3}：{4}",
   "index_detail": "  索引  {0}（keys：{1}；含：{2}）"
 }

@@ -8,9 +8,9 @@ from pydantic import BaseModel, Field
 
 
 class FromHarnessToGameToolExecuteResp(BaseModel):
-    """一次 `execute` 的结果；只有脚本动作带终态报告。"""
+    """一次 `execute` 的结果；脚本动作的 report 是标准 MCP `CallToolResult`。"""
 
     report: dict[str, Any] | None = Field(
         default=None,
-        description="脚本的终态报告；按键为 None",
+        description="标准 MCP `CallToolResult`；按键为 None",
     )

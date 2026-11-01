@@ -25,7 +25,11 @@ def test_reflector_preserves_the_full_record_without_a_brain(path: Path) -> None
         action=Action(sequence=[ActionSegment(name="up")]),
         episode_id="ep",
         step=7,
-        outcome={"code": "ok", "ok": True, "summary": "原样结果"},
+        outcome={
+            "content": [{"type": "text", "text": "原样结果"}],
+            "isError": False,
+            "structuredContent": {"code": "ok", "ok": True, "summary": "原样结果"},
+        },
     )
     original = req.model_dump_json()
     expected_snapshots = []
@@ -46,7 +50,11 @@ def test_reflector_preserves_the_full_record_without_a_brain(path: Path) -> None
         "before": expected_snapshots[0],
         "after": expected_snapshots[1],
         "action": "up",
-        "outcome": {"code": "ok", "ok": True, "summary": "原样结果", "reason": ""},
+        "outcome": {
+            "content": [{"type": "text", "text": "原样结果"}],
+            "isError": False,
+            "structuredContent": {"code": "ok", "ok": True, "summary": "原样结果"},
+        },
         "observations": [],
         "step": 7,
         "episode_id": "ep",

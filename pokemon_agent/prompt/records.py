@@ -74,10 +74,16 @@ class ActRecord(BaseModel):
         )
 
     class Outcome(BaseModel):
-        code: str = ""
-        ok: bool = False
-        summary: str = ""
-        reason: str = ""
+        model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+        content: list[dict[str, object]]
+        is_error: bool = Field(default=False, alias="isError")
+        structured_content: dict[str, object] | None = Field(
+            default=None, alias="structuredContent", exclude_if=lambda value: value is None
+        )
+        meta: dict[str, object] | None = Field(
+            default=None, alias="_meta", exclude_if=lambda value: value is None
+        )
 
     before: Observation = Field()
     action: str = Field()

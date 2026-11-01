@@ -50,7 +50,7 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     space: ActionSpace
     memories: list[ActMemory]
     last_result: str = ""
-    last_outcome: ActMemory.ScriptOutcome | None = None
+    last_outcome: ActMemory.CallToolResult | None = None
     last_changes: list[ActMemory.Change] = Field(default_factory=list)
     knowledge: str = ""
     task_background: list[TaskMemory] = Field(

@@ -106,7 +106,11 @@ def _frame(params: DecideActionParams, compose: Compose) -> str:
     if params.last_outcome is not None:
         outcome = params.last_outcome
         frame += _LABELS["outcome"].format(
-            outcome.code, outcome.ok, outcome.summary, outcome.reason
+            outcome.is_error,
+            "\n".join(
+                str(block.get("text", json.dumps(block, ensure_ascii=False, sort_keys=True)))
+                for block in outcome.content
+            ),
         )
     if params.last_changes:
         frame += _LABELS["changes_header"]

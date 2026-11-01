@@ -89,13 +89,19 @@ class SnapshotStep(BaseModel):
     settled: bool = True
 
 
-class ScriptOutcome(BaseModel):
-    """脚本终态报告的机械结局。"""
+class CallToolResult(BaseModel):
+    """MCP `CallToolResult` 外层；内容块和结构化内容原样保留。"""
 
-    code: str = ""
-    ok: bool = False
-    summary: str = ""
-    reason: str = ""
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+    content: list[dict[str, Any]]
+    is_error: bool = Field(default=False, alias="isError")
+    structured_content: dict[str, Any] | None = Field(
+        default=None, alias="structuredContent", exclude_if=lambda value: value is None
+    )
+    meta: dict[str, Any] | None = Field(
+        default=None, alias="_meta", exclude_if=lambda value: value is None
+    )
 
 
 class ObservationChange(BaseModel):
@@ -131,7 +137,7 @@ class ActMemory(BaseModel):
     程序记忆、skill library（机制二）、值回填（机制三）都还没做。
     """
 
-    ScriptOutcome: ClassVar[type[ScriptOutcome]] = ScriptOutcome
+    CallToolResult: ClassVar[type[CallToolResult]] = CallToolResult
     Change: ClassVar[type[ObservationChange]] = ObservationChange
 
     class Observation(BaseModel):
@@ -252,7 +258,7 @@ class ActMemory(BaseModel):
     )
     after: Observation = Field(description="执行之后的画面。**结果也是一次观察**")
     observations: list[SnapshotStep]
-    outcome: ScriptOutcome | None
+    outcome: CallToolResult | None
 
     step: int = Field(
         description="该键按下**前**那一帧的本局累计键数（跨 task 连续，harness 盖章）——"
