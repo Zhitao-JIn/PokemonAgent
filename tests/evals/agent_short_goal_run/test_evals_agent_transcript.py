@@ -224,7 +224,7 @@ def test_solver_writes_store_and_scorer_uses_its_run_location(
     if mode in {"enabled", "disabled"}:
         assert record.run_id == "custom-run"
         assert loads == [(work / "trace", "custom-run", "main", "langfuse")] * (
-            3 if mode == "enabled" else 2
+            2 if mode == "enabled" else 1
         )
     else:
         assert record.invalid and not loads and score.value == "N"

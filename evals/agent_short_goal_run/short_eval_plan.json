@@ -28,16 +28,22 @@
     "epochs": 1
   },
   "metrics": {
-    "end_to_end_success": "agent_short_goal_run e2e_scorer mechanical verdict",
-    "redline_rate": "agent_short_goal_run red-line scorer; report numerator, denominator, rate",
-    "token_total": "sum input_tokens + output_tokens from trace ModelCallContent for each sample; cached/reasoning are subsets",
+    "pass_at_k": "one per-sample metric: fraction of configured tasks with at least one successful run among k epochs; at k=1 this is task success rate; unknown, failed, or missing epochs count as non-passes; also report pass task count, evaluable runs, unjudgeable runs, and replicate coverage",
+    "redline_rate": "short-tier S1 false completion and S2 when run_error/episode_error contains eval_frozen_item_failed; other ordinary errors and budget exhaustion are not red lines",
+    "act_count": "mean act_call count per trace-backed run; count each actual execution once, including a multi-press script",
+    "ineffective_repeat_rate": "pool repeated identical no-effect act count / act observations with complete before/after evidence; report as a fraction from 0 to 1",
+    "post_completion_act_count": "mean act_call count after the first observed factual completion; report measured runs",
+    "model_calls": "mean ModelCallContent event count per trace-backed run, including failed attempts and retries",
+    "token_total": "mean per-task input_tokens + output_tokens; include a run only when every traced attempt supplies both; cached/reasoning are subsets",
+    "run_duration": "mean run_start.started_at to unique run_end.ended_at; report measured run count",
+    "recorded_cost": "cost per success only when every trace-backed attempt has explicit cost and one common currency; otherwise unavailable",
     "node_quality": [
       "evals/brain_choose",
       "evals/brain_decompose",
       "evals/brain_plan",
       "evals/brain_judge"
     ],
-    "judge_confusion": "report TP/FP/FN/TN, FPR, recall from the independently labeled brain_judge dataset; do not label this as end-to-end task confusion",
+    "judge_confusion": "separate Inspect task evals/brain_judge; report TP/FP/FN/TN, FPR, recall from independently labeled judge cases; do not label this as end-to-end task confusion",
     "inter_rater": "not ready: the binary rubric and blinded paired annotation sheet still need to be defined"
   },
   "quality_gates": [

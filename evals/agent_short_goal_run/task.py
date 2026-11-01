@@ -11,13 +11,6 @@ from inspect_ai import Task, task
 from evals.agent_short_goal_run.bridge import samples_to_dataset
 from evals.agent_short_goal_run.dataset import EvalSample, load
 from evals.agent_short_goal_run.scorer import RULES
-from evals.agent_short_goal_run.scorer.cost_scorer import success_cost_scorer
-from evals.agent_short_goal_run.scorer.decision_scorer import decision_actions_scorer
-from evals.agent_short_goal_run.scorer.duration_scorer import run_duration_scorer
-from evals.agent_short_goal_run.scorer.model_calls_scorer import model_calls_scorer
-from evals.agent_short_goal_run.scorer.movement_scorer import movement_steps_scorer
-from evals.agent_short_goal_run.scorer.overshoot_scorer import post_completion_actions_scorer
-from evals.agent_short_goal_run.scorer.repeat_scorer import ineffective_repetition_scorer
 from evals.agent_short_goal_run.scorer.result_grade import llm_task_completion_scorer
 from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
 from evals.agent_short_goal_run.solver.solver import run_one_solver
@@ -69,8 +62,9 @@ def agent_short_goal_run(
     transcript: bool = True,
     grader_model: str | None = None,
     prompt_registry: str | None = None,
+    k: int | None = None,
 ) -> Task:
-    """e2e 测评：dataset + solver + scorer（指标挂 scorer，epochs 走 `inspect eval --epochs`）。
+    """e2e 测评：每条样本按 k 个 Inspect epoch 独立运行，再按 sample_id 聚合 pass 指标。
 
     `grader_model=None` 缺省只使用机械判据、红线与效率统计，不调用独立评分模型。
     字符串 none 同样关闭；显式型号启用独立模型评分，其他参数沿用评分配置。
@@ -87,6 +81,10 @@ def agent_short_goal_run(
 
     os.environ.setdefault("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
     version = version or str(cfg["version"])
+    k = int(cfg["epochs"]) if k is None else k
+    if k < 1:
+        raise ValueError(f"k 必须至少为 1，收到 {k}")
+    cfg["epochs"] = k
     split = split if split is not None else (str(cfg["split"]) if cfg["split"] else None)
     sample_ids = samples if samples is not None else [str(s) for s in cfg.get("samples", [])]
     timeout = timeout if timeout is not None else int(cfg["timeout"])
@@ -112,6 +110,7 @@ def agent_short_goal_run(
                 "run_config_sha256": run_config_sha256,
                 "models": models,
                 "sample_ids": [s.sample_id for s in chosen],
+                "k": k,
                 "timeout": timeout,
                 "budget_derivation": cfg.get("budget_derivation", {}),
                 "sample_budgets": {
@@ -129,6 +128,7 @@ def agent_short_goal_run(
     stall_limits = (app_config.loop.episode_stall_limit, app_config.loop.run_stall_limit)
     return Task(
         dataset=samples_to_dataset(chosen),
+        epochs=k,
         solver=run_one_solver(
             report_dir=report_dir,
             run_config_path=str(run_config_path),
@@ -142,14 +142,12 @@ def agent_short_goal_run(
             budget_config=cfg,
         ),
         scorer=[
-            e2e_scorer(stall_limits=stall_limits, trace_backend=trace_backend),
-            movement_steps_scorer(trace_backend, stall_limits),
-            decision_actions_scorer(trace_backend, stall_limits),
-            ineffective_repetition_scorer(trace_backend, stall_limits),
-            post_completion_actions_scorer(trace_backend, stall_limits),
-            model_calls_scorer(trace_backend, stall_limits),
-            run_duration_scorer(trace_backend, stall_limits),
-            success_cost_scorer(trace_backend, stall_limits),
+            e2e_scorer(
+                stall_limits=stall_limits,
+                trace_backend=trace_backend,
+                k=k,
+                sample_ids=[sample.sample_id for sample in chosen],
+            ),
             *([llm_task_completion_scorer(trace_backend, grader)] if grader is not None else []),
         ],
         metadata={
@@ -162,6 +160,7 @@ def agent_short_goal_run(
             "models": models,
             "stall_limits": list(stall_limits),
             "sample_ids": [s.sample_id for s in chosen],
+            "k": k,
             "run_config_path": str(run_config_path),
             "run_config_sha256": run_config_sha256,
         },

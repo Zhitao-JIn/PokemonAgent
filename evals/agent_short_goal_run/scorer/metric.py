@@ -1,15 +1,4 @@
-"""指标层（R0 后口径，329）：pass@k/pass^k 归真库 Epochs reducer，本模块只剩过渡期 accuracy/stderr。
-
-真库机制（inspect-ai 0.3.271 实测）：pass@k 与 pass^k **不是独立 Metric**——由
-`eval_set(epochs=Epochs(n, reducer=…))` 在打分层出数：
-
-- `pass_at(k)`：随机 k 个 epoch **至少一次成**（即 pass@k，Codex 无偏估计量）；
-- `pass_k(k)`：随机 k 个 epoch **全成**（即 pass^k）。
-
-`accuracy()` / `stderr()` 亦为真库 Metric（`MetricProtocol(list[SampleScore])`，挂在
-scorer 上）；本模块的同名包装只做一件事——把本项目 Score 的 unjudgeable 摘出分母。
-R5 report 改读 `EvalLog.results` 的真库指标后，本文件整体退役。
-"""
+"""Legacy judged accuracy helpers; short E2E pass@k aggregation lives in `e2e_metrics`."""
 
 from __future__ import annotations
 

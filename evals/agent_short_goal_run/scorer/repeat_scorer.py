@@ -29,12 +29,15 @@ def measure_repeats(stream: RunStream, sample: EvalSample) -> Measurement:
     pairs = action_observations(stream)
     previous: tuple[str, str] | None = None
     evidence: list[str] = []
+    eligible_actions = 0
     for pair in pairs:
         call = pair.event.content
         assert isinstance(call, ActCallContent)
         exempt = call.script in {"wait_until_scene", "bounce_in_tall_grass", "circle_walk"}
         if pair.before is None or pair.after is None:
-            return Measurement(unit="percent", explanation="Missing observed action boundary")
+            previous = None
+            continue
+        eligible_actions += 1
         before, after = _state(pair.before), _state(pair.after)
         signature = call.model_dump_json(include={"sequence", "script", "args"})
         known_failure = call.script is None or call.code in {"blocked", "no_effect", "still"}
@@ -42,14 +45,16 @@ def measure_repeats(stream: RunStream, sample: EvalSample) -> Measurement:
         if no_effect and previous == (signature, before):
             evidence.append(pair.event.uuid)
         previous = (signature, after) if no_effect else None
-    if not pairs:
-        return Measurement(unit="percent", explanation="No executed actions; denominator is zero")
+    if not eligible_actions:
+        return Measurement(
+            unit="ratio", explanation="No actions have complete before/after evidence"
+        )
     return Measurement(
-        value=100 * len(evidence) / len(pairs),
-        unit="percent",
+        value=len(evidence) / eligible_actions,
+        unit="ratio",
         evidence=evidence,
-        explanation="Repeated identical no-effect executions / all executions",
-        details={"repeated_actions": len(evidence), "decision_actions": len(pairs)},
+        explanation="Repeated identical no-effect executions / actions with complete boundaries",
+        details={"repeated_actions": len(evidence), "eligible_actions": eligible_actions},
     )
 
 

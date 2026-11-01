@@ -76,12 +76,15 @@ def test_multi_press_and_missing_after_frame_do_not_hide_unobserved_movement():
 
 
 def test_repeated_no_effect_actions_count_only_repeats_after_the_first_failure():
-    stream = example_stream(frame(), action(), frame(), action(), frame(), action(), frame())
+    stream = example_stream(
+        frame(), action(), frame(), action(), frame(), action(), frame(), action()
+    )
 
     result = measure_repeats(stream, example_sample())
 
-    assert result.value == pytest.approx(200 / 3)
+    assert result.value == pytest.approx(2 / 3)
     assert result.details["repeated_actions"] == 2
+    assert result.details["eligible_actions"] == 3
 
 
 def test_dialogue_progress_and_waiting_are_not_useless_repetition():

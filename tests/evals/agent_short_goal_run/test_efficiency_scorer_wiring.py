@@ -13,6 +13,7 @@ from inspect_ai.util._store import init_subtask_store
 
 from evals.agent_short_goal_run.scorer.decision_scorer import decision_actions_scorer
 from evals.agent_short_goal_run.scorer.duration_scorer import run_duration_scorer
+from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
 from evals.agent_short_goal_run.solver.record import AgentRunRecord
 from evals.agent_short_goal_run.task import agent_short_goal_run
 from pokemon_agent.schemas.harness import TraceEvent
@@ -40,6 +41,9 @@ def recorded_run(tmp_path, monkeypatch):
         (root / f"{raw.uuid}.json").write_text(raw.model_dump_json(), encoding="utf-8")
     monkeypatch.setattr(
         "evals.agent_short_goal_run.scorer.trace_adapter.load", lambda _: [example_sample()]
+    )
+    monkeypatch.setattr(
+        "evals.agent_short_goal_run.scorer.task_scorer.load_samples", lambda _: [example_sample()]
     )
     state = TaskState(
         model="none",
@@ -86,18 +90,45 @@ def test_invalid_worker_record_does_not_read_or_count_an_execution(recorded_run)
     assert result.metadata["invalid"] is True
 
 
-def test_task_defaults_to_eight_core_scorers_without_a_model_grader(tmp_path, monkeypatch):
+def test_task_defaults_to_one_end_to_end_scorer_without_a_model_grader(tmp_path, monkeypatch):
     monkeypatch.setattr("evals.agent_short_goal_run.task.load_env_file", lambda: None)
 
     task = agent_short_goal_run(samples=["knowledge_door_transition"], log_dir=str(tmp_path))
 
-    assert [registry_info(item).name for item in task.scorer] == [
-        "e2e_scorer",
-        "movement_steps_scorer",
-        "decision_actions_scorer",
-        "ineffective_repetition_scorer",
-        "post_completion_actions_scorer",
-        "model_calls_scorer",
-        "run_duration_scorer",
-        "success_cost_scorer",
-    ]
+    assert [registry_info(item).name for item in task.scorer] == ["e2e_scorer"]
+
+
+def test_task_k_sets_inspect_epochs_and_scorer_replicate_metadata(tmp_path, monkeypatch):
+    monkeypatch.setattr("evals.agent_short_goal_run.task.load_env_file", lambda: None)
+
+    task = agent_short_goal_run(samples=["knowledge_door_transition"], log_dir=str(tmp_path), k=3)
+
+    assert task.epochs == 3
+    assert task.metadata["k"] == 3
+
+
+def test_e2e_scorer_reads_one_trace_and_preserves_act_metrics_on_invalid_run(recorded_run):
+    state, record, _ = recorded_run
+    record.invalid = "worker stopped after writing trace"
+
+    result = asyncio.run(e2e_scorer(stall_limits=(3, 3))(state, Target("")))
+
+    assert result.value == NOANSWER
+    assert result.metadata["e2e_metrics"]["success"] is None
+    assert result.metadata["e2e_metrics"]["act_count"] == 1
+    assert result.metadata["e2e_metrics"]["trace_available"] is True
+
+
+def test_empty_trace_does_not_turn_missing_measurements_into_zero(recorded_run, tmp_path):
+    state, record, original_trace = recorded_run
+    empty_trace = tmp_path / "empty" / "trace"
+    empty_trace.mkdir(parents=True)
+    record.work_dir = str(empty_trace.parent)
+
+    result = asyncio.run(e2e_scorer(stall_limits=(3, 3))(state, Target("")))
+
+    assert result.value == NOANSWER
+    assert result.metadata["e2e_metrics"]["trace_available"] is False
+    assert result.metadata["e2e_metrics"]["act_count"] is None
+    assert result.metadata["e2e_metrics"]["total_tokens"] is None
+    assert list(original_trace.glob("*.json")), "原始 trace 应完整保留"

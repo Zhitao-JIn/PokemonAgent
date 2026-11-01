@@ -250,9 +250,9 @@ def test_e2e_defaults_to_mechanical_scoring_and_only_explicit_models_enable_grad
 
     assert configuration["evaluation_models"] == evaluation_before
     if override is None or override.lower() == "none":
-        assert seen == [] and len(task.scorer) == 8
+        assert seen == [] and len(task.scorer) == 1
     else:
-        assert len(seen) == 1 and len(task.scorer) == 9
+        assert len(seen) == 1 and len(task.scorer) == 2
         assert registry_info(task.scorer[-1]).name == "llm_task_completion_scorer"
         expected = {**evaluation_before["result_grader"]}
         if override is not None:
