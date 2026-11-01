@@ -947,30 +947,21 @@ class Brain:
         )
 
     @staticmethod
-    def _valid_summary_index(
-        index: object, grounding_texts: Sequence[str], termination: str
-    ) -> bool:
-        """校验关键词结构、证据词表和标题结局词。"""
+    def _valid_summary_index(index: object) -> bool:
+        """校验索引字段的存在类型，不限制其语义内容。"""
         if not isinstance(index, dict):
             return False
-        keys, evidence, headline = index.get("keys"), index.get("evidence"), index.get("headline")
-        if not isinstance(keys, list) or len(keys) > 5:
-            return False
-        if not all(isinstance(key, str) and 0 < len(key.strip()) <= 12 for key in keys):
-            return False
-        if not isinstance(evidence, list) or not all(
-            isinstance(item, str) and item in {"对话原文", "状态变化", "换图", "失败原因"}
-            for item in evidence
+        if "keys" in index and (
+            not isinstance(index["keys"], list)
+            or not all(isinstance(key, str) for key in index["keys"])
         ):
             return False
-        if not isinstance(headline, str):
+        if "evidence" in index and (
+            not isinstance(index["evidence"], list)
+            or not all(isinstance(item, str) for item in index["evidence"])
+        ):
             return False
-        forbidden = (
-            ("失败", "未达成", "未完成", "没做成")
-            if termination == "goal_done"
-            else ("成功", "达成")
-        )
-        return not any(word in headline for word in forbidden)
+        return not ("headline" in index and not isinstance(index["headline"], str))
 
     @staticmethod
     def _parse_summary(
@@ -994,10 +985,10 @@ class Brain:
         # `filename` 从输出里**丢掉**（0914 98 全退）：模型可能还在给，
         # 但字段已经不存在了——落盘用 uuid 命名，那一格从来没有读方。
         data.pop("filename", None)
-        index = data.get("index")
-        if not Brain._valid_summary_index(index, grounding_texts, termination):
+        if not isinstance(data.get("summary"), str):
             return None
-        if str(data.get("summary", "")).strip() and not index["headline"].strip():
+        index = data.get("index", {})
+        if not Brain._valid_summary_index(index):
             return None
         try:
             return EpisodeSummary(

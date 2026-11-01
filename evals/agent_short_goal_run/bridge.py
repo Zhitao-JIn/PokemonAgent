@@ -20,7 +20,7 @@ from evals.paths import REPO_ROOT  # noqa: F401 —— run-one 断言的仓库�
 __all__ = ["run_id_for", "sample_to_inspect", "samples_to_dataset"]
 
 
-def sample_to_inspect(sample: EvalSample) -> Sample:
+def sample_to_inspect(sample: EvalSample, k: int) -> Sample:
     """`EvalSample` → inspect `Sample`：prompt = goal，target = success_criteria。
 
     决策要用到的样本身份全部进 metadata（View 钻取 + Langfuse 定位的接线点）。
@@ -35,10 +35,11 @@ def sample_to_inspect(sample: EvalSample) -> Sample:
             "category": sample.category,
             "max_steps": sample.max_steps,
             "check_id": sample.check_id or "",
+            "k": k,
         },
     )
 
 
-def samples_to_dataset(samples: list[EvalSample]) -> list[Sample]:
-    """样本表 → inspect 数据集（保序）。"""
-    return [sample_to_inspect(s) for s in samples]
+def samples_to_dataset(samples: list[EvalSample], k: int) -> list[Sample]:
+    """样本表 → inspect 数据集（保序）；k 进 sample metadata，scorer 从这里取。"""
+    return [sample_to_inspect(s, k) for s in samples]

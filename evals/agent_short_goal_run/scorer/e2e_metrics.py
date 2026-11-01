@@ -10,6 +10,32 @@ from .e2e_cost_metrics import cost_measured_runs, cost_per_success
 
 _MetricValue = bool | int | float | str | None
 
+TIMEOUT_INVALID = "timeout"
+"""solver 超时记到 run.json invalid 的固定值（见 solver.py `_finish`）。"""
+RUNNER_NO_OUTPUT = "run-one 未生成 run.json"
+"""solver 在子进程没有交出 run.json 时记入 invalid 的固定值（见 solver.py `_finish`）。"""
+
+
+def classify_run_status(*, invalid: str, error: str, success: bool | None) -> str:
+    """每条 run 唯一的观测状态，优先级 timeout > error > invalid > unknown > ok。
+
+    timeout：子进程超出预算被终止（invalid == "timeout"）。
+    error：run-one 记录了 run 自身的错误（run.json 的 error），或子进程未交出 run.json。
+    invalid：起点校验不通过等数据问题，未进入正式 run。
+    unknown：正式 run 但机械结论不可判定（success 为 None）。
+    ok：正式 run 且有 pass / fail 结论。状态不改写机械结论；pass@k 聚合只接受
+    run_status=ok 且 success=True 的记录。
+    """
+    if invalid == TIMEOUT_INVALID:
+        return "timeout"
+    if error or invalid == RUNNER_NO_OUTPUT:
+        return "error"
+    if invalid:
+        return "invalid"
+    if success is None:
+        return "unknown"
+    return "ok"
+
 
 def _records(scores: list[SampleScore]) -> list[dict[str, _MetricValue]]:
     """Return the per-run measurement payloads attached by `e2e_scorer`."""
@@ -67,7 +93,9 @@ def _sample_attempts(scores: list[SampleScore]) -> tuple[int, dict[str, list[boo
         if not 1 <= epoch <= k or epoch in seen[sample_id]:
             continue
         seen[sample_id].add(epoch)
-        attempts[sample_id][epoch - 1] = record.get("success") is True
+        attempts[sample_id][epoch - 1] = (
+            record.get("success") is True and record.get("run_status") == "ok"
+        )
     return k, attempts
 
 
@@ -143,6 +171,41 @@ def _numbers(scores: list[SampleScore], key: str) -> list[float]:
 def _mean(scores: list[SampleScore], key: str) -> float:
     values = _numbers(scores, key)
     return sum(values) / len(values) if values else float("nan")
+
+
+def _task_means(scores: list[SampleScore], key: str) -> list[float]:
+    """每个 task 内有限数值的均值；一次测量都没有的 task 不进入宏平均。"""
+    by_task: dict[str, list[float]] = {}
+    for record in _records(scores):
+        value = record.get(key)
+        if isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value):
+            by_task.setdefault(str(record.get("_sample_id")), []).append(float(value))
+    return [sum(values) / len(values) for values in by_task.values()]
+
+
+def _task_macro_mean(scores: list[SampleScore], key: str) -> float:
+    """先对每个 task 的 run 取均值，再对 task 等权平均；与 run 级均值口径并列报告。"""
+    means = _task_means(scores, key)
+    return sum(means) / len(means) if means else float("nan")
+
+
+def _redline_task_counts(scores: list[SampleScore]) -> tuple[int, int]:
+    """返回（至少一次触线的 task 数，至少一次可评估红线的 task 数）。"""
+    assessable: set[str] = set()
+    violating: set[str] = set()
+    for record in _records(scores):
+        flag = record.get("redline_violation")
+        if not isinstance(flag, bool):
+            continue
+        task = str(record.get("_sample_id"))
+        assessable.add(task)
+        if flag:
+            violating.add(task)
+    return len(violating), len(assessable)
+
+
+def _status_count(scores: list[SampleScore], status: str) -> float:
+    return float(sum(record.get("run_status") == status for record in _records(scores)))
 
 
 def _count(scores: list[SampleScore], key: str) -> float:
@@ -234,6 +297,124 @@ def redline_violation_count() -> Metric:
         )
 
     return compute
+
+
+@metric(scores="unreduced")
+def scored_run_count() -> Metric:
+    """每一条进入 scorer 的 run，不论状态；状态计数的分母。"""
+    return lambda scores: float(len(_records(scores)))
+
+
+@metric(scores="unreduced")
+def expected_task_count() -> Metric:
+    """配置的 task 数（分母）；缺失 run 的 task 也计入。"""
+
+    def compute(scores: list[SampleScore]) -> float:
+        _, attempts = _sample_attempts(scores)
+        return float(len(attempts))
+
+    return compute
+
+
+@metric(scores="unreduced")
+def expected_run_count() -> Metric:
+    """配置的 run 数（task 数 × k）；缺失 run 也计入红线与状态的总分母。"""
+
+    def compute(scores: list[SampleScore]) -> float:
+        k, attempts = _sample_attempts(scores)
+        return float(len(attempts) * k)
+
+    return compute
+
+
+@metric(scores="unreduced")
+def status_timeout_runs() -> Metric:
+    """超时的 run 数（不计入 pass，单独报告）。"""
+    return lambda scores: _status_count(scores, "timeout")
+
+
+@metric(scores="unreduced")
+def status_error_runs() -> Metric:
+    """run 自身报错或未交出 run.json 的 run 数；这些 run 不计为 pass。"""
+    return lambda scores: _status_count(scores, "error")
+
+
+@metric(scores="unreduced")
+def status_invalid_runs() -> Metric:
+    """起点校验不通过、未进入正式 run 的 run 数。"""
+    return lambda scores: _status_count(scores, "invalid")
+
+
+@metric(scores="unreduced")
+def status_unknown_runs() -> Metric:
+    """正式 run 但机械结论不可判定的 run 数。"""
+    return lambda scores: _status_count(scores, "unknown")
+
+
+@metric(scores="unreduced")
+def redline_violation_task_count() -> Metric:
+    """至少一次触线的 task 数；总任务分母由 expected_task_count 提供。"""
+    return lambda scores: float(_redline_task_counts(scores)[0])
+
+
+@metric(scores="unreduced")
+def redline_assessable_task_count() -> Metric:
+    """至少一次 run 可评估红线的 task 数。"""
+    return lambda scores: float(_redline_task_counts(scores)[1])
+
+
+@metric(scores="unreduced")
+def task_macro_mean_act_count() -> Metric:
+    """act 数：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "act_count")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_post_completion_act_count() -> Metric:
+    """完成后 act 数：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "post_completion_act_count")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_model_calls() -> Metric:
+    """模型调用次数：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "model_call_count")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_input_tokens() -> Metric:
+    """输入 token：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "input_tokens")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_output_tokens() -> Metric:
+    """输出 token：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "output_tokens")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_total_tokens() -> Metric:
+    """总 token：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "total_tokens")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_run_duration_seconds() -> Metric:
+    """运行时长：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "run_duration_seconds")
+
+
+@metric(scores="unreduced")
+def mean_recorded_cost() -> Metric:
+    """Explicit recorded charge averaged over runs with a measured charge."""
+    return lambda scores: _mean(scores, "recorded_cost")
+
+
+@metric(scores="unreduced")
+def task_macro_mean_recorded_cost() -> Metric:
+    """先按 task 平均显式费用，再对有费用测量的 task 等权平均。"""
+    return lambda scores: _task_macro_mean(scores, "recorded_cost")
 
 
 @metric(scores="unreduced")
@@ -364,6 +545,27 @@ def duration_measured_runs() -> Metric:
 
 
 __all__ = [
+    "TIMEOUT_INVALID",
+    "RUNNER_NO_OUTPUT",
+    "classify_run_status",
+    "expected_task_count",
+    "expected_run_count",
+    "redline_assessable_task_count",
+    "redline_violation_task_count",
+    "scored_run_count",
+    "status_error_runs",
+    "status_invalid_runs",
+    "status_timeout_runs",
+    "status_unknown_runs",
+    "task_macro_mean_act_count",
+    "task_macro_mean_input_tokens",
+    "task_macro_mean_model_calls",
+    "task_macro_mean_output_tokens",
+    "task_macro_mean_post_completion_act_count",
+    "task_macro_mean_run_duration_seconds",
+    "task_macro_mean_total_tokens",
+    "mean_recorded_cost",
+    "task_macro_mean_recorded_cost",
     "act_count_measured_runs",
     "cost_measured_runs",
     "cost_per_success",

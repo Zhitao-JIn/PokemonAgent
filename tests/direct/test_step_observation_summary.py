@@ -1,4 +1,4 @@
-"""摘要关键词遵守结构约束，结局词与证据类别仍需校验。"""
+"""摘要索引保留字段结构校验，不因内容表达方式拒收。"""
 
 import json
 
@@ -33,7 +33,7 @@ def _strict_data(layer: str) -> dict[str, object]:
     return data
 
 
-def reply(key: object, *, headline: str = "探索", evidence: str = "对话原文") -> str:
+def reply(key: object, *, headline: object = "探索", evidence: object = "对话原文") -> str:
     return json.dumps(
         {
             "summary": "经过",
@@ -103,14 +103,13 @@ def test_summary_accepts_semantically_reworded_keywords_for_each_layer(layer: st
     assert ("facts" in type(memory).model_fields) == (layer == "summarize_task")
 
 
-@pytest.mark.parametrize("keys", [[""], ["词"] * 6, ["超长关键词abcde12345678"], [42]])
-def test_invalid_keyword_structure_uses_existing_retry(keys: list[object]) -> None:
+def test_non_string_index_key_uses_existing_retry() -> None:
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
         entry["before_frame"] = entry["after_frame"] = None
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
-    provider = ScriptedJudge(text_reply(reply(keys)), text_reply(reply("合法改写")))
+    provider = ScriptedJudge(text_reply(reply([42])), text_reply(reply("合法改写")))
     tool = TaskSummarizer(
         Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
     )
@@ -122,14 +121,8 @@ def test_invalid_keyword_structure_uses_existing_retry(keys: list[object]) -> No
     assert result.summary.index.keys == ["合法改写"]
 
 
-@pytest.mark.parametrize(
-    "bad",
-    [
-        {"headline": "失败", "evidence": "对话原文"},
-        {"headline": "探索", "evidence": "臆测"},
-    ],
-)
-def test_invalid_headline_or_evidence_uses_existing_retry(bad: dict[str, str]) -> None:
+@pytest.mark.parametrize("bad", [{"headline": 42}, {"evidence": None}])
+def test_non_string_index_fields_use_existing_retry(bad: dict[str, object]) -> None:
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
@@ -148,50 +141,47 @@ def test_invalid_headline_or_evidence_uses_existing_retry(bad: dict[str, str]) -
 
 
 @pytest.mark.parametrize(
-    "termination,headline",
+    "termination,headline,key,evidence",
     [
-        ("goal_done", "失败"),
-        ("goal_done", "未达成"),
-        ("goal_done", "未完成"),
-        ("goal_done", "没做成"),
-        ("stalled", "成功"),
-        ("stalled", "达成"),
+        ("goal_done", "失败后学到的新线索", "walk_to(x=5, y=3)", "任意新短语"),
+        ("stalled", "成功地确认出口受阻", "重复尝试", "观察到状态变化"),
     ],
 )
-def test_every_forbidden_outcome_word_retries(termination: str, headline: str) -> None:
+def test_index_content_is_not_rejected_by_semantic_rules(
+    termination: str, headline: str, key: str, evidence: str
+) -> None:
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination=termination)
     for entry in data["entries"]:
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "标牌"
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
-    provider = ScriptedJudge(
-        text_reply(reply("标牌", headline=headline)), text_reply(reply("标牌"))
-    )
+    provider = ScriptedJudge(text_reply(reply(key, headline=headline, evidence=evidence)))
     tool = TaskSummarizer(
         Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
     )
 
     result = tool.summarize_task(request)
 
-    assert len(result.calls) == 2
-    assert result.calls[0].error_kind == "ParseFailure"
+    assert len(result.calls) == 1
+    assert result.summary.index.headline == headline
+    assert result.summary.index.keys == [key]
+    assert result.summary.index.evidence == [evidence]
 
 
-def test_nonempty_summary_requires_a_headline_and_retries() -> None:
+def test_missing_headline_defaults_without_retry() -> None:
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "探索依据"
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
-    provider = ScriptedJudge(
-        text_reply(reply("探索依据", headline="")), text_reply(reply("探索依据"))
-    )
+    response = json.loads(reply("探索依据"))
+    del response["index"]["headline"]
+    provider = ScriptedJudge(text_reply(json.dumps(response, ensure_ascii=False)))
     result = TaskSummarizer(
         Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
     ).summarize_task(request)
 
-    assert len(result.calls) == 2
-    assert result.calls[0].error_kind == "ParseFailure"
-    assert result.summary.index.headline == "探索"
+    assert len(result.calls) == 1
+    assert result.summary.index.headline == ""

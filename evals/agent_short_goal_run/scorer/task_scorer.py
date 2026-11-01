@@ -26,32 +26,51 @@ from evals.agent_short_goal_run.scorer.decision_scorer import measure_decisions
 from evals.agent_short_goal_run.scorer.duration_scorer import measure_duration
 from evals.agent_short_goal_run.scorer.e2e_metrics import (
     act_count_measured_runs,
+    classify_run_status,
     cost_measured_runs,
     cost_per_success,
     duration_measured_runs,
     end_to_end_evaluable_runs,
     end_to_end_unjudgeable_runs,
+    expected_run_count,
+    expected_task_count,
     ineffective_repeat_rate,
     mean_act_count,
     mean_input_tokens,
     mean_model_calls,
     mean_output_tokens,
     mean_post_completion_act_count,
+    mean_recorded_cost,
     mean_run_duration_seconds,
     mean_total_tokens,
     model_call_measured_runs,
     pass_at_k_rate,
     pass_at_k_tasks,
     post_completion_measured_runs,
+    redline_assessable_task_count,
     redline_evaluable_runs,
     redline_violation_count,
     redline_violation_rate,
     redline_violation_runs,
+    redline_violation_task_count,
     repeat_rate_action_count,
     repeat_rate_measured_runs,
     repeated_act_count,
     replicate_count,
     replicate_coverage_rate,
+    scored_run_count,
+    status_error_runs,
+    status_invalid_runs,
+    status_timeout_runs,
+    status_unknown_runs,
+    task_macro_mean_act_count,
+    task_macro_mean_input_tokens,
+    task_macro_mean_model_calls,
+    task_macro_mean_output_tokens,
+    task_macro_mean_post_completion_act_count,
+    task_macro_mean_recorded_cost,
+    task_macro_mean_run_duration_seconds,
+    task_macro_mean_total_tokens,
     token_usage_incomplete_runs,
     token_usage_measured_runs,
     token_usage_missing_attempts,
@@ -187,6 +206,11 @@ def _score_metadata(
         "mechanical_outcome": mechanical.outcome if mechanical else None,
         "trace_available": trace_available,
         "trace_complete": complete,
+        "run_status": classify_run_status(
+            invalid=str(base_metadata.get("invalid") or ""),
+            error=str(base_metadata.get("error") or ""),
+            success=successful,
+        ),
     }
     metadata = {
         **base_metadata,
@@ -253,13 +277,30 @@ def _score_stream(
         duration_measured_runs(),
         cost_per_success(),
         cost_measured_runs(),
+        scored_run_count(),
+        expected_task_count(),
+        expected_run_count(),
+        status_timeout_runs(),
+        status_error_runs(),
+        status_invalid_runs(),
+        status_unknown_runs(),
+        redline_violation_task_count(),
+        redline_assessable_task_count(),
+        task_macro_mean_act_count(),
+        task_macro_mean_post_completion_act_count(),
+        task_macro_mean_model_calls(),
+        task_macro_mean_input_tokens(),
+        task_macro_mean_output_tokens(),
+        task_macro_mean_total_tokens(),
+        task_macro_mean_run_duration_seconds(),
+        mean_recorded_cost(),
+        task_macro_mean_recorded_cost(),
     ]
 )
 def e2e_scorer(
     *,
     stall_limits: tuple[int, int],
     trace_backend: str = "local",
-    k: int = 1,
     sample_ids: list[str] | None = None,
 ) -> Scorer:
     """Score one run and expose all end-to-end metrics from a single trace read.
@@ -269,11 +310,12 @@ def e2e_scorer(
     token or cost evidence stays unavailable instead of becoming a zero or inferred amount.
     """
 
-    assert k >= 1, "e2e_scorer k must be at least one"
     expected_sample_ids = sample_ids or []
 
     async def score(state: TaskState, target: Target) -> InspectScore:
         del target
+        k = int(state.metadata["k"])
+        assert k >= 1, "e2e_scorer k must be at least one"
         sample_id = str(state.metadata["sample_id"])
         epoch = int(state.epoch)
         sample = next(
@@ -293,9 +335,14 @@ def e2e_scorer(
             "branch": record.branch,
             "trace_root": str(trace_root) if trace_root else "",
             "invalid": record.invalid,
+            "error": record.error,
         }
         if trace_root is None or not trace_root.is_dir():
-            metadata = {**base_metadata, "e2e_metrics": {"success": None}}
+            status = classify_run_status(invalid=record.invalid, error=record.error, success=None)
+            metadata = {
+                **base_metadata,
+                "e2e_metrics": {"success": None, "run_status": status},
+            }
             return InspectScore(value=NOANSWER, explanation="run trace 不存在", metadata=metadata)
 
         stream = RunStream.load(

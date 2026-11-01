@@ -1,4 +1,4 @@
-"""从 Python 启动短期端到端评测；K 同时控制重复次数和并行样本上限。"""
+"""从 Python 启动短期端到端评测；K（来自 config.json 的 epochs）同时控制重复次数和并行样本上限。"""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from inspect_ai import eval as inspect_eval
 from evals.agent_short_goal_run.task import agent_short_goal_run
 from evals.runconfig import load_config
 
-K = 3
+K = int(load_config()["epochs"])
 
 
 def _arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:

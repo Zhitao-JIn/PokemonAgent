@@ -51,7 +51,7 @@ def recorded_run(tmp_path, monkeypatch):
         epoch=2,
         input="",
         messages=[],
-        metadata={"sample_id": "goal", "dataset_version": "test"},
+        metadata={"sample_id": "goal", "dataset_version": "test", "k": 3},
     )
     yield state, record, root
 

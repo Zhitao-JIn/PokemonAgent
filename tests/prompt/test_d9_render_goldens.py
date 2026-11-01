@@ -11,11 +11,12 @@ from .layout_examples import examples as planning_examples
 SNAPSHOTS = {
     "run_plan": "e3ea61ba49e82ff2a3f1529102d7c7372ed6a0016f6194d72140e31496a02b00",
     "decompose": "7a385e99c2c4a6feb1ec815b3cc370a98fb0c0e7e80a39598cb6a9027f21b9c2",
-    "decide_action": "4d1713f6bfd0b95697e3bfde82880330e7e093f009948c76c78266b02f9b0dab",
-    "judge_task": "578cdc67cd698ad26933463e3f9b31ce1f3137f18688fe693abebf54df8ce22d",
-    "judge_episode": "e720b999e9db27f96e1d69df19ed52eb0080e08d4b251b7bbef2bff89d2010d2",
-    "judge_run": "49162f6b85d0df933167d2bbc6ae4ec5c37f4e6aed004795efe81e331300db91",
-    "summarize_task": "2daae9ee9dd61201300d1ddd816b93b16efa8281cceb81149d7722b6de075bc8",
+    "decide_action": "000bcf4a44e50c65455480cb2d4773b22448708ab7f31fa035b5903dff071bb0",
+    "judge_task": "03ee87896594d63ca54090a65a5b6a7af57accd1d7d28c765b5d7e513d696a5c",
+    "judge_episode": "4ac1a3f765faa7039b8d04dff532c0ad50f81c52b9357eb5cc472462f8119f92",
+    "judge_run": "2a8f3e29d3a368ca8a6bf6c2a6bf1315df83f4427d14a2427d317d2ff04c3262",
+    # summarize_task active prompt moved to v10; its rendered text now has advisory index guidance.
+    "summarize_task": "6d9d9ab8e51a08d5f3bdaf12270247a7c5e9308c5a7c84626512cdb1e89a9a0b",
     "summarize": "3b2420fe12d312c6bf13b9a8edb19cf58d3496eae43a75d9829ff984feb6a83d",
     "summarize_run": "2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c",
 }

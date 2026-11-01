@@ -1,5 +1,5 @@
 {
-  "version": "v20261028_short_frozen",
+  "version": "v20261101_short_frozen",
   "split": "val",
   "samples": [],
   "timeout": 600,
@@ -14,16 +14,16 @@
     "max_episodes": 3,
     "max_total_actions": 60
   },
-  "epochs": 1,
+  "epochs": 3,
   "log_dir": "eval_results/inspect",
   "trace_backend": "local",
   "ignore_initial_memory": false,
   "export_memory_dir": null,
   "evaluation_models": {
     "result_grader": {
-      "model": "openai/gpt-6-luna",
-      "base_url": "https://api.openai.com/v1",
-      "api_key_env": "OPENAI_API_KEY",
+      "model": "deepseek/deepseek-flash",
+      "base_url": "https://api.deepseek.com",
+      "api_key_env": "DEEPSEEK_API_KEY",
       "temperature": 0.0,
       "max_tokens": 8192,
       "timeout_s": 180,
@@ -31,9 +31,9 @@
     }
   },
   "models": {
-    "text_model": "qwen3.8-flash",
-    "judge_model": "qwen3.8-flash",
-    "summary_model": "claude-haiku-5-5",
+    "text_model": "deepseek-flash",
+    "judge_model": "deepseek-flash",
+    "summary_model": "deepseek-flash",
     "plan_model": "deepseek-flash"
   }
 }

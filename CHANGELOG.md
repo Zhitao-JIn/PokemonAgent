@@ -1,3 +1,10 @@
+## 2026-11-01（777）—— 短期评测增加跨轮只读汇总与状态分列计数
+**改了什么**：短期 e2e scorer 为每条 run 输出唯一的观测状态 `run_status`（timeout > error > invalid > unknown > ok），并单独计数 timeout / error / invalid / unknown；新增数值指标的 task 宏平均（先按 task 取均值再等权平均，run 级均值保留）；新增红线的 task 级计数（触线 task 数与可评估 task 数）；新增只读汇总入口 `evals/agent_short_goal_run/aggregate_rounds.py`（`summarize_rounds()`，CLI 复用该接口）汇总多轮；与另一份重复实现 `round_summary.py` 已移出到 `_to_delete/round_aggregator_dup/`，输出每轮 pass@k（task 宏平均）、各状态与红线计数，以及跨轮的均值、样本标准差（ddof=1）与极差。
+**为什么这么改**：三轮结果需要按 task 与轮次分别看清通过率、红线和异常状态；timeout、error、unknown 原先都并入"未通过"，无法区分运行失败与判不了。数值指标在 run 数不均时会偏向多次运行的 task，宏平均消除这一偏差。
+**取舍**：pass 计算不变，timeout、error、unknown 仍按未通过计；pass 要求 run_status 为 ok，因此 timeout、error、invalid、unknown 的 run 一律不计为通过。跨轮汇总不重跑、不改日志，旧日志无 `run_status` 时状态计数为不可用而非零。本次不改 config 版本号。
+**与 773/774 的关系**：沿用 774 的 pass@k 定义（k=1 时即任务成功率，缺失轮次计未通过），并把它作为轮内 task 宏平均；773 的 S2 判负口径（`eval_frozen_item_failed`）不变，本次不触碰 redline scorer 的判定逻辑，只新增 task 级计数。
+**影响面**：`scorer/e2e_metrics.py`、`scorer/task_scorer.py`、`aggregate_rounds.py`、`test_e2e_metric_aggregation.py`、`test_aggregate_rounds.py`；未改被测系统行为与 config.json。
+
 ## 2026-11-01（776）—— 对齐 judge 请求表契约与历史素材顺序
 **改了什么**：修正 judge 请求中 `goal_table`、`task_table` 的说明，并按 judge_success v12 的历史素材顺序更新测试断言。
 **为什么这么改**：请求字段仍保留并映射到 prompt 参数，但 v12 不将计划表作为 judge 判据，也不把它们渲染进提示词。

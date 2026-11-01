@@ -127,7 +127,7 @@ def agent_short_goal_run(
     )
     stall_limits = (app_config.loop.episode_stall_limit, app_config.loop.run_stall_limit)
     return Task(
-        dataset=samples_to_dataset(chosen),
+        dataset=samples_to_dataset(chosen, k),
         epochs=k,
         solver=run_one_solver(
             report_dir=report_dir,
@@ -145,7 +145,6 @@ def agent_short_goal_run(
             e2e_scorer(
                 stall_limits=stall_limits,
                 trace_backend=trace_backend,
-                k=k,
                 sample_ids=[sample.sample_id for sample in chosen],
             ),
             *([llm_task_completion_scorer(trace_backend, grader)] if grader is not None else []),

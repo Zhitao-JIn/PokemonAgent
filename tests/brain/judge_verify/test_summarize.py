@@ -145,6 +145,27 @@ def test_a_filename_in_the_output_is_discarded() -> None:
     assert "filename" not in result.summary.model_dump()
 
 
+def test_a_missing_index_uses_summary_index_defaults() -> None:
+    data = json.loads(summary_json())
+    data.pop("index")
+    brain = Brain(summary_llm=ScriptedJudge(text_reply(json.dumps(data))))
+
+    result = brain.summarize(
+        prompt=PROMPT,
+        goal=GOAL,
+        history=HISTORY,
+        success=True,
+        steps=3,
+        max_steps=10,
+        grounding_texts=["source"],
+        termination="goal_done",
+    )
+
+    assert result.summary.index.headline == ""
+    assert result.summary.index.keys == []
+    assert result.summary.index.evidence == []
+
+
 def test_optional_fields_default_when_the_model_leaves_them_out() -> None:
     reply = json.dumps(
         {

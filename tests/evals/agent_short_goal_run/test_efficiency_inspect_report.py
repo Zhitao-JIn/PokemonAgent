@@ -33,7 +33,7 @@ def replay_task(work: Path) -> Task:
             Sample(
                 input="Replay",
                 id="goal",
-                metadata={"sample_id": "goal", "dataset_version": "test"},
+                metadata={"sample_id": "goal", "dataset_version": "test", "k": 3},
             )
         ],
         solver=saved_trace(str(work)),
