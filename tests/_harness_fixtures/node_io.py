@@ -218,10 +218,12 @@ ENTRY_SOURCES: tuple[str, ...] = (
     "run_entry.new_run",
     "episode_entry.begin_episode",
     "task_entry.begin_task",
+    "task_entry.error_summary",
+    "task_entry.settle_error",
 )
 """图外入口：episode / task 的 `*_start` 由各自入口发；`new_run` 只发它亲手接住的 `run_error`
 （`run_start` / `run_end` 在 run 图的 `begin` / `run_done`；
-`episode_error` / `task_error` 在上一层的 `act`）。"""
+Task 图异常可由 `task_entry` 收尾；未在 task 入口内处理的异常仍由上一层 `act` 记录）。"""
 
 KNOWN_SOURCES: frozenset[str] = frozenset(
     RUN_SOURCES + EPISODE_SOURCES + TASK_SOURCES + ENTRY_SOURCES
@@ -231,6 +233,11 @@ KNOWN_SOURCES: frozenset[str] = frozenset(
 NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     # ---- run ----
     "run.begin": (("lifecycle", "run_start"),),
+    "task_entry.error_summary": (
+        ("model_call", "summarize_task_call"),
+        ("memory_io", "write_task_memory"),
+    ),
+    "task_entry.settle_error": (("lifecycle", "task_error"),),
     "run.sense": (("view", "sense_frame"),),
     "run.perceive": (
         ("memory_io", "read_episode_memory"),
@@ -331,6 +338,8 @@ SILENT_NODES: dict[str, str] = {}
 （格内的 `merge_retrieval` 单元同理不写账：它只把三路检索拼进 `ep_ctx`。）"""
 
 CONDITIONAL_NODES: dict[str, str] = {
+    "task_entry.error_summary": "task 异常且存在 ActMemory 时，尝试异常 LLM 摘要。",
+    "task_entry.settle_error": "task 异常收尾时，记录异常并返回 ERROR TaskOutput。",
     "run.summarize_run": "无任何局摘要时不调模型，只写空章与 call_exhausted。",
     "plan_episode": (
         "只在任务链空时拆（首圈 / 链走完 / 上一个 task 失败被清空）；首圈就判停的局不经过它。"
@@ -485,7 +494,7 @@ TASK_NEXT: dict[str, frozenset[str]] = {
 `sense` 每圈都取帧（`sense_frame`）；首圈还没按过键，`sense_frame` 直接接 `read_act_memory`。"""
 
 TASK_ENDS: frozenset[str] = frozenset({"task_end"})
-"""task 流的合法结尾。`task_error`（episode 的 `act` 接住 task 抛错时记）可以接在任何活动后面。"""
+"""task 流的结尾；异常 Task 以 `task_end(termination=error)` 截断，`task_error` 是旁路诊断账。"""
 
 
 # ============================================================
@@ -544,7 +553,12 @@ _contract(
 _contract(
     ("lifecycle", "task_error"),
     "error",
-    "这个 task 异常收尾（episode 的 `act` 接住时记；`AgentError` 兜成失败的 task，这一局继续）",
+    "这个 task 异常收尾（task_entry 处理图异常；episode.act 处理入口外异常）",
+)
+_contract(
+    ("lifecycle", "budget_skipped"),
+    "reason node",
+    "预算闸门阻止本轮继续执行时记录跳过原因与节点",
 )
 _contract(
     ("memory_io", "task_summary_fallback"),
@@ -1165,6 +1179,8 @@ def _is_activity(event: Event) -> bool:
     """进流的账：`model_call` / `error` 两类不进（条数随重试浮动）；问人的账不进（旁路）。"""
     return (
         str(event.get("type", "")) not in ("model_call", "error")
+        and _source_of(event) != "task_entry.error_summary"
+        and str(event.get("kind", "")) not in {"budget_skipped", "task_error"}
         and str(event.get("kind", ""))
         not in {"task_summary_fallback", "episode_summary_fallback", "run_summary_fallback"}
         and str(event.get("kind", "")) not in REVIEW_KINDS
@@ -1286,8 +1302,9 @@ def check_layer_flow(events: Sequence[Event], episode_id: str | None = None) -> 
     - episode 流：异常收尾的局（`episode_error`）必须以它结尾
       （前面可以紧挨一条 `run.act` 补的空章），
       之前的部分只要求是合法前缀；
-    - task 流：以 `task_error` 结尾的 task 之前只要求是合法前缀；此外只有异常收尾那一局的
-      **最后一个** task 允许断在半路。
+    - task 流：以 `task_end(termination=error)` 结尾的 task 允许是合法活动前缀；此外只有异常
+      收尾那一局的 **最后一个** task 允许断在半路。`task_error` 与异常摘要是旁路诊断账，
+      不改变 task 流状态。
 
     `episode_id` 给了就只核那一局（run 流照核）；不给就核这一 run 的全部局。
     """
@@ -1321,13 +1338,17 @@ def check_layer_flow(events: Sequence[Event], episode_id: str | None = None) -> 
         for index, (task_id, stream) in enumerate(streams.items()):
             last = index == len(streams) - 1
             kinds = [kind_of(e) for e in stream]
-            errored = bool(kinds) and kinds[-1] == "task_error"
+            error_end = (
+                bool(kinds)
+                and kinds[-1] == "task_end"
+                and content_of(stream[-1]).get("termination") == "error"
+            )
             _walk(
-                kinds[:-1] if errored else kinds,
+                kinds[:-1] if error_end else kinds,
                 TASK_NEXT,
                 TASK_ENDS,
                 f"task {task_id} 的流",
-                allow_truncated=errored or (last and status != "closed"),
+                allow_truncated=error_end or (last and status != "closed"),
             )
 
 

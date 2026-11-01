@@ -1,18 +1,15 @@
 """摘要模型失败时只从已落盘 act 记录生成机械兜底。"""
 
 from pathlib import Path
-from types import SimpleNamespace
 
-import pytest
 from _harness_fixtures.harness import build_fake
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace.parse import parse
 from pokemon_agent.errors import MaxRetriesExceeded
+from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_done.fallback import write_fallback_task_memory
-from pokemon_agent.harness.task.task_done.summarize_task import summarize_task
 from pokemon_agent.harness.task.task_entry import run_task
-from pokemon_agent.harness.task.task_state import TaskContext, TaskState
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
@@ -174,39 +171,33 @@ def test_fallback_write_failure_preserves_original_exception_and_traces_failure(
     assert content.summary_source == "mechanical"
 
 
-def test_summary_retry_exhaustion_writes_fallback_before_reraising(tmp_path: Path) -> None:
-    fake = build_fake(tmp_path)
-    _save_act(fake.memory, _act())
+def test_normal_summary_failure_uses_error_summary_then_mechanical_fallback(tmp_path: Path) -> None:
+    fake = build_fake(tmp_path, task=lambda _asked: True)
     failure = MaxRetriesExceeded(1, "bad summary", [ModelCall(payload={})], source="summarize_task")
+    requests = []
 
     class _Summarizer:
-        def summarize_task(self, _req):
+        def summarize_task(self, req):
+            requests.append(req)
             raise failure
 
     fake.run_rt.episode.task.task_summarizer = _Summarizer()
-    state = TaskState(
-        run_id="r1",
-        episode_id="e1",
-        task_id="t1",
-        goal=_input().goal,
-        total_acts=10,
-        step=1,
-        termination=Termination.ERROR,
-        task_ctx=TaskContext(working_set=[_act()]),
-    )
-    runtime = SimpleNamespace(context=fake.run_rt.episode.task)
+    output = run_task(fake.run_rt.episode.task, compile_task_graph(), task_input=_input())
 
-    with pytest.raises(MaxRetriesExceeded) as raised:
-        summarize_task(state, runtime)
-
-    assert raised.value is failure
+    assert output.termination is Termination.ERROR
+    assert len(requests) == 2
+    assert requests[0].termination is Termination.GOAL_DONE
+    assert requests[1].termination is Termination.ERROR
+    assert "MaxRetriesExceeded" in requests[1].judge_reason
     assert fake.memory.tasks[0].summary_source == "mechanical"
-    assert any(
-        event.kind == TraceKind.TASK_SUMMARY_FALLBACK for event in fake.trace.read_events({})
-    )
+    events = fake.trace.read_events({})
+    assert sum(event.kind == TraceKind.SUMMARIZE_TASK_CALL for event in events) == 2
+    assert any(event.kind == TraceKind.TASK_SUMMARY_FALLBACK for event in events)
 
 
-def test_early_task_graph_error_writes_fallback_and_reraises_same_error(tmp_path: Path) -> None:
+def test_early_task_graph_error_writes_empty_fallback_and_returns_error_output(
+    tmp_path: Path,
+) -> None:
     fake = build_fake(tmp_path)
     failure = RuntimeError("early task graph failure")
 
@@ -214,10 +205,10 @@ def test_early_task_graph_error_writes_fallback_and_reraises_same_error(tmp_path
         def invoke(self, *_args, **_kwargs):
             raise failure
 
-    with pytest.raises(RuntimeError) as raised:
-        run_task(fake.run_rt.episode.task, _BrokenGraph(), task_input=_input())
+    output = run_task(fake.run_rt.episode.task, _BrokenGraph(), task_input=_input())
 
-    assert raised.value is failure
+    assert output.termination is Termination.ERROR
+    assert "early task graph failure" in output.judge_reason
     assert fake.memory.tasks[0].summary_source == "fallback_empty"
     events = fake.trace.read_events({})
     fallback_events = [event for event in events if event.kind == TraceKind.TASK_SUMMARY_FALLBACK]

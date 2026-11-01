@@ -4,9 +4,9 @@
 吸收结算（键数、失败连击）在下一圈的 `perceive`，盖章在下一圈的 `review_and_judge`；
 本格出口无条件回 `perceive`。
 
-**task 抛错由本格接住**（谁接住谁记账）：记 `task_error`；`AgentError`（预期内的单个 task
-失败）兜成一份 `ERROR` 的 `TaskOutput`——这一局照常往下走，review 把它盖成 FAILED；
-别的异常是 bug，记完原样上抛。
+task 的预期内异常由 task 入口尝试异常 LLM 摘要，并作为 `ERROR` 的 `TaskOutput` 返回；
+本格记录 `task_error`，这一局照常往下走，review 把它盖成 FAILED。入口未能处理的异常
+仍在此记录并按原逻辑结算。
 task 子图由装配点（`build.py`）编译，经 `runtime.context.task_graph` 递来。
 派发（`dispatch_task`）与异常收场（`settle_task_error`）各住一个文件。
 """

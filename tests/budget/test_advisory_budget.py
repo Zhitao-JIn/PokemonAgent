@@ -31,7 +31,7 @@ def test_task_can_exceed_parent_advice_but_stops_at_configured_actions(
     output = run_task(fake.run_rt.episode.task, compile_task_graph(), task_input=task_input)
 
     assert output.steps_used == 3
-    assert output.termination is Termination.BUDGET_EXHAUSTED
+    assert output.termination is Termination.ERROR
     assert task_input.goal.max_steps == advice
 
 

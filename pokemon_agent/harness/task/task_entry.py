@@ -6,12 +6,14 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
 
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
-from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput
+from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput, Termination
+from pokemon_agent.schemas.memory import ActMemory
 
 from .task_runtime import TaskRuntime
 from .task_state import TaskState
@@ -75,28 +77,86 @@ def exc_snapshot(exc: Exception) -> str:
 
 
 def run_task(deps: TaskRuntime, graph: CompiledStateGraph, *, task_input: TaskInput) -> TaskOutput:
-    """跑完一个 task：装配 → 进图 → 取结算。
-
-    异常原样上抛（episode 层 `act` 接住并记 `task_error`）。
-    """
+    """跑完一个 task：正常出口取图内结算，异常出口摘要后返回 `ERROR` 结算。"""
     state = begin_task(deps, task_input)
     try:
         final = graph.invoke(
             state, {"recursion_limit": task_budget(deps.config.budget.task_max_steps)}, context=deps
         )
+        return close(final, task_input, hard_limit=deps.config.budget.task_max_steps)
     except Exception as exc:
-        if not getattr(exc, "_task_summary_fallback_attempted", False):
-            from .task_done.fallback import write_fallback_task_memory
+        return _settle_task_error(deps, task_input, exc)
 
+
+def _settle_task_error(deps: TaskRuntime, task_input: TaskInput, exc: Exception) -> TaskOutput:
+    """Summarize persisted acts as an error task, using mechanical memory only as fallback."""
+    from .task_done.fallback import read_task_acts, write_fallback_task_memory
+    from .task_done.summarize_task import summarize_task
+
+    stop_reason = exc_snapshot(exc)
+    try:
+        acts: list[ActMemory] = read_task_acts(deps, task_input.task_id)
+    except Exception as read_error:
+        acts = []
+        stop_reason += f"; reading task acts failed: {exc_snapshot(read_error)}"
+
+    error_reason = f"异常退出：{exc_snapshot(exc)}"
+    reason = error_reason
+    error_state = TaskState(
+        run_id=task_input.run_id,
+        episode_id=task_input.episode_id,
+        goal=task_input.goal,
+        task_id=task_input.task_id,
+        total_acts=task_input.total_acts,
+        knowledge=task_input.knowledge,
+        step=len(acts),
+        task_ctx={"working_set": acts},
+        termination=Termination.ERROR,
+        judge_reason=error_reason,
+    )
+    if acts:
+        try:
+            summary = summarize_task(
+                error_state, SimpleNamespace(context=deps), source="task_entry.error_summary"
+            )
+            reason = str(summary["reason"])
+        except Exception as summary_error:
+            stop_reason += f"; error summary failed: {exc_snapshot(summary_error)}"
             write_fallback_task_memory(
                 deps,
                 task_input,
-                stop_reason=f"task graph error: {type(exc).__name__}",
-                cause="graph_error",
-                original_error=exc,
+                stop_reason=stop_reason,
+                cause="summary_retries_exhausted",
+                original_error=summary_error,
             )
-        raise
-    return close(final, task_input, hard_limit=deps.config.budget.task_max_steps)
+            reason = f"异常摘要失败，已尝试机械兜底：{stop_reason}"
+    else:
+        write_fallback_task_memory(
+            deps,
+            task_input,
+            stop_reason=stop_reason,
+            cause="graph_error",
+            original_error=exc,
+        )
+
+    deps.trace.append(
+        FromHarnessToTraceToolAppendReq(
+            kind=TraceKind.TASK_ERROR,
+            meta={
+                "source": "task_entry.settle_error",
+                "episode_id": task_input.episode_id,
+                "task_id": task_input.task_id,
+                "step": len(acts) + 1,
+            },
+            error=error_reason,
+        )
+    )
+    from .task_done.close_task import close_task
+
+    closed = close_task(
+        error_state.model_copy(update={"reason": reason}), SimpleNamespace(context=deps)
+    )
+    return closed["output"]
 
 
 def close(final: dict[str, Any], task_input: TaskInput, *, hard_limit: int) -> TaskOutput:

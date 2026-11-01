@@ -11,6 +11,14 @@
 - 记录位置：CHANGELOG 754；预算规范、失败模式索引、brain scope / planning 文档同步。
 - 验证状态：代码与文档已修改；尚未运行测试，未提交。
 
+## 2026-11-01
+
+### FM-059：Task 异常先走 LLM 摘要，失败再机械兜底
+
+- 讨论文件：[FM-059](FM-059-mechanical-termination-routed-through-exception-summary.md)
+- 改动：Task 异常出口按已落盘 ActMemory 生成 `Termination.ERROR` 摘要；异常摘要成功后返回 `ERROR` TaskOutput，不再把异常继续抛给 episode；异常摘要失败才写机械 TaskMemory。无 ActMemory 时写空机械章。
+- 验证状态：Task 预算、摘要二次失败、早期无动作异常与上层 task_error 流的定向测试通过；完整回归待继续。
+
 ### FM-060：历史对话未完整进入决策上下文导致重复询问
 
 - 讨论文件：[FM-060](FM-060-incomplete-memory-context-causes-repeated-questions.md)

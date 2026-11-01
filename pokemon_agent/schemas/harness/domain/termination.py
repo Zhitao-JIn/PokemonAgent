@@ -38,8 +38,7 @@ class Termination(StrEnum):
     剧情对话、被传送），目标此刻推不下去。不算达成；episode 不把它计入失败连击。"""
     """本层计数撞上限：task 键数 / episode task 数 / run 局数。"""
     ERROR = "error"
-    """出错收尾：子图抛 `AgentError` 由父层兜成的失败结算（run 兜局、episode 兜 task），
-    或 episode 的 `plan_episode` 拆解耗尽重试、无 task 可派。"""
+    """出错收尾：task 异常摘要后由本层返回；episode/run 的异常由父层兜底结算。"""
 
 
 class Settled:

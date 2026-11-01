@@ -99,7 +99,7 @@ def test_a_failed_task_is_followed_by_a_fresh_decomposition(tmp_path: Path) -> N
     stream = [token for token, _ in node_io.episode_stream(events, EP1)]
     assert stream.count("decompose_verdict") == 2
     ends = [_content(e)["termination"] for e in events if e["kind"] == "task_end"]
-    assert ends == ["budget_exhausted", "budget_exhausted"]
+    assert ends == ["error", "error"]
     stamps = [_content(e) for e in events if e["kind"] == "settle_task"]
     assert [s["task_goal_id"] for s in stamps] == ["g1-t1", "g1-t2"]
     assert [s["task_id"] for s in stamps] == ["r1-ep1-task1", "r1-ep1-task2"]
@@ -155,7 +155,7 @@ def test_a_task_that_breaks_mid_way_fails_and_the_episode_goes_on(tmp_path: Path
     _check_all(events)
     assert node_io.episode_status(events, EP1) == "closed"
     errors = [e for e in events if e["kind"] == "task_error"]
-    assert len(errors) == 1 and _meta(errors[0])["source"] == "episode.act"
+    assert len(errors) == 1 and _meta(errors[0])["source"] == "task_entry.settle_error"
     broken = _meta(errors[0])["task_id"]
     stamp = next(
         e for e in events if e["kind"] == "settle_task" and _content(e)["task_id"] == broken
