@@ -1,3 +1,9 @@
+## 2026-11-01（778）—— 摘要索引改为结构校验并启用 summarize_task v10；同步 D9 活动提示词快照
+**改了什么**：`_parse_summary` 对摘要索引只做结构校验（有 `index` 时须为对象，`keys`、`evidence` 为字符串列表，`headline` 为字符串；缺失时用默认值），去掉关键词数量与长度、证据固定枚举、结局词与非空 headline 等内容规则。新增并启用 `summarize_task/v10`，索引内容约束改为提示词建议；v9 保留不变。D9 渲染快照同步到当前活动提示词的哈希。
+**为什么这么改**：`knowledge_npc_dialogue` 冒烟中，摘要的 keys 超过 12 字符，被内容规则拒收，两次重试后进入兜底并写入 `task_error`，而该 run 的判定员结论仍为成功。内容规则会把有效摘要变成失败，污染基线的 error 计数。D9 快照落后于已启用的提示词：`878eeca` 之后 757 改变了 decide_action 的渲染，762 启用了 judge_success v12，快照不再反映活动版本。
+**取舍**：必填字段、字段类型、`quality_score` 范围与 JSON 解析仍严格校验；索引的简洁度与证据分类改由提示词建议约束，因此分类可能不如以前统一。
+**影响面**：`brain/brain.py`、`prompt/registry.json`、`prompt/tasks/summarize_task/v10/`、`tests/prompt/test_d9_render_goldens.py`、`tests/direct/test_step_observation_summary.py`、`tests/brain/judge_verify/test_summarize.py`。定向测试 34 tests、0 failures、0 errors、0 skipped；Ruff check 与 format check 通过。单任务冒烟 `knowledge_npc_dialogue`（k=3）：`summarize_task` 3/3 ok，`task_error` 0。未运行三轮基线。
+
 ## 2026-11-01（777）—— 短期评测增加跨轮只读汇总与状态分列计数
 **改了什么**：短期 e2e scorer 为每条 run 输出唯一的观测状态 `run_status`（timeout > error > invalid > unknown > ok），并单独计数 timeout / error / invalid / unknown；新增数值指标的 task 宏平均（先按 task 取均值再等权平均，run 级均值保留）；新增红线的 task 级计数（触线 task 数与可评估 task 数）；新增只读汇总入口 `evals/agent_short_goal_run/aggregate_rounds.py`（`summarize_rounds()`，CLI 复用该接口）汇总多轮；与另一份重复实现 `round_summary.py` 已移出到 `_to_delete/round_aggregator_dup/`，输出每轮 pass@k（task 宏平均）、各状态与红线计数，以及跨轮的均值、样本标准差（ddof=1）与极差。
 **为什么这么改**：三轮结果需要按 task 与轮次分别看清通过率、红线和异常状态；timeout、error、unknown 原先都并入"未通过"，无法区分运行失败与判不了。数值指标在 run 数不均时会偏向多次运行的 task，宏平均消除这一偏差。
