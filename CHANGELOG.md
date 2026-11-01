@@ -1,3 +1,75 @@
+## 2026-11-01（776）—— 对齐 judge 请求表契约与历史素材顺序
+**改了什么**：修正 judge 请求中 `goal_table`、`task_table` 的说明，并按 judge_success v12 的历史素材顺序更新测试断言。
+**为什么这么改**：请求字段仍保留并映射到 prompt 参数，但 v12 不将计划表作为 judge 判据，也不把它们渲染进提示词。
+**取舍**：保留字段、类型和映射，不改 prompt 或业务行为。
+**影响面**：仅请求契约文档字符串与一个历史素材顺序测试。JUnit：目标用例 1/0/0/0；`tests/harness` 294/0/0/0；`tests/evals` 561/0/0/72。
+
+## 2026-11-01（775）—— 将机械终止用例同步到异常出口契约
+**改了什么**：更新冻结计划、规划预算与 task review 测试，使其断言 `MechanicalTermination` / `BudgetExhausted` 及 reason；RunState AST 判据排除直接调用的 Pydantic 模型方法（`model_copy` / `model_dump` / `model_validate`）。
+**为什么这么改**：754（`c10656f`）已将预算耗尽与机械终止改为抛出异常、由图外入口走摘要兜底，这些测试未随之更新；红线 scorer 依赖 `run_error` 中的 `eval_frozen_item_failed`，故以测试跟随源码。扫描器把 `state.model_copy(...)` 这类方法调用误判为字段读取。
+**取舍**：只改测试与扫描判据，不改源码；保留 `test_the_guard_is_not_vacuous`。
+**影响面**：仅上述测试文件。JUnit：目标 9 个用例 9/0/0/0；其余 C 组用例另由 776 处理。
+
+## 2026-11-01（774）—— 统一短期成功指标并修正重复动作率分母
+**改了什么**：端到端结果统一由 pass@k 与通过任务数表达，移除重复的任务成功率及 pass^k；k=1 时 pass@k 即任务成功率，未知或缺失轮次按未通过计。重复动作率改为仅在前后状态完整的动作上计算，以 0–1 比率输出；缺失状态只打断相邻重复关系，不再使整条 run 不可测。指标计划和聚合、trace、Inspect 报告测试同步更新。
+**为什么这么改**：单次运行时任务成功率与 pass@1、pass^1 数值相同；重复动作率则应只由可观察的动作构成分母，不能让局部缺帧抹掉其它有效证据。
+**取舍**：pass@k 是本次固定 k 次运行中至少一次通过的任务比例，缺失轮次计作未通过；不再单列衡量每次都通过的 pass^k。重复动作需完整边界才进入分母。
+**影响面**：短期端到端 scorer、metric 计划与相关测试；无真实模型调用或正式测评运行。
+
+## 2026-11-01（773）—— 中期 M2 与短期 S2 统一读取冻结条目判负错误
+**改了什么**：中期 M2 改为检查 `run_error` / `episode_error` 中的 `eval_frozen_item_failed`，与短期 S2 共用同一机械信号；移除中期 M2 的目标表内容与规划调用核对。rubric 同步更新。
+**为什么这么改**：run 冻结开关下 planner 不会运行，trace 目标表比对不是必要的红线入口；harness 已有明确的冻结条目终止类别。
+**取舍**：M2 与 S2 都衡量冻结表条目判负信号，不表示 planner 被调用或样本文件被改写；长期没有冻结子计划。
+**影响面**：短中期 redline scorer 与中期 rubric；未运行测试或真实评测。771 记录的中期 plan_call/plan_verdict 检查未落地，代码中不存在该检查；本次由 773 的 eval_frozen_item_failed 口径取代，771 不单独提交。
+
+## 2026-11-01（772）—— 短期 S2 直接读取冻结条目判负错误
+**改了什么**：短期 S2 改为检查 `run_error` / `episode_error` 中的 `eval_frozen_item_failed`；不再核对短期 trace 的目标表或规划调用。rubric 与指标计划同步改为该错误信号。
+**为什么这么改**：短期冻结层本就不调用 planner；此口径直接以 harness 的冻结条目机械终止账作为 S2 判据。
+**取舍**：`eval_frozen_item_failed` 按代码定义表示冻结条目判负或放弃，因此 S2 指标记录这个终止类别；其他错误和预算耗尽不计入。
+**影响面**：仅短期 redline scorer、`v20261101_short_frozen` rubric / revision 哈希与短期指标计划；未运行测试或真实评测。
+
+## 2026-11-01（771）—— 冻结计划红线直接捕获规划调用
+**改了什么**：中期 M2 增加对冻结 run 层 `plan_call` / `plan_verdict` 的 trace 判定；同步检查实际启动的 run / episode 目标是否偏离样本冻结表。
+**为什么这么改**：中期 run 层冻结目标表，planner 调用账或实际派发目标偏差都能直接反映冻结约束未遵守。
+**取舍**：中期 episode 的动态拆解仍允许；短期 S2 的判法随后由 772 改为 `eval_frozen_item_failed` 错误信号。
+**影响面**：仅中期 M2 scorer 与 rubric；未运行测试或真实评测。
+
+## 2026-11-01（770）—— 中长期评测红线移除异常收尾与失败连击
+**改了什么**：中期红线改为虚报完成与偏离冻结 run/episode 目标表；长期仅保留虚报完成。更新对应 rubric 与样本红线引用。异常收尾、恢复失败、预算耗尽和连续失败本身不再判红线。
+**为什么这么改**：红线只衡量可证实的硬约束违规；执行可靠性与任务失败应分别进入运行状态和成功率指标。
+**取舍**：中期 episode 计划是冻结的，task 计划仍可动态拆解，因此只核 run 与 episode；长期没有冻结子计划，不计算计划变更红线。
+**影响面**：中长期 scorer 与 `v20261028_mid`、`v20261028_long` rubric / 样本红线引用；旧版未声明新红线 ID 的数据仍保留旧判法。未运行测试或真实评测。
+
+## 2026-11-01（769）—— 短期评测红线只判虚报完成与改动冻结集
+**改了什么**：短期档红线改为虚报完成、以及 run/episode/task 实际启动目标偏离样本冻结表；普通异常、预算耗尽、冻结项未完成不再算红线。短期数据集 rubric 同步更新。
+**为什么这么改**：红线应表示可由 trace 证明的硬约束违规，普通执行失败与恢复路径应由成功率和运行可靠性指标呈现。
+**取舍**：冻结集校验按 trace 中的目标 ID、顺序、正文与判据核对；未启动的后续项视作中断的计划前缀，不单独判为改动。
+**影响面**：仅短期评测 scorer、指标计划与 `v20261101_short_frozen` rubric / 样本红线引用；中长期档旧红线定义不变。未运行测试或真实评测。
+
+## 2026-11-01（768）—— Task 异常先走 LLM 摘要，失败再机械兜底
+**改了什么**：Task 图异常后读取已落盘 ActMemory，以 `termination=error` 和异常快照调用 task summarizer；成功返回 `ERROR` TaskOutput，摘要再次失败才写机械 TaskMemory。异常 Task 记录 `task_end(error)` 与 `task_error`，不再将 Task 异常向上抛。无 ActMemory 时写空机械章。Task 正常摘要重试失败也先进入异常摘要。JUnit：76 tests、0 failures、0 errors、0 skipped。
+**为什么这么改**：异常收尾需要保留模型对已执行动作的语义总结；机械摘要只应在异常 LLM 摘要也不可用时兜底，Task 错误则由本层结算。
+**取舍**：正常摘要失败后会再发起一次异常摘要；异常摘要失败或没有 ActMemory 时才机械兜底。Task 以 `ERROR` 返回，episode 可继续处理；episode/run 自身异常出口不在本次范围。
+**影响面**：Task 入口、摘要/机械 fallback、TaskOutput 错误结算、termination 文档与 Task trace 判据；`tests/harness/task`、trace ledger 和预算用例更新。项目根 venv 定向测试通过，未运行模型评测。
+
+## 2026-11-01（767）—— 短期评测按 k 次独立运行聚合 pass 指标
+**改了什么**：短期评测任务接受 `k` 并设置 Inspect epochs；新增 `run_eval.py`，以脚本常量 `K` 同步控制每样本运行次数与最大并行样本数。每遍保留独立 run 目录和 trace；scorer 按 sample_id 聚合 pass@k、pass^k，并输出任务数与重复覆盖率。
+**为什么这么改**：单次 run 指标无法描述同一任务重复执行时的“至少一次成功”与“每次都成功”；由 solver 重复相同样本并由 scorer 聚合，既保留逐次证据，也能衡量重试收益和稳定性。
+**取舍**：运行错误、无法判定与缺失 epoch 在 pass 聚合中按未通过处理，仍另报无法判定数和重复覆盖率；pass 指标按任务宏平均，不把同一任务的重复运行当作独立任务扩充样本量。
+**影响面**：短期 Inspect task、E2E scorer/metric、Python 启动脚本及对应测试；不改生产 harness、数据集、提示词或已有 trace。定向测试待运行。
+
+## 2026-11-01（766）—— 记录短期基线摘要解析失败与不可判定原因
+**改了什么**：在 FM-055 中追加短期基线的摘要解析失败证据：5 次 `summarize_task` run 的 10 次尝试均因 `index.keys` 超过 12 字符或 `index.evidence` 不符合固定枚举而被拒；另区分 2 次上限耗尽导致的不可判定，并更新失败模式索引状态。
+**为什么这么改**：原始模型输出是有效 JSON，只有将 trace 输出逐项对照解析器约束，才能分清模型格式遵循问题、摘要重试耗尽与预算耗尽三条不同路径。
+**取舍**：只记录已观察到的根因，不推断实际完整 prompt 一定缺少约束，也不把所有不可判定都归因于摘要失败；本次未修改 prompt、解析器或评分逻辑。
+**影响面**：仅 `docs/failure_modes/FM-055-long-smoke-summary-parse-failure-drops-task-memory.md`、`docs/failure_modes/INDEX.md` 与本条记录；无代码或评测运行改动。
+
+## 2026-11-01（765）—— 短期端到端效率指标改用 act 数
+**改了什么**：短期端到端 task 的默认核心评分改为单一 scorer、单次 trace 读取，统一输出机械成功率与红线率的分子/分母、act 数、无效重复 act 率、完成后 act 数、模型调用、每任务 Token、run 时长与可读取的显式费用；计划文件固定聚合口径。
+**为什么这么改**：原来多个 scorer 重复读取同一 trace，Token 又只藏在费用 scorer 的 metadata 中；统一出口让每项指标及其证据完整出现在 Inspect 结果里。
+**取舍**：每个 `act_call` 计一次，不推算地图步数；不可判与缺少 Token/费用证据保持为 unavailable，不伪装成零或估算值；trace 原样保留。
+**影响面**：仅短期端到端 Inspect task、scorer、指标计划与测试；显式启用的可选结果 grader 仍独立评分；逐节点和 judge 混淆矩阵仍由独立 `brain_*` task 负责，不改 production、trace 格式或提示词。
+
 ## 2026-11-01（764）—— 允许短期评测选择并记录 prompt registry
 **改了什么**：短期评测入口新增 `prompt_registry` 参数，将所选 registry 写入 build 覆盖、baseline context 与 Inspect metadata；新增配置传递用例。
 **为什么这么改**：prompt 对照必须保证实际运行使用指定版本，并能从 run 配置快照追溯，不能只在计划文件里标注实验组。
