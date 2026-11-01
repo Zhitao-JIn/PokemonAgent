@@ -1,0 +1,51 @@
+{
+  "dataset_version": "v20261101_short_frozen",
+  "dataset_builder": "evals/agent_short_goal_run/dataset/build/short_eval_snapshot.py",
+  "prompt_matrix": "evals/agent_short_goal_run/prompt_matrix.json",
+  "comparison_sets": {
+    "small": {
+      "selection_method": "samples",
+      "sample_ids": [
+        "knowledge_wild_encounter",
+        "knowledge_catch_throw_ball",
+        "knowledge_pokemon_center_heal",
+        "knowledge_npc_dialogue",
+        "knowledge_door_transition",
+        "knowledge_shop_interaction"
+      ],
+      "purpose": "六类各取一条，用于先做 prompt 小集对照"
+    },
+    "full": {
+      "selection_method": "all_samples",
+      "expected_count": 20,
+      "purpose": "固定版本全量回归；当前数据没有独立 test split"
+    }
+  },
+  "fixed_conditions": {
+    "dataset_and_start_states": "same across all prompt arms",
+    "models_and_settings": "same evals/config.json snapshot across all arms",
+    "run_episode_plans": "both frozen by short tier",
+    "epochs": 1
+  },
+  "metrics": {
+    "end_to_end_success": "agent_short_goal_run e2e_scorer mechanical verdict",
+    "redline_rate": "agent_short_goal_run red-line scorer; report numerator, denominator, rate",
+    "token_total": "sum input_tokens + output_tokens from trace ModelCallContent for each sample; cached/reasoning are subsets",
+    "node_quality": [
+      "evals/brain_choose",
+      "evals/brain_decompose",
+      "evals/brain_plan",
+      "evals/brain_judge"
+    ],
+    "judge_confusion": "report TP/FP/FN/TN, FPR, recall from the independently labeled brain_judge dataset; do not label this as end-to-end task confusion",
+    "inter_rater": "not ready: the binary rubric and blinded paired annotation sheet still need to be defined"
+  },
+  "quality_gates": [
+    "dataset loader accepts all samples and validates every start-state hash",
+    "dataset, rubric, and coverage version labels match",
+    "sample IDs are unique and all success criteria and red-line references resolve",
+    "all prompt registries resolve to versioned prompts with matching source hashes",
+    "the small set contains six unique IDs and the full set contains all 20 samples",
+    "record unresolved rubric calibration and inter-rater prerequisites before reporting those metrics"
+  ]
+}

@@ -1,3 +1,21 @@
+## 2026-11-01（763）—— 准备短期测评 prompt 矩阵与冻结数据集
+**改了什么**：新增 `v20261101_short_frozen`，仅修正样本、rubric、coverage 的版本标识并记录源文件与产物 SHA-256；原 `v20261028_short_frozen` 保持不动。新增 6 条小集、20 条全量回归的选择清单，以及 judge v11/v12 × choose v12/v13 的四组 prompt registry。
+**为什么这么改**：先修复目录版本与 rubric/coverage 标记不一致的问题，并用 2×2 对照把 judge 范围修复和 memory 目录摘要分别作为单变量比较。
+**取舍**：20 条样本仍全部为 `val`，小集按固定 ID 选择，不宣称存在 held-out test 集；token 总量从每个 run 的 trace 汇总。双人二分量表尚未定义，`redundant_path` 阈值仍待标定；短期任务级混淆矩阵也缺独立标签，暂不报告。
+**影响面**：仅新增评测数据快照、生成脚本、prompt registry 对照与计划文件；未运行评测或调用模型。
+
+## 2026-11-01（762）—— 固定 judge_success 的父目标判定范围
+**改了什么**：新增 judge_success v12，并将其设为默认版本；run judge 只按 run_goal 判定，episode judge 只按当前 episode goal 判定，不把下层子计划当作父层验收条件。
+**为什么这么改**：子计划表用于规划和派发，不能替代各层自己的目标判据，否则完成一个局部条目可能提前结束开放式父目标。
+**取舍**：历史计划与子层结果仍可作为执行背景证据；本次只带入 judge prompt，不带续跑脚本。
+**影响面**：仅 judge_success prompt v12 与 prompt registry；不改 judge 输入 schema 或 harness 逻辑。
+
+## 2026-11-01（761）—— 脚本结果统一采用 MCP CallToolResult 外层
+**改了什么**：Harness 保留脚本 MCP 工具的标准 `CallToolResult`，包括 `content`、`isError`、可选 `structuredContent` 与 `_meta`；choose prompt、ActMemory 渲染与 trace 都能看到原始 `content`，停滞检测从结构化结果读取业务状态。新增对应 schema、渲染、Harness 与 MCP client 测试。
+**为什么这么改**：只存脚本专属结局摘要会丢失 MCP 原始返回；统一保留外层后，原始结果可供模型阅读，结构化结果仍供机械逻辑使用。
+**取舍**：保留原始 MCP 内容会增加上下文长度；本次准备阶段未运行测试套件。
+**影响面**：direct、mcpclient、harness、ActMemory、choose/trace 渲染及相关测试；不改 world 脚本业务实现。
+
 ## 2026-10-31（758）—— 将 Run 1 改为开放式真新镇探索
 **改了什么**：run goal 改为在真新镇根据游戏线索持续探索，明确没有预设完成目标；移除 TOWN MAP 的背包机械判定与地图获取 stop reason。保存所有对话及对应 trace 步骤到 `dialogue_trace.json`，仍保存 state、memory 与 resume。
 **为什么这么改**：播种实验要观察模型如何从当前世界与历史线索自主选择行动，不能用获取某件道具替代探索目标或提前宣告结果。
