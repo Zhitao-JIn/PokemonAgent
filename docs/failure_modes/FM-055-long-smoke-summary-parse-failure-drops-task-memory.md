@@ -2,8 +2,23 @@
 
 - 整理日期：2026-10-31（Europe/Berlin）
 - 分类：记忆/错误收尾
-- 状态：723 首次长程运行已复核；724/725 增加兜底与追踪，尚未以同一场景复测
+- 状态：723 首次长程运行已复核；724/725 增加兜底与追踪；2026-11-01 短期基线确认长度/枚举约束仍可导致摘要重试耗尽与 run_error，兜底效果尚未验证为完整 run 结算
 - 适用边界：证据来自一次被用户中止并作废归档的真实模型运行；计数描述该次运行，不代表所有模型请求或当前版本表现。
+
+## 短期基线复现（2026-11-01）
+
+在 `v20261101_short_frozen` 的基线中，5 次 run 的 `summarize_task` 两次重试都返回了完整 JSON，但被现有 `EpisodeSummary` 解析器拒绝：训练集 `knowledge_pokemon_center_heal` 的 epoch 2/3、`knowledge_shop_interaction` 的 epoch 2/3，以及留出集 `knowledge_pokemon_center_enter` 的 epoch 1。原始响应可从各 run 的 `trace/` 中 `summarize_task_call` 账读取；每次响应都跟有 `summary_parse_error`，最终 `call_exhausted(link=summarize_task)`。
+
+逐项对照 `_valid_summary_index` 后，10 次输出均违反 `index` 的硬约束：
+
+- `index.keys` 每项最长 12 个字符。模型把较长的原始台词或实体名用作关键词，例如 `We hope to see you again!`、`No! POTIONs are all sold out.`、`VIRIDIAN_POKECENTER`；重试时换成的英文短语仍有超过 12 字符的项，如 `perfect health`。
+- `index.evidence` 只允许 `对话原文`、`状态变化`、`换图`、`失败原因`。进入中心样本第一次输出了 `地图切换`，语义接近但不在枚举中；重试后改用的证据值合法，但又因 `VIRIDIAN_POKECENTER` 超长被拒。
+
+因此这批失败不是 JSON 截断或语法错误，而是模型生成的摘要索引没有符合解析器的长度/枚举约束。解析事件只写通用的“摘要输出无法解析成 EpisodeSummary”，不会暴露具体字段，所以根因是把原始 response 对照当前校验逻辑后确定的。提示词是否明确呈现全部这些约束，需以各次 `summarize_task_call` 中记录的完整 prompt 为准；仅凭 response 不能断言提示词未写。
+
+这 5 次摘要解析失败造成了 `task_error`，继续上浮为 `episode_error` / `run_error`，没有形成唯一的 `run_end`。另有 2 次基线不可判定并非摘要解析失败：治疗 epoch 1 在 Episode 层耗尽 decomposition 预算；商店对话 epoch 1 在 Task 层连续继续后耗尽 review/judge 预算。当前端到端 scorer 因缺少唯一 `run_end`，把这些 run 的成功值记为 `None`；R1 异常红线另行记录，不能把“不可判定”读作“没有动作证据”。
+
+商店样本的层级验收也需单独复核：run goal 要求与至少两位不同 NPC 对话，而当次 `task_start` 子目标要求与一位顾客完成一次对话并立即停止。即使单个 task 判 `goal_done`，也不足以单独证明 run goal 达成；摘要异常又阻断了后续可靠结算。
 
 ## 现象与触发
 
@@ -19,7 +34,7 @@ Run `723-run1-retry1` 从阁楼起步后实际执行了 85 个动作，跨过地
 
 ## 根因与确认边界
 
-摘要关键词来源校验把“可供检索的概括词”误当作必须逐字引用的事实字段。模型输出的摘要正文可以是结构化且有依据的，但只要 key 不在狭窄的 grounding 文本列表里，整个摘要就被拒绝；重复重试没有消除这个确定性校验失败。
+历史长程事件的摘要关键词来源校验把“可供检索的概括词”误当作必须逐字引用的事实字段。724 移除该来源限制后，短期基线又证实长度和 evidence 枚举约束仍会整体拒绝内容有依据的摘要。两批事件的具体违规字段不同，不应把历史 22 次 parse failure 全部归因于本次的长度/枚举问题。
 
 第二个独立缺口在 task 错误边界：摘要重试耗尽或 task 图较早出错时，错误继续向上结算，却没有从已落盘的 act 记录生成 TaskMemory。episode 收尾因此丢失了可以机械汇总的子记录事实。模型超时又增加了错误频率与运行时长，但现有 trace 不足以证明超时是摘要解析失败的原因。
 

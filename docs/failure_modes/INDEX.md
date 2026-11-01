@@ -74,7 +74,7 @@
 | FM-052 | [脚本结果摘要读错报告层级，只剩结局码](FM-052-script-result-line-reads-nested-data.md) | 编排执行/观测缺失 | 已由 step-observation CP2 取代；影响未做对照实验 |
 | FM-053 | [脚本内的对话与自动过场不进账](FM-053-script-internal-dialog-not-recorded.md) | 观测与记忆缺失 | 逐键观察已合入分支，自动过场需实测核对 |
 | FM-054 | [合入工具拒绝功能分支中的有意删除](FM-054-merge-helper-rejects-intentional-branch-deletions.md) | 工程/集成 | 已复现；726 经原生 `git merge --no-ff` 合入成功，工具未修改 |
-| FM-055 | [长程冒烟中摘要校验失败后任务错误收尾丢失记忆](FM-055-long-smoke-summary-parse-failure-drops-task-memory.md) | 记忆/错误收尾 | 723 首次长程运行已复核；724/725 增加兜底与追踪，尚未以同一场景复测 |
+| FM-055 | [长程冒烟中摘要校验失败后任务错误收尾丢失记忆](FM-055-long-smoke-summary-parse-failure-drops-task-memory.md) | 记忆/错误收尾 | 2026-11-01 短期基线复现长度/枚举校验拒绝摘要并导致 run_error；724/725 兜底需重验 |
 | FM-056 | [室内地图未进入 exit_map 白名单导致反复换图失败](FM-056-exit-map-unsupported-for-house-map.md) | 世界脚本/地图切换 | 723 首次长程运行中8次 `unsupported_map`；地图37未配置出口，未验证修复 |
 | FM-057 | [wait_until_scene 使用了另一套场景词表的 field](FM-057-wait-until-scene-wrong-scene-vocabulary.md) | 世界脚本/场景词表 | 723 探针 step 2 实际超时；TaskScene 期望 walk，未加别名 |
 | FM-058 | [把红家楼层切换误判为已经离开房子](FM-058-indoor-floor-transition-misjudged-as-exit.md) | 目标判定/地图语义 | 723 探针误以 goal_done 结束；38 与 37 都是室内，外部 map 未观测到 |
