@@ -218,7 +218,7 @@ read_events()                                                            # 整�
 |---|---|---|
 | `run_id` | **`TraceTool.append`**（`direct/trace/__init__.py::_stamp_meta`，盖在**头两个**） | = 本次 run 的标识。**平铺之后它是唯一能回答"这条账属于哪个 run"的字段**，也是切片的主键 |
 | `branch` | 同上 | 执行线的分支名（未经恢复为 `main`） |
-| `source` | 调用方（harness） | 发这条账的位置：图上节点名，或图外入口名（如 `run_entry.new_run`） |
+| `source` | 调用方（harness） | 发这条账的位置：图上节点名，或图外入口名（如 `run_entry.run_run`） |
 | `episode_id` | 调用方（harness） | 发在哪一局 |
 | `task_id` | 调用方（harness） | 发在哪个任务 |
 | `step` | 调用方（harness） | 发在哪一步 |

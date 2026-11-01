@@ -29,13 +29,14 @@
   追加进任务表），task 选下一个键（Chooser，只执行首段 `times=1`）。
 - **act**：run / episode 从表里派第一条 PENDING（标 RUNNING）、调下层入口
   （`episode_entry.run_episode` / `task_entry.run_task`），结算写进 `pending_*`；task 按键、`step+1`。
-  **下层抛错由这一格接住**：记 `episode_error` / `task_error`，`AgentError` 兜成 `termination=error`
-  的结算（这一 run / 这一局照常往下走），别的异常记完原样上抛。
+  Task 入口捕获 `AgentError`，尝试异常摘要、失败时机械兜底并返回 `TaskOutput(ERROR)`；
+  Episode 入口捕获 `AgentError`，尝试整局 LLM 摘要、失败时机械兜底并返回 `EpisodeOutput(ERROR)`。
+  未捕获的异常由上层 `act` 记账并向 run 入口抛出。
 - ***_done**：episode / task 的收尾链——verify（给下级记忆逐条标正 / 负）→ summarize（写本层
   记忆，`reason` 在这里由 LLM 写）→ close（写 `*_end`，交出 `*Output`）。没有下级记忆就跳过
   标与蒸（episode 改补一张空章）。run 的 `run_done` 组装 `RunResp`、写 `run_end`。
 - **入口**（`run_entry` / `episode_entry` / `task_entry`）：装初值，**不取帧**；episode / task 的入口写
-  `*_start`，run 的 `run_start` 在图内 `begin`。`run_entry.new_run` 只写它亲手接住的 `run_error`。
+  `*_start`，run 的 `run_start` 在图内 `begin`。`run_entry.run_run` 只写它亲手接住的 `run_error`。
 
 ## 二、层间交接（IO 契约）
 
@@ -76,10 +77,11 @@ begin ─► perceive[absorb_episode → sense（内存观测）→ read_plan_co
 - 目标表 `goals: list[GoalEntry]`（`task` / `status` / `attempts` / `last_episode_id` / `note` / `overturned`）。
 - 失败的目标盖 FAILED，不自动重派；planner 可把它重开成 PENDING。
 - 起止账在图内：`begin` 写 `run_start`，`run_done` 写 `run_end`。
-- `new_run(..., checkpoint_only=True)`（测评打包起点用）：载入世界、存 run 级存档（`checkpoint_save`）后直接返回，
+- `run(..., checkpoint_only=True)`（测评打包起点用）：载入世界、存 run 级存档（`checkpoint_save`）后直接返回，
   不进图、不写 `run_start` / `run_end`。
-- episode 子图抛错由 `act` 接住：补空章 → 记 `episode_error`；`AgentError` 兜成 `termination=error`
-  的结算送回 perceive，别的异常原样上抛、由 `new_run` 记 `run_error`。
+- episode 内的 `AgentError` 由 `episode_entry` 接住：读取已落盘 TaskMemory，尝试 LLM 摘要，摘要失败时
+  写机械 EpisodeMemory，再记 `episode_error` 并返回 `EpisodeOutput(ERROR)`；未处理的异常由 run 层 `act`
+  补机械空章、记 `episode_error` 后原样上抛，由 `run_entry.run_run` 记 `run_error`。
 
 ### episode
 
@@ -96,8 +98,9 @@ episode_done = summarize_episode → close_episode
 - 任务表 `tasks: list[TaskEntry]`（`task` / `status` / `note` / `overturned` / `round`）。task 只派一次；
   定案失败后同一版剩下的 PENDING 标 ABANDONED，下一圈 decomposer 看着表、从当前画面重拆，
   新条目追加进表（`round` +1，`task_id` 接着往下数）。
-- task 子图抛错由 `act` 接住：记 `task_error`；`AgentError` 兜成 `termination=error` 的 `TaskOutput`
-  （`steps_used` 从账上数这个 task 已按的键），下一圈照常定案成 FAILED、放弃同版剩余 PENDING、重拆。
+- task 内的 `AgentError` 由 `task_entry` 接住：尝试异常摘要，失败时机械兜底，记 `task_error` 并返回
+  `TaskOutput(ERROR)`（`steps_used` 按已落盘动作记录计算）；下一圈照常定案成 FAILED、放弃同版剩余 PENDING、重拆。
+  其它异常向 episode 层抛出，由 episode `act` 记录 task 错误并按其异常边界处理。
 - 拆解要求：每个 task 只靠 RAM 观测（坐标、对话、选项、光标、排布）加固定动作空间即可完成。
 
 ### task
@@ -139,7 +142,7 @@ task 读本 task 的 ActMemory，episode 读本局的 TaskMemory，run 读 Episo
 | 模型交互 | `<链路>_call` ↔ 它的结论账；链路名 = `link` 的值 | `choose_call`↔`choose_verdict`、`plan_call`↔`plan_verdict`、`decompose_call`↔`decompose_verdict`、`judge_call`↔`judge_verdict`、`verify_call`↔`verify_verdict`、`summarize_task_call`↔`write_task_memory`、`summarize_episode_call`↔`write_episode_memory` |
 | 记忆 | `read_<记忆全名>` / `write_<记忆全名>` | act_memory / task_memory / episode_memory / object_memory / knowledge |
 | 动作 | 动词在前 | `act_call`（P5，原 `press_key`）、`check_stall`、`advance_step`、`get_action_space` |
-| 生命周期 | `<层>_start` 在该层入口、`<层>_end` 在该层 `*_done`、`<层>_error` 由**接住异常的那一格**记 | task_error ← episode `act`；episode_error ← run `act`；run_error ← `new_run` |
+| 生命周期 | `<层>_start` 在该层入口、`<层>_end` 在该层 `*_done`、`*_error` 由实际记录它的边界记 | task_error ← `task_entry`；episode_error ← `episode_entry`（AgentError）或 run `act`（未处理异常）；run_error ← `run_entry.run_run` |
 | 定案 | `settle_<表>` | `settle_goal`（run 目标表）、`settle_task`（episode 任务表） |
 run / task 两层的同名格用 `run.` / `task.` 前缀区分（episode 层不加前缀）。
 
@@ -149,7 +152,7 @@ run / task 两层的同名格用 `run.` / `task.` 前缀区分（episode 层不�
 |---|---|---|---|
 | `run_start` | lifecycle | `run.begin` | `goals`、`success_criteria`、`run_goal`、`run_criteria` |
 | `run_end` | lifecycle | `run_done` | `total`、`succeeded`、`termination`、`judge_reason` |
-| `run_error` | lifecycle | `run_entry.new_run` | `error` |
+| `run_error` | lifecycle | `run_entry.run_run` | `error` |
 | `episode_start` | lifecycle | `episode_entry.begin_episode` | `goal_id`、`goal`、`success_criteria`、`max_steps` |
 | `episode_end` | lifecycle | `close_episode` | `termination`、`judge_reason`、`tasks_used`、`acts_used`、`reason` |
 | `episode_error` | lifecycle | `run.act` | `error` |

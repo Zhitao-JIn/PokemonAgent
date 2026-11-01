@@ -40,8 +40,9 @@
   episode_memory / knowledge）；
 - **动作动词在前**：`act_call`（P5，原 `press_key`）/ `check_stall` / `advance_step`
   / `get_action_space`；
-- **生命周期三件套**：`<层>_start` 在该层入口、`<层>_end` 在该层 `*_done`、`<层>_error` 由
-  **接住异常的那一格**记（task 的由 episode `act`、episode 的由 run `act`、run 的由 `new_run`）；
+- **生命周期三件套**：`<层>_start` 在该层入口、`<层>_end` 在该层 `*_done`；error 账由处理边界记录：
+  `task_entry` 记 `task_error`；`episode_entry` 记录本层 `AgentError` 的 `episode_error`；
+  run `act` 记录未处理异常的 `episode_error`；`run_entry.run_run` 记录 `run_error`。
 - **定案**：`settle_goal`（run 给目标表定案）/ `settle_task`（episode 给任务表定案）。
 
 sense_call 已停止产出；相关类型与映射仅为读取旧账保留。
@@ -56,7 +57,7 @@ class TraceKind(StrEnum):
     """一笔 trace 账的种类。**值就是落盘封套上的 `kind`**。"""
 
     # ---- run 边界（run 级账：`meta.episode_id`/`task_id` 位放 run_id、step = 已派局数）----
-    # start 在 `run.begin`、end 在 `run_done`、error 在 `run_entry.new_run`。
+    # start 在 `run.begin`、end 在 `run_done`、error 在 `run_entry.run_run`。
     RUN_START = "run_start"
     RUN_END = "run_end"
     RUN_ERROR = "run_error"

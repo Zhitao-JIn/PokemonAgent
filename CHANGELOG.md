@@ -1,3 +1,9 @@
+## 2026-11-01（779）—— Task 与 Episode 异常出口分层并统一 run 入口命名
+**改了什么**：Task 图外入口只捕获 `AgentError`，尝试基于已落盘动作的 LLM 异常摘要，摘要失败时写机械记忆并返回 `TaskOutput(ERROR)`；Episode 图外入口对 `AgentError` 读取已落盘 `TaskMemory`，尝试整局 LLM 异常摘要，失败时写机械 `EpisodeMemory`，并返回 `EpisodeOutput(ERROR)`。未处理的异常继续上抛，由上层记录。将图外 run 函数从 `new_run` 改名为 `run_run`，同步调用点、trace source、测试与活动文档。
+**为什么这么改**：Task 与 Episode 都需要把可预期的 agent 异常转成带摘要的失败结算；Episode 之前没有对应的异常摘要路径，异常会越过该层直接由 run 收场，导致整局缺少正常的语义总结。入口统一 `run_*` 命名也让三层职责更清楚。
+**取舍**：只有 `AgentError` 在 Task / Episode 入口转为 `ERROR`；其它异常仍暴露为异常，避免把程序缺陷伪装成普通失败。摘要不可用时以已落盘记忆生成机械兜底。
+**影响面**：Harness 的 Task / Episode 异常收尾、run 图外入口命名、相关 trace source 与测试；`tests/harness`、`tests/budget`、`tests/direct/trace` 合计 375 tests、0 failures、0 errors、0 skipped；Ruff check 与 format check 通过。未运行真实模型或评测。
+
 ## 2026-11-01（778）—— 摘要索引改为结构校验并启用 summarize_task v10；同步 D9 活动提示词快照
 **改了什么**：`_parse_summary` 对摘要索引只做结构校验（有 `index` 时须为对象，`keys`、`evidence` 为字符串列表，`headline` 为字符串；缺失时用默认值），去掉关键词数量与长度、证据固定枚举、结局词与非空 headline 等内容规则。新增并启用 `summarize_task/v10`，索引内容约束改为提示词建议；v9 保留不变。D9 渲染快照同步到当前活动提示词的哈希。
 **为什么这么改**：`knowledge_npc_dialogue` 冒烟中，摘要的 keys 超过 12 字符，被内容规则拒收，两次重试后进入兜底并写入 `task_error`，而该 run 的判定员结论仍为成功。内容规则会把有效摘要变成失败，污染基线的 error 计数。D9 快照落后于已启用的提示词：`878eeca` 之后 757 改变了 decide_action 的渲染，762 启用了 judge_success v12，快照不再反映活动版本。

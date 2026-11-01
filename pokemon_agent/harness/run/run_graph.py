@@ -38,7 +38,7 @@ from .summarize_run import summarize_run
 def compile_run_graph() -> CompiledStateGraph:
     """把 8 个格与它们之间的边装配成图，返回编译好的对象。
 
-    `context_schema` 是 `RunRuntime`：`run_entry.new_run()` 经 `invoke(..., context=deps)` 递入。
+    `context_schema` 是 `RunRuntime`：`run_entry.run_run()` 经 `invoke(..., context=deps)` 递入。
     """
     # ========== 1. 注册 8 个格 ==========
     graph = StateGraph(RunState, context_schema=RunRuntime)

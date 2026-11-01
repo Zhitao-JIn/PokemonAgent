@@ -91,7 +91,7 @@ def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
 def _frozen(state: RunState, deps: RunRuntime) -> dict[str, Any]:
     """冻结的目标表：只按表序派发，不调 planner、不问人审、不写规划账、不占规划轮数。
 
-    前置条件：目标表非空（`new_run` 在开关打开时已断言）。
+    前置条件：目标表非空（`run_entry.run_run` 在开关打开时已断言）。
     后置条件：只可能是两种结果之一——任一条判负时抛机械终止异常，或"有 PENDING，交给 `act`"；
     规划耗尽也抛异常进入上层 summary。本函数从不改表，冻结层没有修订、重开与重试。
     """

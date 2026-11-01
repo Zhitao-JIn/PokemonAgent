@@ -3,7 +3,7 @@
 **三张同构的图**，每张 5–6 格：`perceive → review_and_judge → plan_* → act → 回 perceive`，
 判停走 `*_done`。上层的 `act` 经下层的图外入口调下层子图（形态 B）：
 
-- `run/`：一圈 = 一局。目标表驱动；`run_entry.new_run` 是图外入口，`RunHarness` 是外部调用面。
+- `run/`：一圈 = 一局。目标表驱动；`run_entry.run_run` 是图外入口，`RunHarness` 是外部调用面。
 - `episode/`：一圈 = 一个 task。decomposer 拆任务链；`episode_entry.run_episode` 是图外入口。
 - `task/`：一圈 = 一个键。chooser 每键出一个键；`task_entry.run_task` 是图外入口。
 - 共享件：`compose.py`（格内单元串接）、`judging.py`（机械三类 + 问 judger 记账）、

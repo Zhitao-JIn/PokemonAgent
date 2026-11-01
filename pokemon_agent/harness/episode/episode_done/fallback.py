@@ -22,7 +22,7 @@ from ..episode_runtime import EpisodeRuntime
 FallbackCause = Literal["summary_retries_exhausted", "no_material", "graph_error"]
 
 
-def _read_tasks(deps: EpisodeRuntime, episode_id: str) -> list[TaskMemory]:
+def read_episode_tasks(deps: EpisodeRuntime, episode_id: str) -> list[TaskMemory]:
     rows = deps.memory.index(FromHarnessToMemoryToolIndexReq(scope={"episode_id": episode_id})).rows
     ids = [row.id for row in rows if row.kind == "task"]
     items = deps.memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids)).items
@@ -122,7 +122,7 @@ def write_fallback_episode_memory(
     """Read persisted task records and write an idempotent mechanical episode memory."""
     tasks: list[TaskMemory] = []
     try:
-        tasks = _read_tasks(deps, episode_id)
+        tasks = read_episode_tasks(deps, episode_id)
         memory = _build_memory(
             run_id=run_id,
             run_goal=run_goal,
@@ -233,4 +233,4 @@ def _record_failure(
         failure.add_note(f"episode fallback failure trace failed: {type(trace_error).__name__}")
 
 
-__all__ = ["FallbackCause", "write_fallback_episode_memory"]
+__all__ = ["FallbackCause", "read_episode_tasks", "write_fallback_episode_memory"]

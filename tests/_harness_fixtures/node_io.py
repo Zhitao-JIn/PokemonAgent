@@ -215,13 +215,14 @@ TASK_SOURCES: tuple[str, ...] = (
 """task 侧发账位置（按键之后的五件事在 perceive 格，act 格只按键）。"""
 
 ENTRY_SOURCES: tuple[str, ...] = (
-    "run_entry.new_run",
+    "run_entry.run_run",
+    "episode_entry.settle_error",
     "episode_entry.begin_episode",
     "task_entry.begin_task",
     "task_entry.error_summary",
     "task_entry.settle_error",
 )
-"""图外入口：episode / task 的 `*_start` 由各自入口发；`new_run` 只发它亲手接住的 `run_error`
+"""图外入口：episode / task 的 `*_start` 由各自入口发；`run` 只发它亲手接住的 `run_error`
 （`run_start` / `run_end` 在 run 图的 `begin` / `run_done`；
 Task 图异常可由 `task_entry` 收尾；未在 task 入口内处理的异常仍由上一层 `act` 记录）。"""
 

@@ -169,7 +169,10 @@ def test_an_episode_that_breaks_is_closed_by_the_run_act(tmp_path: Path) -> None
     _check_all(events)
     assert node_io.episode_status(events, EP1) == "failed"
     tail = [(e["kind"], _meta(e)["source"]) for e in events if _meta(e)["episode_id"] == EP1][-2:]
-    assert tail == [("episode_summary_fallback", "run.act"), ("episode_error", "run.act")]
+    assert tail == [
+        ("episode_summary_fallback", "episode_entry.settle_error"),
+        ("episode_error", "episode_entry.settle_error"),
+    ]
     missing = node_io.check_node_coverage(events, EP1)
     assert "close_episode" in missing and "close_task" in missing
 

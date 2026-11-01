@@ -11,6 +11,7 @@ from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
 
+from pokemon_agent.errors import AgentError
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
 from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput, Termination
 from pokemon_agent.schemas.memory import ActMemory
@@ -84,7 +85,7 @@ def run_task(deps: TaskRuntime, graph: CompiledStateGraph, *, task_input: TaskIn
             state, {"recursion_limit": task_budget(deps.config.budget.task_max_steps)}, context=deps
         )
         return close(final, task_input, hard_limit=deps.config.budget.task_max_steps)
-    except Exception as exc:
+    except AgentError as exc:
         return _settle_task_error(deps, task_input, exc)
 
 

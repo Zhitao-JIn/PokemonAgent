@@ -91,7 +91,7 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     ```
 
     - **`source`**：图上单元名（`store_step_episode_memory`、`summarize_episode`、
-      `run.act`…）或**图外入口名**（`run_entry.new_run` / `episode_entry.begin_episode` /
+      `run.act`…）或**图外入口名**（`run_entry.run_run` / `episode_entry.begin_episode` /
       `task_entry.begin_task`）。`kind` 只回答"哪本账"，回答不了"谁写的"——
       `write_episode_memory` 有**三个**生产者，账上不分这几笔就只能靠猜。**别和
       `KnowledgeRecord.source` 混**：那个是"这条知识出自哪一局"，是记录自己的

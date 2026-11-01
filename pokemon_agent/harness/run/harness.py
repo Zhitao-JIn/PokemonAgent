@@ -12,7 +12,7 @@
 
 1. `__init__`：收下 `RunRuntime`（**run 侧的 context**，内嵌 `EpisodeRuntime`，D3/F10）与
    装配点编译好的 run 图；
-2. 图外入口的转调：`run()` → `run_entry.new_run`
+2. 图外入口的转调：`run()` → `run_entry.run_run`
    （**图外的开局编排在那个函数里**，本类一行逻辑都不加）；
 3. 一个薄委托给 `deps.trace`：`read_events`——读**磁盘账本**
    （0913 晚起唯一真相；本层仍然不认识 `pokemon_agent.trace`，只认识
@@ -41,7 +41,7 @@ from pokemon_agent.schemas.harness import TraceEvent
 from pokemon_agent.schemas.harness.domain import RunResult
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID
 
-from .run_entry import new_run
+from .run_entry import run_run as run_entry
 from .runtime import RunRuntime
 
 
@@ -83,7 +83,7 @@ class RunHarness:
         """跑完一个 run，返回结构化结算 `RunResult`（V8）。
 
         编排（RUN_START → 进图 → 取结算/RUN_END，异常补 RUN_ERROR）在
-        `run_entry.new_run`——本方法只是一道**外部调用面**。
+        `run_entry.run_run`——本方法只是一道**外部调用面**。
 
         `goals` 是初始目标表（`list[Task]`）；run 内部把每条包成 `PlanEntry`
         （`run_entry.initial_plan`），调用方不必认识那张表。**可以为空**——这时执行目标
@@ -93,9 +93,9 @@ class RunHarness:
         （`run_entry.default_run_goal`），旧调用方行为不变。
         `sample_id`：eval 侧样本标识，原样带回 `RunResult.sample_id`（非 eval 缺省空串）。
         `eval_frozen_subgoals`：样本事先给定的 task 表，键是目标条目的 `task_id`（见
-        `run_entry.new_run`）；只有 `loop.eval_freeze_episode_plan` 打开时 episode 层才用它。
+        `run_entry.run_run`）；只有 `loop.eval_freeze_episode_plan` 打开时 episode 层才用它。
         """
-        return new_run(
+        return run_entry(
             self.deps,
             self._graph,
             run_id=run_id,

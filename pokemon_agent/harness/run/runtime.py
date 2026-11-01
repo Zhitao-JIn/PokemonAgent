@@ -70,7 +70,7 @@ class RunRuntime:
     memory: MemoryToolPort
     """plan / review 读记忆（与 `EpisodeRuntime.memory` 是**同一实例**）。"""
     game: GameToolPort
-    """世界（模拟器）端口：run 层每圈取帧（`perceive` 的 `sense`）与 `new_run` 载世界起点
+    """世界（模拟器）端口：run 层每圈取帧（`perceive` 的 `sense`）与 `run` 载世界起点
     走它。与 `EpisodeRuntime.game` 是**同一实例**（装配时复制引用）——0928 起 run 层
     自己取帧，不再经 `episode` 穿透。"""
     reviewer: Reviewer

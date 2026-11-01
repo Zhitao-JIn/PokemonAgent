@@ -1,9 +1,9 @@
-"""run 图的**图外侧门**：一个 run 的开局（`new_run`）。
+"""run 图的**图外侧门**：跑完一个 run（`run_run`）。
 
 和图内节点的分工，跟 `episode/episode_entry.py` 与它那些节点的分工是同一个意思：
 **凡是"在进图之前必须先做完、且做完才有一个完整初值"的事，都住图外**。run 侧这件是
 
-- `new_run`：造初始 `RunState` → 载世界起点（`game.reset`，每 run 一次）
+- `run_run`：造初始 `RunState` → 载世界起点（`game.reset`，每 run 一次）
   → 进图 → 取结算（异常路径补 `RUN_ERROR`）。
 
 **起止账都在图内**：`run_start` 在 `begin`、`run_end` 在 `run_done`。本入口只记它亲手
@@ -14,8 +14,8 @@
 的读者，它是 run 级的**闸门**而不是预算——贴身的限在内层
 task 层的贴身限（`task_entry.task_budget`，按键数算），三层的分工见 `settings/schema/loop.py`。
 
-**函数名与 `episode_entry` 刻意不同**：那边是 `run_episode`（"跑一局"），
-这里是 `new_run`（"起一个 run"），两个入口名 grep 时不撞。
+图外入口统一用 `run_*` 命名：`run_run`、`episode_entry.run_episode`、
+`task_entry.run_task`；`RunHarness.run` 是面向调用方的 façade 方法。
 
 **`goals` 进、`plan` 表的构造在这里**（0914 控制台改造；1024 修正）：调用方递的还是一
 个 `list[Task]`（实验层与核对脚本的口径不变——它们不该知道 `PlanEntry`），
@@ -91,7 +91,7 @@ def default_run_goal(goals: list[Goal]) -> Goal:
     )
 
 
-def new_run(
+def run_run(
     deps: RunRuntime,
     graph: CompiledStateGraph,
     *,
@@ -132,12 +132,12 @@ def new_run(
     后置条件：正常路径 trace 里恰好多一条 RUN_START（`begin`）和一条 RUN_END（`run_done`）；
     异常路径补一条 RUN_ERROR 后原样抛出，不吞。
     """
-    assert run_id, "new_run() got an empty run_id"
+    assert run_id, "run_run() got an empty run_id"
     assert goals or run_goal is not None, (
-        "new_run() needs either an initial goal table or an explicit run_goal"
+        "run_run() needs either an initial goal table or an explicit run_goal"
     )
     assert not (deps.config.loop.eval_freeze_run_plan and not goals), (
-        "new_run() needs an initial goal table while loop.eval_freeze_run_plan is on"
+        "run_run() needs an initial goal table while loop.eval_freeze_run_plan is on"
     )
 
     goal = run_goal or default_run_goal(goals)
@@ -166,7 +166,7 @@ def new_run(
 
             error_state = state.model_copy(update={"termination": Termination.ERROR})
             write_fallback_run_memory(deps, error_state, cause="graph_error", original_error=exc)
-        record_run_error(deps, run_id, exc, source="run_entry.new_run")
+        record_run_error(deps, run_id, exc, source="run_entry.run_run")
         raise
     return close(final, deps, run_id, sample_id=sample_id)
 
@@ -174,7 +174,7 @@ def new_run(
 def record_run_error(deps: RunRuntime, run_id: str, exc: Exception, *, source: str) -> None:
     """记一条 `run_error`（整个 run 的异常快照）。
 
-    source：接住异常的位置（通常是 `"run_entry.new_run"`）。
+    source：接住异常的位置（通常是 `"run_entry.run_run"`）。
     """
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(
@@ -231,6 +231,6 @@ __all__ = [
     "exc_snapshot",
     "initial_plan",
     "invoke_run",
-    "new_run",
+    "run_run",
     "record_run_error",
 ]

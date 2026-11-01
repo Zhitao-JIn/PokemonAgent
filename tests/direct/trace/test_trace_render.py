@@ -42,7 +42,7 @@ def _run_start(goals: list[str]) -> dict[str, object]:
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.RUN_START,
             meta={
-                "source": "run_entry.new_run",
+                "source": "run_entry.run_run",
                 "episode_id": "ep-1",
                 "task_id": "ep-1",
                 "step": 0,
@@ -346,7 +346,7 @@ def test_a_run_error_does_not_fabricate_the_settlement() -> None:
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.RUN_ERROR,
             meta={
-                "source": "run_entry.new_run",
+                "source": "run_entry.run_run",
                 "episode_id": "runstate",
                 "task_id": "runstate",
                 "step": 0,

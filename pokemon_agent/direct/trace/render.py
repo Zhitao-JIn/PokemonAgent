@@ -117,7 +117,7 @@ def run_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     **不另记 `goal_count`**：它是
     `len(goals)`，数组自己数得出来。
 
-    前置条件：`req.meta.source` 非空（`RunHarness.new_run` 自报）。
+    前置条件：`req.meta.source` 非空（`run_entry.run_run` 自报）。
     """
     goals: list[Goal] = req.run_goals or []
     content: dict[str, Any] = {

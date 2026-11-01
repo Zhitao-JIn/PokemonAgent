@@ -18,7 +18,7 @@ legend top right
 endlegend
 
 start
-:run_entry.new_run\n载入世界起点（每 run 一次）\nRunState(run_goal, goals=初始目标表 全 PENDING)\n<color:#B03A2E>账：异常逃出时 run_error（它接住，它记）</color>;
+:run_entry.run_run\n载入世界起点（每 run 一次）\nRunState(run_goal, goals=初始目标表 全 PENDING)\n<color:#B03A2E>账：异常逃出时 run_error（它接住，它记）</color>;
 partition "run 图" #EAF2FB {
   :begin（断言：表非空、≤1 条 RUNNING）\n<color:#B03A2E>账：run_start</color>;
   repeat

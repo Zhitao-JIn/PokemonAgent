@@ -81,6 +81,7 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
             cause="summary_retries_exhausted",
             original_error=exc,
         )
+        exc._episode_summary_fallback_attempted = True
         raise
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(

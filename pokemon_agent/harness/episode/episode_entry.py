@@ -1,12 +1,13 @@
 """episode 图的**图外侧门**：`begin_episode`（装配初值）/ `run_episode`（进图取结算）/ `close`。
 
-与 `task_entry` / `run_entry` 同形：run 的 `act` 只调 `run_episode`。入口只写开局账、装初值，
-**不接异常**——整局异常由接住它的 run 层 `act` 记 `episode_error`（谁接住谁记账）；
+与 `task_entry` / `run_entry` 同形：run 的 `act` 只调 `run_episode`。入口写开局账、装初值；
+遇到 `AgentError` 时尝试 LLM 异常摘要，失败则机械兜底，并返回 `EpisodeOutput(ERROR)`；
+其它异常由 run 层 `act` 记 `episode_error`、补机械空章后原样上抛；
 **不向世界取帧**——每层只有 perceive 格取帧（episode 用完整档，task 用 RAM 档）。
 **冻结的 task 表在这里装成初始状态**：`loop.eval_freeze_episode_plan` 打开时用
 `EpisodeInput.tasks`（样本给的）按表序装表并给出 `execution_order`；开关关着时
 `tasks` 被忽略，任务表仍由 `plan_episode` 问 decomposer 拆。
-世界起点（`game.reset`）不在这里：每 run 一次，在 `run_entry.new_run`。
+世界起点（`game.reset`）不在这里：每 run 一次，在 `run_entry.run_run`。
 """
 
 from __future__ import annotations
@@ -15,9 +16,11 @@ from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
 
+from pokemon_agent.errors import AgentError
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
 from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, PlanEntry
 
+from .episode_done.error_summary import settle_episode_error
 from .episode_runtime import EpisodeRuntime
 from .episode_state import EpisodeContext, EpisodeRunState
 
@@ -85,13 +88,20 @@ def _eval_frozen_subgoals(deps: EpisodeRuntime, episode_input: EpisodeInput) -> 
 def run_episode(
     deps: EpisodeRuntime, graph: CompiledStateGraph, *, episode_input: EpisodeInput
 ) -> EpisodeOutput:
-    """跑完一局：装配 → 进图 → 取结算。异常原样上抛（run 层 `act` 接住并记 `episode_error`）。"""
+    """跑完一局：装配 → 进图 → 取结算。
+
+    `AgentError` 会走 LLM 异常摘要与机械兜底并返回 `EpisodeOutput(ERROR)`；其它异常交给
+    run 层 `act` 记录后原样上抛。
+    """
     assert episode_input.goal.max_steps > 0, "episode max_steps (task count) must be > 0"
     state = begin_episode(deps, episode_input)
-    final = graph.invoke(
-        state, {"recursion_limit": deps.config.loop.episode_recursion_limit}, context=deps
-    )
-    return close(final, episode_input, hard_limit=deps.config.budget.episode_max_tasks)
+    try:
+        final = graph.invoke(
+            state, {"recursion_limit": deps.config.loop.episode_recursion_limit}, context=deps
+        )
+        return close(final, episode_input, hard_limit=deps.config.budget.episode_max_tasks)
+    except AgentError as exc:
+        return settle_episode_error(deps, episode_input, state, exc)
 
 
 def close(final: dict[str, Any], episode_input: EpisodeInput, *, hard_limit: int) -> EpisodeOutput:

@@ -88,7 +88,7 @@
 - `plan_run` 规划完表里必须有 `PENDING`，否则抛 `NoGoalToDispatch`——停机不归规划。
 - **下层抛错由上层的 `act` 接住、谁接住谁记账**：task 抛错 → episode 的 `act` 记 `task_error`；
   整局抛错 → run 的 `act` 补空章、记 `episode_error`。`AgentError` 兜成一条 `termination=error` 的结算，
-  照常回 `perceive` 吸收、`review_and_judge` 定案；别的异常原样上抛，由 `new_run` 记 `run_error`。
+  照常回 `perceive` 吸收、`review_and_judge` 定案；别的异常原样上抛，由 `run` 记 `run_error`。
 - 每局在 `episode_memory` 里**恰好一条**记录：正常局由 `episode_done` 蒸出，没有 TaskMemory 的局由
   `leave_chapter` 补一张只有来源章的，整局异常的局由接住它的 run `act` 代补。run 层不写记忆。
 - 三层的起止账都在图的首尾：`run_start`（`begin`）/ `run_end`（`run_done`）、`*_start`（入口）/

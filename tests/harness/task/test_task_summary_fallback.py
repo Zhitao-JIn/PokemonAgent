@@ -2,11 +2,12 @@
 
 from pathlib import Path
 
+import pytest
 from _harness_fixtures.harness import build_fake
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace.parse import parse
-from pokemon_agent.errors import MaxRetriesExceeded
+from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_done.fallback import write_fallback_task_memory
 from pokemon_agent.harness.task.task_entry import run_task
@@ -195,11 +196,11 @@ def test_normal_summary_failure_uses_error_summary_then_mechanical_fallback(tmp_
     assert any(event.kind == TraceKind.TASK_SUMMARY_FALLBACK for event in events)
 
 
-def test_early_task_graph_error_writes_empty_fallback_and_returns_error_output(
+def test_early_agent_error_writes_empty_fallback_and_returns_error_output(
     tmp_path: Path,
 ) -> None:
     fake = build_fake(tmp_path)
-    failure = RuntimeError("early task graph failure")
+    failure = BudgetExhausted("task.plan_task", reason="budget_exhausted")
 
     class _BrokenGraph:
         def invoke(self, *_args, **_kwargs):
@@ -208,9 +209,27 @@ def test_early_task_graph_error_writes_empty_fallback_and_returns_error_output(
     output = run_task(fake.run_rt.episode.task, _BrokenGraph(), task_input=_input())
 
     assert output.termination is Termination.ERROR
-    assert "early task graph failure" in output.judge_reason
+    assert "BudgetExhausted" in output.judge_reason
     assert fake.memory.tasks[0].summary_source == "fallback_empty"
     events = fake.trace.read_events({})
     fallback_events = [event for event in events if event.kind == TraceKind.TASK_SUMMARY_FALLBACK]
     assert len(fallback_events) == 1
     assert parse(fallback_events[0]).content.cause == "graph_error"
+
+
+def test_unexpected_task_graph_error_propagates_without_task_fallback(tmp_path: Path) -> None:
+    fake = build_fake(tmp_path)
+    failure = RuntimeError("unexpected task graph failure")
+
+    class _BrokenGraph:
+        def invoke(self, *_args, **_kwargs):
+            raise failure
+
+    with pytest.raises(RuntimeError, match="unexpected task graph failure") as raised:
+        run_task(fake.run_rt.episode.task, _BrokenGraph(), task_input=_input())
+
+    assert raised.value is failure
+    assert fake.memory.tasks == []
+    assert not any(
+        event.kind == TraceKind.TASK_SUMMARY_FALLBACK for event in fake.trace.read_events({})
+    )

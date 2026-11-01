@@ -89,7 +89,7 @@ class TraceEvent(BaseModel):
         default="{}",
         description="harness 自报的**签名信息**，JSON 字符串："
         "`{source, run_id, episode_id, step}`。`source` = 发这条账的位置"
-        "（图上节点名，或图外入口名如 `run_entry.new_run`）；"
+        "（图上节点名，或图外入口名如 `run_entry.run_run`）；"
         "**run 级账沿用项目约定**——`episode_id` 位放 `run_id`、`step` 恒 0",
     )
     content: str = Field(

@@ -3,10 +3,10 @@
 
 吸收在下一圈的 `perceive`、盖章在 `review_and_judge`；本格出口回 `perceive`（一圈 = 一局）。
 
-**整局抛错由本格接住**（谁接住谁记账，与 episode 层 `act` 接 task 抛错同形）：
-补空章（episode 图已经死了，只能由接住它的人代写，保证一局恰好一条 EpisodeMemory）→
-记 `episode_error`；`AgentError`（预期内的单局失败）兜成一份 `ERROR` 结算，别的异常原样上抛
-（由 `run_entry.new_run` 记 `run_error`）。
+**未在 Episode 入口收尾的异常由本格接住**：
+补机械空章（episode 图已经死了，只能由接住它的人代写，保证一局恰好一条 EpisodeMemory）→
+记 `episode_error`；`AgentError` 兜成一份 `ERROR` 结算，别的异常原样上抛
+（由 `run_entry.run_run` 记 `run_error`）。
 episode 子图由装配点（`build.py`）编译，经 `runtime.context.episode_graph` 递来。
 派发（`dispatch`）与异常收场（`settle_episode_error`）各住一个文件。
 """

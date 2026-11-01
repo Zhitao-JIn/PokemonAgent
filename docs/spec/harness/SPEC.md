@@ -27,7 +27,7 @@ harness/
 ├── interface/   reviewer.py（Reviewer 协议） planner_outcome.py（PlannerOutcome / GoalUpdate）
 ├── console_reviewer.py  null_reviewer.py  web_reviewer.py
 ├── run/
-│   ├── harness.py（RunHarness） run_entry.py（new_run / close） run_graph.py run_state.py runtime.py
+│   ├── harness.py（RunHarness） run_entry.py（run / close） run_graph.py run_state.py runtime.py
 │   ├── begin/  perceive/{absorb_episode, sense, read_plan_context}  review_and_judge/
 │   └── plan_run/  act/{dispatch}  run_done/
 ├── episode/
@@ -61,9 +61,10 @@ harness/
 run 图另有 `START → begin → perceive`（`begin` 校验目标表、写 `run_start`）。episode / task 图的开局在入口
 （`begin_episode` / `begin_task`：写 `*_start`、装初值，**不取帧**）里做，图从 `perceive` 起。
 
-**下层抛错由上层的 `act` 接住**（谁接住谁记账）：episode 的 `act` 接 task 抛错 → 记 `task_error`；run 的
-`act` 接整局抛错 → 补空章、记 `episode_error`。`AgentError` 兜成 `termination=error` 的 `*Output` 交给下一圈
-perceive（这一局 / 这一 run 照常往下走），别的异常记完原样上抛，最终由 `run_entry.new_run` 记 `run_error`。
+异常边界按层分工：`task_entry` 捕获 `AgentError`，尝试 LLM 摘要，失败时写机械兜底并返回
+`TaskOutput(ERROR)`；Episode 的 `act` 记录 task 级结果。`episode_entry` 捕获 `AgentError`，读取已落盘
+TaskMemory 后尝试 LLM 异常摘要，失败时写机械 EpisodeMemory，并返回 `EpisodeOutput(ERROR)`；run 的
+`act` 接住未处理异常时补机械空章、记 `episode_error` 后原样上抛，最终由 `run_entry.run_run` 记 `run_error`。
 
 **每层 perceive 的三件事**：吸收下层结算 → 取帧（三层统一读内存，使用 TaskObservation）→
 读直属下一级的记忆与世界事实。本层其余各格只用 perceive 装好的上下文，不自己查库。

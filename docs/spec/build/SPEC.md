@@ -13,7 +13,7 @@
   `pokemon_agent.tools`——`brain` / `world` / `memory` / `trace` 的实现类一个都不出现，要什么全经工具层工厂拿。
 - **只收配置路径**：`build_real(config=None)` 的唯一形参是配置文件路径（一个或多个覆盖层）；型号、地址、`run_id`、目录等一切取值都来自 `AppConfig`，装配点只把配置节里的字段递给 tool 层工厂，不传 provider 实例；
   **不装图、不跑 run**（节点表与边住 `harness/run/run_graph.py` / `harness/episode/episode_graph.py`，
-  开局编排住 `harness/run/run_entry.py::new_run`）。
+  开局编排住 `harness/run/run_entry.py::run`）。
 - **`settings/`**：全项目唯一的配置中心（取代旧 `config.py` / `run_config.py` / `run_budget.py`）。`default.json`
   是随包保底值，启动时可叠任意多个覆盖 JSON（深合并：dict 递归、list/标量整体替换），`load_config(overlays)` 返回
   `ResolvedConfig`（冻结的严格 `AppConfig` + 来源列表 + 合并后 JSON + sha256）。每次 run 把合并结果写成
