@@ -16,8 +16,8 @@ from inspect_ai.scorer import Score as InspectScore
 from inspect_ai.solver import TaskState
 from inspect_ai.util import store_as
 
-from evals.agent_short_goal_run.dataset import EvalSample
-from evals.agent_short_goal_run.scorer.e2e_metrics import (
+from evals.agent_goal_run.dataset import EvalSample
+from evals.agent_goal_run.scorer.e2e_metrics import (
     act_count_measured_runs,
     cost_measured_runs,
     cost_per_success,
@@ -76,9 +76,9 @@ from evals.agent_short_goal_run.scorer.e2e_metrics import (
     token_usage_measured_runs,
     token_usage_missing_attempts,
 )
-from evals.agent_short_goal_run.scorer.run_scoring import score_stream
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.solver.record import TaskRunBundle
+from evals.agent_goal_run.scorer.run_scoring import score_stream
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.solver.record import TaskRunBundle
 
 
 def _score_attempts(

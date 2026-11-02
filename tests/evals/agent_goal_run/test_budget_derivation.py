@@ -7,11 +7,11 @@ from contextlib import contextmanager
 import pytest
 from inspect_ai.solver import TaskState
 
-from evals.agent_short_goal_run.dataset.loader import load
-from evals.agent_short_goal_run.solver.record import RunOneRecord
-from evals.agent_short_goal_run.solver.runner.one import _record
-from evals.agent_short_goal_run.solver.solver import run_one_solver
-from evals.agent_short_goal_run.task import agent_short_goal_run
+from evals.agent_goal_run.dataset.loader import load
+from evals.agent_goal_run.solver.record import RunOneRecord
+from evals.agent_goal_run.solver.runner.one import _record
+from evals.agent_goal_run.solver.solver import run_one_solver
+from evals.agent_goal_run.task import agent_goal_run
 from evals.common.budget import DEFAULTS, derive_sample_budget, sample_timeout
 from evals.common.overlay import eval_overlay, sample_overlay, write_overlay
 from evals.runconfig import BUDGET_DERIVATION_DEFAULTS, load_config
@@ -147,14 +147,10 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
     def fake_services(**_options):
         yield {}
 
+    monkeypatch.setattr("evals.agent_goal_run.solver.solver.load_samples", lambda _version: [mid])
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.solver.load_samples", lambda _version: [mid]
-    )
-    monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
-    )
-    monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.run_process.subprocess.run",
+        "evals.agent_goal_run.solver.run_process.subprocess.run",
         lambda *args, **kwargs: captured.append(kwargs["timeout"]),
     )
     state = TaskState(
@@ -185,9 +181,9 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
 
 
 def test_baseline_context_records_derivation_and_sample_budgets(tmp_path, monkeypatch):
-    monkeypatch.setattr("evals.agent_short_goal_run.task.load_env_file", lambda: None)
+    monkeypatch.setattr("evals.agent_goal_run.task.load_env_file", lambda: None)
 
-    agent_short_goal_run(
+    agent_goal_run(
         version="v20261028_mid",
         samples=["mid_heal_buy_return"],
         log_dir=str(tmp_path),

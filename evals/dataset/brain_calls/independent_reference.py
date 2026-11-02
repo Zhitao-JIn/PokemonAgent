@@ -3,9 +3,9 @@
 from collections import Counter
 from pathlib import Path
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer import mechanical_scorer
-from evals.agent_short_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer import mechanical_scorer
+from evals.agent_goal_run.scorer.stream import RunStream
 from pokemon_agent.direct.trace import ParsedEvent
 
 from .choose_labels import acceptable_actions

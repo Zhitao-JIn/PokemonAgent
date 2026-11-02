@@ -21,7 +21,7 @@ from pokemon_agent.world.scene import classify_scene  # noqa: E402
 from pokemon_agent.world.screen_text import read_screen_text  # noqa: E402
 
 ROM = ROOT / "assets" / "rom"
-DATASET_STATES = ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261021_retest5" / "states"
+DATASET_STATES = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states"
 OUTPUT = ROOT / "experiment" / "long_verify"
 BEDROOM_STATE = OUTPUT / "states" / "new_game_bedroom.state"
 SPECIES = {153: "BULBASAUR", 36: "PIDGEY"}

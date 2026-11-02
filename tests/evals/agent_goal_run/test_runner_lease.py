@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.solver.runner import one as runner
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.solver.runner import one as runner
 
 
 @pytest.mark.parametrize("failure", [None, RuntimeError])

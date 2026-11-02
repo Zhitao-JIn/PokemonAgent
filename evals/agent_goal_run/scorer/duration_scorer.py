@@ -2,7 +2,7 @@
 
 from inspect_ai.scorer import Scorer, scorer
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.dataset.schemas import EvalSample
 
 from .measurement import Measurement
 from .numeric_metrics import (

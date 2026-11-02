@@ -2,7 +2,7 @@
 
 from inspect_ai.scorer import CORRECT, INCORRECT, NOANSWER, SampleScore, Score
 
-from evals.agent_short_goal_run.scorer.e2e_metrics import (
+from evals.agent_goal_run.scorer.e2e_metrics import (
     RUNNER_NO_OUTPUT,
     TIMEOUT_INVALID,
     classify_run_status,
@@ -220,7 +220,7 @@ def test_run_status_priority_is_exclusive_and_keeps_verdict_untouched():
 
 
 def test_missing_worker_output_is_classified_as_error(tmp_path):
-    from evals.agent_short_goal_run.solver.run_process import _read_attempt
+    from evals.agent_goal_run.solver.run_process import _read_attempt
 
     attempt = _read_attempt(
         time_index=1,

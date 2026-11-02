@@ -16,7 +16,7 @@ from typing import Any
 
 from test_evals_checks import sample
 
-from evals.agent_short_goal_run.scorer import RunStream, mechanical_scorer
+from evals.agent_goal_run.scorer import RunStream, mechanical_scorer
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind

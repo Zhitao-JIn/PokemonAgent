@@ -9,9 +9,9 @@ from inspect_ai.dataset import Sample
 from inspect_ai.solver import solver
 from inspect_ai.util import store_as
 
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.record import RunAttemptResult, TaskRunBundle
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.scorer.task_scorer import e2e_scorer
+from evals.agent_goal_run.solver.record import RunAttemptResult, TaskRunBundle
 from pokemon_agent.direct.trace.content import ModelCallContent
 from pokemon_agent.schemas.harness import TraceEvent
 

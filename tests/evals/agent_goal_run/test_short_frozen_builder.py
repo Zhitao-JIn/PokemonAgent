@@ -7,10 +7,10 @@ from pathlib import Path
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.build.short_frozen import build_dataset
-from evals.agent_short_goal_run.dataset.loader import validate_tiers
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.solver.runner.one import loop_overrides, run_arguments
+from evals.agent_goal_run.dataset.build.short_frozen import build_dataset
+from evals.agent_goal_run.dataset.loader import validate_tiers
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.solver.runner.one import loop_overrides, run_arguments
 from pokemon_agent.brain import Goal
 
 

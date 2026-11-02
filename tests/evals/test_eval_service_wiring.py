@@ -13,8 +13,8 @@ import pytest
 from _doubles.script_frames import frame, run_of
 from inspect_ai.solver import TaskState
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.solver.solver import run_one_solver
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.solver.solver import run_one_solver
 from evals.world_script_execute import isolated
 from evals.world_script_execute.dataset.schemas import ScriptCase, ScriptExpect
 from evals.world_script_execute.solver import ScriptRun
@@ -69,9 +69,7 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
             raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
         raise RuntimeError("worker failed")
 
-    monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
-    )
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_id = load_samples(DATASET_VERSION)[0].sample_id
     solve = run_one_solver(
@@ -129,9 +127,7 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
         barrier.wait(timeout=5)
         return subprocess.CompletedProcess(args, 0)
 
-    monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
-    )
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_ids = [sample.sample_id for sample in load_samples(DATASET_VERSION)[:2]]
     solve = run_one_solver(

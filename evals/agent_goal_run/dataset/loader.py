@@ -10,7 +10,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample, Rubric
+from evals.agent_goal_run.dataset.schemas import EvalSample, Rubric
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import contained_file, read_models, version_directory
 from evals.paths import REPO_ROOT

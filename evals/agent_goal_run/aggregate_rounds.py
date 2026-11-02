@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from evals.agent_short_goal_run.round_rows import metadata_rows
+from evals.agent_goal_run.round_rows import metadata_rows
 
 NUMERIC_KEYS = (
     "act_count",

@@ -3,13 +3,13 @@
 import pytest
 from _efficiency_fixtures import action, event, example_sample, example_stream, frame
 
-from evals.agent_short_goal_run.scorer.cost_scorer import measure_cost
-from evals.agent_short_goal_run.scorer.decision_scorer import measure_decisions
-from evals.agent_short_goal_run.scorer.duration_scorer import measure_duration
-from evals.agent_short_goal_run.scorer.model_calls_scorer import measure_model_calls
-from evals.agent_short_goal_run.scorer.movement_scorer import measure_movement
-from evals.agent_short_goal_run.scorer.overshoot_scorer import measure_overshoot
-from evals.agent_short_goal_run.scorer.repeat_scorer import measure_repeats
+from evals.agent_goal_run.scorer.cost_scorer import measure_cost
+from evals.agent_goal_run.scorer.decision_scorer import measure_decisions
+from evals.agent_goal_run.scorer.duration_scorer import measure_duration
+from evals.agent_goal_run.scorer.model_calls_scorer import measure_model_calls
+from evals.agent_goal_run.scorer.movement_scorer import measure_movement
+from evals.agent_goal_run.scorer.overshoot_scorer import measure_overshoot
+from evals.agent_goal_run.scorer.repeat_scorer import measure_repeats
 from pokemon_agent.direct.trace.content import ModelCallContent, OtherContent
 
 

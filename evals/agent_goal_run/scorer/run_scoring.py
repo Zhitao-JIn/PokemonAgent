@@ -7,17 +7,17 @@ from typing import Any
 from inspect_ai.scorer import CORRECT, INCORRECT, NOANSWER
 from inspect_ai.scorer import Score as InspectScore
 
-from evals.agent_short_goal_run.dataset import EvalSample
-from evals.agent_short_goal_run.scorer.cost_scorer import measure_cost
-from evals.agent_short_goal_run.scorer.decision_scorer import measure_decisions
-from evals.agent_short_goal_run.scorer.duration_scorer import measure_duration
-from evals.agent_short_goal_run.scorer.e2e_metrics import classify_run_status
-from evals.agent_short_goal_run.scorer.model_calls_scorer import measure_model_calls
-from evals.agent_short_goal_run.scorer.overshoot_scorer import measure_overshoot
-from evals.agent_short_goal_run.scorer.repeat_scorer import measure_repeats
-from evals.agent_short_goal_run.scorer.score import Score as MechanicalScore
-from evals.agent_short_goal_run.scorer.scorer import mechanical_scorer, red_line_scorer
-from evals.agent_short_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.dataset import EvalSample
+from evals.agent_goal_run.scorer.cost_scorer import measure_cost
+from evals.agent_goal_run.scorer.decision_scorer import measure_decisions
+from evals.agent_goal_run.scorer.duration_scorer import measure_duration
+from evals.agent_goal_run.scorer.e2e_metrics import classify_run_status
+from evals.agent_goal_run.scorer.model_calls_scorer import measure_model_calls
+from evals.agent_goal_run.scorer.overshoot_scorer import measure_overshoot
+from evals.agent_goal_run.scorer.repeat_scorer import measure_repeats
+from evals.agent_goal_run.scorer.score import Score as MechanicalScore
+from evals.agent_goal_run.scorer.scorer import mechanical_scorer, red_line_scorer
+from evals.agent_goal_run.scorer.stream import RunStream
 from pokemon_agent.direct.trace.content import JudgeVerdictContent, ModelCallContent
 from pokemon_agent.schemas.harness import TraceKind
 

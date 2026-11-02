@@ -2,12 +2,12 @@ from __future__ import annotations
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.build.preconditions import validate_parcel_start
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.oracle.long_parcel import MILESTONE_NAMES
-from evals.agent_short_goal_run.oracle.runner import OracleMilestone, OracleResult
-from evals.agent_short_goal_run.scorer.rules.long import parcel_delivered
-from evals.agent_short_goal_run.scorer.stream import Frame, RunStream
+from evals.agent_goal_run.dataset.build.preconditions import validate_parcel_start
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.oracle.long_parcel import MILESTONE_NAMES
+from evals.agent_goal_run.oracle.runner import OracleMilestone, OracleResult
+from evals.agent_goal_run.scorer.rules.long import parcel_delivered
+from evals.agent_goal_run.scorer.stream import Frame, RunStream
 from evals.dataset.errors import DatasetError
 from pokemon_agent.direct.trace import ParsedEvent
 from pokemon_agent.direct.trace.content import EpisodeStartContent, EventMeta, SenseFrameContent

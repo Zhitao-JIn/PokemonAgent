@@ -135,7 +135,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_action_menu.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_action_menu.state",
     "map_id": 12,
     "x": 12,
     "y": 24,
@@ -170,7 +170,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_fight_menu.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_fight_menu.state",
     "map_id": 12,
     "x": 12,
     "y": 24,
@@ -205,7 +205,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_item_use.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_item_use.state",
     "map_id": 12,
     "x": 12,
     "y": 24,
@@ -240,7 +240,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_move_select.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_move_select.state",
     "map_id": 12,
     "x": 12,
     "y": 24,
@@ -275,7 +275,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_pokemon_switch.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_pokemon_switch.state",
     "map_id": 12,
     "x": 13,
     "y": 7,
@@ -323,7 +323,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_run_attempt.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_battle_run_attempt.state",
     "map_id": 12,
     "x": 12,
     "y": 24,
@@ -358,7 +358,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_catch_throw_ball.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_catch_throw_ball.state",
     "map_id": 12,
     "x": 13,
     "y": 7,
@@ -406,7 +406,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_catch_weaken_target.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_catch_weaken_target.state",
     "map_id": 12,
     "x": 13,
     "y": 7,
@@ -454,7 +454,7 @@
     "cursor": "FIGHT"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_dialogue_advance.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_dialogue_advance.state",
     "map_id": 42,
     "x": 3,
     "y": 7,
@@ -484,7 +484,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_door_transition.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_door_transition.state",
     "map_id": 0,
     "x": 10,
     "y": 2,
@@ -508,7 +508,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_movement_obstacle.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_movement_obstacle.state",
     "map_id": 12,
     "x": 9,
     "y": 12,
@@ -538,7 +538,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_npc_dialogue.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_npc_dialogue.state",
     "map_id": 40,
     "x": 4,
     "y": 4,
@@ -562,7 +562,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_enter.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_enter.state",
     "map_id": 1,
     "x": 20,
     "y": 26,
@@ -605,7 +605,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_heal.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_heal.state",
     "map_id": 41,
     "x": 3,
     "y": 3,
@@ -648,7 +648,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_heal_injured.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_heal_injured.state",
     "map_id": 41,
     "x": 3,
     "y": 3,
@@ -691,7 +691,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_cancel_purchase.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_cancel_purchase.state",
     "map_id": 42,
     "x": 2,
     "y": 5,
@@ -738,7 +738,7 @@
     "cursor": "BUY"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_cancel_purchase_confirm.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_cancel_purchase_confirm.state",
     "map_id": 42,
     "x": 2,
     "y": 5,
@@ -771,7 +771,7 @@
     "cursor": "YES"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_confirm_purchase.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_confirm_purchase.state",
     "map_id": 42,
     "x": 2,
     "y": 5,
@@ -806,7 +806,7 @@
     "cursor": "POKé BALL"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
     "map_id": 42,
     "x": 3,
     "y": 5,
@@ -836,7 +836,7 @@
     "cursor": ""
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_open_buy_menu.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_open_buy_menu.state",
     "map_id": 42,
     "x": 2,
     "y": 5,
@@ -870,7 +870,7 @@
     "cursor": "BUY"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_select_item.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_select_item.state",
     "map_id": 42,
     "x": 2,
     "y": 5,
@@ -905,7 +905,7 @@
     "cursor": "POKé BALL"
   },
   {
-    "state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_wild_encounter.state",
+    "state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_wild_encounter.state",
     "map_id": 12,
     "x": 13,
     "y": 8,

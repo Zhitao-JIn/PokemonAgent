@@ -2,7 +2,7 @@
 
 import pytest
 
-from evals.agent_short_goal_run.aggregate_rounds import (
+from evals.agent_goal_run.aggregate_rounds import (
     RunRow,
     across_rounds,
     overall_counts,
@@ -124,7 +124,7 @@ def test_public_round_interface_loads_three_rounds_and_returns_complete_report(m
             for epoch in range(1, 4)
         ]
 
-    monkeypatch.setattr("evals.agent_short_goal_run.aggregate_rounds.load_round_rows", fake_load)
+    monkeypatch.setattr("evals.agent_goal_run.aggregate_rounds.load_round_rows", fake_load)
 
     report = summarize_rounds([("r1", "one.eval"), ("r2", "two.eval"), ("r3", "three.eval")], k=3)
 

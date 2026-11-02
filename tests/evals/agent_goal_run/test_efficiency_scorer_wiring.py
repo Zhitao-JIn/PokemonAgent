@@ -13,17 +13,17 @@ from inspect_ai.solver import TaskState
 from inspect_ai.util import Store, store_as
 from inspect_ai.util._store import init_subtask_store
 
-import evals.agent_short_goal_run.solver.solver as solver_module
-from evals.agent_short_goal_run.scorer.decision_scorer import decision_actions_scorer
-from evals.agent_short_goal_run.scorer.duration_scorer import run_duration_scorer
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.record import (
+import evals.agent_goal_run.solver.solver as solver_module
+from evals.agent_goal_run.scorer.decision_scorer import decision_actions_scorer
+from evals.agent_goal_run.scorer.duration_scorer import run_duration_scorer
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.scorer.task_scorer import e2e_scorer
+from evals.agent_goal_run.solver.record import (
     AgentRunRecord,
     RunAttemptResult,
     TaskRunBundle,
 )
-from evals.agent_short_goal_run.task import agent_short_goal_run
+from evals.agent_goal_run.task import agent_goal_run
 from pokemon_agent.schemas.harness import TraceEvent
 
 
@@ -50,7 +50,7 @@ def recorded_run(tmp_path, monkeypatch):
         raw_events.append(raw)
         (root / f"{raw.uuid}.json").write_text(raw.model_dump_json(), encoding="utf-8")
     monkeypatch.setattr(
-        "evals.agent_short_goal_run.scorer.trace_adapter.load", lambda _: [example_sample()]
+        "evals.agent_goal_run.scorer.trace_adapter.load", lambda _: [example_sample()]
     )
     bundle = store_as(TaskRunBundle)
     bundle.sample_id, bundle.times = "goal", 3
@@ -114,20 +114,18 @@ def test_invalid_worker_record_does_not_read_or_count_an_execution(recorded_run)
 
 
 def test_task_defaults_to_one_end_to_end_scorer_without_a_model_grader(tmp_path, monkeypatch):
-    monkeypatch.setattr("evals.agent_short_goal_run.task.load_env_file", lambda: None)
+    monkeypatch.setattr("evals.agent_goal_run.task.load_env_file", lambda: None)
 
-    task = agent_short_goal_run(samples=["knowledge_door_transition"], log_dir=str(tmp_path))
+    task = agent_goal_run(samples=["knowledge_door_transition"], log_dir=str(tmp_path))
 
     assert [registry_info(item).name for item in task.scorer] == ["e2e_scorer"]
     assert task.epochs == 1
 
 
 def test_task_times_sets_solver_repetitions_without_inspect_epochs(tmp_path, monkeypatch):
-    monkeypatch.setattr("evals.agent_short_goal_run.task.load_env_file", lambda: None)
+    monkeypatch.setattr("evals.agent_goal_run.task.load_env_file", lambda: None)
 
-    task = agent_short_goal_run(
-        samples=["knowledge_door_transition"], log_dir=str(tmp_path), times=3
-    )
+    task = agent_goal_run(samples=["knowledge_door_transition"], log_dir=str(tmp_path), times=3)
 
     assert task.epochs == 1
     assert task.metadata["times"] == 3
@@ -135,7 +133,7 @@ def test_task_times_sets_solver_repetitions_without_inspect_epochs(tmp_path, mon
 
 
 def test_run_eval_starts_one_dataset_eval_and_keeps_solver_parallelism(monkeypatch, tmp_path):
-    from evals.agent_short_goal_run import run_eval
+    from evals.agent_goal_run import run_eval
 
     samples = [SimpleNamespace(sample_id="first"), SimpleNamespace(sample_id="second")]
     calls = []

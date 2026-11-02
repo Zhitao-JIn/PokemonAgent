@@ -212,11 +212,11 @@ def test_build_grader_model_reproduces_deepseek_thinking_payload(
 @pytest.fixture
 def assembly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Assembly:
     """只组装 task；真实 scorer 工厂惰性构造，不触发模型调用。"""
-    module = importlib.import_module("evals.agent_short_goal_run.task")
+    module = importlib.import_module("evals.agent_goal_run.task")
     configuration = copy.deepcopy(load_config())
     configuration["models"] = {key: f"tested-{key}" for key in runconfig.MODEL_LINKS}
     seen: list[ResultGraderConfig] = []
-    setup = importlib.import_module("evals.agent_short_goal_run.task_setup")
+    setup = importlib.import_module("evals.agent_goal_run.task_setup")
     real_factory = setup.llm_task_completion_scorer
 
     def capture(grader: ResultGraderConfig) -> Scorer:
@@ -228,7 +228,7 @@ def assembly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Assembly:
     monkeypatch.setattr(setup, "llm_task_completion_scorer", capture)
 
     def build(override: str | None) -> Task:
-        return module.agent_short_goal_run(
+        return module.agent_goal_run(
             samples=["knowledge_door_transition"],
             log_dir=str(tmp_path),
             transcript=False,

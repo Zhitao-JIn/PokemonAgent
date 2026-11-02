@@ -8,15 +8,15 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from evals.agent_short_goal_run.dataset.build.mid_dataset import _perceive_state  # noqa: E402
-from evals.agent_short_goal_run.dataset.build.mid_starts import regenerate_m3_dataset  # noqa: E402
-from evals.agent_short_goal_run.dataset.build.preconditions import validate_start  # noqa: E402
-from evals.agent_short_goal_run.dataset.loader import check, load, validate_tiers  # noqa: E402
-from evals.agent_short_goal_run.solver.runner.one import run_arguments  # noqa: E402
+from evals.agent_goal_run.dataset.build.mid_dataset import _perceive_state  # noqa: E402
+from evals.agent_goal_run.dataset.build.mid_starts import regenerate_m3_dataset  # noqa: E402
+from evals.agent_goal_run.dataset.build.preconditions import validate_start  # noqa: E402
+from evals.agent_goal_run.dataset.loader import check, load, validate_tiers  # noqa: E402
+from evals.agent_goal_run.solver.runner.one import run_arguments  # noqa: E402
 from pokemon_agent.world.ram import W_BATTLE_MON_HP  # noqa: E402
 from pokemon_agent.world.screen_text import read_screen_text  # noqa: E402
 
-DATASET = ROOT / "evals/agent_short_goal_run/dataset/v20261028_mid"
+DATASET = ROOT / "evals/agent_goal_run/dataset/v20261028_mid"
 M3_NAME = "m3_bulbasaur_half_hp_battle.state"
 
 
@@ -29,8 +29,8 @@ def tracked(path: str) -> bytes:
 
 
 def main() -> None:
-    original_samples = tracked("evals/agent_short_goal_run/dataset/v20261028_mid/samples.jsonl")
-    original_revision = tracked("evals/agent_short_goal_run/dataset/v20261028_mid/revision.json")
+    original_samples = tracked("evals/agent_goal_run/dataset/v20261028_mid/samples.jsonl")
+    original_revision = tracked("evals/agent_goal_run/dataset/v20261028_mid/revision.json")
     old_sample_rows = [json.loads(line) for line in original_samples.decode("utf-8").splitlines()]
     old_m3_hash = next(
         row["start"]["source_sha256"]
@@ -45,7 +45,7 @@ def main() -> None:
     ]:
         current = (DATASET / "states" / name).read_bytes()
         assert sha(current) == sha(
-            tracked(f"evals/agent_short_goal_run/dataset/v20261028_mid/states/{name}")
+            tracked(f"evals/agent_goal_run/dataset/v20261028_mid/states/{name}")
         )
 
     m3_path = DATASET / "states" / M3_NAME
@@ -53,7 +53,7 @@ def main() -> None:
     rev1_sha = sha((DATASET / "revision.json").read_bytes())
     first_hash = sha(m3_path.read_bytes())
     regenerate_m3_dataset(
-        ROOT / "evals/agent_short_goal_run/dataset/v20261021_retest5",
+        ROOT / "evals/agent_goal_run/dataset/v20261021_retest5",
         DATASET,
         rom=ROOT / "assets/rom",
         perceive_state=_perceive_state,

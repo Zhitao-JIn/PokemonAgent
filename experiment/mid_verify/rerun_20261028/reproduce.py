@@ -5,7 +5,7 @@ from pokemon_agent.world.screen_text import read_screen_text, read_tiles
 from pokemon_agent.world.ram import W_TILEMAP, W_BATTLE_MON_HP, W_BATTLE_MON_MAX_HP
 root=Path.cwd(); rom=str(root/'assets/rom')
 for name in ['knowledge_catch_weaken_target.state','m3_bulbasaur_half_hp_battle.state']:
- p=(root/'evals/agent_short_goal_run/dataset/v20261021_retest5/states'/name if name.startswith('knowledge_') else root/'evals/agent_short_goal_run/dataset/v20261028_mid/states'/name)
+ p=(root/'evals/agent_goal_run/dataset/v20261021_retest5/states'/name if name.startswith('knowledge_') else root/'evals/agent_goal_run/dataset/v20261028_mid/states'/name)
  e=PyBoy(rom,window='null',sound_emulated=False)
  try:
   with p.open('rb') as f:e.load_state(f)

@@ -4,8 +4,8 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample, SampleStart
-from evals.agent_short_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.dataset.schemas import EvalSample, SampleStart
+from evals.agent_goal_run.scorer.stream import RunStream
 from pokemon_agent.direct.trace import ParsedEvent
 from pokemon_agent.direct.trace.content import (
     ActCallContent,

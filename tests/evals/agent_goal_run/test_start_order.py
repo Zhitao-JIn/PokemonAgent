@@ -6,12 +6,12 @@ from types import SimpleNamespace
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.build.preconditions import PREFLIGHT_CHECK_IDS
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.solver.record import RunOneRecord
-from evals.agent_short_goal_run.solver.runner import one as runner
-from evals.agent_short_goal_run.solver.runner.failure import exception_leaves
+from evals.agent_goal_run.dataset.build.preconditions import PREFLIGHT_CHECK_IDS
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.solver.record import RunOneRecord
+from evals.agent_goal_run.solver.runner import one as runner
+from evals.agent_goal_run.solver.runner.failure import exception_leaves
 
 
 def nested_failure() -> ExceptionGroup:

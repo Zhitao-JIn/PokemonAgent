@@ -9,8 +9,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer.verdict import CheckVerdict
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer.verdict import CheckVerdict
 from pokemon_agent.world.items import item_id
 
 from .stream import Frame, RunStream

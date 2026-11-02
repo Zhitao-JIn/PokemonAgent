@@ -1,8 +1,8 @@
 """新版中期样本给完整 episode 目标，并把 task 拆解留给模型。"""
 
-from evals.agent_short_goal_run.dataset.loader import load
-from evals.agent_short_goal_run.scorer import RULES
-from evals.agent_short_goal_run.solver.runner.one import run_arguments
+from evals.agent_goal_run.dataset.loader import load
+from evals.agent_goal_run.scorer import RULES
+from evals.agent_goal_run.solver.runner.one import run_arguments
 
 
 def test_mid_goals_are_complete_single_episodes_without_frozen_tasks() -> None:

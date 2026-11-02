@@ -2,9 +2,9 @@
 
 import pytest
 
-from evals.agent_short_goal_run.scorer import judge
+from evals.agent_goal_run.scorer import judge
 from pokemon_agent.world import TaskScene
-from tests.evals.agent_short_goal_run.test_evals_checks import frame, sample, stream
+from tests.evals.agent_goal_run.test_evals_checks import frame, sample, stream
 
 
 def quantity_frame(

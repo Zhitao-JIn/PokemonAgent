@@ -9,9 +9,9 @@ from __future__ import annotations
 
 import pytest
 
-from evals.agent_short_goal_run.dataset import load
-from evals.agent_short_goal_run.dataset.schemas import EvalSample, SampleStart
-from evals.agent_short_goal_run.scorer import RULES, RunStream, judge
+from evals.agent_goal_run.dataset import load
+from evals.agent_goal_run.dataset.schemas import EvalSample, SampleStart
+from evals.agent_goal_run.scorer import RULES, RunStream, judge
 from evals.runconfig import load_config
 from pokemon_agent.direct.trace import ParsedEvent
 from pokemon_agent.direct.trace.content import (

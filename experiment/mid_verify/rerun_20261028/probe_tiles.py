@@ -4,7 +4,7 @@ root=Path.cwd();sys.path.insert(0,str(root))
 from pyboy import PyBoy
 from pokemon_agent.world.screen_text import read_screen_text,read_tiles
 from pokemon_agent.world.ram import W_TILEMAP
-p=root/'evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state'
+p=root/'evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state'
 e=PyBoy(str(root/'assets/rom'),window='null',sound_emulated=False)
 try:
  with p.open('rb') as f:e.load_state(f)

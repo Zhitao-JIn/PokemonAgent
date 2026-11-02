@@ -7,13 +7,13 @@ from types import SimpleNamespace
 
 import pytest
 
-from evals.agent_short_goal_run.oracle.adaptive import npc_approach_candidates
-from evals.agent_short_goal_run.oracle.manifest import (
+from evals.agent_goal_run.oracle.adaptive import npc_approach_candidates
+from evals.agent_goal_run.oracle.manifest import (
     hashes_match,
     manifest_record,
     write_manifest,
 )
-from evals.agent_short_goal_run.oracle.runner import (
+from evals.agent_goal_run.oracle.runner import (
     OracleLedger,
     OracleMilestone,
     OracleResult,

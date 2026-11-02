@@ -6,7 +6,7 @@ import os
 
 from inspect_ai import Task, task
 
-from evals.agent_short_goal_run.task_setup import (
+from evals.agent_goal_run.task_setup import (
     _build_task,
     _prepare_task,
     _resolve_task_options,
@@ -16,11 +16,12 @@ from evals.agent_short_goal_run.task_setup import (
 from evals.runconfig import load_config
 from pokemon_agent.env import load_env_file
 
-__all__ = ["agent_short_goal_run", "_select", "write_run_config"]
+__all__ = ["agent_goal_run", "_select", "write_run_config"]
 
 
 @task
-def agent_short_goal_run(
+def agent_goal_run(
+    config_path: str | None = None,
     version: str | None = None,
     split: str | None = None,
     samples: list[str] | None = None,
@@ -39,7 +40,7 @@ def agent_short_goal_run(
     `grader_model=None` keeps the optional result grader disabled. The task scorer receives typed
     trace events from solver state and does not open run or trace files.
     """
-    config = load_config()
+    config = load_config(config_path)
     load_env_file()
     os.environ.setdefault("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
     options = _resolve_task_options(

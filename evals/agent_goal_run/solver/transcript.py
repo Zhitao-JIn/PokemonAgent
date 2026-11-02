@@ -15,7 +15,7 @@ from inspect_ai.model import (
 from inspect_ai.model._model_call import ModelCall
 from pydantic import JsonValue
 
-from evals.agent_short_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.scorer.stream import RunStream
 from pokemon_agent.direct.trace.parse import MODEL_CALL_KINDS, ParsedEvent
 
 MODEL_LINKS: dict[str, str] = {

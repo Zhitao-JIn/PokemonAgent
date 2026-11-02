@@ -66,11 +66,12 @@ class ResultGraderConfig(BaseModel):
     thinking: bool
 
 
-def load_config() -> dict[str, Any]:
-    """读 `config.json`；**零缺省**——缺一键就 ValueError 列出缺的键。"""
-    if not CONFIG_PATH.is_file():
-        raise ValueError(f"启动配置缺失：{CONFIG_PATH}")
-    cfg = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
+def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
+    """读指定评测配置；缺省读 `config.json`，**零缺省**——缺键即报错。"""
+    path = CONFIG_PATH if config_path is None else Path(config_path).resolve()
+    if not path.is_file():
+        raise ValueError(f"启动配置缺失：{path}")
+    cfg = json.loads(path.read_text(encoding="utf-8"))
     missing = [key for key in REQUIRED_KEYS if key not in cfg]
     if missing:
         raise ValueError(f"config.json 缺键：{missing}（配置必须全填，无缺省）")

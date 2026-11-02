@@ -10,7 +10,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[4]
 OUT = Path(__file__).resolve().parent
-DATASET_STATES = ROOT / "evals/agent_short_goal_run/dataset/v20261028_mid/states"
+DATASET_STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
 OLD_ROOT = ROOT / "experiment/mid_verify/old_code"
 
 

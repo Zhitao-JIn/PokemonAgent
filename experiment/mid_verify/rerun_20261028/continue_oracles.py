@@ -17,7 +17,7 @@ from pokemon_agent.world.scripts.engine import ScriptRun
 from pokemon_agent.world.terrain_sprites import sprite_position
 
 OUT = Path(__file__).resolve().parent
-STATES = ROOT / "evals/agent_short_goal_run/dataset/v20261028_mid/states"
+STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
 ROM = ROOT / "assets/rom"
 OFFSETS = (0, 7, 13, 29, 53)
 

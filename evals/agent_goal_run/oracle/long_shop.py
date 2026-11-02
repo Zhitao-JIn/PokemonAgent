@@ -58,7 +58,7 @@ def run(
 
 def generate_starts(rom: Path, output_dir: Path, keys_path: Path | None = None) -> dict[str, Any]:
     """生成卧室、常青市到达与店员提示三个状态，均以游戏 state 保存。"""
-    from evals.agent_short_goal_run.oracle.long_route import generate_start
+    from evals.agent_goal_run.oracle.long_route import generate_start
 
     output_dir.mkdir(parents=True, exist_ok=True)
     bedroom_a, bedroom_b, cold_readouts = generate_start(rom, keys_path)
@@ -99,8 +99,8 @@ def _run_replicates(
 ) -> tuple[
     list[OracleResult], list[bytes], list[OracleResult], list[bytes], list[list[dict[str, Any]]]
 ]:
-    from evals.agent_short_goal_run.oracle.long_route import run as run_long_route
-    from evals.agent_short_goal_run.oracle.runner import world_session
+    from evals.agent_goal_run.oracle.long_route import run as run_long_route
+    from evals.agent_goal_run.oracle.runner import world_session
 
     route_results: list[OracleResult] = []
     arrivals: list[bytes] = []

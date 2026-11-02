@@ -1,5 +1,5 @@
 {
-  "source_state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
+  "source_state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
   "start": {
     "screen": "",
     "dialog_text": "",

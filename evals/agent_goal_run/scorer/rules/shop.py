@@ -4,10 +4,10 @@ from __future__ import annotations
 
 import re
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer.registry import rule
-from evals.agent_short_goal_run.scorer.stream import Frame, RunStream
-from evals.agent_short_goal_run.scorer.utils import (
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer.registry import rule
+from evals.agent_goal_run.scorer.stream import Frame, RunStream
+from evals.agent_goal_run.scorer.utils import (
     decoded,
     ends,
     failed,
@@ -17,7 +17,7 @@ from evals.agent_short_goal_run.scorer.utils import (
     target_frames,
     unjudgeable,
 )
-from evals.agent_short_goal_run.scorer.verdict import CheckVerdict
+from evals.agent_goal_run.scorer.verdict import CheckVerdict
 from pokemon_agent.world import Facts, TaskScene
 
 from ..npc_interactions import interacted_npcs

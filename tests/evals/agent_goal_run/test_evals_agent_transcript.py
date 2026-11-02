@@ -15,11 +15,11 @@ from inspect_ai.solver import TaskState
 from inspect_ai.util import Store, store_as
 from inspect_ai.util._store import init_subtask_store
 
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.record import TaskRunBundle
-from evals.agent_short_goal_run.solver.solver import run_one_solver
-from evals.agent_short_goal_run.solver.transcript import replay_into_transcript
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.scorer.task_scorer import e2e_scorer
+from evals.agent_goal_run.solver.record import TaskRunBundle
+from evals.agent_goal_run.solver.solver import run_one_solver
+from evals.agent_goal_run.solver.transcript import replay_into_transcript
 from evals.paths import REPO_ROOT
 from pokemon_agent.direct.trace.content import EventMeta, ModelCallContent, OtherContent
 from pokemon_agent.direct.trace.parse import ParsedEvent
@@ -197,9 +197,7 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
         reads.append((root, run_id, branch, backend))
         return raw_events
 
-    monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
-    )
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", subprocess_run)
     monkeypatch.setattr(RunStream, "read_trace_events", read_events)
     monkeypatch.setattr(
@@ -267,8 +265,7 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
         assert attempt.invalid
         assert score.value == ("I" if mode == "timeout" else "N")
         assert any(
-            isinstance(e, InfoEvent) and e.source == "agent_short_goal_run"
-            for e in transcript.events
+            isinstance(e, InfoEvent) and e.source == "agent_goal_run" for e in transcript.events
         )
 
 

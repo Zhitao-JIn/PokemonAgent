@@ -2,11 +2,11 @@
 
 from __future__ import annotations
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer.registry import rule
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.scorer.utils import ends, failed, passed, target_frames, unjudgeable
-from evals.agent_short_goal_run.scorer.verdict import CheckVerdict
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer.registry import rule
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.scorer.utils import ends, failed, passed, target_frames, unjudgeable
+from evals.agent_goal_run.scorer.verdict import CheckVerdict
 
 
 @rule("map_changed")

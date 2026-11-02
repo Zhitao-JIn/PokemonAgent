@@ -7,8 +7,8 @@ from types import SimpleNamespace
 import pytest
 from _doubles.script_frames import frame
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.solver.runner import one as runner
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.solver.runner import one as runner
 from pokemon_agent.world.interface import PartyMon
 
 

@@ -18,8 +18,8 @@ from pathlib import Path
 
 import pytest
 
-import evals.agent_short_goal_run.solver.runner.one as one
-from evals.agent_short_goal_run.dataset.schemas import (
+import evals.agent_goal_run.solver.runner.one as one
+from evals.agent_goal_run.dataset.schemas import (
     EvalSample,
     SampleGoal,
     SampleStart,

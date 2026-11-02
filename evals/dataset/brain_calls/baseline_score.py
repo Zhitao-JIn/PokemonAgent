@@ -4,9 +4,9 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.scorer import mechanical_scorer
-from evals.agent_short_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.scorer import mechanical_scorer
+from evals.agent_goal_run.scorer.stream import RunStream
 from evals.brain_choose.compare import is_legal, matches
 from evals.dataset.brain_choose.schemas import ActionMatcher
 from evals.paths import REPO_ROOT

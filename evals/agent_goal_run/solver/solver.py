@@ -11,19 +11,19 @@ from inspect_ai.log._transcript import transcript as sample_transcript
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 from inspect_ai.util import store_as
 
-from evals.agent_short_goal_run.dataset import EvalSample
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.solver.record import (
+from evals.agent_goal_run.dataset import EvalSample
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.solver.record import (
     RunAttemptResult,
     TaskRunBundle,
 )
-from evals.agent_short_goal_run.solver.run_process import (
+from evals.agent_goal_run.solver.run_process import (
     _run_time,
     _service_options,
 )
-from evals.agent_short_goal_run.solver.runner.one import run_id_for
-from evals.agent_short_goal_run.solver.transcript import replay_into_transcript
+from evals.agent_goal_run.solver.runner.one import run_id_for
+from evals.agent_goal_run.solver.transcript import replay_into_transcript
 from evals.common.budget import derive_sample_budget, sample_timeout
 from evals.runconfig import load_config
 
@@ -47,7 +47,7 @@ def _replay_attempts(
         if attempt.invalid or not attempt.trace_events:
             transcript._event(
                 InfoEvent(
-                    source="agent_short_goal_run",
+                    source="agent_goal_run",
                     data={
                         "time_index": attempt.time_index,
                         "invalid": attempt.invalid,

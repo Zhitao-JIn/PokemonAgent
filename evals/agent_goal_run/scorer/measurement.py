@@ -4,7 +4,7 @@ from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.dataset.schemas import EvalSample
 
 from .stream import RunStream
 

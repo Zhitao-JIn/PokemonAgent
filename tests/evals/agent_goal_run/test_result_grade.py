@@ -11,12 +11,12 @@ from inspect_ai.solver import TaskState
 from inspect_ai.util import Store, store_as
 from inspect_ai.util._store import init_subtask_store
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample, SampleStart
-from evals.agent_short_goal_run.scorer.result_grade import (
+from evals.agent_goal_run.dataset.schemas import EvalSample, SampleStart
+from evals.agent_goal_run.scorer.result_grade import (
     final_evidence,
     llm_task_completion_scorer,
 )
-from evals.agent_short_goal_run.solver.record import RunAttemptResult, TaskRunBundle
+from evals.agent_goal_run.solver.record import RunAttemptResult, TaskRunBundle
 from evals.runconfig import ResultGraderConfig
 from pokemon_agent.schemas.harness import TraceEvent
 

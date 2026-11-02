@@ -178,7 +178,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_action_menu.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_battle_action_menu.state"
     },
     {
       "frame": 0,
@@ -215,7 +215,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_fight_menu.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_battle_fight_menu.state"
     },
     {
       "frame": 0,
@@ -252,7 +252,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_item_use.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_battle_item_use.state"
     },
     {
       "frame": 0,
@@ -289,7 +289,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_move_select.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_battle_move_select.state"
     },
     {
       "frame": 0,
@@ -339,7 +339,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_pokemon_switch.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_battle_pokemon_switch.state"
     },
     {
       "frame": 0,
@@ -376,7 +376,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_battle_run_attempt.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_battle_run_attempt.state"
     },
     {
       "frame": 0,
@@ -426,7 +426,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_catch_throw_ball.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_catch_throw_ball.state"
     },
     {
       "frame": 0,
@@ -476,7 +476,7 @@
         "RUN"
       ],
       "cursor": "FIGHT",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state"
     },
     {
       "frame": 0,
@@ -508,7 +508,7 @@
       "dialog_text": "Hey! You came from PALLET TOWN?",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_dialogue_advance.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_dialogue_advance.state"
     },
     {
       "frame": 0,
@@ -534,7 +534,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_door_transition.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_door_transition.state"
     },
     {
       "frame": 0,
@@ -566,7 +566,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_movement_obstacle.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_movement_obstacle.state"
     },
     {
       "frame": 0,
@@ -592,7 +592,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_npc_dialogue.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_npc_dialogue.state"
     },
     {
       "frame": 0,
@@ -637,7 +637,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_enter.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_enter.state"
     },
     {
       "frame": 0,
@@ -682,7 +682,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_heal.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_heal.state"
     },
     {
       "frame": 0,
@@ -727,7 +727,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_heal_injured.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_heal_injured.state"
     },
     {
       "frame": 0,
@@ -776,7 +776,7 @@
         "QUIT"
       ],
       "cursor": "BUY",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_cancel_purchase.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_shop_cancel_purchase.state"
     },
     {
       "frame": 0,
@@ -811,7 +811,7 @@
         "NO"
       ],
       "cursor": "YES",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_cancel_purchase_confirm.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_shop_cancel_purchase_confirm.state"
     },
     {
       "frame": 0,
@@ -848,7 +848,7 @@
         "BURN HEAL"
       ],
       "cursor": "POKé BALL",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_confirm_purchase.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_shop_confirm_purchase.state"
     },
     {
       "frame": 0,
@@ -880,7 +880,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_interaction.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_shop_interaction.state"
     },
     {
       "frame": 0,
@@ -916,7 +916,7 @@
         "QUIT"
       ],
       "cursor": "BUY",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_open_buy_menu.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_shop_open_buy_menu.state"
     },
     {
       "frame": 0,
@@ -953,7 +953,7 @@
         "BURN HEAL"
       ],
       "cursor": "POKé BALL",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_shop_select_item.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_shop_select_item.state"
     },
     {
       "frame": 0,
@@ -998,7 +998,7 @@
       "dialog_text": "",
       "options": [],
       "cursor": "",
-      "state": "evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_wild_encounter.state"
+      "state": "evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_wild_encounter.state"
     }
   ],
   "cold_start_runs": [

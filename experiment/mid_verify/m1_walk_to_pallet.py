@@ -9,7 +9,7 @@ from pokemon_agent.world.pyboy_world import PyBoyWorld
 from pokemon_agent.world.scripts.engine import ScriptRun
 from pokemon_agent.world.ram import W_NUM_WARPS, _entries
 ROM=ROOT/'assets'/'rom'
-STATE=ROOT/'evals'/'agent_short_goal_run'/'dataset'/'v20261021_retest5'/'states'/'knowledge_pokemon_center_enter.state'
+STATE=ROOT/'evals'/'agent_goal_run'/'dataset'/'v20261021_retest5'/'states'/'knowledge_pokemon_center_enter.state'
 OUT=ROOT/'experiment'/'mid_verify'
 
 def begin(tag, idle=0):

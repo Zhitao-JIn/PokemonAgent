@@ -17,7 +17,7 @@ from pokemon_agent.world.readout import read_bag, read_money, read_party  # noqa
 from pokemon_agent.world.scripts.console_adapter import WorldConsoleAdapter  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
-STATE_ROOT = ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261021_retest5" / "states"
+STATE_ROOT = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states"
 ROM = ROOT / "assets" / "rom"
 RAM_START = 0xD700
 RAM_END = 0xD900

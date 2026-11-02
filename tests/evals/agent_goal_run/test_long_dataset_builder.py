@@ -9,14 +9,14 @@ from types import SimpleNamespace
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.build import long_dataset, preconditions
-from evals.agent_short_goal_run.dataset.build.long_dataset import build_dataset
-from evals.agent_short_goal_run.dataset.build.preconditions import (
+from evals.agent_goal_run.dataset.build import long_dataset, preconditions
+from evals.agent_goal_run.dataset.build.long_dataset import build_dataset
+from evals.agent_goal_run.dataset.build.preconditions import (
     PREFLIGHT_CHECK_IDS,
     validate_start,
 )
-from evals.agent_short_goal_run.dataset.loader import validate_tiers
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.dataset.loader import validate_tiers
+from evals.agent_goal_run.dataset.schemas import EvalSample
 from evals.dataset.errors import DatasetError
 from pokemon_agent.world import TaskScene
 

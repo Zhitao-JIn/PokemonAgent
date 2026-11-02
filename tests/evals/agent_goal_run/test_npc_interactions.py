@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from evals.agent_short_goal_run.scorer.npc_interactions import interacted_npcs
+from evals.agent_goal_run.scorer.npc_interactions import interacted_npcs
 from pokemon_agent.direct.trace.content import OtherContent
-from tests.evals.agent_short_goal_run.test_evals_checks import _event, frame, stream
+from tests.evals.agent_goal_run.test_evals_checks import _event, frame, stream
 
 
 def _observation(

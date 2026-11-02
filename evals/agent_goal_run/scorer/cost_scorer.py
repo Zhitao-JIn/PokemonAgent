@@ -3,7 +3,7 @@
 from inspect_ai.scorer import Scorer, scorer
 from pydantic import BaseModel, ConfigDict, Field
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.dataset.schemas import EvalSample
 from pokemon_agent.direct.trace.content import ModelCallContent
 
 from .measurement import Measurement

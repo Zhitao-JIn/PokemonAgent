@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from pydantic import BaseModel
 
-from evals.agent_short_goal_run.dataset.loader import DATASET_DIR
+from evals.agent_goal_run.dataset.loader import DATASET_DIR
 from evals.paths import REPO_ROOT
 from pokemon_agent.schemas.harness import TraceKind
 

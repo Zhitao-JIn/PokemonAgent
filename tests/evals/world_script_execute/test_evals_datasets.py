@@ -30,7 +30,7 @@ from pokemon_agent.world.interface.domain.takeover_view import (
     "name,count",
     [
         ("frames", 1045),
-        ("agent_short_goal_run", 20),
+        ("agent_goal_run", 20),
         ("world_script_execute", 93),
         ("memory_store_recall", 1),
         pytest.param(
@@ -45,11 +45,11 @@ def test_each_dataset_returns_frozen_typed_samples(name, count):
         "memory_store_recall": "evals.memory_store_recall.dataset",
         "world_script_execute": "evals.world_script_execute.dataset",
         "brain_judge": "evals.dataset.brain_judge",
-        "agent_short_goal_run": "evals.agent_short_goal_run.dataset",
+        "agent_goal_run": "evals.agent_goal_run.dataset",
     }
     dataset = importlib.import_module(modules.get(name, f"evals.dataset.{name}"))
 
-    rows = dataset.load("v20261021_retest5") if name == "agent_short_goal_run" else dataset.load()
+    rows = dataset.load("v20261021_retest5") if name == "agent_goal_run" else dataset.load()
 
     assert len(rows) == count
     assert all(isinstance(row, BaseModel) for row in rows)
@@ -66,9 +66,9 @@ def test_frame_dataset_import_does_not_load_build_tools_or_pyboy():
 
 
 def test_source_states_stay_inside_the_dataset_version_and_match_their_hashes():
-    from evals.agent_short_goal_run.dataset import load as load_agent
-    from evals.agent_short_goal_run.dataset.loader import DATASET_DIR as AGENT_ROOT
-    from evals.agent_short_goal_run.dataset.loader import sha256_of
+    from evals.agent_goal_run.dataset import load as load_agent
+    from evals.agent_goal_run.dataset.loader import DATASET_DIR as AGENT_ROOT
+    from evals.agent_goal_run.dataset.loader import sha256_of
     from evals.world_script_execute.dataset import load as load_world
     from evals.world_script_execute.dataset.loader import state_path
 
@@ -101,7 +101,7 @@ def test_duplicate_truth_is_a_named_dataset_failure(tmp_path, monkeypatch):
 
 
 def test_changed_source_state_fails_the_frozen_hash_check(tmp_path, monkeypatch):
-    from evals.agent_short_goal_run.dataset import loader
+    from evals.agent_goal_run.dataset import loader
 
     version = "v20261021_retest5"
     shutil.copytree(loader.DATASET_DIR / version, tmp_path / version)
@@ -114,7 +114,7 @@ def test_changed_source_state_fails_the_frozen_hash_check(tmp_path, monkeypatch)
 
 
 def test_missing_source_state_fails_the_frozen_file_check(tmp_path, monkeypatch):
-    from evals.agent_short_goal_run.dataset import loader
+    from evals.agent_goal_run.dataset import loader
 
     version = "v20261021_retest5"
     shutil.copytree(loader.DATASET_DIR / version, tmp_path / version)
@@ -127,7 +127,7 @@ def test_missing_source_state_fails_the_frozen_file_check(tmp_path, monkeypatch)
 
 
 def test_archive_marker_and_state_kind_ignore_archive_directory(tmp_path, monkeypatch):
-    from evals.agent_short_goal_run.dataset import loader
+    from evals.agent_goal_run.dataset import loader
 
     version = "v20261021_retest5"
     shutil.copytree(loader.DATASET_DIR / version, tmp_path / version)
@@ -150,7 +150,7 @@ def test_archive_marker_and_state_kind_ignore_archive_directory(tmp_path, monkey
 def test_sample_source_state_is_required():
     from pydantic import ValidationError
 
-    from evals.agent_short_goal_run.dataset.schemas import SampleStart
+    from evals.agent_goal_run.dataset.schemas import SampleStart
 
     with pytest.raises(ValidationError):
         SampleStart(kind="archive", source_sha256="abc")
@@ -267,14 +267,14 @@ def test_frame_build_can_create_a_new_version_without_changing_the_frozen_source
 @pytest.mark.parametrize(
     "name",
     [
-        "agent_short_goal_run",
+        "agent_goal_run",
     ],
 )
 def test_remaining_inspect_tasks_assemble_from_the_public_dataset_exports(name, tmp_path):
     from inspect_ai import Task
 
     module = importlib.import_module(f"evals.{name}.task")
-    is_agent = name == "agent_short_goal_run"
+    is_agent = name == "agent_goal_run"
     options = {"log_dir": str(tmp_path), "grader_model": None} if is_agent else {}
 
     task = getattr(module, name)(**options)

@@ -31,8 +31,8 @@
 | `pokemon_agent/direct/trace/lineage.py:1-110`、`pokemon_agent/trace/langfuse_trace.py:21-31,234+` | 从 save/restore 推导分叉血缘、为恢复线伪造 Langfuse 锚点 | 删除：恢复线血缘功能；普通 Langfuse span 结构需保留 |
 | `pokemon_agent/mcpclient/memory_local.py:1-17,88-105`、`pokemon_agent/mcpclient/memory_tool.py:24-100`、`pokemon_agent/mcp_servers/memory_server.py:60-66,115-153` | checkpoint 管理用 snapshot/restore MCP 能力与 admin 开关 | 删除管理端点及只为它们的信封/异常/注册；若 MemoryStore 的通用 snapshot/restore 另无调用者，可同步删除，否则先单独审计 |
 | `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryTool*Snapshot*`、`*Restore*` | snapshot/restore MCP 请求响应信封 | 删除：只供 checkpoint 管理面 |
-| `evals/agent_short_goal_run/solver/runner/one.py:4-5,100-105` 与 `evals/common/overlay.py:38-52` | 为样本写 checkpoint 目录与运行线配置 | 删除 overlay 的 checkpoint 路径；以普通 trace/memory/work 路径仍需要的字段为准 |
-| `evals/agent_short_goal_run/scorer/stream.py:1-4,78-107` | local 通过 checkpoint_restore 自动猜 branch，Langfuse 用 `(run_id, branch)` 定址 | 自动恢复线检测删除；普通样本按单一 `main` 读账，路径见“需要改” |
+| `evals/agent_goal_run/solver/runner/one.py:4-5,100-105` 与 `evals/common/overlay.py:38-52` | 为样本写 checkpoint 目录与运行线配置 | 删除 overlay 的 checkpoint 路径；以普通 trace/memory/work 路径仍需要的字段为准 |
+| `evals/agent_goal_run/scorer/stream.py:1-4,78-107` | local 通过 checkpoint_restore 自动猜 branch，Langfuse 用 `(run_id, branch)` 定址 | 自动恢复线检测删除；普通样本按单一 `main` 读账，路径见“需要改” |
 | `tests/harness/checkpoint/test_checkpoint_restore.py:1-235`（3 tests） | 三级存档、跨分支恢复与图续跑 | 删除：纯恢复测试，且当前硬 skip |
 | `tests/harness/checkpoint/test_restore_empty_plan.py:1-64`（1 test） | 空计划下 open_branch 与恢复 reset | 删除：纯恢复测试 |
 | `tests/harness/checkpoint/test_schema_compatibility.py:1-61`（2 tests） | manifest 状态 schema 拒绝/读取 | 删除：纯 manifest 测试 |
@@ -50,14 +50,14 @@
 | `pokemon_agent/harness/run/run_entry.py:190-206` | 每次新 run reset 世界一次，world 默认/显式 start state 在此前配置 | 保留：启动时世界起点语义，不依赖图内恢复 |
 | `pokemon_agent/mcpclient/world_tool.py:119-133,197-226` | reset 的 `state_base64` 起点及 world save/load 状态传输 | 保留启动 `.state` 加载（`use_start_state`/reset）；checkpoint 额外的 save/load 调用可删，接口可否缩减需按其它使用审计 |
 | `pokemon_agent/mcp_servers/world_server.py:138-172,217-222` | world reset 可选 state bytes，另有运行时 save/load | 保留 reset 的 `state_base64`；save/load 若只用于 checkpoint 则删除，不与启动 reset 混同 |
-| `evals/agent_short_goal_run/dataset/schemas.py:16-22` | 样本 start 声明 archive/state、source_state 与 SHA256 | 保留路径与哈希校验；`archive` 是历史兼容值，可在后续数据格式清理中移除，但不等于 checkpoint manifest |
-| `evals/agent_short_goal_run/dataset/loader.py:68-88,119-123` | 加载样本、验证 `.state` 文件存在与哈希 | 保留：启动世界样本完整性校验 |
-| `evals/agent_short_goal_run/solver/runner/one.py:109-115` | `game.use_start_state(state_path)` 后由 harness 启动 | 保留：样本 `.state` 启动恢复 |
-| `evals/agent_short_goal_run/dataset/v20261028_mid/samples.jsonl:1-5` 及其余 5 条 | 中期 `start.kind=state` 样本 | 保留：当前 5 条直接 state 样本与 source hash |
+| `evals/agent_goal_run/dataset/schemas.py:16-22` | 样本 start 声明 archive/state、source_state 与 SHA256 | 保留路径与哈希校验；`archive` 是历史兼容值，可在后续数据格式清理中移除，但不等于 checkpoint manifest |
+| `evals/agent_goal_run/dataset/loader.py:68-88,119-123` | 加载样本、验证 `.state` 文件存在与哈希 | 保留：启动世界样本完整性校验 |
+| `evals/agent_goal_run/solver/runner/one.py:109-115` | `game.use_start_state(state_path)` 后由 harness 启动 | 保留：样本 `.state` 启动恢复 |
+| `evals/agent_goal_run/dataset/v20261028_mid/samples.jsonl:1-5` 及其余 5 条 | 中期 `start.kind=state` 样本 | 保留：当前 5 条直接 state 样本与 source hash |
 | `evals/common/overlay.py:38-52` 的 `paths.trace/memory` | 每样本隔离落盘路径 | 保留；`paths.checkpoint` 子项删除 |
 | `evals/common/capture_control.py:16-56`、`tests/evals/test_capture_control.py:37-104` | 采集批次 worker 停止后重新启动、新 attempt 继续剩余样本 | 保留：这是评测批次控制/重跑，不是恢复 harness 图状态 |
 | `pokemon_agent/harness/run/perceive/read_plan_context.py:50-70` | `_read_run_index` 从当前 memory store 读取其他 run 的 RunMemory，过滤本 run | 保留：只依赖 recall 结果与 run_id；种子目录复制到新 memory 根即可，不查 checkpoint |
-| `evals/agent_short_goal_run/solver/solver.py` memory 服务临时根准备（配合 `eval_services.py`） | 每样本构建隔离 memory 根与清理 | 保留并扩展 seed-copy：评测前把 frozen memory 复制进去即可 |
+| `evals/agent_goal_run/solver/solver.py` memory 服务临时根准备（配合 `eval_services.py`） | 每样本构建隔离 memory 根与清理 | 保留并扩展 seed-copy：评测前把 frozen memory 复制进去即可 |
 
 ### 需要改
 
@@ -67,8 +67,8 @@
 | `pokemon_agent/schemas/harness/domain/run_io.py:51-79` | RunResult 含 branch 与运行统计 | 改：去掉恢复执行线字段；仅当 trace/scorer 仍需以 attempt 标识读取时保留等价字段 |
 | `pokemon_agent/harness/run/run_state.py:55-59` | RunState 含 branch | 改：图状态不再分叉，branch 可删；trace 的 `run_id` 仍保留 |
 | `pokemon_agent/direct/trace/__init__.py`（`_stamp_meta`）及 `schemas/harness/domain/trace_meta.py` | trace meta 必须含 branch、由 tool 盖章 | 改：单执行线语义可把 branch 固定为 `main` 或移除键；trace 的 replay/审计协议需同步 |
-| `evals/agent_short_goal_run/scorer/stream.py:71-107` | local 自动检测恢复线；Langfuse 按 run_id+branch 寻址 | 改：固定 main 后 scorer 不再扫 restore 账；Langfuse 是否仍需显式 run_id 来区分不同 trace |
-| `evals/agent_short_goal_run/solver/runner/one.py:100-105,146,179-182`、`solver/record.py:8-32` | 为 scorer 保存 branch 与 config overlay | 改：固定 main 后可取消持久化 branch；若 Langfuse trace id 保留 run_id 单键则 run_id 仍传递 |
+| `evals/agent_goal_run/scorer/stream.py:71-107` | local 自动检测恢复线；Langfuse 按 run_id+branch 寻址 | 改：固定 main 后 scorer 不再扫 restore 账；Langfuse 是否仍需显式 run_id 来区分不同 trace |
+| `evals/agent_goal_run/solver/runner/one.py:100-105,146,179-182`、`solver/record.py:8-32` | 为 scorer 保存 branch 与 config overlay | 改：固定 main 后可取消持久化 branch；若 Langfuse trace id 保留 run_id 单键则 run_id 仍传递 |
 | `evals/common/overlay.py:38-52` | paths 含 checkpoint 目录，另有 run.branch | 改：去掉 checkpoint 路径，移除或固定 branch |
 | `pokemon_agent/direct/trace/lineage.py` 消费点 `TraceTool.read_events` | 从恢复账拼祖先线 | 删除 lineage 本体；普通 `read_events(meta=...)` 的等值筛选保留 |
 | `pokemon_agent/mcpclient/memory_tool.py` / `memory/ports.py` / store 的 snapshot/restore | 服务端管理 API 与独立 store 算法耦合 | 改：删除服务面 checkpoint endpoints；store 层 snapshot/restore 是否一并删需查非 MCP 调用者，长期 seed copy 不需要它 |
@@ -80,7 +80,7 @@
 
 ### (1) `start.kind` 是否只有 state？
 
-不是。`SampleStart.kind` 当前允许 `archive` 与 `state`（`evals/agent_short_goal_run/dataset/schemas.py:16-22`）。检索现有 `agent_short_goal_run/dataset/*/samples.jsonl`：40 条 archive（`v20261021_retest5` 15 条、`v20261028_short_frozen` 25 条），5 条 state（`v20261028_mid` 5 条）。没有 archive 文件格式的 checkpoint 加载路径：solver 对两类都按 `source_state` 读取 `.state` 并核哈希（`one.py:109-115`、loader `_validate_start`）。因此 `archive` 是旧字段/枚举残留，不是中途恢复；不能因删 checkpoint 一并误删 `.state` 流程。`world_script_execute`、frames 等其它评测也有 `.state` 数据，但不使用此 `SampleStart` 契约。
+不是。`SampleStart.kind` 当前允许 `archive` 与 `state`（`evals/agent_goal_run/dataset/schemas.py:16-22`）。检索现有 `agent_goal_run/dataset/*/samples.jsonl`：40 条 archive（`v20261021_retest5` 15 条、`v20261028_short_frozen` 25 条），5 条 state（`v20261028_mid` 5 条）。没有 archive 文件格式的 checkpoint 加载路径：solver 对两类都按 `source_state` 读取 `.state` 并核哈希（`one.py:109-115`、loader `_validate_start`）。因此 `archive` 是旧字段/枚举残留，不是中途恢复；不能因删 checkpoint 一并误删 `.state` 流程。`world_script_execute`、frames 等其它评测也有 `.state` 数据，但不使用此 `SampleStart` 契约。
 
 ### (2) 移除后 trace `branch` 是否必要？所有执行线恒 main 吗？
 

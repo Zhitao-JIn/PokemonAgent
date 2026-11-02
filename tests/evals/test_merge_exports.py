@@ -6,7 +6,7 @@ from zipfile import ZipFile
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.dataset.loader import load_samples
 from evals.dataset.brain_calls.dataset_contract import InputCase
 from evals.dataset.brain_calls.loader import DATASET_DIR
 from evals.dataset.brain_calls.merge_exports import merge_family, merge_sources

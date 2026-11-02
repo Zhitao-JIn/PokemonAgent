@@ -1,5 +1,5 @@
 {
-  "version": "v20261101_short_frozen_v2",
+  "version": "v20261102_short_frozen_v3",
   "split": "val",
   "samples": [],
   "timeout": 600,
@@ -11,9 +11,10 @@
   },
   "budget": {
     "wall_clock_s": 600,
-    "max_episodes": 3,
-    "max_total_actions": 60,
-    "task_max_steps": 15
+    "max_episodes": 12,
+    "max_total_actions": 1728,
+    "episode_max_tasks": 12,
+    "task_max_steps": 12
   },
   "times": 3,
   "times_parallelism": 3,

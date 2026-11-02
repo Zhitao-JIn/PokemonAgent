@@ -29,7 +29,7 @@ from pokemon_agent.world.scene import W_IS_IN_BATTLE  # noqa: E402
 from pokemon_agent.world.scripts.console_adapter import WorldConsoleAdapter  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
-STATE_ROOT = ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261021_retest5" / "states"
+STATE_ROOT = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states"
 ROM = ROOT / "assets" / "rom"
 
 

@@ -14,7 +14,7 @@ from pokemon_agent.world.ram import W_BATTLE_MON_HP, W_BATTLE_MON_MAX_HP
 from pokemon_agent.world.scripts.engine import ScriptRun
 
 OUT = Path(__file__).resolve().parent
-STATES = ROOT / "evals/agent_short_goal_run/dataset/v20261028_mid/states"
+STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
 ROM = ROOT / "assets/rom"
 OFFSETS = (0, 7, 13, 29, 53)
 

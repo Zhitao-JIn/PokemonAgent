@@ -21,5 +21,5 @@ TASKS: dict[str, TaskEntry] = {
     "world_script_execute": TaskEntry(kind="deepeval", entry="evals.world_script_execute"),
     "brain_judge": TaskEntry(kind="inspect", entry="evals/brain_judge/task.py"),
     "brain_summary": TaskEntry(kind="inspect", entry="evals/brain_summary/task.py"),
-    "agent_short_goal_run": TaskEntry(kind="inspect", entry="evals/agent_short_goal_run/task.py"),
+    "agent_goal_run": TaskEntry(kind="inspect", entry="evals/agent_goal_run/task.py"),
 }

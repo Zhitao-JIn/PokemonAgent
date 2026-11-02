@@ -212,6 +212,6 @@ def _leave_lab_and_reach_viridian(console: OracleConsole, ledger: OracleLedger) 
 def generate_start(
     rom: Path, keys_path: Path | None = None
 ) -> tuple[bytes, bytes, list[dict[str, Any]]]:
-    from evals.agent_short_goal_run.dataset.build.long_start import KEYS_PATH, generate_pair
+    from evals.agent_goal_run.dataset.build.long_start import KEYS_PATH, generate_pair
 
     return generate_pair(rom, keys_path or KEYS_PATH)

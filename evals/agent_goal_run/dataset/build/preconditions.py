@@ -2,7 +2,7 @@
 
 import re
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.dataset.schemas import EvalSample
 from evals.dataset.errors import DatasetError
 from pokemon_agent.world import FrameObservation, RamReadout, TaskScene
 from pokemon_agent.world.interface.domain.takeover_view import BattleMenuView

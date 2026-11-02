@@ -8,19 +8,19 @@ from types import SimpleNamespace
 
 import pytest
 
-from evals.agent_short_goal_run.dataset.build import mid_starts, preconditions
-from evals.agent_short_goal_run.dataset.build.mid_dataset import build_dataset
-from evals.agent_short_goal_run.dataset.build.mid_starts import (
+from evals.agent_goal_run.dataset.build import mid_starts, preconditions
+from evals.agent_goal_run.dataset.build.mid_dataset import build_dataset
+from evals.agent_goal_run.dataset.build.mid_starts import (
     derive_m2,
     derive_m3,
     derive_m5,
     m3_hp_consistency_issues,
     m3_hud_bar_tiles,
 )
-from evals.agent_short_goal_run.dataset.build.preconditions import validate_start
-from evals.agent_short_goal_run.dataset.loader import validate_tiers
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.solver.runner.one import loop_overrides, run_arguments
+from evals.agent_goal_run.dataset.build.preconditions import validate_start
+from evals.agent_goal_run.dataset.loader import validate_tiers
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.solver.runner.one import loop_overrides, run_arguments
 from evals.dataset.errors import DatasetError
 from pokemon_agent.world import TaskScene
 from pokemon_agent.world.interface.domain.takeover_view import BattleMenuView

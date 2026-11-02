@@ -9,12 +9,12 @@ from pathlib import Path
 
 from inspect_ai import Task
 
-from evals.agent_short_goal_run.bridge import samples_to_dataset
-from evals.agent_short_goal_run.dataset import EvalSample, load
-from evals.agent_short_goal_run.scorer import RULES
-from evals.agent_short_goal_run.scorer.result_grade import llm_task_completion_scorer
-from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.solver import run_k_solver
+from evals.agent_goal_run.bridge import samples_to_dataset
+from evals.agent_goal_run.dataset import EvalSample, load
+from evals.agent_goal_run.scorer import RULES
+from evals.agent_goal_run.scorer.result_grade import llm_task_completion_scorer
+from evals.agent_goal_run.scorer.task_scorer import e2e_scorer
+from evals.agent_goal_run.solver.solver import run_k_solver
 from evals.common.budget import derive_sample_budget
 from evals.common.overlay import eval_overlay, write_overlay
 from evals.runconfig import ResultGraderConfig, resolve_grader, resolve_models

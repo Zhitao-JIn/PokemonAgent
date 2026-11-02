@@ -6,8 +6,8 @@ from inspect_ai.scorer import NOANSWER, Score, Scorer, Target
 from inspect_ai.solver import TaskState
 from inspect_ai.util import store_as
 
-from evals.agent_short_goal_run.dataset import EvalSample, load
-from evals.agent_short_goal_run.solver.record import AgentRunRecord
+from evals.agent_goal_run.dataset import EvalSample, load
+from evals.agent_goal_run.solver.record import AgentRunRecord
 
 from .measurement import Measurement, TraceMeasurement
 from .scorer import mechanical_scorer, red_line_scorer

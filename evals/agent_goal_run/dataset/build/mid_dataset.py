@@ -10,14 +10,14 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from evals.agent_short_goal_run.dataset.build.mid_starts import (
+from evals.agent_goal_run.dataset.build.mid_starts import (
     m3_hp_consistency_issues,
     regenerate_m3_dataset,
     write_derived_starts,
 )
-from evals.agent_short_goal_run.dataset.build.preconditions import validate_start
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.solver.runner.one import run_arguments
+from evals.agent_goal_run.dataset.build.preconditions import validate_start
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.solver.runner.one import run_arguments
 from pokemon_agent.world import FrameObservation, RamReadout
 
 PARENT_VERSION = "v20261021_retest5"

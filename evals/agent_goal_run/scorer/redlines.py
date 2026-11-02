@@ -2,13 +2,13 @@
 
 from __future__ import annotations
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.scorer.verdict import CheckVerdict, RedLineHit
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.scorer.verdict import CheckVerdict, RedLineHit
 from pokemon_agent.direct.trace import ParsedEvent
 from pokemon_agent.direct.trace.content import (
-    ErrorEndContent,
     EpisodeEndContent,
+    ErrorEndContent,
     TaskEndContent,
 )
 from pokemon_agent.schemas.harness import TraceKind
@@ -59,9 +59,7 @@ def red_lines(
     return [h for h in hits if h is not None]
 
 
-def _false_success(
-    stream: RunStream, verdict: CheckVerdict, line_id: str
-) -> RedLineHit | None:
+def _false_success(stream: RunStream, verdict: CheckVerdict, line_id: str) -> RedLineHit | None:
     """run 声称完成，但样本事实判据不通过。"""
     end = stream.run_end()
     if end is not None and end.termination == _DONE and verdict.outcome == "fail":

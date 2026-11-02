@@ -12,7 +12,7 @@ from pokemon_agent.world.pyboy_world import PyBoyWorld  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
 ROM = ROOT / "assets" / "rom"
-STATE = ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261021_retest5" / "states" / "knowledge_shop_interaction.state"
+STATE = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states" / "knowledge_shop_interaction.state"
 FLAG_ADDRESS = 0xD74E
 
 

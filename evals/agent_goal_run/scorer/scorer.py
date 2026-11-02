@@ -10,10 +10,10 @@ from __future__ import annotations
 
 from typing import Protocol
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer.redlines import red_lines
-from evals.agent_short_goal_run.scorer.registry import Check, judge
-from evals.agent_short_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer.redlines import red_lines
+from evals.agent_goal_run.scorer.registry import Check, judge
+from evals.agent_goal_run.scorer.stream import RunStream
 
 from .score import Score, from_check_verdict, from_red_line_hits
 

@@ -26,7 +26,7 @@ from pokemon_agent.brain.interface import Goal
 from pokemon_agent.build import build_real
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 
-STATES_DIR = REPO_ROOT / "evals/agent_short_goal_run/dataset/v20261021_retest5/states"
+STATES_DIR = REPO_ROOT / "evals/agent_goal_run/dataset/v20261021_retest5/states"
 
 
 def _release_world(game: WorldMcpTool) -> None:

@@ -2,17 +2,17 @@
 
 from __future__ import annotations
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer.registry import rule
-from evals.agent_short_goal_run.scorer.stream import Frame, RunStream
-from evals.agent_short_goal_run.scorer.utils import (
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer.registry import rule
+from evals.agent_goal_run.scorer.stream import Frame, RunStream
+from evals.agent_goal_run.scorer.utils import (
     failed,
     passed,
     target_frames,
     unjudgeable,
     with_ram,
 )
-from evals.agent_short_goal_run.scorer.verdict import CheckVerdict
+from evals.agent_goal_run.scorer.verdict import CheckVerdict
 
 
 def _map_id(frame: Frame) -> int | None:

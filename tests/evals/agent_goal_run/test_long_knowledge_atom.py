@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from evals.agent_short_goal_run.dataset import load, loader
+from evals.agent_goal_run.dataset import load, loader
 from evals.dataset.errors import DatasetError
 
 BODY = """## 探索时怎么找线索

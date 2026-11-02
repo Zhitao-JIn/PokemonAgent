@@ -8,8 +8,8 @@ from pathlib import Path
 
 import pytest
 
-from evals.agent_short_goal_run.dataset import loader
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.dataset import loader
+from evals.agent_goal_run.dataset.schemas import EvalSample
 from evals.common.eval_services import _knowledge_topic
 from evals.dataset.errors import DatasetError
 

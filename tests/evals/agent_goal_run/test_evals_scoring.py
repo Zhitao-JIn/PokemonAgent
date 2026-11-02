@@ -9,8 +9,8 @@ import pytest
 from pydantic import ValidationError
 from test_evals_checks import GOAL, _event, frame, sample, stream
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample, SampleStart
-from evals.agent_short_goal_run.scorer import (
+from evals.agent_goal_run.dataset.schemas import EvalSample, SampleStart
+from evals.agent_goal_run.scorer import (
     RunStream,
     Score,
     accuracy,
@@ -21,7 +21,7 @@ from evals.agent_short_goal_run.scorer import (
     red_line_scorer,
     stderr,
 )
-from evals.agent_short_goal_run.scorer.verdict import RedLineHit
+from evals.agent_goal_run.scorer.verdict import RedLineHit
 from pokemon_agent.direct.trace.content import RunEndContent
 
 

@@ -295,7 +295,7 @@
       }
     ],
     "derived_v1b": {
-      "source": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_enter.state",
+      "source": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_pokemon_center_enter.state",
       "path": "experiment\\mid_verify\\states\\m1_parcel_flag_cleared.state",
       "sha256": "ed35e44cef1b074c443fe66fc5c840be701ab7781cb7d90db2c1d50ef82d437e",
       "changed_ram": {
@@ -112987,7 +112987,7 @@
     ]
   },
   "M4_nonparcel_start": {
-    "source_state": "evals\\agent_short_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
+    "source_state": "evals\\agent_goal_run\\dataset\\v20261021_retest5\\states\\knowledge_shop_interaction.state",
     "start": {
       "screen": "",
       "dialog_text": "",

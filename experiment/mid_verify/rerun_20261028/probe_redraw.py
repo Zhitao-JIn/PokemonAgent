@@ -4,7 +4,7 @@ root=Path.cwd(); sys.path.insert(0,str(root))
 from pokemon_agent.world.pyboy_world import PyBoyWorld
 from experiment.mid_verify.verify import CountingConsole, snapshot
 from pokemon_agent.world.ram import W_BATTLE_MON_HP
-p=root/'evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state'
+p=root/'evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_catch_weaken_target.state'
 w=PyBoyWorld(str(root/'assets/rom'),state_path=str(p),speed=0); w.reset(task_id='probe-redraw',goal='x',success_criteria='x',max_steps=100)
 c=CountingConsole(w)
 try:

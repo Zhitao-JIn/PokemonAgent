@@ -11,7 +11,7 @@
   },
   "arms": {
     "control": {
-      "registry": "evals/agent_short_goal_run/prompt_registry/control.json",
+      "registry": "evals/agent_goal_run/prompt_registry/control.json",
       "registry_sha256": "2b4faac07b9d9b67767b0e3ea7fcc6fa09029532ef8ca5e311553b52c85f8015",
       "changed_versions": {
         "judge_success": "v11",
@@ -29,7 +29,7 @@
       }
     },
     "judge_scope_only": {
-      "registry": "evals/agent_short_goal_run/prompt_registry/judge_scope_only.json",
+      "registry": "evals/agent_goal_run/prompt_registry/judge_scope_only.json",
       "registry_sha256": "22613135cb276558c6ea7917aa4f797c58717e92c431cc23283c623051395de1",
       "changed_versions": {
         "judge_success": "v12",
@@ -47,7 +47,7 @@
       }
     },
     "memory_catalog_only": {
-      "registry": "evals/agent_short_goal_run/prompt_registry/memory_catalog_only.json",
+      "registry": "evals/agent_goal_run/prompt_registry/memory_catalog_only.json",
       "registry_sha256": "1c69c07d474780616332171aa4399667e8ad41df2f626d0bcde0f47f899bf445",
       "changed_versions": {
         "judge_success": "v11",
@@ -65,7 +65,7 @@
       }
     },
     "combined": {
-      "registry": "evals/agent_short_goal_run/prompt_registry/combined.json",
+      "registry": "evals/agent_goal_run/prompt_registry/combined.json",
       "registry_sha256": "e7c0d83d9b463fff3b577259dc7caf480d247d0e93ce76068fc27ae729d05da3",
       "changed_versions": {
         "judge_success": "v12",

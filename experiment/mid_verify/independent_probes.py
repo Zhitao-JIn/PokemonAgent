@@ -15,7 +15,7 @@ from pokemon_agent.world.ram import W_PARTY_MON1_HP, PARTY_MON_SIZE  # noqa: E40
 from pokemon_agent.world.readout import read_party  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
-STATES = ROOT / "evals/agent_short_goal_run/dataset/v20261021_retest5/states"
+STATES = ROOT / "evals/agent_goal_run/dataset/v20261021_retest5/states"
 ROM = ROOT / "assets/rom"
 
 

@@ -28,11 +28,11 @@
     "eval_freeze_episode_plan": false
   },
   "budget": {
-    "max_episodes": 10,
+    "max_episodes": 12,
     "max_total_actions": null,
     "wall_clock_s": null,
     "reserve_s": 60,
-    "episode_max_tasks": 6,
+    "episode_max_tasks": 12,
     "max_decompositions": 12,
     "max_planning_rounds": 20,
     "task_max_steps": 12,

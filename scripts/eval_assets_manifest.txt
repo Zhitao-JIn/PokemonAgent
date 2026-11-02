@@ -13,7 +13,7 @@ include: docs/PLAN_labeling_1007.md
 include: docs/DECODER_*.md
 
 ## 短期目标运行评测
-include: evals/agent_short_goal_run/**
+include: evals/agent_goal_run/**
 
 ## 脑能力评测与共用模块
 include: evals/brain_*/**
@@ -42,4 +42,4 @@ keyword: 评分
 keyword: 样本
 keyword: 标注
 keyword: 起点
-keyword: agent_short_goal_run
+keyword: agent_goal_run

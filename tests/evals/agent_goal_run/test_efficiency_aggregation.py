@@ -4,7 +4,7 @@ import math
 
 from inspect_ai.scorer import NOANSWER, SampleScore, Score
 
-from evals.agent_short_goal_run.scorer.numeric_metrics import (
+from evals.agent_goal_run.scorer.numeric_metrics import (
     cost_per_success,
     failed_median,
     failed_p90,

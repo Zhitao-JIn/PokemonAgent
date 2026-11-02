@@ -13,7 +13,7 @@ from pokemon_agent.world.scripts.engine import ScriptRun  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
 ROM = ROOT / "assets" / "rom"
-STATES = ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261021_retest5" / "states"
+STATES = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states"
 
 
 def start(state: Path, tag: str):

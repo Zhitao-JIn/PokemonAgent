@@ -9,10 +9,10 @@ import sys
 from contextlib import ExitStack
 from pathlib import Path
 
-from evals.agent_short_goal_run.dataset import EvalSample
-from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.solver.record import RunAttemptResult, RunOneRecord, RunOneRequest
-from evals.agent_short_goal_run.solver.runner.one import run_id_for
+from evals.agent_goal_run.dataset import EvalSample
+from evals.agent_goal_run.scorer.stream import RunStream
+from evals.agent_goal_run.solver.record import RunAttemptResult, RunOneRecord, RunOneRequest
+from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.common.eval_services import eval_services
 from evals.paths import REPO_ROOT
 
@@ -36,7 +36,7 @@ def _service_options(
         options["memory_seed"] = (
             REPO_ROOT
             / "evals"
-            / "agent_short_goal_run"
+            / "agent_goal_run"
             / "dataset"
             / version
             / sample.initial_memory.path
@@ -130,7 +130,7 @@ async def _run_worker(
         entered = True
         await asyncio.to_thread(
             subprocess.run,
-            [sys.executable, "-m", "evals.agent_short_goal_run.solver.worker"],
+            [sys.executable, "-m", "evals.agent_goal_run.solver.worker"],
             input=request.model_dump_json().encode(),
             cwd=str(REPO_ROOT),
             timeout=timeout,

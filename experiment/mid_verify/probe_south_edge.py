@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
 from pokemon_agent.world.pyboy_world import PyBoyWorld
 from pokemon_agent.world.scripts.console_adapter import WorldConsoleAdapter
 from pokemon_agent.world.scripts.engine import ScriptRun
-ROM=ROOT/'assets/rom';STATE=ROOT/'evals/agent_short_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_enter.state'
+ROM=ROOT/'assets/rom';STATE=ROOT/'evals/agent_goal_run/dataset/v20261021_retest5/states/knowledge_pokemon_center_enter.state'
 w=PyBoyWorld(str(ROM),state_path=str(STATE),speed=0)
 try:
  w.reset(task_id='p',goal='p',success_criteria='p',max_steps=1000);c=WorldConsoleAdapter(w);w.evolve(7)

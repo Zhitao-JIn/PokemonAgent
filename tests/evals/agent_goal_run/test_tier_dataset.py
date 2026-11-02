@@ -13,8 +13,8 @@ from pathlib import Path
 
 import pytest
 
-from evals.agent_short_goal_run.dataset import loader
-from evals.agent_short_goal_run.dataset.schemas import (
+from evals.agent_goal_run.dataset import loader
+from evals.agent_goal_run.dataset.schemas import (
     EvalSample,
     SampleGoal,
     SampleStart,

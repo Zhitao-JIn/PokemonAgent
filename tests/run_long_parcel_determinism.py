@@ -8,8 +8,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from evals.agent_short_goal_run.oracle.long_parcel import run
-from evals.agent_short_goal_run.oracle.runner import OracleResult
+from evals.agent_goal_run.oracle.long_parcel import run
+from evals.agent_goal_run.oracle.runner import OracleResult
 
 STATE = Path("experiment/oracle_out/viridian_mart_clerk_prompt.state")
 EXPECTED = {0: 164, 7: 156, 13: 174, 29: 173, 53: 164}

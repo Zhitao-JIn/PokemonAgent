@@ -1,7 +1,7 @@
 {
-  "dataset_version": "v20261101_short_frozen_v2",
-  "dataset_builder": "evals/agent_short_goal_run/dataset/build/short_eval_snapshot.py",
-  "prompt_matrix": "evals/agent_short_goal_run/prompt_matrix.json",
+  "dataset_version": "v20261102_short_frozen_v3",
+  "dataset_builder": "evals/agent_goal_run/dataset/build/short_eval_snapshot.py",
+  "prompt_matrix": "evals/agent_goal_run/prompt_matrix.json",
   "comparison_sets": {
     "small": {
       "selection_method": "samples",
@@ -17,8 +17,8 @@
     },
     "full": {
       "selection_method": "all_samples",
-      "expected_count": 19,
-      "purpose": "固定版本 19 条短期样本全量回归；当前数据没有独立 test split"
+      "expected_count": 39,
+      "purpose": "固定版本 39 条短期样本全量回归；当前数据没有独立 test split"
     }
   },
   "fixed_conditions": {
@@ -54,7 +54,7 @@
     "dataset, rubric, and coverage version labels match",
     "sample IDs are unique and all success criteria and red-line references resolve",
     "all prompt registries resolve to versioned prompts with matching source hashes",
-    "the small set contains six unique IDs and the full set contains all 20 samples",
+    "the full set contains all 39 samples",
     "record unresolved rubric calibration and inter-rater prerequisites before reporting those metrics"
   ],
   "tier_reclassification": {

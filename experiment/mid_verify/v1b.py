@@ -17,7 +17,7 @@ from pokemon_agent.world.scripts.engine import ScriptRun  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
 STATES = OUT / "states"
-SOURCE = ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261021_retest5" / "states" / "knowledge_pokemon_center_enter.state"
+SOURCE = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states" / "knowledge_pokemon_center_enter.state"
 ROM = ROOT / "assets" / "rom"
 FLAG_ADDRESS = 0xD74E
 FLAG_BIT = 1

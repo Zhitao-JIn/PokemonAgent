@@ -11,11 +11,11 @@ from types import SimpleNamespace
 import pytest
 from inspect_ai.solver import TaskState
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
-from evals.agent_short_goal_run.solver.record import RunOneRequest
-from evals.agent_short_goal_run.solver.solver import run_one_solver
-from evals.agent_short_goal_run.solver.worker import _execute
-from evals.agent_short_goal_run.task import agent_short_goal_run, write_run_config
+from evals.agent_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.solver.record import RunOneRequest
+from evals.agent_goal_run.solver.solver import run_one_solver
+from evals.agent_goal_run.solver.worker import _execute
+from evals.agent_goal_run.task import agent_goal_run, write_run_config
 from evals.common.overlay import eval_overlay
 from evals.paths import REPO_ROOT
 from evals.runconfig import load_config
@@ -23,14 +23,14 @@ from pokemon_agent.settings import ConfigValidationError
 from pokemon_agent.settings import load_config as load_app_config
 
 SAMPLE_ID = "knowledge_door_transition"
-PROMPT_REGISTRY = "evals/agent_short_goal_run/prompt_registry/combined.json"
+PROMPT_REGISTRY = "evals/agent_goal_run/prompt_registry/combined.json"
 
 
 def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypatch):
-    monkeypatch.setattr("evals.agent_short_goal_run.task.load_env_file", lambda: None)
+    monkeypatch.setattr("evals.agent_goal_run.task.load_env_file", lambda: None)
     cfg = load_config()
 
-    task = agent_short_goal_run(
+    task = agent_goal_run(
         samples=[SAMPLE_ID],
         log_dir=str(tmp_path),
         grader_model=None,
@@ -95,9 +95,7 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
         captured.append(kwargs["env"])
         return subprocess.CompletedProcess(args, 0)
 
-    monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
-    )
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     state = TaskState(
         model="none",
@@ -140,11 +138,11 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
 def test_worker_passes_config_path_to_runner(tmp_path, monkeypatch):
     captured = []
     monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.worker.load_samples",
+        "evals.agent_goal_run.solver.worker.load_samples",
         lambda version: [SimpleNamespace(sample_id=SAMPLE_ID)],
     )
     monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.runner.run_one",
+        "evals.agent_goal_run.solver.runner.run_one",
         lambda *args, **kwargs: captured.append(kwargs),
     )
     path = str(tmp_path / "run_config.json")
@@ -163,7 +161,7 @@ def test_worker_passes_config_path_to_runner(tmp_path, monkeypatch):
 
 
 def test_runner_reads_the_same_file_through_build_real(tmp_path, monkeypatch):
-    import evals.agent_short_goal_run.solver.runner.one as runner
+    import evals.agent_goal_run.solver.runner.one as runner
     import pokemon_agent.build as assembly
 
     path, digest = write_run_config(

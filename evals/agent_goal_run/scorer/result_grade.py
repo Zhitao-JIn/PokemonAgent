@@ -8,10 +8,10 @@ from inspect_ai.solver import TaskState
 from inspect_ai.util import store_as
 from pydantic import BaseModel, ValidationError
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.scorer import RunStream
-from evals.agent_short_goal_run.scorer.judged import judged_accuracy, judged_count
-from evals.agent_short_goal_run.solver.record import RunAttemptResult, TaskRunBundle
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.scorer import RunStream
+from evals.agent_goal_run.scorer.judged import judged_accuracy, judged_count
+from evals.agent_goal_run.solver.record import RunAttemptResult, TaskRunBundle
 from evals.common.grader_model import build_grader_model
 from evals.common.review_generation import ReviewAttempt, ReviewResult
 from evals.runconfig import ResultGraderConfig

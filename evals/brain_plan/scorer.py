@@ -4,7 +4,7 @@ from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import TaskState
 from inspect_ai.util import store_as
 
-from evals.agent_short_goal_run.scorer.judged import judged_accuracy, judged_count
+from evals.agent_goal_run.scorer.judged import judged_accuracy, judged_count
 from evals.common.quality_metrics import quality_count, quality_mean
 from evals.common.source_quality import assess
 from evals.runconfig import ResultGraderConfig

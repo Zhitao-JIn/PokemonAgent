@@ -5,7 +5,7 @@ from __future__ import annotations
 import pytest
 from test_evals_checks import _event, frame, sample, stream, write_act_memory_event
 
-from evals.agent_short_goal_run.scorer import RunStream, mechanical_scorer
+from evals.agent_goal_run.scorer import RunStream, mechanical_scorer
 from pokemon_agent.direct.trace import ParsedEvent
 from pokemon_agent.direct.trace.content import EpisodeStartContent
 

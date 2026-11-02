@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-from evals.agent_short_goal_run.scorer.verdict import CheckVerdict, Outcome, RedLineHit
+from evals.agent_goal_run.scorer.verdict import CheckVerdict, Outcome, RedLineHit
 
 ScoreKind = Literal["verdict", "graded"]
 """verdict = 判成/判负（进成功率）；graded = rubric 档位（分列，只作参照）。"""

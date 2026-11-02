@@ -131,8 +131,8 @@ def regenerate_m3_dataset(
     perceive_state: Callable[[Path], tuple[Any, Any, int, list[int]]],
 ) -> dict[str, object]:
     """Replace the single M3 start and refresh only its sample and revision hashes."""
-    from evals.agent_short_goal_run.dataset.build.preconditions import validate_start
-    from evals.agent_short_goal_run.dataset.schemas import EvalSample
+    from evals.agent_goal_run.dataset.build.preconditions import validate_start
+    from evals.agent_goal_run.dataset.schemas import EvalSample
 
     states_dir = output_dir / "states"
     state_path = states_dir / M3_OUTPUT

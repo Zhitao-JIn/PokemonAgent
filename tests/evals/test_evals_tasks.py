@@ -9,7 +9,7 @@ from inspect_ai.dataset import Sample
 from inspect_ai.scorer import Score, Scorer, Target, scorer
 from inspect_ai.solver import TaskState
 
-from evals.agent_short_goal_run.scorer.judged import judged_accuracy, judged_count
+from evals.agent_goal_run.scorer.judged import judged_accuracy, judged_count
 from evals.brain_judge.scorer import confusion
 from evals.dataset.brain_judge import JudgeCaseV1
 from evals.dataset.brain_judge.loader import DATASET_DIR
@@ -86,7 +86,7 @@ def test_only_the_nine_evaluation_tasks_are_public() -> None:
         "world_script_execute",
         "brain_judge",
         "brain_summary",
-        "agent_short_goal_run",
+        "agent_goal_run",
     }
     assert sum(entry.kind == "deepeval" for entry in TASKS.values()) == 3
     assert sum(entry.kind == "inspect" for entry in TASKS.values()) == 6

@@ -1,7 +1,7 @@
 """bridge —— 项目 ↔ inspect 翻译层（spec2 §二）。
 
 v1 落两件事：
-1. `EvalSample`（`evals/agent_short_goal_run/dataset/schemas.py`）
+1. `EvalSample`（`evals/agent_goal_run/dataset/schemas.py`）
    → inspect `Sample` 的字段翻译（R3）；
 2. 将完整 `EvalSample` 放入 task metadata，供 scorer 校验输入；
 3. run_id 命名（`run_id_for`，re-export 自 runner/one——每个 time 使用 `#t<n>` 后缀）。
@@ -13,8 +13,8 @@ from __future__ import annotations
 
 from inspect_ai.dataset import Sample
 
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.solver.runner.one import run_id_for
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.paths import REPO_ROOT  # noqa: F401 —— run-one 断言的仓库根
 
 __all__ = ["run_id_for", "sample_to_inspect", "samples_to_dataset"]

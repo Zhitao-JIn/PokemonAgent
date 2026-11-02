@@ -21,13 +21,13 @@ import json
 import sys
 from pathlib import Path
 
-from evals.agent_short_goal_run.dataset.build.preconditions import (
+from evals.agent_goal_run.dataset.build.preconditions import (
     PREFLIGHT_CHECK_IDS,
     validate_start,
 )
-from evals.agent_short_goal_run.dataset.loader import DATASET_DIR
-from evals.agent_short_goal_run.dataset.schemas import EvalSample
-from evals.agent_short_goal_run.solver.runner.failure import exception_leaves
+from evals.agent_goal_run.dataset.loader import DATASET_DIR
+from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.agent_goal_run.solver.runner.failure import exception_leaves
 from evals.common.overlay import sample_overlay, write_overlay
 from evals.dataset.errors import DatasetError
 from evals.paths import REPO_ROOT

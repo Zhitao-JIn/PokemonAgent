@@ -7,7 +7,7 @@ from collections import Counter
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
-from evals.agent_short_goal_run.dataset.loader import load_samples
+from evals.agent_goal_run.dataset.loader import load_samples
 
 from .dataset_contract import DatasetManifest, InputCase, ReferenceCase, SourcePart
 from .source_archive import SourceArchiveManifest

@@ -16,7 +16,7 @@ from experiment.mid_verify.verify import CountingConsole, snapshot  # noqa: E402
 from run_ab import active_sprites, install_log  # noqa: E402
 
 ROM = ROOT / "assets/rom"
-STATES = ROOT / "evals/agent_short_goal_run/dataset/v20261028_mid/states"
+STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
 
 
 def call(console: CountingConsole, name: str, **args: Any):
