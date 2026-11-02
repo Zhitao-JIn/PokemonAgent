@@ -1,7 +1,7 @@
 # intent —— 5 个中期任务（补充现有短期样本）
 
 > 流程位置：**intent.md**（待确认）→ spec → plan → 落码
-> 关联：`evals/agent_short_goal_run/dataset/v20261021_merged_583/`（现有 20 条）、`docs/brain_scope/intent.md`（三级目标与记忆范围）、`docs/ROADMAP.md`（B8、C1、E8）
+> 关联：`evals/agent_goal_run/dataset/v20261021_merged_583/`（现有 20 条）、`docs/brain_scope/intent.md`（三级目标与记忆范围）、`docs/ROADMAP.md`（B8、C1、E8）
 > 本文只写最终意图与判据口径；样本字段、冻结步骤、实现顺序归 spec。
 > 状态：待确认。第六节是还没在模拟器里验证的事项，冻结前必须先核。
 

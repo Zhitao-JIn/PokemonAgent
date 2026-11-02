@@ -23,7 +23,7 @@
 - memory MCP 服务新增两个 tool：`snapshot_memory`、`restore_memory`。
 - `MemoryMcpTool` 实现与进程内版本**同一份契约**的 `snapshot` / `restore`，使 `MemoryTool` 在 MCP 模式下的 `snapshot_memory` / `restore_memory` 与进程内行为一致（Port 信封不变，harness 与 checkpoint 代码不动）。
 - **快照在客户端与服务端之间如何传递**：不假设两端能访问同一个文件路径。快照 zip 的**内容**经 MCP 调用传输（带完整性校验），客户端把它落在自己一侧的 `<memory_root>/snapshots/`，恢复时再由客户端把内容送回服务端。
-- 验证：MCP 模式下存档、恢复可用，`agent_short_goal_run` 能在 MCP 模式下恢复存档并跑完。
+- 验证：MCP 模式下存档、恢复可用，`agent_goal_run` 能在 MCP 模式下恢复存档并跑完。
 
 ## 四、不做什么
 
@@ -46,7 +46,7 @@
 
 ## 七、成功的样子
 
-- 把 `MCP_MEMORY_SERVER_URL` 指向服务端（带 `--enable-admin`），`agent_short_goal_run` 与进程内模式一样能恢复存档并跑完；
+- 把 `MCP_MEMORY_SERVER_URL` 指向服务端（带 `--enable-admin`），`agent_goal_run` 与进程内模式一样能恢复存档并跑完；
 - 对照测试：同一串 memorize → snapshot → 再 memorize → restore → recall，两种实现结果一致；
 - 服务端与客户端使用**不同的** memory 根目录也成立（证明没有依赖共享路径）；
 - 服务端默认启动时注册表仍只有 `recall` / `memorize`。

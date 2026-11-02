@@ -33,13 +33,13 @@
 
 - CP1：`pokemon_agent/settings/schema/loop.py`、`pokemon_agent/settings/default.json`、`pokemon_agent/schemas/harness/domain/termination.py`、`pokemon_agent/harness/run/plan_run/plan_run.py`、`pokemon_agent/harness/run/run_entry.py`、对应测试（`tests/harness/`、`tests/settings/` 下新增或修改）、`tests/budget/test_budget_settlement.py`（仅 `state_schema_hash` 守卫常量那一行）、`CHANGELOG.md`。
 - CP2：`pokemon_agent/schemas/harness/domain/goal_entry.py`、`pokemon_agent/schemas/harness/domain/episode_io.py`、`pokemon_agent/harness/run/act/dispatch.py`、`pokemon_agent/harness/run/run_entry.py`、`pokemon_agent/harness/run/harness.py`（D11；若另有声明 `harness.run` 签名的协议或端口文件，只改该签名并在汇报里列出）、`pokemon_agent/harness/episode/episode_entry.py`、`pokemon_agent/harness/episode/plan_episode/plan_episode.py`、对应测试、`tests/budget/test_budget_settlement.py`（仅守卫常量那一行）、`CHANGELOG.md`。
-- CP3：`evals/agent_short_goal_run/dataset/schemas.py`、`evals/agent_short_goal_run/dataset/loader.py`、`evals/agent_short_goal_run/solver/runner/one.py`（`loop` 覆盖在这里塞进 overlay 字典，不改 `evals/common/overlay.py`；经 D11 的 `frozen_tasks` 传入）、对应测试、`CHANGELOG.md`。
+- CP3：`evals/agent_goal_run/dataset/schemas.py`、`evals/agent_goal_run/dataset/loader.py`、`evals/agent_goal_run/solver/runner/one.py`（`loop` 覆盖在这里塞进 overlay 字典，不改 `evals/common/overlay.py`；经 D11 的 `frozen_tasks` 传入）、对应测试、`CHANGELOG.md`。
 - 路径以 `pokemon_agent/harness/run/run_entry.py` 的 `new_run` 为准核实；若某文件不存在或函数名不同，停下汇报。
 
 ## 四、待执行方先核实的事项（动手前必须核）
 
 1. `planning_route`（`pokemon_agent/harness/planning.py`）在 `plan_run` / `plan_episode` 冻结返回后的路由：有 `PENDING` 走 `act`，无则回 `review_and_judge`；冻结的"无待办且未判成功"必须收尾而不是死循环。
-2. 读侧是否假设每个 run / episode 都有 `PLAN_CALL`、`PLAN_VERDICT`、`DECOMPOSE_CALL`、`DECOMPOSE_VERDICT`：检索 `evals/agent_short_goal_run/scorer/`、`pokemon_agent/reviewer*`、`pokemon_agent/trace`、`summarize_run`；发现依赖就停下汇报，不自行改读侧。
+2. 读侧是否假设每个 run / episode 都有 `PLAN_CALL`、`PLAN_VERDICT`、`DECOMPOSE_CALL`、`DECOMPOSE_VERDICT`：检索 `evals/agent_goal_run/scorer/`、`pokemon_agent/reviewer*`、`pokemon_agent/trace`、`summarize_run`；发现依赖就停下汇报，不自行改读侧。
 3. `execution_order` 在初始非空目标表下由谁初始化（`new_run` 或 `plan_run`），冻结时是否还需要 `apply_planning`。
 4. 评测样本级配置覆盖（`build_real(config=[run_config_path, sample_config])`）能否覆盖 `loop` 段的两个新字段。
 

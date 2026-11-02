@@ -152,7 +152,7 @@ pokemon_agent/prompt/
 ### CP6 world 与记忆收缩（只减不加）
 
 - 删除旧字符串字段与全部 `render` / `index_line` / `signature` / `render_*`；`ActMemory` 快照副本去旧字段，`test_facts_dual_copy_parity` 改写其意图。
-- 同步消费方：`direct/trace/render.py` 对 `status` 的使用；reviewer 为界面渲染 `index_line` 改为自管；decode eval 与其真值数据集改为比对结构；`choose_review` 改读 `cells`；`agent_short_goal_run` 里读 `option_details` 的规则改读结构化字段。
+- 同步消费方：`direct/trace/render.py` 对 `status` 的使用；reviewer 为界面渲染 `index_line` 改为自管；decode eval 与其真值数据集改为比对结构；`choose_review` 改读 `cells`；`agent_goal_run` 里读 `option_details` 的规则改读结构化字段。
 - 删除 `memory/` 下旧记忆（需到时向用户申请删除授权）。
 - **核对点**：删除前逐项查读方，读方清零才删；对拍集经适配器后仍逐字节一致（适配器此时可退役或保留为测试专用）。
 

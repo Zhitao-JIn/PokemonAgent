@@ -26,16 +26,16 @@
 ### 692 —— 收窄 trace 协议
 
 做：删 `TraceKind` 里的 `checkpoint_save`、`checkpoint_restore` 与 checkpoint 错误账（`schemas/harness/domain/trace_kind.py`），`direct/trace/__init__.py` 里的渲染映射，`direct/trace/render.py` 里对应渲染；删 `direct/trace/lineage.py`；`pokemon_agent/trace/langfuse_trace.py` 里恢复线的祖先锚与伪造父 span（普通层级 span 保留）；更新 node_io / 事件白名单与 trace 文档中引用这些账的位置（文档仅限 `docs/spec/trace/`，其余文档由设计侧改）；`tests/direct/trace/test_trace_branch.py` 与 Langfuse 里恢复分支的测试删除。
-验收：普通 main 线 trace 写读完整（local 与 Langfuse 两个后端的现有普通用例全过）；`evals/agent_short_goal_run/scorer/stream.py` 的 `load` 在账里没有 restore 账时的行为不变（本来就退回 `main`）；`git grep -n "checkpoint_save\|checkpoint_restore\|lineage"` 在代码里无命中。
+验收：普通 main 线 trace 写读完整（local 与 Langfuse 两个后端的现有普通用例全过）；`evals/agent_goal_run/scorer/stream.py` 的 `load` 在账里没有 restore 账时的行为不变（本来就退回 `main`）；`git grep -n "checkpoint_save\|checkpoint_restore\|lineage"` 在代码里无命中。
 
 ### 693 —— branch 收窄为常量 `main`，评测侧同步
 
-做：D3：`harness/run/run_state.py`、`schemas/harness/domain/run_io.py`（`RunResult.branch` 字段**保留**，值恒为 `main`，因为 scorer 与旧数据读它）、`settings/schema/deployment.py`（删 `run.branch` 配置）、`schemas/harness/domain/trace_meta.py` 与 `direct/trace/__init__.py` 的 `_stamp_meta`（`branch` 恒盖 `main`）；评测侧：`evals/common/overlay.py` 删 `paths.checkpoint` 与 `run.branch`，`evals/agent_short_goal_run/solver/runner/one.py`、`solver/record.py` 不再持久化可变的 branch；`evals/agent_short_goal_run/scorer/stream.py` 不再扫 restore 账，local 与 Langfuse 一律按 `branch="main"` 读；Langfuse trace id 仍由 `(run_id, "main")` 决定（兼容旧数据）。
+做：D3：`harness/run/run_state.py`、`schemas/harness/domain/run_io.py`（`RunResult.branch` 字段**保留**，值恒为 `main`，因为 scorer 与旧数据读它）、`settings/schema/deployment.py`（删 `run.branch` 配置）、`schemas/harness/domain/trace_meta.py` 与 `direct/trace/__init__.py` 的 `_stamp_meta`（`branch` 恒盖 `main`）；评测侧：`evals/common/overlay.py` 删 `paths.checkpoint` 与 `run.branch`，`evals/agent_goal_run/solver/runner/one.py`、`solver/record.py` 不再持久化可变的 branch；`evals/agent_goal_run/scorer/stream.py` 不再扫 restore 账，local 与 Langfuse 一律按 `branch="main"` 读；Langfuse trace id 仍由 `(run_id, "main")` 决定（兼容旧数据）。
 验收：同一 `run_id` 在 local 与 Langfuse 两条路径读到同样的账；现有三个数据集的样本加载与 `check` 不变；`git grep -n "run.branch\|\.branch"` 剩下的命中逐条说明（旧数据兼容）。
 
 ### 694 —— 移除 checkpoint 用的 memory 管理面
 
-做：`pokemon_agent/mcp_servers/memory_server.py` 的 `snapshot_memory` / `restore_memory` 工具与 `--enable-admin` 开关；`pokemon_agent/mcpclient/memory_local.py`、`memory_tool.py` 里的对应方法；`schemas/harness/communication/` 里 `FromHarnessToMemoryTool*Snapshot*` 与 `*Restore*` 信封；评测里 `evals/common/eval_services.py` 与 `evals/agent_short_goal_run/solver/solver.py` 的 `admin` 参数与调用（`evals/common/memory_server.py` 的 restore 相关）；相关测试（`tests/mcp_servers/test_mcp_memory_e2e.py` 里 admin 段、`tests/mcpclient/memory_tool/test_memory_admin_validation.py`、`test_memory_mcp_only.py` 里相关用例）；D4：先查 store 层 `snapshot/restore` 的非 MCP 调用者，无则删。
+做：`pokemon_agent/mcp_servers/memory_server.py` 的 `snapshot_memory` / `restore_memory` 工具与 `--enable-admin` 开关；`pokemon_agent/mcpclient/memory_local.py`、`memory_tool.py` 里的对应方法；`schemas/harness/communication/` 里 `FromHarnessToMemoryTool*Snapshot*` 与 `*Restore*` 信封；评测里 `evals/common/eval_services.py` 与 `evals/agent_goal_run/solver/solver.py` 的 `admin` 参数与调用（`evals/common/memory_server.py` 的 restore 相关）；相关测试（`tests/mcp_servers/test_mcp_memory_e2e.py` 里 admin 段、`tests/mcpclient/memory_tool/test_memory_admin_validation.py`、`test_memory_mcp_only.py` 里相关用例）；D4：先查 store 层 `snapshot/restore` 的非 MCP 调用者，无则删。
 验收：默认 MCP 工具列表只剩 `recall` 与 `memorize`；`eval_services` 的 `memory_seed` 与 `export_memory_to`（688）仍工作（用 688 的合成测试证明，不得改断言）；`git grep -n "snapshot_memory\|restore_memory\|enable-admin\|enable_admin"` 无命中。
 
 ## 三、通用验收与规则
@@ -52,7 +52,7 @@
 
 ## 五、修订（2026-10-28，691 执行时发现）：旧采集管线依赖 checkpoint 包
 
-**发现**：`evals/common/capture_batch.py`、`capture_case.py`、`capture_worker.py` 直接导入 checkpoint 包（`state_schema_hash`、`restore_run`）。进一步核查：这条**旧采集管线**（"重打二十起点并串行采集全脑"，用来产出 `evals/dataset/brain_calls` 一类旧格式冻结数据）**自 606 起就已经不能运行**：`capture_case.py` 导入的 `evals/agent_short_goal_run/solver/runner/archive.py::prepare_archive` 在提交 `5f555a3`（606，"改用原始 `.state` 轻起点"）里被删除，模块导入即失败。只有 `capture_control.py` 与 `capture_selection.py` 有测试（2 个测试文件）；`capture_export.py`、`capture_integrity.py` 与 `evals/dataset/brain_calls/export_dataset.py` 还导入 `capture_batch` 里的类型。盘点把 `capture_control.py` 判为"保留"，是因为没发现整条管线都挂在 checkpoint 上，这一条更正。
+**发现**：`evals/common/capture_batch.py`、`capture_case.py`、`capture_worker.py` 直接导入 checkpoint 包（`state_schema_hash`、`restore_run`）。进一步核查：这条**旧采集管线**（"重打二十起点并串行采集全脑"，用来产出 `evals/dataset/brain_calls` 一类旧格式冻结数据）**自 606 起就已经不能运行**：`capture_case.py` 导入的 `evals/agent_goal_run/solver/runner/archive.py::prepare_archive` 在提交 `5f555a3`（606，"改用原始 `.state` 轻起点"）里被删除，模块导入即失败。只有 `capture_control.py` 与 `capture_selection.py` 有测试（2 个测试文件）；`capture_export.py`、`capture_integrity.py` 与 `evals/dataset/brain_calls/export_dataset.py` 还导入 `capture_batch` 里的类型。盘点把 `capture_control.py` 判为"保留"，是因为没发现整条管线都挂在 checkpoint 上，这一条更正。
 
 **决定（本轮）**：
 - **691 收窄**：只切运行路径的调用点，**不删 checkpoint 包、不删 checkpoint 专属 schema、不动 settings 的 `checkpoint` 节、不动 `pyproject.toml` 依赖**。具体：`build.py` 不再构建/注入 `Checkpointer` 与 saver，`run_graph` 普通 `compile()`，`run/act`、`episode_entry`、`task_entry`、`run_entry`、`harness.py` 里的存档与恢复分支，三层 runtime 的 `Checkpointer` 字段与注入。包本身变成无引用孤岛（运行路径零引用），**由旧采集管线最后的依赖继续让它可导入**，直到下面的决定做完。
@@ -69,14 +69,14 @@
 
 ## 七、695：移除旧采集管线（依据 `experiment/capture_inventory/inventory.md`，设计侧已复核）
 
-**更正一处我的误判**：686 验收时执行方报告过一条命中 `evals/brain_choose/build/collect.py:28`，我查了错误的路径（真实路径是 `evals/dataset/brain_choose/build/collect.py`），误判为"不存在的假命中"。实际它有一行 `STATES_DIR = REPO_ROOT / "evals/agent_short_goal_run/dataset/v1/states"`，指向 686 已退役的 `v1` 目录（这个 brain_choose 采集器是目前仍可用的、不依赖 checkpoint 的新式采集入口）。`v1/states` 的 20 个文件名在 `v20261021_retest5/states` 里全有，695 里一并改指过去。
+**更正一处我的误判**：686 验收时执行方报告过一条命中 `evals/brain_choose/build/collect.py:28`，我查了错误的路径（真实路径是 `evals/dataset/brain_choose/build/collect.py`），误判为"不存在的假命中"。实际它有一行 `STATES_DIR = REPO_ROOT / "evals/agent_goal_run/dataset/v1/states"`，指向 686 已退役的 `v1` 目录（这个 brain_choose 采集器是目前仍可用的、不依赖 checkpoint 的新式采集入口）。`v1/states` 的 20 个文件名在 `v20261021_retest5/states` 里全有，695 里一并改指过去。
 
 | 编号 | 决定 |
 |---|---|
 | E1 | 旧管线可整条退役：`evals/common/` 下 `capture_audit`、`capture_batch`、`capture_case`、`capture_configuration`、`capture_control`、`capture_export`、`capture_integrity`、`capture_pack`、`capture_selection`、`capture_state`、`capture_worker`，加 `evals/dataset/brain_calls/export_dataset.py`（旧生成器，不是 loader）；`capture_services.py` 在迁出通用原语后也删。**删除由用户做** |
 | E2 | **保留**：`brain_capture.py`、`recorded_ports.py`、`recorder.py`、`brain_link.py`、`review_generation.py`、`review_port.py`、`invocation.py`（被 `brain_choose` 新采集器、各脑能力评测与评分共用）；`capture_review.py` 保留 `RecordedReviewer`（`brain_capture` 用），它里面旧 audit 的部分若引用了将被删的模块，就把 `RecordedReviewer` 拆到不依赖被删模块的位置；`frames/build/freeze.py` 保留（独立的 frames 构建器） |
 | E3 | `capture_services.py` 里被 `eval_services.py` 共用的 5 个原语（`_memory_config`、`available_port`、`start_process`、`stop_process`、`wait_ready`）原样迁入 `eval_services.py`（688 也在改这个文件，合并先后见下），更新所有引用；生命周期相关测试保留 |
-| E4 | `evals/dataset/brain_choose/build/collect.py:28` 的 `STATES_DIR` 改指 `evals/agent_short_goal_run/dataset/v20261021_retest5/states`；核对该采集器的测试与文档引用 |
+| E4 | `evals/dataset/brain_choose/build/collect.py:28` 的 `STATES_DIR` 改指 `evals/agent_goal_run/dataset/v20261021_retest5/states`；核对该采集器的测试与文档引用 |
 | E5 | 旧生成入口断开：`evals/dataset/brain_calls/build.py` 与任何 CLI 注册点对 `export_dataset` 的引用；保留 `loader.py`（`load_inputs`、`load_references`）、`brain_annotations` loader、`frames` loader，冻结数据文件与 schema 一个字节不动 |
 | E6 | 测试：纯旧管线的三个测试模块（`tests/evals/test_capture_control.py`、`test_capture_selection.py`、`test_capture_provider_rejection.py`）由用户删除；`tests/evals/test_brain_capture.py` 混合了多层 Port 录制与旧 audit，**拆分**：录制部分保留，旧 audit 部分随旧管线删；`tests/test_evals_capture.py` 保留；72 个 `D33` 跳过测试与这条管线无关（它们等的是新格式重新生成的数据），695 后 skipped 仍应是 72 |
 | E7 | 与 688 的关系：两者都改 `evals/common/eval_services.py`，先合并的没冲突，后合并的要解一处冲突，合并时告诉设计侧 |

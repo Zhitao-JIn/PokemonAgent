@@ -19,14 +19,14 @@
 | D5 | 删 `overview`：`Facts.overview`、`ScreenState`（整个类及 `NEEDS_OVERVIEW`、校验器）。`ActMemory.Observation.Facts` 里的 `overview` 字段与渲染条目**保留**，只为旧记忆可读。执行者先 `grep overview evals/dataset`，若有真值文件带该键，报告后再动。 |
 | D6 | 两个被 `task_perception.py` 借用的函数搬走再删旧文件：`_battle_fields` 移入 `world/task_perception.py`（或 `readout.py`，就近）；`_png_data_uri` 移入新文件 `world/frame_encoding.py`，改名公开的 `png_data_uri`。引用它们的 docstring（`brain/providers.py`、`review_backend/page.py` 等）同步改路径。 |
 | D7 | `PyBoyWorld.__init__` 去掉 `vision`、`prompt_name`。所有构造点同步：`mcp_servers/world_server_cli.py`、`mcpclient/game_tools.py`（`GameTools.build`）、`evals/common/world_case.py`（其中的假 vision 删掉）、本地 tests。 |
-| D8 | 旧账兼容：`TraceKind.SENSE_CALL`（`schemas/harness/domain/trace_kind.py`）、`direct/trace/{parse,render,__init__}.py` 里它的映射**全部保留**，docstring 标"已停止产出"。`ModelCallContent`/`ModelCall` 因 `step_verify` 等仍在用，不动。`evals/agent_short_goal_run/solver/transcript.py:22` 里 `sense_call → vision_model` 一行删除，并确认该文件对旧账不会因缺这一行而报错。 |
+| D8 | 旧账兼容：`TraceKind.SENSE_CALL`（`schemas/harness/domain/trace_kind.py`）、`direct/trace/{parse,render,__init__}.py` 里它的映射**全部保留**，docstring 标"已停止产出"。`ModelCallContent`/`ModelCall` 因 `step_verify` 等仍在用，不动。`evals/agent_goal_run/solver/transcript.py:22` 里 `sense_call → vision_model` 一行删除，并确认该文件对旧账不会因缺这一行而报错。 |
 | D9 | `JudgeProvider` 不再借 world 的协议名：在 `brain/interface/llm_provider.py` 里 `JudgeProvider(LLMProvider, Protocol)` 自己声明 `describe(req: VisionDescribeReq) -> VisionDescribeResp`，用 brain 自己的 `brain/schemas/vision.py`。brain 的 `describe()`、`ImageNotDelivered`、`_MultimodalMixin` 全部保留。`brain/vision_factory.py` 整个删除（判定器另有 `judge_model`，不依赖它）。 |
 
 ## 二、逐步清单
 
 ### S0 基线（执行者 + 用户）
 1. 确认 HEAD 含 CHANGELOG 442，`python -m pytest` 全绿，`ruff check` 与 `ruff format --check` 通过。
-2. **用户**在 HEAD 上跑一次 `agent_short_goal_run`，存档为基线（费用由用户确认）。基线目录名记入 CHANGELOG。
+2. **用户**在 HEAD 上跑一次 `agent_goal_run`，存档为基线（费用由用户确认）。基线目录名记入 CHANGELOG。
 3. 记录当前 `state_schema_hash`；后面每步跑完看它变没变（变了要重建 agent 存档，归用户）。
 
 ### S1 切换取帧（行为变化，先不删代码）
@@ -47,7 +47,7 @@
 - 删文件：`world/visual_perception.py`、`world/perceive_frame.py`、`world/prompts/perceive_screen.md`、`world/prompts/__init__.py`（整个 `prompts/` 目录，先确认再无他用）、`world/interface/vision_provider.py`、`world/interface/domain/{perceived.py,vision_describe.py,screen_state.py}`。
 - 改：`world/pyboy_world.py`（D7，删 `perceive_once`）、`world/interface/world_port.py`（删 `perceive_once`）、`world/errors.py`（删 `PerceptionAttemptFailed`，保留 `WorldError`）、`world/__init__.py` 与 `world/interface/{__init__,domain/__init__}.py`（导出表、懒加载表去掉 `VisionProvider`、`Perceived`、`ScreenState`、`VisionDescribe*`、`parse_screen`）、`world/interface/domain/facts.py`（D5）、`observation.py`（D3）。
 - **v1.3 增补（从 S4 提前）**：删 `evals/episode_vision_read/` 整个目录；`evals/registry.py` 去掉对应条目（六项变五项）；`evals/dataset/frames/build/cli.py` 里对 `episode_vision_read` 的引用同步去掉（先读懂，只删与该评测相关的部分，其余不动）；`evals/dataset/frames/snapshot.py` 的 docstring 里 `perceive_frame` 改为 `perceive_task`；`tests/evals/episode_vision_read/` 整个目录与 `tests/evals/test_evals_tasks.py` 中涉及该评测的用例删除或改写。原因：该评测实际 import 并调用 `world.prompts`、`world.visual_perception`、`VisionProvider`、`PerceptionAttemptFailed`，不随 world 视觉档一起删，仓库就会留下失效评测和测试收集错误。`evals/dataset/frames` 的数据本身不动。
-- **v1.3 增补（D5 哈希）**：删 `Facts.overview` 使 `state_schema_hash` 由 `b143f3ee76954378` 变为 `4f1cac6fcc7216d5`，已接受；本步同一提交内用 `python -m evals.agent_short_goal_run.dataset.build.pack` 重打 20 份 v1 存档，`world.state` 的 sha256 必须逐项不变；不再被 manifest 引用的旧 memory 快照 zip 用 `git rm` 删除。
+- **v1.3 增补（D5 哈希）**：删 `Facts.overview` 使 `state_schema_hash` 由 `b143f3ee76954378` 变为 `4f1cac6fcc7216d5`，已接受；本步同一提交内用 `python -m evals.agent_goal_run.dataset.build.pack` 重打 20 份 v1 存档，`world.state` 的 sha256 必须逐项不变；不再被 manifest 引用的旧 memory 快照 zip 用 `git rm` 删除。
 - 提交：`删：world 视觉感知档，并重打 v1 存档`。
 - 此步之后 `mcp_servers` 与 `world/` 不再有任何 prompt 文件，也不 import `brain`。
 
@@ -71,7 +71,7 @@
 2. S3 之后：`grep -rIn -E "perceive_once|VisionProvider|PerceptionAttemptFailed|perceive_frame|visual_perception|perceive_screen|vision_model|build_vision_provider" pokemon_agent evals` 应只剩：旧账兼容说明、历史文档标注；逐条列出剩余项并说明。
 3. S3 之后：`python -m evals --list`（或等价命令）显示五项。
 4. 旧账读取：拿一份含 `sense_call` 的旧 trace 目录，经 `direct/trace` 的解析与渲染跑通，无异常（可用现成归档或 `tests` 里的样例）。
-5. 端到端（**用户确认费用后**）：S5 完成后再跑一次 `agent_short_goal_run`，与 S0 基线并排给出：整体通过率、逐任务结果、平均每局模型调用数与耗时。**期望**：模型调用数明显下降（少了每圈一次视觉调用）；通过率不显著低于基线。显著下降时，不回滚，报告并列出失败样本的 sense 帧渲染，由我们判断是缺信息（补解码）还是 prompt 问题。
+5. 端到端（**用户确认费用后**）：S5 完成后再跑一次 `agent_goal_run`，与 S0 基线并排给出：整体通过率、逐任务结果、平均每局模型调用数与耗时。**期望**：模型调用数明显下降（少了每圈一次视觉调用）；通过率不显著低于基线。显著下降时，不回滚，报告并列出失败样本的 sense 帧渲染，由我们判断是缺信息（补解码）还是 prompt 问题。
 6. S1 的哈希变化（→ `b143f3ee76954378`）与 S3 的哈希变化（→ `4f1cac6fcc7216d5`）已接受并分别随提交重打存档；S4、S5 任一步让哈希再变，先报告，不自行处理。
 
 ## 四、停止条件（遇到就停下报告，不自行决定）
@@ -79,7 +79,7 @@
 - D2：`FromHarnessToTraceToolAppendReq.obs` 无法同时兼容旧账与带 `scene` 的新观测。
 - D5：评测真值或数据文件里出现 `overview` 键。
 - S1 之后 run/episode 的 prompt 渲染出现 `None`/空块，或出现与旧输出结构不同的新段落。
-- 任一步让 `agent_short_goal_run` 无法加载存档以外的原因导致失败。
+- 任一步让 `agent_goal_run` 无法加载存档以外的原因导致失败。
 - 需要改动本 spec 范围外的文件（task 层、解码器、`Facts.scene`、brain 的节点逻辑）。
 
 ## 五、非目标

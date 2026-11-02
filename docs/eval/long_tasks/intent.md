@@ -72,7 +72,7 @@
 
 ## 评测入口调查结果（2026-10-28）：第二个 run 能不能带着第一个 run 的记忆起跑
 
-**现状：不能，但缺口小。** 读 `evals/common/eval_services.py`、`evals/agent_short_goal_run/solver/solver.py`、`solver/runner/one.py`、`evals/common/overlay.py` 与 `harness/run/perceive/read_plan_context.py`：
+**现状：不能，但缺口小。** 读 `evals/common/eval_services.py`、`evals/agent_goal_run/solver/solver.py`、`solver/runner/one.py`、`evals/common/overlay.py` 与 `harness/run/perceive/read_plan_context.py`：
 
 - 每条样本启动一套**独立**的 memory 服务，根目录是 `tempfile.mkdtemp` 临时目录，里面只放从仓库 `memory/knowledge_memory` 复制来的知识 Markdown；样本结束整个目录 `rmtree`。所以第二个 run 起跑时 memory 里除知识外是空的，第一个 run 的记忆也没有被导出。
 - 好消息：规划层读"别的 run 的记忆"这条路本来就在（`_read_run_index` 读到的 run 记忆里滤掉 `run_id == 本 run` 的，其余都作为 run 索引），所以只要第二个 run 的 memory 根里放着第一个 run 的记忆文件，现有读取逻辑不用改。

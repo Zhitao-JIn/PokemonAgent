@@ -24,7 +24,7 @@
 
 **不测：**
 - 动作执行后游戏状态是否真的推进（执行验证）：v1 不做，列为后续扩展；
-- 多步行为是否走得通：属于 `agent_short_goal_run`；
+- 多步行为是否走得通：属于 `agent_goal_run`；
 - 视觉感知、记忆检索、判定器：各有自己的任务。
 
 ## 四、核心约定
@@ -61,7 +61,7 @@
 - 不改生产代码、不改 prompt、不改 brain 的任何逻辑。
 - 不引入 LLM 判分。
 - 不新增别的 brain 节点评测（step_verify、reflect_replan、plan_decompose 另起）。
-- 不依赖 `agent_short_goal_run` 的旧存档（它们当前因 `state_schema_hash` 不符被拒载，修复另行安排）。
+- 不依赖 `agent_goal_run` 的旧存档（它们当前因 `state_schema_hash` 不符被拒载，修复另行安排）。
 
 ## 九、成功的样子
 

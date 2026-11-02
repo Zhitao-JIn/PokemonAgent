@@ -123,8 +123,8 @@ transport 级失败（JSON-RPC error）由 mcpclient 翻译成 Python 异常抛�
 `unsupported_map` / `stalled` / `left_scene` / `unknown_script` / `bad_args` /
 `unknown_item` / `not_enough_money` / `bag_full` / `quantity_out_of_range` / `key_item` /
 `invalid_name` / `unknown_move` / `no_pp` / `unknown_pokemon` / `pokemon_fainted` /
-`already_active` / `target_required` / `cannot_use` / `rewind_limit` / `step_timeout` /
-`unexpected_screen`
+`already_active` / `target_required` / `exit_required` / `cannot_use` / `rewind_limit` /
+`step_timeout` / `unexpected_screen`
 
 `adjacent_to_target` 是成功结果（信封 `ok=true`）：NPC 目标已到达可行相邻格，
 并未站上请求坐标。载荷用 `target`、`target_cell`、`reached_target=false`、
@@ -138,6 +138,16 @@ RAM warp 表中的目标地图；目标为 `0xFF` 时读取游戏的 `wLastMap`�
 `dynamic_return=true`。返回地图无有效名称时目标为 null。当前 RAM 没有匹配项时，
 可使用同坐标静态门表；没有可靠目标时保持 null。边缘连接使用静态表。
 逐键 `observations` 继续保留。
+
+`exit_map(-1)` 的门候选只包含当前视野可见的 D 门；边缘候选来自当前地图连接表，
+不要求连接口出现在当前视野中。两者都不是整张地图或世界范围的出口清单。
+反馈中的 `kind=door/edge` 区分候选来源；`index` 只在本次列表内有效，`to_map` /
+`to_map_name` 是目的地，`null` 表示未知，`dynamic_return=true` 表示目的地依赖游戏当前返回地图状态。
+`code=target_required` 且带 `visible_exits` 表示查询已返回候选，不是要求盲选。只有目的地匹配任务目标时才按该
+`index` 执行。没有匹配项时，不要进入不匹配出口或重复同一查询；用 `walk_to` 探索未查看区域，
+或只沿有证据能推进目标的边缘出口前进，视野/地图变化后再查询。`no_visible_door` 表示当前没有候选，
+应先移动探索。`walk_to` 返回 `exit_required` 是工具交接信号：下一步查询 `exit_map(-1)`，
+不要重复 `walk_to` 同一扇门；查询后按上述目的地规则处理。
 
 ### 3.4 裸事件（跨两 server 的协议货币）
 
@@ -358,8 +368,8 @@ ScriptRun 持有：预算（steps/帧）；events[]；对话增量缓存（已�
 明确目标，不作为其他目标的中途路径。目标为已知障碍或没有可达路径/探索边界时报告 `blocked`。
 实际碰撞会屏蔽该有向移动并尝试其他路径。每次按键消耗一个 `max_steps`（包含被挡/中断的一键），
 预算耗尽返回 `budget_exhausted`；保持原有战斗、选项、换图中断和交互事件。地图只保留在本次脚本调用内。
-目标格是门时不进入：返回 `target_required`，带 `visible_exits`、`target_exit_index`、
-`exit_query_code` 与调用 `exit_map(target_warp=索引)` 的指引；索引只对本次出口列表有效。
+目标格是门时不进入：返回 `exit_required`（门的专用结局码，与 `target_required` 区分），
+带 `reason` 提示先调用 `exit_map(target_warp=-1)` 查询可选出口；不返回候选或目标索引。
 合并地图保留玩家所在格的原始地形（玩家坐标只用于换算），脚下就是门时同样交接。
 
 **`face_direction(direction)`** → `{moved, facing}`
@@ -367,6 +377,9 @@ ScriptRun 持有：预算（steps/帧）；events[]；对话增量缓存（已�
 
 **`exit_map(target_warp?=-1)`** → `{dir, to_map}` / `{visible_exits}`
 `-1` 只列本帧可见 D 门与静态边缘出口（不移动、不列视野外门）→ `target_required`；
+`target_required` 携带 `visible_exits` 时表示候选列表已返回。先按 `kind` 和 `to_map` /
+`to_map_name` 判断来源与目的地，仅目标匹配才用该列表的 `index` 执行；无匹配时探索新区域，
+不要盲选、重查同一候选或返回已知不匹配的门，变化后再查。
 无可见门且无边缘出口 → `no_visible_door`。选中索引后内联 walk_to 到门格（`allow_door`），
 未立即换图则留在门格朝相邻 `#` 按键，再不行就离开重踩；MapChanged → `ok` + `to_map`。
 路径被挡 → `blocked`；始终未换图 → `warp_failed`；索引越界 → `rejected`。

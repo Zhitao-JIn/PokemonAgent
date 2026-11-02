@@ -1,7 +1,7 @@
 # intent —— 短期样本的冻结版（冻结 plan·L1）
 
 > 流程位置：**intent.md**（待确认）→ spec → plan → 落码
-> 关联：`docs/eval_freeze/intent.md`（冻结机制）、`docs/eval/mid_tasks/intent.md`（三档定义）、`evals/agent_short_goal_run/dataset/v20261021_merged_583/`（现有 20 条）
+> 关联：`docs/eval_freeze/intent.md`（冻结机制）、`docs/eval/mid_tasks/intent.md`（三档定义）、`evals/agent_goal_run/dataset/v20261021_merged_583/`（现有 20 条）
 > 状态：待确认。依赖冻结机制先落地。
 
 ## 一、一句话意图

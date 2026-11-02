@@ -104,7 +104,7 @@ task / episode 的**成败从此只由机械判定决定**，不再有人审翻�
 
 `harness/checkpoint/manifest.py::state_schema_hash()` 是 `RunState` / `EpisodeRunState` / `TaskState` 三个模型 JSON Schema 的哈希；
 `restore.py` 在哈希不同时**拒载**存档。`GoalEntry.overturned`、`TaskEntry.overturned` 在这三个状态模型里，
-所以**删除这两个字段会改变哈希，使所有既有存档拒载**——包括 `evals/agent_short_goal_run/dataset/v1/archives/` 下 20 份 manifest 对应的存档，以及用户自己的 `checkpoints/`。上一次重建见 CHANGELOG 441（需要真实模拟器与用户授权）。
+所以**删除这两个字段会改变哈希，使所有既有存档拒载**——包括 `evals/agent_goal_run/dataset/v1/archives/` 下 20 份 manifest 对应的存档，以及用户自己的 `checkpoints/`。上一次重建见 CHANGELOG 441（需要真实模拟器与用户授权）。
 
 - **R1a**（已完成）：只做审点收敛与「写 True」路径删除；字段与全部读方保留；`state_schema_hash()` 逐位相同。
 - **R1b**（单独一步，须用户另行授权）：删字段 + 读方 + 重建 20 份评测存档；等改这 20 份 manifest 的评测任务合入后再做，**且排在 brain-scope 的 CP8 重打之后**（两者都改 `state_schema_hash()`；次序与是否合并成一次重打见 plan §八）。

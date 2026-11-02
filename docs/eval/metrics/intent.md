@@ -1,7 +1,7 @@
 # intent —— 评测指标与量表
 
 > 流程位置：**intent.md**（待确认）→ spec → plan
-> 关联：`docs/eval/mid_tasks/intent.md`（三档任务）、`docs/eval/task_boundary/intent.md`（边界六要素）、`evals/agent_short_goal_run/dataset/*/rubric.json`（现有量表格式）、`evals/brain_summary/contract.py`（摘要五维）
+> 关联：`docs/eval/mid_tasks/intent.md`（三档任务）、`docs/eval/task_boundary/intent.md`（边界六要素）、`evals/agent_goal_run/dataset/*/rubric.json`（现有量表格式）、`evals/brain_summary/contract.py`（摘要五维）
 > 状态：待确认。
 
 ## 一、一句话意图

@@ -6,7 +6,7 @@
 
 ## 一、通用做法
 
-1. 脚本仿照已有的 `experiment/probe_settle.py` 起 `PyBoyWorld` 与 `WorldConsoleAdapter`；起点存档在 `evals/agent_short_goal_run/dataset/v20261021_retest5/states/`：M1、M2、M5 用 `knowledge_pokemon_center_enter.state`，M3 用 `knowledge_catch_weaken_target.state`，M4 用 `knowledge_shop_interaction.state`。
+1. 脚本仿照已有的 `experiment/probe_settle.py` 起 `PyBoyWorld` 与 `WorldConsoleAdapter`；起点存档在 `evals/agent_goal_run/dataset/v20261021_retest5/states/`：M1、M2、M5 用 `knowledge_pokemon_center_enter.state`，M3 用 `knowledge_catch_weaken_target.state`，M4 用 `knowledge_shop_interaction.state`。
 2. oracle 用项目里**已有的世界脚本**写（先在 `pokemon_agent/world/scripts/` 与 `mcp_servers/world_server.py` 里看有哪些脚本与按键接口，如走到某格、对 NPC 说话、推进对话、买东西、使用物品等），按"一个决策一步"计数：记 `oracle_steps`（脚本调用 + 单键各算一步）与脚本内部实际按键总数两个数；自然 episode 边界按 intent 里写的地图切换点记录每段步数。
 3. 每个结论都要有证据：逐字的对话文字（解码屏幕文字）、地图号与坐标、背包与队伍的 RAM 读数前后对比；"没发生"也要写出你看了哪一帧、看了什么。
 4. 有随机性的地方（遇敌、伤害）重复多次：用不同的空转帧数（如开局先空转 0、7、13、29、53 帧）取样，每个设置至少 5 次，报分布，不要只报一次。

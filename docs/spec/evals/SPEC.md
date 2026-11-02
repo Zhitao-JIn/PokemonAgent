@@ -10,17 +10,17 @@ scene/screen/takeover 均覆盖 1045 帧；terrain 的 map_id/where/facing 各�
 
 这批冻结帧同时用于定位和验收，没有独立留出集或真实模拟器操作验证；不由匹配率推断操作成功率。
 
-对外有八个任务，统一登记在 `evals/registry.py`：三个 DeepEval 模块入口、五个 Inspect task 文件入口。四个脑能力 choose/plan/decompose/judge 统一由 Inspect 管理，另一个 Inspect 任务为 agent_short_goal_run。B 类使用 `python -m evals.<任务名>`，C 类使用 `inspect eval evals/<任务名>/task.py`；choose 的模块入口同样转发给 Inspect。DeepEval 保存原生 test_run JSON，Inspect 保存 .eval。
+对外有八个任务，统一登记在 `evals/registry.py`：三个 DeepEval 模块入口、五个 Inspect task 文件入口。四个脑能力 choose/plan/decompose/judge 统一由 Inspect 管理，另一个 Inspect 任务为 agent_goal_run。B 类使用 `python -m evals.<任务名>`，C 类使用 `inspect eval evals/<任务名>/task.py`；choose 的模块入口同样转发给 Inspect。DeepEval 保存原生 test_run JSON，Inspect 保存 .eval。
 
 旧批跑、report、diff 入口及只供其使用的报告模型已按用户决定删除。旧 diff 只读
 `header.json` / `results.jsonl`，无法比较现行 `.eval`；本轮未新增 Inspect 日志比较器，
-不再提供旧口径一致性校验。单样本子进程本体是 `evals/agent_short_goal_run/solver/worker.py`，由 solver 经 stdin 交一份 `RunOneRequest` 启动，不是对外命令。
+不再提供旧口径一致性校验。单样本子进程本体是 `evals/agent_goal_run/solver/worker.py`，由 solver 经 stdin 交一份 `RunOneRequest` 启动，不是对外命令。
 
 | task | 被测对象与输入 | scorer | 模型 |
 |---|---|---|---|
 | brain_choose | 完整 choose 请求，默认 v4 的206条建议式参考 | Inspect AI 质量分、能力掩码与单步结构检查 | 决策模型和独立评分模型 |
 | brain_judge | 真值目标与观测历史交给生产判定器 | TP / FP / FN / TN 次数 | 判定模型 |
-| agent_short_goal_run | 完整系统执行目标，按最终结果判 | 默认机械结果与红线；独立模型结果评分仅显式开启 | 完整系统；显式开启时另调结果评分模型 |
+| agent_goal_run | 完整系统执行目标，按最终结果判 | 默认机械结果与红线；独立模型结果评分仅显式开启 | 完整系统；显式开启时另调结果评分模型 |
 
 ## task 分层与描述
 
@@ -30,7 +30,7 @@ scene/screen/takeover 均覆盖 1045 帧；terrain 的 map_id/where/facing 各�
 
 ### 结果层
 
-**agent_short_goal_run**（已实现；原名 agent_goal_run）
+**agent_goal_run**（已实现；原名 agent_goal_run）
 测什么：完整系统（含记忆）从冻结的单场景起点出发，能否完成一个短目标。20 个起点覆盖对话推进、NPC 对话、进出门、受阻移动、宝可梦中心进入与治疗、商店（交互、开买菜单、选物、确认、取消）、战斗（行动菜单、招式菜单、选招、换人、用道具、逃跑）、遭遇野生宝可梦、抓捕（削弱、投球）。评分只看最终结果：机械结果规则、红线、独立 model-graded 结果。
 不测：跨场景的长程推进、卡住后的恢复、记忆是否带来增益。
 
@@ -132,7 +132,7 @@ decode 的代码全部位于 `evals/decode/`：`dataset.py` 将帧转为用例�
 
 真实模型测试使用配置型号；三个 B 类任务的确定性指标不调用模型。
 
-需要真实模拟器 / 记忆服务的评测（world_script_execute、agent_short_goal_run、
+需要真实模拟器 / 记忆服务的评测（world_script_execute、agent_goal_run、
 memory_store_recall、pack）在本机跑之前须满足：①world server 已起（带或不带
 `--state-file` 均可；`--watch`/`--speed` 在 server 命令行设置）；②memory server 已起并带
 `--enable-admin`，且是评测专用实例（pack 与 memory_store_recall 会清空它，restore 会覆盖它）；
@@ -154,9 +154,9 @@ world_script_execute 共 106 例，统一按脚本的调用、结局与前后世
 
 memory_store_recall 初始冻结库为三条 knowledge 与三个相关性查询，可按同一 schema 扩充其他记忆类型。brain_judge 保留 v1 的四条契约示范，扩展 v2 用真实判定现场评估生产判定器。
 
-agent_short_goal_run 默认以原始 trace 上的机械判据和红线给出成功评分，同时独立记录效率指标，不调用结果评分模型。当前配置的数据集每例均有已注册机械判据及正反例；证据不足仍是 NOANSWER，不补猜成功。独立模型评分仅在显式指定 `-T grader_model=<型号>` 时启用，作为诊断旁账，不替代机械真值。路径、步骤、花费不混入成功评分。基础设施或模型调用失败是 sample error，报告应同时披露错误数。
+agent_goal_run 默认以原始 trace 上的机械判据和红线给出成功评分，同时独立记录效率指标，不调用结果评分模型。当前配置的数据集每例均有已注册机械判据及正反例；证据不足仍是 NOANSWER，不补猜成功。独立模型评分仅在显式指定 `-T grader_model=<型号>` 时启用，作为诊断旁账，不替代机械真值。路径、步骤、花费不混入成功评分。基础设施或模型调用失败是 sample error，报告应同时披露错误数。
 
-agent_short_goal_run 的过程在 Inspect View 的 Transcript 中查看，Langfuse 仍可用于定位同一执行线。
+agent_goal_run 的过程在 Inspect View 的 Transcript 中查看，Langfuse 仍可用于定位同一执行线。
 solver 在子进程结束后经 `RunStream.load` 读取 local / langfuse 类型化账本，按原顺序与
 UTC 时间回放；`-T transcript=false` 关闭回放，缺省开启。solver 通过
 `AgentRunRecord` store 交接 run_id、branch、invalid、error、work_dir 与原始 run_result；
@@ -205,7 +205,7 @@ C 类由 `task.py` 装配原有 Inspect 链路。文件多时使用同名子包�
 | 数据包 | 默认版本与冻结物 | 构建工具 |
 |---|---|---|
 | frames | v2，1045 帧 samples.jsonl 与独立 truth.jsonl | build/；sources/ 收采集输入与13份存档 |
-| agent_short_goal_run | v1，20 个起点、样本、rubric 与档案 | build/pack.py |
+| agent_goal_run | v1，20 个起点、样本、rubric 与档案 | build/pack.py |
 | world_script_execute | v1，106 条 cases.jsonl 与所用存档 | 106 条统一读取；核对函数在 scorer |
 | memory_store_recall | v1，dataset.json（一份3条记录/3个查询的库） | 无 |
 | brain_choose | 默认 Inspect v4，206条建议式参考；旧v1/v2/v3保留 | `evals/dataset/brain_annotations/` |
@@ -216,7 +216,7 @@ agent 的 source_state 与 manifest.memory_archive 均相对版本目录；恢�
 `start_world` 接收完整 Path。experiment 原存档保留，数据包中的副本内容不变。
 
 ```powershell
-python -m evals.agent_short_goal_run.dataset.build.pack --samples knowledge_dialogue_advance
+python -m evals.agent_goal_run.dataset.build.pack --samples knowledge_dialogue_advance
 python -m evals.dataset.frames.build.coverage
 python -m evals.dataset.frames.build.cli build --capture <capture_dir> --version v3
 ```

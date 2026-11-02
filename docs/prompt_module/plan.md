@@ -69,7 +69,7 @@
 | CP3 | `pokemon_agent/prompt/**`、`pokemon_agent/direct/brain_tool.py`、`tests/prompt/**` |
 | CP4 | 同 CP3，另加 `pokemon_agent/harness/knowledge_query.py` |
 | CP5a/5b | `pokemon_agent/prompt/**`、`pokemon_agent/direct/brain_tool.py`、`pokemon_agent/mcpclient/action_space.py`、`pokemon_agent/world/interface/domain/action_space.py`、`pokemon_agent/harness/episode/perceive/retrieve_object_semantic_memory.py`、`tests/mcpclient/**`、`docs/mcp/**` |
-| CP6 | `pokemon_agent/world/**`、`pokemon_agent/schemas/memory/**`、`pokemon_agent/direct/trace/render.py`、`pokemon_agent/reviewer/hub/context.py`、`evals/decode/**`、`evals/dataset/**`、`evals/dataset/brain_annotations/choose_review.py`、`evals/agent_short_goal_run/scorer/**`、`tests/**` |
+| CP6 | `pokemon_agent/world/**`、`pokemon_agent/schemas/memory/**`、`pokemon_agent/direct/trace/render.py`、`pokemon_agent/reviewer/hub/context.py`、`evals/decode/**`、`evals/dataset/**`、`evals/dataset/brain_annotations/choose_review.py`、`evals/agent_goal_run/scorer/**`、`tests/**` |
 | CP7 | `pokemon_agent/direct/prompts/**`（删）、`evals/common/legacy_requests/**`、`AGENTS.md`、`CLAUDE.md`、`docs/spec/**`、`scripts/**` |
 
 ## 五、各检查点我的核对点

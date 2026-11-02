@@ -14,7 +14,7 @@
 | brain_decompose | 40/41 有效输出；质量 38 条有效 | 格式纠正后质量 40 条有效，均值 0.8917；原 1 条模型输出失败仍保留 |
 | brain_judge | 二元准确率 61 TP / 7 FP / 3 FN / 112 TN；完整决策 121/130 | 未改动、未重跑 |
 | brain_summary | 81 条输出有效；质量 74 条有效 | 格式纠正后质量 81 条有效；微均值 0.9441，三层宏均值 0.9463；solver 调用 0 |
-| agent_short_goal_run | 机械 13/19，1 条不可判；独立模型判断 14/20 | 旧 20 条 trace 按修正 scorer 回放为机械 16/19、1 条不可判；红线 19 pass、1 fail。该提升来自判据修正，不是 solver 改善 |
+| agent_goal_run | 机械 13/19，1 条不可判；独立模型判断 14/20 | 旧 20 条 trace 按修正 scorer 回放为机械 16/19、1 条不可判；红线 19 pass、1 fail。该提升来自判据修正，不是 solver 改善 |
 
 评分恢复的 28 条是 choose 19、decompose 2、summary 7。每条重用原始候选，只进行一次格式纠正调用，均得到有效结果；评分原文、纠正反馈与来源记录在 `grading_recovery.json`。旧端到端 trace 回放的机械失败仍包括 door_transition、shop_interaction 和旧起点下的 shop_cancel_purchase；pokemon_center_heal 因旧起点满血仍不可判。修正后回放及证据见 `mechanical_replay_corrected.json`。
 

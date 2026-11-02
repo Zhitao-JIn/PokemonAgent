@@ -52,7 +52,7 @@
 | brain_reflect_replan | B | 注入单个失败情境后的反思 |
 | brain_plan_decompose | B | 单个目标的任务分解 |
 | brain_judge | C | 输入含观测历史，属于多步轨迹 |
-| agent_short_goal_run | C | 完整系统多步执行 |
+| agent_goal_run | C | 完整系统多步执行 |
 | agent_long_goal_run | C | 多里程碑长程执行；里程碑检查在此 task 内完成 |
 | agent_stall_recovery_run | C | 多步脱困过程 |
 | agent_memory_ablation_run | C | 成对的多步运行比较 |
@@ -119,7 +119,7 @@ DeepEval 的接法已在隔离环境（Python 3.12，deepeval 4.2.8）验证，�
   - `memory_store_recall`：逐记录判存储，逐查询给 recall@k 与 MRR；
   - `world_script_execute`：106 条用例，判"自报"与"真值"两面，另按脚本给通过率；
   - `episode_vision_read`（已删除（2026-10-16，见 docs/perceive/remove-vision-spec.md））：视觉模型读单帧，五个视觉字段加"解析成功"共六列，对照人工标注。
-- **C 类两个**（`brain_judge`、`agent_short_goal_run`）仍是 Inspect task，只把代码搬进各自的任务目录，逻辑不变。
+- **C 类两个**（`brain_judge`、`agent_goal_run`）仍是 Inspect task，只把代码搬进各自的任务目录，逻辑不变。
 - 迁完后 `evals/solvers/`、`evals/scorers/`、`evals/tasks/` 不再存在，`evals/dataset/` 只留共用数据集；公开任务共六个：四个 B（含 decode）、两个 C，登记在 `evals/registry.py`。
 - decode 的 DeepEval 运行器抽成公共的 `evals/common/run.py`，四个 B 类共用。
 
@@ -134,7 +134,7 @@ DeepEval 的接法已在隔离环境（Python 3.12，deepeval 4.2.8）验证，�
 1. `world_script_execute` 的"按脚本分组准确率"改为每个脚本一个指标 `pass.<脚本名>`（38 个），原按 `kind` 的分组不再单列。
 2. `episode_vision_read`（已删除（2026-10-16，见 docs/perceive/remove-vision-spec.md）） 正常调视觉模型；调用本身不通的帧不进分母，运行时打印提示。迁移前后的等价性靠保存基线时的模型输出对照，不重复调模型。
 3. 共用数据集留在 `evals/dataset/`（已按你的意见，不再改名）。
-4. 开工前需要你先提交当前工作区约 125 项未提交改动（`agent_goal_run` → `agent_short_goal_run` 改名及 CLI 删除），否则 C 类的目录迁移会与未跟踪文件混在一起。
+4. 开工前需要你先提交当前工作区约 125 项未提交改动（`agent_goal_run` → `agent_goal_run` 改名及 CLI 删除），否则 C 类的目录迁移会与未跟踪文件混在一起。
 
 **验收（意图层面）：**
 - 三个 B 类任务迁移前后，同一份数据上每个 (用例, 指标) 的判定逐项一致。

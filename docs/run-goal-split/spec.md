@@ -21,13 +21,13 @@
 ### CP1 评分按 run 取局（CHANGELOG 633）
 
 - 改动：`scorer/utils.py` 新增 `target_episodes`；`target_frames` 与之统一；`scorer/registry.py` 闸门改用它；`scorer/rules/shop.py` 三处（原 70、105、167 行）改用它；必要时 `scorer/stream.py` 新增只读辅助方法（如 `run_episodes()`）。
-- 测试：在 `tests/evals/agent_short_goal_run/test_mechanical_run_scope.py` 增加用例——构造账：原样本 id 下从未有 `episode_start`，两局的 `goal_id` 分别为 `plan-r-1`、`plan-r-2`；run 粒度样本经 `mechanical_scorer` 进入判据，不是 unjudgeable；同一账对 `episode` 粒度样本仍为 unjudgeable（语义不变）。再加一个 `shop_two_npcs_interacted` 的拆分账用例。
+- 测试：在 `tests/evals/agent_goal_run/test_mechanical_run_scope.py` 增加用例——构造账：原样本 id 下从未有 `episode_start`，两局的 `goal_id` 分别为 `plan-r-1`、`plan-r-2`；run 粒度样本经 `mechanical_scorer` 进入判据，不是 unjudgeable；同一账对 `episode` 粒度样本仍为 unjudgeable（语义不变）。再加一个 `shop_two_npcs_interacted` 的拆分账用例。
 - 核对点：registry 闸门不再直接出现 `episodes_for(sample.sample_id)`；`rules/shop.py` 同；既有 `test_replanned_success_is_included_only_for_run_samples` 仍过。
 - 破坏验证：临时把 `registry.judge` 的闸门改回 `episodes_for(sample.sample_id)`，新增的拆分账用例必须失败，随后还原，生产目录 `git diff` 为空。
 
 ### CP2 显式 run_goal 与空 plan（CHANGELOG 634）
 
-- 改动：`harness/run/run_entry.py`（D3、D4、D5，新增 `start_task_for`）；`harness/run/harness.py`（签名与 docstring）；`harness/run/begin/__init__.py`；`harness/checkpoint/restore.py:114`（`goals` 为空时用 `start_task_for(pre_run.run_id, pre_run.run_goal)`）；`evals/agent_short_goal_run/solver/runner/one.py`（D6）；`direct/trace/render.py`、`direct/trace/content.py` 仅当 `run_goals=[]` 时渲染或解析出错才改。
+- 改动：`harness/run/run_entry.py`（D3、D4、D5，新增 `start_task_for`）；`harness/run/harness.py`（签名与 docstring）；`harness/run/begin/__init__.py`；`harness/checkpoint/restore.py:114`（`goals` 为空时用 `start_task_for(pre_run.run_id, pre_run.run_goal)`）；`evals/agent_goal_run/solver/runner/one.py`（D6）；`direct/trace/render.py`、`direct/trace/content.py` 仅当 `run_goals=[]` 时渲染或解析出错才改。
 - 测试：
   - `tests/harness/run/` 增加：以 `goals=[]`、显式 `run_goal` 启动，假 planner 在首轮新增一条目标，run 跑完，`episode_start.goal_id` 为 `plan-<run_id>-1`，表里没有以样本 id 为 id 的条目。
   - `run_goal` 缺省且 `goals` 非空的旧路径行为不变。
@@ -51,8 +51,8 @@
 
 ## 文件改动清单（允许范围）
 
-- CP1：`evals/agent_short_goal_run/scorer/{utils,registry,stream}.py`、`evals/agent_short_goal_run/scorer/rules/shop.py`、`tests/evals/agent_short_goal_run/test_mechanical_run_scope.py`（及必要的同目录夹具）、`CHANGELOG.md`。
-- CP2：`pokemon_agent/harness/run/{run_entry,harness}.py`、`pokemon_agent/harness/run/begin/__init__.py`、`pokemon_agent/harness/checkpoint/restore.py`、`evals/agent_short_goal_run/solver/runner/one.py`、`tests/harness/run/`、`tests/harness/checkpoint/`、`tests/evals/agent_short_goal_run/`、必要时 `pokemon_agent/direct/trace/{render,content}.py`、`CHANGELOG.md`。
+- CP1：`evals/agent_goal_run/scorer/{utils,registry,stream}.py`、`evals/agent_goal_run/scorer/rules/shop.py`、`tests/evals/agent_goal_run/test_mechanical_run_scope.py`（及必要的同目录夹具）、`CHANGELOG.md`。
+- CP2：`pokemon_agent/harness/run/{run_entry,harness}.py`、`pokemon_agent/harness/run/begin/__init__.py`、`pokemon_agent/harness/checkpoint/restore.py`、`evals/agent_goal_run/solver/runner/one.py`、`tests/harness/run/`、`tests/harness/checkpoint/`、`tests/evals/agent_goal_run/`、必要时 `pokemon_agent/direct/trace/{render,content}.py`、`CHANGELOG.md`。
 - CP3：`docs/ROADMAP.md`、`CHANGELOG.md`。
 - 超出范围的文件一律停下汇报。
 

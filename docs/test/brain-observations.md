@@ -23,7 +23,7 @@
 
 | 编号 | 来源 spec | 内容 | 裁决 |
 |---|---|---|---|
-| O9 | domain | `Task.max_steps` 描述写「> 0」，实际接受 0 与 -5 | **撤回修复，延后**：给 `max_steps` 加 `gt=0` 或改 description 都会改变 `Task` 的 JSON Schema，进而改变 `state_schema_hash`（`pokemon_agent/harness/checkpoint/manifest.py`）；`restore_run` 遇到哈希不同的存档会拒载，评测数据集 v1 的 20 个存档（`evals/agent_short_goal_run/dataset/v1/archives/*/manifest.json`，哈希 `40e2cd635256744f`）全部失效，重新打包要 ROM 和模拟器。等下次因别的原因必须重打包存档时一并做。 |
+| O9 | domain | `Task.max_steps` 描述写「> 0」，实际接受 0 与 -5 | **撤回修复，延后**：给 `max_steps` 加 `gt=0` 或改 description 都会改变 `Task` 的 JSON Schema，进而改变 `state_schema_hash`（`pokemon_agent/harness/checkpoint/manifest.py`）；`restore_run` 遇到哈希不同的存档会拒载，评测数据集 v1 的 20 个存档（`evals/agent_goal_run/dataset/v1/archives/*/manifest.json`，哈希 `40e2cd635256744f`）全部失效，重新打包要 ROM 和模拟器。等下次因别的原因必须重打包存档时一并做。 |
 | O4 | judge_verify | `quality_score` 传字符串 `"0.7"` 被 pydantic 悄悄转成数字 | 库行为，不测不改 |
 | O5 | plan | `max_push` / `max_tasks` 不校验上限 | 设计取舍（调用方判断） |
 | O6 | plan | `updates[].index` 越界原样交回 | 设计取舍，已测「原样交回」 |

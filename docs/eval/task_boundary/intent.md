@@ -1,7 +1,7 @@
 # intent —— 任务边界怎么写（经验与对照实验）
 
 > 流程位置：**intent.md**（待确认）→ spec → plan
-> 关联：`docs/eval/mid_tasks/intent.md`（三档任务与冻结层）、`docs/eval/20261021-eval-fixes.md`（边界不清导致的失败）、`evals/agent_short_goal_run/scorer/overshoot_scorer.py`
+> 关联：`docs/eval/mid_tasks/intent.md`（三档任务与冻结层）、`docs/eval/20261021-eval-fixes.md`（边界不清导致的失败）、`evals/agent_goal_run/scorer/overshoot_scorer.py`
 > 状态：待确认。第三节的对照实验排在长期任务建好之后；中期任务建好后可先做同样的对照。
 
 ---

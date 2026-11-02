@@ -119,7 +119,7 @@ prompt/                         # 暂名；独立模块，pokemon_agent.* 依赖
 2. 元数据格式、hash 的计算规则与注册表格式。
 3. 版本标识写进 `ModelCall.payload` 后，trace 内容往返与 Langfuse 映射是否受影响。
 4. `ActionSpace` 瘦身对 MCP 契约、`docs/mcp/` 和 `test_world_mcp_contract.py` 的影响。
-5. decode eval 真值数据集（`evals/dataset/` 中带 `where` / `walk_map` / `neighbors` 的约 26–29 个文件）如何迁移；`choose_review` 改读 `cells`；`agent_short_goal_run` 里读 `option_details` 的规则。
+5. decode eval 真值数据集（`evals/dataset/` 中带 `where` / `walk_map` / `neighbors` 的约 26–29 个文件）如何迁移；`choose_review` 改读 `cells`；`agent_goal_run` 里读 `option_details` 的规则。
 6. `trace/render.py` 对 `status` 的使用，以及 reviewer 为界面渲染 `index_line` 需要的自管实现。
 7. 对拍样本的来源与固化方式。
 8. 与并行分支的文件交集（尤其 world 线）与合并顺序。

@@ -23,7 +23,7 @@
 | B4 | 717 | 700 渐进实现（渐进版 select_expansion、下钻、预算终止、trace 账） | `docs/progressive_memory/spec.md` | B3 |
 | B5 | 716 | 712b-Ⅱ 统一 Goal、PlanEntry、读取命名、eval_ 前缀（纯改名） | `spec_712b2.md` | B4 |
 
-线 B 与其它任务的关系：709、708、710 不在本链，但 708 的新文件与本链无交集（已核对：`evals/agent_short_goal_run/oracle/runner.py` 仅 712a 改 `reset` 调用），可并行；709 与 B5 有交集（样本里的字段名），**709 排在 B5 之后**，或由 709 的执行方在 B5 合入后再开工。
+线 B 与其它任务的关系：709、708、710 不在本链，但 708 的新文件与本链无交集（已核对：`evals/agent_goal_run/oracle/runner.py` 仅 712a 改 `reset` 调用），可并行；709 与 B5 有交集（样本里的字段名），**709 排在 B5 之后**，或由 709 的执行方在 B5 合入后再开工。
 
 ## 三、检查点与核对点（设计侧验收用）
 

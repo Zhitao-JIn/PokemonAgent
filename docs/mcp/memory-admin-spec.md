@@ -24,7 +24,7 @@ Port 信封（`FromHarnessToMemoryTool{Snapshot,Restore}MemoryReq/Resp`）**不�
 |---|---|
 | D1 | 服务端新增两个 tool：`snapshot_memory(name)`、`restore_memory(archive_base64, sha256)`。仍用统一返回信封，错误一律 `fail("rejected", …)`。 |
 | D2 | **传输内容而非路径。** `snapshot_memory` 在服务端按现有逻辑打包（落在服务端 `<root>/snapshots/<name>.zip`，保留，行为与进程内一致），再把 zip 字节 base64 后连同 `sha256`、`size` 返回：`data = {"name", "archive_base64", "sha256", "size"}`。`restore_memory` 收到 base64 与 `sha256`，校验一致后写入服务端**根目录之外**的临时文件，调用 `capability.restore(临时文件)`，无论成败都删除临时文件，返回 `data = {"unpacked": n}`。 |
-| D3 | **客户端落盘位置**：`MemoryMcpTool` 增加构造参数 `snapshot_root`（`Path`），快照写到 `snapshot_root / "snapshots" / f"{name}.zip"`——与进程内实现同一目录结构，`harness/checkpoint` 的 `launch_relative(archive)`、`evals/agent_short_goal_run/dataset/build/pack.py` 对 `<memory_root>/snapshots` 的拷贝逻辑无需改动。写入先到临时文件再 `os.replace`，写前校验 `sha256`。 |
+| D3 | **客户端落盘位置**：`MemoryMcpTool` 增加构造参数 `snapshot_root`（`Path`），快照写到 `snapshot_root / "snapshots" / f"{name}.zip"`——与进程内实现同一目录结构，`harness/checkpoint` 的 `launch_relative(archive)`、`evals/agent_goal_run/dataset/build/pack.py` 对 `<memory_root>/snapshots` 的拷贝逻辑无需改动。写入先到临时文件再 `os.replace`，写前校验 `sha256`。 |
 | D4 | **装配**：`MemoryTool.build(memory_root=…, memory_server_url=…)` 在 MCP 模式下把 `memory_root`（缺省 `Path.cwd() / "memory"`，与进程内缺省同口径）传给 `MemoryMcpTool(client, snapshot_root=…)`。此前 MCP 模式下被忽略的 `memory_root` 现在只管客户端快照目录，**不影响服务端的 `--memory-root`**。 |
 | D5 | **管理面默认不暴露。** 服务端新增启动参数 `--enable-admin`；只有带它启动，`snapshot_memory`、`restore_memory` 才注册进 MCP 注册表。默认启动的注册表仍只有 `recall`、`memorize`。门面在调用前检查 `client.registry`，缺失时抛 `MemoryAdminDisabled`（新异常，继承 memory 门面现有错误基类；若无则继承 `RuntimeError`），消息写明"服务端需用 `--enable-admin` 启动"。`/health` 响应里增加 `admin: bool`。 |
 | D6 | **体积上限**：`MAX_ARCHIVE_BYTES = 256 * 1024 * 1024`（原始 zip 字节）。服务端打包后超限则返回 `fail("rejected", …)`，客户端发送前超限则在本地抛错，不发请求。常量在 `mcp_servers/common.py` 与 `mcpclient/memory_tool.py` 各一份字面量，由测试钉等值（与 `HEALTH_PATH` 同款做法）。 |
@@ -54,7 +54,7 @@ Port 信封（`FromHarnessToMemoryTool{Snapshot,Restore}MemoryReq/Resp`）**不�
 - `MemoryCapability.restore` 在调用 `MemoryStore.restore` **之前**扫描 zip 条目，按 D8 拒绝不安全条目。只加这一段前置校验，不改 `restore` 的"以 zip 为准"语义，不改 `memory/store.py`。进程内模式因此同样受益，这是有意的：两种模式必须一致。
 
 ### 不改
-`memory/store.py`、`harness/checkpoint/*`、`schemas/harness/communication/FromHarnessToMemoryTool*`、`evals/agent_short_goal_run/*`。
+`memory/store.py`、`harness/checkpoint/*`、`schemas/harness/communication/FromHarnessToMemoryTool*`、`evals/agent_goal_run/*`。
 
 ## 四、测试（本地 `tests/`，gitignore，需全绿）
 
@@ -71,7 +71,7 @@ Port 信封（`FromHarnessToMemoryTool{Snapshot,Restore}MemoryReq/Resp`）**不�
 ## 五、验证（需要真实运行）
 
 1. **实测先行**（编码前）：在现有 `memory/` 上用进程内实现拍一份快照，记录 zip 字节数、base64 后大小。再用 curl 或测试脚本对一个已启动的 memory server（临时加载同样大小的数据）测一次单次调用的耗时。**若 base64 后超过 64 MiB，或单次调用超过 60 秒（客户端超时为 120 秒），停止，报告，由设计侧决定是否改为分块传输。**
-2. **端到端**（用户确认费用后）：以 MCP 模式（服务端 `--enable-admin`，设 `MCP_MEMORY_SERVER_URL`，进程需 `PYTHONUTF8=1`）跑 `agent_short_goal_run` 的 1 个样本，确认：恢复存档成功、至少一个 checkpoint 被保存、模型调用数大于 0。再选 2 个样本跑通即可，不要求十样本。
+2. **端到端**（用户确认费用后）：以 MCP 模式（服务端 `--enable-admin`，设 `MCP_MEMORY_SERVER_URL`，进程需 `PYTHONUTF8=1`）跑 `agent_goal_run` 的 1 个样本，确认：恢复存档成功、至少一个 checkpoint 被保存、模型调用数大于 0。再选 2 个样本跑通即可，不要求十样本。
 3. 同一批样本在进程内模式的结果作对照，只比较"能否恢复并跑完"，不比较分数。
 
 ## 六、提交

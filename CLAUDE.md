@@ -583,14 +583,14 @@ harness 经门面调模块的架构不变。
 
 ## 测评任务收敛（2026-10-13）
 
-九个公开任务登记在 `evals/registry.py`：三个 B 类（decode、memory_store_recall、world_script_execute）用 `python -m evals.<任务名>` 启动 DeepEval；六个 C 类（brain_choose、brain_plan、brain_decompose、brain_judge、brain_summary、agent_short_goal_run）用 `inspect eval evals/<任务名>/task.py`。choose、plan、decompose、judge、summary 五个独立脑能力评测统一由 Inspect AI 管理；`python -m evals.brain_choose` 同样转发给 Inspect。choose/plan/decompose 的参考是建议，允许多种合理动作、失败纠偏和等价拆分，由独立 AI 逐维给0..1质量分；动作能力、单步和预算等结构约束另列。judge 与既有真假标注比较准确率。summary 复用三层冻结原料，机械契约与 AI 五维质量、重大失真分开统计，整体质量按 task/episode/run 三层宏平均。
+九个公开任务登记在 `evals/registry.py`：三个 B 类（decode、memory_store_recall、world_script_execute）用 `python -m evals.<任务名>` 启动 DeepEval；六个 C 类（brain_choose、brain_plan、brain_decompose、brain_judge、brain_summary、agent_goal_run）用 `inspect eval evals/<任务名>/task.py`。choose、plan、decompose、judge、summary 五个独立脑能力评测统一由 Inspect AI 管理；`python -m evals.brain_choose` 同样转发给 Inspect。choose/plan/decompose 的参考是建议，允许多种合理动作、失败纠偏和等价拆分，由独立 AI 逐维给0..1质量分；动作能力、单步和预算等结构约束另列。judge 与既有真假标注比较准确率。summary 复用三层冻结原料，机械契约与 AI 五维质量、重大失真分开统计，整体质量按 task/episode/run 三层宏平均。
 
 B 类每个状态一个 LLMTestCase，指标不调模型；缺标或无从判跳过，不进分母。decode 的显式空值照常计分。DeepEval 原生输出帧级通过率与逐指标 Average Score/Pass Rate/Total，默认只列失败，有失败退出 1。memory 逐记录计存储、逐查询计 Recall@k 与 MRR，后两者看 Average Score。world 分 code/truth 与 pass.<脚本名>，每例子进程保留 300 秒超时。
 
-`agent_short_goal_run`、`world_script_execute` 与 `memory_store_recall` 的评测脚本会自行启动所需 MCP 服务；运行前不必手工启动服务或设置 `MCP_*_SERVER_URL`。若相应 URL 环境变量已设置，脚本会复用对应服务（调试用）。短目标评测按样本隔离 world / memory，world 脚本评测按用例隔离 world，memory 评测默认使用启用 admin 的临时空库；若复用已配置的 memory 服务，评测会先清空其数据。
+`agent_goal_run`、`world_script_execute` 与 `memory_store_recall` 的评测脚本会自行启动所需 MCP 服务；运行前不必手工启动服务或设置 `MCP_*_SERVER_URL`。若相应 URL 环境变量已设置，脚本会复用对应服务（调试用）。短目标评测按样本隔离 world / memory，world 脚本评测按用例隔离 world，memory 评测默认使用启用 admin 的临时空库；若复用已配置的 memory 服务，评测会先清空其数据。
 
 任务代码集中在 evals/<任务名>/，文件多时使用 dataset/、solver/、scorer/、compare/ 子包；各任务的数据版本紧邻加载代码。共享 DeepEval 运行器与 world 装配在 evals/common/；evals/dataset/ 只保留共用 frames/、io.py、errors.py。旧 tasks/、solvers/、scorers/ 槽位目录已删除。AGENTS 与 CLAUDE 的本节保持同步。
 
-`agent_short_goal_run` 的独立结果评分员由 `evals/config.json` 的 `evaluation_models.result_grader` 配置型号、地址、密钥环境变量名、温度、输出上限与 thinking；默认使用 DeepSeek 的 `deepseek-flash`（thinking 开）。`grader_model` 缺省使用该配置，字符串 `none`（大小写不敏感）关闭独立评分，其他字符串只覆盖型号。`brain_*` 五个独立评测也统一读取 `evaluation_models.result_grader`；`grader_model=none` 关闭评分。代码里不再校验评分员与被测型号是否相同。
+`agent_goal_run` 的独立结果评分员由 `evals/config.json` 的 `evaluation_models.result_grader` 配置型号、地址、密钥环境变量名、温度、输出上限与 thinking；默认使用 DeepSeek 的 `deepseek-flash`（thinking 开）。`grader_model` 缺省使用该配置，字符串 `none`（大小写不敏感）关闭独立评分，其他字符串只覆盖型号。`brain_*` 五个独立评测也统一读取 `evaluation_models.result_grader`；`grader_model=none` 关闭评分。代码里不再校验评分员与被测型号是否相同。
 
-真实模型测试使用配置型号。world 不调 LLM，memory 使用本地 embedding/reranker。harness_integrity 属于 tests 集成测试，不是公开评测任务。agent_short_goal_run 仍按最终机械结果、红线与独立模型结果评分；路径、步数与策略等仅用于诊断。
+真实模型测试使用配置型号。world 不调 LLM，memory 使用本地 embedding/reranker。harness_integrity 属于 tests 集成测试，不是公开评测任务。agent_goal_run 仍按最终机械结果、红线与独立模型结果评分；路径、步数与策略等仅用于诊断。

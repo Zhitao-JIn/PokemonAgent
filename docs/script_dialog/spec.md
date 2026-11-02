@@ -34,7 +34,7 @@
 
 1. 生成 `act_call` 账内容（`script`、`args`、`ok`、`code`、`events`）的位置：是从 `report` 里挑字段，还是别处；加 `dialog` 只许改这一处。
 2. `ScriptResult` 到 `resp.report` 之间的序列化路径（MCP 服务端、客户端模型）是否会丢弃未知顶层字段；若会，报告需要同步改的文件，超出允许范围就停下。
-3. 读侧对 `act_call` 与 ActMemory 的字段假设：检索 `evals/agent_short_goal_run/scorer/`、`pokemon_agent/reviewer*`、`pokemon_agent/trace`、记忆蒸馏与 `summarize` 的取字段方式；发现严格校验未知字段就停下汇报。
+3. 读侧对 `act_call` 与 ActMemory 的字段假设：检索 `evals/agent_goal_run/scorer/`、`pokemon_agent/reviewer*`、`pokemon_agent/trace`、记忆蒸馏与 `summarize` 的取字段方式；发现严格校验未知字段就停下汇报。
 4. `ActMemory` 新字段是否影响 `state_schema_hash` 或记忆存档的校验；若影响，记入 CHANGELOG 并停下汇报是否需要改允许范围外的测试夹具。
 5. `memory_records` 的 v1、v2 目录结构与 `registry.json` 的切换规则，按 `docs/prompt_module/` 的约定执行。
 

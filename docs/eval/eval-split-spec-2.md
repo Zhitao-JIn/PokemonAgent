@@ -4,7 +4,7 @@
 > 流程位置：intent.md（`docs/eval/eval-split-intent.md` 第十节）→ **spec.md（本文）** → plan.md → PR → production
 > 状态：**v7 已按用户授权实施**；验收 6 的两个新入口已执行，agent 的有效目标运行受既有冻结存档结构不兼容限制。第一阶段（decode）已完成，见 `docs/eval/eval-split-spec.md`（提交 430–434）。
 > 起草：2026-10-13
-> 范围：把 `evals/` 下其余五个 task 迁完。三个 B 类（memory_store_recall、world_script_execute、episode_vision_read）改为 DeepEval 入口；两个 C 类（brain_judge、agent_short_goal_run）只换目录，仍是 Inspect task。
+> 范围：把 `evals/` 下其余五个 task 迁完。三个 B 类（memory_store_recall、world_script_execute、episode_vision_read）改为 DeepEval 入口；两个 C 类（brain_judge、agent_goal_run）只换目录，仍是 Inspect task。
 > 约束：被测系统（`pokemon_agent/`）、冻结数据、真值、判定语义一律不改；只动 `evals/`、`tests/`、`scripts/` 与文档。
 
 ---
@@ -29,7 +29,7 @@
 
 **执行记录**：用户授权代为提交积压改动，P0 已完成。S4 验收按用户明确授权改为每个已核对场景一帧（9 帧），旧基线与新入口各一次；默认 45 帧行为保留，全量视觉验收未执行。world 的纯比较包入口因重写显示删除与新增，用户确认允许；其余实际代码与数据保持重命名。串行 20.8→83.78 秒的隔离代价已获接受。
 
-**1.0 前置（P0）。** 当前工作区有 125 项未提交改动，主要是 `agent_goal_run` → `agent_short_goal_run` 改名（旧路径显示为已删除、新路径为未跟踪）以及 `evals/cli.py`、`evals/__main__.py` 的删除。这批改动必须先由用户提交（或明确保留方式），再开始本阶段。**未提交就不要动手**：本阶段会 `git mv` 整个 `agent_short_goal_run`，与未跟踪文件混在一起会丢历史。
+**1.0 前置（P0）。** 当前工作区有 125 项未提交改动，主要是 `agent_goal_run` → `agent_goal_run` 改名（旧路径显示为已删除、新路径为未跟踪）以及 `evals/cli.py`、`evals/__main__.py` 的删除。这批改动必须先由用户提交（或明确保留方式），再开始本阶段。**未提交就不要动手**：本阶段会 `git mv` 整个 `agent_goal_run`，与未跟踪文件混在一起会丢历史。
 
 **1.1 `evals/common/run.py`**（从 `evals/decode/__main__.py` 抽出，逻辑不变）
 
@@ -145,14 +145,14 @@ evals/
 │   └── __main__.py  dataset.py  solver.py  compare.py  scorer.py
 ├── brain_judge/     # Inspect
 │   └── task.py  dataset.py  solver.py  scorer.py  metrics.py  v1/dataset.jsonl
-└── agent_short_goal_run/ # Inspect
+└── agent_goal_run/ # Inspect
     ├── task.py  bridge.py
     ├── dataset/    # loader.py schemas.py build/ v1/
-    ├── solver/     # 原 solvers/agent_short_goal_run/（含 runner/）
-    └── scorer/     # 原 scorers/agent_short_goal_run/ + judged.py verdict.py utils.py redlines.py stream.py registry.py rules/
+    ├── solver/     # 原 solvers/agent_goal_run/（含 runner/）
+    └── scorer/     # 原 scorers/agent_goal_run/ + judged.py verdict.py utils.py redlines.py stream.py registry.py rules/
 ```
 
-C 类的搬迁理由（依赖已查）：`judged`、`verdict`、`utils`、`redlines`、`stream`、`registry`、`rules/` 仅被 `agent_short_goal_run` 使用，`judge_metrics.py` 仅被 `brain_judge` 使用，`bridge.py` 仅被 `agent_short_goal_run` 使用；`episode_vision_read` 迁成 B 类后不再用 `judged`。
+C 类的搬迁理由（依赖已查）：`judged`、`verdict`、`utils`、`redlines`、`stream`、`registry`、`rules/` 仅被 `agent_goal_run` 使用，`judge_metrics.py` 仅被 `brain_judge` 使用，`bridge.py` 仅被 `agent_goal_run` 使用；`episode_vision_read` 迁成 B 类后不再用 `judged`。
 
 ### 3.2 移动与删除
 
@@ -180,7 +180,7 @@ python -m evals.episode_vision_read [--vision-model M] [--per-scene N] [--all] [
 
 # C 类（Inspect）：路径改为任务目录
 inspect eval evals/brain_judge/task.py
-inspect eval evals/agent_short_goal_run/task.py
+inspect eval evals/agent_goal_run/task.py
 ```
 
 `--case`、`--script` 给了不存在的 id 或脚本名，当场报错（保持原"拼错不静默跑空集"）。`--all` 表示连未人工核对标注的帧也跑（原 `checked_only=False`）。
@@ -222,7 +222,7 @@ inspect eval evals/agent_short_goal_run/task.py
 - **R3 视觉评测的费用与确定性。** 基线要真调一次视觉模型，验收时再用新入口真跑一次；温度虽为 0，两次输出仍可能略有不同，所以逐项对照用的是同一批保存下来的 `PerceiveRun`，不是两次独立运行的结果。基线文件需另存，因为 `eval_results/` 被忽略，存放位置由用户指定。
 - **R4 工作区未提交改动**（P0）。
 - **R5 路径常量。** `paths.py`、加载器里的数据路径、`pack.py` 和 `build/*.py` 里的相对路径、文档里的命令，凡写死 `evals/dataset/...` 的都要改；漏改会在运行时才暴露。验收 8 的 grep 要覆盖 `.py`、`.md`、`.toml`、`.json`。
-- **R6 C 类移动量大。** `agent_short_goal_run` 的 `v1/states/` 与 `archives/` 文件很多，`git mv` 之后用 `git status` 确认全部识别为重命名。
+- **R6 C 类移动量大。** `agent_goal_run` 的 `v1/states/` 与 `archives/` 文件很多，`git mv` 之后用 `git status` 确认全部识别为重命名。
 - **R7 Windows 下的 `git mv`。** 大小写与长路径问题；失败要报告，不要手工复制再删除。
 
 ---
@@ -265,7 +265,7 @@ inspect eval evals/agent_short_goal_run/task.py
 3. 删旧代码，改测试与文档。
 
 **S5 C 类与收尾**
-1. 迁 `brain_judge`、`agent_short_goal_run` 到新布局（§3.1），只改 import；两个 task 各跑 `--limit 1` 装配检查。
+1. 迁 `brain_judge`、`agent_goal_run` 到新布局（§3.1），只改 import；两个 task 各跑 `--limit 1` 装配检查。
 2. 建 `evals/registry.py`，删 `evals/tasks/`、`evals/solvers/`、`evals/scorers/`，清掉 `evals/dataset/` 里已搬走的任务子目录。
 3. 同步 `AGENTS.md`、`CLAUDE.md`、`SPEC.md`、`tasks-spec.md`；`CHANGELOG.md` 加条目；全仓 grep 旧路径。
 

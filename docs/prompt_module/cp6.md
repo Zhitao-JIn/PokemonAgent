@@ -22,7 +22,7 @@
 ## 二、清查结果（evals、数据、测试）
 
 - `evals/decode/solver.py:41-44` 生成 `where` / `walk_map` / `neighbors` 文本去与真值比。
-- `evals/agent_short_goal_run/scorer/rules/shop.py:39` 读 `option_details` 动态字段。
+- `evals/agent_goal_run/scorer/rules/shop.py:39` 读 `option_details` 动态字段。
 - `evals/common/legacy_requests/judge_prompt.py` 是冻结的旧 prompt 副本（CP7 处置）。
 - 46 个数据文件含这些旧字段名（`brain_calls/v1`、`brain_calls/v2…`、`brain_choose`、`brain_judge`、`frames`）。这些是**冻结真值与历史请求，不改文件**；`Facts` 为 `extra="allow"`，旧键仍可读入，只是不再被消费。
 - `choose_review`（`evals/dataset/brain_annotations/choose_review.py`）解析 `walk_map` 文本，需改读 `cells`。
@@ -35,7 +35,7 @@
 - Reflector：按决定 D 处理；`trace/render.py`：按决定 C 处理；reviewer：按决定 E 自管 `index_line` 等价逻辑。
 - `evals/decode/solver.py` 改为比较结构（`place`、`cells`、`neighbors` 字典）；`shop.py` 改读 `ScreenText.option_*` 的结构化字段；`choose_review` 改读 `cells`。
 - 此步结束时：旧方法与旧字段**仍在但已无读方**；用脚本核对读方清零（grep 证据入汇报）。
-- 允许触及：`pokemon_agent/direct/brain_tool.py`、`direct/trace/render.py`、`reviewer/hub/context.py`、`evals/decode/**`、`evals/agent_short_goal_run/scorer/**`、`evals/dataset/brain_annotations/choose_review.py`，及对应 `tests/**`、`CHANGELOG.md`。
+- 允许触及：`pokemon_agent/direct/brain_tool.py`、`direct/trace/render.py`、`reviewer/hub/context.py`、`evals/decode/**`、`evals/agent_goal_run/scorer/**`、`evals/dataset/brain_annotations/choose_review.py`，及对应 `tests/**`、`CHANGELOG.md`。
 
 ### CP6b 删除旧字段与旧方法（只减不加，编号 595）
 
@@ -79,7 +79,7 @@
 
 **CP6a（594）**
 - 生产：`pokemon_agent/direct/brain_tool.py`、`pokemon_agent/direct/trace/render.py`、`pokemon_agent/prompt/**`（新增 `observation_text`）、`pokemon_agent/reviewer/hub/context.py`
-- evals：`evals/decode/solver.py`、`evals/agent_short_goal_run/scorer/rules/shop.py`、`evals/dataset/brain_annotations/choose_review.py`（以及读方扫描证明仍读旧文本的 `evals/dataset/**` 构建脚本，逐个列出）
+- evals：`evals/decode/solver.py`、`evals/agent_goal_run/scorer/rules/shop.py`、`evals/dataset/brain_annotations/choose_review.py`（以及读方扫描证明仍读旧文本的 `evals/dataset/**` 构建脚本，逐个列出）
 - 测试：`tests/direct/trace/test_trace_render.py`、`tests/harness/review/**`、`tests/memory/test_memory_index_lines.py`、`tests/evals/**`、`tests/prompt/**`
 - `CHANGELOG.md`
 
@@ -107,7 +107,7 @@
 
 **对第二节清查的修正**
 - `choose_review` 及 `evals/dataset/brain_*` 构建脚本解析的是冻结数据里的 `walk_map` 文本，而不是调用 world 的 `render`；历史数据没有 `cells`，无法改读结构。**这类脚本不改**。CP6a 的读方扫描只处理「调用 world / memory 旧方法」的代码与「运行期读取旧动态字段」的代码。
-- `agent_short_goal_run/scorer/rules/shop.py` 读的是运行期帧里的 `option_details` 动态字段，需要改读新的结构化字段。
+- `agent_goal_run/scorer/rules/shop.py` 读的是运行期帧里的 `option_details` 动态字段，需要改读新的结构化字段。
 
 ## 八、CP6a 停止后的裁决（2026-10-22）
 

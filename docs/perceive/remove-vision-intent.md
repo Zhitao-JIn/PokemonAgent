@@ -51,7 +51,7 @@
 1. **解码覆盖缺口：基本不存在**，唯一例外是视觉才写的 `overview`（整幅画面的一句话布局描述）。结论：直接删，不先补解码器；`overview` 随视觉档一起删（字段、校验、渲染条目），旧记忆里已存的 `overview` 保持可读。
 2. **观测类型：** run/episode 的 `sense` 直接换成 `TaskObservation`。spec 已逐项核过依赖：`perceived`/`BLIND_NOTE`（会在每个 prompt 顶上多出"没做视觉感知"一行，须取消）、`Facts.scene`（知识检索用它判断"场景变了要重查"，内存档下它只有战斗/空，须换键）、状态类型标注（子类被声明为基类会丢字段，须改标注）。
 3. **旧账兼容：** 保留 `TraceKind.sense_call` 枚举值与解析/渲染，只停止产出。
-4. **端到端验证：** 删除前、后各跑一次 `agent_short_goal_run` 做对比；真实模型费用由你逐次确认。
+4. **端到端验证：** 删除前、后各跑一次 `agent_goal_run` 做对比；真实模型费用由你逐次确认。
 5. **其他"vision"字样：** `agent_reviewer` 等处与本感知档无关（spec 里逐项核对并列出）；brain 的 `describe()` 图片通道保留。
 
 ## 六、影响面（初步）
@@ -64,7 +64,7 @@
 | harness | `sensing.perceive_once`、episode/run 的 `sense` 节点、感知账 |
 | 账本 | `sense_call` 与相关 `TraceKind`、trace 解析与渲染 |
 | 配置 | `evals/config.json` 与 `runconfig` 的 `vision_model`、各处 `--vision-model` 参数 |
-| 评测 | 删 `episode_vision_read`；`registry` 由六项变五项；`agent_short_goal_run` 受牵连需重测 |
+| 评测 | 删 `episode_vision_read`；`registry` 由六项变五项；`agent_goal_run` 受牵连需重测 |
 | 测试与文档 | 约六个本地测试文件，及 `docs/` 下约三十份提到视觉档的文档（历史文档只加标注） |
 
 ## 七、风险
@@ -80,5 +80,5 @@
 - world 的 MCP 服务端没有 prompt，也不依赖任何模型；
 - 仓库里只剩一种取帧方式（内存观测），run、episode、task 三层一致；
 - 配置里没有 `vision_model`，评测注册表五项，`episode_vision_read` 不再存在；
-- 全量测试通过；`agent_short_goal_run` 在新观测下可跑完，并有前后对比的数字；
+- 全量测试通过；`agent_goal_run` 在新观测下可跑完，并有前后对比的数字；
 - 旧 trace 仍能读取。

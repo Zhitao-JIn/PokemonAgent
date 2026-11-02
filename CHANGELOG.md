@@ -1,3 +1,177 @@
+## 2026-11-02（835）—— 动作决策按通用规则、任务上下文与当前接口分层
+**改了什么**：新增并启用 decide_action/v16 与 prompt_layout/v3；动作决策按规则、目标、知识、背景、历史、现场、最新工具结果、预算与反馈、操作接口排列。删除错误 RAM 声明、具体导航工具偏好和固定示例地图；合并证据与停滞规则、按键说明及公共工具信封；最新相同结果仅展示一次，保留更早结果及原始记忆。同步出口候选、中转、探索和索引语义，并修正草丛、门的图例措辞。
+**为什么这么改**：原模板把观测不变等同于无效果，并在固定规则、历史、知识和工具说明中重复或冲突地约束操作；候选查询有信息增益，却容易被当作失败，目的地必须直达的措辞又与合理中转冲突。按信息归属集中说明，让探索成为通用的信息获取动作，而非特定地图的补丁。
+**取舍**：只改变动作决策的布局，其他 prompt 保持原序；不按当前目标裁剪工具、不改检索算法或知识记录、不加入地图编号、搜索方向或探索坐标。验证渲染契约与工具说明，不调用真实模型；行为改善由后续冻结节点对照判断。旧 case.json 内的冻结 prompt 不会自动更新，需要重新渲染，并重新创建读取注册表的 PromptGateway。
+**影响面**：prompt 注册表、决策新版本、布局片段及块名称、world 工具描述与图例、相关渲染测试。固定样例从 6088 字符降至 1958 字符（最终以重新渲染为准）；现有工作区的 return_description 冻结 schema 测试及全仓 lint/format 积压另列验证记录，不改其无关实现。
+
+## 2026-11-02（834）—— 对比两模型关闭 thinking 的无 feedback 单节点行为
+**改了什么**：在同一冻结节点、原始无 feedback prompt 上，分别对 `gpt-6-luna` 与 `claude-haiku-5-5` 关闭 thinking 各调用 10 次；20 份逐次账保留在 `.tmp/feedback_single_node_10x_*_nothink_20261102_184520/`，并记录到 FM-061。
+**为什么这么改**：此前每个模型只有一次或少量调用，无法看出重复错选是否是稳定倾向；在不执行游戏动作的隔离节点上扩大重复次数，比较两模型对不匹配出口候选的即时选择。
+**取舍**：Luna 9/10 回到 `walk_to(13,5)`，1/10 选 `walk_to(13,2)`；Claude 6/10 选不匹配的 `exit_map` 候选，3/10 回到 `walk_to(13,5)`，1/10 选 `down`。没有继续执行动作，且每模型仅十次，只作方向参考，不代表成功率或模型总体优劣。
+**影响面**：新增隔离模型调用产物与 FM-061 记录；不改 prompt、MCP feedback、模拟器状态或评测配置。
+
+## 2026-11-02（833）—— 关闭 thinking 重复无 feedback 单节点决策
+**改了什么**：在相同冻结样本上关闭 thinking、去掉 feedback，单独调用三次，保留于 `.tmp/feedback_single_node_20261102_173415/`、`173417/`、`173420/`。
+**为什么这么改**：与 thinking 开启且无 feedback 时的探索动作对照，观察普通决策模式是否也会离开无匹配出口。
+**取舍**：t1/t3 输出 `walk_to(13,6)`，仍朝地图 39 的已知门区；t2 输出 `exit_map(2)`，会进入非目标地图 32。3 次均未选择探索路线。单节点不执行动作，且样本量小，只作方向参考。
+**影响面**：新增三份独立模型调用产物与 FM-061 记录；不改冻结 prompt、world 状态或评测配置。
+
+## 2026-11-02（832）—— 单节点对照支持仅运行无 feedback 基线
+**改了什么**：单节点运行器新增 `--arm baseline`，可只发送冻结 prompt 的无 feedback 版本；thinking 开启下重跑后保存至 `.tmp/feedback_single_node_20261102_173306/`。
+**为什么这么改**：与已保存的 feedback 组结果比较时，无需再次调用反馈组，直接观察去掉 feedback 后是否仍探索。
+**取舍**：无 feedback 基线输出 `walk_to(11,6)`，仍选地图下方的探索坐标；只执行一次模型决策，没有推进模拟器，不能声称游戏任务成功。
+**影响面**：单节点评测入口与说明、FM-061 和独立运行产物；不改样本 prompt、MCP 返回或完整 run 冒烟。
+
+## 2026-11-02（831）—— 决策 thinking 开启时保存 DeepSeek 思考正文
+**改了什么**：DeepSeek 文本补全响应增加 `reasoning_content`；Brain 的 choose 调用在 thinking 开启且响应带该字段时，将正文放进 `ModelCall.payload`，由现有 trace 路径落盘。trace 内容模型和单节点运行说明同步更新，并用 thinking 模式重跑修正后的 A/B 样本，产物为 `.tmp/feedback_single_node_20261102_173043/`。
+**为什么这么改**：此前 thinking 请求只记录 reasoning token 数，provider 解包时丢弃服务端返回的思考正文，无法核对决策是怎样处理明确不匹配的出口候选。
+**取舍**：仅处理文本 choose；thinking 关闭或供应商未返回正文时不写该字段。当前不扩展到 judge、plan、summary 或视觉 describe；落盘内容只在 thinking 开启时出现。配对输出 `walk_to(10,6)` / `walk_to(7,6)`；思考正文的高层判断是候选不含 40、应继续探索，但没有世界执行结果。
+**影响面**：brain completion schema、DeepSeek provider、choose 调用账、trace 内容模型和单节点调试说明；reasoning 正文长度为 1931 / 2694 字符；不改变 prompt、动作解析或模型请求结构。
+
+## 2026-11-02（830）—— 单节点反馈对照支持 thinking 模式
+**改了什么**：单节点对照入口新增 `--thinking`；修正样本将同一 MCP 结果在历史和上一工具结果两个渲染位置都补上 feedback，然后用 thinking 模式做一组正式配对，产物为 `.tmp/feedback_single_node_20261102_172626/`。
+**为什么这么改**：检查新增反馈是否改变动作，并区分普通采样与开启 reasoning 的模型行为。
+**取舍**：DeepSeek provider 不记录 reasoning 正文，本轮只用 token 数、完整输入 prompt 与动作分析。正式 thinking 配对基线 `walk_to(16,6)`、feedback `walk_to(3,6)`；仅一对且无模拟器执行，不能判断哪条路线正确或推断稳定效果。此前单处反馈的配对产物保留但不作正式结论。
+**影响面**：单节点运行器、说明、FM-061 与独立 `.tmp/feedback_single_node_20261102_172626/` 产物；未改原冒烟样本、配置或 MCP 输出。
+
+## 2026-11-02（829）—— 冻结无匹配出口反馈单节点对照
+**改了什么**：从 t2 trace seq 535 单独提取完整决策 prompt，保存为独立 A/B 样本；反馈组只增加 MCP 信封的 `feedback` 字段。首版配对产物 `.tmp/feedback_single_node_20261102_172005/` 后经复核发现只修改了重复渲染中的一处，作为草稿保留；修正后的完整渲染与正式 thinking 配对记录在 830。
+**为什么这么改**：直接比较新增反馈对候选返回后单个决策节点的影响，排除 run 分解、后续决策以及此前完整冒烟结果的混杂。
+**取舍**：首版不作为有效对照：模型 prompt 同时含“本层历史”和“上一个 MCP 工具结果”两份结果，但只给后一处增加了 feedback；它未复刻实际新字段的完整呈现。正式判断采用修正样本与 thinking 配对。单样本不支持效果结论。
+**影响面**：新增隔离样本、单节点运行入口与说明、正式双调用产物；不并入既有测试集，不改冻结 run 样本和评测配置。
+
+## 2026-11-02（828）—— MCP 信封新增面向模型的 feedback 字段
+**改了什么**：所有 MCP 信封新增顶层 `feedback`；world 脚本按 `exit_map`、`walk_to` 结局生成摘要，其他脚本使用通用摘要。trace 的动作结果也保留该字段，并更新 MCP 协议文档与 FM-061 错误模式记录。
+**为什么这么改**：`code` 和 `data` 保留机器结果，但模型在只有不匹配出口候选时仍重复选择错门；单独的自然语言反馈可直说当前结果及无匹配时继续探索的动作约束。
+**取舍**：`feedback` 只总结工具观测并说明直接约束，不代替 `code` / `data`，不接收目标地图输入，也不推断候选是否匹配任务。此为协议和提示信息调整，实际行为效果尚未用新冒烟验证。
+**影响面**：MCP memory/world 共用信封均出现该字段；world 脚本返回有专用导航反馈；trace 增加 feedback；客户端模型仍需遵循既有兼容策略。本次未运行测试或真实模型评测。
+
+## 2026-11-02（827）—— 冻结 run plan 下并行重跑选门冒烟
+**改了什么**：对 `mid_walk_to_pallet` 以 `times=3`、并行 3、timeout 900 秒运行真实模型；首次批次因本地 reranker ONNX `bad allocation` 未进入游戏，保留该目录；待另一条占内存评测结束后，在 `.tmp/smoke_walk_to_pallet_mismatch_parallel3_retry_20261102_170417/` 新目录重跑，并将完整结果追加到 FM-061。
+**为什么这么改**：观察活动工具说明下候选与最终选择，重点验证出口列表没有目标地图时是否继续探索。
+**取舍**：run plan 按 `mid` runner 冻结，活动 prompt 为 `decide_action v15` / `script_signature v3`。重跑 t1、t2 达成（36 / 42 动作）；t1 在候选含 OAKS_LAB 时选对 index 1；t2 在候选不含地图 40 后仍重复走错门。t3 59 动作后 900 秒 timeout，地图 `1→12→0→39→0→39→0→39→0`。Inspect 汇总 2/3 成功、1 timeout，三次只作方向参考。首次资源失败不计模型结果。
+**影响面**：新增两批 `.tmp` 运行产物与 FM-061；未修改代码、配置或冻结样本。
+
+## 2026-11-02（826）—— 冻结 run plan 下重跑导航并审计冻结样本
+**改了什么**：使用 `v20261101_mid_frozen_v2` 的 `mid_walk_to_pallet` 单次真实模型运行，900 秒 timeout，保留产物于 `.tmp/smoke_walk_to_pallet_updated_tools_20261102_160342/`；将运行轨迹与冻结包审计结果追加到 FM-061。
+**为什么这么改**：验证 run plan 冻结时是否能使用活动的工具信息分项 prompt，并直接观察只有不匹配出口候选时的下一步选择；同时确认冻结数据是否逐文件一致。
+**取舍**：run plan 冻结、episode plan 在线分解；活动 prompt 为 `decide_action v15` / `script_signature v3`。运行 `goal_done`、42 动作、790.8 秒，地图 `1→12→0→39→0→39→0→40`；无匹配 40 的候选返回后模型仍重复走错门，后续才探索并成功。单次仅作方向参考。7 个样本与起始存档哈希通过，但 rubric 输出哈希与 manifest 不符，记录为冻结包异常；不在本次冒烟中改数据集文件。
+**影响面**：新增评测产物；FM-061 与变更日志；未修改代码、评测配置或冻结数据。
+
+## 2026-11-02（825）—— 冻结 20 条原子脚本短期任务并补机械判据
+**改了什么**：新增 `v20261102_short_frozen_v3`，保留原 19 条并追加 20 条短期样本；为新增任务冻结模拟器起点、任务步骤与脚本结果机械判据。买卖样本均从商店店内开始，出售样本继续退出菜单；更新短期评测配置到 39 条。新增按序检查一个或两个脚本成功结局的判据。暂不纳入 `wait_until_scene` 与 `party_field_move`。
+**为什么这么改**：短期覆盖需要以真实可复现起点和机器可核对的终态定义；脚本自身返回 `ok=true, code=ok` 是统一的调用结果契约，退出地图样本再额外核对实际换图。
+**取舍**：仅冻结任务，不运行模型全量评测；现有脚本成功返回视为其内部前后状态对账通过。`shop_buy` / `shop_sell` 仍作为买卖组合的内部步骤，不单独暴露给模型。测试只覆盖序列判据与数据冻结校验。
+**影响面**：短期数据版本、起点与冻结步骤清单、短期配置、脚本序列 scorer 及测试；原冻结版本保留。
+
+## 2026-11-02（824）—— 单次验证 brain 工具信息分项呈现
+**改了什么**：以 `decide_action v15` / `script_signature v3` 单次真实模型运行 `mid_walk_to_pallet`，产物保存在 `.tmp/smoke_walk_to_pallet_prompt_v15_20261102_153313/`；结果与覆盖范围记录到 FM-061。
+**为什么这么改**：检查统一分项的工具用途、输入参数和返回说明是否能支持完整导航，同时观察最终选门路径。
+**取舍**：运行 1 次，37 个动作、约 643 秒，地图 `1→12→0→40`，Inspect/judge/机械结果均通过，样本评分 C（1/1 time）。模型走到门前格后按 `up` 入门，没有触发 `exit_required`、`exit_map(-1)` 或候选选择；因此这轮没有验证“只有不匹配候选时继续探索”，也不构成成功率结论。
+**影响面**：新增 `.tmp` 评测产物、FM-061 与本变更日志；未改评测配置或执行代码。
+
+## 2026-11-02（823）—— 所有 brain 脚本工具分项呈现输入与返回
+**改了什么**：39 个 MCP 脚本动作统一在 brain prompt 中显示工具名、用途、输入参数、返回值；所有动作均说明标准结果信封，专用结局说明继续补充。补齐 `circle_walk`、`bounce_in_tall_grass`、买卖道具、对话推进、场景等待、中心回血的 7 组缺失参数说明；将该通用信息呈现模式记入 FM-061。
+**为什么这么改**：工具定义字段虽分开存放，最终模型输入仍可能把用途与参数签名挤在一行，且返回信息没有独立位置；缺少参数说明也让 schema 不完整。
+**取舍**：未为没有依据的脚本结局编造专用解释；这些工具先共享标准 envelope 读法，具体业务结局仍由 `code` 和 `data` 给出。
+**影响面**：活动 `decide_action v15` 的所有脚本动作文本、`SCRIPT_SPECS` 参数说明、FM-061；不改 MCP 执行结果和脚本行为。
+
+## 2026-11-02（822）—— 决策 prompt 将工具、参数与返回值逐项分行
+**改了什么**：导航工具在 brain prompt 中改为工具名、用途、输入参数列表、返回值说明分别成项；每个参数单独显示名称/类型/默认值与说明。新增并启用 `script_signature v3` 与 `decide_action v15`，保留旧版本。
+**为什么这么改**：此前参数说明仍括在调用签名里，且用途和签名同一行，最终给模型看的原文没有体现工具描述、输入 schema、返回语义三者的分工。
+**取舍**：只调整 prompt 呈现与版本注册，不改动作参数、工具结果或脚本行为。
+**影响面**：活动决策 prompt 的导航/业务脚本清单；旧 prompt 版本和其他动作行为不变。
+
+## 2026-11-02（821）—— 在 brain prompt 中独立呈现工具返回值说明
+**改了什么**：为动作条目新增 `return_description`，将 `walk_to` / `exit_map` 的返回码、候选字段及无匹配处理说明从工具用途描述拆出；brain 决策 prompt 分别渲染工具说明、参数签名和返回值说明。脚本签名渲染参数描述，新增并启用 `script_signature v2`、`decide_action v14`。
+**为什么这么改**：工具用途、入参 schema 与返回值解释服务不同决策阶段，混写会令模型把调用规则和结果语义混淆；此前 brain prompt 也没有显示参数描述。
+**取舍**：返回说明是 brain prompt 的独立一行，不引入动态 MCP 输出 schema；旧 prompt 版本保留，活动版本经注册表切换。
+**影响面**：world `ActionEntry`、动作 prompt 原料与渲染、活动 prompt 注册表、`walk_to` / `exit_map` 工具说明；不改脚本执行及结果 envelope。
+
+## 2026-11-02（820）—— 澄清导航交接与出口候选反馈读法
+**改了什么**：重写 `walk_to` / `exit_map` 的说明，区分工具用途、使用时机和返回特例；为 MCP 参数 schema 补充参数说明，并修复 brain prompt 的脚本签名渲染，使其显示参数说明。明确 `exit_required` 后查询 `exit_map(-1)`、候选反馈的读法及无匹配时的探索行为；同步 MCP SPEC 与 FM-061。
+**为什么这么改**：1510 轮 t2 在确认候选都不通向目标后仍重复选择已知门。原描述同时要求“继续探索”和“只有目标匹配才按索引调用”，却没说无匹配时具体做什么；字段名 `visible_exits` 也容易让人误以为候选完备，查询结局码 `target_required` 则像普通失败。
+**取舍**：无匹配时建议探索当前地图；只有有证据能推进目标才走边缘出口。保留现有反馈结构和候选索引，不增加模型状态或新的自动选门行为。修正效果仍需真实模型对照。
+**影响面**：world 脚本目录与 MCP 注册、brain prompt 脚本签名片段及其版本 hash、`docs/spec/mcp/SPEC.md`、FM-061；不改执行逻辑与工具结果字段。
+
+## 2026-11-02（819）—— 分档评测配置并明确出口候选范围
+**改了什么**：新增 `evals/config_short.json`（2min）、`config_mid.json`（24min）、`config_long.json`（按样本步数推导预算）；评测入口新增 `--config` 选择配置。出口工具说明明确门候选只含当前视野可见项、边缘出口来自当前地图连接表；没有匹配目标时继续探索或沿可确认有进展的边缘出口前进，变化后重查；移除按目标门坐标选索引的歧义。
+**为什么这么改**：短、中、长期评测需要能独立选择预算；t2 trace 显示模型拿到出口候选却重复选门，而现有工具说明没有明确教它候选缺少目标时继续探索，且“按目标门坐标选索引”可能造成坐标锚定。
+**取舍**：短期墙钟 120s，中期 1440s；长期沿用 `seconds_per_action × sample.max_steps + reserve_s` 动态推导，超时再加既定 margin。三个配置都保留 12 act/task、12 task/episode、12 episode/run 的上限；未运行真实评测。
+**影响面**：`evals/config_*.json`、评测入口配置选择、world 工具说明及 MCP SPEC；默认 `evals/config.json` 保持不变。
+
+## 2026-11-02（818）—— 调整嵌套运行预算：12 act × 12 task × 12 episode
+**改了什么**：全局 settings 将 `budget.max_episodes` 与 `budget.episode_max_tasks` 设为 12（`task_max_steps` 本来就是 12）；评测覆盖同步设为每 task 12 act、每 episode 12 task、每 run 12 episode，并把 `max_total_actions` 提到乘积上限 1728。
+**为什么这么改**：两条 `eval_frozen_item_failed` 追溯到 episode 的 task 额度耗尽；此前评测覆盖实际仍是 task 15、episode 6、run 3，且总动作硬限 60，会比用户指定的嵌套上限更早截断。
+**取舍**：保留 `wall_clock_s=600` 与 timeout 不变，墙钟仍可提前结束运行；动作总上限按三层上限乘积设置，不额外放宽单层额度。
+**影响面**：`pokemon_agent/settings/default.json`、`evals/config.json`；不改评测代码与 trace 格式。
+
+## 2026-11-02（817）—— 重跑选门冒烟：候选不匹配时仍重复走错门
+**改了什么**：重新运行 `mid_walk_to_pallet` 三次、并行 3、900s；保留产物于 `.tmp/smoke_walk_to_pallet_full_20261102_1510/`，将终止类型、动作数、地图轨迹与出口候选/选择记录写入 FM-061。
+**为什么这么改**：检查 `exit_required` 后模型是否查询出口，以及候选没有目标研究所时如何选择。
+**取舍**：本轮 t1/t3 为 `eval_frozen_item_failed`（34 / 29 个 act_call，均停在地图 12），t2 为 `BudgetExhausted`（51 个 act_call，1→12→0→39→0→39→0）；t2 查过 `exit_map(-1)`，却重复选择 `walk_to(13,5)`，之后两次选择 `exit_map(0)` 又进入 BLUES_HOUSE。0/3 只作方向参考。子运行未生成 `run_result.json`，以 `run.json` 和 trace 为证；临时预算配置已逐字节恢复为 600 秒。
+**影响面**：FM-061 与新评测产物；不改代码，`evals/config.json` 无净改动。
+
+## 2026-11-02（816）—— 门交接先查询出口
+**改了什么**：`walk_to` 遇门返回 `exit_required`，提示调用 `exit_map(target_warp=-1)`，不再附带出口候选及目标索引；同步测试与协议说明。
+**为什么这么改**：让模型单独查询候选后按目的地选择，减少沿用原先错误目标坐标的倾向。
+**取舍**：增加一次显式工具调用；是否改善选门需要真实模型冒烟验证。
+**影响面**：世界行走脚本、工具说明、MCP 协议与相关测试。
+
+## 2026-11-02（815）—— 重跑完整冒烟：2/3 通过
+**改了什么**：`reason` 去掉写死索引后，按 `times=3`、并行 3、900s 重跑 `mid_walk_to_pallet`，产物在 `.tmp/smoke_walk_to_pallet_full_20261102_1414/`；结果写入 FM-061。
+**为什么这么改**：验证 814 是否让模型改为按 `to_map` 选门。
+**取舍**：t2、t3 达成（27 / 24 动作，t3 多次先 `exit_map(-1)` 查候选再按 `to_map` 选）；t1 仍 `blocked`——模型自己 `walk_to(13,5)`，候选表已明写 `BLUES_HOUSE` 仍选它。2/3 不构成成功率，剩余失败是“选哪扇门”而非索引。
+**影响面**：运行产物与 FM-061；`evals/config.json` 已还原 600，仓库无净配置改动。
+
+## 2026-11-02（814）—— reason 不再写死 exit_map 的索引
+**改了什么**：`walk_to` 门分支的 `reason` 改为“按 visible_exits 的 to_map_name 选与目标相符的出口，再调用 exit_map(target_warp=该出口的 index)”，不再给出具体索引；`target_exit_index` 字段保留（它只表示调用方请求坐标对应的候选）。
+**为什么这么改**：完整冒烟 t2 里 `walk_to(13,5)` 的 `reason` 写死 `target_warp=0`，模型直接照抄 → 进 BLUES_HOUSE（39）。这个索引是从请求坐标推出来的，不是目标建筑，写进指令等于替模型做了错误决定。
+**取舍**：模型要多读一步候选表（`to_map` / `to_map_name`），但不会再被写死的索引带偏。
+**影响面**：`world/scripts/movement.py`、`docs/spec/mcp/SPEC.md`、三处测试断言（新增“reason 不含写死索引”）；`tests/world/scripts`、`tests/mcp_servers`、`tests/direct` 相关用例通过。
+
+## 2026-11-02（813）—— 完整冒烟 3 次：1 次通过，失败点转为选门
+**改了什么**：把 FM-061 的定位、三处改动与两轮单次对照写进失败模式文件，并在修正台账追加一条；按 `times=3`、并行 3、900s 跑 `mid_walk_to_pallet`，产物在 `.tmp/smoke_walk_to_pallet_full_20261102_1331/`。
+**为什么这么改**：808 的专用结局码与渲染裁剪需要一次标准的多重复验证，并把结论落进错误模式的证据链。
+**取舍**：t1 `eval_frozen_item_failed` 走机械终止、t2 误选 BLUES_HOUSE 判 blocked、t3 达成（进出 BLUES_HOUSE 两次后选中 40）；1/3 只作方向参考，不当作成功率。`evals/config.json` 的墙钟已还原 600，仓库无净配置改动。
+**影响面**：`docs/failure_modes/FM-061-*.md`、`docs/failure_modes/CORRECTIONS.md` 与运行产物；不改代码与数据集。
+
+## 2026-11-02（812）—— 900s 单次冒烟完成并进入研究所
+**改了什么**：把 `evals/config.json` 的 `budget.wall_clock_s` 临时改为 900（跑完已还原 600），用 `--times 1 --times-parallelism 1 --timeout 900` 跑一次 `mid_walk_to_pallet`，产物在 `.tmp/smoke_walk_to_pallet_20261102_1321/`。
+**为什么这么改**：上一轮 600s 在进入研究所后收尾阶段耗尽预算，被判 `time_exhausted`；这次只放宽墙钟，验证是否只剩预算问题。
+**取舍**：只跑 1 次；结果证明导航链路可完成（25 个动作、1→12→0→40、2 次 `exit_required` 均转成 `exit_map`），但 `run_end` 的 `succeeded=0` 与 judge 的 `achieved` 不一致（episode `settle_goal` 记 failed），另案排查。
+**影响面**：运行产物与失败模式素材；`evals/config.json` 已还原，仓库无净改动。
+
+## 2026-11-02（811）—— 修正 walk_to 门分支的说明措辞
+**改了什么**：脚本目录与 MCP 工具说明里，目标格为门时的措辞由“停止并查询出口 / 停在门口”改为“直接返回 `exit_required` 与候选，不走近也不进入；要进图改调 `exit_map(index)`”。
+**为什么这么改**：实测 `walk_to(13,5)` 在 `(10,2)` 就返回（`steps_used=0`）——门一进视野立刻交接，一步都不走。旧措辞“停在门口”会让读者以为它会走到门前。
+**取舍**：只改文本，不改 `exit_map` 的行走行为与任何判定；`exit_map` 的说明保持原样（它确实会走过去）。
+**影响面**：`world/scripts/catalog.py`、`mcp_servers/world_script_tools/field_movement.py`；`tests/prompt`、`tests/world/scripts`、`tests/mcp_servers` 全绿。
+
+## 2026-11-02（810）—— 单次换图冒烟进入大木研究所
+**改了什么**：用 `--times 1` 跑一次 `mid_walk_to_pallet`，产物在 `.tmp/smoke_walk_to_pallet_20261102_1256/`。动作序列：常青市 → 一号道路 → 真新镇；`walk_to(13,5)` 返回 `exit_required` 后模型改调 `exit_map`，先误入 BLUES_HOUSE（39）再返回真新镇，最后 `exit_map(target_warp=1)` 进入地图 40 大木研究所。
+**为什么这么改**：验证 808 的专用结局码与观察裁剪是否让模型从“重复 walk_to”转成“改调 exit_map”。
+**取舍**：只跑 1 次，不当作基线或成功率；run 仍在 600s 墙钟处 `time_exhausted`（进实验室后约 10 秒触发收尾预算），正式成绩记 error，不计通过。
+**影响面**：运行产物与失败模式素材；不改代码与数据集。
+
+## 2026-11-02（809）—— 评测入口支持 `--times` 覆盖
+**改了什么**：`run_eval` 新增 `--times`，缺省仍读 `config.times`；`times-parallelism` 的上界改按有效 times 校验。
+**为什么这么改**：冒烟只想跑一次时必须改 `config.json`，改完还得记得还原；入口已有 `--timeout`、`--times-parallelism`，唯独重复次数不能覆盖。
+**取舍**：只加一个参数，不改变默认行为（不传即 3 次）；批量基线仍以 config 为准。
+**影响面**：`evals/agent_goal_run/run_eval.py`；`--help` 与单次冒烟实测通过。
+
+## 2026-11-02（808）—— 门用专用结局码，导航观察不再进历史
+**改了什么**：`walk_to` 目标为门时返回 `exit_required`（原 `target_required`），指引字段从 `data.message` 改名为 `data.reason`；`ScriptReason` 与 MCP 结局码词表同步新增该码，脚本说明与 SPEC 跟进。两条渲染路径都剔除导航脚本的逐键观察：`memory_records` v6 渲染历史时、`decide_action` v13 渲染“上一个 MCP 工具结果”时，解析内容块后删掉 `data.observations` 再输出；两个版本的指纹随之更新。
+**为什么这么改**：换图冒烟里模型连续 5 次重复 `walk_to(13,5)`（BLUES_HOUSE 的门）。prompt 里 `"ok": false, "code": "target_required"` 出现在 1147 字符 JSON 的开头，指引在末尾——通用码读起来像“失败了再试”，而不是“改用 exit_map”。专用码把这层语义放进模型最先读到的字段。逐键观察在这两个脚本里遇非行走画面即停，不补充 `before` / `after` 之外的信息，只把同一段地形重复一遍。
+**取舍**：只裁这两个脚本的渲染与结局码；其他脚本的 observations、以及 `exit_map(target_warp=-1)` 查询用的 `target_required` 不变。评分器读 trace 里的 `act_call`（未裁剪），不受影响。v13 侧没有动作名可用，按载荷里的导航键（`target_cell` / `steps_used` / `visible_exits` 等）判定。
+**影响面**：`world/scripts/movement.py`、`execution_types.py`、`catalog.py`、`mcp_servers/common.py`、`world_script_tools/field_movement.py`、`docs/spec/mcp/SPEC.md`、`prompt/tasks/fragments/memory_records/v6` 与 `prompt/tasks/decide_action/v13`（assemble + meta.hash）、相关测试（含新增的“导航结局不渲染 observations”用例）；`tests/world` + `tests/mcp_servers` + `tests/prompt` + `tests/direct` 全绿；单次换图冒烟已跑到实验室（见 810）。
+
+## 2026-11-02（807）—— 评测入口改名 agent_goal_run
+**改了什么**：`evals/agent_short_goal_run` 改名为 `evals/agent_goal_run`，inspect task 函数同步改名（`agent_goal_run`），`tests/evals/agent_short_goal_run` 目录跟随；全仓引用（代码、测试、脚本、文档）逐处替换，共改写 189 个文件；`run_eval` 的模块说明从"短期评测"改为"短 / 中 / 长由 `--version` 决定"。CHANGELOG 历史条目不改写。
+**为什么这么改**：这个入口是短 / 中 / 长三档共用的唯一执行入口（`docs/eval/mid_dataset/unified_run_spec.md`：通过 `version` 选择数据集，不复制执行入口），包名带 short 会让按档执行的人误以为它是短期专用脚本。
+**取舍**：只改名字，参数、行为、数据集版本与目录层级不变；短期专属资产（`short_eval_plan.json`、`v20261101_short_frozen_v2` 等）保留原名。名字变短后部分调用重新落在一行内，`ruff format` 顺带重排 10 个文件，属机械结果。
+**影响面**：`evals/`、`tests/evals/`、`scripts/`、`docs/`、`AGENTS.md`、`CLAUDE.md`；`ruff check` 与 `ruff format --check` 通过（evals / tests / scripts 共 622 个文件）；`tests/evals` + `tests/test_evals_choose.py` 在排除 3 个沙箱 subprocess 用例后 exit 0（那 3 个用例改名前后同样失败，根因是本机 WorkBuddy 沙箱垫片）；未跑真机与模型。
+
 ## 2026-11-02（806）—— walk_to 遇门停在门口并移交 exit_map
 **改了什么**：目标格是门（换图格）时 `walk_to` 不再走进去：先向 `exit_map(-1)` 取本帧可见出口，按坐标匹配后返回 `target_required`，带 `visible_exits`、`target_exit_index`、`exit_query_code` 与"调用 exit_map(target_warp=N)"的指引；返回消息标明索引只对本次出口列表有效。`WalkingMap.observe` 不再把玩家所在格改写成 `.`：合并地图保留该格原始地形（玩家屏幕坐标仍用于全局坐标换算），因此脚下就是门时同样按 `D` 交接，不需要坐标特判。`walk_to` 的 MCP 工具说明改为 BFS 与门交接语义（原文仍是 578 之前的"固定轴序贪心、不做 BFS"），`docs/spec/mcp/SPEC.md` 的 `walk_to` / `exit_map` 两段同步为当前实现；补 `VisibleDoorConsole` 的 `warp_on` 参数、MCP 用例的行走场景，修掉两个先前红掉的用例。
 **为什么这么改**：FM-061 记录模型反复把 `walk_to(13,5)` 送进 BLUES_HOUSE、绕开大木研究所。walk_to 直接踩门等于替模型把"要不要换图"决定了，而换图目的地只在那次结果里出现；停在门口把决定权和出口目的地一起交回上层。

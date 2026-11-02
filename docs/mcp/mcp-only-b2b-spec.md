@@ -29,8 +29,8 @@
 **D4 world server 命令行加 `--watch` 与 `--speed`。** `mcp_servers/world_server_cli.py`：`--watch`（`store_true`）、`--speed`（`int`，缺省 0）原样传给 `PyBoyWorld(...)`。语义与此前 `build_real` 相同（`watch` 只管开不开窗口，`speed` 只管跑多快，`0` 不限速）。帮助文案写清这两项在 server 所在的机器上生效。
 
 **D5 评测调用点（最小改动，真正的迁移在批 ③）。**
-- `evals/agent_short_goal_run/solver/runner/one.py`：`build_real(...)` 调用去掉 `ROM`、`None`（state）、`speed`、`watch`，其余不变。其上游的 `speed` / `watch` 管线（`solver.py`、`worker.py`、`task.py`、`config.json`）本批**不动**，留给批 ③ 清理。
-- `evals/agent_short_goal_run/dataset/build/pack.py`：去掉 `ROM`、`str(state)`、`speed=0`；并在 `pack` 的入口处加一个**大声失败的保护**（`raise NotImplementedError`，文案：打包的起点存档尚未经 MCP 载入，待 mcp-only 批 ③；不要在此之前打包），防止从错误的起点静默打出错误存档。若有现成测试会真走到这里，**停下汇报**，不自己绕过。批 ③ 会删这个保护。
+- `evals/agent_goal_run/solver/runner/one.py`：`build_real(...)` 调用去掉 `ROM`、`None`（state）、`speed`、`watch`，其余不变。其上游的 `speed` / `watch` 管线（`solver.py`、`worker.py`、`task.py`、`config.json`）本批**不动**，留给批 ③ 清理。
+- `evals/agent_goal_run/dataset/build/pack.py`：去掉 `ROM`、`str(state)`、`speed=0`；并在 `pack` 的入口处加一个**大声失败的保护**（`raise NotImplementedError`，文案：打包的起点存档尚未经 MCP 载入，待 mcp-only 批 ③；不要在此之前打包），防止从错误的起点静默打出错误存档。若有现成测试会真走到这里，**停下汇报**，不自己绕过。批 ③ 会删这个保护。
 - 其余评测脚本（`world_case.py` 等直接 `new PyBoyWorld` 的）本批不动。
 
 **D6 文档与说明。** 同步改掉这些现行说法（历史文档与 CHANGELOG 旧条目不改）：
@@ -48,7 +48,7 @@
   - 前置失败用例：不再构造 `GameTools`，改为断言 MCP 路径抛出的 `AssertionError` 文本等于**字面期望文本**——键：`f"execute() got {name!r} outside {space.names}"`（`space` 取 `action_space_for(observation, list(ALL_BUTTONS))`）；多键：`"execute() 只接受单键动作；连按应由 Harness 的循环展开成多步"`；脚本：`f"execute() got script {name!r} outside {script_names}"`（`script_names` 为该空间里 `kind == "script"` 的条目名列表）；`client.calls == []` 保留；
   - 文件改名为 `test_world_mcp_contract.py`（旧文件删除），模块与用例 docstring 里"同进程内路径一致 / 同 GameTools"的措辞改成当前事实。
 - `tests/mcpclient/game_tools/test_game_tools_action_space.py`：被测的是 `mcpclient/action_space.py`，按"测试目录镜像源码"移到 `tests/mcpclient/action_space/test_action_space.py`，用例内容不变（旧文件删除，旧目录若变空一并清掉）。
-- 所有 `monkeypatch.setattr(assembly.GameTools, "build", …)`（`tests/budget/test_run_config.py`、`tests/evals/agent_short_goal_run/test_budget_wiring.py`、`tests/mcpclient/memory_tool/test_memory_mcp_only.py`）改为对 `assembly.WorldMcpTool` 的 `build`；这些测试里的 `build_real(...)` 调用同步去掉被删参数。
+- 所有 `monkeypatch.setattr(assembly.GameTools, "build", …)`（`tests/budget/test_run_config.py`、`tests/evals/agent_goal_run/test_budget_wiring.py`、`tests/mcpclient/memory_tool/test_memory_mcp_only.py`）改为对 `assembly.WorldMcpTool` 的 `build`；这些测试里的 `build_real(...)` 调用同步去掉被删参数。
 - `test_memory_mcp_only.py::test_build_real_without_memory_url_fails_at_assembly`：现在 world 检查在前，该用例要先让 world 通过（给 `world_server_url` 并替换 `WorldMcpTool.build` 与对 world 的 `assert_mcp_server_ready`），再断言 memory 缺地址报错；不得放松断言。
 - `tests/mcpclient/world_tool/test_mcp_world_tool.py` 的模块 docstring 里"与进程内 `GameTools` 的契约逐条对齐"改成当前事实。
 
@@ -60,7 +60,7 @@
 ## 四、允许改动的文件
 
 生产：`pokemon_agent/build.py`、`pokemon_agent/mcpclient/world_tool.py`、`pokemon_agent/mcpclient/game_tools.py`（删除）、`pokemon_agent/mcpclient/__init__.py`（若有再导出）、`pokemon_agent/mcp_servers/world_server_cli.py`、`pokemon_agent/world/action_space.py`、`pokemon_agent/world/scripts/catalog.py`（二者都只改说明文字；后者仅第 182、216 行提到 `GameTools.execute` 的两处，改为指向 server 的脚本 tool / `WorldConsole.run_script`，不动任何代码）。
-评测：`evals/agent_short_goal_run/solver/runner/one.py`、`evals/agent_short_goal_run/dataset/build/pack.py`。
+评测：`evals/agent_goal_run/solver/runner/one.py`、`evals/agent_goal_run/dataset/build/pack.py`。
 测试：第三节列出的文件及新增用例所在文件。
 文档与脚本：D6 列出的各处，以及 v3 口径允许的 `docs/spec/**/*.md` 事实性短语；`CHANGELOG.md`（四段，+10 行左右，编号 481）。
 其他一律不动。

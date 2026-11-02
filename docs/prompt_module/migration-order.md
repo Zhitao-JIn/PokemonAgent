@@ -64,7 +64,7 @@
 ### CP6 world 与记忆收缩（只减不加）
 
 - 删除 world 与记忆对象上的旧字符串字段与全部 `render` / `index_line` / `signature` / `render_*`。
-- 同步消费方：`trace/render.py` 对 `status` 的使用；reviewer 为界面渲染 `index_line` 改为自管；decode eval 与真值数据集改比对结构；`choose_review` 改读 `cells`；`agent_short_goal_run` 里读 `option_details` 的规则改读结构化字段。
+- 同步消费方：`trace/render.py` 对 `status` 的使用；reviewer 为界面渲染 `index_line` 改为自管；decode eval 与真值数据集改比对结构；`choose_review` 改读 `cells`；`agent_goal_run` 里读 `option_details` 的规则改读结构化字段。
 - 删除 `memory/` 下的旧记忆文件。
 - `ActMemory` 内的快照副本去掉旧字段；`test_facts_dual_copy_parity` 改写其意图。
 - 验收：第六节读方清零检查；全量测试通过。

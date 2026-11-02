@@ -99,7 +99,7 @@ agent_goal_run 的 solver 在 run-one 子进程跑完后，把这条样本的项
 
 ### 1b.2 读账
 
-- 用现有 `evals/agent_short_goal_run/scorer/stream.py::RunStream.load(trace_root, run_id, branch, backend)`（local 与 langfuse 两种后端都支持，和 scorer 同一个读法），得到已按 `(ended_at, seq)` 排好、只含本次恢复执行线的 `ParsedEvent` 列表。
+- 用现有 `evals/agent_goal_run/scorer/stream.py::RunStream.load(trace_root, run_id, branch, backend)`（local 与 langfuse 两种后端都支持，和 scorer 同一个读法），得到已按 `(ended_at, seq)` 排好、只含本次恢复执行线的 `ParsedEvent` 列表。
 - 不直接读 json 文件（原型那样只是为了验证）。
 
 ### 1b.3 事件映射
@@ -151,7 +151,7 @@ evals/dataset/<名>/
 └── v1/ v2/ …        冻结文件；冻结后不改，要改出新版本
 ```
 
-> 例外（2026-10-15）：agent_short_goal_run v1 的 `knowledge_battle_pokemon_switch.check_id` 已补（CHANGELOG 459），为冻结后唯一一次单字段修改。
+> 例外（2026-10-15）：agent_goal_run v1 的 `knowledge_battle_pokemon_switch.check_id` 已补（CHANGELOG 459），为冻结后唯一一次单字段修改。
 
 **契约**：
 

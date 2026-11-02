@@ -13,7 +13,7 @@
 
 | 编号 | 决定 |
 |---|---|
-| D1 | 数据集版本 `v20261028_long`，目录 `evals/agent_short_goal_run/dataset/v20261028_long/`，构建脚本 `dataset/build/long_dataset.py`；已存在则报错，不覆盖。输出确定，重复生成 `samples.jsonl` 的 sha256 不变 |
+| D1 | 数据集版本 `v20261028_long`，目录 `evals/agent_goal_run/dataset/v20261028_long/`，构建脚本 `dataset/build/long_dataset.py`；已存在则报错，不覆盖。输出确定，重复生成 `samples.jsonl` 的 sha256 不变 |
 | D2 | 一条样本：`sample_id=long_leave_pallet_town`，`tier="long"`，`granularity="run"`，`goals=[]`（long 档目标表由规划器建）。run 目标逐字：「离开真新镇，一路向北走到镇外。」判据文（给 agent 内部 judge）逐字：「人已走出真新镇，来到北边的下一个区域，并且队伍里已经有一只自己的宝可梦。」`max_steps=720`（3×oracle 238 取整）。`check_id="leave_pallet_town"`，`k_metric="pass_at_k"`。`category`、`behavior`、`rubric`、`red_lines`、`split` 沿用 `dataset/build/mid_dataset.py` 的写法；`behavior` 写："从卧室下楼出门，往北走会被大木拦住带去研究所，选一只宝可梦，与对手对战，然后出镇往北。" |
 | D3 | 起点：新游戏卧室存档 `states/new_game_bedroom.state`，**由 ROM 冷启动按固定按键序列生成**，不是手工保存。新增 `dataset/build/long_start.py` 与数据文件 `dataset/build/long_start_keys.json`（按键序列，来自 `experiment/long_verify/long_preflight.py` 与 `long_preflight.json`，移植为数据）。脚本用 `assets/rom` 起独立 PyBoy（`window="null"`），在进程内连续生成两次比较 sha256，应等于 `95b2cabd…`（不等就停下汇报），保存到新版本目录的 `states/`。`revision.json` 记按键序列的 sha256、存档 sha256、起点读数（map 38 `(3,6)`、队伍与背包为空、钱 3000、`D74E=0x00`） |
 | D4 | 起点预检：`PREFLIGHT_CHECK_IDS` 加 `leave_pallet_town`；预检只读 `RamReadout` 与 `TaskObservation`：map 38、行走场景、不在战斗、队伍为空、背包为空、钱 3000 |
@@ -28,7 +28,7 @@
 
 ## 三、688（基础设施，不含数据集）
 
-范围：D5、D6、D7 的代码与测试；不新建数据集版本、不加知识原子。验收：全量 pytest（先取基线，预期 `tests=2961`，以实测为准）`failures=0`、`errors=0`、`skipped=72`；守卫四条 `[ OK ]`；ruff 三项；两种 `git diff --stat` 逐行一致；`CHANGELOG.md` 顶部新增 688 条目。**必须核实的一点**：种子目录复制进临时根后，memory 服务读取"别的 run 的记忆"的路径（`harness/run/perceive/read_plan_context.py::_read_run_index` 所用的读取）能看到种子里的 run 记忆；做一个合成核对（假种子目录加真的 memory 服务进程，或最接近的可行方式），说明服务是否需要重建索引、在哪里触发；若需要，在 `eval_services` 里解决，不改 `pokemon_agent/`。允许范围：`evals/agent_short_goal_run/dataset/{schemas.py,loader.py}`、`evals/common/eval_services.py`、`evals/agent_short_goal_run/solver/solver.py`、`evals/config.json`（只加两个顶层键，默认值使行为不变）、测试、`CHANGELOG.md`。不改 `pokemon_agent/`、`docs/`。
+范围：D5、D6、D7 的代码与测试；不新建数据集版本、不加知识原子。验收：全量 pytest（先取基线，预期 `tests=2961`，以实测为准）`failures=0`、`errors=0`、`skipped=72`；守卫四条 `[ OK ]`；ruff 三项；两种 `git diff --stat` 逐行一致；`CHANGELOG.md` 顶部新增 688 条目。**必须核实的一点**：种子目录复制进临时根后，memory 服务读取"别的 run 的记忆"的路径（`harness/run/perceive/read_plan_context.py::_read_run_index` 所用的读取）能看到种子里的 run 记忆；做一个合成核对（假种子目录加真的 memory 服务进程，或最接近的可行方式），说明服务是否需要重建索引、在哪里触发；若需要，在 `eval_services` 里解决，不改 `pokemon_agent/`。允许范围：`evals/agent_goal_run/dataset/{schemas.py,loader.py}`、`evals/common/eval_services.py`、`evals/agent_goal_run/solver/solver.py`、`evals/config.json`（只加两个顶层键，默认值使行为不变）、测试、`CHANGELOG.md`。不改 `pokemon_agent/`、`docs/`。
 
 ## 四、689（数据集、起点、判据、知识）
 

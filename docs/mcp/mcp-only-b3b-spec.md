@@ -17,12 +17,12 @@
 1. `evals/common/world_case.py::start_world` 直接 `PyBoyWorld(ROM, state_path=…)`、`reset`、再 `world.step([(key,1)], settle=True)` 按开跑前的键；`stop_world` 直接 `world._pyboy.stop(save=False)`。调用方：`world_script_execute/solver.py`、`dataset/frames/build/freeze.py`、`terrain.py`。`decode/solver.py`、`dataset/frames/snapshot.py` 只用其中的 `ROM` 路径常量（不起世界），不受影响。
 2. `world_script_execute/solver.py::run_case` 用 `run_script_by_name(WorldConsoleAdapter(world), 脚本名, 参数)` 在进程内跑脚本，得到 `ScriptResult(ok, code, data, events)`。world server 对每个脚本有**同名 tool**，返回信封：`{"ok": code=="ok", "code": …, "data": {"ok": 脚本语义成败, "code": …, **脚本 data, "calls": […]}, "events": […]}`；脚本失败码**不**抛异常（信封照回），只有 server 侧异常才成 `McpToolError`。
 3. `WorldMcpTool.execute` 带掩码前置断言（动作须在本帧动作空间内且脚本条目 enabled）。评测的「开跑前按键」「直接调脚本（含故意在不合适场合调用）」不应受这条约束——它们没有 `observation`，也不是 harness 的决策。
-4. 租约：变更类 tool 的 `client_id` 默认 `harness-<pid>`；`world_script_execute` 每例一个子进程（300 秒墙钟杀进程），`agent_short_goal_run` 每样本一个子进程（超时杀进程）。子进程被杀不会归还租约 → 下一个子进程（不同 pid）被 `rejected`。
-5. `run_one`（`agent_short_goal_run/solver/runner/one.py`）：起点存档由 `restore_run` 恢复——它依次 `memory.restore_memory(存档)`、`game.reset(…)`、`game.load_state(存档里的 world.state)`，**不依赖 server 启动时的 `--state-file`**，也不依赖 memory server 的既有内容（`restore` 以 zip 为准，zip 里没有的记录会从库里删掉）。所以 `run_one` 自身无需新增起点逻辑。
+4. 租约：变更类 tool 的 `client_id` 默认 `harness-<pid>`；`world_script_execute` 每例一个子进程（300 秒墙钟杀进程），`agent_goal_run` 每样本一个子进程（超时杀进程）。子进程被杀不会归还租约 → 下一个子进程（不同 pid）被 `rejected`。
+5. `run_one`（`agent_goal_run/solver/runner/one.py`）：起点存档由 `restore_run` 恢复——它依次 `memory.restore_memory(存档)`、`game.reset(…)`、`game.load_state(存档里的 world.state)`，**不依赖 server 启动时的 `--state-file`**，也不依赖 memory server 的既有内容（`restore` 以 zip 为准，zip 里没有的记录会从库里删掉）。所以 `run_one` 自身无需新增起点逻辑。
 6. `pack.py` 现在两个入口首行 `raise NotImplementedError`（批 ②b 加的保护）。`pack_one` 用 `build_real(...)` 拿到 `(harness, game)`，`harness.run(run_id, [task], checkpoint_only=True)`；harness 每个 run 开头 `game.reset`（批 ③a 起可带起点）。pack 的记忆来自 memory server：若 server 里有之前样本的记忆，打出的快照就会混进去。
 7. `memory_store_recall/solver.py::run_memory` 用 `MemoryTool.build(memory_root=<临时目录>)`；现在 `MemoryTool.build` 已要求 `memory_server_url`，该文件在基线上**已经不可运行**。它的「每次一个隔离库」要改成：server 是共享的，开跑前把 server 清空。
 8. 清空 memory server 的办法：`restore_memory` 用**空 zip**（以 zip 为准 ⇒ 全删）。需要 server 带 `--enable-admin`；`/health` 里有 `admin` 字段。
-9. 旋钮管线：`knowledge` / `speed` / `watch` 出现在 `evals/config.json`、`evals/runconfig.py::REQUIRED_KEYS`、`agent_short_goal_run/{task.py,solver/solver.py,solver/worker.py,solver/record.py,solver/runner/one.py}` 以及相关测试；`one.py` 里 `ROM`、`KNOWLEDGE_DIR` 两个常量随之失效。
+9. 旋钮管线：`knowledge` / `speed` / `watch` 出现在 `evals/config.json`、`evals/runconfig.py::REQUIRED_KEYS`、`agent_goal_run/{task.py,solver/solver.py,solver/worker.py,solver/record.py,solver/runner/one.py}` 以及相关测试；`one.py` 里 `ROM`、`KNOWLEDGE_DIR` 两个常量随之失效。
 
 ## 二、决定表
 
@@ -63,7 +63,7 @@
 
 **D8 `clear_memory(tool)`**（放 `evals/common/memory_server.py`，`pack.py` 与 `memory_store_recall` 共用）：在临时目录写一个**空 zip**（合法 zip、零条目），调用 `tool.restore_memory(FromHarnessToMemoryToolRestoreMemoryReq(archive=<路径>))`；清理临时目录。前置条件：server 带 `--enable-admin`（否则 restore 被拒，错误向上传递）。后置条件：之后任一 `recall` 无记录。
 
-**D9 `agent_short_goal_run` 删旋钮**：
+**D9 `agent_goal_run` 删旋钮**：
 - 删 `knowledge`：`config.json`、`runconfig.REQUIRED_KEYS`、`task.py` 形参与 `baseline_context.json` 与 metadata、`solver.py` 形参、`worker.py` 透传、`record.py::RunOneRequest.knowledge`、`one.py::run_one` 形参、`knowledge` 拷贝块、`KNOWLEDGE_DIR` 常量及不再使用的 `shutil` import。
 - 删 `speed`：同上全链路；`one.py` 中 `ROM` 常量若无他处引用一并删除（先全仓搜索）。
 - 删 `watch`：`config.json`、`REQUIRED_KEYS`、`worker.py` 的 `load_config().get("watch")` 与 `one.py::run_one` 形参及注释。
@@ -86,7 +86,7 @@
 6. **D6**：`pack_one` 的顺序用假的 `build_real` / `MemoryTool` / `clear_memory` 记录：`clear_memory` 先于 `build_real`；`use_start_state(<state 路径>)` 先于 `harness.run`；哈希对不上仍抛 `ValueError` 且上述都没发生。两个入口不再抛 `NotImplementedError`。
 7. **D7**：缺 memory 地址 → `McpTransportError`；`health["admin"]` 为 `False` → `McpTransportError`。
 8. **D8**：in-memory memory server 带 admin：先 `memorize` 若干条，`clear_memory` 后按同条件 `recall` 为空；不带 admin 的 server → 错误向上传递。
-9. **D9**：`REQUIRED_KEYS` 与 `config.json` 都不再含 `knowledge` / `speed` / `watch`，且两者键集合一致；`RunOneRequest` 无 `knowledge`/`speed`；`agent_short_goal_run` / `run_one_solver` / `run_one` 的签名里无这三项（用 `inspect.signature`）。现有测试里引用这三项的（`tests/evals/agent_short_goal_run/*`）同步改，改法记入汇报。
+9. **D9**：`REQUIRED_KEYS` 与 `config.json` 都不再含 `knowledge` / `speed` / `watch`，且两者键集合一致；`RunOneRequest` 无 `knowledge`/`speed`；`agent_goal_run` / `run_one_solver` / `run_one` 的签名里无这三项（用 `inspect.signature`）。现有测试里引用这三项的（`tests/evals/agent_goal_run/*`）同步改，改法记入汇报。
 10. **破坏验证**（执行方做，汇报，每次恢复）：①去掉 `pack_one` 里 `use_start_state` 调用 → 测试 6 须失败；②去掉 `pack_one` 里 `clear_memory` → 测试 6 须失败；③去掉 `stop_world` 里 `release_lease` → 测试 2 须失败；④把 `call_script` 的 `client_id` 去掉 → 测试 1 须失败。
 
 ## 四、允许改动的文件

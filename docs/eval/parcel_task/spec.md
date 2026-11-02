@@ -16,7 +16,7 @@
 
 ## 二、判据 `parcel_delivered`（设计侧给出初稿，实验后定稿）
 
-放在 `evals/agent_short_goal_run/scorer/rules/long.py`（与 `leave_pallet_town` 同模块），登记并配正反例，只读账本与内存读数、不读规划器输出：
+放在 `evals/agent_goal_run/scorer/rules/long.py`（与 `leave_pallet_town` 同模块），登记并配正反例，只读账本与内存读数、不读规划器输出：
 
 - **unjudgeable**：起点帧（带内存读数的第一帧）地图不是 42，或背包里已经有 item 70，或没有内存读数；
 - **pass**：存在帧 i_a（背包里 item 70 的数量 ≥ 1）、之后存在帧 i_d（i_d > i_a，item 70 数量为 0）且**交付事件位翻转**（以实验确定的位为准），并且在 i_a 与 i_d 之间到过地图 40；
@@ -32,7 +32,7 @@
 | 编号 | 决定 |
 |---|---|
 | E1 | 实验脚本放 `experiment/parcel_probe/`（不入库），**只读起点存档**：起点从 698 生成的 `viridian_mart_clerk_prompt.state` 取（路径：主仓库 `experiment/oracle_out/`；若不存在，用 698 的 oracle 包重新生成并核对哈希 `b97f2c8d5f1b374eb2a67b6b56ee9a086b9cba171eb5aea51c78620345948f03`） |
-| E2 | oracle 与判据入库：`evals/agent_short_goal_run/oracle/long_parcel.py`（新）、`scorer/rules/long.py`（追加 `parcel_delivered`）、预检函数放 `dataset/build/preconditions.py`（只写函数，不接入集合）、新增测试 |
+| E2 | oracle 与判据入库：`evals/agent_goal_run/oracle/long_parcel.py`（新）、`scorer/rules/long.py`（追加 `parcel_delivered`）、预检函数放 `dataset/build/preconditions.py`（只写函数，不接入集合）、新增测试 |
 | E3 | 确定性：oracle 两次运行（含空转帧采样 0、7、13、29、53）步数、里程碑、终局读数一致；不一致就停下汇报 |
 | E4 | 允许范围：上面 E2 列的文件与 `CHANGELOG.md`；允许启动模拟器；不调用任何模型；不改数据集、`pokemon_agent/`、`docs/` |
 | E5 | 验收：先取基线（预期 `tests=2968`，以实测为准）；最终同口径；守卫四条 `[ OK ]`；ruff 三项；两种 `git diff --stat` 逐行一致；CHANGELOG 708 条目；汇报含逐句文本、事件位差分表、异常路径结果、oracle 的步数与里程碑、判据的正反例清单 |

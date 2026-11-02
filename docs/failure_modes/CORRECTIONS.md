@@ -45,3 +45,5 @@
 - FM-061 动作空间补充 dynamic_return、目标地图和未知目标的语义；choose 渲染定向测试通过，尚无真实模型对照。
 
 - FM-061 换图冒烟 1 task × 3 time：1 次通过、2 次 run 时间耗尽；三次仍重复选择 (13,5) 门，室内动态出口解析生效。尚无单变量对照。
+
+- FM-061 门导航修正：`walk_to` 门分支改用专用码 `exit_required`（指引字段 `message`→`reason`）；脚本说明改为“直接返回、不走近不进入”；`memory_records` v6 与 `decide_action` v13 不再渲染导航脚本的逐键观察。600s 单次 4 次 `exit_required` 转 3 次 `exit_map`（误入 BLUES_HOUSE 后纠正，墙钟耗尽）；900s 单次 25 动作、1→12→0→40、2 次全部转 `exit_map`、`goal_done` 且无错误。单次不构成成功率；`run_end.succeeded=0` 与 judge `achieved` 不一致另案。

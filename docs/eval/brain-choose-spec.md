@@ -19,7 +19,7 @@
 | D5 | 标注：规则预标 + 人工全审；脚本 matcher 全部人工标；`label_source` 记最终来源 | §三 |
 | D6 | v1 四类场合：`walk`、`dialog`、`start_menu`、`battle_menu`，各 8–10 条，共约 35 条；难点标签不设配额 | §三 |
 | D7 | 录制器放 `evals/common/recorder.py`（`brain_judge` 以后也可复用）；采集入口放 `evals/brain_choose/dataset/build/collect.py`，只在人工运行时装配，生产路径不变 | §三 |
-| D8 | 不做执行验证；不依赖 `agent_short_goal_run` 的旧存档 | §八 |
+| D8 | 不做执行验证；不依赖 `agent_goal_run` 的旧存档 | §八 |
 | D9 | 模型缺省取 `evals/config.json` 的 `models.text_model`，`--text-model` 覆盖；缺键即报错（沿用 `runconfig` 约定） | §二 |
 
 ---
@@ -137,10 +137,10 @@ python -m evals.brain_choose [--text-model M] [--scene S]... [--tag T]... [--cas
 ### 3.2 B 路：自跑采集（用户本机）
 
 - 录制器 `evals/common/recorder.py`：`RecordingChooser(inner: ChoosePort, out_dir)` 实现 `ChoosePort`；每次 `choose` 调用：① 把请求信封 JSON 写入 `out_dir/<序号>.request.json` ② 转发给 `inner` ③ 把响应或异常摘要写入 `<序号>.response.json`；返回值与异常原样透传，不改任何行为。
-- 采集入口 `dataset/build/collect.py`：`python -m evals.brain_choose.dataset.build.collect --state <.state> --goal <目标> --criteria <判据> --steps N --out <目录>`。装配沿用 `evals.agent_short_goal_run.dataset.build.pack` 里 `build_real(ROM, state, ...)` 的方式，只把 task 层的 `chooser` 换成 `RecordingChooser`；跑 N 步或目标完成即停。需要 PyBoy 与 ROM，**由用户本机运行**，且串行（一次一个模拟器）。
+- 采集入口 `dataset/build/collect.py`：`python -m evals.brain_choose.dataset.build.collect --state <.state> --goal <目标> --criteria <判据> --steps N --out <目录>`。装配沿用 `evals.agent_goal_run.dataset.build.pack` 里 `build_real(ROM, state, ...)` 的方式，只把 task 层的 `chooser` 换成 `RecordingChooser`；跑 N 步或目标完成即停。需要 PyBoy 与 ROM，**由用户本机运行**，且串行（一次一个模拟器）。
 - 采集出来的是**原始现场**，不是数据集；经 §3.3 标注后才冻结进 `v1/`。
 - **前置：掩码已统一到 world**（CHANGELOG 442）：进程内路径的动作空间也由 `compute_action_space` 产出，采集录下的 `request.space` 的 `mask` 已含全部按键，无需另行重算。
-- 起点 `.state` 来源：`evals/dataset/world_script_execute/v1/states/` 或 `evals/agent_short_goal_run/dataset/v1/states/` 下的原始 `.state`；**不使用**其中的 `archives/`（旧存档当前被拒载）。
+- 起点 `.state` 来源：`evals/dataset/world_script_execute/v1/states/` 或 `evals/agent_goal_run/dataset/v1/states/` 下的原始 `.state`；**不使用**其中的 `archives/`（旧存档当前被拒载）。
 
 ### 3.3 标注（`dataset/build/label.py`）
 
@@ -238,7 +238,7 @@ evals/common/recorder.py
 - 不做执行验证（把所选动作在模拟器上真跑一遍）；不引入 LLM 判分。
 - 不改 prompt、brain、world 的任何生产代码。
 - 不覆盖 v1 之外的场合（商店、背包、PC、队伍、起名、学招、战斗文字等）。
-- 不修复 `agent_short_goal_run` 的旧存档；不依赖其 `archives/`。
+- 不修复 `agent_goal_run` 的旧存档；不依赖其 `archives/`。
 - 不迁移或改动别的任务。
 
 ---

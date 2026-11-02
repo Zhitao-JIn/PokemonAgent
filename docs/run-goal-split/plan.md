@@ -27,7 +27,7 @@ CP1 可单独合入，不依赖 CP2；CP2 之前，评测入口仍带种子条�
 
 ## 任务允许改动的文件清单
 
-见 spec“文件改动清单（允许范围）”。与其他活跃分支的交集（2026-10-24 `overlap.py`）：`tune/e2e-overnight-3` 改了 `evals/agent_short_goal_run/scorer/rules/catch.py` 与 `CHANGELOG.md`；本任务不碰 `catch.py`，`CHANGELOG.md` 为共享文件（顶部插入，按编号保留两边）。`docs/audit-r1` 只与 CHANGELOG 共享。
+见 spec“文件改动清单（允许范围）”。与其他活跃分支的交集（2026-10-24 `overlap.py`）：`tune/e2e-overnight-3` 改了 `evals/agent_goal_run/scorer/rules/catch.py` 与 `CHANGELOG.md`；本任务不碰 `catch.py`，`CHANGELOG.md` 为共享文件（顶部插入，按编号保留两边）。`docs/audit-r1` 只与 CHANGELOG 共享。
 
 ## changelog 编号台账
 

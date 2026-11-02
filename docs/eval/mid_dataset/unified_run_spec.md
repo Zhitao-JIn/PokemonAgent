@@ -3,7 +3,7 @@
 ## 输入与参数来源
 
 短期和中期使用同一 `EvalSample`、`bridge.samples_to_dataset`、
-`agent_short_goal_run` 和 `_build_task`。通过 `version` 选择数据集，不复制执行入口。
+`agent_goal_run` 和 `_build_task`。通过 `version` 选择数据集，不复制执行入口。
 
 `evals/config.json` 提供模型、预算、timeout、times、times_parallelism 和 epochs。
 task 入口的显式参数覆盖同名设置；有效 timeout 同步进入 solver 与 baseline_context。

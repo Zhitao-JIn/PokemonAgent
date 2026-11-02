@@ -58,7 +58,7 @@ DeepSeek输入/输出：iter00为1,596,262/187,685，iter01为1,843,812/198,564�
 - 原始iter01日志SHA-256：`fe8fcb2f89c830439cfecb132d99e5d531b34d730e0bc9194281229b4539b071`。
 - 修复规则SHA-256：`c04a4474d74fb7f48cc6cfc46da7ccba7143c5c716a6fd22fea268a8e7383ed2`。
 - summarize_task v3 hash：`3b1357fc56992020df707111b422b6705cb69b9eacfff6856ba83094e4a299ca`（仅实验候选，不随本提交）。
-- pytest tests/evals/agent_short_goal_run/test_battle_results.py tests/evals/agent_short_goal_run/test_evals_checks.py：68项通过；新增6个回归用例。
+- pytest tests/evals/agent_goal_run/test_battle_results.py tests/evals/agent_goal_run/test_evals_checks.py：68项通过；新增6个回归用例。
 - 新模板泛化lint：60条样本文本、0命中；活动注册表22项校验通过。评分修复文件ruff check及format --check通过。
 
 本阶段按用户要求停在iter01之后，自动跟进已暂停；下一轮须用户单独启动，方向为缓存布局，最多5例并发。

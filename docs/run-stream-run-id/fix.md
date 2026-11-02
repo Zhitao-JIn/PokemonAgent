@@ -4,7 +4,7 @@
 
 ## 根因
 
-`evals/agent_short_goal_run/scorer/stream.py` 的 `RunStream.load`，local 后端读 `trace_root` 下全部事件（空 meta 全量），只按 `meta.branch` 过滤，没有按 `run_id` 过滤。langfuse 后端按 `(run_id, branch)` 寻址，不受影响。
+`evals/agent_goal_run/scorer/stream.py` 的 `RunStream.load`，local 后端读 `trace_root` 下全部事件（空 meta 全量），只按 `meta.branch` 过滤，没有按 `run_id` 过滤。langfuse 后端按 `(run_id, branch)` 寻址，不受影响。
 
 CHANGELOG 633 之后 run 粒度样本的取局口径是“本执行线全部局”（`run_episodes()`、`utils.target_episodes`），其注释与 spec 写的“`run_id` 已由 `load` 定死”对 local 后端不成立。eval 默认每个样本一个独立 trace 目录，平时不暴露；多个 run 共用一个目录时会串账。
 
@@ -19,7 +19,7 @@ CHANGELOG 633 之后 run 粒度样本的取局口径是“本执行线全部局�
 
 ## 允许改动的文件
 
-`evals/agent_short_goal_run/scorer/stream.py`、`evals/agent_short_goal_run/scorer/utils.py`、`tests/evals/agent_short_goal_run/` 下新增或修改的测试文件、`CHANGELOG.md`。
+`evals/agent_goal_run/scorer/stream.py`、`evals/agent_goal_run/scorer/utils.py`、`tests/evals/agent_goal_run/` 下新增或修改的测试文件、`CHANGELOG.md`。
 
 ## 非目标
 

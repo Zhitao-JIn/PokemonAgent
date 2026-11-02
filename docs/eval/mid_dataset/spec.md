@@ -12,7 +12,7 @@
 
 | 编号 | 决定 |
 |---|---|
-| D1 | 目录 `evals/agent_short_goal_run/dataset/v20261028_mid/`；已存在则报错，不覆盖。构建脚本 `dataset/build/mid_dataset.py` 加数据文件 `dataset/build/mid_goals.json`（把本文第三节目标表原样写成数据，字节固定）。输出确定，重复生成 `samples.jsonl` 的 sha256 不变 |
+| D1 | 目录 `evals/agent_goal_run/dataset/v20261028_mid/`；已存在则报错，不覆盖。构建脚本 `dataset/build/mid_dataset.py` 加数据文件 `dataset/build/mid_goals.json`（把本文第三节目标表原样写成数据，字节固定）。输出确定，重复生成 `samples.jsonl` 的 sha256 不变 |
 | D2 | 样本 5 条，`sample_id`：`mid_walk_to_pallet`、`mid_heal_buy_return`、`mid_catch_then_heal`、`mid_customers_hint_buy`、`mid_cure_poison_budget`；`granularity="run"`、`tier="mid"`；样本的目标文 = 本文第三节"run 目标"；`goals` = 第三节目标表（每条 `goal`、判据文、`max_steps` = 建议 task 数，不带 `tasks`）；`check_id` 为第三节对应的新 id |
 | D3 | 起点：M1、M4 用原存档原样（`knowledge_pokemon_center_enter`、`knowledge_shop_interaction`）；M2、M3、M5 为派生存档（第四节）。新目录 `states/` 只放本版本用到的存档（原样的两份加派生的三份），每个文件记 sha256 |
 | D4 | 派生由 `dataset/build/mid_starts.py` 在独立模拟器里读原存档、改指定 RAM、另存（沿用 `injured_start.py` 的写法，目标已存在则拒绝覆盖）；`revision.json` 记每个文件的来源存档 sha256、被改地址与改前改后值、派生存档 sha256 |
@@ -21,7 +21,7 @@
 | D7 | 起点预检：`dataset/build/preconditions.py` 为每个新 `check_id` 加起点预检（见第五节），并导出一个常量 `PREFLIGHT_CHECK_IDS`（现有的 `party_healed`、`shop_cancelled` 加五个新 id）；评测入口 `solver/runner/one.py` 现在用写死的两元素集合决定哪些样本执行 reset、感知与 `validate_start`，**改为使用这个常量**（行为对旧两个 id 不变）。预检在评测运行时执行（要起模拟器），不在 `loader.check` 里；构建时由构建脚本另外用同一个函数对 5 个起点各验一次 |
 | D8 | `rubric.json` 原样复制父版本；`coverage.md` 新写：每样本一行（sample_id、tier、episode 数、check_id、起点文件、oracle_steps、预算） |
 | D9 | **知识库新增一条**（只服务 M1）：新建一份知识源与对应原子，机制与现有 12 条一致（先 `git grep -n "items_and_pickups.md"` 看现有原子怎么由源文件生成、`metadata.source` 与 `topic` 怎么取）。主题 `map_connections`，正文见第六节，逐字使用。`index.json`、`vectors.jsonl` 是被忽略的派生缓存，不提交 |
-| D10 | 机械判据（684）：五个新 `check_id` 的规则放 `scorer/rules/`，沿用现有规则的结构与"每条规则至少一个正例一个反例"的测试约定（`tests/evals/agent_short_goal_run/test_evals_checks.py` 的现有约束）；判据读逐键观察序列，逻辑以 intent 第五节各任务的"机械判据"为准，取值以第三节为准 |
+| D10 | 机械判据（684）：五个新 `check_id` 的规则放 `scorer/rules/`，沿用现有规则的结构与"每条规则至少一个正例一个反例"的测试约定（`tests/evals/agent_goal_run/test_evals_checks.py` 的现有约束）；判据读逐键观察序列，逻辑以 intent 第五节各任务的"机械判据"为准，取值以第三节为准 |
 | D11 | 测试：全部用合成数据，不读真实数据集内容并断言；真实数据的核对只在生成后做一次（第七节），不写成常驻测试 |
 | D12 | 本任务**允许启动模拟器**（只用于生成派生存档与起点预检）；不调用真实模型；不改 `pokemon_agent/`；不改父版本与其他数据集版本 |
 
@@ -75,7 +75,7 @@
 
 1. 5 条样本逐字段核对：`tier`、`goals`、`check_id`、`max_steps`、起点文件、与第二、三节一致；`goals[i]` 都不带 `tasks`。
 2. 起点文件 sha256 与 `revision.json` 一致；M2、M5 与第四节给出的实验值比对；M3 的己方 HP 行为 12/25。
-3. `loader.load` 得 5 条；`validate_tiers` 与 `loader.check` 通过（含起点预检）；`run_arguments` 对 5 条都给出冻结的目标表且两个冻结开关按 mid 档设置（`tests/evals/agent_short_goal_run/test_tier_runner.py` 里 mid 档的期望是依据）。
+3. `loader.load` 得 5 条；`validate_tiers` 与 `loader.check` 通过（含起点预检）；`run_arguments` 对 5 条都给出冻结的目标表且两个冻结开关按 mid 档设置（`tests/evals/agent_goal_run/test_tier_runner.py` 里 mid 档的期望是依据）。
 4. 重复运行 `samples.jsonl` sha256 不变；知识条目生成后，现有关于知识库的测试仍全部通过。
 
 ## 八、验收（683）
@@ -94,11 +94,11 @@
 
 ### 10.1 约定
 
-1. 规则放 `evals/agent_short_goal_run/scorer/rules/` 下，导入即登记（沿用 `@rule("<check_id>")`、`CheckVerdict`、`utils.passed/failed/unjudgeable/first_match/target_frames/with_ram` 的写法；先读 `rules/center.py`、`rules/shop.py`、`rules/catch.py`、`rules/movement.py`、`scorer/npc_interactions.py`、`scorer/action_observations.py` 看现有判据怎么读帧、怎么读脚本内逐键观察）。新增模块可以按主题拆（例如 `rules/walk.py`、`rules/mid.py`），并在 `rules/__init__.py` 里导入。
+1. 规则放 `evals/agent_goal_run/scorer/rules/` 下，导入即登记（沿用 `@rule("<check_id>")`、`CheckVerdict`、`utils.passed/failed/unjudgeable/first_match/target_frames/with_ram` 的写法；先读 `rules/center.py`、`rules/shop.py`、`rules/catch.py`、`rules/movement.py`、`scorer/npc_interactions.py`、`scorer/action_observations.py` 看现有判据怎么读帧、怎么读脚本内逐键观察）。新增模块可以按主题拆（例如 `rules/walk.py`、`rules/mid.py`），并在 `rules/__init__.py` 里导入。
 2. 取证据的口径：run 粒度，整条执行线上的全部帧（`target_frames`）；内存读数（`ram`：队伍、背包、钱、是否在战斗、状态）永远可信；对话文字只认屏幕解码（`Frame.text` 或逐键观察里的 `dialog_text`），不认视觉；位置与地图来自内存。"第 i 帧先后"用账本时间序判。
 3. 物品编号不要硬写：用 `pokemon_agent.world.items` 里的 `item_id(名字)`（`tests/world/test_items.py` 有用法）。精灵球 `POKé BALL`、`POTION`、`ANTIDOTE`、`PARLYZ HEAL`、`BURN HEAL`，包裹是 item 70。
 4. 结论三态：`pass`、`fail`、`unjudgeable`（账不够判，包括开局条件不满足）。失败要写清是哪一类（reason 文字），证据放 `evidence`（帧 uuid）。
-5. 每条规则至少一个正例、一个反例，按现有约定登记（`tests/evals/agent_short_goal_run/test_evals_checks.py` 的"每条已登记规则有正反例"与"配置的数据集所有 check_id 都已登记且有正反例"两个现有约束必须继续通过；先读该文件，照它的登记方式给五条规则各加一对）。再写合成账本测试覆盖各失败分支，全用合成数据，不读真实数据集内容并断言。
+5. 每条规则至少一个正例、一个反例，按现有约定登记（`tests/evals/agent_goal_run/test_evals_checks.py` 的"每条已登记规则有正反例"与"配置的数据集所有 check_id 都已登记且有正反例"两个现有约束必须继续通过；先读该文件，照它的登记方式给五条规则各加一对）。再写合成账本测试覆盖各失败分支，全用合成数据，不读真实数据集内容并断言。
 
 ### 10.2 五条规则（`check_id` 与逻辑）
 
@@ -116,4 +116,4 @@
 
 - 起点先取基线（`tests=2920` 为 main 在 683 合入后的数，以实测为准）；最终 failures=0、errors=0、skipped=72；守卫四条 `[ OK ]`；ruff 三项；两种 `git diff --stat` 逐行一致；`CHANGELOG.md` 顶部新增 684 条目。
 - 汇报里列：每条规则的正反例与覆盖的失败分支；改过的已有测试断言（预期没有）；如发现 `_ball_result` 之类的现有函数需要重构才能复用，说明做了什么、有没有改变原行为（现有测试必须仍过）。
-- 允许范围：`evals/agent_short_goal_run/scorer/rules/` 下的新增与 `rules/catch.py` 的最小重构（对外复用的函数用公开名字，不要把带下划线的私有名放进 `__all__`）、`rules/__init__.py`、`scorer/utils.py`（只许加小工具）、新增与登记正反例所需的测试文件及 `test_evals_checks.py`（只许追加）、`CHANGELOG.md`。不改数据集、`pokemon_agent/`、`docs/`。不启动模拟器，不调用真实模型。
+- 允许范围：`evals/agent_goal_run/scorer/rules/` 下的新增与 `rules/catch.py` 的最小重构（对外复用的函数用公开名字，不要把带下划线的私有名放进 `__all__`）、`rules/__init__.py`、`scorer/utils.py`（只许加小工具）、新增与登记正反例所需的测试文件及 `test_evals_checks.py`（只许追加）、`CHANGELOG.md`。不改数据集、`pokemon_agent/`、`docs/`。不启动模拟器，不调用真实模型。

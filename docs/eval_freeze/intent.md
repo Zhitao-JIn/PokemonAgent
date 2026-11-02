@@ -11,7 +11,7 @@
 ## 二、为什么
 
 1. 三档任务各考一层记忆与规划（短期：choose 与 task 记忆；中期：plan·L1、episode 索引；长期：plan·L0）。规划层不冻结，下层的成败会被上层随机拆法污染，且 episode 边界无法预先钉死，"跨 episode 证据"只能事后统计。
-2. 现状：`new_run` 的 `goals` 参数可以带初始目标表，但每个 episode 结束后 `plan_run` 仍会调用 planner，可以重开、新增、放弃目标；`plan_episode` 每轮都会调用 decomposer，且 episode 入口没有任何地方能带 task 表。评测入口 `evals/agent_short_goal_run/solver/runner/one.py` 现在传空目标表，目标全由 planner 建。
+2. 现状：`new_run` 的 `goals` 参数可以带初始目标表，但每个 episode 结束后 `plan_run` 仍会调用 planner，可以重开、新增、放弃目标；`plan_episode` 每轮都会调用 decomposer，且 episode 入口没有任何地方能带 task 表。评测入口 `evals/agent_goal_run/solver/runner/one.py` 现在传空目标表，目标全由 planner 建。
 
 ## 三、做什么
 

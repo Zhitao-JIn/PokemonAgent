@@ -223,7 +223,7 @@ EpisodeMemory(episode_id="r1-ep2", goal="走到门口并进去", termination="go
 - `state_schema_hash` 是 `RunState` / `EpisodeRunState` / `TaskState` 三个模型 JSON Schema 的哈希，嵌套模型加字段即变。探针：仅给 `EpisodeMemory` 加首末帧即 `4f1cac6fcc7216d5 → 9cdad311e4226c69`。本项目会多次改变它（`EpisodeMemory`、`PlanContext`、`ep_ctx`、`EpisodeInput`、`TaskInput`）。
 - **基线哈希（v1.3）**：`4f1cac6fcc7216d5` 是 `352af88` 时的实测值；MCP-only 没有改三个状态模型，预计不变，但 v1.3 未复测。CP1 起点（改动前）由执行方在项目 venv 实测并汇报，之后的『实测哈希』以它为参照。
 - 每个检查点完工时执行方汇报实测哈希；中间态的存档不可加载（评测是真实模型运行，不在 CI 内），**存档只在最后一个检查点重打一次**。
-- 重打命令（remove-vision 用过）：`python -m evals.agent_short_goal_run.dataset.build.pack`（20 份 v1 存档，`world.state` 的 sha256 必须逐项不变，不再被引用的旧记忆快照 zip 用 `git rm` 删除）。该命令可能需要 ROM / 模拟器，由用户在本机执行并确认；执行方不跑。CP8 同时由用户清空本机开发用记忆库里没有 `run_goal` 的旧 episode（Q8：直接删，不做兼容、不回填）；清空可用管理面空 zip 还原，评测的 `clear_memory` 就是这个做法。
+- 重打命令（remove-vision 用过）：`python -m evals.agent_goal_run.dataset.build.pack`（20 份 v1 存档，`world.state` 的 sha256 必须逐项不变，不再被引用的旧记忆快照 zip 用 `git rm` 删除）。该命令可能需要 ROM / 模拟器，由用户在本机执行并确认；执行方不跑。CP8 同时由用户清空本机开发用记忆库里没有 `run_goal` 的旧 episode（Q8：直接删，不做兼容、不回填）；清空可用管理面空 zip 还原，评测的 `clear_memory` 就是这个做法。
 
 ### D14 与 reviewer 的衔接
 
@@ -323,7 +323,7 @@ EpisodeMemory(episode_id="r1-ep2", goal="走到门口并进去", termination="go
 ## 六、验证方式
 
 - 全部自动测试不连网、不调真实模型、不用模拟器。每个检查点汇报前：全量 `pytest`、`ruff check`、`ruff format --check` 全绿；破坏验证按核对点做。
-- 真实运行：本项目**不需要**。CP8 的 `pack` 由用户在本机执行；之后用户可自行跑 `agent_short_goal_run` 观察效果（费用由用户确认，非验收条件）。
+- 真实运行：本项目**不需要**。CP8 的 `pack` 由用户在本机执行；之后用户可自行跑 `agent_goal_run` 观察效果（费用由用户确认，非验收条件）。
 - 每个检查点汇报实测 `state_schema_hash`。
 
 ## 七、停止条件（执行方遇到即停，不重试、不绕过）

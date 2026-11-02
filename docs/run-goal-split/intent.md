@@ -9,7 +9,7 @@
 ## 为什么做（证据）
 
 - 评测样本 `knowledge_shop_interaction`（要求与两位不同 NPC 对话）的 run 实际成功：run 级判定员以 `goal_done` 收尾，2/2 局完成。
-- 机械评分却返回 N（unjudgeable）：`evals/agent_short_goal_run/scorer/registry.py:45` 用 `stream.episodes_for(sample.sample_id)` 做闸门，`stream.py:158-164` 只精确匹配 `episode_start.goal_id`。planner 把原条目标为 abandoned 并新建 `plan-<run_id>-1/-2`，原样本 id 下没有局，判据没有运行。
+- 机械评分却返回 N（unjudgeable）：`evals/agent_goal_run/scorer/registry.py:45` 用 `stream.episodes_for(sample.sample_id)` 做闸门，`stream.py:158-164` 只精确匹配 `episode_start.goal_id`。planner 把原条目标为 abandoned 并新建 `plan-<run_id>-1/-2`，原样本 id 下没有局，判据没有运行。
 - 根因是建模：`pokemon_agent/harness/run/run_entry.py:114-119` 把同一个 `list[Task]` 既拼成 `run_goal`（`default_run_goal`，第 68-73 行），又包成 plan 第 0 行（`initial_plan`，第 60-65 行）。评测入口 `one.py:70` 没传 `run_goal`，`one.py:88` 又把 `task_id` 设成样本 id。
 - run goal 本身没被改动：`plan_run` 的返回值（`plan_run.py:311-317`）不含它，`review_and_judge` 也不写它；`abandoned` 只改 plan 条目的 `status` 与 `note`（`planning.py:34-37`）。
 - 数据集 140 条样本 `granularity` 全是 `run`，凡 planner 合法拆解都会触发同一问题。
@@ -35,7 +35,7 @@ run goal 表（跨 run，未来）→ 当前 run goal（run 内不可变）→ p
 
 ## 影响面
 
-评分器（`evals/agent_short_goal_run/scorer`）、run 入口与恢复路径（`harness/run`、`harness/checkpoint`）、评测入口（`one.py`）、`run_start` 账的 `run_goals` 变空列表时的渲染与读侧、ROADMAP。
+评分器（`evals/agent_goal_run/scorer`）、run 入口与恢复路径（`harness/run`、`harness/checkpoint`）、评测入口（`one.py`）、`run_start` 账的 `run_goals` 变空列表时的渲染与读侧、ROADMAP。
 
 ## 风险
 

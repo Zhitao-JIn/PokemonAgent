@@ -44,7 +44,7 @@ prompt新增run_plan v5、decompose v8、decide_action v7，基于原活动版�
 
 状态schema哈希会随Task字段说明及嵌套请求契约变化，仅影响harness运行中完整checkpoint的恢复；
 这些checkpoint继续由现有哈希保护拒绝不兼容加载，不绕过保护或自动迁移。
-agent_short_goal_run已于606取消评测起点打包，直接加载原始.state，不受此schema哈希影响，
+agent_goal_run已于606取消评测起点打包，直接加载原始.state，不受此schema哈希影响，
 无需重新打包或重采评测起点。本次没有恢复打包器或重打任何存档。旧付费结果保留为历史证据；
 修复后的成本与调用收益须另做匹配基线。
 

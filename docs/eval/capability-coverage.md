@@ -71,7 +71,7 @@
 ## 相关文件
 
 - `evals/config.json`：当前默认版本和评测运行配置。
-- `evals/agent_short_goal_run/dataset/`：短、中、长期样本、起点与版本记录。
+- `evals/agent_goal_run/dataset/`：短、中、长期样本、起点与版本记录。
 - `evals/memory_store_recall/v1/dataset.json`：记忆存取样本。
 - `docs/eval/tiers.md`：三档性质、冻结与干扰类型。
 - `docs/eval/datasets.md`：中期任务与已知局限；版本清单可能滞后，需对照实际文件。
