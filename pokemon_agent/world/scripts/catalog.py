@@ -51,7 +51,11 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
             ScriptParam(name="y", type="int"),
             ScriptParam(name="max_steps", type="int", default=200),
         ],
-        description="走到本图坐标 (x, y)（自动绕行，被挡/不收敛如实上报）。适合跨半张图的移动。",
+        description=(
+            "走到本图坐标 (x, y)，自动绕行并逐步重读地形。目标格为 NPC（N）时停在可达相邻格，"
+            "返回 adjacent_to_target、实际终点和目标格状态，不自动转向或对话，"
+            "也不跟踪移动 NPC。blocked 表示当前观测地形中无可用路线。"
+        ),
     ),
     ActionEntry(
         kind="script",
@@ -104,7 +108,10 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         params=[
             ScriptParam(name="timeout_s", type="int", default=10),
         ],
-        description="timeout_s 以整数秒计；不按键干等 transition 结束，离开时成功并返回新场景，超时如实上报。",
+        description=(
+            "timeout_s 以整数秒计；不按键干等 transition 结束，"
+            "离开时成功并返回新场景，超时如实上报。"
+        ),
     ),
     ActionEntry(
         kind="script",
@@ -114,7 +121,10 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
                 name="target_warp",
                 type="int",
                 default=-1,
-                description="先传 -1 获取本帧可见 D 门的坐标与索引（不移动、不列视野外门）；再按坐标选择索引调用",
+                description=(
+                    "先传 -1 获取本帧可见 D 门的坐标与索引（不移动、不列视野外门）；"
+                    "再按坐标选择索引调用"
+                ),
             )
         ],
         description=(

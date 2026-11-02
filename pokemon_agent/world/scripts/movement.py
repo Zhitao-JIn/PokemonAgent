@@ -102,11 +102,26 @@ def walk_to_adjacent(console: WorldConsole, direction: str) -> ScriptResult:
 # ---- walk_to ----
 
 
+def _walk_details(
+    console: WorldConsole, terrain: WalkingMap, target: tuple[int, int], steps: int
+) -> dict[str, Any]:
+    """返回请求坐标和实际终点，不将相邻停靠误写为到达原坐标。"""
+    here = console.pos()
+    return {
+        "target": {"x": target[0], "y": target[1]},
+        "target_cell": terrain.cells.get(target),
+        "reached_target": (here.x, here.y) == target,
+        "final_pos": _pos_dump(console),
+        "steps_used": steps,
+    }
+
+
 def walk_to(console: WorldConsole, x: int, y: int, max_steps: int = 200) -> ScriptResult:
     """按 RAM 地形自动寻路到本图目标；逐键更新视野并重规划。
 
-    BFS 可先远离目标绕障，视野外目标通过可达边界探索。墙/NPC/招牌不可作
-    落点；门只允许作为目标，台阶只按箭头跳跃。不可达返回 blocked；每次实际
+    BFS 可先远离目标绕障，视野外目标通过可达边界探索。NPC 目标停在可达相邻格，
+    返回 adjacent_to_target，不自动转向、交谈或跟踪移动对象；目标格空出后按原坐标寻路。
+    墙/招牌不可作落点；门只允许作为目标，台阶只按箭头跳跃。不可达返回 blocked；每次实际
     按键（含被挡或触发中断）消耗一步，达到 max_steps 返回 budget_exhausted。
     战斗、选项和换图沿原 field_policy 中断并保留事件。
     """
@@ -118,32 +133,38 @@ def walk_to(console: WorldConsole, x: int, y: int, max_steps: int = 200) -> Scri
         while True:
             here = console.pos()
             point = (here.x, here.y)
+            terrain.observe(console.terrain())
+            data = _walk_details(console, terrain, target, steps)
             if point == target:
-                return run.finish(
-                    ok=True, code="ok", extra={"final_pos": _pos_dump(console), "steps_used": steps}
-                )
+                return run.finish(ok=True, code="ok", extra=data)
+            if terrain.cells.get(target) == "N" and abs(point[0] - x) + abs(point[1] - y) == 1:
+                return run.finish(ok=True, code="adjacent_to_target", extra=data)
             if run.budget <= 0:
                 break
-            terrain.observe(console.terrain())
             button = terrain.next_button(point, target)
             if button is None:
                 return run.finish(
                     ok=False,
                     code="blocked",
-                    extra={"final_pos": _pos_dump(console), "steps_used": steps},
+                    extra={
+                        **data,
+                        "reason": "no_reachable_neighbor"
+                        if data["target_cell"] == "N"
+                        else "no_route_in_observed_terrain",
+                    },
                 )
             run.budget -= 1
             steps += 1
             if not run.press(button):
                 terrain.blocked.add((point, button))
     except Halt as halt:
-        data = {"final_pos": _pos_dump(console), "steps_used": steps}
+        data = _walk_details(console, terrain, target, steps)
         data.update(halt.extra)
         return run.finish(ok=halt.ok, code=halt.code, extra=data)
     return run.finish(
         ok=False,
         code="budget_exhausted",
-        extra={"final_pos": _pos_dump(console), "steps_used": steps},
+        extra=_walk_details(console, terrain, target, steps),
     )
 
 

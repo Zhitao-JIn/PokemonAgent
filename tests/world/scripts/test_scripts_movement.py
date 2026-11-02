@@ -97,6 +97,58 @@ def test_walk_to_straight_line() -> None:
     assert res.data["steps_used"] == 3
 
 
+def test_walk_to_npc_stops_adjacent_and_reports_actual_endpoint() -> None:
+    console = GridConsole(_rect(10, 5, 20, 15), start=(15, 8), npcs={(18, 8)})
+    result = walk_to(console, 18, 8)
+    assert result.ok and result.code == "adjacent_to_target"
+    assert (console.x, console.y) == (17, 8)
+    assert result.data["reached_target"] is False
+    assert result.data["target"] == {"x": 18, "y": 8}
+    assert result.data["target_cell"] == "N"
+    assert result.data["steps_used"] == 2
+
+
+def test_walk_to_already_adjacent_to_npc_does_not_press_keys() -> None:
+    console = GridConsole(_rect(10, 5, 20, 15), start=(17, 8), npcs={(18, 8)})
+    result = walk_to(console, 18, 8)
+    assert result.code == "adjacent_to_target"
+    assert console.presses == 0
+
+
+def test_walk_to_reports_when_no_npc_neighbor_is_reachable() -> None:
+    console = GridConsole({(15, 8), (18, 8)}, start=(15, 8), npcs={(18, 8)})
+    result = walk_to(console, 18, 8)
+    assert not result.ok and result.code == "blocked"
+    assert result.data["reason"] == "no_reachable_neighbor"
+    assert console.presses == 0
+
+
+def test_walk_to_rereads_npc_occupancy_during_navigation() -> None:
+    class MovingNpcConsole(GridConsole):
+        def press(self, key: str) -> None:
+            super().press(key)
+            self._npcs = {(18, 9)}
+
+    console = MovingNpcConsole(_rect(10, 5, 20, 15), start=(15, 8), npcs={(18, 8)})
+    result = walk_to(console, 18, 8)
+    assert result.ok and result.code == "ok"
+    assert result.data["reached_target"] is True
+    assert (console.x, console.y) == (18, 8)
+
+
+def test_walk_to_stops_adjacent_when_npc_moves_into_requested_cell() -> None:
+    class MovingNpcConsole(GridConsole):
+        def press(self, key: str) -> None:
+            super().press(key)
+            self._npcs = {(18, 8)}
+
+    console = MovingNpcConsole(_rect(10, 5, 20, 15), start=(15, 8), npcs={(18, 9)})
+    result = walk_to(console, 18, 8)
+    assert result.ok and result.code == "adjacent_to_target"
+    assert (console.x, console.y) == (17, 8)
+    assert result.data["reached_target"] is False
+
+
 def test_walk_to_detours_around_wall() -> None:
     walkable = _rect(10, 5, 20, 15) - {(15, 9)}  # 正南一堵墙
     console = GridConsole(walkable, start=(15, 8))

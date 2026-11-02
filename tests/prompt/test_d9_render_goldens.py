@@ -10,7 +10,7 @@ from .layout_examples import examples as planning_examples
 
 SNAPSHOTS = {
     "run_plan": "e3ea61ba49e82ff2a3f1529102d7c7372ed6a0016f6194d72140e31496a02b00",
-    "decompose": "7a385e99c2c4a6feb1ec815b3cc370a98fb0c0e7e80a39598cb6a9027f21b9c2",
+    "decompose": "6b19aa4db130049a335a70441165e6248f585eb1f01f7fd13eb0e69e7bd39b3a",
     "decide_action": "000bcf4a44e50c65455480cb2d4773b22448708ab7f31fa035b5903dff071bb0",
     "judge_task": "03ee87896594d63ca54090a65a5b6a7af57accd1d7d28c765b5d7e513d696a5c",
     "judge_episode": "4ac1a3f765faa7039b8d04dff532c0ad50f81c52b9357eb5cc472462f8119f92",

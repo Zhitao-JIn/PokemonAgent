@@ -1,0 +1,8 @@
+{
+  "task": "decompose",
+  "version": "v12",
+  "kind": "task",
+  "params": "DecomposeParams",
+  "reason": "动态对象坐标只作当前定位，task 以对象和交互结果表述，避免冻结过期站位",
+  "hash": "be0192dfab74f526b51fff4424c7962fedf25509903b0768feaab6a2bf12d0af"
+}

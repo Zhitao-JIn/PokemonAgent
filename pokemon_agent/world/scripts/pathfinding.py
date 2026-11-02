@@ -30,18 +30,21 @@ class WalkingMap:
     def next_button(self, start: Coordinate, target: Coordinate) -> str | None:
         """返回已知最短路的第一键；路径未知时走向可达探索边界。
 
-        目标已观测为障碍或所有已知可达区域均无出口时返回 None。
+        NPC 目标寻找可达相邻格；其他障碍目标或没有可达路线时返回 None。
         前置条件：调用方已合并当前位置的地形；start 不等于 target。
         """
         assert start in self.cells and start != target
-        if target in self.cells and self.cells[target] not in ".G@D":
+        npc_target = self.cells.get(target) == "N"
+        if target in self.cells and self.cells[target] not in ".G@D" and not npc_target:
             return None
         routes: dict[Coordinate, tuple[str, int]] = {start: ("", 0)}
         queue = deque([start])
         frontiers: list[Coordinate] = []
         while queue:
             here = queue.popleft()
-            if here == target:
+            if here == target or (
+                npc_target and abs(here[0] - target[0]) + abs(here[1] - target[1]) == 1
+            ):
                 return routes[here][0]
             if self._frontier(here):
                 frontiers.append(here)

@@ -25,6 +25,7 @@ class GridConsole:
         hidden_obstacles: set[tuple[int, int]] | None = None,
         ledges: dict[tuple[int, int], str] | None = None,
         warp_at: set[tuple[int, int]] | None = None,
+        npcs: set[tuple[int, int]] | None = None,
     ) -> None:
         self._walkable = walkable | (grass or set())
         self._grass = grass or set()
@@ -33,6 +34,7 @@ class GridConsole:
         self._hidden_obstacles = hidden_obstacles or set()
         self._ledges = ledges or {}
         self._warp_at = warp_at or set()
+        self._npcs = npcs or set()
         self.x, self.y = start
         self._facing = "south"
         self._map_id = map_id
@@ -49,7 +51,7 @@ class GridConsole:
             if self._ledges[nx, ny] != {"down": "v", "left": "<", "right": ">"}.get(key):
                 return
             nx, ny = nx + dx, ny + dy
-        if (nx, ny) in self._walkable and (nx, ny) not in self._hidden_obstacles:
+        if (nx, ny) in self._walkable and (nx, ny) not in self._hidden_obstacles | self._npcs:
             self.x, self.y = nx, ny
             if (nx, ny) in self._battle_at:
                 self._battle = True  # 踩进遇怪格：战斗标志立起（map_id 不动）
@@ -71,15 +73,19 @@ class GridConsole:
     def facing(self) -> str:
         return self._facing
 
-    def object_kind(self, x: int, y: int) -> str | None:  # noqa: ARG002
-        return None
+    def object_kind(self, x: int, y: int) -> str | None:
+        return "人" if (x, y) in self._npcs else None
 
     def is_grass(self, x: int, y: int) -> bool:
         return (x, y) in self._grass
 
     def terrain(self) -> TerrainMap:
         terrain = grid_terrain(self.pos(), self._walkable)
-        for (x, y), cell in {**self._ledges, **dict.fromkeys(self._warp_at, "D")}.items():
+        for (x, y), cell in {
+            **self._ledges,
+            **dict.fromkeys(self._warp_at, "D"),
+            **dict.fromkeys(self._npcs, "N"),
+        }.items():
             column, row = x - self.x + 4, y - self.y + 4
             if 0 <= column < 10 and 0 <= row < 9:
                 line = terrain.cells[row]
