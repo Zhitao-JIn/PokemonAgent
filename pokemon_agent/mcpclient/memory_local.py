@@ -18,6 +18,8 @@
 
 from __future__ import annotations
 
+import os
+
 from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
@@ -57,7 +59,9 @@ class MemoryTool:
 
         from pokemon_agent.mcpclient.client import McpClient, mcp_endpoint
 
-        client = McpClient(mcp_endpoint(memory_server_url))
+        space = os.environ.get("POKEMON_EVAL_MEMORY_SPACE")
+        headers = {"x-eval-space": space} if space else None
+        client = McpClient(mcp_endpoint(memory_server_url), headers=headers)
         client.start()
         return cls(MemoryMcpTool(client))
 

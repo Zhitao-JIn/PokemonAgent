@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from contextlib import ExitStack
 from pathlib import Path
 
 from inspect_ai.event import InfoEvent
@@ -25,6 +26,7 @@ from evals.agent_goal_run.solver.run_process import (
 from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.agent_goal_run.solver.transcript import replay_into_transcript
 from evals.common.budget import derive_sample_budget, sample_timeout
+from evals.common.shared_memory import current_shared_memory, shared_memory_service
 from evals.runconfig import load_config
 
 __all__ = [
@@ -73,6 +75,7 @@ async def _collect_times(
     budget: dict[str, int],
     times: int,
     ignore_initial_memory: bool,
+    shared_memory: tuple[str, str],
 ) -> list[RunAttemptResult]:
     """Schedule a task's isolated repetitions under its configured concurrency limit."""
 
@@ -88,7 +91,11 @@ async def _collect_times(
                 trace_backend=trace_backend,
                 version=version,
                 budget=budget,
-                service_options=_service_options(sample, version, ignore_initial_memory),
+                service_options={
+                    **_service_options(sample, version, ignore_initial_memory),
+                    "shared_memory_url": shared_memory[0],
+                    "shared_memory_secret": shared_memory[1],
+                },
             )
 
     return await asyncio.gather(*(run_limited(index) for index in range(1, times + 1)))
@@ -108,6 +115,7 @@ async def _solve_task(
     transcript: bool,
     ignore_initial_memory: bool,
     budget_config: dict[str, object] | None,
+    shared_memory: tuple[str, str],
 ) -> TaskState:
     """Collect all times, store their bundle, and optionally replay the trace transcript."""
     sample_id = str(state.metadata["sample_id"])
@@ -125,6 +133,7 @@ async def _solve_task(
         budget=derive_sample_budget(sample, limits),
         times=times,
         ignore_initial_memory=ignore_initial_memory,
+        shared_memory=shared_memory,
     )
     bundle = store_as(TaskRunBundle)
     bundle.sample_id, bundle.times, bundle.attempts = sample_id, times, attempts
@@ -180,20 +189,38 @@ def run_k_solver(
     async def solve(state: TaskState, generate: Generate) -> TaskState:
         del generate
         semaphore = asyncio.Semaphore(times_parallelism)
-        return await _solve_task(
-            state,
-            report_root=report_root,
-            semaphore=semaphore,
-            run_config_path=run_config_path,
-            models=models,
-            timeout=timeout,
-            times=times,
-            trace_backend=trace_backend,
-            version=version,
-            transcript=transcript,
-            ignore_initial_memory=ignore_initial_memory,
-            budget_config=budget_config,
+
+        async def run(shared_memory: tuple[str, str]) -> TaskState:
+            return await _solve_task(
+                state,
+                report_root=report_root,
+                semaphore=semaphore,
+                run_config_path=run_config_path,
+                models=models,
+                timeout=timeout,
+                times=times,
+                trace_backend=trace_backend,
+                version=version,
+                transcript=transcript,
+                ignore_initial_memory=ignore_initial_memory,
+                budget_config=budget_config,
+                shared_memory=shared_memory,
+            )
+
+        bound = current_shared_memory()
+        if bound is not None:
+            return await run(bound)
+        stack = ExitStack()
+        entering = asyncio.create_task(
+            asyncio.to_thread(stack.enter_context, shared_memory_service())
         )
+        try:
+            shared_memory = await asyncio.shield(entering)
+            return await run(shared_memory)
+        finally:
+            if not entering.done():
+                await asyncio.shield(entering)
+            await asyncio.shield(asyncio.to_thread(stack.close))
 
     return solve
 

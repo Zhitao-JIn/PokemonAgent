@@ -105,9 +105,16 @@ class McpClient:
         client.stop()
     """
 
-    def __init__(self, server_url: str, request_timeout: float = 120.0) -> None:
+    def __init__(
+        self,
+        server_url: str,
+        request_timeout: float = 120.0,
+        *,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         self._url = server_url
         self._timeout = request_timeout
+        self._headers = dict(headers) if headers else None
         self._loop: asyncio.AbstractEventLoop | None = None
         self._ready = threading.Event()
         self._thread: threading.Thread | None = None
@@ -173,7 +180,11 @@ class McpClient:
         from mcp.client.streamable_http import streamablehttp_client
 
         async with (
-            streamablehttp_client(self._url) as (read, write, _get_session_id),
+            streamablehttp_client(self._url, headers=self._headers) as (
+                read,
+                write,
+                _get_session_id,
+            ),
             ClientSession(read, write) as session,
         ):
             await session.initialize()
@@ -181,13 +192,13 @@ class McpClient:
                 tools = await session.list_tools()
                 return {"tools": [t.name for t in tools.tools]}
             result = await session.call_tool(name, arguments)
-            if preserve_result:
-                return result.model_dump(mode="json", by_alias=True, exclude_none=True)
-            if result.isError:
-                text = result.content[0].text if result.content else "tool error"
-                raise McpToolError(text)
-            if result.structuredContent is not None:
-                return dict(result.structuredContent)
-            if result.content and result.content[0].text:
-                return dict(json.loads(result.content[0].text))
-            raise McpTransportError("tool returned empty content")
+        if preserve_result:
+            return result.model_dump(mode="json", by_alias=True, exclude_none=True)
+        if result.isError:
+            text = result.content[0].text if result.content else "tool error"
+            raise McpToolError(text)
+        if result.structuredContent is not None:
+            return dict(result.structuredContent)
+        if result.content and result.content[0].text:
+            return dict(json.loads(result.content[0].text))
+        raise McpTransportError("tool returned empty content")

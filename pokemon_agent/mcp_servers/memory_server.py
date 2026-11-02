@@ -14,9 +14,13 @@ tool 函数体是薄壳：信封组装（`common.envelope`）+ 委托 `memory.re
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import os
 import threading
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, TypeVar
 from urllib.parse import urlsplit
 
 from mcp.server.fastmcp import FastMCP
@@ -30,6 +34,8 @@ from pokemon_agent.mcp_servers.common import (
     fail,
     health_payload,
 )
+from pokemon_agent.mcp_servers.eval_memory import EvalMemoryControl, SharedEmbedding, SharedReranker
+from pokemon_agent.mcp_servers.eval_spaces import EvalSpaces
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.settings import load_config, resolve_path
 
@@ -40,6 +46,8 @@ SERVICE_NAME = "pokemon-memory"
 
 _capability: MemoryCapability | None = None
 _lock = threading.Lock()
+_eval_control: EvalMemoryControl | None = None
+T = TypeVar("T")
 
 
 def start(capability: MemoryCapability) -> None:
@@ -55,6 +63,15 @@ def _cap() -> MemoryCapability:
     return _capability
 
 
+def _call(operation: Callable[[MemoryCapability], T]) -> T:
+    """在生产库或请求凭据指定的评测空间执行操作。"""
+    if _eval_control is None:
+        return operation(_cap())
+    request = mcp.get_context().request_context.request
+    token = request.headers.get("x-eval-space", "") if request is not None else ""
+    return _eval_control.spaces.call(token, operation)
+
+
 @mcp.tool()
 def recall(
     query: str,
@@ -63,7 +80,7 @@ def recall(
     """通过 query 在 knowledge 中语义检索；limit 为 null 时不截断。"""
     assert limit is None or limit > 0, f"limit must be > 0 or None, got {limit}"
     try:
-        items = _cap().recall(query=query, limit=limit)
+        items = _call(lambda cap: cap.recall(query=query, limit=limit))
     except AssertionError as exc:
         return fail("rejected", str(exc))
     return envelope(data={"items": items})
@@ -81,7 +98,7 @@ def memorize(records: list[dict[str, Any]]) -> dict[str, Any]:
     """
     try:
         with _lock:
-            result = _cap().memorize(records=records)
+            result = _call(lambda cap: cap.memorize(records=records))
     except AssertionError as exc:
         return fail("rejected", str(exc))
     return envelope(data={"stored": list(result), "existing": result.existing})
@@ -91,7 +108,7 @@ def memorize(records: list[dict[str, Any]]) -> dict[str, Any]:
 def index(scope: dict[str, str]) -> dict[str, Any]:
     """List direct memory children in one hierarchy scope."""
     try:
-        rows = _cap().index(scope)
+        rows = _call(lambda cap: cap.index(scope))
     except AssertionError as exc:
         return fail("rejected", str(exc))
     return envelope(data={"rows": rows})
@@ -100,7 +117,7 @@ def index(scope: dict[str, str]) -> dict[str, Any]:
 @mcp.tool()
 def expand(ids: list[str]) -> dict[str, Any]:
     """Expand memory UUIDs into complete recall-shaped records."""
-    items, missing = _cap().expand(ids)
+    items, missing = _call(lambda cap: cap.expand(ids))
     return envelope(data={"items": items, "missing": missing})
 
 
@@ -112,14 +129,29 @@ async def health(_request: Request) -> JSONResponse:
     （`mcpclient.assert_mcp_server_ready`）据此把半启动状态挡在 run 之前。
     """
     capability = _capability
-    return JSONResponse(
-        health_payload(
-            SERVICE_NAME,
-            ready=capability is not None,
-            root=str(capability.root) if capability is not None else None,
-            transport=MCP_PATH,
-        )
+    payload = health_payload(
+        SERVICE_NAME,
+        ready=capability is not None or _eval_control is not None,
+        root=str(capability.root) if capability is not None and _eval_control is None else None,
+        transport=MCP_PATH,
     )
+    if _eval_control is not None:
+        payload.update(eval_spaces_version=1, fingerprint=_eval_control.fingerprint)
+    return JSONResponse(payload)
+
+
+@mcp.custom_route("/eval/spaces", methods=["POST"])
+async def create_eval_space(request: Request) -> JSONResponse:
+    if _eval_control is None:
+        return JSONResponse({"error": "disabled"}, status_code=404)
+    return await _eval_control.create(request)
+
+
+@mcp.custom_route("/eval/spaces", methods=["DELETE"])
+async def close_eval_space(request: Request) -> JSONResponse:
+    if _eval_control is None:
+        return JSONResponse({"error": "disabled"}, status_code=404)
+    return await _eval_control.close(request)
 
 
 def _listen_address(url: str | None, host: str | None, port: int | None) -> tuple[str, int]:
@@ -132,6 +164,7 @@ def _listen_address(url: str | None, host: str | None, port: int | None) -> tupl
 
 def main() -> None:
     """命令行入口：解析参数 → 构造能力 → 起 Streamable HTTP 服务。"""
+    global _eval_control
     parser = argparse.ArgumentParser(description="pokemon memory MCP server")
     parser.add_argument(
         "--config", action="append", type=Path, help="覆盖 default.json 的配置文件，可重复，后者胜"
@@ -140,21 +173,38 @@ def main() -> None:
     parser.add_argument(
         "--port", type=int, default=None, help="覆盖配置里 memory_server_url 的端口"
     )
+    parser.add_argument("--eval-spaces", action="store_true")
     args = parser.parse_args()
 
     from pokemon_agent.memory import LocalEmbeddingProvider, LocalRerankerProvider
 
     app = load_config(args.config).config
     host, port = _listen_address(app.services.memory_server_url, args.host, args.port)
-    capability = MemoryCapability(
-        embedding_provider=LocalEmbeddingProvider(app.memory.embedding_model),
-        reranker_provider=LocalRerankerProvider(app.memory.reranker_model),
-        memory_root=resolve_path(app.paths, "memory"),
-        rrf_k=app.memory.rrf_k,
-        fuse_multiplier=app.memory.fuse_multiplier,
-        fuse_floor=app.memory.fuse_floor,
-    )
-    start(capability)
+    embedding = SharedEmbedding(LocalEmbeddingProvider(app.memory.embedding_model))
+    reranker = SharedReranker(LocalRerankerProvider(app.memory.reranker_model))
+
+    def make_capability(root: Path) -> MemoryCapability:
+        return MemoryCapability(
+            embedding_provider=embedding,
+            reranker_provider=reranker,
+            memory_root=root,
+            rrf_k=app.memory.rrf_k,
+            fuse_multiplier=app.memory.fuse_multiplier,
+            fuse_floor=app.memory.fuse_floor,
+        )
+
+    if args.eval_spaces:
+        secret = os.environ.get("POKEMON_EVAL_CONTROL_SECRET", "")
+        if len(secret) < 32:
+            raise ValueError("eval spaces require a control secret")
+        fingerprint = hashlib.sha256(
+            json.dumps(app.memory.model_dump(), sort_keys=True).encode()
+        ).hexdigest()
+        _eval_control = EvalMemoryControl(
+            EvalSpaces(resolve_path(app.paths, "memory"), make_capability), secret, fingerprint
+        )
+    else:
+        start(make_capability(resolve_path(app.paths, "memory")))
     mcp.settings.host = host
     mcp.settings.port = port
     assert mcp.settings.streamable_http_path == MCP_PATH, (

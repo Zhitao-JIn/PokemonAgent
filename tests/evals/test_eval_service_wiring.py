@@ -7,7 +7,6 @@ import json
 import subprocess
 import threading
 from contextlib import contextmanager
-from pathlib import Path
 
 import pytest
 from _doubles.script_frames import frame, run_of
@@ -69,6 +68,13 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
             raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
         raise RuntimeError("worker failed")
 
+    @contextmanager
+    def fake_memory(_options):
+        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "POKEMON_EVAL_MEMORY_SPACE": "a"}
+
+    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
+    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_id = load_samples(DATASET_VERSION)[0].sample_id
@@ -91,8 +97,7 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
         "enter",
         {
             "world": True,
-            "memory": True,
-            "knowledge_source": Path.cwd() / "memory" / "knowledge_memory",
+            "memory": False,
             "export_env": False,
         },
     )
@@ -127,6 +132,13 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
         barrier.wait(timeout=5)
         return subprocess.CompletedProcess(args, 0)
 
+    @contextmanager
+    def fake_memory(_options):
+        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "POKEMON_EVAL_MEMORY_SPACE": "a"}
+
+    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
+    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_ids = [sample.sample_id for sample in load_samples(DATASET_VERSION)[:2]]
@@ -152,10 +164,7 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
         "http://world.fake:1",
         "http://world.fake:2",
     }
-    assert {item["MCP_MEMORY_SERVER_URL"] for item in captured} == {
-        "http://memory.fake:1",
-        "http://memory.fake:2",
-    }
+    assert {item["MCP_MEMORY_SERVER_URL"] for item in captured} == {"http://memory.fake"}
     assert len([event for event in events if event[0] == "enter"]) == 2
     assert len([event for event in events if event[0] == "exit"]) == 2
 

@@ -2,6 +2,8 @@
 
 > 对应 `intent.md`；范围为 `agent_goal_run` 的一次入口调用，短、中、长数据集共用该入口。实现前核对本 spec 与当前代码；harness 不改。
 
+> 实施说明（2026-11-02）：采用 HTTP 请求头传递空间凭据、独立 HTTP 控制路由与配置指纹；入口用异步上下文传递服务绑定。取消时等待 worker 结束或达到原超时后再释放空间。外部服务异常退出遗留空间尚无自动回收，保留并由服务所有者处理；此项和内存峰值对照尚未达到本 spec 的完整验收条件。
+
 ## 1. 现状与目标
 
 `run_eval.py` 一次运行一个 epoch，`max_samples=1`，样本串行；每个样本的 `times` 由 solver 并发调度。当前每个 repetition 的 `eval_services` 通常启动独立 world 与 memory 服务。memory 服务进程内一个 `MemoryCapability` 绑定一个根目录和多族 store，embedding / reranker 懒加载。trace 的 local 后端在 worker 内落盘，不是独立服务。

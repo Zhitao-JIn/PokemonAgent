@@ -6,7 +6,8 @@ import asyncio
 import os
 import subprocess
 import sys
-from contextlib import ExitStack
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
 
 from evals.agent_goal_run.dataset import EvalSample
@@ -14,6 +15,7 @@ from evals.agent_goal_run.scorer.stream import RunStream
 from evals.agent_goal_run.solver.record import RunAttemptResult, RunOneRecord, RunOneRequest
 from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.common.eval_services import eval_services
+from evals.common.shared_memory import SECRET_ENV, URL_ENV, eval_memory_space
 from evals.paths import REPO_ROOT
 
 
@@ -121,22 +123,33 @@ async def _run_worker(
     """Run one worker in an isolated service context and return invalid/error status."""
     stack = ExitStack()
     entering = asyncio.create_task(
-        asyncio.to_thread(stack.enter_context, eval_services(**service_options))
+        asyncio.to_thread(stack.enter_context, _worker_services(service_options))
     )
     entered = False
     invalid, error = "", ""
     try:
         service_environment = await asyncio.shield(entering)
         entered = True
-        await asyncio.to_thread(
-            subprocess.run,
-            [sys.executable, "-m", "evals.agent_goal_run.solver.worker"],
-            input=request.model_dump_json().encode(),
-            cwd=str(REPO_ROOT),
-            timeout=timeout,
-            check=False,
-            env={**os.environ, **service_environment},
+        worker_environment = {
+            key: value for key, value in os.environ.items() if key not in {SECRET_ENV, URL_ENV}
+        }
+        worker = asyncio.create_task(
+            asyncio.to_thread(
+                subprocess.run,
+                [sys.executable, "-m", "evals.agent_goal_run.solver.worker"],
+                input=request.model_dump_json().encode(),
+                cwd=str(REPO_ROOT),
+                timeout=timeout,
+                check=False,
+                env={**worker_environment, **service_environment},
+            )
         )
+        try:
+            await asyncio.shield(worker)
+        except asyncio.CancelledError:
+            with suppress(OSError, RuntimeError, subprocess.TimeoutExpired):
+                await asyncio.shield(worker)
+            raise
     except subprocess.TimeoutExpired:
         invalid = "timeout"
     except (OSError, RuntimeError, TimeoutError) as exc:
@@ -153,6 +166,15 @@ async def _run_worker(
         if entered:
             await asyncio.shield(asyncio.to_thread(stack.close))
     return invalid, error
+
+
+@contextmanager
+def _worker_services(options: dict[str, object]) -> Iterator[dict[str, str]]:
+    """同时管理一次运行的独立 world 与共享 memory 空间。"""
+    with ExitStack() as stack:
+        memory = stack.enter_context(eval_memory_space(options))
+        world = stack.enter_context(eval_services(world=True, memory=False, export_env=False))
+        yield {**world, **memory}
 
 
 __all__ = ["_read_attempt", "_run_time", "_service_options", "work_dir_of"]
