@@ -6,26 +6,16 @@ from collections.abc import Sequence
 import pytest
 from _harness_fixtures.app_config import call_policy
 from _harness_fixtures.brain import _Brain
-from inspect_ai.util import Store
-from inspect_ai.util._store import init_subtask_store
 from pydantic import ValidationError
 
 from evals.agent_short_goal_run.scorer.result_grade import final_evidence
-from evals.agent_short_goal_run.solver.record import AgentRunRecord
+from evals.agent_short_goal_run.solver.record import RunAttemptResult
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import JudgeResult, ModelCall
 from pokemon_agent.direct.brain_tool import Judger
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq, TraceEvent
 from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
-
-
-@pytest.fixture(autouse=True)
-def _fresh_store() -> None:
-    """本文件用裸 AgentRunRecord 读 trace；StoreModel 读字段优先取 ambient store，同一进程里
-    先跑的 evals 用例会留下旧 work_dir。inspect_ai.util 没有公开的 store 上下文入口，只能借私有的
-    init_subtask_store 换一个空 store。"""
-    init_subtask_store(Store())
 
 
 class _RecordingBrain(_Brain):
@@ -70,7 +60,7 @@ def _reading() -> RamObservation:
     )
 
 
-def test_run_judge_and_result_grader_receive_the_same_numeric_evidence(tmp_path) -> None:
+def test_run_judge_and_result_grader_receive_the_same_numeric_evidence() -> None:
     request = FromHarnessToBrainToolJudgeReq(
         goal=Goal(goal="核对状态", success_criteria="字段符合目标值"), ram_observations=[_reading()]
     )
@@ -83,8 +73,6 @@ def test_run_judge_and_result_grader_receive_the_same_numeric_evidence(tmp_path)
     assert "trace=ram-event" in brain.prompt and "source=run.sense" in brain.prompt
     assert brain.prompt.count("trace=ram-event") == 1
     assert brain.prompt.index("## 最近 RAM 观测怎么读") < brain.prompt.index("## 本次输入")
-    trace = tmp_path / "trace"
-    trace.mkdir()
     event = TraceEvent(
         uuid="judge-call",
         seq=5,
@@ -111,9 +99,8 @@ def test_run_judge_and_result_grader_receive_the_same_numeric_evidence(tmp_path)
             }
         ),
     )
-    (trace / "judge-call.json").write_text(event.model_dump_json(), encoding="utf-8")
-    record = AgentRunRecord(run_id="r", work_dir=str(tmp_path))
-    assert final_evidence(record, "local") == brain.prompt
+    attempt = RunAttemptResult(time_index=1, run_id="r", trace_events=[event])
+    assert final_evidence(attempt) == brain.prompt
 
 
 def test_legacy_request_does_not_invent_ram_material() -> None:

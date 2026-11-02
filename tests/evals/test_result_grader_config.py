@@ -40,9 +40,9 @@ def test_checked_in_grader_configuration_is_explicit_and_distinct() -> None:
     grader = resolve_result_grader(configuration["evaluation_models"])
 
     assert grader.model_dump() == {
-        "model": "openai/gpt-6-luna",
-        "base_url": "https://api.openai.com/v1",
-        "api_key_env": "OPENAI_API_KEY",
+        "model": "deepseek/deepseek-flash",
+        "base_url": "https://api.deepseek.com",
+        "api_key_env": "DEEPSEEK_API_KEY",
         "temperature": 0.0,
         "max_tokens": 8192,
         "timeout_s": 180,
@@ -216,15 +216,16 @@ def assembly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Assembly:
     configuration = copy.deepcopy(load_config())
     configuration["models"] = {key: f"tested-{key}" for key in runconfig.MODEL_LINKS}
     seen: list[ResultGraderConfig] = []
-    real_factory = module.llm_task_completion_scorer
+    setup = importlib.import_module("evals.agent_short_goal_run.task_setup")
+    real_factory = setup.llm_task_completion_scorer
 
-    def capture(backend: str, grader: ResultGraderConfig) -> Scorer:
+    def capture(grader: ResultGraderConfig) -> Scorer:
         seen.append(grader)
-        return real_factory(backend, grader)
+        return real_factory(grader)
 
     monkeypatch.setattr(module, "load_config", lambda: copy.deepcopy(configuration))
     monkeypatch.setattr(module, "load_env_file", lambda: None)
-    monkeypatch.setattr(module, "llm_task_completion_scorer", capture)
+    monkeypatch.setattr(setup, "llm_task_completion_scorer", capture)
 
     def build(override: str | None) -> Task:
         return module.agent_short_goal_run(

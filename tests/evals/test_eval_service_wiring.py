@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import subprocess
 import threading
 from contextlib import contextmanager
@@ -68,7 +69,9 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
             raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
         raise RuntimeError("worker failed")
 
-    monkeypatch.setattr("evals.agent_short_goal_run.solver.solver.eval_services", fake_services)
+    monkeypatch.setattr(
+        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
+    )
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_id = load_samples(DATASET_VERSION)[0].sample_id
     solve = run_one_solver(
@@ -82,10 +85,10 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
 
     if outcome == "timeout":
         result = asyncio.run(solve(_task_state(sample_id), None))
-        assert result.output.completion == "timeout"
+        assert json.loads(result.output.completion)[0]["status"] == "timeout"
     else:
-        with pytest.raises(RuntimeError, match="worker failed"):
-            asyncio.run(solve(_task_state(sample_id), None))
+        result = asyncio.run(solve(_task_state(sample_id), None))
+        assert json.loads(result.output.completion)[0]["status"] == "error"
     assert events[0] == (
         "enter",
         {
@@ -126,7 +129,9 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
         barrier.wait(timeout=5)
         return subprocess.CompletedProcess(args, 0)
 
-    monkeypatch.setattr("evals.agent_short_goal_run.solver.solver.eval_services", fake_services)
+    monkeypatch.setattr(
+        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
+    )
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_ids = [sample.sample_id for sample in load_samples(DATASET_VERSION)[:2]]
     solve = run_one_solver(
