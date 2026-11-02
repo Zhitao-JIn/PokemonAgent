@@ -1,6 +1,6 @@
 # 失败模式索引
 
-整理于2026-10-31，当前共 **60个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
+整理于2026-10-31，当前共 **62个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
 
 ## 最新预算设计结论（用户已确认；641实现预算来源，754更新耗尽出口）
 
@@ -80,6 +80,9 @@
 | FM-058 | [把红家楼层切换误判为已经离开房子](FM-058-indoor-floor-transition-misjudged-as-exit.md) | 目标判定/地图语义 | 723 探针误以 goal_done 结束；38 与 37 都是室内，外部 map 未观测到 |
 | FM-059 | [机械终止统一走异常与 summary 兜底](FM-059-mechanical-termination-routed-through-exception-summary.md) | 终止/错误收尾 | 2026-10-31 改为异常路径；尚未运行测试 |
 | FM-060 | [历史对话未完整进入决策上下文导致重复询问](FM-060-incomplete-memory-context-causes-repeated-questions.md) | 记忆/决策上下文 | Run 1 观察到重复交互；记忆链路根因待逐层核验 |
+
+| FM-061 | [建筑身份未确认与路径经过其他门导致错误换图](FM-061-building-identity-and-warp-path-confusion.md) | 建筑导航 | 第一轮观察；根因待回放 |
+| FM-062 | [不同顾客对话证据在判定中出现自相矛盾的解释](FM-062-judge-inconsistent-customer-dialogue-evidence.md) | 判定/证据 | 判定理由矛盾；根因待核验 |
 
 ## 来源覆盖与追溯
 
