@@ -32,7 +32,7 @@
 | FM-010 | [切图事实与scene或当前帧规则冲突导致继续执行](FM-010-map-transition-and-scene-evidence-conflict.md) | 判定/证据解释 | 已观察；根因混合，未证单一prompt解释 |
 | FM-011 | [分页结果文字被单帧正则漏判](FM-011-paged-dialogue-regex-false-negative.md) | 机械评分 | 用户授权修复并仅离线校正iter01 |
 | FM-012 | [用截断前缀或常识补齐完成结果](FM-012-truncated-text-treated-as-complete-result.md) | 判定假阳 | 候选judge v7/捕捉知识；新全量单次通过 |
-| FM-013 | [执行者站位与交互对象坐标混淆](FM-013-actor-and-object-coordinates-confused.md) | 规划/对象归属 | 有多次实例；知识候选，未单独验证 |
+| FM-013 | [执行者站位与交互对象坐标混淆](FM-013-actor-and-object-coordinates-confused.md) | 规划/对象归属 | 联合冒烟 3/3；稳定性与独立贡献待测 |
 | FM-014 | [移动对象当前位置被当成起点对象身份凭据](FM-014-moving-object-identity-inferred-from-nearby-position.md) | 判定假阳 | judge v6/NPC知识候选；尚无身份机制保证 |
 | FM-015 | [换目标后仍反复打开上一对象对话](FM-015-reopening-previous-object-after-target-change.md) | 动作/停滞 | 历史反例；未证明已解决 |
 | FM-016 | [连续失败阈值后仍派task](FM-016-failed-task-streak-still-dispatched.md) | 红线/编排 | 历史R2事实；代码根因未定位 |
