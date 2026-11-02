@@ -32,6 +32,7 @@ class ScriptReason(StrEnum):
     POKEMON_FAINTED = "pokemon_fainted"
     ALREADY_ACTIVE = "already_active"
     TARGET_REQUIRED = "target_required"
+    EXIT_REQUIRED = "exit_required"
     CANNOT_USE = "cannot_use"
     REWIND_LIMIT = "rewind_limit"
     STEP_TIMEOUT = "step_timeout"

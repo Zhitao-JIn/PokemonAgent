@@ -8,9 +8,7 @@ from pokemon_agent.world.scripts.catalog import SCRIPT_SPECS
 from pokemon_agent.world.scripts.scenes import SCRIPT_DEFINITIONS
 
 FIELD_SCRIPTS = (
-    set(SCRIPT_SPECS)
-    - set(SCRIPT_DEFINITIONS)
-    - {"buy_item", "sell_item", "wait_until_scene"}
+    set(SCRIPT_SPECS) - set(SCRIPT_DEFINITIONS) - {"buy_item", "sell_item", "wait_until_scene"}
 )
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]

@@ -149,6 +149,26 @@ def observation_render(self: ActRecord.Observation, indent: str = "  ") -> str:
     return text
 
 
+def _outcome_text(entry: ActRecord, block: dict[str, Any]) -> str:
+    """渲染一条内容块；导航脚本的逐键观察不进历史。
+
+    `walk_to` / `exit_map` 一旦遇到非自由行走画面就停下，逐键观察不补充
+    `before` / `after` 之外的信息，只把同一段地形重复一遍。
+    """
+    text = str(block.get("text", json.dumps(block, ensure_ascii=False, sort_keys=True)))
+    if not entry.action.startswith(("script:walk_to", "script:exit_map")):
+        return text
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return text
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, dict) or "observations" not in data:
+        return text
+    data.pop("observations")
+    return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
 def script_render(entry: ActRecord) -> list[str]:
     """按相邻观察生成全部变化行，并呈现结构化结局。"""
     lines: list[str] = []
@@ -157,10 +177,7 @@ def script_render(entry: ActRecord) -> list[str]:
         lines.append(
             _LABELS["outcome"].format(
                 outcome.is_error,
-                "\n".join(
-                    str(block.get("text", json.dumps(block, ensure_ascii=False, sort_keys=True)))
-                    for block in outcome.content
-                ),
+                "\n".join(_outcome_text(entry, block) for block in outcome.content),
             )
         )
     for change in entry.changes:

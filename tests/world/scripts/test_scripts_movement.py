@@ -303,10 +303,10 @@ def test_walk_to_queries_door_instead_of_entering() -> None:
 
     result = walk_to(console, 6, 5)
 
-    assert result.code == "target_required"
-    assert result.data["target_exit_index"] == 0
-    assert result.data["visible_exits"][0]["x"] == 6
-    assert "exit_map" in result.data["message"]
+    assert result.code == "exit_required"
+    assert "target_warp=-1" in result.data["reason"]
+    assert "visible_exits" not in result.data
+    assert "target_exit_index" not in result.data
     assert result.data["steps_used"] == 0 and console.presses == 0
 
 
@@ -315,20 +315,20 @@ def test_walk_to_queries_door_when_it_becomes_visible() -> None:
 
     result = walk_to(console, 14, 5)
 
-    assert result.code == "target_required" and console.map_id() == MAP
+    assert result.code == "exit_required" and console.map_id() == MAP
     assert (console.x, console.y) != (14, 5)
-    assert result.data["visible_exits"][result.data["target_exit_index"]]["x"] == 14
+    assert "target_warp=-1" in result.data["reason"]
 
 
 def test_walk_to_reports_door_when_already_standing_on_it() -> None:
-    """玩家格保留原始地形：脚下就是门时也按 D 交出 exit_map 索引，不靠坐标特判。"""
+    """玩家格保留原始地形：脚下就是门时也按 D 提示查询出口，不靠坐标特判。"""
     console = GridConsole(_rect(5, 5, 9, 9), start=(5, 5), warp_at={(5, 5)})
 
     result = walk_to(console, 5, 5)
 
-    assert result.code == "target_required"
+    assert result.code == "exit_required"
     assert result.data["target_cell"] == "D"
-    assert result.data["target_exit_index"] == 0
+    assert "target_warp=-1" in result.data["reason"]
     assert result.data["steps_used"] == 0
 
 

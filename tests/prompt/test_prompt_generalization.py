@@ -9,13 +9,8 @@ from pathlib import Path
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "lint_prompt_generalization.py"
 SAMPLES = (
-    REPO_ROOT
-    / "evals"
-    / "agent_short_goal_run"
-    / "dataset"
-    / "v20261028_short_frozen"
-    / "samples.jsonl",
-    REPO_ROOT / "evals" / "agent_short_goal_run" / "dataset" / "v20261028_mid" / "samples.jsonl",
+    REPO_ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261028_short_frozen" / "samples.jsonl",
+    REPO_ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261028_mid" / "samples.jsonl",
 )
 
 

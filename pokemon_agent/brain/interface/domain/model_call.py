@@ -47,6 +47,7 @@ class ModelCall(BaseModel):
     payload: dict[str, str | float | list[str]] = Field(
         default_factory=dict,
         description="token 四件套、`ok`（这次调用成没成）、原始输出（`raw`）、"
+        "thinking 开启且供应商返回时的思考正文（`reasoning_content`）、"
         "实际发给模型的文本输入（`prompt`）、**实际发给模型的图**"
         "（`images`，PNG data URI 列表——发给什么存什么，原样留档）、"
         "这次调用的真实起止 `started_at`/`ended_at`（float，2026-09-27 双时刻定案——"

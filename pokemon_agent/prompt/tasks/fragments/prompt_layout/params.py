@@ -16,6 +16,8 @@ class Block(StrEnum):
     FRAME = "当前现场"
     BUDGET = "预算与进度"
     HUMAN = "人类插话"
+    OUTCOME = "上一个 MCP 工具结果"
+    ACTIONS = "当前操作接口"
 
 
 class PromptLayoutParams(BaseModel):

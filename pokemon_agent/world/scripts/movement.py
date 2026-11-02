@@ -128,7 +128,7 @@ def _walk_to(
 
     BFS 可先远离目标绕障，视野外目标通过可达边界探索。NPC 目标停在可达相邻格，
     返回 adjacent_to_target，不自动转向、交谈或跟踪移动对象；目标格空出后按原坐标寻路。
-    目标格是门时不进入，改为查询可见出口并返回 target_required。
+    目标格是门时不进入，返回 exit_required 并提示查询可见出口。
     墙/招牌不可作落点；门只允许作为目标，台阶只按箭头跳跃。不可达返回 blocked；每次实际
     按键（含被挡或触发中断）消耗一步，达到 max_steps 返回 budget_exhausted。
     战斗、选项和换图沿原 field_policy 中断并保留事件。
@@ -147,30 +147,12 @@ def _walk_to(
             terrain.observe(console.terrain())
             data = _walk_details(console, terrain, target, steps)
             if not allow_door and terrain.cells.get(target) == "D":
-                query = console.run_script("exit_map", {"target_warp": -1})
-                exits = query.data.get("visible_exits", [])
-                match = next(
-                    (item for item in exits if (item.get("x"), item.get("y")) == target), None
-                )
-                index = match.get("index") if match is not None else None
-                if index is not None:
-                    message = (
-                        f"目标是门；请核对目的地后调用 exit_map(target_warp={index})。"
-                        "该索引只对本次返回的出口列表有效。"
-                    )
-                else:
-                    message = (
-                        "目标是门；当前视野未找到对应入口，请靠近后调用 exit_map(target_warp=-1)。"
-                    )
                 return run.finish(
                     ok=False,
-                    code="target_required",
+                    code="exit_required",
                     extra={
                         **data,
-                        "visible_exits": exits,
-                        "target_exit_index": index,
-                        "exit_query_code": query.code,
-                        "message": message,
+                        "reason": "目标是门；请先调用 exit_map(target_warp=-1) 查看可选出口。",
                     },
                 )
             if point == target:

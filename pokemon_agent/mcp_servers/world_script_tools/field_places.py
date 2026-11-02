@@ -1,8 +1,9 @@
 """field_places 的显式 MCP 脚本 API。"""
 
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
+from pydantic import Field
 
 from .types import ScriptExecutor
 
@@ -21,13 +22,17 @@ def register(mcp: FastMCP, execute: ScriptExecutor) -> None:
         return execute("sell_item", client_id, {"item": item, "count": count})
 
     @mcp.tool()
-    def exit_map(target_warp: int = -1, client_id: str | None = None) -> dict[str, Any]:
-        """先传 -1 查看本帧可见 D 门坐标；没有可见 D 或边缘出口时返回 no_visible_door。
+    def exit_map(
+        target_warp: Annotated[
+            int,
+            Field(description="-1 只查询候选；非负数执行此前查询返回的对应 index。"),
+        ] = -1,
+        client_id: str | None = None,
+    ) -> dict[str, Any]:
+        """查询当前地图的出口候选，或执行所选出口切换地图。
 
-        按坐标选索引再调用。
-
-        脚本走到 D，未立即换图则留在 D 上朝相邻 # 按键；仍未换图则离开并重新踩入 D。
-        换图后重新查看。
+        walk_to 返回 exit_required 时先用 -1 查询；确认候选目的地符合任务目标后，
+        再用该候选的 index 执行。
         """
         return execute("exit_map", client_id, {"target_warp": target_warp})
 

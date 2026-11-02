@@ -39,12 +39,13 @@ class _StillTalking(Exception):
 
 
 def exit_map(console: WorldConsole, target_warp: int = -1) -> ScriptResult:
-    """列出当前视野内的 D 门，要求调用方明确选择后再尝试进入。
+    """列出当前视野内的 D 门与当前地图连接表中的边缘出口。
 
     - 未指定 `target_warp`：返回可见出口坐标与索引，不执行移动；
     - 门 warp：先踩入 D；未立即换图时，留在 D 上朝相邻 `#` 按键，再尝试离开并重新踩入；
     - 方向正确并换图（`MapChanged` 钩子）→ `ok`；
-    - 只使用当前可见 D；静态表仅提供同坐标门的方向与目标提示；
+    - 门只使用当前可见 D；静态表仅提供同坐标门的方向与目标提示；
+    - 边缘出口来自当前地图连接表，不代表视野中的门，也不是世界全局出口清单；
     - 当前无可见 D 且无静态边缘出口 → `no_visible_door`；索引越界 → `rejected`。
     """
     if target_warp >= 0:

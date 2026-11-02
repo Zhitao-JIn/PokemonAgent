@@ -11,7 +11,7 @@ from .layout_examples import examples as planning_examples
 SNAPSHOTS = {
     "run_plan": "e3ea61ba49e82ff2a3f1529102d7c7372ed6a0016f6194d72140e31496a02b00",
     "decompose": "6b19aa4db130049a335a70441165e6248f585eb1f01f7fd13eb0e69e7bd39b3a",
-    "decide_action": "000bcf4a44e50c65455480cb2d4773b22448708ab7f31fa035b5903dff071bb0",
+    "decide_action": "445b0db819719012297d4aef7f49ccd7bbaa4b5e9421482536853a9f41fb8ce0",
     "judge_task": "03ee87896594d63ca54090a65a5b6a7af57accd1d7d28c765b5d7e513d696a5c",
     "judge_episode": "4ac1a3f765faa7039b8d04dff532c0ad50f81c52b9357eb5cc472462f8119f92",
     "judge_run": "2a8f3e29d3a368ca8a6bf6c2a6bf1315df83f4427d14a2427d317d2ff04c3262",

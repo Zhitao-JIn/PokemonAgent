@@ -8,9 +8,7 @@ from pokemon_agent.world.scripts.catalog import SCRIPT_SPECS, run_script_by_name
 from pokemon_agent.world.scripts.scenes import SCRIPT_DEFINITIONS
 
 FIELD_SCRIPTS = (
-    set(SCRIPT_SPECS)
-    - set(SCRIPT_DEFINITIONS)
-    - {"buy_item", "sell_item", "wait_until_scene"}
+    set(SCRIPT_SPECS) - set(SCRIPT_DEFINITIONS) - {"buy_item", "sell_item", "wait_until_scene"}
 )
 
 

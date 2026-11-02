@@ -47,30 +47,36 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         kind="script",
         name="walk_to",
         params=[
-            ScriptParam(name="x", type="int"),
-            ScriptParam(name="y", type="int"),
-            ScriptParam(name="max_steps", type="int", default=200),
+            ScriptParam(name="x", type="int", description="当前地图目标横坐标"),
+            ScriptParam(name="y", type="int", description="当前地图目标纵坐标"),
+            ScriptParam(name="max_steps", type="int", default=200, description="最多执行步数"),
         ],
         description=(
-            "走到本图坐标 (x, y)，自动绕行并逐步重读地形。目标格为 NPC（N）时停在可达相邻格，"
-            "返回 adjacent_to_target、实际终点和目标格状态，不自动转向或对话，"
-            "也不跟踪移动 NPC。目标格是门时停止并查询出口，返回 target_required 与候选；"
-            "核对目的地后调用 exit_map，不会自动进入。blocked 表示当前观测地形中无可用路线。"
+            "在当前地图内按路径移动到指定坐标，逐步重读地形并绕开障碍。"
+            "可用于抵达坐标、接近 NPC，或移动到可通行的非门格以扩大视野。"
+            "目标是门时不会进入，应改用 exit_map 查询出口。"
+        ),
+        return_description=(
+            "ok 表示到达坐标；adjacent_to_target 表示目标为 NPC 且已到可达相邻格，"
+            "不会自动转向或对话。返回 target、target_cell、reached_target、final_pos、steps_used。"
+            "exit_required 表示目标是门，未走近或进入；尚未查询时先用 exit_map(-1) 获取候选，"
+            "已查询则利用已有结果决策，不重复 walk_to 同一扇门。"
+            "blocked 表示本次规划未找到路线，不表示地图其他区域没有通路。"
         ),
     ),
     ActionEntry(
         kind="script",
         name="circle_walk",
         params=[
-            ScriptParam(name="laps", type="int"),
-            ScriptParam(name="extent", type="int", default=1),
+            ScriptParam(name="laps", type="int", description="绕圈返回起点的圈数"),
+            ScriptParam(name="extent", type="int", default=1, description="每圈离起点的格数"),
         ],
         description="绕圈走满 laps 圈回到起点。适合踩草丛刷遇怪或来回巡逻。",
     ),
     ActionEntry(
         kind="script",
         name="bounce_in_tall_grass",
-        params=[ScriptParam(name="steps", type="int", default=30)],
+        params=[ScriptParam(name="steps", type="int", default=30, description="最多来回移动步数")],
         description="在草丛里来回蹦直到遇怪（进战斗即成功）或步数用完。适合刷野生怪。",
     ),
     ActionEntry(
@@ -82,13 +88,19 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
     ActionEntry(
         kind="script",
         name="buy_item",
-        params=[ScriptParam(name="item", type="str"), ScriptParam(name="count", type="int")],
+        params=[
+            ScriptParam(name="item", type="str", description="要购买的道具名称"),
+            ScriptParam(name="count", type="int", description="购买数量"),
+        ],
         description="买 count 个 item（限本店在售清单；钱与背包事后对账）。商店买卖菜单里可用。",
     ),
     ActionEntry(
         kind="script",
         name="sell_item",
-        params=[ScriptParam(name="item", type="str"), ScriptParam(name="count", type="int")],
+        params=[
+            ScriptParam(name="item", type="str", description="要出售的道具名称"),
+            ScriptParam(name="count", type="int", description="出售数量"),
+        ],
         description="卖掉 count 个 item（背包里须有；钱事后对账）。商店买卖菜单里可用。",
     ),
     ActionEntry(
@@ -100,14 +112,20 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
     ActionEntry(
         kind="script",
         name="advance_dialog",
-        params=[ScriptParam(name="max_presses", type="int", default=30)],
+        params=[
+            ScriptParam(
+                name="max_presses", type="int", default=30, description="最多推进对话的按键次数"
+            )
+        ],
         description="把当前对话框按 a 推进到结束；中途出选项冻结上报。仅在对话框里可用。",
     ),
     ActionEntry(
         kind="script",
         name="wait_until_scene",
         params=[
-            ScriptParam(name="timeout_s", type="int", default=10),
+            ScriptParam(
+                name="timeout_s", type="int", default=10, description="等待 transition 的超时秒数"
+            ),
         ],
         description=(
             "timeout_s 以整数秒计；不按键干等 transition 结束，"
@@ -122,26 +140,37 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
                 name="target_warp",
                 type="int",
                 default=-1,
-                description=(
-                    "先传 -1 获取本帧可见 D 门的坐标与索引（不移动、不列视野外门）；"
-                    "再按坐标选择索引调用"
-                ),
+                description=("-1 只查询候选；非负数执行此前查询返回的对应 index。"),
             )
         ],
         description=(
-            "先用 target_warp=-1 查看本帧地形：只列当前可见的 D 门及坐标，不列视野外门，也不移动。"
-            "若当前视图没有 D 且没有边缘出口，返回 no_visible_door。"
-            "候选的 to_map 和 to_map_name 是本次查询的目的地地图编号和名称；"
-            "dynamic_return=true 表示目的地由游戏当前返回地图状态决定，之后可能随状态变化；"
-            "无法确认目的地时这两个字段为 null。"
-            "按目标门坐标选择返回的索引，再调用 exit_map(index)。脚本走到 D；若未立即换图，"
-            "会留在 D 上朝相邻 # 按方向键；仍未换图则离开并重新踩入 D。换图后重新观察并选择。"
+            "查询当前地图的出口候选，或执行所选出口切换地图。"
+            "-1 只查询、不移动；非负 index 执行查询中的候选。"
+        ),
+        return_description=(
+            "target_required 且带 visible_exits 表示查询已返回候选；"
+            "列表由当前视野可见的门和当前地图连接表的边缘出口组成，"
+            "不是完整出口清单；没有目标目的地，不代表当前地图没有目标入口。"
+            "候选字段：index 为本次列表内索引，kind 为 door/edge，"
+            "to_map/to_map_name 为目的地（null 表示未知），"
+            "dynamic_return=true 表示目的地依赖当前返回地图状态。"
+            "依据目标和已知地图关系，选择直达入口或有依据的中转出口；"
+            "已知不符的出口不要重复尝试，未知目的地不能视为已匹配。"
+            "没有合适候选时，用地图内移动探索未查看区域或获取更多信息，不必从列表中强选；"
+            "相同条件下不要重复查询。位置或地图变化导致候选可能变化时，重新查询再使用 index。"
+            "no_visible_door 表示当前没有候选，应先移动探索。"
+            "执行门候选后若未立即换图，脚本会在门格尝试方向键，"
+            "再离开并重新进入；换图后重新观察。"
         ),
     ),
     ActionEntry(
         kind="script",
         name="heal_at_center",
-        params=[ScriptParam(name="max_steps", type="int", default=60)],
+        params=[
+            ScriptParam(
+                name="max_steps", type="int", default=60, description="最多走到护士前的步数"
+            )
+        ],
         description="在宝可梦中心走到位、对话、确认 YES、把队伍回满血。仅中心地图可用。",
     ),
     ActionEntry(

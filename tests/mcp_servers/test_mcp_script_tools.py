@@ -187,11 +187,10 @@ def test_walk_to_door_returns_destination_and_exit_map_instruction_over_mcp(
 
     response = _call("walk_to", {"x": 16, "y": 8, "client_id": "t"})
 
-    assert response["code"] == "target_required" and console.pos() == start
+    assert response["code"] == "exit_required" and console.pos() == start
     data = response["data"]
-    assert data["target_exit_index"] == 0
-    assert data["visible_exits"][0]["to_map_name"] == "BLUES_HOUSE"
-    assert "exit_map(target_warp=0)" in data["message"]
+    assert "target_warp=-1" in data["reason"]
+    assert "visible_exits" not in data and "target_exit_index" not in data
 
 
 def test_advance_dialog_envelope_uses_observations(console: StubConsole) -> None:

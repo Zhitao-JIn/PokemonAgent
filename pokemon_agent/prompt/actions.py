@@ -17,6 +17,7 @@ class ActionEntryRecord(BaseModel):
     name: str
     params: list[ScriptParamRecord] = Field(default_factory=list)
     description: str = ""
+    return_description: str = ""
 
 
 class ActionSpaceRecord(BaseModel):

@@ -7,6 +7,7 @@ import re
 from collections.abc import Sequence
 from pathlib import Path
 from string import Template
+from typing import Any
 
 from ...budget import render_budgets
 from ...interfaces.assembly import Compose
@@ -119,6 +120,25 @@ def _rules(params: DecideActionParams, compose: Compose) -> str:
     return rules
 
 
+_NAV_DATA_KEYS = frozenset(
+    {"visible_exits", "target_exit_index", "target_cell", "reached_target", "steps_used"}
+)
+
+
+def _outcome_text(block: dict[str, Any]) -> str:
+    """导航脚本的逐键观察不进本次输入：遇非行走画面即停，不补充前后帧之外的信息。"""
+    text = str(block.get("text", json.dumps(block, ensure_ascii=False, sort_keys=True)))
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError:
+        return text
+    data = payload.get("data") if isinstance(payload, dict) else None
+    if not isinstance(data, dict) or "observations" not in data or not _NAV_DATA_KEYS & data.keys():
+        return text
+    data.pop("observations")
+    return json.dumps(payload, ensure_ascii=False, indent=2)
+
+
 def _frame(params: DecideActionParams, compose: Compose) -> str:
     """当前现场包含按场合裁剪的观测、动作空间和上次脚本结果。"""
     frame = compose("task_frame", TaskFrameParams(observation=params.observation))
@@ -127,10 +147,7 @@ def _frame(params: DecideActionParams, compose: Compose) -> str:
         outcome = params.last_outcome
         frame += _LABELS["outcome"].format(
             outcome.is_error,
-            "\n".join(
-                str(block.get("text", json.dumps(block, ensure_ascii=False, sort_keys=True)))
-                for block in outcome.content
-            ),
+            "\n".join(_outcome_text(block) for block in outcome.content),
         )
     if params.last_changes:
         frame += _LABELS["changes_header"]

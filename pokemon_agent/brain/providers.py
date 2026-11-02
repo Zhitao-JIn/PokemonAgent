@@ -412,11 +412,15 @@ class _MultimodalMixin:
         prompt = req.prompt
         assert prompt, "complete() got an empty prompt"
 
-        text, n_in, n_out, n_cached, n_reason, cut = self._unpack(
-            self._post(prompt, req.thinking, timeout_s=timeout_s)
-        )
+        thinking = self._thinking if req.thinking is None else req.thinking
+        response = self._post(prompt, thinking, timeout_s=timeout_s)
+        text, n_in, n_out, n_cached, n_reason, cut = self._unpack(response)
+        choices = response.get("choices") or [{}]
+        message = choices[0].get("message") or {}
+        reasoning_content = message.get("reasoning_content") or "" if thinking else ""
         return LlmCompleteResp(
             text=text,
+            reasoning_content=str(reasoning_content),
             prompt_tokens=n_in,
             completion_tokens=n_out,
             cached_tokens=n_cached,

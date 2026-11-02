@@ -45,6 +45,8 @@ class LlmCompleteResp(BaseModel):
     """
 
     text: str
+    reasoning_content: str = ""
+    """供应商返回的思考正文；仅 thinking 开启且该供应商提供此字段时非空。"""
     prompt_tokens: int = 0
     completion_tokens: int = 0
     cached_tokens: int = 0

@@ -55,7 +55,7 @@
       "active": "v10"
     },
     "decide_action": {
-      "active": "v13"
+      "active": "v16"
     },
     "output_retry": {
       "active": "v1"
@@ -64,10 +64,10 @@
       "active": "v1"
     },
     "script_signature": {
-      "active": "v1"
+      "active": "v3"
     },
     "prompt_layout": {
-      "active": "v2"
+      "active": "v3"
     },
     "goal": {
       "active": "v1"

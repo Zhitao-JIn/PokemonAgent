@@ -74,6 +74,7 @@ _CODES: frozenset[str] = frozenset(
         "pokemon_fainted",
         "already_active",
         "target_required",
+        "exit_required",
         "cannot_use",
         "rewind_limit",
         "step_timeout",

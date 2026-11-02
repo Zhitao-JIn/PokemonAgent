@@ -1,8 +1,9 @@
 """field_movement 的显式 MCP 脚本 API。"""
 
-from typing import Any
+from typing import Annotated, Any
 
 from mcp.server.fastmcp import FastMCP
+from pydantic import Field
 
 from .types import ScriptExecutor
 
@@ -22,12 +23,14 @@ def register(mcp: FastMCP, execute: ScriptExecutor) -> None:
 
     @mcp.tool()
     def walk_to(
-        x: int, y: int, max_steps: int = 200, client_id: str | None = None
+        x: Annotated[int, Field(description="当前地图目标横坐标")],
+        y: Annotated[int, Field(description="当前地图目标纵坐标")],
+        max_steps: Annotated[int, Field(description="最多执行步数")] = 200,
+        client_id: str | None = None,
     ) -> dict[str, Any]:
-        """脚本 walk_to：BFS 走到本图坐标 (x, y)，逐键重读地形；NPC 目标停在相邻格。
+        """在当前地图内按路径移动到指定坐标，逐步重读地形并绕开障碍。
 
-        目标格是门（换图格）时停在门口，返回 target_required 与本帧可见出口候选，
-        需再调 exit_map(target_warp=候选索引) 才会换图。
+        需要抵达地图坐标或接近 NPC 时使用。目标格为门时不会进入，应改用 exit_map 查询出口。
         """
         return execute("walk_to", client_id, {"x": x, "y": y, "max_steps": max_steps})
 

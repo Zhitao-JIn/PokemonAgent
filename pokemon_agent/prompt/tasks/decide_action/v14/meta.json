@@ -1,0 +1,8 @@
+{
+  "task": "decide_action",
+  "version": "v14",
+  "kind": "task",
+  "params": "DecideActionParams",
+  "reason": "选择工具时分开呈现用途、参数与返回值",
+  "hash": "8c4a9271f382be8c18327986a61c3402b8376fdb947842988a3ecd90a964936c"
+}

@@ -15,8 +15,12 @@ def assemble(params: ScriptSignatureParams, compose: Compose) -> str:
     if not entry.params:
         return entry.name
     parts = [
-        _LABELS["parameter"].format(p.name, p.type)
-        + ("" if p.default is None else _LABELS["default"].format(repr(p.default)))
+        _LABELS["parameter"].format(
+            p.name,
+            p.type,
+            "" if p.default is None else _LABELS["default"].format(repr(p.default)),
+            f" ({p.description})" if p.description else "",
+        )
         for p in entry.params
     ]
     return _LABELS["call"].format(entry.name, _LABELS["separator"].join(parts))

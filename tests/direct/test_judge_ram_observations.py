@@ -8,8 +8,8 @@ from _harness_fixtures.app_config import call_policy
 from _harness_fixtures.brain import _Brain
 from pydantic import ValidationError
 
-from evals.agent_short_goal_run.scorer.result_grade import final_evidence
-from evals.agent_short_goal_run.solver.record import RunAttemptResult
+from evals.agent_goal_run.scorer.result_grade import final_evidence
+from evals.agent_goal_run.solver.record import RunAttemptResult
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import JudgeResult, ModelCall
 from pokemon_agent.direct.brain_tool import Judger

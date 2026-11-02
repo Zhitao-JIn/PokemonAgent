@@ -154,7 +154,7 @@ def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: s
 
     titles = [line for line in text.splitlines() if line.startswith("## ")]
 
-    assert titles == [
+    expected = [
         "## 规则",
         "## 本次输入",
         *[
@@ -163,12 +163,18 @@ def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: s
             if b != "规则" and not (task == "decide_action" and b == "状态与反馈")
         ],
     ]
+    if task == "decide_action":
+        expected[2:4] = ["## 目标", "## 检索知识"]
+        expected.append("## 当前操作接口")
+    assert titles == expected
     prefix, dynamic = text.split("## 本次输入", 1)
     assert "知识甲全文" not in prefix and "读取招牌" not in prefix
-    assert "可走" in prefix
     if task == "decide_action":
-        assert "当前帧只读 RAM，未调用视觉模型。" in prefix
+        assert "当前帧只读 RAM，未调用视觉模型。" not in prefix
+        assert "推进原则" in prefix
         assert "## 状态与反馈\n" not in dynamic
+    else:
+        assert "可走" in prefix
     assert "example-episode" not in dynamic
     assert text.rfind("## 人类插话") > text.rfind("## 预算与进度")
     assert "FRAME_FIRST" not in text and "FRAME_LAST" not in text

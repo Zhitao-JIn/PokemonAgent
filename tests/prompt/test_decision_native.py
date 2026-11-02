@@ -75,9 +75,10 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
     assert f"- covered_by_script: {str(covered).lower()}" in actual.text
     assert f"- overlay: {overlay.value}" in actual.text
     assert "先核对" in actual.text
-    assert "- up:\n" in actual.text.split("\n## 当前现场\n", 1)[1]
-    assert "向上走一格" in actual.text.split("## 本次输入", 1)[0]
-    assert ("这一屏 10 列" in actual.text) is (not covered)
+    interface = actual.text.split("\n## 当前操作接口\n", 1)[1]
+    assert "up" in interface and "基础按键：" in interface
+    assert "移动光标" in interface
+    assert "这一屏 10 列" not in actual.text
     if covered:
         assert "YOUR NAME?" in actual.text
     elif overlay == Facts.Overlay.DIALOG:
@@ -101,8 +102,10 @@ def test_choose_action_space_explains_dynamic_exit_destination() -> None:
 
     assert "exit_map" in actual.text
     assert "dynamic_return=true" in actual.text
-    assert "目的地由游戏当前返回地图状态决定" in actual.text
-    assert "之后可能随状态变化" in actual.text
+    assert "目的地依赖当前返回地图状态" in actual.text
+    assert "不是完整出口清单" in actual.text
+    assert "有依据的中转出口" in actual.text
+    assert "不必从列表中强选" in actual.text
 
 
 def test_a_script_only_action_space_lists_scripts_without_basic_keys() -> None:
@@ -111,7 +114,7 @@ def test_a_script_only_action_space_lists_scripts_without_basic_keys() -> None:
     actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
 
     assert "YOUR NAME?" in actual.text
-    assert "可用动作：" in actual.text
+    assert "## 当前操作接口" in actual.text
     scripts = [entry for entry in req.space.entries if req.space.mask.get(entry.name)]
     assert scripts
     assert all(entry.name in actual.text for entry in scripts)
@@ -256,7 +259,7 @@ def test_frame_visibility_and_notes_keep_every_scene_overlay_branch(
     assert f"- overlay: {overlay.value}" in actual.text
     assert "- menu_decode_complete: false" in actual.text
     assert "选单切分不完整" in actual.text
-    assert ("这一屏 10 列" in actual.text) is (not req.obs.covered_by_script)
+    assert "这一屏 10 列" not in actual.text
     if req.obs.covered_by_script:
         assert "  TEXT\n  > YES" in actual.text
         assert "接管业务视图缺失" in actual.text
@@ -363,7 +366,8 @@ def test_script_signature_defaults_keep_the_old_repr(default: str | int | None) 
     actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
 
     parameter = "int" if isinstance(default, int) else "str"
-    signature = f"example(value: {parameter}"
+    signature = f"- value: {parameter}"
     if default is not None:
         signature += f" = {default!r}"
-    assert signature + ")：说明" in actual.text
+    assert signature in actual.text
+    assert "- example\n  用途：说明" in actual.text

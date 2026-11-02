@@ -1,0 +1,8 @@
+{
+  "task": "script_signature",
+  "version": "v3",
+  "kind": "fragment",
+  "params": "ScriptSignatureParams",
+  "reason": "参数按项显示类型默认值和说明",
+  "hash": "f45971bf51df0d669cbf9c3a8c4e0c665a15cf50a7807a9f76199d8f5f4356e4"
+}

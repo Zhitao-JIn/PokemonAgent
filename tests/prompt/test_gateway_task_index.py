@@ -60,7 +60,7 @@ def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> N
     decision, verdict = decide_prompt(choose), render_verdict(judge)
 
     assert index_text(memory) in decision and index_text(memory) in verdict
-    assert "不能用来断言当前目标已达成" in decision
+    assert "不能证明当前状态或目标已完成" in decision
     assert "背景，不是本 task 完成的证据" in verdict
     empty = decide_prompt(_choose(script, []))
     assert "\n## 背景索引\n" not in empty

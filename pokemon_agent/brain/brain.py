@@ -240,6 +240,7 @@ class Brain:
         # `sent_images` = **真发给模型的图**（发给什么存什么）：转发表退化成
         # 纯文本时为空列表，账上的 `images` 因此如实反映模型收到的东西。
         sent_images = list(images) if with_vision else []
+        reasoning_content = ""
         t0 = time.time()
         try:
             if sent_images:
@@ -256,6 +257,7 @@ class Brain:
                     completion.cached_tokens,
                     completion.reasoning_tokens,
                 )
+                reasoning_content = completion.reasoning_content
                 truncated = completion.truncated
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001
@@ -298,6 +300,7 @@ class Brain:
                 "output_tokens": str(n_out),
                 "cached_tokens": str(n_cached),
                 "reasoning_tokens": str(n_reason),
+                **({"reasoning_content": reasoning_content} if reasoning_content else {}),
                 "ok": str(parsed is not None).lower(),
                 "raw": text,
                 "prompt": prompt,

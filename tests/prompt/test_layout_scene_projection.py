@@ -60,7 +60,7 @@ def test_every_plan_uses_the_same_scene_projection_without_retrieval_lines(
     params = params.model_copy(update={"observation": obs})
     reference = examples()["decide_action"].model_copy(update={"observation": obs})
     expected = PromptGateway(None).render("decide_action", reference).text
-    expected = expected.split("\n## 当前现场\n", 1)[1].split("可用动作：", 1)[0].strip()
+    expected = expected.split("\n## 当前现场\n", 1)[1].split("\n\n#", 1)[0].strip()
 
     text = PromptGateway(None).render(task, params).text
 

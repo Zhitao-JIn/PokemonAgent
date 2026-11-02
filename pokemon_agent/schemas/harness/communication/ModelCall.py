@@ -47,6 +47,7 @@ class ModelCall(BaseModel):
         default_factory=dict,
         description="token、起止时刻、原始输出（`raw`）、实际发给模型的文本输入"
         "（`prompt`，方便观测台/复盘直接看这次调用问了什么，不用去翻拼装代码）、"
+        "thinking 开启且供应商返回时的思考正文（`reasoning_content`）、"
         "实际发给模型的图（`images`，PNG data URI 列表）。"
         "**失败的调用也要有**——它同样烧了钱，而 `raw`/`prompt` 让你改进解析器之后能离线"
         "重算，不必再花 token 重跑。`started_at`/`ended_at`（float，2026-09-27 双时刻"

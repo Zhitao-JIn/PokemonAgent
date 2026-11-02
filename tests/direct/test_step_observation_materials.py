@@ -1,5 +1,7 @@
 """逐键观察经真实门面转成提示词素材，统一用于选择、判定、校验和摘要。"""
 
+import json
+
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 from _harness_fixtures.brain import _Brain
 
@@ -135,6 +137,46 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
         prompt = result.calls[0].payload["prompt"]
         assert "ALPHA" in prompt and "BETA" in prompt and "visible_exits" in prompt
     assert summarized.memory.task_goal_id == "e"
+
+
+def test_navigation_outcome_drops_per_key_observations_from_memory_material() -> None:
+    """导航脚本遇非行走画面即停，逐键观察不补充 before/after，历史里不再渲染。"""
+    entry = memory().model_copy(update={"action": "script:walk_to(x=13, y=5)"})
+    payload = {
+        "ok": False,
+        "code": "exit_required",
+        "data": {
+            "ok": False,
+            "code": "exit_required",
+            "target_cell": "D",
+            "steps_used": 0,
+            "reason": "目标是门；按 visible_exits 的 to_map_name 选出口，再调用 exit_map",
+            "observations": [{"step": 1, "place": {"map_id": 0, "x": 11, "y": 1}}],
+        },
+        "error": None,
+    }
+    entry = entry.model_copy(
+        update={
+            "outcome": ActMemory.CallToolResult(
+                content=[{"type": "text", "text": json.dumps(payload, ensure_ascii=False)}]
+            )
+        }
+    )
+    obs = FrameObservation(step=1, scene=TaskScene.WALK, facts={"overlay": "none"})
+    request = FromHarnessToBrainToolChooseOnceReq(
+        goals=[Goal(goal="g", success_criteria="c")],
+        obs=obs,
+        space=ActionSpace(names=["a"]),
+        memories=[entry],
+        last_outcome=entry.outcome,
+    )
+
+    text = PromptGateway(None).render(
+        "decide_action", decide_prompt_params(request, max_segments=1)
+    ).text
+
+    assert "exit_required" in text and "to_map_name" in text
+    assert '"observations"' not in text
 
 
 def test_long_script_observations_are_not_truncated_in_memory_material() -> None:

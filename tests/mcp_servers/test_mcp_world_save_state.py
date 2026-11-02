@@ -22,9 +22,7 @@ class _SaveWorld:
 
 
 async def _call_save_state(path: str) -> Any:
-    async with create_connected_server_and_client_session(
-        world_server.mcp._mcp_server
-    ) as session:
+    async with create_connected_server_and_client_session(world_server.mcp._mcp_server) as session:
         await session.initialize()
         return await session.call_tool("save_state", {"path": path})
 

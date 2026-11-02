@@ -24,6 +24,7 @@ class ActionEntry(BaseModel):
     name: str = Field(min_length=1, description="动作名（掩码的键）")
     params: list[ScriptParam] = Field(default_factory=list, description="参数签名；原子键为空")
     description: str = Field(default="", description="给模型读的说明（做什么、什么时候用）")
+    return_description: str = Field(default="", description="给模型读的返回码与返回字段解释")
 
 
 __all__ = ["ActionEntry"]
