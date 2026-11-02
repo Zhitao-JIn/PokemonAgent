@@ -115,7 +115,7 @@ transport 级失败（JSON-RPC error）由 mcpclient 翻译成 Python 异常抛�
 
 ### 3.3 结局码词表（`code`）
 
-`ok` / `rejected` / `blocked` / `off_course` / `not_converging` /
+`ok` / `adjacent_to_target` / `rejected` / `blocked` / `off_course` / `not_converging` /
 `budget_exhausted` / `battle_started` / `choice_presented` / `map_changed` /
 `no_target` / `no_response` / `no_encounter` / `not_sold_here` / `not_in_bag` /
 `count_limit` / `insufficient_funds` / `insufficient_stock` / `verify_failed` /
@@ -125,6 +125,10 @@ transport 级失败（JSON-RPC error）由 mcpclient 翻译成 Python 异常抛�
 `invalid_name` / `unknown_move` / `no_pp` / `unknown_pokemon` / `pokemon_fainted` /
 `already_active` / `target_required` / `cannot_use` / `rewind_limit` / `step_timeout` /
 `unexpected_screen`
+
+`adjacent_to_target` 是成功结果（信封 `ok=true`）：NPC 目标已到达可行相邻格，
+并未站上请求坐标。载荷用 `target`、`target_cell`、`reached_target=false`、
+`final_pos` 区分对象格和实际终点；调用方继续按当前朝向与对象位置决定交互。
 
 ### 3.4 裸事件（跨两 server 的协议货币）
 

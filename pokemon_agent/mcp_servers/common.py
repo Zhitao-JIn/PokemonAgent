@@ -33,6 +33,7 @@ server 启动参数对得上一个明确的数）。"""
 _CODES: frozenset[str] = frozenset(
     {
         "ok",
+        "adjacent_to_target",
         "rejected",
         "blocked",
         "off_course",
@@ -89,7 +90,7 @@ def envelope(
     """成功信封。data 为载荷。"""
     assert code in _CODES, f"unknown outcome code: {code!r}"
     return {
-        "ok": code == "ok",
+        "ok": code in {"ok", "adjacent_to_target"},
         "code": code,
         "data": data,
         "error": None,

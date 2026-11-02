@@ -156,6 +156,21 @@ def test_walk_to_adjacent_blocked_envelope(console: StubConsole) -> None:
     assert res["code"] in _CODES
 
 
+def test_walk_to_npc_returns_successful_adjacent_result_over_mcp(console: StubConsole) -> None:
+    """NPC 旁停结果必须穿过真实 MCP 信封而非变成工具错误。"""
+    from _doubles.grid_console import GridConsole
+
+    grid = GridConsole({(x, 8) for x in range(15, 20)}, start=(15, 8), npcs={(18, 8)})
+    world_server.set_console_factory(lambda: grid)
+
+    response = _call("walk_to", {"x": 18, "y": 8, "client_id": "t"})
+
+    assert response["ok"] is True
+    assert response["code"] == "adjacent_to_target"
+    assert response["data"]["reached_target"] is False
+    assert response["data"]["final_pos"]["x"] == 17
+
+
 def test_buy_item_end_to_end(console: StubConsole) -> None:
     """buy_item 经 server 全链路：扣款入库都在替身上发生。"""
     res = _call("buy_item", {"item": "POKé BALL", "count": 2, "client_id": "t"})
