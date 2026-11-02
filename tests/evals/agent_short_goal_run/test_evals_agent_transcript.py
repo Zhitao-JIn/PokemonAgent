@@ -15,15 +15,16 @@ from inspect_ai.solver import TaskState
 from inspect_ai.util import Store, store_as
 from inspect_ai.util._store import init_subtask_store
 
-from evals.agent_short_goal_run.scorer.result_grade import final_evidence
 from evals.agent_short_goal_run.scorer.stream import RunStream
 from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.record import AgentRunRecord
+from evals.agent_short_goal_run.solver.record import TaskRunBundle
 from evals.agent_short_goal_run.solver.solver import run_one_solver
 from evals.agent_short_goal_run.solver.transcript import replay_into_transcript
 from evals.paths import REPO_ROOT
 from pokemon_agent.direct.trace.content import EventMeta, ModelCallContent, OtherContent
 from pokemon_agent.direct.trace.parse import ParsedEvent
+from pokemon_agent.schemas.harness import TraceEvent
+from tests._efficiency_fixtures import action, example_sample, example_stream, frame
 
 
 @pytest.fixture
@@ -137,12 +138,11 @@ def test_all_model_calls_keep_complete_requests_beyond_inspect_default_limit(tra
 
 
 @pytest.mark.parametrize("mode", ["enabled", "disabled", "invalid", "timeout"])
-def test_solver_writes_store_and_scorer_uses_its_run_location(
-    tmp_path, monkeypatch, transcript, mode
-):
+def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch, transcript, mode):
     sample_id = "knowledge_door_transition"
-    work = tmp_path / "runs" / sample_id
+    work = tmp_path / "runs" / f"{sample_id}#t1"
     work.mkdir(parents=True)
+    (work / "trace").mkdir()
     (work / "run.json").write_text(
         json.dumps(
             {
@@ -154,7 +154,7 @@ def test_solver_writes_store_and_scorer_uses_its_run_location(
         encoding="utf-8",
     )
     (work / "run_result.json").write_text('{"termination":"success"}', encoding="utf-8")
-    loads = []
+    reads = []
     service_events = []
     service_urls = {
         "MCP_WORLD_SERVER_URL": "http://world.fake",
@@ -174,20 +174,51 @@ def test_solver_writes_store_and_scorer_uses_its_run_location(
         if mode == "timeout":
             raise subprocess.TimeoutExpired("run-one", 1)
 
-    def load(root, run_id, branch=None, backend="local"):
-        loads.append((root, run_id, branch, backend))
-        return RunStream([])
+    scoring_sample = example_sample().model_copy(update={"sample_id": sample_id})
+    event_run_id = f"eval-{sample_id}#t1" if mode == "timeout" else "custom-run"
+    source = example_stream(frame(), action(), frame(map_id=2))
+    raw_events = [
+        TraceEvent(
+            uuid=f"{event_run_id}-{index}",
+            seq=index,
+            kind=item.kind,
+            type=item.type,
+            started_at=item.started_at,
+            ended_at=item.ended_at,
+            meta=item.meta.model_copy(
+                update={"run_id": event_run_id, "branch": "main"}
+            ).model_dump_json(),
+            content=item.content.model_dump_json(),
+        )
+        for index, item in enumerate(source.events)
+    ]
 
-    monkeypatch.setattr("evals.agent_short_goal_run.solver.solver.eval_services", fake_services)
+    def read_events(root, run_id, branch=None, backend="local"):
+        reads.append((root, run_id, branch, backend))
+        return raw_events
+
+    monkeypatch.setattr(
+        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
+    )
     monkeypatch.setattr(subprocess, "run", subprocess_run)
-    monkeypatch.setattr(RunStream, "load", load)
+    monkeypatch.setattr(RunStream, "read_trace_events", read_events)
+    monkeypatch.setattr(
+        RunStream,
+        "load",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("scorer read trace files")),
+    )
     state = TaskState(
         model="none",
         sample_id=sample_id,
         epoch=1,
         input="run",
         messages=[],
-        metadata={"sample_id": sample_id, "dataset_version": "v20261021_retest5", "k": 3},
+        metadata={
+            "sample_id": sample_id,
+            "dataset_version": "v20261021_retest5",
+            "eval_sample": scoring_sample.model_dump(mode="json"),
+            "times": 1,
+        },
     )
     solve = run_one_solver(
         report_dir=str(tmp_path),
@@ -212,22 +243,29 @@ def test_solver_writes_store_and_scorer_uses_its_run_location(
         ),
         ("exit",),
     ]
-    record = store_as(AgentRunRecord)
-    score = asyncio.run(
-        e2e_scorer(stall_limits=(3, 3), trace_backend="langfuse")(state, Target(""))
-    )
-    final_evidence(record, "langfuse")
+    bundle = store_as(TaskRunBundle)
+    score = asyncio.run(e2e_scorer(stall_limits=(3, 3))(state, Target("")))
 
-    assert record.work_dir == str(work)
-    assert state.output.completion == ("timeout" if mode == "timeout" else record.run_result)
-    assert score.metadata["run_id"] == record.run_id
+    assert bundle.sample_id == sample_id
+    assert bundle.times == 1
+    assert len(bundle.attempts) == 1
+    attempt = bundle.attempts[0]
+    assert attempt.work_dir == str(work)
+    assert attempt.run_result == '{"termination":"success"}'
+    expected_status = "timeout" if mode == "timeout" else "invalid" if mode == "invalid" else "ok"
+    assert json.loads(state.output.completion)[0]["status"] == (
+        "timeout" if mode == "timeout" else "invalid" if mode == "invalid" else "collected"
+    )
+    assert score.metadata["attempts"][0]["run_id"] == event_run_id
+    assert score.metadata["attempts"][0]["e2e_metrics"]["run_status"] == expected_status
     if mode in {"enabled", "disabled"}:
-        assert record.run_id == "custom-run"
-        assert loads == [(work / "trace", "custom-run", "main", "langfuse")] * (
-            2 if mode == "enabled" else 1
-        )
+        assert attempt.run_id == event_run_id
+        assert len(attempt.trace_events) == len(raw_events)
+        assert reads == [(work / "trace", event_run_id, "main", "langfuse")]
+        assert score.value == "C"
     else:
-        assert record.invalid and not loads and score.value == "N"
+        assert attempt.invalid
+        assert score.value == ("I" if mode == "timeout" else "N")
         assert any(
             isinstance(e, InfoEvent) and e.source == "agent_short_goal_run"
             for e in transcript.events

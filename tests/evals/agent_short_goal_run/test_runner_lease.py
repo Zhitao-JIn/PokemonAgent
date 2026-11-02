@@ -40,7 +40,7 @@ def test_runner_releases_world_after_success_or_run_error(
             sample_id="",
             eval_frozen_subgoals=None,
         ):
-            assert run_id == f"eval-{sample.sample_id}"
+            assert run_id == f"eval-{sample.sample_id}#t1"
             assert sample_id == sample.sample_id
             events.append("run")
             if failure is not None:

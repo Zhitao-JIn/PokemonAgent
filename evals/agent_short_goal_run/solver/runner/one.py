@@ -1,6 +1,6 @@
 """跑一条样本（在独立子进程里，工作目录 = 仓库根）：加载原始 `.state` → 跑完一个 run。
 
-只落盘、不判定。工作目录 `runs/<sample_id>[#e<n>]/` 下放本条样本独立的
+只落盘、不判定。工作目录 `runs/<sample_id>#t<n>/` 下放本条样本独立的
 `trace/`、`memory/`、`checkpoints/`，最后写 `run.json`（`run_id`、`invalid`、`error`）
 与 `run_result.json`（`RunResult`，V8）。
 起点校验不通过记 `invalid`，run 自己出错只记 `error`——它是被测系统的问题，由红线 R1 判。
@@ -90,19 +90,19 @@ def run_one(
     work: Path,
     *,
     run_config_path: str,
-    epoch: int = 1,
+    time_index: int = 1,
     effective_budget: dict[str, int] | None = None,
 ) -> None:
     """跑一条样本并写 `run.json`。前置条件：当前工作目录是仓库根。
-    `epoch` 从 1 起；>1 时 run_id 加 `#e{n}`，调用方须提供独立工作目录。
+    `time_index` 从 1 起；调用方为每次 time 提供独立工作目录。
     `run_config_path` 是预算、型号及 trace 后端覆盖层，与样本覆盖层一起交给装配点。
     """
     assert Path.cwd().resolve() == REPO_ROOT.resolve(), "run_one 要从仓库根起跑"
-    assert epoch >= 1, "epoch 从 1 起"
+    assert time_index >= 1, "time_index 从 1 起"
     load_env_file(REPO_ROOT / ".env")
     work.mkdir(parents=True, exist_ok=True)
 
-    run_id = run_id_for(sample.sample_id, epoch)
+    run_id = run_id_for(sample.sample_id, time_index)
     overlay = sample_overlay(run_id=run_id, work=work)
     if effective_budget is not None:
         overlay["budget"] = {
@@ -179,10 +179,10 @@ def _valid_start(
     return True
 
 
-def run_id_for(sample_id: str, epoch: int = 1) -> str:
-    """一条样本一个 epoch 的 run_id：`eval-<sample_id>`，epochs>1 时加 `#e<n>` 后缀。"""
-    assert epoch >= 1, "epoch 从 1 起"
-    return f"eval-{sample_id}" if epoch == 1 else f"eval-{sample_id}#e{epoch}"
+def run_id_for(sample_id: str, time_index: int = 1) -> str:
+    """为每个 task 内的 time 生成独立 run ID。"""
+    assert time_index >= 1, "time_index 从 1 起"
+    return f"eval-{sample_id}#t{time_index}"
 
 
 def _record(

@@ -72,7 +72,7 @@ def test_cancel_start_validation_controls_run(
 
     record = json.loads((tmp_path / "work" / "run.json").read_text("utf-8"))
     if valid:
-        assert run_calls == [(f"eval-{sample.sample_id}", sample.sample_id)]
+        assert run_calls == [(f"eval-{sample.sample_id}#t1", sample.sample_id)]
         assert not record["invalid"]
     else:
         assert not run_calls

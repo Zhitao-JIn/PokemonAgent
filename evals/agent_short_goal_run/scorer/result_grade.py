@@ -1,18 +1,17 @@
 """e2e 的模型结果评分：读取目标、判据与最终 run judge 的文字材料，不给过程评分。"""
 
-from pathlib import Path
+import asyncio
 
 from inspect_ai.model import ChatMessage, ChatMessageAssistant, ChatMessageUser, Model
-from inspect_ai.scorer import NOANSWER, Score, Scorer, Target, scorer
+from inspect_ai.scorer import CORRECT, INCORRECT, NOANSWER, Score, Scorer, Target, scorer
 from inspect_ai.solver import TaskState
 from inspect_ai.util import store_as
 from pydantic import BaseModel, ValidationError
 
-from evals.agent_short_goal_run.dataset import load as load_samples
 from evals.agent_short_goal_run.dataset.schemas import EvalSample
 from evals.agent_short_goal_run.scorer import RunStream
 from evals.agent_short_goal_run.scorer.judged import judged_accuracy, judged_count
-from evals.agent_short_goal_run.solver.record import AgentRunRecord
+from evals.agent_short_goal_run.solver.record import RunAttemptResult, TaskRunBundle
 from evals.common.grader_model import build_grader_model
 from evals.common.review_generation import ReviewAttempt, ReviewResult
 from evals.runconfig import ResultGraderConfig
@@ -26,19 +25,14 @@ class ResultGrade(BaseModel):
     reason: str
 
 
-def _final_judge_call(record: AgentRunRecord, backend: str) -> ParsedEvent | None:
-    """按流顺序选最后一条 run.review_and_judge / judge_success；空材料不回退。
+def _final_judge_call(attempt: RunAttemptResult) -> ParsedEvent | None:
+    """从 solver 已收集的事件中选最后一条 run 层 judge_success 材料。
 
     预算耗尽时，流末尾可能只是 episode 子目标的判定，不能拿它替代 run 目标材料。
     """
-    if record.invalid:
+    if attempt.invalid:
         return None
-    stream = RunStream.load(
-        Path(record.work_dir) / "trace",
-        record.run_id,
-        branch=record.branch or None,
-        backend=backend,
-    )
+    stream = RunStream.from_trace_events(attempt.trace_events, attempt.run_id, "main")
     calls = [
         event
         for event in stream.of_kind("judge_call")
@@ -50,9 +44,9 @@ def _final_judge_call(record: AgentRunRecord, backend: str) -> ParsedEvent | Non
     return calls[-1]
 
 
-def final_evidence(record: AgentRunRecord, backend: str) -> str | None:
-    """返回流中最后一条 run 层 judge_success 的 prompt；无有效材料时不可判。"""
-    event = _final_judge_call(record, backend)
+def final_evidence(attempt: RunAttemptResult) -> str | None:
+    """返回已收集事件中最后一条 run 层 judge_success prompt。"""
+    event = _final_judge_call(attempt)
     return event.content.prompt if event is not None else None
 
 
@@ -96,37 +90,58 @@ async def _generate_grade(model: Model, prompt: str) -> ReviewResult[ResultGrade
 
 
 @scorer(metrics=[judged_accuracy(), judged_count()])
-def llm_task_completion_scorer(backend: str, grader: ResultGraderConfig) -> Scorer:
-    """用独立 LLM 二元判定任务是否完成；不评过程质量，不可判不进分母。"""
+def llm_task_completion_scorer(grader: ResultGraderConfig) -> Scorer:
+    """用独立 LLM 评每个 time 的 run 判定材料，并在 task 内按 pass@k 聚合。"""
 
     async def score(state: TaskState, target: Target) -> Score:
-        sample_id = str(state.metadata["sample_id"])
-        sample = next(
-            s
-            for s in load_samples(str(state.metadata["dataset_version"]))
-            if s.sample_id == sample_id
-        )
-        evidence = _final_judge_call(store_as(AgentRunRecord), backend)
-        if evidence is None:
-            return Score(value=NOANSWER, explanation="没有可用的 run 层 judge 材料")
-        model = build_grader_model(grader)
-        result = await _generate_grade(model, _grading_prompt(sample, evidence))
-        metadata = {
-            "raw": result.raw,
-            "judge_call_uuid": evidence.uuid,
-            "attempts": [attempt.model_dump() for attempt in result.attempts],
-        }
-        grade = result.review
-        if grade is None:
+        del target
+        sample = EvalSample.model_validate(state.metadata["eval_sample"])
+        bundle = store_as(TaskRunBundle)
+        evidence_by_time = [(_final_judge_call(attempt), attempt) for attempt in bundle.attempts]
+        usable = [(event, attempt) for event, attempt in evidence_by_time if event is not None]
+        if not usable:
             return Score(
                 value=NOANSWER,
-                explanation=f"评分解析失败：{result.attempts[-1].error}",
-                metadata=metadata,
+                explanation="没有可用的 run 层 judge 材料",
+                metadata={"sample_id": bundle.sample_id, "times": bundle.times, "attempts": []},
             )
+        model = build_grader_model(grader)
+
+        async def grade_attempt(
+            evidence: ParsedEvent, attempt: RunAttemptResult
+        ) -> dict[str, object]:
+            result = await _generate_grade(model, _grading_prompt(sample, evidence))
+            return {
+                "time_index": attempt.time_index,
+                "achieved": result.review.achieved if result.review is not None else None,
+                "reason": result.review.reason if result.review is not None else None,
+                "raw": result.raw,
+                "errors": [entry.error for entry in result.attempts if entry.error],
+                "judge_call_uuid": evidence.uuid,
+                "attempts": [entry.model_dump() for entry in result.attempts],
+            }
+
+        grades = await asyncio.gather(*(grade_attempt(event, attempt) for event, attempt in usable))
+        judged = [item for item in grades if isinstance(item.get("achieved"), bool)]
+        if not judged:
+            errors = [error for item in grades for error in item.get("errors", [])]
+            explanation = (
+                f"评分解析失败：{errors[-1]}" if errors else "没有可用的 run 层 judge 材料"
+            )
+            return Score(value=NOANSWER, explanation=explanation, metadata={"attempts": grades})
+        passed = any(item["achieved"] is True for item in judged)
         return Score(
-            value="C" if grade.achieved else "I",
-            explanation=grade.reason,
-            metadata={"model": grader.model, **metadata},
+            value=CORRECT if passed else INCORRECT,
+            explanation=(
+                f"{sum(item['achieved'] is True for item in judged)}/{bundle.times} time "
+                "被 grader 判为完成"
+            ),
+            metadata={
+                "model": grader.model,
+                "sample_id": bundle.sample_id,
+                "times": bundle.times,
+                "attempts": grades,
+            },
         )
 
     return score

@@ -1,54 +1,22 @@
-"""完整目标运行的 task 装配入口。"""
+"""Assemble the Inspect task that runs each sample's configured times."""
 
 from __future__ import annotations
 
-import json
-from collections.abc import Mapping
-from pathlib import Path
+import os
 
 from inspect_ai import Task, task
 
-from evals.agent_short_goal_run.bridge import samples_to_dataset
-from evals.agent_short_goal_run.dataset import EvalSample, load
-from evals.agent_short_goal_run.scorer import RULES
-from evals.agent_short_goal_run.scorer.result_grade import llm_task_completion_scorer
-from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.solver import run_one_solver
-from evals.common.budget import derive_sample_budget
-from evals.common.overlay import eval_overlay, write_overlay
-from evals.runconfig import ResultGraderConfig, load_config, resolve_grader, resolve_models
+from evals.agent_short_goal_run.task_setup import (
+    _build_task,
+    _prepare_task,
+    _resolve_task_options,
+    _select,
+    write_run_config,
+)
+from evals.runconfig import load_config
 from pokemon_agent.env import load_env_file
-from pokemon_agent.settings import load_config as load_app_config
 
-__all__ = ["agent_short_goal_run", "write_run_config"]
-
-
-def write_run_config(report_dir: str | Path, overlay: Mapping[str, object]) -> tuple[Path, str]:
-    """将本次评测的 settings 覆盖层落成唯一文件，并在派 worker 前验证它能与保底合并。"""
-    path, digest = write_overlay(Path(report_dir).resolve() / "run_config.json", overlay)
-    load_app_config(path)
-    return path, digest
-
-
-def _select(
-    samples: list[EvalSample], split: str | None, ids: list[str] | None
-) -> list[EvalSample]:
-    """按切分与 id 过滤（给了 id 就只跑这些，顺序照数据集）。"""
-    chosen = [s for s in samples if split is None or s.split == split]
-    if ids:
-        missing = set(ids) - {s.sample_id for s in chosen}
-        assert not missing, f"数据集里没有这些样本：{sorted(missing)}"
-        chosen = [s for s in chosen if s.sample_id in ids]
-    return chosen
-
-
-def _result_grader(
-    evaluation_models: Mapping[str, object], grader_model: str | None
-) -> ResultGraderConfig | None:
-    """缺省关闭独立模型评分；显式型号沿用评分配置，none 仍关闭。"""
-    if grader_model is None:
-        return None
-    return resolve_grader(evaluation_models, grader_model)
+__all__ = ["agent_short_goal_run", "_select", "write_run_config"]
 
 
 @task
@@ -62,105 +30,30 @@ def agent_short_goal_run(
     transcript: bool = True,
     grader_model: str | None = None,
     prompt_registry: str | None = None,
-    k: int | None = None,
+    times: int | None = None,
+    times_parallelism: int | None = None,
+    baseline_epoch: int = 1,
 ) -> Task:
-    """e2e 测评：每条样本按 k 个 Inspect epoch 独立运行，再按 sample_id 聚合 pass 指标。
+    """Run each task's configured times and score their in-memory bundle once.
 
-    `grader_model=None` 缺省只使用机械判据、红线与效率统计，不调用独立评分模型。
-    字符串 none 同样关闭；显式型号启用独立模型评分，其他参数沿用评分配置。
-    参数缺省读 `evals/config.json`（`runconfig.load_config`）；`inspect eval -T` 逐项
-    覆盖。`log_dir` 是 run-one 产物（`runs/<样本[#e<n>]>`）的落盘根——建议与
-    `inspect eval --log-dir` 同值，`.eval` 与 trace 同根。被测系统的红线阈值
-    （生效配置的 `loop.episode_stall` / `loop.run_stall`）在装配期快照进 scorer 闭包。
-    `trace_backend`（local/langfuse）是**写账与读账共同的后端**：run-one 用它写，
-    scorer 用它读——切换前先确认对应服务可用（langfuse 需本机服务在跑）。
+    `grader_model=None` keeps the optional result grader disabled. The task scorer receives typed
+    trace events from solver state and does not open run or trace files.
     """
-    cfg = load_config()
+    config = load_config()
     load_env_file()
-    import os
-
     os.environ.setdefault("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
-    version = version or str(cfg["version"])
-    k = int(cfg["epochs"]) if k is None else k
-    if k < 1:
-        raise ValueError(f"k 必须至少为 1，收到 {k}")
-    cfg["epochs"] = k
-    split = split if split is not None else (str(cfg["split"]) if cfg["split"] else None)
-    sample_ids = samples if samples is not None else [str(s) for s in cfg.get("samples", [])]
-    timeout = timeout if timeout is not None else int(cfg["timeout"])
-    cfg["timeout"] = timeout
-    report_dir = log_dir or str(cfg["log_dir"])
-    trace_backend = trace_backend or str(cfg.get("trace_backend", "local"))
-    prompt_registry = prompt_registry or (
-        str(cfg["prompt_registry"]) if cfg.get("prompt_registry") else None
+    options = _resolve_task_options(
+        config,
+        version=version,
+        split=split,
+        samples=samples,
+        timeout=timeout,
+        log_dir=log_dir,
+        trace_backend=trace_backend,
+        transcript=transcript,
+        grader_model=grader_model,
+        prompt_registry=prompt_registry,
+        times=times,
+        times_parallelism=times_parallelism,
     )
-    models = resolve_models(cfg.get("models", {}))
-    grader = _result_grader(cfg["evaluation_models"], grader_model)
-    chosen = _select(load(version, rule_ids=set(RULES)), split, sample_ids)
-    overlay_config = {**cfg, "trace_backend": trace_backend}
-    if prompt_registry is not None:
-        overlay_config["prompt_registry"] = prompt_registry
-    overlay = eval_overlay(overlay_config)
-    run_config_path, run_config_sha256 = write_run_config(report_dir, overlay)
-    app_config = load_app_config(run_config_path).config
-    (run_config_path.parent / "baseline_context.json").write_text(
-        json.dumps(
-            {
-                "run_config_path": str(run_config_path),
-                "run_config_sha256": run_config_sha256,
-                "models": models,
-                "sample_ids": [s.sample_id for s in chosen],
-                "k": k,
-                "timeout": timeout,
-                "budget_derivation": cfg.get("budget_derivation", {}),
-                "sample_budgets": {
-                    sample.sample_id: derive_sample_budget(sample, cfg) for sample in chosen
-                },
-                "trace_backend": trace_backend,
-                "prompt_registry": prompt_registry,
-            },
-            ensure_ascii=False,
-            indent=2,
-        )
-        + "\n",
-        encoding="utf-8",
-    )
-    stall_limits = (app_config.loop.episode_stall_limit, app_config.loop.run_stall_limit)
-    return Task(
-        dataset=samples_to_dataset(chosen, k),
-        epochs=k,
-        solver=run_one_solver(
-            report_dir=report_dir,
-            run_config_path=str(run_config_path),
-            models=models,
-            timeout=timeout,
-            trace_backend=trace_backend,
-            version=version,
-            transcript=transcript,
-            ignore_initial_memory=bool(cfg["ignore_initial_memory"]),
-            export_memory_dir=cfg["export_memory_dir"],
-            budget_config=cfg,
-        ),
-        scorer=[
-            e2e_scorer(
-                stall_limits=stall_limits,
-                trace_backend=trace_backend,
-                sample_ids=[sample.sample_id for sample in chosen],
-            ),
-            *([llm_task_completion_scorer(trace_backend, grader)] if grader is not None else []),
-        ],
-        metadata={
-            "dataset_version": version,
-            "split": split,
-            "timeout": timeout,
-            "trace_backend": trace_backend,
-            "prompt_registry": prompt_registry,
-            "transcript": transcript,
-            "models": models,
-            "stall_limits": list(stall_limits),
-            "sample_ids": [s.sample_id for s in chosen],
-            "k": k,
-            "run_config_path": str(run_config_path),
-            "run_config_sha256": run_config_sha256,
-        },
-    )
+    return _build_task(_prepare_task(options, baseline_epoch))

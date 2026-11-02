@@ -112,13 +112,13 @@ def test_the_long_tier_keeps_the_old_call_shape(tmp_path, monkeypatch) -> None:
 
     call, overlay, game = _run(tmp_path, monkeypatch, sample)
 
-    assert call["run_id"] == "eval-demo"
+    assert call["run_id"] == "eval-demo#t1"
     assert call["goals"] == [], "目标表仍由 planner 建"
     assert call["eval_frozen_subgoals"] is None
     assert call["run_goal"] == Goal(goal=sample.goal, success_criteria=sample.success_criteria)
     assert call["sample_id"] == "demo"
     assert "loop" not in overlay, "long 档不动配置开关"
-    assert overlay["run"] == {"run_id": "eval-demo"}
+    assert overlay["run"] == {"run_id": "eval-demo#t1"}
     assert game.start_state is not None
 
 

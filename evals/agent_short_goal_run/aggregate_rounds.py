@@ -1,7 +1,8 @@
 """只读汇总三轮短期 Inspect 日志，输出可复核的 task-level 基线指标。
 
-每轮 pass@k 以配置 task 集合为分母；只有 `success=True` 且 `run_status=ok` 的 run
-能使 task 通过。缺失 epoch、unknown、error、timeout、invalid 和缺少状态的 run 均不算通过。
+每轮 pass@k / pass^k 以配置 task 集合为分母；只有 `success=True` 且 `run_status=ok` 的 run
+能使 task 通过。pass@k 要求至少一次通过，pass^k 要求 k 次全部通过。缺失 epoch、unknown、
+error、timeout、invalid 和缺少状态的 run 均不算通过。
 数值同时报告 run 等权均值，以及先按 task 汇总有效 run、再对有测量值的 task 等权的宏平均。
 每项 task 宏平均同时报告有测量值的 task 数；不可用测量不填零。
 
@@ -26,11 +27,15 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from evals.agent_short_goal_run.round_rows import metadata_rows
+
 NUMERIC_KEYS = (
     "act_count",
     "post_completion_act_count",
     "model_call_count",
     "input_tokens",
+    "cached_tokens",
+    "cache_rate",
     "output_tokens",
     "total_tokens",
     "run_duration_seconds",
@@ -47,6 +52,7 @@ class RunRow:
     sample_id: str
     epoch: int | None
     success: bool | None
+    final_judge_success: bool | None
     redline_violation: bool | None
     run_status: str | None
     expected_sample_ids: tuple[str, ...]
@@ -73,6 +79,11 @@ def row_from_metadata(round_id: str, metadata: Mapping[str, Any]) -> RunRow | No
         sample_id=str(metadata["sample_id"]),
         epoch=epoch if isinstance(epoch, int) and not isinstance(epoch, bool) else None,
         success=success if isinstance(success, bool) else None,
+        final_judge_success=(
+            metrics.get("final_judge_success")
+            if isinstance(metrics.get("final_judge_success"), bool)
+            else None
+        ),
         redline_violation=redline if isinstance(redline, bool) else None,
         run_status=status if isinstance(status, str) else None,
         expected_sample_ids=tuple(str(item) for item in metadata.get("sample_ids") or ()),
@@ -81,7 +92,7 @@ def row_from_metadata(round_id: str, metadata: Mapping[str, Any]) -> RunRow | No
 
 
 def summarize_round(round_id: str, rows: Sequence[RunRow], k: int) -> dict[str, Any]:
-    """Aggregate one round; each task contributes once to pass@k and macro means."""
+    """Aggregate one round; each task contributes once to pass@k, pass^k, and macro means."""
     if k < 1:
         raise ValueError("k must be at least one")
     expected = {task for row in rows for task in row.expected_sample_ids}
@@ -104,15 +115,53 @@ def summarize_round(round_id: str, rows: Sequence[RunRow], k: int) -> dict[str, 
         task: any(row.success is True and row.run_status == "ok" for row in runs)
         for task, runs in by_task.items()
     }
+    passed_all = {
+        task: len(runs) == k and all(row.success is True and row.run_status == "ok" for row in runs)
+        for task, runs in by_task.items()
+    }
     redline_tasks = {row.sample_id for row in kept if row.redline_violation is True}
     assessable_tasks = {row.sample_id for row in kept if isinstance(row.redline_violation, bool)}
     assessable_runs = [row for row in kept if isinstance(row.redline_violation, bool)]
+    comparable_judgements = [
+        row
+        for row in kept
+        if isinstance(row.final_judge_success, bool) and isinstance(row.success, bool)
+    ]
+    agreement_count = sum(row.final_judge_success == row.success for row in comparable_judgements)
+    judge_pass_mechanical_pass = sum(
+        row.final_judge_success is True and row.success is True for row in comparable_judgements
+    )
+    judge_pass_mechanical_fail = sum(
+        row.final_judge_success is True and row.success is False for row in comparable_judgements
+    )
+    judge_fail_mechanical_pass = sum(
+        row.final_judge_success is False and row.success is True for row in comparable_judgements
+    )
+    judge_fail_mechanical_fail = sum(
+        row.final_judge_success is False and row.success is False for row in comparable_judgements
+    )
 
     task_count = len(tasks)
     expected_run_total = task_count * k
     scalars: dict[str, float | None] = {
         "pass_at_k_macro": sum(passed.values()) / task_count if task_count else None,
         "pass_at_k_tasks": float(sum(passed.values())),
+        "pass_k_macro": sum(passed_all.values()) / task_count if task_count else None,
+        "pass_k_tasks": float(sum(passed_all.values())),
+        "judge_mechanical.agreement_rate": (
+            agreement_count / len(comparable_judgements) if comparable_judgements else None
+        ),
+        "judge_mechanical.agreement_count": float(agreement_count),
+        "judge_mechanical.disagreement_count": float(len(comparable_judgements) - agreement_count),
+        "judge_mechanical.comparable_run_count": float(len(comparable_judgements)),
+        "judge_mechanical.coverage_rate": (
+            len(comparable_judgements) / expected_run_total if expected_run_total else None
+        ),
+        "judge_mechanical.judge_pass_mechanical_pass_count": float(judge_pass_mechanical_pass),
+        "judge_mechanical.judge_pass_mechanical_fail_count": float(judge_pass_mechanical_fail),
+        "judge_mechanical.judge_fail_mechanical_pass_count": float(judge_fail_mechanical_pass),
+        "judge_mechanical.judge_fail_mechanical_fail_count": float(judge_fail_mechanical_fail),
+        "judge_mechanical.unavailable_run_count": float(len(kept) - len(comparable_judgements)),
         "run_pass_count": float(
             sum(row.success is True and row.run_status == "ok" for row in kept)
         ),
@@ -181,7 +230,7 @@ def across_rounds(summaries: Sequence[Mapping[str, Any]]) -> dict[str, dict[str,
     return result
 
 
-def overall_counts(summaries: Sequence[Mapping[str, Any]]) -> dict[str, float]:
+def overall_counts(summaries: Sequence[Mapping[str, Any]]) -> dict[str, float | None]:
     """Sum red-line and run-status counts over three rounds, retaining fixed denominators."""
     if len(summaries) != 3:
         raise ValueError("exactly three round summaries are required")
@@ -199,7 +248,38 @@ def overall_counts(summaries: Sequence[Mapping[str, Any]]) -> dict[str, float]:
         "redline.violation_run_count_total": float(
             sum(summary["scalars"]["redline.violation_run_count"] for summary in summaries)
         ),
+        "judge_mechanical.agreement_count_total": float(
+            sum(summary["scalars"]["judge_mechanical.agreement_count"] for summary in summaries)
+        ),
+        "judge_mechanical.disagreement_count_total": float(
+            sum(summary["scalars"]["judge_mechanical.disagreement_count"] for summary in summaries)
+        ),
+        "judge_mechanical.comparable_run_count_total": float(
+            sum(
+                summary["scalars"]["judge_mechanical.comparable_run_count"] for summary in summaries
+            )
+        ),
+        "judge_mechanical.unavailable_run_count_total": float(
+            sum(
+                summary["scalars"]["judge_mechanical.unavailable_run_count"]
+                for summary in summaries
+            )
+        ),
     }
+    for name in (
+        "judge_pass_mechanical_pass_count",
+        "judge_pass_mechanical_fail_count",
+        "judge_fail_mechanical_pass_count",
+        "judge_fail_mechanical_fail_count",
+    ):
+        result[f"judge_mechanical.{name}_total"] = float(
+            sum(summary["scalars"][f"judge_mechanical.{name}"] for summary in summaries)
+        )
+    comparable = result["judge_mechanical.comparable_run_count_total"]
+    result["judge_mechanical.agreement_rate"] = (
+        result["judge_mechanical.agreement_count_total"] / comparable if comparable else None
+    )
+    result["judge_mechanical.coverage_rate"] = comparable / run_count if run_count else None
     for status in STATUSES:
         result[f"status.{status}_count_total"] = float(
             sum(summary["scalars"][f"status.{status}_count"] for summary in summaries)
@@ -251,9 +331,13 @@ def load_round_rows(round_id: str, location: str | Path) -> list[RunRow]:
                 values = dict(metadata)
                 if values.get("epoch") is None:
                     values["epoch"] = sample.epoch
-                row = row_from_metadata(round_id, values)
-                if row is not None:
-                    rows.append(row)
+                extracted = [
+                    row
+                    for row_metadata in metadata_rows(values)
+                    if (row := row_from_metadata(round_id, row_metadata)) is not None
+                ]
+                if extracted:
+                    rows.extend(extracted)
                     break
     return rows
 

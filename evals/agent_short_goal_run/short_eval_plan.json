@@ -1,5 +1,5 @@
 {
-  "dataset_version": "v20261101_short_frozen",
+  "dataset_version": "v20261101_short_frozen_v2",
   "dataset_builder": "evals/agent_short_goal_run/dataset/build/short_eval_snapshot.py",
   "prompt_matrix": "evals/agent_short_goal_run/prompt_matrix.json",
   "comparison_sets": {
@@ -11,24 +11,27 @@
         "knowledge_pokemon_center_heal",
         "knowledge_npc_dialogue",
         "knowledge_door_transition",
-        "knowledge_shop_interaction"
+        "knowledge_shop_open_buy_menu"
       ],
-      "purpose": "六类各取一条，用于先做 prompt 小集对照"
+      "purpose": "六类各取一条；商店类别改用单步打开购买菜单样本"
     },
     "full": {
       "selection_method": "all_samples",
-      "expected_count": 20,
-      "purpose": "固定版本全量回归；当前数据没有独立 test split"
+      "expected_count": 19,
+      "purpose": "固定版本 19 条短期样本全量回归；当前数据没有独立 test split"
     }
   },
   "fixed_conditions": {
     "dataset_and_start_states": "same across all prompt arms",
     "models_and_settings": "same evals/config.json snapshot across all arms",
     "run_episode_plans": "both frozen by short tier",
-    "epochs": 1
+    "times": 3,
+    "epochs": 3
   },
   "metrics": {
-    "pass_at_k": "one per-sample metric: fraction of configured tasks with at least one successful run among k epochs; at k=1 this is task success rate; unknown, failed, or missing epochs count as non-passes; also report pass task count, evaluable runs, unjudgeable runs, and replicate coverage",
+    "pass_at_k": "one per-sample metric: fraction of configured tasks with at least one successful run among k times; at k=1 this is task success rate; unknown, failed, or missing times count as non-passes; also report pass task count, evaluable runs, unjudgeable runs, and replicate coverage",
+    "pass_hat_k": "one per-sample metric: fraction of configured tasks whose k times all have run_status=ok and success=true; unknown, failed, or missing times count as non-passes; report the passing task count",
+    "judge_mechanical_agreement": "per-time agreement between the final run-level judge_success decision and the mechanical success verdict; report agreement rate, comparable-run denominator, and coverage over expected runs; omit pairs when either verdict is unavailable",
     "redline_rate": "short-tier S1 false completion and S2 when run_error/episode_error contains eval_frozen_item_failed; other ordinary errors and budget exhaustion are not red lines",
     "act_count": "mean act_call count per trace-backed run; count each actual execution once, including a multi-press script",
     "ineffective_repeat_rate": "pool repeated identical no-effect act count / act observations with complete before/after evidence; report as a fraction from 0 to 1",
@@ -53,5 +56,14 @@
     "all prompt registries resolve to versioned prompts with matching source hashes",
     "the small set contains six unique IDs and the full set contains all 20 samples",
     "record unresolved rubric calibration and inter-rater prerequisites before reporting those metrics"
-  ]
+  ],
+  "tier_reclassification": {
+    "knowledge_shop_interaction": {
+      "from": "short",
+      "to": "mid",
+      "mid_sample_version": "v20261101_mid_frozen_v2",
+      "mid_episode_goals": 2,
+      "reason": "需要跨两局与不同 NPC 分别对话，适合冻结中期目标表评测。"
+    }
+  }
 }

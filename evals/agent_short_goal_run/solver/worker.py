@@ -1,6 +1,6 @@
 """solver 的单样本子进程本体：从 stdin 读一份 `RunOneRequest`，跑完一条样本并落盘。
 
-只有 `solver.run_one_solver` 会启动它（`python -m evals.agent_short_goal_run.solver.worker`），
+只有 solver 会启动它（`python -m evals.agent_short_goal_run.solver.worker`），
 请求模型与 solver 同包共用——没有命令行、没有开关。独立子进程的目的：模拟器崩溃不连累别的样本。
 """
 
@@ -34,7 +34,7 @@ def _execute(request: RunOneRequest) -> None:
         sample,
         Path(request.work_dir),
         run_config_path=request.run_config_path,
-        epoch=request.epoch,
+        time_index=request.time_index,
         effective_budget=request.effective_budget,
     )
 

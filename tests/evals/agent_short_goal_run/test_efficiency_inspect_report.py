@@ -1,74 +1,97 @@
-"""The single end-to-end scorer exposes outcome and efficiency metrics from one saved trace."""
+"""The task scorer aggregates solver-provided times without reading trace artifacts."""
 
 import asyncio
 import math
-from pathlib import Path
 
-from _efficiency_fixtures import action, event, example_sample, example_stream, frame, write_trace
+from _efficiency_fixtures import action, event, example_sample, example_stream, frame
 from inspect_ai import Task, eval_async
 from inspect_ai.dataset import Sample
 from inspect_ai.solver import solver
 from inspect_ai.util import store_as
 
+from evals.agent_short_goal_run.scorer.stream import RunStream
 from evals.agent_short_goal_run.scorer.task_scorer import e2e_scorer
-from evals.agent_short_goal_run.solver.record import AgentRunRecord
+from evals.agent_short_goal_run.solver.record import RunAttemptResult, TaskRunBundle
 from pokemon_agent.direct.trace.content import ModelCallContent
+from pokemon_agent.schemas.harness import TraceEvent
+
+
+def _trace_events(run_id: str) -> list[TraceEvent]:
+    stream = example_stream(
+        frame(),
+        event("choose_call", ModelCallContent(input_tokens=100, output_tokens=20)),
+        action(),
+        frame(map_id=2),
+    )
+    raw_events = []
+    for sequence, item in enumerate(stream.events):
+        metadata = item.meta.model_copy(update={"run_id": run_id})
+        raw_events.append(
+            TraceEvent(
+                uuid=f"{run_id}-{sequence}",
+                seq=sequence,
+                kind=item.kind,
+                type=item.type,
+                started_at=item.started_at,
+                ended_at=item.ended_at,
+                meta=metadata.model_dump_json(),
+                content=item.content.model_dump_json(),
+            )
+        )
+    return raw_events
 
 
 @solver
-def saved_trace(work_dir: str):
-    """Expose an existing trace to Inspect; generate is deliberately never called."""
+def in_memory_times(times: int):
+    """Populate one task-local bundle as the production solver does."""
 
     async def solve(state, generate):
-        record = store_as(AgentRunRecord)
-        record.run_id, record.work_dir = "run", work_dir
+        del generate
+        bundle = store_as(TaskRunBundle)
+        bundle.sample_id = "goal"
+        bundle.times = times
+        bundle.attempts = [
+            RunAttemptResult(
+                time_index=index,
+                run_id=f"run-{index}",
+                trace_events=_trace_events(f"run-{index}"),
+            )
+            for index in range(1, times + 1)
+        ]
         return state
 
     return solve
 
 
-def replay_task(work: Path) -> Task:
+def replay_task(times: int) -> Task:
+    sample = example_sample()
     return Task(
         dataset=[
             Sample(
-                input="Replay",
-                id="goal",
-                metadata={"sample_id": "goal", "dataset_version": "test", "k": 3},
+                input=sample.goal,
+                target=sample.success_criteria,
+                id=sample.sample_id,
+                metadata={
+                    "sample_id": sample.sample_id,
+                    "eval_sample": sample.model_dump(mode="json"),
+                    "times": times,
+                },
             )
         ],
-        solver=saved_trace(str(work)),
-        scorer=[e2e_scorer(stall_limits=(3, 3))],
+        solver=in_memory_times(times),
+        scorer=[e2e_scorer(stall_limits=(3, 3), sample_ids=["goal"])],
     )
 
 
-def test_inspect_report_aggregates_e2e_and_efficiency_from_the_same_unchanged_trace(
-    tmp_path, monkeypatch
-):
-    work = tmp_path / "saved"
-    stream = example_stream(
-        frame(),
-        event(
-            "choose_call",
-            ModelCallContent(
-                input_tokens=100,
-                output_tokens=20,
-                cached_tokens=40,
-                reasoning_tokens=5,
-            ),
-        ),
-        action(),
-        frame(map_id=2),
-    )
-    write_trace(work / "trace", stream)
-    trace_files_before = sorted(path.name for path in (work / "trace").glob("*.json"))
+def test_inspect_scorer_aggregates_all_times_from_memory_only(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        "evals.agent_short_goal_run.scorer.task_scorer.load_samples", lambda _: [example_sample()]
+        RunStream,
+        "load",
+        lambda *_args, **_kwargs: (_ for _ in ()).throw(AssertionError("scorer read trace files")),
     )
 
     logs = asyncio.run(
-        eval_async(
-            replay_task(work), model="mockllm/model", epochs=2, log_dir=str(tmp_path / "report")
-        )
+        eval_async(replay_task(times=3), model="mockllm/model", epochs=1, log_dir=str(tmp_path))
     )
 
     assert logs[0].status == "success"
@@ -76,18 +99,17 @@ def test_inspect_report_aggregates_e2e_and_efficiency_from_the_same_unchanged_tr
     metrics = logs[0].results.scores[0].metrics
     assert metrics["pass_at_k_rate"].value == 1
     assert metrics["pass_at_k_tasks"].value == 1
-    assert metrics["end_to_end_evaluable_runs"].value == 2
+    assert metrics["expected_run_count"].value == 3
+    assert metrics["end_to_end_evaluable_runs"].value == 3
     assert metrics["redline_violation_rate"].value == 0
-    assert metrics["redline_evaluable_runs"].value == 2
+    assert metrics["redline_evaluable_runs"].value == 3
     assert metrics["mean_act_count"].value == 1
+    assert metrics["task_macro_mean_act_count"].value == 1
     assert metrics["ineffective_repeat_rate"].value == 0
-    assert metrics["repeat_rate_action_count"].value == 2
+    assert metrics["repeat_rate_action_count"].value == 3
     assert metrics["mean_post_completion_act_count"].value == 0
-    assert metrics["mean_model_calls"].value == 1
     assert metrics["mean_input_tokens"].value == 100
     assert metrics["mean_output_tokens"].value == 20
     assert metrics["mean_total_tokens"].value == 120
-    assert metrics["token_usage_measured_runs"].value == 2
-    assert metrics["duration_measured_runs"].value == 2
+    assert metrics["mean_run_duration_seconds"].value == 6.5
     assert math.isnan(metrics["cost_per_success"].value)
-    assert sorted(path.name for path in (work / "trace").glob("*.json")) == trace_files_before

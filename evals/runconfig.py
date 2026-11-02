@@ -26,7 +26,7 @@ REQUIRED_KEYS: tuple[str, ...] = (
     "samples",
     "timeout",
     "budget",
-    "epochs",
+    "times",
     "log_dir",
     "trace_backend",
     "ignore_initial_memory",

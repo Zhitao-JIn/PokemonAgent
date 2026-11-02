@@ -1,17 +1,9 @@
-"""solver 侧薄适配：被测对象槽位（spec2 §四取舍 A）。
-
-`run_one_solver` 是真实现：把请求交给 worker **子进程**跑完一条样本（模拟器崩溃不连累
-别的样本）→ 产物落 `runs/<样本[#e<n>]>` → 把 `run_result.json` 的文本放进 solver 输出，
-scorer 据此与 trace 打分。epochs 的圈号从 `state.epoch` 取。
-"""
+"""Run each task's independent times in the solver and pass their evidence to scorers."""
 
 from __future__ import annotations
 
 import asyncio
-import os
-import subprocess
-import sys
-from contextlib import ExitStack
+import json
 from pathlib import Path
 
 from inspect_ai.event import InfoEvent
@@ -19,62 +11,193 @@ from inspect_ai.log._transcript import transcript as sample_transcript
 from inspect_ai.solver import Generate, Solver, TaskState, solver
 from inspect_ai.util import store_as
 
+from evals.agent_short_goal_run.dataset import EvalSample
 from evals.agent_short_goal_run.dataset.loader import load_samples
 from evals.agent_short_goal_run.scorer.stream import RunStream
-from evals.agent_short_goal_run.solver.record import AgentRunRecord, RunOneRecord, RunOneRequest
+from evals.agent_short_goal_run.solver.record import (
+    RunAttemptResult,
+    TaskRunBundle,
+)
+from evals.agent_short_goal_run.solver.run_process import (
+    _run_time,
+    _service_options,
+)
 from evals.agent_short_goal_run.solver.runner.one import run_id_for
 from evals.agent_short_goal_run.solver.transcript import replay_into_transcript
 from evals.common.budget import derive_sample_budget, sample_timeout
-from evals.common.eval_services import eval_services
-from evals.paths import REPO_ROOT
 from evals.runconfig import load_config
 
-__all__ = ["Generate", "Solver", "TaskState", "run_id_for", "run_one_solver", "solver"]
+__all__ = [
+    "Generate",
+    "Solver",
+    "TaskState",
+    "run_k_solver",
+    "run_one_solver",
+    "run_id_for",
+    "solver",
+]
 
 
-def work_dir_of(report_dir: str | Path, sample_id: str, epoch: int) -> Path:
-    """一条样本一个 epoch 的工作目录（run_one / scorer 共用同一命名）。"""
-    return Path(report_dir) / "runs" / (sample_id if epoch == 1 else f"{sample_id}#e{epoch}")
-
-
-def _finish(
-    state: TaskState,
-    work: Path,
-    run_id: str,
-    backend: str,
-    replay: bool,
-    models: dict[str, str],
-    invalid: str = "",
-) -> TaskState:
-    """读取子进程交接文件并写 store；无效或超时不回放。"""
-    record_file = work / "run.json"
-    record = store_as(AgentRunRecord)
-    if record_file.is_file() and not invalid:
-        saved = RunOneRecord.model_validate_json(record_file.read_text(encoding="utf-8"))
-        record.run_id = saved.run_id
-        record.invalid, record.error = saved.invalid, saved.error
-    else:
-        record.run_id = run_id
-        record.invalid = invalid or "run-one 未生成 run.json"
-    record.work_dir = str(work)
-    result_file = work / "run_result.json"
-    record.run_result = result_file.read_text(encoding="utf-8") if result_file.is_file() else ""
-    state.output.completion = "timeout" if invalid == "timeout" else record.run_result
-    if replay:
-        if record.invalid:
-            sample_transcript()._event(
+def _replay_attempts(
+    attempts: list[RunAttemptResult], models: dict[str, str], backend: str
+) -> None:
+    """Replay collected events in stable time order after concurrent runs finish."""
+    transcript = sample_transcript()
+    for attempt in attempts:
+        if attempt.invalid or not attempt.trace_events:
+            transcript._event(
                 InfoEvent(
                     source="agent_short_goal_run",
-                    data={"invalid": record.invalid, "error": record.error},
+                    data={
+                        "time_index": attempt.time_index,
+                        "invalid": attempt.invalid,
+                        "error": attempt.error,
+                    },
                 )
             )
-        else:
-            stream = RunStream.load(work / "trace", record.run_id, branch="main", backend=backend)
-            replay_into_transcript(stream, models)
+            continue
+        stream = RunStream.from_trace_events(attempt.trace_events, attempt.run_id, "main")
+        replay_into_transcript(stream, models)
+
+
+async def _collect_times(
+    *,
+    sample: EvalSample,
+    report_root: Path,
+    semaphore: asyncio.Semaphore,
+    run_config_path: str,
+    models: dict[str, str],
+    timeout: int,
+    trace_backend: str,
+    version: str,
+    budget: dict[str, int],
+    times: int,
+    ignore_initial_memory: bool,
+) -> list[RunAttemptResult]:
+    """Schedule a task's isolated repetitions under its configured concurrency limit."""
+
+    async def run_limited(time_index: int) -> RunAttemptResult:
+        async with semaphore:
+            return await _run_time(
+                time_index=time_index,
+                sample=sample,
+                report_dir=report_root,
+                run_config_path=run_config_path,
+                models=models,
+                timeout=timeout,
+                trace_backend=trace_backend,
+                version=version,
+                budget=budget,
+                service_options=_service_options(sample, version, ignore_initial_memory),
+            )
+
+    return await asyncio.gather(*(run_limited(index) for index in range(1, times + 1)))
+
+
+async def _solve_task(
+    state: TaskState,
+    *,
+    report_root: Path,
+    semaphore: asyncio.Semaphore,
+    run_config_path: str,
+    models: dict[str, str],
+    timeout: int,
+    times: int,
+    trace_backend: str,
+    version: str,
+    transcript: bool,
+    ignore_initial_memory: bool,
+    budget_config: dict[str, object] | None,
+) -> TaskState:
+    """Collect all times, store their bundle, and optionally replay the trace transcript."""
+    sample_id = str(state.metadata["sample_id"])
+    sample = next(item for item in load_samples(version) if item.sample_id == sample_id)
+    limits = budget_config or load_config()
+    attempts = await _collect_times(
+        sample=sample,
+        report_root=report_root,
+        semaphore=semaphore,
+        run_config_path=run_config_path,
+        models=models,
+        timeout=sample_timeout(sample, limits),
+        trace_backend=trace_backend,
+        version=version,
+        budget=derive_sample_budget(sample, limits),
+        times=times,
+        ignore_initial_memory=ignore_initial_memory,
+    )
+    bundle = store_as(TaskRunBundle)
+    bundle.sample_id, bundle.times, bundle.attempts = sample_id, times, attempts
+    state.output.completion = json.dumps(
+        [
+            {
+                "time_index": item.time_index,
+                "run_id": item.run_id,
+                "status": _attempt_status(item),
+            }
+            for item in attempts
+        ],
+        ensure_ascii=False,
+    )
+    if transcript:
+        _replay_attempts(attempts, models, trace_backend)
     return state
 
 
+def _attempt_status(attempt: RunAttemptResult) -> str:
+    """Give Inspect's completion text a concise per-time state summary."""
+    if attempt.invalid == "timeout":
+        return "timeout"
+    if attempt.invalid:
+        return "invalid"
+    if attempt.error or attempt.evidence_error:
+        return "error"
+    return "collected"
+
+
 @solver
+def run_k_solver(
+    *,
+    report_dir: str,
+    run_config_path: str,
+    models: dict[str, str],
+    timeout: int,
+    times: int,
+    times_parallelism: int,
+    trace_backend: str = "local",
+    version: str = "v1",
+    transcript: bool = True,
+    ignore_initial_memory: bool = False,
+    budget_config: dict[str, object] | None = None,
+) -> Solver:
+    """Run k isolated times per task and put the complete result bundle in task state."""
+    if times < 1:
+        raise ValueError(f"times must be at least 1, received {times}")
+    if not 1 <= times_parallelism <= times:
+        raise ValueError("times_parallelism must be between 1 and times")
+    report_root = Path(report_dir)
+
+    async def solve(state: TaskState, generate: Generate) -> TaskState:
+        del generate
+        semaphore = asyncio.Semaphore(times_parallelism)
+        return await _solve_task(
+            state,
+            report_root=report_root,
+            semaphore=semaphore,
+            run_config_path=run_config_path,
+            models=models,
+            timeout=timeout,
+            times=times,
+            trace_backend=trace_backend,
+            version=version,
+            transcript=transcript,
+            ignore_initial_memory=ignore_initial_memory,
+            budget_config=budget_config,
+        )
+
+    return solve
+
+
 def run_one_solver(
     *,
     report_dir: str,
@@ -85,96 +208,19 @@ def run_one_solver(
     version: str = "v1",
     transcript: bool = True,
     ignore_initial_memory: bool = False,
-    export_memory_dir: str | None = None,
     budget_config: dict[str, object] | None = None,
 ) -> Solver:
-    """被测对象槽位：起 worker 子进程跑完一条样本。
-
-    前置条件：`state.metadata["sample_id"]` 已由 bridge 写入；子进程从仓库根起跑
-    （run_one 的断言）。失败：单样本超时 → `completion="timeout"`（记 unjudgeable 的形状，
-    不抛——与旧 batch 的"超时即杀、该条记无效"同口径）。
-    """
-
-    async def solve(state: TaskState, generate: Generate) -> TaskState:
-        sample_id = str(state.metadata["sample_id"])
-        sample = next(item for item in load_samples(version) if item.sample_id == sample_id)
-        effective_budget = derive_sample_budget(sample, budget_config or load_config())
-        effective_timeout = sample_timeout(sample, budget_config or load_config())
-        epoch = int(state.epoch)
-        work = work_dir_of(report_dir, sample_id, epoch)
-        request = RunOneRequest(
-            work_dir=str(work),
-            run_config_path=run_config_path,
-            sample_id=sample_id,
-            epoch=epoch,
-            models=models,
-            trace_backend=trace_backend,
-            version=version,
-            effective_budget=effective_budget,
-        )
-        service_options: dict[str, object] = {
-            "world": True,
-            "memory": True,
-            "knowledge_source": REPO_ROOT / "memory" / "knowledge_memory",
-            "export_env": False,
-        }
-        if sample.initial_memory is not None and not ignore_initial_memory:
-            service_options["memory_seed"] = (
-                REPO_ROOT
-                / "evals"
-                / "agent_short_goal_run"
-                / "dataset"
-                / version
-                / sample.initial_memory.path
-            )
-        if sample.knowledge_exclude_topics:
-            service_options["knowledge_exclude_topics"] = sample.knowledge_exclude_topics
-        if export_memory_dir:
-            service_options["export_memory_to"] = Path(export_memory_dir) / (
-                sample_id if epoch == 1 else f"{sample_id}#e{epoch}"
-            )
-        cmd = [sys.executable, "-m", "evals.agent_short_goal_run.solver.worker"]
-        stack = ExitStack()
-        entering = asyncio.create_task(
-            asyncio.to_thread(
-                stack.enter_context,
-                eval_services(**service_options),
-            )
-        )
-        entered = False
-        try:
-            service_environment = await asyncio.shield(entering)
-            entered = True
-            await asyncio.to_thread(
-                subprocess.run,
-                cmd,
-                input=request.model_dump_json().encode(),
-                cwd=str(REPO_ROOT),
-                timeout=effective_timeout,
-                check=False,
-                env={**os.environ, **service_environment},
-            )
-        except subprocess.TimeoutExpired:
-            return _finish(
-                state,
-                work,
-                run_id_for(sample_id, epoch),
-                trace_backend,
-                transcript,
-                models,
-                invalid="timeout",
-            )
-        except asyncio.CancelledError:
-            if not entered:
-                try:
-                    await asyncio.shield(entering)
-                    entered = True
-                except BaseException:
-                    pass
-            raise
-        finally:
-            if entered:
-                await asyncio.shield(asyncio.to_thread(stack.close))
-        return _finish(state, work, run_id_for(sample_id, epoch), trace_backend, transcript, models)
-
-    return solve
+    """Build the same solver path with one time for isolated worker tests."""
+    return run_k_solver(
+        report_dir=report_dir,
+        run_config_path=run_config_path,
+        models=models,
+        timeout=timeout,
+        times=1,
+        times_parallelism=1,
+        trace_backend=trace_backend,
+        version=version,
+        transcript=transcript,
+        ignore_initial_memory=ignore_initial_memory,
+        budget_config=budget_config,
+    )

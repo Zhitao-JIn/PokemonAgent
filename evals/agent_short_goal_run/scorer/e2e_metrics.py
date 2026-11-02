@@ -11,9 +11,9 @@ from .e2e_cost_metrics import cost_measured_runs, cost_per_success
 _MetricValue = bool | int | float | str | None
 
 TIMEOUT_INVALID = "timeout"
-"""solver 超时记到 run.json invalid 的固定值（见 solver.py `_finish`）。"""
+"""solver 超时写入 TaskRunBundle.invalid 的固定值（见 solver.py `_read_attempt`）。"""
 RUNNER_NO_OUTPUT = "run-one 未生成 run.json"
-"""solver 在子进程没有交出 run.json 时记入 invalid 的固定值（见 solver.py `_finish`）。"""
+"""solver 未取得 run.json 时写入 TaskRunBundle.invalid 的固定值。"""
 
 
 def classify_run_status(*, invalid: str, error: str, success: bool | None) -> str:
@@ -38,11 +38,29 @@ def classify_run_status(*, invalid: str, error: str, success: bool | None) -> st
 
 
 def _records(scores: list[SampleScore]) -> list[dict[str, _MetricValue]]:
-    """Return the per-run measurement payloads attached by `e2e_scorer`."""
+    """Flatten task-level scorer metadata into per-time metric rows."""
     records: list[dict[str, _MetricValue]] = []
     for item in scores:
         score = getattr(item, "score", item)
         metadata = getattr(score, "metadata", None) or {}
+        attempts = metadata.get("attempts")
+        if isinstance(attempts, list):
+            for attempt in attempts:
+                if not isinstance(attempt, dict):
+                    continue
+                measurement = attempt.get("e2e_metrics")
+                if not isinstance(measurement, dict):
+                    continue
+                records.append(
+                    {
+                        **measurement,
+                        "_sample_id": metadata.get("sample_id"),
+                        "_epoch": attempt.get("time_index"),
+                        "_expected_k": metadata.get("times"),
+                        "_expected_sample_ids": metadata.get("sample_ids"),
+                    }
+                )
+            continue
         measurement = metadata.get("e2e_metrics")
         if isinstance(measurement, dict):
             records.append(
@@ -121,6 +139,108 @@ def pass_at_k_tasks() -> Metric:
     def compute(scores: list[SampleScore]) -> float:
         _, attempts = _sample_attempts(scores)
         return float(sum(any(values) for values in attempts.values()))
+
+    return compute
+
+
+@metric(scores="unreduced")
+def pass_k_rate() -> Metric:
+    """Macro-average tasks whose every expected run among k epochs succeeded."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        _, attempts = _sample_attempts(scores)
+        return (
+            sum(all(values) for values in attempts.values()) / len(attempts)
+            if attempts
+            else float("nan")
+        )
+
+    return compute
+
+
+@metric(scores="unreduced")
+def pass_k_tasks() -> Metric:
+    """Count tasks whose every expected run among k epochs succeeded."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        _, attempts = _sample_attempts(scores)
+        return float(sum(all(values) for values in attempts.values()))
+
+    return compute
+
+
+def _judge_mechanical_pairs(scores: list[SampleScore]) -> list[tuple[bool, bool]]:
+    """Select runs with binary final judge and mechanical outcomes."""
+    return [
+        (record["final_judge_success"], record["success"])
+        for record in _records(scores)
+        if isinstance(record.get("final_judge_success"), bool)
+        and isinstance(record.get("success"), bool)
+    ]
+
+
+@metric(scores="unreduced")
+def final_judge_mechanical_agreement_rate() -> Metric:
+    """Fraction of comparable runs where final run judge and mechanical verdict agree."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        pairs = _judge_mechanical_pairs(scores)
+        return (
+            sum(judge == mechanical for judge, mechanical in pairs) / len(pairs)
+            if pairs
+            else float("nan")
+        )
+
+    return compute
+
+
+@metric(scores="unreduced")
+def final_judge_mechanical_agreement_runs() -> Metric:
+    """Count comparable runs where final run judge and mechanical verdict agree."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        return float(
+            sum(judge == mechanical for judge, mechanical in _judge_mechanical_pairs(scores))
+        )
+
+    return compute
+
+
+@metric(scores="unreduced")
+def final_judge_mechanical_comparable_runs() -> Metric:
+    """Count runs with both a binary final judge and mechanical verdict."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        return float(len(_judge_mechanical_pairs(scores)))
+
+    return compute
+
+
+@metric(scores="unreduced")
+def final_judge_mechanical_coverage_rate() -> Metric:
+    """Comparable judge/mechanical pairs divided by all expected task times."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        k, attempts = _sample_attempts(scores)
+        expected = len(attempts) * k
+        return len(_judge_mechanical_pairs(scores)) / expected if expected else float("nan")
+
+    return compute
+
+
+@metric(scores="unreduced")
+def final_judge_mechanical_unavailable_runs() -> Metric:
+    """Count observed runs missing either binary verdict."""
+
+    def compute(scores: list[SampleScore]) -> float:
+        records = _records(scores)
+        return float(
+            sum(
+                not isinstance(record.get("final_judge_success"), bool)
+                or not isinstance(record.get("success"), bool)
+                for record in records
+            )
+        )
 
     return compute
 
@@ -388,6 +508,12 @@ def task_macro_mean_input_tokens() -> Metric:
 
 
 @metric(scores="unreduced")
+def task_macro_mean_cache_rate() -> Metric:
+    """缓存率：先按 task 取均值，再对 task 宏平均。"""
+    return lambda scores: _task_macro_mean(scores, "cache_rate")
+
+
+@metric(scores="unreduced")
 def task_macro_mean_output_tokens() -> Metric:
     """输出 token：先按 task 取均值，再对 task 宏平均。"""
     return lambda scores: _task_macro_mean(scores, "output_tokens")
@@ -499,6 +625,12 @@ def mean_input_tokens() -> Metric:
 
 
 @metric(scores="unreduced")
+def mean_cache_rate() -> Metric:
+    """Mean cached-input-token share over runs with complete usage data."""
+    return lambda scores: _mean(scores, "cache_rate")
+
+
+@metric(scores="unreduced")
 def mean_output_tokens() -> Metric:
     """Mean output tokens over runs whose every model attempt reports usage."""
     return lambda scores: _mean(scores, "output_tokens")
@@ -559,6 +691,7 @@ __all__ = [
     "status_unknown_runs",
     "task_macro_mean_act_count",
     "task_macro_mean_input_tokens",
+    "task_macro_mean_cache_rate",
     "task_macro_mean_model_calls",
     "task_macro_mean_output_tokens",
     "task_macro_mean_post_completion_act_count",
@@ -572,9 +705,15 @@ __all__ = [
     "duration_measured_runs",
     "end_to_end_evaluable_runs",
     "end_to_end_unjudgeable_runs",
+    "final_judge_mechanical_agreement_rate",
+    "final_judge_mechanical_agreement_runs",
+    "final_judge_mechanical_comparable_runs",
+    "final_judge_mechanical_coverage_rate",
+    "final_judge_mechanical_unavailable_runs",
     "ineffective_repeat_rate",
     "mean_act_count",
     "mean_input_tokens",
+    "mean_cache_rate",
     "mean_model_calls",
     "mean_output_tokens",
     "mean_post_completion_act_count",
@@ -583,6 +722,8 @@ __all__ = [
     "model_call_measured_runs",
     "pass_at_k_rate",
     "pass_at_k_tasks",
+    "pass_k_rate",
+    "pass_k_tasks",
     "post_completion_measured_runs",
     "replicate_count",
     "replicate_coverage_rate",

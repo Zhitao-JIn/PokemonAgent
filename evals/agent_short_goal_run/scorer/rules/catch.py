@@ -10,10 +10,13 @@ from evals.agent_short_goal_run.scorer.stream import Frame, RunStream
 from evals.agent_short_goal_run.scorer.utils import (
     ends,
     first_match,
+    target_episodes,
     target_frames,
     unjudgeable,
 )
 from evals.agent_short_goal_run.scorer.verdict import CheckVerdict
+from pokemon_agent.direct.trace.content import ActCallContent
+from pokemon_agent.schemas.harness import TraceKind
 
 
 def _foe_hp(frame: Frame) -> int | None:
@@ -30,10 +33,16 @@ def _ball_result_text(frame: Frame) -> str:
 
 
 def _ball_result(frame: Frame) -> bool:
-    """只认实际解码的捕捉结算，不以道具光标或尚未结算的球数代替结果。"""
+    """检查解码画面中的投球结果文字。"""
     text = _ball_result_text(frame)
+    return _has_ball_result_text(text)
+
+
+def _has_ball_result_text(text: str) -> bool:
+    """匹配捕获成功、挣脱或接近捕获的结算文字。"""
+    text = " ".join(text.casefold().split())
     return bool(
-        ball_caught(frame)
+        re.search(r"all right!.*was caught|\bwas caught!", text)
         or re.search(r"(?:darn!|oh no!).*broke free", text)
         or any(
             phrase in text
@@ -50,6 +59,20 @@ def ball_caught(frame: Frame) -> bool:
     """该帧是否明确解码出捕获成功。"""
     text = _ball_result_text(frame)
     return bool(re.search(r"all right!.*was caught|\bwas caught!", text))
+
+
+def _script_ball_result(stream: RunStream, sample: EvalSample) -> str | None:
+    """Find result text in the per-key observations of a ball-use script call."""
+    for event in stream.in_episodes(target_episodes(stream, sample), TraceKind.ACT_CALL):
+        if (
+            not isinstance(event.content, ActCallContent)
+            or event.content.script != "battle_use_item"
+        ):
+            continue
+        text = " ".join(observation.dialog_text for observation in event.content.observations or [])
+        if _has_ball_result_text(text):
+            return event.uuid
+    return None
 
 
 @rule("foe_hp_dropped")
@@ -78,6 +101,13 @@ def ball_thrown(stream: RunStream, sample: EvalSample) -> CheckVerdict:
         return unjudgeable("帧不够")
     if _ball_result(pair[0]):
         return unjudgeable("开局已有捕捉结果，无法归因到本次投球")
+    script_evidence = _script_ball_result(stream, sample)
+    if script_evidence is not None:
+        return CheckVerdict(
+            outcome="pass",
+            evidence=[script_evidence],
+            reason="投球脚本的逐键观察中出现了投球结果文字",
+        )
     return first_match(
         frames,
         _ball_result,

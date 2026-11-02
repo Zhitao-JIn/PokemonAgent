@@ -1,5 +1,5 @@
 {
-  "version": "v20261101_short_frozen",
+  "version": "v20261101_short_frozen_v2",
   "split": "val",
   "samples": [],
   "timeout": 600,
@@ -12,8 +12,11 @@
   "budget": {
     "wall_clock_s": 600,
     "max_episodes": 3,
-    "max_total_actions": 60
+    "max_total_actions": 60,
+    "task_max_steps": 15
   },
+  "times": 3,
+  "times_parallelism": 3,
   "epochs": 3,
   "log_dir": "eval_results/inspect",
   "trace_backend": "local",

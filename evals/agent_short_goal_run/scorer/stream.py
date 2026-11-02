@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -29,6 +30,12 @@ def _of_run(events: list[TraceEvent], run_id: str) -> list[ParsedEvent]:
     前置条件：`events` 已按 `(ts, uuid)` 升序（`TraceToolPort.read_events` 的后置条件）。
     """
     return [p for p in (parse(e) for e in events) if p.meta.run_id == run_id]
+
+
+def _event_matches(event: TraceEvent, run_id: str, branch: str) -> bool:
+    """Select one run branch before transporting its typed events to scorer state."""
+    meta = json.loads(event.meta)
+    return meta.get("run_id") == run_id and meta.get("branch", "main") == branch
 
 
 @dataclass(frozen=True)
@@ -67,6 +74,35 @@ class RunStream:
         self.events = events
 
     @classmethod
+    def from_trace_events(
+        cls,
+        events: list[TraceEvent],
+        run_id: str,
+        branch: str | None = "main",
+    ) -> RunStream:
+        """Build a scorer stream from trace events already collected by the solver."""
+        selected_branch = branch or "main"
+        parsed = _of_run(events, run_id)
+        return cls([event for event in parsed if event.meta.branch == selected_branch])
+
+    @staticmethod
+    def read_trace_events(
+        trace_root: str | Path,
+        run_id: str,
+        branch: str | None = "main",
+        backend: str = "local",
+    ) -> list[TraceEvent]:
+        """Read raw typed events for solver-side collection or transcript replay."""
+        selected_branch = branch or "main"
+        if backend == "local":
+            tool = TraceTool.build(run_id=run_id, trace_root=trace_root, backend=backend)
+        else:
+            tool = TraceTool.build(run_id=run_id, branch=selected_branch, backend=backend)
+        return [
+            event for event in tool.read_events() if _event_matches(event, run_id, selected_branch)
+        ]
+
+    @classmethod
     def load(
         cls,
         trace_root: str | Path,
@@ -88,15 +124,9 @@ class RunStream:
 
         Langfuse trace id 仍按 `(run_id, branch)` 寻址。
         """
-        selected_branch = branch or "main"
-        if backend == "local":
-            tool = TraceTool.build(run_id=run_id, trace_root=trace_root, backend=backend)
-            parsed = _of_run(tool.read_events(), run_id)
-            return cls([p for p in parsed if p.meta.branch == selected_branch])
-        # langfuse：trace_id 按 (run_id, branch) 寻址。
-        tool = TraceTool.build(run_id=run_id, branch=selected_branch, backend=backend)
-        parsed = _of_run(tool.read_events(), run_id)
-        return cls([p for p in parsed if p.meta.branch == selected_branch])
+        return cls.from_trace_events(
+            cls.read_trace_events(trace_root, run_id, branch, backend), run_id, branch
+        )
 
     @property
     def branch(self) -> str:

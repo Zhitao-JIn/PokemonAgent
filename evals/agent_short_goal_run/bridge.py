@@ -3,10 +3,10 @@
 v1 落两件事：
 1. `EvalSample`（`evals/agent_short_goal_run/dataset/schemas.py`）
    → inspect `Sample` 的字段翻译（R3）；
-2. run_id 命名（`run_id_for`，re-export 自 runner/one——eval/`#e<n>` 后缀的唯一真源）。
+2. 将完整 `EvalSample` 放入 task metadata，供 scorer 校验输入；
+3. run_id 命名（`run_id_for`，re-export 自 runner/one——每个 time 使用 `#t<n>` 后缀）。
 
-RunResult → sample metadata 的翻译在 solver 内就地完成（产物落盘后 scorer 从
-metadata 拿 run_id 定位 trace），不另设搬运层。
+每个 time 的 trace 事件由 solver 收集后随 `TaskRunBundle` 直接交给 scorer。
 """
 
 from __future__ import annotations
@@ -20,7 +20,7 @@ from evals.paths import REPO_ROOT  # noqa: F401 —— run-one 断言的仓库�
 __all__ = ["run_id_for", "sample_to_inspect", "samples_to_dataset"]
 
 
-def sample_to_inspect(sample: EvalSample, k: int) -> Sample:
+def sample_to_inspect(sample: EvalSample, times: int) -> Sample:
     """`EvalSample` → inspect `Sample`：prompt = goal，target = success_criteria。
 
     决策要用到的样本身份全部进 metadata（View 钻取 + Langfuse 定位的接线点）。
@@ -35,11 +35,12 @@ def sample_to_inspect(sample: EvalSample, k: int) -> Sample:
             "category": sample.category,
             "max_steps": sample.max_steps,
             "check_id": sample.check_id or "",
-            "k": k,
+            "times": times,
+            "eval_sample": sample.model_dump(mode="json"),
         },
     )
 
 
-def samples_to_dataset(samples: list[EvalSample], k: int) -> list[Sample]:
-    """样本表 → inspect 数据集（保序）；k 进 sample metadata，scorer 从这里取。"""
-    return [sample_to_inspect(s, k) for s in samples]
+def samples_to_dataset(samples: list[EvalSample], times: int) -> list[Sample]:
+    """样本表 → inspect 数据集（保序）；评分所需样本契约随 task 输入传递。"""
+    return [sample_to_inspect(sample, times) for sample in samples]

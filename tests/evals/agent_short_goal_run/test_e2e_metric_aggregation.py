@@ -133,6 +133,45 @@ def test_pass_at_k_groups_replicates_and_counts_unknown_as_non_pass():
     assert replicate_coverage_rate()(scores) == 1
 
 
+def test_metrics_flatten_all_times_from_one_task_score():
+    score = SampleScore(
+        sample_id="task-a",
+        score=Score(
+            value=CORRECT,
+            metadata={
+                "sample_id": "task-a",
+                "times": 3,
+                "sample_ids": ["task-a"],
+                "attempts": [
+                    {
+                        "time_index": 1,
+                        "e2e_metrics": {"success": True, "run_status": "ok", "act_count": 2},
+                    },
+                    {
+                        "time_index": 2,
+                        "e2e_metrics": {"success": False, "run_status": "ok", "act_count": 4},
+                    },
+                    {
+                        "time_index": 3,
+                        "e2e_metrics": {
+                            "success": None,
+                            "run_status": "timeout",
+                            "act_count": None,
+                        },
+                    },
+                ],
+            },
+        ),
+    )
+
+    assert pass_at_k_rate()([score]) == 1
+    assert expected_run_count()([score]) == 3
+    assert end_to_end_evaluable_runs()([score]) == 2
+    assert status_timeout_runs()([score]) == 1
+    assert mean_act_count()([score]) == 3
+    assert task_macro_mean_act_count()([score]) == 3
+
+
 def test_missing_replicate_counts_as_non_pass_and_reduces_coverage():
     sample_ids = ["complete", "missing"]
     scores = [
@@ -180,12 +219,20 @@ def test_run_status_priority_is_exclusive_and_keeps_verdict_untouched():
     assert classify_run_status(invalid="", error="", success=False) == "ok"
 
 
-def test_run_one_literals_match_the_status_constants():
-    from pathlib import Path
+def test_missing_worker_output_is_classified_as_error(tmp_path):
+    from evals.agent_short_goal_run.solver.run_process import _read_attempt
 
-    solver = Path("evals/agent_short_goal_run/solver/solver.py").read_text(encoding="utf-8")
-    assert f'invalid="{TIMEOUT_INVALID}"' in solver
-    assert RUNNER_NO_OUTPUT in solver
+    attempt = _read_attempt(
+        time_index=1,
+        work=tmp_path / "missing",
+        run_id="eval-demo#t1",
+        backend="local",
+    )
+
+    assert attempt.invalid == RUNNER_NO_OUTPUT
+    assert (
+        classify_run_status(invalid=attempt.invalid, error=attempt.error, success=None) == "error"
+    )
 
 
 def test_status_counts_share_the_scored_run_denominator():
