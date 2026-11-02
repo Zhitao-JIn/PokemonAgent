@@ -16,7 +16,7 @@
       "active": "v7"
     },
     "select_expansion": {
-      "active": "v1"
+      "active": "v2"
     },
     "goal_table": {
       "active": "v1"
@@ -46,7 +46,7 @@
       "active": "v1"
     },
     "judge_success": {
-      "active": "v12"
+      "active": "v13"
     },
     "decompose": {
       "active": "v12"

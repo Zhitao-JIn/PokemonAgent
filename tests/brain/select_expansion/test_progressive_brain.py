@@ -153,7 +153,7 @@ def test_selector_retries_failed_attempt_and_returns_all_calls() -> None:
     assert len(response.calls) == 2
 
 
-def test_select_expansion_prompt_render_is_a_fixed_generic_golden() -> None:
+def test_select_expansion_preserves_directory_and_selection_state_with_shared_rules() -> None:
     params = SelectExpansionParams(
         purpose="Find useful background",
         situation="goal: abstract objective",
@@ -174,16 +174,12 @@ def test_select_expansion_prompt_render_is_a_fixed_generic_golden() -> None:
 
     rendered = PromptGateway(None).render("select_expansion", params)
 
-    assert rendered.text == (
-        "Select memory records that could add useful evidence for the stated purpose.\n\n"
-        "Use only the directory entries shown below. Choose at most the stated number of ids, "
-        "and do not\nchoose an id that has already been expanded. Directory metadata is a guide "
-        "for relevance; do not\ninvent facts that are not present in it. If the available "
-        "information is sufficient, return an empty\nlist.\n\n"
-        "Return exactly one JSON object with exactly these fields:\n"
-        '{"expand": ["<directory-id>"], "reason": "<brief audit reason>"}\n\n'
-        "The expand value must be a list of directory ids. The reason is one short sentence for "
-        "audit only.\n\n\n## Purpose\nFind useful background\n\n## Situation\n"
+    rules, material = rendered.text.split("\n\n## Purpose\n", 1)
+    assert "决策参考" in rules and "判定核实" in rules
+    assert "expanded 只列已展开 ID" in rules
+    assert "空列表只表示本轮不再选择" in rules
+    assert material == (
+        "Find useful background\n\n## Situation\n"
         'goal: abstract objective\n\n## Directory\n[\n  {\n    "id": "entry-1",\n'
         '    "kind": "task",\n    "goal": "abstract goal",\n'
         '    "headline": "compact heading",\n    "keys": [\n      "key-a"\n'

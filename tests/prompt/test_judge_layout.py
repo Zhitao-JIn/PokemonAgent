@@ -73,6 +73,25 @@ def test_common_rules_share_a_prefix_before_optional_endings() -> None:
     assert text["task"].startswith(common)
     assert text["run"].startswith(common)
     assert "最新规划理由全文" not in common
+    assert "摘要是理解较长执行过程的主要材料" in common
+    assert "可以承接其历史结果" in common
+    assert "不输出补证请求或额外字段" in common
+    assert '最后一条的"之后变成"就是他现在看到的画面' not in common
+
+
+@pytest.mark.parametrize("kind", ["task", "episode", "run"])
+def test_record_types_do_not_replace_or_drop_the_underlying_execution_material(kind: str) -> None:
+    material = params()[kind]
+
+    text = PromptGateway(None).render("judge_success", material).text
+
+    history = text.split("\n## 本层历史\n", 1)[1].split("\n## 当前现场\n", 1)[0]
+    assert ("记录类型：原始操作记录。" in history) == bool(material.act_memories)
+    assert ("记录类型：本次执行摘要与结算。" in history) == bool(
+        material.task_memories or material.episode_memories
+    )
+    for record in [*material.task_memories, *material.episode_memories]:
+        assert record.goal in history and record.summary in history
 
 
 def test_empty_run_ram_drops_reading_rules_without_losing_other_blocks() -> None:

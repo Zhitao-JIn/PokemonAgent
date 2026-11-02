@@ -1,0 +1,8 @@
+{
+  "task": "select_expansion",
+  "version": "v2",
+  "kind": "task",
+  "params": "SelectExpansionParams",
+  "reason": "区分决策参考与判定核实，明确目录信息边界和停止含义",
+  "hash": "03e8d706cbb1aa92804cfda09c7a01f18f4d3f2d96a31a74af6ab836b77a2762"
+}
