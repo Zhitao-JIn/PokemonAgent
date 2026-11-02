@@ -1,0 +1,338 @@
+{
+  "version": "v20261102_short_frozen_v4",
+  "method": "每条样本均列出本版本冻结起点、源档、预处理键/准备步骤和起点 SHA-256；父版本样本逐字节继承，新样本使用固定源档生成。",
+  "items": [
+    {
+      "sample_id": "knowledge_battle_action_menu",
+      "state": "states/knowledge_battle_action_menu.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_battle_action_menu.state",
+      "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_battle_fight_menu",
+      "state": "states/knowledge_battle_fight_menu.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_battle_fight_menu.state",
+      "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_battle_item_use",
+      "state": "states/knowledge_battle_item_use.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_battle_item_use.state",
+      "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_battle_move_select",
+      "state": "states/knowledge_battle_move_select.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_battle_move_select.state",
+      "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_battle_pokemon_switch",
+      "state": "states/knowledge_battle_pokemon_switch.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_battle_pokemon_switch.state",
+      "source_sha256": "7da2bb185f7469b0c9d148fb28f1c01cd897d0458da06842b3d2e0aa482287ee",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_battle_run_attempt",
+      "state": "states/knowledge_battle_run_attempt.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_battle_run_attempt.state",
+      "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_catch_throw_ball",
+      "state": "states/knowledge_catch_throw_ball.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_catch_throw_ball.state",
+      "source_sha256": "7da2bb185f7469b0c9d148fb28f1c01cd897d0458da06842b3d2e0aa482287ee",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_catch_weaken_target",
+      "state": "states/knowledge_catch_weaken_target.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_catch_weaken_target.state",
+      "source_sha256": "7da2bb185f7469b0c9d148fb28f1c01cd897d0458da06842b3d2e0aa482287ee",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_dialogue_advance",
+      "state": "states/knowledge_dialogue_advance.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_dialogue_advance.state",
+      "source_sha256": "2dc28b9d0c9581ecaae53930779dcac5cea514dd865eaa0a54f8dc2ec9a11e47",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_door_transition",
+      "state": "states/knowledge_door_transition.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_door_transition.state",
+      "source_sha256": "e6a77b8d943ef895881c4acf8943920594b51dc010f7f75a7a5ec752b8f916eb",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_movement_obstacle",
+      "state": "states/knowledge_movement_obstacle.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_movement_obstacle.state",
+      "source_sha256": "bb911251e712ad987933352733a1e4cc7549f750a950a7c3b93041da623696ad",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_npc_dialogue",
+      "state": "states/knowledge_npc_dialogue.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_npc_dialogue.state",
+      "source_sha256": "c63bf40afefa98c485bebf143f85ec0b6bee13124a64d80064e752e94e226f29",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_pokemon_center_enter",
+      "state": "states/knowledge_pokemon_center_enter.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_pokemon_center_enter.state",
+      "source_sha256": "dff9d4674faf6ee5893feccda6b72fb9f491a814fdd241150e314249aa0dae3a",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_pokemon_center_heal",
+      "state": "states/knowledge_pokemon_center_heal_injured.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_pokemon_center_heal_injured.state",
+      "source_sha256": "b82533cbca5f0d744467f5469bc4ecb0e08442ad6ddffd0ef15afc0cde371c16",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_shop_cancel_purchase",
+      "state": "states/knowledge_shop_cancel_purchase_confirm.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_shop_cancel_purchase_confirm.state",
+      "source_sha256": "8d30ab9fb4465c07fb26f6acd4bf3fc3766c9ba8fa396429482efdb9108fd26a",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_shop_confirm_purchase",
+      "state": "states/knowledge_shop_interaction.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_shop_interaction.state",
+      "source_sha256": "bddd2bdf21a73bc25e6af57f5ed1d4262625afef30532a15b76b81421f927fe3",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_shop_open_buy_menu",
+      "state": "states/knowledge_shop_open_buy_menu.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_shop_open_buy_menu.state",
+      "source_sha256": "4ef2bef0e3d3dd39f8f5ff7dcb1ab8de3d86ba14b150d02eccde851e1d23a8db",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_shop_select_item",
+      "state": "states/knowledge_shop_select_item.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_shop_select_item.state",
+      "source_sha256": "9665bb4e736ca45c753c8a7ac0af9481c614991ebb17d6dcda4c8388b426d45d",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "knowledge_wild_encounter",
+      "state": "states/knowledge_wild_encounter.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_wild_encounter.state",
+      "source_sha256": "bfc58b7ff414ea6ed922ed489f02dec49c12228943307cc865caefc71f2ddf45",
+      "pre_keys": [],
+      "freeze": "从父冻结版本逐字节复制；目标、task 步骤与机械判据沿用父版本。"
+    },
+    {
+      "sample_id": "script_bag_toss_and_close",
+      "state": "states/bag_toss.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\field_two_mons.state",
+      "source_sha256": "cc1fca0ccb34c40a05882bb6dbe1c96665dd5bdfa0ba18a19e101c3a12071e8d",
+      "pre_keys": [
+        "start",
+        "a"
+      ],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_bag_use",
+      "state": "states/bag_use.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\field_two_mons.state",
+      "source_sha256": "cc1fca0ccb34c40a05882bb6dbe1c96665dd5bdfa0ba18a19e101c3a12071e8d",
+      "pre_keys": [
+        "start",
+        "a"
+      ],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_buy_item",
+      "state": "states/buy_item.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_shop_interaction.state",
+      "source_sha256": "bddd2bdf21a73bc25e6af57f5ed1d4262625afef30532a15b76b81421f927fe3",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_circle_walk",
+      "state": "states/circle_walk.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_movement_obstacle.state",
+      "source_sha256": "a849d9de7d7f69e91c95c753d230a7626671b0070c90819696ca85160c4c2bda",
+      "pre_keys": [
+        "up"
+      ],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_exit_map",
+      "state": "states/script_exit_map.state",
+      "source": "evals/agent_goal_run/dataset/v20261101_short_frozen_v2/states/knowledge_door_transition.state",
+      "source_sha256": "e6a77b8d943ef895881c4acf8943920594b51dc010f7f75a7a5ec752b8f916eb",
+      "pre_keys": [],
+      "freeze": "原样载入 PALLET_TOWN 出口场景；用 exit_map 查询并选择 BLUES_HOUSE。"
+    },
+    {
+      "sample_id": "script_interact_facing",
+      "state": "states/interact_facing.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_door_transition.state",
+      "source_sha256": "721ae06fe2cd36067292634ce1aece0a3e1e95fc30c0153ff2f63844fc0fffe2",
+      "pre_keys": [
+        "right",
+        "down",
+        "down"
+      ],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_learn_forget",
+      "state": "states/learn_forget.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\learn_move.state",
+      "source_sha256": "d572f58e95f36097887ce7d49215c3fcee9da7131af9ccabd70cc010d894b8b9",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_learn_skip",
+      "state": "states/learn_skip.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\learn_move.state",
+      "source_sha256": "d572f58e95f36097887ce7d49215c3fcee9da7131af9ccabd70cc010d894b8b9",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_naming_enter_name",
+      "state": "states/naming_enter_name.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\player_keyboard.state",
+      "source_sha256": "248ad56b54116cb32d248e3822f43a55a3fd9b7f7e2a3077d9ca4d58d823f6e1",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_open_menu_to",
+      "state": "states/open_menu_to.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_movement_obstacle.state",
+      "source_sha256": "b4359461db7f0a3973b1de1cfabe93a74e71d444e289da39751efe113f2c428e",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_party_stats",
+      "state": "states/party_stats.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\field_two_mons.state",
+      "source_sha256": "c9e7d58b6e551cd663f34731c6a1a5cc3e2f499309cde78386f89dd7fdbc6ea3",
+      "pre_keys": [
+        "start",
+        "up",
+        "a"
+      ],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_party_switch_and_close",
+      "state": "states/party_switch.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\field_two_mons.state",
+      "source_sha256": "c9e7d58b6e551cd663f34731c6a1a5cc3e2f499309cde78386f89dd7fdbc6ea3",
+      "pre_keys": [
+        "start",
+        "up",
+        "a"
+      ],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_pc_change_box_and_log_off",
+      "state": "states/pc_change_box.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_pc_save.state",
+      "source_sha256": "d72e8686ed7d774d777d4ec2b74d01efc5805ac7587d77bd99aa67581615347c",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_pc_deposit_item_and_log_off",
+      "state": "states/pc_deposit_item.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_pc_save.state",
+      "source_sha256": "d72e8686ed7d774d777d4ec2b74d01efc5805ac7587d77bd99aa67581615347c",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_pc_deposit_pokemon_and_log_off",
+      "state": "states/pc_deposit_pokemon.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_pc_save.state",
+      "source_sha256": "d72e8686ed7d774d777d4ec2b74d01efc5805ac7587d77bd99aa67581615347c",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_pc_toss_item_and_log_off",
+      "state": "states/pc_toss_item.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_pc_save.state",
+      "source_sha256": "d72e8686ed7d774d777d4ec2b74d01efc5805ac7587d77bd99aa67581615347c",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_pc_withdraw_item_and_log_off",
+      "state": "states/pc_withdraw_item.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_pc_save.state",
+      "source_sha256": "d72e8686ed7d774d777d4ec2b74d01efc5805ac7587d77bd99aa67581615347c",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_pc_withdraw_pokemon_and_log_off",
+      "state": "states/pc_withdraw_pokemon.state",
+      "source": "",
+      "source_sha256": "b14ab847c5eb96127269df8a2844a911728b9093a7f3c2393cfdb2a9d7be0e54",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_sell_item_and_quit",
+      "state": "states/sell_item.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\knowledge\\knowledge_shop_interaction.state",
+      "source_sha256": "2ab9813b8067e32879c89e863a9aad2940c7999acdda3fb0125a2ac28718f26a",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    },
+    {
+      "sample_id": "script_switch_send_out",
+      "state": "states/switch_send_out.state",
+      "source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\evals\\world_script_execute\\dataset\\v20261021_public_mcp\\states\\macros\\battle_faint_switch.state",
+      "source_sha256": "4a1e65458a285fe705baa36b16b8f3e97a126f45fb36cfd094417facaaee884d",
+      "pre_keys": [],
+      "freeze": "按登记的预处理步骤生成并冻结。"
+    }
+  ]
+}
