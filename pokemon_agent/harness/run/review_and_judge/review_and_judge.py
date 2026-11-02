@@ -6,7 +6,7 @@
    （收结算在 perceive 的 `absorb_episode`。）
 2. 机械三类：本圈 perceive 取的帧 `obs.done`（run 层自己取帧，0928 起不再借上一局
    结算带回的旧画面；首圈也有帧——世界起点的画面）/ `fail_streak >= loop.run_stall_limit` /
-   `step >= RUN_MAX_EPISODES`。
+   `step > RUN_MAX_EPISODES`；最后一局完成后仍允许判定总目标。
 3. 问模型"run_goal 达成没有"（素材是 `plan_ctx.working_set` 的全部局详情）；判成时亮给人**审**——
    认账即 `GOAL_DONE`，推翻则 run 继续。run 继续跑时，判定员的话与人的推翻理由写进
    `last_judge`，由下一次 `plan_run` 带给规划。
@@ -96,7 +96,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     termination = mechanical_termination(
         world_ended=bool(state.observation and state.observation.done),
         stalled=fail_streak >= deps.config.loop.run_stall_limit,
-        exhausted=state.step >= deps.config.budget.max_episodes,
+        exhausted=state.step > deps.config.budget.max_episodes,
     )
     if termination is not None:
         raise_mechanical_termination(

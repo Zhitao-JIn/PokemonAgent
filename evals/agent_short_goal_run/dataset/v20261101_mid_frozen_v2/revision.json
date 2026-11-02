@@ -1,0 +1,34 @@
+{
+  "parent_version": "v20261028_mid",
+  "change": "双顾客互动按两个 episode 执行；顾客线索购买任务询问一位顾客，治疗后可购买任意一件商品。",
+  "added_sample_ids": [
+    "mid_shop_interaction",
+    "mid_faint_switch_escape"
+  ],
+  "sample_count": 7,
+  "source_files": {
+    "coverage.md": "6c30f2654324a68c4b272f2eac4ea2604f842dbf77ffb939295897b514b2a68c",
+    "revision.json": "d9db4a66cf6f093506dbee425728e3aa2488f51f1bcc93271fcef8a82275a268",
+    "rubric.json": "34eb2b81ddb02024657fdfb67675524581a58b3ac4994f65fa35d9af1d9cf8cf",
+    "samples.jsonl": "43e928a47bd31e810659953e3ad68ca92b59185ca863a616f56f0d94bd32e60a",
+    "states/knowledge_pokemon_center_enter.state": "dff9d4674faf6ee5893feccda6b72fb9f491a814fdd241150e314249aa0dae3a",
+    "states/knowledge_shop_interaction.state": "bddd2bdf21a73bc25e6af57f5ed1d4262625afef30532a15b76b81421f927fe3",
+    "states/m2_bulbasaur_half_hp.state": "b3a58c3b4e673d24c8a72aed561cad4e0a3d8916bf781912068ed45dc78981fd",
+    "states/m3_bulbasaur_half_hp_battle.state": "6d936589a796280a4f8db78f961d1b2021a4cdf618363dd83d50c6e8de26c3b9",
+    "states/m5_pidgey_poisoned.state": "57d61ce0d06f04ed8c1c0393ab12c8504c98ba69c449a8d1b702fe0362c8e934"
+  },
+  "output_files": {
+    "coverage.md": "9ea2d5612845cef1411ee1b0bc2ba470380604d11df03460a1409536d039d73d",
+    "rubric.json": "2465934d050fe73939372e21c985a74636d255c5d29b164d6f4fd52895c8757b",
+    "samples.jsonl": "836a5fdbb2e3a122cb26ffdbf92f34edb29a98bc4444d5b52daf10eb7d672f60",
+    "states/knowledge_pokemon_center_enter.state": "dff9d4674faf6ee5893feccda6b72fb9f491a814fdd241150e314249aa0dae3a",
+    "states/knowledge_shop_interaction.state": "bddd2bdf21a73bc25e6af57f5ed1d4262625afef30532a15b76b81421f927fe3",
+    "states/m2_bulbasaur_half_hp.state": "b3a58c3b4e673d24c8a72aed561cad4e0a3d8916bf781912068ed45dc78981fd",
+    "states/m3_bulbasaur_half_hp_battle.state": "6d936589a796280a4f8db78f961d1b2021a4cdf618363dd83d50c6e8de26c3b9",
+    "states/m5_pidgey_poisoned.state": "57d61ce0d06f04ed8c1c0393ab12c8504c98ba69c449a8d1b702fe0362c8e934",
+    "states/battle_faint_switch.state": "85f77a2312fae9ae0ee7d4d833d0cf3011488da00fe8030a77b199a5c333b932"
+  },
+  "sample_id_sources": {
+    "mid_shop_interaction": "knowledge_shop_interaction"
+  }
+}

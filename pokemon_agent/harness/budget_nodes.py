@@ -84,7 +84,11 @@ def budget_reason(
     if (
         layer == "run"
         and source in ("review_and_judge", "plan_run", "act")
-        and state.step >= deps.config.budget.max_episodes
+        and (
+            state.step > deps.config.budget.max_episodes
+            if source == "review_and_judge"
+            else state.step >= deps.config.budget.max_episodes
+        )
     ):
         return Termination.BUDGET_EXHAUSTED
     return None

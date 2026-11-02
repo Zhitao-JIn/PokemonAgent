@@ -173,6 +173,31 @@ def _run(
     return RunState.model_validate(final), calls
 
 
+def test_final_allowed_episode_can_complete_the_run(tmp_path, monkeypatch) -> None:
+    """最后允许的一局完成后仍执行 run judge 并写 run_end。"""
+    final, calls = _run(
+        tmp_path,
+        monkeypatch,
+        [True],
+        planner=_Planner(),
+        judger=_Judger(done_on=1),
+        max_episodes=1,
+    )
+    assert calls == ["runstate-ep1"]
+    assert final.termination is Termination.GOAL_DONE
+    assert TraceTool(LocalTrace(root=tmp_path)).read_events()[-1].kind == "run_end"
+
+
+def test_episode_limit_does_not_start_an_extra_episode(tmp_path, monkeypatch) -> None:
+    """最后一次 judge 判继续时，不能派发上限之外的局。"""
+    judger = _Judger(done_on=None)
+    with pytest.raises(BudgetExhausted, match="budget_exhausted"):
+        _run(tmp_path, monkeypatch, [False], planner=_Planner(), judger=judger, max_episodes=1)
+    events = TraceTool(LocalTrace(root=tmp_path)).read_events()
+    assert judger.asked == 1
+    assert events[-1].kind == "budget_skipped"
+
+
 def test_a_failed_goal_is_not_dispatched_again(tmp_path, monkeypatch) -> None:
     """一条失败目标只跑一局（盖 `FAILED`），run 由 judge 判达成后停。"""
     final, calls = _run(

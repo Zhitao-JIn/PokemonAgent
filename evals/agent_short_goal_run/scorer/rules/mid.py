@@ -95,6 +95,8 @@ def walk_to_pallet(stream: RunStream, sample: EvalSample) -> CheckVerdict:
         return failed(f"到了 1 号道路但没到真新镇；{metrics}", frames[i1], final)
     if i3 is None:
         return failed(f"到了真新镇但没进入大木研究所；{metrics}", frames[i2], final)
+    if final.content.facts.map_id != 40:
+        return failed("终局已离开研究所", frames[i3], final)
     if _in_battle(final) or _options(final):
         return failed(f"到了研究所但终局仍在战斗或停在选项里；{metrics}", frames[i3], final)
     return passed(
@@ -134,6 +136,8 @@ def heal_buy_return(stream: RunStream, sample: EvalSample) -> CheckVerdict:
     }
     if not heals:
         return failed("从未在地图 41 出现全员满血", start, final)
+    if not _full_party(final):
+        return failed("终局队伍未保持满血", start, final)
     if (
         _quantity(final, _POKE_BALL) != _quantity(start, _POKE_BALL) + 2
         or final.content.ram.money != start.content.ram.money - 400
@@ -187,6 +191,8 @@ def catch_then_heal(stream: RunStream, sample: EvalSample) -> CheckVerdict:
         return failed("抓到后队伍没有在地图 41 治到全员满血", frames[caught], final)
     if heals[0] <= caught:
         return failed("先治后抓：治疗帧不晚于捕获成功帧", frames[heals[0]], frames[caught])
+    if not _full_party(final):
+        return failed("终局队伍未保持满血", frames[heals[0]], final)
     naming = final.from_decode and "A B C D E F G H I" in final.content.facts.screen
     if _in_battle(final) or _options(final) or naming:
         return failed("终局仍在战斗、选项或起名界面", final)
@@ -241,6 +247,25 @@ def _observation_maps(stream: RunStream, sample: EvalSample) -> list[tuple[str, 
 @rule("customer_hint_purchase")
 def customer_hint_purchase(stream: RunStream, sample: EvalSample) -> CheckVerdict:
     """两句顾客提示、中心治疗、最后只买一件解毒药。"""
+    return _customer_hint_purchase(stream, sample, require_both=True)
+
+
+@rule("customer_antidote_hint_purchase")
+def customer_antidote_hint_purchase(stream: RunStream, sample: EvalSample) -> CheckVerdict:
+    """听到解毒药提示、中心治疗、最后只买一件解毒药。"""
+    return _customer_hint_purchase(stream, sample, require_both=False)
+
+
+@rule("customer_hint_any_purchase")
+def customer_hint_any_purchase(stream: RunStream, sample: EvalSample) -> CheckVerdict:
+    """听取一位顾客的线索，治疗，再购买一件商品。"""
+    return _customer_hint_purchase(stream, sample, require_both=False, any_purchase=True)
+
+
+def _customer_hint_purchase(
+    stream: RunStream, sample: EvalSample, *, require_both: bool, any_purchase: bool = False
+) -> CheckVerdict:
+    """按样本判据核对顾客提示、治疗与购买的顺序。"""
     frames = with_ram(target_frames(stream, sample))
     pair = ends(frames)
     if pair is None:
@@ -271,8 +296,12 @@ def customer_hint_purchase(stream: RunStream, sample: EvalSample) -> CheckVerdic
         ),
         None,
     )
-    if first_a is None or first_b is None:
-        return failed("缺一句顾客台词：需要两句指定解码提示", start, final)
+    if (not any_purchase and first_a is None) or (require_both and first_b is None):
+        return failed("缺一句顾客台词：未听到所需的指定解码提示", start, final)
+    hints = [item[1] for item in (first_a, first_b) if item is not None]
+    if not hints:
+        return failed("缺一句顾客台词：未听到所需的指定解码提示", start, final)
+    hint_time = max(hints) if require_both else min(hints) if any_purchase else first_a[1]
     heals = [
         i
         for i, frame in enumerate(frames)
@@ -280,30 +309,49 @@ def customer_hint_purchase(stream: RunStream, sample: EvalSample) -> CheckVerdic
     ]
     if not heals:
         return failed("队伍没有在地图 41 治到全员满血", start, final)
-    if _quantity(final, _ANTIDOTE) != _quantity(start, _ANTIDOTE) + 1 or any(
-        _quantity(final, item) != _quantity(start, item)
-        for item in (_POKE_BALL, _PARLYZ_HEAL, _BURN_HEAL)
+    if any_purchase and not _full_party(final):
+        return failed("终局队伍未保持满血", frames[heals[0]], final)
+    if any_purchase:
+        initial_bag, final_bag = _bag(start), _bag(final)
+        changes = {
+            item: final_bag.get(item, 0) - initial_bag.get(item, 0)
+            for item in initial_bag.keys() | final_bag.keys()
+            if final_bag.get(item, 0) != initial_bag.get(item, 0)
+        }
+        if len(changes) != 1 or next(iter(changes.values())) != 1:
+            return failed("终局背包不符合只购买一件商品", start, final)
+        bought_item = next(iter(changes))
+        if final.content.ram.money >= start.content.ram.money:
+            return failed("终局钱数未减少，无法确认购买", start, final)
+    else:
+        bought_item = _ANTIDOTE
+    if not any_purchase and (
+        _quantity(final, _ANTIDOTE) != _quantity(start, _ANTIDOTE) + 1
+        or any(
+            _quantity(final, item) != _quantity(start, item)
+            for item in (_POKE_BALL, _PARLYZ_HEAL, _BURN_HEAL)
+        )
     ):
         return failed("买错东西或多买：终局道具数量不符合只买 1 个 ANTIDOTE", start, final)
-    if final.content.ram.money != start.content.ram.money - 100:
+    if not any_purchase and final.content.ram.money != start.content.ram.money - 100:
         return failed("购买 ANTIDOTE 后钱数不是减少 100", start, final)
     buy_index = next(
         (
             i
             for i, frame in enumerate(frames)
-            if _quantity(frame, _ANTIDOTE) == _quantity(start, _ANTIDOTE) + 1
+            if _quantity(frame, bought_item) == _quantity(start, bought_item) + 1
         ),
         None,
     )
     if (
         buy_index is None
-        or max(first_a[1], first_b[1])
-        >= event_time.get(frames[heals[0]].uuid, float(frames[heals[0]].step))
+        or hint_time >= event_time.get(frames[heals[0]].uuid, float(frames[heals[0]].step))
         or buy_index <= heals[0]
+        or (any_purchase and frames[buy_index].content.facts.map_id != 42)
     ):
-        return failed("顺序不对：两句顾客台词、治疗、成交必须依次发生", frames[heals[0]], final)
+        return failed("顺序不对：所需顾客台词、治疗、成交必须依次发生", frames[heals[0]], final)
     return passed(
-        "先听到两位顾客提示，再治满队伍并买 1 个 ANTIDOTE",
+        "先听到所需顾客提示，再治满队伍并购买 1 件商品",
         frames[heals[0]],
         frames[buy_index],
         final,
@@ -363,6 +411,8 @@ __all__ = [
     "catch_then_heal",
     "cure_poison_budget",
     "customer_hint_purchase",
+    "customer_antidote_hint_purchase",
+    "customer_hint_any_purchase",
     "heal_buy_return",
     "walk_to_pallet",
 ]

@@ -217,7 +217,40 @@ def sample(check_id: str) -> EvalSample:
     )  # fmt: skip
 
 
+def faint_recovery_frame(n: int, *, recovered: bool = False, escaped: bool = False) -> ParsedEvent:
+    """倒下、替补上场与回到野外三个可核对状态。"""
+    from pokemon_agent.world.interface import TaskScene
+
+    event = frame(n, in_battle=not escaped, my_hp=15 if recovered else 0, party=((0, 25), (15, 15)))
+    event.content.scene = TaskScene.WALK if escaped else TaskScene.BATTLE_MENU
+    if recovered and not escaped:
+        event.content.ram.battle.mine.name = "PIDGEY"
+    return event
+
+
 CASES = {
+    "shop_two_customers_dialogue": (
+        [
+            _mid_frame(1, 42),
+            _observation_event(2, "This shop sells many ANTIDOTEs."),
+            _observation_event(3, "No! POTIONs are all sold out."),
+            _mid_frame(4, 42),
+        ],
+        [
+            _mid_frame(1, 42),
+            _observation_event(2, "This shop sells many ANTIDOTEs."),
+            _observation_event(3, "This shop sells many ANTIDOTEs."),
+            _mid_frame(4, 42),
+        ],
+    ),
+    "faint_switch_escape": (
+        [
+            faint_recovery_frame(1),
+            faint_recovery_frame(2, recovered=True),
+            faint_recovery_frame(3, escaped=True),
+        ],
+        [faint_recovery_frame(1), faint_recovery_frame(2)],
+    ),
     "map_changed": (
         [frame(1, map_id=1), frame(2, map_id=40)],
         [frame(1, map_id=1), frame(2, map_id=1)],
@@ -428,6 +461,34 @@ CASES = {
         [
             _mid_frame(1, 12, in_battle=True, party=((12, 25),), foe_hp=10),
             _mid_frame(2, 12, in_battle=True, party=((12, 25),), foe_hp=10),
+        ],
+    ),
+    "customer_hint_any_purchase": (
+        [
+            _observation_event(1, "No! POTIONs are all sold out."),
+            _mid_frame(1, 42, party=((10, 20),), money=3000, bag={}),
+            _mid_frame(2, 41, party=((20, 20),), money=3000, bag={}),
+            _mid_frame(3, 42, party=((20, 20),), money=2800, bag={item_id("POKé BALL"): 1}),
+        ],
+        [
+            _observation_event(1, "This shop sells many ANTIDOTEs."),
+            _mid_frame(1, 42, party=((10, 20),), money=3000, bag={}),
+            _mid_frame(2, 41, party=((20, 20),), money=3000, bag={}),
+            _mid_frame(3, 42, party=((20, 20),), money=3000, bag={}),
+        ],
+    ),
+    "customer_antidote_hint_purchase": (
+        [
+            _observation_event(1, "This shop sells many ANTIDOTEs."),
+            _mid_frame(1, 42, party=((10, 20),), money=3000, bag={}),
+            _mid_frame(2, 41, party=((20, 20),), money=3000, bag={}),
+            _mid_frame(3, 42, party=((20, 20),), money=2900, bag={item_id("ANTIDOTE"): 1}),
+        ],
+        [
+            _observation_event(1, "No! POTIONs are all sold out."),
+            _mid_frame(1, 42, party=((10, 20),), money=3000, bag={}),
+            _mid_frame(2, 41, party=((20, 20),), money=3000, bag={}),
+            _mid_frame(3, 42, party=((20, 20),), money=2900, bag={item_id("ANTIDOTE"): 1}),
         ],
     ),
     "customer_hint_purchase": (

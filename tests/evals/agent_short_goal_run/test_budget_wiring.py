@@ -59,7 +59,7 @@ def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypa
     assert app.prompt.registry == PROMPT_REGISTRY
     assert (budget.wall_clock_s, budget.max_episodes, budget.max_total_actions) == (600, 3, 60)
     assert (budget.reserve_s, budget.episode_max_tasks, budget.max_decompositions) == (60, 6, 12)
-    assert (budget.task_max_steps, budget.min_request_s) == (12, 3)
+    assert (budget.task_max_steps, budget.min_request_s) == (15, 3)
     assert (app.models.plan.thinking, app.models.plan.max_tokens, app.models.plan.timeout_s) == (
         True,
         25600,
@@ -95,7 +95,9 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
         captured.append(kwargs["env"])
         return subprocess.CompletedProcess(args, 0)
 
-    monkeypatch.setattr("evals.agent_short_goal_run.solver.solver.eval_services", fake_services)
+    monkeypatch.setattr(
+        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
+    )
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     state = TaskState(
         model="none",
@@ -206,7 +208,7 @@ def test_runner_reads_the_same_file_through_build_real(tmp_path, monkeypatch):
         app = assembly.load_config(config).config
         budget = app.budget
         assert (budget.wall_clock_s, budget.max_episodes, budget.max_total_actions) == (600, 3, 60)
-        assert app.run.run_id == f"eval-{SAMPLE_ID}"
+        assert app.run.run_id == f"eval-{SAMPLE_ID}#t1"
         events.append(("build", config))
         return FakeHarness(), FakeGame()
 
@@ -225,7 +227,7 @@ def test_runner_reads_the_same_file_through_build_real(tmp_path, monkeypatch):
     assert events[0][1][0] == str(path)
     assert events[1] == ("state", state_path)
     run_call = events[2]
-    assert run_call[0:2] == ("run", f"eval-{SAMPLE_ID}")
+    assert run_call[0:2] == ("run", f"eval-{SAMPLE_ID}#t1")
     assert run_call[2] == [], "正式 run 的初目标表为空：执行目标全由 run planner 建"
     assert (run_call[3].goal, run_call[3].success_criteria) == (
         sample.goal,

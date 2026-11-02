@@ -17,27 +17,25 @@ DEFAULTS = {
 
 
 def derive_sample_budget(sample: EvalSample, config: Mapping[str, Any]) -> dict[str, int]:
-    """按样本档位生成有效预算；短期原样继承配置预算与 timeout。"""
-    derivation = {**DEFAULTS, **dict(config.get("budget_derivation", {}))}
-    seconds = int(derivation["seconds_per_action"])
-    if seconds <= 0:
-        raise ValueError("budget_derivation.seconds_per_action 必须为正数")
+    """短期与中期统一读取配置预算与 timeout；长期按动作规模推导。"""
     budget = dict(config["budget"])
-    if sample.tier == "short":
+    if sample.tier in {"short", "mid"}:
         return {
             "max_total_actions": int(budget["max_total_actions"]),
             "wall_clock_s": int(budget["wall_clock_s"]),
             "timeout": int(config["timeout"]),
             "max_episodes": int(budget["max_episodes"]),
         }
+    derivation = {**DEFAULTS, **dict(config.get("budget_derivation", {}))}
+    seconds = int(derivation["seconds_per_action"])
+    if seconds <= 0:
+        raise ValueError("budget_derivation.seconds_per_action 必须为正数")
     wall_clock = ceil(sample.max_steps * seconds) + int(derivation["reserve_s"])
     return {
         "max_total_actions": sample.max_steps,
         "wall_clock_s": wall_clock,
         "timeout": wall_clock + int(derivation["timeout_margin_s"]),
-        "max_episodes": len(sample.goals)
-        if sample.tier == "mid"
-        else int(derivation["long_max_episodes"]),
+        "max_episodes": int(derivation["long_max_episodes"]),
     }
 
 

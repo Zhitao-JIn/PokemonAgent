@@ -21,6 +21,7 @@ from evals.agent_short_goal_run.scorer.verdict import CheckVerdict
 from pokemon_agent.world import Facts, TaskScene
 
 from ..npc_interactions import interacted_npcs
+from .mid import _DIALOG_A, _DIALOG_B, _observation_dialogs
 
 
 def _quantity_selected(frame: Frame) -> bool:
@@ -118,6 +119,33 @@ def shop_two_npcs_interacted(stream: RunStream, sample: EvalSample) -> CheckVerd
         outcome="pass",
         evidence=evidence,
         reason=f"本 task 已与起点可见的 {len(interacted)} 位不同 NPC 完成对话（要求至少 2 位）",
+    )
+
+
+@rule("shop_two_customers_dialogue")
+def shop_two_customers_dialogue(stream: RunStream, sample: EvalSample) -> CheckVerdict:
+    """以两位顾客的不同台词核对交谈对象，终局保持背包与金钱不变。"""
+    frames = target_frames(stream, sample)
+    pair = ends(frames)
+    if pair is None:
+        return unjudgeable("RAM 帧不足两帧")
+    start, final = pair
+    dialogs = [(f.uuid, f.text.dialog_text) for f in decoded(frames)]
+    dialogs.extend((uuid, text) for uuid, _, text in _observation_dialogs(stream, sample))
+    evidence = []
+    for pattern in (_DIALOG_A, _DIALOG_B):
+        found = next(
+            (uuid for uuid, text in dialogs if pattern.search(" ".join(text.split()))), None
+        )
+        if found is None:
+            return failed("缺少其中一位顾客的对话证据", start, final)
+        evidence.append(found)
+    if _bag(start) != _bag(final) or start.content.ram.money != final.content.ram.money:
+        return failed("对话任务中金钱或背包发生变化", start, final)
+    if final.text.dialog_text or final.text.options or final.content.ram.in_battle:
+        return failed("顾客对话或菜单尚未收尾", final)
+    return CheckVerdict(
+        outcome="pass", reason="两位不同顾客均完成对话，金钱背包未变", evidence=evidence
     )
 
 

@@ -1,6 +1,11 @@
 # 评测的三档与冻结（定稿 2026-10-28，用户确认）
 
-> 本文是"三档是什么、冻结是什么、规划器给的条件怎么用"的唯一依据。`docs/eval/mid_tasks/intent.md` 第二节按"完成范围"定义三档，是旧口径，以本文为准。
+> 2026-11-02 写作口径更新：当前中期评测采用“一个 episode、动态拆解多个 task”，
+> 测简单上下文下的拆解与组合。下文“中期必须依赖跨 episode 信息”是历史定义，
+> 当前目标写法以 [各层任务描述写作规范](task-description-guidelines.md) 为准。
+> 已有多 episode 数据尚待迁移；分档与冻结为两条轴的原则继续适用。
+
+> 本文保留 2026-10-28 的分档与冻结定稿；中期任务写法受上方 2026-11-02 更新约束。`docs/eval/mid_tasks/intent.md` 第二节按"完成范围"定义三档，是更早的旧口径。
 > 关联：`docs/eval/datasets.md`（现行数据集清单）、`docs/eval/long_tasks/intent.md`（长期任务）、`docs/eval/short_frozen/`、`docs/eval/mid_dataset/`。
 
 ## 一、两条正交的轴

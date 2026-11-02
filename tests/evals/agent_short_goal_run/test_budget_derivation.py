@@ -27,7 +27,7 @@ def _samples():
     return short, mid, long
 
 
-def test_budget_derivation_keeps_short_and_scales_mid_and_long():
+def test_budget_derivation_shares_short_mid_config_and_scales_long():
     short, mid, long = _samples()
     config = {
         "timeout": 600,
@@ -41,10 +41,10 @@ def test_budget_derivation_keeps_short_and_scales_mid_and_long():
         "max_episodes": 3,
     }
     assert derive_sample_budget(mid, config) == {
-        "max_total_actions": 250,
-        "wall_clock_s": 10120,
-        "timeout": 10420,
-        "max_episodes": len(mid.goals),
+        "max_total_actions": 60,
+        "wall_clock_s": 600,
+        "timeout": 600,
+        "max_episodes": 3,
     }
     assert derive_sample_budget(long, config) == {
         "max_total_actions": 720,
@@ -55,7 +55,7 @@ def test_budget_derivation_keeps_short_and_scales_mid_and_long():
 
 
 def test_budget_derivation_rejects_nonpositive_seconds_per_action():
-    _, mid, _ = _samples()
+    _, _, long = _samples()
     config = {
         "timeout": 600,
         "budget": {"max_total_actions": 60, "wall_clock_s": 600, "max_episodes": 3},
@@ -63,7 +63,7 @@ def test_budget_derivation_rejects_nonpositive_seconds_per_action():
     }
 
     with pytest.raises(ValueError, match="seconds_per_action"):
-        derive_sample_budget(mid, config)
+        derive_sample_budget(long, config)
 
 
 def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
@@ -83,7 +83,10 @@ def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
         }
         path, _ = write_overlay(tmp_path / f"{sample.sample_id}.json", overlay)
         app = load_app_config(path).config
-        assert app.budget.max_total_actions == sample.max_steps
+        assert (
+            app.budget.max_total_actions
+            == derive_sample_budget(sample, config)["max_total_actions"]
+        )
         assert "effective_budget" not in overlay
 
     short_budget = sample_overlay(
@@ -98,7 +101,7 @@ def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
         sample=mid,
         config=config,
     )["budget"]
-    assert short_budget != mid_budget
+    assert short_budget == mid_budget
 
 
 def test_load_config_supplies_defaults_when_derivation_section_is_absent(tmp_path, monkeypatch):
@@ -132,7 +135,7 @@ def test_sample_timeout_is_derived_for_each_tier():
     }
 
     assert sample_timeout(short, config) == 600
-    assert sample_timeout(mid, config) == 10420
+    assert sample_timeout(mid, config) == 600
     assert sample_timeout(long, config) == 29220
 
 
@@ -147,9 +150,11 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
     monkeypatch.setattr(
         "evals.agent_short_goal_run.solver.solver.load_samples", lambda _version: [mid]
     )
-    monkeypatch.setattr("evals.agent_short_goal_run.solver.solver.eval_services", fake_services)
     monkeypatch.setattr(
-        "evals.agent_short_goal_run.solver.solver.subprocess.run",
+        "evals.agent_short_goal_run.solver.run_process.eval_services", fake_services
+    )
+    monkeypatch.setattr(
+        "evals.agent_short_goal_run.solver.run_process.subprocess.run",
         lambda *args, **kwargs: captured.append(kwargs["timeout"]),
     )
     state = TaskState(
@@ -176,7 +181,7 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
 
     asyncio.run(solve(state, None))
 
-    assert captured == [10420]
+    assert captured == [600]
 
 
 def test_baseline_context_records_derivation_and_sample_budgets(tmp_path, monkeypatch):
@@ -198,8 +203,8 @@ def test_baseline_context_records_derivation_and_sample_budgets(tmp_path, monkey
         "long_max_episodes": 6,
     }
     assert context["sample_budgets"]["mid_heal_buy_return"] == {
-        "max_total_actions": 250,
-        "wall_clock_s": 10120,
-        "timeout": 10420,
+        "max_total_actions": 60,
+        "wall_clock_s": 600,
+        "timeout": 600,
         "max_episodes": 3,
     }

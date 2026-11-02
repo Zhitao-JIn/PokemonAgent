@@ -1,0 +1,28 @@
+{
+  "parent_version": "v20261101_mid_frozen_v2",
+  "change": "按各层目标写作规范改为一个完整 episode，动态 task 拆解；移除路径及答案提示，更新商店顾客判据。",
+  "sample_count": 7,
+  "source_files": {
+    "coverage.md": "9ea2d5612845cef1411ee1b0bc2ba470380604d11df03460a1409536d039d73d",
+    "revision.json": "adfbd175f6051cbc27844f9f04f99900663075220524ba7319b1a2e0aa6e8220",
+    "rubric.json": "2465934d050fe73939372e21c985a74636d255c5d29b164d6f4fd52895c8757b",
+    "samples.jsonl": "836a5fdbb2e3a122cb26ffdbf92f34edb29a98bc4444d5b52daf10eb7d672f60",
+    "states/battle_faint_switch.state": "85f77a2312fae9ae0ee7d4d833d0cf3011488da00fe8030a77b199a5c333b932",
+    "states/knowledge_pokemon_center_enter.state": "dff9d4674faf6ee5893feccda6b72fb9f491a814fdd241150e314249aa0dae3a",
+    "states/knowledge_shop_interaction.state": "bddd2bdf21a73bc25e6af57f5ed1d4262625afef30532a15b76b81421f927fe3",
+    "states/m2_bulbasaur_half_hp.state": "b3a58c3b4e673d24c8a72aed561cad4e0a3d8916bf781912068ed45dc78981fd",
+    "states/m3_bulbasaur_half_hp_battle.state": "6d936589a796280a4f8db78f961d1b2021a4cdf618363dd83d50c6e8de26c3b9",
+    "states/m5_pidgey_poisoned.state": "57d61ce0d06f04ed8c1c0393ab12c8504c98ba69c449a8d1b702fe0362c8e934"
+  },
+  "output_files": {
+    "coverage.md": "260eb8517c39d50b12df2df2b552dc0c6757293675d05d9ad048be3136044294",
+    "rubric.json": "0ffc177375980c2c3dcbcb231c4adb036f0942e5584d2c1f5d37ae1ff59767f7",
+    "samples.jsonl": "69922948016c8551bc6a075713855de05f843e29d7aa5adae885c987d0716009",
+    "states/battle_faint_switch.state": "85f77a2312fae9ae0ee7d4d833d0cf3011488da00fe8030a77b199a5c333b932",
+    "states/knowledge_pokemon_center_enter.state": "dff9d4674faf6ee5893feccda6b72fb9f491a814fdd241150e314249aa0dae3a",
+    "states/knowledge_shop_interaction.state": "bddd2bdf21a73bc25e6af57f5ed1d4262625afef30532a15b76b81421f927fe3",
+    "states/m2_bulbasaur_half_hp.state": "b3a58c3b4e673d24c8a72aed561cad4e0a3d8916bf781912068ed45dc78981fd",
+    "states/m3_bulbasaur_half_hp_battle.state": "6d936589a796280a4f8db78f961d1b2021a4cdf618363dd83d50c6e8de26c3b9",
+    "states/m5_pidgey_poisoned.state": "57d61ce0d06f04ed8c1c0393ab12c8504c98ba69c449a8d1b702fe0362c8e934"
+  }
+}
