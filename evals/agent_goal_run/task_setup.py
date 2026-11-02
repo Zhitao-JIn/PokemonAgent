@@ -115,7 +115,6 @@ def _write_baseline_context(
         "times_parallelism": times_parallelism,
         "baseline_epoch": baseline_epoch,
         "timeout": timeout,
-        "budget_derivation": config.get("budget_derivation", {}),
         "sample_budgets": {
             sample.sample_id: derive_sample_budget(sample, config) for sample in chosen
         },

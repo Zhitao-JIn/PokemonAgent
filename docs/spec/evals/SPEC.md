@@ -1,5 +1,7 @@
 # 测评契约
 
+目标评测按所选配置使用固定总时限：短期 240 秒、中期 1560 秒、长期 17400 秒，均包含 120 秒基础时间。worker 超时与总时限相同；harness 原有 60 秒收尾预留包含在总时限内。长期样本的动作上限仍取样本自身的 `max_steps`。
+
 ## 2026-10-08 真值修补与地形适用范围
 
 按 `truth_patch_1007.json` 对 490 帧应用 713 条批准操作。每条 set/delete/replace_group 核对 before；新增 unresolved 的两条额外核对键不存在。原始真值保留在 `eval_results/labeling_1007/truth_before_patch_1008.jsonl`，未修改样本、截图、WRAM、存档或补丁之外的真值字段。

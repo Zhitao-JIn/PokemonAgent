@@ -2,15 +2,9 @@
   "version": "v20261102_short_frozen_v3",
   "split": "val",
   "samples": [],
-  "timeout": 600,
-  "budget_derivation": {
-    "seconds_per_action": 40,
-    "reserve_s": 120,
-    "timeout_margin_s": 300,
-    "long_max_episodes": 6
-  },
+  "timeout": 240,
   "budget": {
-    "wall_clock_s": 600,
+    "wall_clock_s": 240,
     "max_episodes": 12,
     "max_total_actions": 1728,
     "episode_max_tasks": 12,

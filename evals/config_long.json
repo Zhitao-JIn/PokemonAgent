@@ -2,15 +2,9 @@
   "version": "v20261028_long",
   "split": "val",
   "samples": [],
-  "timeout": 1440,
-  "budget_derivation": {
-    "seconds_per_action": 40,
-    "reserve_s": 120,
-    "timeout_margin_s": 300,
-    "long_max_episodes": 12
-  },
+  "timeout": 17400,
   "budget": {
-    "wall_clock_s": 1440,
+    "wall_clock_s": 17400,
     "max_episodes": 12,
     "max_total_actions": 1728,
     "episode_max_tasks": 12,

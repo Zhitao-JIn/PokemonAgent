@@ -4,7 +4,6 @@ import asyncio
 import json
 from contextlib import contextmanager
 
-import pytest
 from inspect_ai.solver import TaskState
 
 from evals.agent_goal_run.dataset.loader import load
@@ -12,9 +11,9 @@ from evals.agent_goal_run.solver.record import RunOneRecord
 from evals.agent_goal_run.solver.runner.one import _record
 from evals.agent_goal_run.solver.solver import run_one_solver
 from evals.agent_goal_run.task import agent_goal_run
-from evals.common.budget import DEFAULTS, derive_sample_budget, sample_timeout
+from evals.common.budget import derive_sample_budget, sample_timeout
 from evals.common.overlay import eval_overlay, sample_overlay, write_overlay
-from evals.runconfig import BUDGET_DERIVATION_DEFAULTS, load_config
+from evals.runconfig import load_config
 from pokemon_agent.settings import load_config as load_app_config
 
 
@@ -27,7 +26,7 @@ def _samples():
     return short, mid, long
 
 
-def test_budget_derivation_shares_short_mid_config_and_scales_long():
+def test_budget_uses_configured_time_and_preserves_long_action_limit():
     short, mid, long = _samples()
     config = {
         "timeout": 600,
@@ -48,22 +47,20 @@ def test_budget_derivation_shares_short_mid_config_and_scales_long():
     }
     assert derive_sample_budget(long, config) == {
         "max_total_actions": 720,
-        "wall_clock_s": 28920,
-        "timeout": 29220,
-        "max_episodes": 6,
-    }
-
-
-def test_budget_derivation_rejects_nonpositive_seconds_per_action():
-    _, _, long = _samples()
-    config = {
+        "wall_clock_s": 600,
         "timeout": 600,
-        "budget": {"max_total_actions": 60, "wall_clock_s": 600, "max_episodes": 3},
-        "budget_derivation": {**DEFAULTS, "seconds_per_action": 0},
+        "max_episodes": 3,
     }
 
-    with pytest.raises(ValueError, match="seconds_per_action"):
-        derive_sample_budget(long, config)
+
+def test_tier_configs_include_base_time():
+    for sample, tier, expected in zip(
+        _samples(), ("short", "mid", "long"), (240, 1560, 17400), strict=True
+    ):
+        config = load_config(f"evals/config_{tier}.json")
+        budget = derive_sample_budget(sample, config)
+        assert budget["wall_clock_s"] == expected
+        assert budget["timeout"] == expected
 
 
 def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
@@ -104,18 +101,6 @@ def test_sample_overlay_budget_passes_strict_app_config_validation(tmp_path):
     assert short_budget == mid_budget
 
 
-def test_load_config_supplies_defaults_when_derivation_section_is_absent(tmp_path, monkeypatch):
-    from evals import runconfig
-
-    content = json.loads(runconfig.CONFIG_PATH.read_text(encoding="utf-8"))
-    content.pop("budget_derivation", None)
-    path = tmp_path / "config.json"
-    path.write_text(json.dumps(content), encoding="utf-8")
-    monkeypatch.setattr(runconfig, "CONFIG_PATH", path)
-
-    assert load_config()["budget_derivation"] == BUDGET_DERIVATION_DEFAULTS
-
-
 def test_run_record_contains_effective_budget(tmp_path):
     budget = {"max_total_actions": 250, "wall_clock_s": 10120, "timeout": 10420, "max_episodes": 3}
 
@@ -136,7 +121,7 @@ def test_sample_timeout_is_derived_for_each_tier():
 
     assert sample_timeout(short, config) == 600
     assert sample_timeout(mid, config) == 600
-    assert sample_timeout(long, config) == 29220
+    assert sample_timeout(long, config) == 600
 
 
 def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
@@ -147,8 +132,15 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
     def fake_services(**_options):
         yield {}
 
+    @contextmanager
+    def fake_memory(_options):
+        yield {}
+
+    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
+    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
     monkeypatch.setattr("evals.agent_goal_run.solver.solver.load_samples", lambda _version: [mid])
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     monkeypatch.setattr(
         "evals.agent_goal_run.solver.run_process.subprocess.run",
         lambda *args, **kwargs: captured.append(kwargs["timeout"]),
@@ -180,7 +172,7 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
     assert captured == [600]
 
 
-def test_baseline_context_records_derivation_and_sample_budgets(tmp_path, monkeypatch):
+def test_baseline_context_records_sample_budgets(tmp_path, monkeypatch):
     monkeypatch.setattr("evals.agent_goal_run.task.load_env_file", lambda: None)
 
     agent_goal_run(
@@ -192,15 +184,9 @@ def test_baseline_context_records_derivation_and_sample_budgets(tmp_path, monkey
     )
 
     context = json.loads((tmp_path / "baseline_context.json").read_text(encoding="utf-8"))
-    assert context["budget_derivation"] == {
-        "seconds_per_action": 40,
-        "reserve_s": 120,
-        "timeout_margin_s": 300,
-        "long_max_episodes": 6,
-    }
     assert context["sample_budgets"]["mid_heal_buy_return"] == {
-        "max_total_actions": 60,
-        "wall_clock_s": 600,
-        "timeout": 600,
-        "max_episodes": 3,
+        "max_total_actions": 1728,
+        "wall_clock_s": 240,
+        "timeout": 240,
+        "max_episodes": 12,
     }
