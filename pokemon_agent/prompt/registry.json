@@ -55,7 +55,7 @@
       "active": "v10"
     },
     "decide_action": {
-      "active": "v16"
+      "active": "v17"
     },
     "output_retry": {
       "active": "v1"
@@ -67,7 +67,7 @@
       "active": "v3"
     },
     "prompt_layout": {
-      "active": "v3"
+      "active": "v4"
     },
     "goal": {
       "active": "v1"

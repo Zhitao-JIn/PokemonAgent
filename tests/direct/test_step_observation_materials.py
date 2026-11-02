@@ -98,8 +98,9 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
     assert params.last_outcome is not None
     assert params.last_outcome.content[0]["text"].find('"visible_exits"') >= 0
     assert "observations" not in params.memories[0].model_dump()
-    assert "上一个 MCP 工具结果" in text and '"visible_exits"' in text and '"warp":0' in text
-    assert "上一个脚本的观察变化" in text and "BETA" in text
+    assert '"visible_exits"' in text and '"warp":0' in text
+    assert text.count('"visible_exits"') == 1
+    assert "观察变化" in text and "BETA" in text
     assert text.count("ALPHA") >= 2
 
 
@@ -171,9 +172,11 @@ def test_navigation_outcome_drops_per_key_observations_from_memory_material() ->
         last_outcome=entry.outcome,
     )
 
-    text = PromptGateway(None).render(
-        "decide_action", decide_prompt_params(request, max_segments=1)
-    ).text
+    text = (
+        PromptGateway(None)
+        .render("decide_action", decide_prompt_params(request, max_segments=1))
+        .text
+    )
 
     assert "exit_required" in text and "to_map_name" in text
     assert '"observations"' not in text

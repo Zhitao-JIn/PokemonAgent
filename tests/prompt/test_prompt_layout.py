@@ -164,8 +164,7 @@ def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: s
         ],
     ]
     if task == "decide_action":
-        expected[2:4] = ["## 目标", "## 检索知识"]
-        expected.append("## 当前操作接口")
+        expected.insert(expected.index("## 本层历史"), "## 当前操作接口")
     assert titles == expected
     prefix, dynamic = text.split("## 本次输入", 1)
     assert "知识甲全文" not in prefix and "读取招牌" not in prefix
