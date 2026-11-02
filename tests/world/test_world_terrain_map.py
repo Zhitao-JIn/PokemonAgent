@@ -102,3 +102,17 @@ def test_terrain_clips_sprites_outside_the_view() -> None:
     terrain = read_terrain(_memory(ORIGINAL))
 
     assert terrain.cells == _grid(r4="....NI...N")
+
+
+def test_terrain_renders_a_visible_warp_after_sixteen_table_entries() -> None:
+    memory = _memory({})
+    memory._values[W_NUM_WARPS] = 17
+    for index in range(16):
+        memory._values[W_NUM_WARPS + 1 + index * 4] = 50 + index
+        memory._values[W_NUM_WARPS + 2 + index * 4] = 50
+    memory._values[W_NUM_WARPS + 1 + 16 * 4] = 8
+    memory._values[W_NUM_WARPS + 2 + 16 * 4] = 14
+
+    terrain = read_terrain(memory)
+
+    assert any(item.kind == "门" and (item.x, item.y) == (14, 8) for item in terrain.landmarks())

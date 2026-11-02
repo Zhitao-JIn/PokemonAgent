@@ -14,7 +14,7 @@ from __future__ import annotations
 from typing import Any
 
 from .engine import Halt, ScriptResult, ScriptRun, WorldConsole
-from .interruptions import field_policy
+from .interruptions import field_policy, navigation_policy
 from .pathfinding import WalkingMap
 
 DIRECTIONS = ("north", "south", "west", "east")
@@ -117,24 +117,62 @@ def _walk_details(
 
 
 def walk_to(console: WorldConsole, x: int, y: int, max_steps: int = 200) -> ScriptResult:
+    """前往可走目标；目标是门时先查询出口并交由调用方确认。"""
+    return _walk_to(console, x, y, max_steps=max_steps, allow_door=False)
+
+
+def _walk_to(
+    console: WorldConsole, x: int, y: int, *, max_steps: int = 200, allow_door: bool
+) -> ScriptResult:
     """按 RAM 地形自动寻路到本图目标；逐键更新视野并重规划。
 
     BFS 可先远离目标绕障，视野外目标通过可达边界探索。NPC 目标停在可达相邻格，
     返回 adjacent_to_target，不自动转向、交谈或跟踪移动对象；目标格空出后按原坐标寻路。
+    目标格是门时不进入，改为查询可见出口并返回 target_required。
     墙/招牌不可作落点；门只允许作为目标，台阶只按箭头跳跃。不可达返回 blocked；每次实际
     按键（含被挡或触发中断）消耗一步，达到 max_steps 返回 budget_exhausted。
     战斗、选项和换图沿原 field_policy 中断并保留事件。
     """
     run = _run(console, budget=max_steps)
+    run.policy = navigation_policy()
     terrain = WalkingMap()
     target = (x, y)
     steps = 0
     try:
+        for interrupt in run.policy.interruptions:
+            interrupt(run)
         while True:
             here = console.pos()
             point = (here.x, here.y)
             terrain.observe(console.terrain())
             data = _walk_details(console, terrain, target, steps)
+            if not allow_door and terrain.cells.get(target) == "D":
+                query = console.run_script("exit_map", {"target_warp": -1})
+                exits = query.data.get("visible_exits", [])
+                match = next(
+                    (item for item in exits if (item.get("x"), item.get("y")) == target), None
+                )
+                index = match.get("index") if match is not None else None
+                if index is not None:
+                    message = (
+                        f"目标是门；请核对目的地后调用 exit_map(target_warp={index})。"
+                        "该索引只对本次返回的出口列表有效。"
+                    )
+                else:
+                    message = (
+                        "目标是门；当前视野未找到对应入口，请靠近后调用 exit_map(target_warp=-1)。"
+                    )
+                return run.finish(
+                    ok=False,
+                    code="target_required",
+                    extra={
+                        **data,
+                        "visible_exits": exits,
+                        "target_exit_index": index,
+                        "exit_query_code": query.code,
+                        "message": message,
+                    },
+                )
             if point == target:
                 return run.finish(ok=True, code="ok", extra=data)
             if terrain.cells.get(target) == "N" and abs(point[0] - x) + abs(point[1] - y) == 1:

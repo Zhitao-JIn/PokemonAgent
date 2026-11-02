@@ -19,13 +19,12 @@ class WalkingMap:
         self.blocked: set[tuple[Coordinate, str]] = set()
 
     def observe(self, terrain: TerrainMap) -> None:
-        """合并本帧地形，用新观测覆盖旧 NPC/地形；玩家位置始终可站立。"""
+        """合并本帧地形，按全局坐标覆盖旧观测；玩家所在格保留原始地形。"""
         column, row = PLAYER_CELL
         for y, line in enumerate(terrain.cells):
             for x, cell in enumerate(line):
                 point = (terrain.player_x + x - column, terrain.player_y + y - row)
                 self.cells[point] = cell
-        self.cells[terrain.player_x, terrain.player_y] = "."
 
     def next_button(self, start: Coordinate, target: Coordinate) -> str | None:
         """返回已知最短路的第一键；路径未知时走向可达探索边界。

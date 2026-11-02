@@ -137,6 +137,7 @@ from pokemon_agent.world import (
     FrameObservation,
     RamReadout,
 )
+from pokemon_agent.world.interface.domain.map_names import map_name
 
 BrainLink = Literal["text", "judge", "summary", "plan", "retrieve"]
 """`BrainTool.build(links=…)` 可选的四条模型链路（对应配置文件 `models` 段的四个条目）。"""
@@ -353,6 +354,13 @@ def _act_records(
                 )
             previous = observation
         payload = record.model_dump(mode="json")
+        for side in ("before", "after"):
+            place = payload[side].get("place")
+            if place is not None:
+                facts = payload[side]["facts"]
+                if facts.get("map_id") is None:
+                    facts["map_id"] = place["map_id"]
+                facts["map_name"] = map_name(facts["map_id"])
         payload["changes"] = differences
         payload["outcome"] = entry.outcome.model_dump(mode="json") if entry.outcome else None
         prepared.append(type(record).model_validate(payload))

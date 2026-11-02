@@ -94,6 +94,17 @@ def test_current_frame_renders_the_place_map_name() -> None:
     assert "- map_name: VIRIDIAN_CITY" in actual.text
 
 
+def test_choose_action_space_explains_dynamic_exit_destination() -> None:
+    req = native_request(Facts.Overlay.NONE)
+
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+
+    assert "exit_map" in actual.text
+    assert "dynamic_return=true" in actual.text
+    assert "目的地由游戏当前返回地图状态决定" in actual.text
+    assert "之后可能随状态变化" in actual.text
+
+
 def test_a_script_only_action_space_lists_scripts_without_basic_keys() -> None:
     req = native_request(Facts.Overlay.NONE, covered=True, script_only=True)
 

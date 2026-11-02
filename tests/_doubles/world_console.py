@@ -151,6 +151,11 @@ class StubConsole:
         from pokemon_agent.world.scripts import ScriptResult
         from pokemon_agent.world.scripts.engine import SHOP_LAYOUTS
 
+        if name == "exit_map":
+            from pokemon_agent.world.scripts.navigation import exit_map
+
+            return exit_map(self, target_warp=int(args["target_warp"]))
+
         item, qty = str(args["item"]), int(args["quantity"])
         price = next(
             g["price"] for g in SHOP_LAYOUTS[str(self.map_id())]["goods"] if g["item"] == item

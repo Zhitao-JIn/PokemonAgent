@@ -50,6 +50,26 @@ def reply(key: object, *, headline: object = "探索", evidence: object = "对�
     )
 
 
+def test_task_summary_renders_map_id_and_name_from_act_observation() -> None:
+    data = _strict_data("summarize_task")
+    data.update(run_id="r", episode_id="e", task_goal_id="entry", run_goal="总目标")
+    data["termination"] = "goal_done"
+    for entry in data["entries"]:
+        entry["before_frame"] = entry["after_frame"] = None
+        for side in ("before", "after"):
+            entry[side]["place"] = {"map_id": 39, "x": 2, "y": 7}
+            entry[side]["facts"]["map_id"] = 39
+    request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
+    provider = ScriptedJudge(text_reply(reply("探索")))
+    tool = TaskSummarizer(
+        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+    )
+
+    tool.summarize_task(request)
+
+    assert "39 BLUES_HOUSE" in provider.requests[0].prompt
+
+
 @pytest.mark.parametrize("layer", ["summarize_task", "summarize", "summarize_run"])
 def test_summary_accepts_semantically_reworded_keywords_for_each_layer(layer: str) -> None:
     data = _strict_data(layer)

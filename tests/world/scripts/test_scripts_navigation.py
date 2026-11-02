@@ -114,8 +114,9 @@ class VisibleDoorConsole(NavConsole):
         visible_doors: set[tuple[int, int]],
         start: tuple[int, int],
         map_id: int,
+        warp_on: set[str] | None = None,
     ) -> None:
-        super().__init__(walkable, start=start, map_id=map_id)
+        super().__init__(walkable, start=start, map_id=map_id, warp_on=warp_on)
         self._visible_doors = visible_doors
 
     def terrain(self) -> TerrainMap:
@@ -180,20 +181,179 @@ def test_exit_map_query_lists_only_visible_door_coordinates_without_moving() -> 
     }
     scripts_engine.WARPS["99"] = fake
     try:
-        console = VisibleDoorConsole(
-            _ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=99
-        )
+        console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=99)
         start = console.pos()
 
         res = exit_map(console, target_warp=-1)
 
         assert not res.ok and res.code == "target_required"
         assert res.data["visible_exits"] == [
-            {"index": 0, "kind": "door", "x": 6, "y": 8, "to_map": 1}
+            {
+                "index": 0,
+                "kind": "door",
+                "x": 6,
+                "y": 8,
+                "to_map": 1,
+                "to_map_name": "VIRIDIAN_CITY",
+            }
         ]
         assert console.pos() == start
     finally:
         del scripts_engine.WARPS["99"]
+
+
+def test_exit_map_reports_unknown_destination_for_unmapped_visible_door() -> None:
+    console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=999)
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"] == [
+        {"index": 0, "kind": "door", "x": 6, "y": 8, "to_map": None, "to_map_name": None}
+    ]
+
+
+class WarpMemory:
+    """按游戏格式提供当前地图的 warp 表与动态返回地图。"""
+
+    def __init__(self, entries: list[tuple[int, int, int, int]], last_map: int = 0) -> None:
+        from pokemon_agent.world.ram import W_LAST_MAP, W_NUM_WARPS
+
+        self.values = {W_NUM_WARPS: len(entries), W_LAST_MAP: last_map}
+        for index, entry in enumerate(entries):
+            for offset, value in enumerate(entry):
+                self.values[W_NUM_WARPS + 1 + index * 4 + offset] = value
+
+    def __getitem__(self, address: int) -> int:
+        return self.values.get(address, 0)
+
+
+def test_exit_map_reads_visible_door_destination_from_ram() -> None:
+    console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=0)
+    console.memory = WarpMemory([(8, 6, 0, 39)])
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"][0] == {
+        "index": 0,
+        "kind": "door",
+        "x": 6,
+        "y": 8,
+        "to_map": 39,
+        "to_map_name": "BLUES_HOUSE",
+    }
+
+
+def test_exit_map_resolves_dynamic_door_from_game_last_map() -> None:
+    console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=39)
+    console.memory = WarpMemory([(8, 6, 0, 0xFF)], last_map=0)
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"][0] == {
+        "index": 0,
+        "kind": "door",
+        "x": 6,
+        "y": 8,
+        "to_map": 0,
+        "to_map_name": "PALLET_TOWN",
+        "dynamic_return": True,
+    }
+
+
+def test_exit_map_keeps_invalid_dynamic_destination_unknown() -> None:
+    console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=39)
+    console.memory = WarpMemory([(8, 6, 0, 0xFF)], last_map=0xFF)
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"][0]["to_map"] is None
+    assert result.data["visible_exits"][0]["to_map_name"] is None
+    assert result.data["visible_exits"][0]["dynamic_return"] is True
+
+
+def test_exit_map_reads_warp_after_the_sixteenth_entry() -> None:
+    console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=0)
+    console.memory = WarpMemory([(50 + i, 50, 0, 1) for i in range(16)] + [(8, 6, 0, 39)])
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"][0]["to_map_name"] == "BLUES_HOUSE"
+
+
+def test_exit_map_prefers_runtime_warp_over_stale_static_destination() -> None:
+    scripts_engine.WARPS["99"] = {
+        "door_warps": [{"x": 6, "y": 8, "to_map": 1}],
+        "edge_exits": [],
+    }
+    try:
+        console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=99)
+        console.memory = WarpMemory([(8, 6, 0, 39)])
+
+        result = exit_map(console, target_warp=-1)
+
+        assert result.data["visible_exits"][0]["to_map"] == 39
+        assert result.data["visible_exits"][0]["to_map_name"] == "BLUES_HOUSE"
+    finally:
+        del scripts_engine.WARPS["99"]
+
+
+def test_exit_map_uses_first_matching_warp_for_duplicate_coordinates() -> None:
+    console = VisibleDoorConsole(_ground(), visible_doors={(6, 8)}, start=(5, 8), map_id=0)
+    console.memory = WarpMemory([(8, 6, 0, 39), (8, 6, 0, 40)])
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"][0]["to_map"] == 39
+
+
+def test_exit_map_reports_edge_destinations_with_map_names() -> None:
+    console = NavConsole(_ground(), start=(15, 8), map_id=12)
+
+    result = exit_map(console, target_warp=-1)
+
+    assert result.data["visible_exits"] == [
+        {"index": 0, "kind": "edge", "dir": "up", "to_map": 1, "to_map_name": "VIRIDIAN_CITY"},
+        {"index": 1, "kind": "edge", "dir": "down", "to_map": 0, "to_map_name": "PALLET_TOWN"},
+    ]
+
+
+def test_exit_map_does_not_move_when_dialog_is_open(monkeypatch: Any) -> None:
+    from pokemon_agent.world import ScreenText
+
+    console = NavConsole(_ground(), start=(15, 8), map_id=12, warp_on={"up"})
+    monkeypatch.setattr(console, "read", lambda: ScreenText(strict_dialog=True))
+    start = console.pos()
+
+    result = exit_map(console, target_warp=0)
+
+    assert result.code == "dialog_presented" and console.pos() == start
+
+
+def test_exit_map_stops_when_dialog_appears_during_movement(monkeypatch: Any) -> None:
+    from pokemon_agent.world import ScreenText
+
+    console = NavConsole(_ground(), start=(15, 8), map_id=12)
+    start = console.pos()
+    monkeypatch.setattr(
+        console,
+        "read",
+        lambda: ScreenText(dialog_text="Hello" if console.pos() != start else ""),
+    )
+
+    result = exit_map(console, target_warp=0)
+
+    assert result.code == "dialog_presented"
+    assert len(result.observations) == 1 and result.observations[0].dialog_text == "Hello"
+
+
+def test_exit_map_can_enter_a_confirmed_door() -> None:
+    console = VisibleDoorConsole(
+        {(5, 5), (6, 5)}, visible_doors={(6, 5)}, start=(5, 5), map_id=99, warp_on={"right"}
+    )
+
+    result = exit_map(console, target_warp=0)
+
+    assert result.ok and result.code == "ok" and console.map_id() == 0
 
 
 def test_exit_map_door_warp_blocked() -> None:
@@ -203,9 +363,7 @@ def test_exit_map_door_warp_blocked() -> None:
     scripts_engine.WARPS["99"] = fake
     try:
         # 只有 (5,5) 可走、起点 (5,8) → walk_to(5,5) 够不到 → blocked
-        console = VisibleDoorConsole(
-            {(5, 5)}, visible_doors={(5, 5)}, start=(5, 8), map_id=99
-        )
+        console = VisibleDoorConsole({(5, 5)}, visible_doors={(5, 5)}, start=(5, 8), map_id=99)
         res = exit_map(console, target_warp=0)
         assert not res.ok and res.code == "blocked"
     finally:

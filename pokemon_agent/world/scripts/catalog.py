@@ -54,7 +54,8 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         description=(
             "走到本图坐标 (x, y)，自动绕行并逐步重读地形。目标格为 NPC（N）时停在可达相邻格，"
             "返回 adjacent_to_target、实际终点和目标格状态，不自动转向或对话，"
-            "也不跟踪移动 NPC。blocked 表示当前观测地形中无可用路线。"
+            "也不跟踪移动 NPC。目标格是门时停止并查询出口，返回 target_required 与候选；"
+            "核对目的地后调用 exit_map，不会自动进入。blocked 表示当前观测地形中无可用路线。"
         ),
     ),
     ActionEntry(
@@ -130,6 +131,9 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         description=(
             "先用 target_warp=-1 查看本帧地形：只列当前可见的 D 门及坐标，不列视野外门，也不移动。"
             "若当前视图没有 D 且没有边缘出口，返回 no_visible_door。"
+            "候选的 to_map 和 to_map_name 是本次查询的目的地地图编号和名称；"
+            "dynamic_return=true 表示目的地由游戏当前返回地图状态决定，之后可能随状态变化；"
+            "无法确认目的地时这两个字段为 null。"
             "按目标门坐标选择返回的索引，再调用 exit_map(index)。脚本走到 D；若未立即换图，"
             "会留在 D 上朝相邻 # 按方向键；仍未换图则离开并重新踩入 D。换图后重新观察并选择。"
         ),

@@ -41,6 +41,7 @@ _CODES: frozenset[str] = frozenset(
         "budget_exhausted",
         "battle_started",
         "choice_presented",
+        "dialog_presented",
         "map_changed",
         "no_encounter",
         "no_target",

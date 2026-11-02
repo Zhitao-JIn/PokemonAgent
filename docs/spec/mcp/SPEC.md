@@ -116,7 +116,7 @@ transport 级失败（JSON-RPC error）由 mcpclient 翻译成 Python 异常抛�
 ### 3.3 结局码词表（`code`）
 
 `ok` / `adjacent_to_target` / `rejected` / `blocked` / `off_course` / `not_converging` /
-`budget_exhausted` / `battle_started` / `choice_presented` / `map_changed` /
+`budget_exhausted` / `battle_started` / `choice_presented` / `dialog_presented` / `map_changed` /
 `no_target` / `no_response` / `no_encounter` / `not_sold_here` / `not_in_bag` /
 `count_limit` / `insufficient_funds` / `insufficient_stock` / `verify_failed` /
 `warp_failed` / `wrong_scene` / `timeout` / `still_talking` / `perception_failed` /
@@ -129,6 +129,15 @@ transport 级失败（JSON-RPC error）由 mcpclient 翻译成 Python 异常抛�
 `adjacent_to_target` 是成功结果（信封 `ok=true`）：NPC 目标已到达可行相邻格，
 并未站上请求坐标。载荷用 `target`、`target_cell`、`reached_target=false`、
 `final_pos` 区分对象格和实际终点；调用方继续按当前朝向与对象位置决定交互。
+
+`walk_to` 与 `exit_map` 在普通对话、选项或其他非行走画面接管输入时停止；
+普通对话返回 `dialog_presented`，选项返回 `choice_presented`，其他画面返回
+`unexpected_screen`。商店内没有对话或菜单时仍可导航，换图仍按原有结局返回。
+`visible_exits` 的每个候选提供 `to_map` 与 `to_map_name`。可见门优先读取当前
+RAM warp 表中的目标地图；目标为 `0xFF` 时读取游戏的 `wLastMap`，并标记
+`dynamic_return=true`。返回地图无有效名称时目标为 null。当前 RAM 没有匹配项时，
+可使用同坐标静态门表；没有可靠目标时保持 null。边缘连接使用静态表。
+逐键 `observations` 继续保留。
 
 ### 3.4 裸事件（跨两 server 的协议货币）
 
@@ -349,16 +358,19 @@ ScriptRun 持有：预算（steps/帧）；events[]；对话增量缓存（已�
 明确目标，不作为其他目标的中途路径。目标为已知障碍或没有可达路径/探索边界时报告 `blocked`。
 实际碰撞会屏蔽该有向移动并尝试其他路径。每次按键消耗一个 `max_steps`（包含被挡/中断的一键），
 预算耗尽返回 `budget_exhausted`；保持原有战斗、选项、换图中断和交互事件。地图只保留在本次脚本调用内。
+目标格是门时不进入：返回 `target_required`，带 `visible_exits`、`target_exit_index`、
+`exit_query_code` 与调用 `exit_map(target_warp=索引)` 的指引；索引只对本次出口列表有效。
+合并地图保留玩家所在格的原始地形（玩家坐标只用于换算），脚下就是门时同样交接。
 
 **`face_direction(direction)`** → `{moved, facing}`
 游戏物理：前方可走即真移动。已面向 no-op；否则 step 一次，moved 如实报。
 
-**`exit_map(target_warp?=-1)`** → `{dir, to_map}`
-查 `tables.warps[map_id]` 全部出口（门 warp 优先，带坐标先内联 walk_to 到门口；
-边缘出口只有方向）→ 朝触发方向反复走 → MapChanged 钩子 → `to_map`。
-走向门口时发生 MapChanged 也算成功；路径被挡 → `blocked`；预算内始终可移动但未触发换图 →
-`warp_failed`（静态表过期——修 tables，不是脚本兜底）；
-map 不在白名单 → `unsupported_map`；`target_warp` 越界 → `rejected`。
+**`exit_map(target_warp?=-1)`** → `{dir, to_map}` / `{visible_exits}`
+`-1` 只列本帧可见 D 门与静态边缘出口（不移动、不列视野外门）→ `target_required`；
+无可见门且无边缘出口 → `no_visible_door`。选中索引后内联 walk_to 到门格（`allow_door`），
+未立即换图则留在门格朝相邻 `#` 按键，再不行就离开重踩；MapChanged → `ok` + `to_map`。
+路径被挡 → `blocked`；始终未换图 → `warp_failed`；索引越界 → `rejected`。
+候选的 `to_map` / `to_map_name` 来自当前 RAM warp 表，`0xFF` 用 `wLastMap` 并标 `dynamic_return`。
 
 **`bounce_in_tall_grass(steps?=30)`** → `{steps_used, encounter:bool}`
 前置当前格草丛 tile，否则 `rejected` → 双方向来回走 → 进战斗 →

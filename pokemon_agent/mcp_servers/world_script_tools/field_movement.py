@@ -24,7 +24,11 @@ def register(mcp: FastMCP, execute: ScriptExecutor) -> None:
     def walk_to(
         x: int, y: int, max_steps: int = 200, client_id: str | None = None
     ) -> dict[str, Any]:
-        """脚本 walk_to：走到目标格（固定轴序贪心，被挡换轴，5 步收敛校验；不做 BFS）。"""
+        """脚本 walk_to：BFS 走到本图坐标 (x, y)，逐键重读地形；NPC 目标停在相邻格。
+
+        目标格是门（换图格）时停在门口，返回 target_required 与本帧可见出口候选，
+        需再调 exit_map(target_warp=候选索引) 才会换图。
+        """
         return execute("walk_to", client_id, {"x": x, "y": y, "max_steps": max_steps})
 
     @mcp.tool()

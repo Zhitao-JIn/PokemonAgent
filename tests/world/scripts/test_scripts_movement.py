@@ -10,6 +10,7 @@ from __future__ import annotations
 
 from _doubles.grid_console import GridConsole
 
+from pokemon_agent.world import ScreenText
 from pokemon_agent.world.scripts.engine import ScriptRun
 from pokemon_agent.world.scripts.movement import (
     circle_walk,
@@ -19,6 +20,62 @@ from pokemon_agent.world.scripts.movement import (
 )
 
 MAP = 12
+
+
+class InputTakenConsole(GridConsole):
+    """在指定按键后暴露对话或菜单，支持商店内行走。"""
+
+    def __init__(self, *, screen: ScreenText, trigger_after: int, scene: str = "walk") -> None:
+        super().__init__(_rect(10, 5, 20, 15), start=(15, 8))
+        self.screen_when_taken = screen
+        self.trigger_after = trigger_after
+        self.scene_value = scene
+
+    def read(self) -> ScreenText:
+        if self.presses >= self.trigger_after:
+            return self.screen_when_taken
+        return super().read()
+
+    def scene(self) -> str:
+        return self.scene_value
+
+
+def test_walk_to_stops_before_press_when_dialog_is_already_open() -> None:
+    console = InputTakenConsole(screen=ScreenText(strict_dialog=True), trigger_after=0)
+
+    result = walk_to(console, 18, 8)
+
+    assert result.code == "dialog_presented"
+    assert console.presses == 0 and not result.observations
+
+
+def test_walk_to_stops_when_dialog_appears_in_shop() -> None:
+    console = InputTakenConsole(
+        screen=ScreenText(dialog_text="Hello"), trigger_after=1, scene="shop"
+    )
+
+    result = walk_to(console, 18, 8)
+
+    assert result.code == "dialog_presented" and console.presses == 1
+    assert len(result.observations) == 1 and result.observations[0].dialog_text == "Hello"
+
+
+def test_walk_to_allows_free_movement_in_shop() -> None:
+    console = InputTakenConsole(screen=ScreenText(), trigger_after=100, scene="shop")
+
+    result = walk_to(console, 18, 8)
+
+    assert result.ok and result.code == "ok" and console.x == 18
+
+
+def test_walk_to_stops_when_option_appears() -> None:
+    console = InputTakenConsole(
+        screen=ScreenText(has_cursor=True, options=["YES", "NO"]), trigger_after=1
+    )
+
+    result = walk_to(console, 18, 8)
+
+    assert result.code == "choice_presented" and console.presses == 1
 
 
 def _rect(x0: int, y0: int, x1: int, y1: int) -> set[tuple[int, int]]:
@@ -241,14 +298,38 @@ def test_walk_to_does_not_jump_a_ledge_in_reverse() -> None:
     assert console.presses == 0
 
 
-def test_walk_to_stops_on_a_map_transition() -> None:
+def test_walk_to_queries_door_instead_of_entering() -> None:
     console = GridConsole({(5, 5), (6, 5)}, start=(5, 5), warp_at={(6, 5)})
 
     result = walk_to(console, 6, 5)
 
-    assert result.code == "map_changed"
-    assert result.data["map_id"] == MAP + 1
-    assert result.data["steps_used"] == 1
+    assert result.code == "target_required"
+    assert result.data["target_exit_index"] == 0
+    assert result.data["visible_exits"][0]["x"] == 6
+    assert "exit_map" in result.data["message"]
+    assert result.data["steps_used"] == 0 and console.presses == 0
+
+
+def test_walk_to_queries_door_when_it_becomes_visible() -> None:
+    console = GridConsole(_rect(5, 5, 14, 5), start=(5, 5), warp_at={(14, 5)})
+
+    result = walk_to(console, 14, 5)
+
+    assert result.code == "target_required" and console.map_id() == MAP
+    assert (console.x, console.y) != (14, 5)
+    assert result.data["visible_exits"][result.data["target_exit_index"]]["x"] == 14
+
+
+def test_walk_to_reports_door_when_already_standing_on_it() -> None:
+    """玩家格保留原始地形：脚下就是门时也按 D 交出 exit_map 索引，不靠坐标特判。"""
+    console = GridConsole(_rect(5, 5, 9, 9), start=(5, 5), warp_at={(5, 5)})
+
+    result = walk_to(console, 5, 5)
+
+    assert result.code == "target_required"
+    assert result.data["target_cell"] == "D"
+    assert result.data["target_exit_index"] == 0
+    assert result.data["steps_used"] == 0
 
 
 def test_walk_to_budget_exhausted() -> None:

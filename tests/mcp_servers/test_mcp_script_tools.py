@@ -111,6 +111,89 @@ def test_walk_to_adjacent_forwarding(console: StubConsole) -> None:
     assert res["data"]["observations"]
 
 
+def test_exit_map_exposes_runtime_dynamic_destination_over_mcp(
+    console: StubConsole, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from pokemon_agent.world.interface import PLAYER_CELL, TerrainMap
+    from pokemon_agent.world.ram import W_LAST_MAP, W_NUM_WARPS
+
+    class WarpMemory:
+        def __getitem__(self, address: int) -> int:
+            return {
+                W_NUM_WARPS: 1,
+                W_NUM_WARPS + 1: 8,
+                W_NUM_WARPS + 2: 16,
+                W_NUM_WARPS + 3: 0,
+                W_NUM_WARPS + 4: 0xFF,
+                W_LAST_MAP: 1,
+            }.get(address, 0)
+
+    console.memory = WarpMemory()
+    original = console.terrain
+
+    def terrain() -> TerrainMap:
+        view = original()
+        cells = [list(row) for row in view.cells]
+        column, row = PLAYER_CELL
+        cells[row][column + 1] = "D"
+        return view.model_copy(update={"cells": ["".join(line) for line in cells]})
+
+    monkeypatch.setattr(console, "terrain", terrain)
+
+    response = _call("exit_map", {"target_warp": -1, "client_id": "t"})
+
+    assert response["data"]["visible_exits"] == [
+        {
+            "index": 0,
+            "kind": "door",
+            "x": 16,
+            "y": 8,
+            "to_map": 1,
+            "to_map_name": "VIRIDIAN_CITY",
+            "dynamic_return": True,
+        }
+    ]
+
+
+def test_walk_to_door_returns_destination_and_exit_map_instruction_over_mcp(
+    console: StubConsole, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from pokemon_agent.world.interface import PLAYER_CELL, TerrainMap
+    from pokemon_agent.world.ram import W_NUM_WARPS
+
+    class WarpMemory:
+        def __getitem__(self, address: int) -> int:
+            return {
+                W_NUM_WARPS: 1,
+                W_NUM_WARPS + 1: 8,
+                W_NUM_WARPS + 2: 16,
+                W_NUM_WARPS + 3: 0,
+                W_NUM_WARPS + 4: 39,
+            }.get(address, 0)
+
+    console.memory = WarpMemory()
+    original = console.terrain
+
+    def terrain() -> TerrainMap:
+        view = original()
+        cells = [list(row) for row in view.cells]
+        column, row = PLAYER_CELL
+        cells[row][column + 1] = "D"
+        return view.model_copy(update={"cells": ["".join(line) for line in cells]})
+
+    monkeypatch.setattr(console, "terrain", terrain)
+    monkeypatch.setattr(console, "scene", lambda: "walk")
+    start = console.pos()
+
+    response = _call("walk_to", {"x": 16, "y": 8, "client_id": "t"})
+
+    assert response["code"] == "target_required" and console.pos() == start
+    data = response["data"]
+    assert data["target_exit_index"] == 0
+    assert data["visible_exits"][0]["to_map_name"] == "BLUES_HOUSE"
+    assert "exit_map(target_warp=0)" in data["message"]
+
+
 def test_advance_dialog_envelope_uses_observations(console: StubConsole) -> None:
     """脚本信封以逐键观察携带文字，不添加单独的 dialog 报告字段。"""
     world_server.set_console_factory(lambda: _DialogConsole(["第一行\n第二行", "第三行", ""]))

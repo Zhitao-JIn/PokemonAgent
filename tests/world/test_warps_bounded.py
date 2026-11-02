@@ -136,9 +136,15 @@ UNCOVERED_SOURCE_MAP_IDS = (
 )
 
 
+class _EmptyMemory:
+    def __getitem__(self, address: int) -> int:
+        return 0
+
+
 class _MapIdOnlyConsole:
     def __init__(self, map_id: int) -> None:
         self._map_id = map_id
+        self.memory = _EmptyMemory()
 
     def map_id(self) -> int:
         return self._map_id

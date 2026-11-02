@@ -76,6 +76,12 @@ LEDGE_TILES: dict[int, str] = {
 W_NUM_WARPS = 0xD3AE
 """门的数量，后面跟着 N 条 `(y, x, 目标 warp, 目标地图)`。"""
 
+W_LAST_MAP = 0xD365
+"""游戏维护的动态返回地图；并非一般意义上最近离开的地图。"""
+
+MAX_WARP_EVENTS = 32
+"""当前地图 warp 表的实际容量。"""
+
 W_NUM_SIGNS = 0xD4B0
 """招牌的数量，后面跟着 N 条 `(y, x)`。"""
 
@@ -147,6 +153,14 @@ def _entries(mem: Memory, addr: int, stride: int, limit: int = 16) -> list[list[
     return [[int(mem[addr + 1 + i * stride + k]) for k in range(stride)] for i in range(n)]
 
 
+def read_warp_destinations(mem: Memory) -> dict[tuple[int, int], tuple[int, int]]:
+    """读取当前地图 warp 的坐标、目标 warp 编号及原始目标地图字节。"""
+    destinations: dict[tuple[int, int], tuple[int, int]] = {}
+    for y, x, warp_id, destination in _entries(mem, W_NUM_WARPS, 4, MAX_WARP_EVENTS):
+        destinations.setdefault((x, y), (warp_id, destination))
+    return destinations
+
+
 def _terrain_cells(mem: Memory) -> tuple[list[list[str]], int]:
     """左下子图块决定通行与草丛；返回格网及四子图块通行分歧数。"""
     passable = read_passable(mem)
@@ -197,7 +211,7 @@ def read_terrain(mem: Memory) -> TerrainMap:
 
     for y, x in [(e[0], e[1]) for e in _entries(mem, W_NUM_SIGNS, 2)]:
         place(x, y, SIGN)
-    for y, x in [(e[0], e[1]) for e in _entries(mem, W_NUM_WARPS, 4)]:
+    for x, y in read_warp_destinations(mem):
         place(x, y, DOOR)
     hidden = hidden_slots(mem)
     for i in range(1, 16):

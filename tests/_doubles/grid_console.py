@@ -67,6 +67,14 @@ class GridConsole:
     def map_id(self) -> int:
         return self._map_id
 
+    def scene(self) -> str:
+        return "battle" if self._battle else "walk"
+
+    def run_script(self, name: str, args: dict[str, str | int]) -> Any:
+        from pokemon_agent.world.scripts.catalog import run_script_by_name
+
+        return run_script_by_name(self, name, args)
+
     def pos(self) -> PlaceInWorld:
         return PlaceInWorld(map_id=self._map_id, x=self.x, y=self.y)
 

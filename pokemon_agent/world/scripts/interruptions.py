@@ -33,6 +33,26 @@ def map_changed(run: ScriptRun) -> None:
         raise Halt("map_changed", extra={"map_id": run.console.map_id()})
 
 
+def navigation_input_taken(run: ScriptRun) -> None:
+    """停止导航，避免继续按键穿过对话、选项或菜单。"""
+    text = run.screen()
+    if text.strict_dialog or text.dialog_text:
+        raise Halt("dialog_presented")
+    if text.has_cursor or text.options or text.quantity_box:
+        raise Halt("choice_presented", extra={"choice": " / ".join(text.options)})
+    scene = TaskScene(run.console.scene())
+    if scene not in {TaskScene.WALK, TaskScene.SHOP}:
+        raise Halt("unexpected_screen", extra={"scene": scene.value})
+
+
+def navigation_policy() -> ScriptPolicy:
+    """在导航中同时检测换图和输入被非行走界面接管。"""
+    return ScriptPolicy(
+        wait=StableWait(stable_polls=16),
+        interruptions=(battle_started, choice_presented, map_changed, navigation_input_taken),
+    )
+
+
 def field_policy() -> ScriptPolicy:
     """地图脚本显式选择三种中断。"""
     return ScriptPolicy(

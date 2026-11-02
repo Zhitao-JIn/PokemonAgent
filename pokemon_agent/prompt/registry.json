@@ -1,7 +1,7 @@
 {
   "tasks": {
     "memory_records": {
-      "active": "v5"
+      "active": "v6"
     },
     "verify": {
       "active": "v4"

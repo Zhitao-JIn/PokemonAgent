@@ -1,3 +1,45 @@
+## 2026-11-02（806）—— walk_to 遇门停在门口并移交 exit_map
+**改了什么**：目标格是门（换图格）时 `walk_to` 不再走进去：先向 `exit_map(-1)` 取本帧可见出口，按坐标匹配后返回 `target_required`，带 `visible_exits`、`target_exit_index`、`exit_query_code` 与"调用 exit_map(target_warp=N)"的指引；返回消息标明索引只对本次出口列表有效。`WalkingMap.observe` 不再把玩家所在格改写成 `.`：合并地图保留该格原始地形（玩家屏幕坐标仍用于全局坐标换算），因此脚下就是门时同样按 `D` 交接，不需要坐标特判。`walk_to` 的 MCP 工具说明改为 BFS 与门交接语义（原文仍是 578 之前的"固定轴序贪心、不做 BFS"），`docs/spec/mcp/SPEC.md` 的 `walk_to` / `exit_map` 两段同步为当前实现；补 `VisibleDoorConsole` 的 `warp_on` 参数、MCP 用例的行走场景，修掉两个先前红掉的用例。
+**为什么这么改**：FM-061 记录模型反复把 `walk_to(13,5)` 送进 BLUES_HOUSE、绕开大木研究所。walk_to 直接踩门等于替模型把"要不要换图"决定了，而换图目的地只在那次结果里出现；停在门口把决定权和出口目的地一起交回上层。
+**取舍**：判定只看合并地图里该坐标是否为 `D`（等价于"在当前 RAM warp 表 ∩ 已观测视野"），视野外的门要等它进入视野才给索引，不把视野外 warp 当作可交接目标——否则模型拿到 `target_required` 却没有索引可用，只能重复 walk_to。未改 `exit_map` 的候选与触发逻辑。
+**影响面**：`world/scripts/movement.py`、`world/scripts/pathfinding.py`、`world/scripts/catalog.py`、`mcp_servers/world_script_tools/field_movement.py`、`docs/spec/mcp/SPEC.md`、`tests/world/scripts/test_scripts_movement.py`、`tests/world/scripts/test_scripts_navigation.py`、`tests/mcp_servers/test_mcp_script_tools.py`；`tests/world` 与 `tests/mcp_servers` 共 366 项 0 failures、0 errors、0 skipped，改动文件 Ruff check 与 format check 通过；未跑真机与模型。
+
+## 2026-11-02（805）—— 记录中期换图样本导航冒烟
+**改了什么**：运行 mid_walk_to_pallet 三次，保留运行产物、trace、评分与类型化解析报告，并更新 FM-061。
+**为什么这么改**：核验动态出口、历史地图名称与导航中断改动在真实模拟器和模型链路中的表现。
+**取舍**：单样本三次为组合冒烟，不当作完整基线或单变量对照；时间耗尽的运行保持 error/机械不可判，不补跑。
+**影响面**：临时运行产物与失败模式文档；deepseek-flash，1 次通过、2 次 run 时间耗尽，1699 条 trace 解析无错误，未提交。
+
+## 2026-11-02（804）—— 向动作选择说明动态返回出口的含义
+**改了什么**：在 exit_map 动作说明中解释 to_map、to_map_name、dynamic_return 和未知目标，并测试 choose 渲染。
+**为什么这么改**：仅返回字段名不足以说明目的地来自游戏当前状态、之后可能变化。
+**取舍**：复用动作空间已有描述渠道，不修改提示词模板或推断未知目的地。
+**影响面**：世界脚本能力目录与 choose 渲染测试；113 tests、0 failures、0 errors、0 skipped，相关 Ruff 通过；未调用模型。
+
+## 2026-11-02（803）—— 从游戏 RAM 解析出口目标及动态返回地图
+**改了什么**：当前可见门优先从 RAM warp 表读取目标；目标为 0xFF 时读取游戏 wLastMap 并标记 dynamic_return；无效目标保持未知。warp 表读取上限修正为 32，静态表仍用于未匹配门和地图边缘连接。
+**为什么这么改**：静态门表遗漏真新镇等室外门，而动态返回门的目标由游戏状态决定；直接读取游戏数据可避免自行维护不同步的上一地图。
+**取舍**：仍只展示当前可见的门与已在门上的入口，不暴露其余地图门；以 RAM 中首条同坐标 warp 为准。不生成或覆盖旧表：将既有边缘连接与固定版本 223 个上游地图 header 比对，78 条一致、无缺失或差异。
+**影响面**：world RAM、导航出口候选、MCP 文档及测试；659 项相关测试和地形定向 4 项均 0 failures、0 errors、0 skipped，Ruff 通过。三份现有存档只读检查及商店存档 exit_map 查询验证了两个动态门返回常青市；不调用模型，不修改存档或 ROM 侧车。
+
+## 2026-11-02（802）—— 导航中断输入接管并显示历史地图与出口目的地
+**改了什么**：动作历史显示地图 ID 和名称，出口候选显示已知目的地 ID 和名称；walk_to 与 exit_map 在普通对话、选项或其他非行走画面接管输入时停止，商店内正常走路继续支持。撤回 801 的未提交 desc 实现，保留原始 outcome 与逐键观察。
+**为什么这么改**：模型需要知道曾走入哪个地图；导航不能在交互界面出现后继续按键。出口静态表无法覆盖所有可见门与动态返回门，未知目的地应保持未知。
+**取舍**：只从已有地图 ID 和静态出口表确定名称，不猜测未知目标；逐键观察保留以支持回放。地图历史素材版本升级至 memory_records v6；不宣称模型重复选门已修复。
+**影响面**：world 导航中断、MCP 结局码、出口候选、动作历史渲染、测试和文档；相关测试 652 项，0 failures、0 errors、0 skipped；Ruff 检查通过，未调用真实模型。
+
+## 2026-11-02（801）—— 为导航 MCP 结果增加客观过程描述
+**改了什么**：为 walk_to、walk_to_adjacent、exit_map、face_direction、circle_walk 的 MCP 结果加入 desc，记录脚本参数、起终点、结局与逐键位置；保留原始 MCP 内容与观察，同步协议和 FM-061。
+**为什么这么改**：导航结果需要将一次动作与实际换图等事实集中呈现，便于后续基于 ActMemory 核对历史。
+**取舍**：描述由实际观察机械生成，不推断建筑永久身份或目标完成；逐键记录仍保留，尚未用模型对照验证是否减少重复选门。
+**影响面**：world MCP 结果、导航描述函数、协议、失败模式及 MCP 用例；tests/mcp_servers、tests/world/scripts、tests/harness/task 的 JUnit 为 223 tests、0 failures、0 errors、0 skipped；相关 Ruff check 与 format check 通过。
+
+## 2026-11-02（800）—— 记录中期第一轮建筑导航与顾客对话判定失败模式
+**改了什么**：新增 FM-061、FM-062，记录中期第一轮的建筑识别、误换图与顾客对话判定矛盾，并更新索引及修正台账。
+**为什么这么改**：将跨样本重复现象与判定证据矛盾分开维护，供后续回放、讨论和回归使用。
+**取舍**：只记录 trace 和结算所支持的现象；模型摘要中的路径解释仍需回放，判定矛盾尚未定位 memory 或 judge 根因。
+**影响面**：失败模式文档；不改评分与运行结果，不调用模型，未运行测试。
+
 ## 2026-11-02（799）—— 同步评分接线与 judge 版式测试并完成全量回归
 **改了什么**：将 RAM 判定材料回归改为直接向结果评分器交付 RunAttemptResult 内存事件；同步隔离 worker 的 monkeypatch 位置、逐 time 错误返回与 scorer 工厂签名；配置断言按已批准的 DeepSeek 型号核对，judge 版式断言明确排除子计划。整理 task_scorer 的 import 顺序。
 **为什么这么改**：全量测试发现 6 个失败与 5 个错误来自迁移前的评分 API、接线位置、模型配置和版式预期，需要验证当前接口而不是恢复旧行为。

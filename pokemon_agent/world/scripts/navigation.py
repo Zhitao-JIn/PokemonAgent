@@ -14,6 +14,8 @@ from dataclasses import replace
 from typing import Any
 
 from ..interface import PLAYER_CELL
+from ..interface.domain.map_names import MAP_NAMES, map_name
+from ..ram import W_LAST_MAP, read_warp_destinations
 from ..readout import read_party
 from .engine import (
     POKECENTER_LAYOUTS,
@@ -23,8 +25,8 @@ from .engine import (
     ScriptRun,
     WorldConsole,
 )
-from .interruptions import field_policy
-from .movement import BUTTON_OF, DIRECTIONS, STEP_OF, _run, face_direction, walk_to
+from .interruptions import field_policy, navigation_policy
+from .movement import BUTTON_OF, DIRECTIONS, STEP_OF, _run, _walk_to, face_direction, walk_to
 from .policies import StableWait
 from .timing import HEAL_STABLE_POLLS, HEAL_TIMEOUT_FRAMES
 
@@ -45,6 +47,14 @@ def exit_map(console: WorldConsole, target_warp: int = -1) -> ScriptResult:
     - 只使用当前可见 D；静态表仅提供同坐标门的方向与目标提示；
     - 当前无可见 D 且无静态边缘出口 → `no_visible_door`；索引越界 → `rejected`。
     """
+    if target_warp >= 0:
+        preflight = _run(console, budget=1)
+        preflight.policy = navigation_policy()
+        try:
+            for interrupt in preflight.policy.interruptions:
+                interrupt(preflight)
+        except Halt as halt:
+            return preflight.finish(ok=halt.ok, code=halt.code, extra=halt.extra)
     layout = WARPS.get(str(console.map_id()))
     static_doors = list(layout.get("door_warps", []) or []) if layout else []
     edges = list(layout.get("edge_exits", []) or []) if layout else []
@@ -86,6 +96,7 @@ def exit_map(console: WorldConsole, target_warp: int = -1) -> ScriptResult:
     if button not in set(BUTTON_OF.values()):
         return ScriptResult(ok=False, code="rejected", data={"dir": direction})
     run = _run(console, budget=80)
+    run.policy = navigation_policy()
     try:
         while run.budget > 0:
             run.budget -= 1
@@ -115,25 +126,45 @@ def _visible_door_candidates(
     by_coordinate = {
         (int(door["x"]), int(door["y"])): door for door in doors if "x" in door and "y" in door
     }
+    ram_warps = read_warp_destinations(console.memory)
     visible: list[dict[str, Any]] = []
     seen: set[tuple[int, int]] = set()
-    for landmark in console.terrain().landmarks():
-        coordinate = (landmark.x, landmark.y)
-        if landmark.kind != "门" or coordinate in seen:
-            continue
+
+    def add_door(coordinate: tuple[int, int]) -> None:
+        x, y = coordinate
         door = dict(by_coordinate.get(coordinate, {}))
-        door.update({"x": landmark.x, "y": landmark.y})
+        if coordinate in ram_warps:
+            _, raw_destination = ram_warps[coordinate]
+            dynamic = raw_destination == 0xFF
+            destination = int(console.memory[W_LAST_MAP]) if dynamic else raw_destination
+            door["to_map"] = destination if destination in MAP_NAMES else None
+            if dynamic:
+                door["dynamic_return"] = True
+        door.update({"x": x, "y": y})
         visible.append(door)
         seen.add(coordinate)
+
+    for landmark in console.terrain().landmarks():
+        coordinate = (landmark.x, landmark.y)
+        if landmark.kind == "门" and coordinate not in seen:
+            add_door(coordinate)
     player = console.pos()
     player_coordinate = (player.x, player.y)
-    if player_coordinate in by_coordinate and player_coordinate not in seen:
-        visible.append(dict(by_coordinate[player_coordinate]))
+    if (
+        player_coordinate in by_coordinate.keys() | ram_warps.keys()
+        and player_coordinate not in seen
+    ):
+        add_door(player_coordinate)
     return visible
 
 
 def _exit_candidate(index: int, exit: dict[str, Any]) -> dict[str, Any]:
     """面向调用方描述一个可见门或地图边缘出口。"""
+    target = exit.get("to_map")
+    destination = {
+        "to_map": target,
+        "to_map_name": map_name(target) if isinstance(target, int) else None,
+    }
     if "x" in exit and "y" in exit:
         candidate: dict[str, Any] = {
             "index": index,
@@ -141,17 +172,18 @@ def _exit_candidate(index: int, exit: dict[str, Any]) -> dict[str, Any]:
             "x": int(exit["x"]),
             "y": int(exit["y"]),
         }
-        if "to_map" in exit:
-            candidate["to_map"] = exit["to_map"]
+        candidate.update(destination)
+        if exit.get("dynamic_return"):
+            candidate["dynamic_return"] = True
         return candidate
-    return {"index": index, "kind": "edge", "dir": exit.get("dir")}
+    return {"index": index, "kind": "edge", "dir": exit.get("dir"), **destination}
 
 
 def _enter_door(console: WorldConsole, door: dict[str, Any]) -> ScriptResult:
     """走到可见 D；按边界方向尝试后，再离开并重新踩入门格。"""
     x, y = int(door["x"]), int(door["y"])
     start_map = console.map_id()
-    reached = walk_to(console, x, y)
+    reached = _walk_to(console, x, y, allow_door=True)
     if reached.code == "map_changed":
         reached.ok, reached.code = True, "ok"
         reached.data["to_map"] = console.map_id()
@@ -164,6 +196,7 @@ def _enter_door(console: WorldConsole, door: dict[str, Any]) -> ScriptResult:
     for direction in directions:
         tried.append(direction)
         run = _run(console, budget=1)
+        run.policy = navigation_policy()
         try:
             run.press(BUTTON_OF[direction])
         except Halt as halt:
@@ -184,7 +217,7 @@ def _enter_door(console: WorldConsole, door: dict[str, Any]) -> ScriptResult:
     if console.map_id() == start_map:
         position = console.pos()
         if position.x != x or position.y != y:
-            returned = walk_to(console, x, y, max_steps=20)
+            returned = _walk_to(console, x, y, max_steps=20, allow_door=True)
             if returned.code == "map_changed":
                 return _door_warp_succeeded(returned, console)
             if not returned.ok:
@@ -198,7 +231,7 @@ def _enter_door(console: WorldConsole, door: dict[str, Any]) -> ScriptResult:
                 if not leave.ok:
                     continue
                 tried.append(f"leave_{direction}_and_reenter")
-                reenter = walk_to(console, x, y, max_steps=4)
+                reenter = _walk_to(console, x, y, max_steps=4, allow_door=True)
                 if reenter.code == "map_changed":
                     return _door_warp_succeeded(reenter, console)
                 if console.map_id() != start_map:
@@ -233,10 +266,7 @@ def _door_directions(console: WorldConsole, door: dict[str, Any]) -> list[str]:
         for direction in DIRECTIONS
         if 0 <= door_column + STEP_OF[direction][0] < len(terrain.cells[0])
         and 0 <= door_row + STEP_OF[direction][1] < len(terrain.cells)
-        and terrain.at(
-            door_column + STEP_OF[direction][0], door_row + STEP_OF[direction][1]
-        )
-        == "#"
+        and terrain.at(door_column + STEP_OF[direction][0], door_row + STEP_OF[direction][1]) == "#"
     ]
     if preferred in outward:
         outward.remove(preferred)
@@ -249,11 +279,7 @@ def _door_directions(console: WorldConsole, door: dict[str, Any]) -> list[str]:
 def _door_reentry_directions(console: WorldConsole) -> list[str]:
     """列出门格旁可走的方向，供离开后重新踩入门格。"""
     neighbors = console.terrain().neighbors()
-    return [
-        direction
-        for direction in DIRECTIONS
-        if neighbors[BUTTON_OF[direction]] in (".", "G")
-    ]
+    return [direction for direction in DIRECTIONS if neighbors[BUTTON_OF[direction]] in (".", "G")]
 
 
 def _door_warp_succeeded(result: ScriptResult, console: WorldConsole) -> ScriptResult:
