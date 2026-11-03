@@ -136,7 +136,9 @@ def _elicit(deps: EpisodeRuntime, state: EpisodeRunState, meta: dict[str, object
     def ask_reviewer(result: Elicited, rounds: ReviewRound) -> ReviewMark:
         return _review_version(deps, state, meta, result, rounds)
 
-    revision_budget = max(0, deps.config.budget.max_decompositions - state.decompositions_used - 1)
+    revision_budget = max(
+        0, deps.config.budget.episode_max_tasks - state.decompositions_used - 1
+    )
     result, note = elicit_with_review(
         ask_brain,
         ask_reviewer,
@@ -150,7 +152,7 @@ def _ask_version(
 ) -> Elicited:
     """一次逻辑拆解只占一轮；预算耗尽时不再问脑或询问 reviewer。"""
     used = state.decompositions_used + number
-    if used > deps.config.budget.max_decompositions:
+    if used > deps.config.budget.episode_max_tasks:
         return Elicited(note=note, used=used - 1, termination=Termination.DECOMPOSITIONS_EXHAUSTED)
     req = _request(deps, state.model_copy(update={"decompositions_used": used - 1}), note)
     resp = _ask(deps, meta, req)
@@ -202,7 +204,6 @@ def _request(
             deps.config.budget,
             advice=state.goal.max_steps,
             tasks=state.step,
-            rounds=state.decompositions_used,
         )
         + shared_budgets(
             deps.config.budget,
@@ -210,7 +211,7 @@ def _request(
             actions=state.total_acts,
             remaining_s=state.remaining_s,
         ),
-        remaining_planning_rounds=deps.config.budget.max_decompositions - state.decompositions_used,
+        remaining_planning_rounds=deps.config.budget.episode_max_tasks - state.decompositions_used,
         execution_order=state.execution_order,
         goal=current_goal(state),
         observation=state.ep_ctx.observation,

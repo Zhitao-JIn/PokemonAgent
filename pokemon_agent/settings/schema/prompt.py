@@ -1,9 +1,9 @@
-"""Prompt registry selection; versions are selected only in the registry itself."""
+"""Prompt registry location; config never selects versions — the registry file does."""
 
 from .base import Section
 
 
 class PromptSection(Section):
-    """A registry path relative to the repository root, or None for the bundled registry."""
+    """Path (relative to the repository root) of the registry file that controls prompt versions."""
 
-    registry: str | None
+    registry: str

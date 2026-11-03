@@ -37,7 +37,6 @@ def tools(
         models=ModelsConfig.model_validate_json(json.dumps(data)),
         layer=layer,
         retry=app.retry,
-        request_timeouts=app.request_timeouts_s,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     )

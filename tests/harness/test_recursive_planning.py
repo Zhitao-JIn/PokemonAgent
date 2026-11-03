@@ -164,7 +164,7 @@ def test_continue_after_empty_decomposition_stops_at_the_planning_budget(tmp_pat
     fake = build_fake(tmp_path)
     fake.run_rt.episode.decomposer = EmptyDecomposer()
     fake.run_rt.episode.judger = ContinueJudge()
-    reconfigure(fake.run_rt, budget={"max_decompositions": 2, "max_episodes": 1})
+    reconfigure(fake.run_rt, budget={"episode_max_tasks": 2, "max_episodes": 1})
 
     with pytest.raises(BudgetExhausted) as exc_info:
         fake.harness.run("r1", [entry("parent").goal])

@@ -5,6 +5,7 @@ import importlib
 import json
 from collections.abc import Callable
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -52,13 +53,16 @@ def test_checked_in_grader_configuration_is_explicit_and_distinct() -> None:
 
 
 def test_loading_config_requires_evaluation_models(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     configuration = load_config()
     del configuration["evaluation_models"]
-    path = tmp_path / "config.json"
-    path.write_text(json.dumps(configuration), encoding="utf-8")
-    monkeypatch.setattr(runconfig, "CONFIG_PATH", path)
+    eval_config = {"default_profile": "short", "profiles": {"short": configuration}}
+    monkeypatch.setattr(
+        runconfig,
+        "load_app_config",
+        lambda _path: SimpleNamespace(config=SimpleNamespace(eval=eval_config)),
+    )
 
     with pytest.raises(ValueError, match="evaluation_models"):
         load_config()

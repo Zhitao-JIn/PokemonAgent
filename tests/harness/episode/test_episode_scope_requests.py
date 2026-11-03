@@ -163,7 +163,7 @@ def test_agent_revisions_respect_remaining_decomposition_budget(tmp_path: Path) 
     deps = fake.run_rt.episode
     deps.decomposer = decomposer
     deps.reviewer = reviewer
-    reconfigure(fake.run_rt, budget={"max_decompositions": 2})
+    reconfigure(fake.run_rt, budget={"episode_max_tasks": 2})
 
     updates = plan_episode(_state(), Runtime(context=deps))
 

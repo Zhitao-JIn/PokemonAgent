@@ -44,7 +44,6 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
         layer="task",
         models=app.models,
         retry=app.retry,
-        request_timeouts=app.request_timeouts_s,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     ).chooser

@@ -1,6 +1,6 @@
 """`CallPolicy`：tool 层一条模型链路的调用策略——重试预算、单请求时限、图片帽。
 
-由 `BrainTool.build()` 按配置文件的 `retry` / `request_timeouts_s` / `memory` 三段组装，
+由 `BrainTool.build()` 按配置文件的 `models` / `retry` / `memory` 三段组装，
 每个能力对象（`Planner` / `Chooser` / …）构造时**必传**，类里不留任何默认数字。
 """
 

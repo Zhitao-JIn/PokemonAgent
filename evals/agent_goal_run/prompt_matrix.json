@@ -1,4 +1,5 @@
 {
+  "_note": "历史实验记录：各 arm 的 registry 文件（evals/agent_goal_run/prompt_registry/*.json）已随 prompt 变体机制移除，内容见 git 历史；现在版本只由 pokemon_agent/prompt/registry.json 控制。",
   "factorial_design": {
     "judge_success": [
       "v11",

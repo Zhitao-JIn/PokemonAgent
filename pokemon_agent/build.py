@@ -1,6 +1,6 @@
 """全项目唯一装配点：把所有具体实现 new 起来，拼成 RunHarness 与 WorldMcpTool。
 
-**`build_real` 不收任何显式参数，只收配置文件路径**：全部取值来自 `settings/default.json`
+**`build_real` 不收任何显式参数，只收配置文件路径**：全部取值来自根目录 `config.json`
 （保底）+ 启动时指定的覆盖文件；密钥（API key、`LANGFUSE_*`）仍只走 `.env`/环境变量，
 不进 JSON。想知道某个值在哪改，只看配置文件，不用翻调用方。
 
@@ -54,7 +54,7 @@ def build_real(
 ) -> tuple[RunHarness, WorldMcpTool]:
     """装配真实链路；返回 `(harness, game)`。
 
-    `config`：覆盖文件路径（单个或按顺序多个，后者胜）；`None` 只用保底 `default.json`。
+    `config`：覆盖文件路径（单个或按顺序多个，后者胜）；`None` 使用根目录 `config.json`。
     这是唯一的入参——型号、路径、服务地址、预算、复核模式全部来自配置文件。
 
     - world / memory 只经 MCP：`services.world_server_url` / `services.memory_server_url`
@@ -80,7 +80,7 @@ def build_real(
 
     budget = app.budget
     deadline = (
-        Deadline(budget.wall_clock_s, budget.reserve_s, budget.min_request_s)
+        Deadline(budget.wall_clock_s, budget.min_request_s)
         if budget.wall_clock_s is not None
         else None
     )
@@ -129,7 +129,6 @@ def build_real(
             models=app.models,
             prompt_registry=app.prompt.registry,
             retry=app.retry,
-            request_timeouts=app.request_timeouts_s,
             action_limits=app.action_limits,
             image_cap=app.memory.scope_image_cap,
             expansion=app.loop.memory_expansion,

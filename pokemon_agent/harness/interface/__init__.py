@@ -8,7 +8,7 @@
 
 - `RunState` → `run/run_state.py`（状态不是能力）；
 - `EpisodeRunState` → `episode/episode_state.py`；
-- 策略旋钮（`plan_max_new_goals`/`brain_max_attempts`…）→ `pokemon_agent/settings/default.json`
+- 策略旋钮（`plan_max_new_goals`/`brain_max_attempts`…）→ `config.json`
   及覆盖文件，由 `build.py` 加载一次、经三层 runtime 的 `config` 字段下发；
   包出口**不导出**常量。
 

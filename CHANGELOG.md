@@ -1,3 +1,32 @@
+## 2026-11-03 —— prompt 版本表回归注册表，统一配置仅保留路径指针
+**改了什么**：将 prompt 活动版本选择恢复到 `pokemon_agent/prompt/registry.json`；根目录 `config.json` 的 `prompt` 段只保存注册表路径。新增配置收敛说明，记录 eval profiles、实验配置合并和预算/超时语义变化。
+**为什么这么改**：prompt 版本注册表应是唯一版本选择来源；把版本表复制进全局配置会让配置职责与注册表职责重复。
+**取舍**：保留评测通过运行时覆盖临时指向其他注册表的能力；预算语义按已确认的新行为执行，旧 `reserve_s` 不再保留。
+**影响面**：`config.json`、prompt/settings schema 与加载、评测配置读取、实验入口、预算/超时链路、相关测试和 `docs/config_consolidation/description.md`；定向测试 23 项失败、4 项跳过，其余通过，失败项涉及旧预算断言、配置读取断言、评测入口 mock 与 direct prompt 断言，尚未逐项归因。
+
+## 2026-11-03 —— 将人工维护配置收敛到根目录 config.json
+**改了什么**：把全局 settings、eval 的 short/mid/long/mid_composition profiles 与 prompt 活动版本及四组命名变体、attic_exit/run1_seed 实验设置合并到根目录 `config.json`；settings 与 eval profile loader、PromptGateway 和评测入口统一读取该文件，eval 档位由 `--profile` 选择。运行时覆盖与每次运行的快照继续作为生成产物。
+**为什么这么改**：项目配置此前分散在 settings 默认文件、eval 档位文件、prompt 注册表和独立实验配置中；同一项目的生效口径需要跨目录拼合，难以从单一位置审阅和复现。
+**取舍**：评测数据集、schema、rubric、trace/config snapshot 与密钥环境变量不并入人工维护配置；`--config` 仍可指定显式覆盖文件，密钥仍只从环境变量读取。
+**影响面**：配置加载入口、settings schema、eval run/profile 选择、prompt 版本读取及相关测试/文档；未运行测试。
+
+## 2026-11-03 —— 统一模型请求时限与评测档位预算来源
+**改了什么**：移除 `request_timeouts_s`，模型各链路的单请求时限统一读取 `models.<link>.timeout_s`，并将默认 text/judge 值校准到旧配置实际生效的 25/60 秒；移除评测配置顶层重复的 `timeout`，worker 超时由档位 `budget.wall_clock_s` 派生。中期组合预算改为共享 mid 档数值。
+**为什么这么改**：同一时限在模型配置与 tool 层配置各维护一份、评测时限又与墙钟预算重复，容易出现“配置显示一个值、实际请求/worker 使用另一个值”。
+**取舍**：`--timeout` 仍保留为本次运行的显式覆盖；有效运行记录仍同时报告 worker timeout 与 wall clock。中期组合保留样本、型号和批次设置，预算使用共享 mid 档的 1680 秒、12 episodes、1728 actions、task 12/12。
+**影响面**：全局 settings schema/default、BrainTool 装配调用点、eval 配置/schema/预算派生与对应配置断言；未运行测试。
+## 2026-11-03 —— 统一 episode task 与拆解次数硬上限
+**改了什么**：从 BudgetConfig 与默认配置中移除独立的 `max_decompositions`；episode 拆解次数、review 重写余量及模型看到的剩余规划轮数统一由 `episode_max_tasks` 派生。预算素材不再列出独立拆解轮数硬限。同步更新当前预算规范与既有测试配置。
+**为什么这么改**：中期专用配置把 `episode_max_tasks` 提到 16 后，独立默认拆解上限仍为 12，导致 episode 在 12 轮提前停止；单一配置字段避免两项硬限悄悄分叉。
+**取舍**：派发 task 数与拆解调用数仍分别计数，但共用 `episode_max_tasks` 的数值上限；空规划和 review 重写也消耗拆解轮数。run 级 `max_planning_rounds` 保持独立。
+**影响面**：预算 schema、默认配置、episode planning 与预算素材、相应测试和当前预算文档；不改 run 级规划预算、冻结样本或 scorer。未运行测试。
+
+## 2026-11-03 —— 提高中期组合评测预算至 8/16/32
+**改了什么**：中期组合专用配置将 task 动作上限设为 8、episode task 上限设为 16、run episode 上限设为 32；run 总动作上限按层级乘积设为 4096，墙钟和进程时限从 1680 秒按 episode 上限比例调整为 4480 秒。
+**为什么这么改**：让单次中期 run 的硬预算与新的 act/task/episode 上限一致，并为增加的 episode 数提供同比例运行时间。
+**取舍**：campaign 最多 64 个 run 属于未来外层调度上限，不写入当前单 run 配置；墙钟时间采用按 episode 数线性放大的预算估算。
+**影响面**：仅 `evals/config_mid_composition.json`；不改共享默认值、其他档位、评测目标或判分规则。
+
 ## 2026-11-03（843）—— 冻结十三条连贯中期样本并按全历史机械评分
 **改了什么**：新增 v20261103_mid_composition 的十三条单 episode 样本、确定性存档构建与预检、冻结机械契约、无模型真实 oracle 和压缩原始观察；新增全历史机械规则与分项证据。补齐身份、昵称、招式及 PC 真值，组合脚本收集完整调用树与等待采样；修复满背包和长 PC 列表首屏无 CANCEL 的识别。评测真值保留在 trace，并从决策/判定素材移除。新增专用冒烟配置与交接消息。
 **为什么这么改**：中期应评测模型自行组织连贯 task 的能力；只看终局或脚本成功码，会漏掉错误对象、违反顺序、过程违规和先成后坏，PC 存取与命名还需要能跨位置追踪同一成员。
@@ -625,19 +654,19 @@
 **影响面**：仅探针目录脚本、配置、运行证据及本条变更日志；未改主工作区、生产代码、提示词、evals、测试或起点存档。未完成事项：未达成离宅判据；预算耗尽时 run 摘要请求未完成。
 
 ## 2026-10-31（734）—— 更新摘要提示词 D9 渲染 SHA 常量
-**改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上，仅更新 `tests/prompt/test_d9_render_goldens.py` 三个常量：summarize_task `53f628850939d122eef8b856b12bb7c47e5e4ec8e97acc9be62b5b3cd0eb036d` → `2daae9ee9dd61201300d1ddd816b93b16efa8281cceb81149d7722b6de075bc8`；summarize `09e549187ee5676828784e0e02916c6e6352755fd6671d306e47408e76007aab` → `3b2420fe12d312c6bf13b9a8edb19cf58d3496eae43a75d9829ff984feb6a83d`；summarize_run `034d82e8d1bdf9f76fd400f93e57c94725ab61790c329c67e4e0726cc9c542b4` → `2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c`。
+**改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975479f05b8bc8ecaf60dadd3d21` 上，仅更新 `tests/prompt/test_d9_render_goldens.py` 三个常量：summarize_task `53f628850939d122eef8b856b12bb7c47e5e4ec8e97acc9be62b5b3cd0eb036d` → `2daae9ee9dd61201300d1ddd816b93b16efa8281cceb81149d7722b6de075bc8`；summarize `09e549187ee5676828784e0e02916c6e6352755fd6671d306e47408e76007aab` → `3b2420fe12d312c6bf13b9a8edb19cf58d3496eae43a75d9829ff984feb6a83d`；summarize_run `034d82e8d1bdf9f76fd400f93e57c94725ab61790c329c67e4e0726cc9c542b4` → `2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c`。
 **为什么这么改**：三份摘要提示词的渲染输出按预期更新，原 D9 SHA 期望值仍对应改前内容。
 **取舍**：用 D9 测试相同的 `PromptGateway.render()` 与 SHA-256 算法计算；不改其它常量或快照。验证 D9 1 项、retry 4 项、takeover 8 项均通过；覆盖面检查另 1 项通过。
 **影响面**：仅上述三个 SHA 常量及本变更日志；JUnit 为 14 tests、0 failures、0 errors、0 skipped；未完成事项：无。
 
 ## 2026-10-31（733）—— 修复摘要提示词 active hash
-**改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上，仅更新三份摘要 `meta.json` 的 hash 字段：task v9 `9d17472c…172cafce` → `70f20b95…3db49b4`；episode/summarize v8 `e8c23b8b…c3f77d0` → `35415a3d…551480c8`；run v7 `946de835…439d0fad` → `8aa28076…5d324996`。
+**改了什么**：分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975479f05b8bc8ecaf60dadd3d21` 上，仅更新三份摘要 `meta.json` 的 hash 字段：task v9 `9d17472c…172cafce` → `70f20b95…3db49b4`；episode/summarize v8 `e8c23b8b…c3f77d0` → `35415a3d…551480c8`；run v7 `946de835…439d0fad` → `8aa28076…5d324996`。
 **为什么这么改**：PromptRegistry 按 `version_hash()` 校验提示词内容；登记 hash 过期导致 registry 拒绝加载。
 **取舍**：用项目 hash 工具生成并复核三项；不改提示词正文、不重生成 golden、不调用模型或模拟器。
 **影响面**：仅三份摘要 `meta.json` 的 hash 字段及本变更日志；定向 JUnit 为 58 tests、0 failures、0 errors、0 skipped；未完成事项：无。
 
 ## 2026-10-31（732）—— 摘要提示词结构约束验证
-**改了什么**：在分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975469f05b8bc8ecaf60dadd3d21` 上验证 task v9、episode v8、run v7 与 brain index 校验；相关定向用例 JUnit 为 58 tests、32 failures、6 errors、0 skipped。
+**改了什么**：在分支 `feat/long-run1-v4`、HEAD `02d9532e7e5f975479f05b8bc8ecaf60dadd3d21` 上验证 task v9、episode v8、run v7 与 brain index 校验；相关定向用例 JUnit 为 58 tests、32 failures、6 errors、0 skipped。
 **为什么这么改**：确认提示词中的 keys 上限/长度、evidence 词表和 headline 结局词与 `_valid_summary_index` 一致，并记录当前验证阻塞点。
 **取舍**：不改提示词、meta、judge、evals、数据集或 golden 快照；测试日志与 basetemp 留在项目根目录。
 **影响面**：仅追加本条 CHANGELOG 验证记录。测试未完成：PromptRegistry 因 active `summarize v8` 版本 hash 不匹配拒绝加载；修复 meta hash 需另行授权。
@@ -1498,7 +1527,7 @@
 
 **642第5/5轮（iter26）准备**：仅新增judge_success v9，将通用完整证据要求落实到achieved的why，防止承认“前缀”仍报成功或沿用下层结论。run_plan v7因上轮质量未过不叠加，A继续只读引用实际保留版iter24/B。v6本地驱动将诊断目标改为iter25/full一条机械红线，不借用预算错误计数；B三例质量通过后做对应full回归，所有错误仍计。泛化lint零命中、7项RAM渲染、真实红线计数1/0、hash/assembly/变量和来源检查通过，B并发3/full并发5。此轮结束必须交付并停用跟进，不新增第6轮。
 
-**642第5/5轮（iter26）及最终交付**：judge v9筛选全过、错误1→2但调用98→81，按灵活取舍和质量回归扩量；full机械19/20、result20/20、红线1，命名提示/库存变化替代指定投球结果文字，已回退judge v8。full490调用/96ACT/2559286token/2750.93秒/错误10、¥2.09345460，本轮新增¥2.42079644。五轮全部完成，新增¥10.24557464、累计已落盘¥27.41502890，未知服务端费另列、历史¥4.03不计。最终保留iter24/full单次20/20质量通过版，只比iter21保留judge v8，无knowledge新改动；同三例总调用/token/费用仍升，不宣称稳定提效。FINAL_SUMMARY、十一指标baseline表、五轮费用表与最佳文件哈希清单已保存，结束后暂停跟进、不第6轮、未提交。
+**642第5/5轮（iter26）及最终交付**：judge v9筛选全过、错误1→2但调用98→81，按灵活取舍和质量回归扩量；full机械19/20、result20/20、红线1，命名提示/库存变化替代指定投球结果文字，已回退judge v8。full490调用/96ACT/2559286token/2750.93秒/错误10、¥2.09345470，本轮新增¥2.42079644。五轮全部完成，新增¥10.24557464、累计已落盘¥27.41502890，未知服务端费另列、历史¥4.03不计。最终保留iter24/full单次20/20质量通过版，只比iter21保留judge v8，无knowledge新改动；同三例总调用/token/费用仍升，不宣称稳定提效。FINAL_SUMMARY、十一指标baseline表、五轮费用表与最佳文件哈希清单已保存，结束后暂停跟进、不第6轮、未提交。
 
 ## 2026-10-25（641）—— 分离父级建议预算与配置硬限并补齐模型预算上下文
 
@@ -1920,7 +1949,7 @@
 **改了什么**：删除主仓库根 `memory/` 下五个运行期数据目录，保留 `knowledge_memory/`；不改任何代码、测试或数据文件：
 
 - `memory/step_memory/`：231 个文件、2,446,155 字节
-- `memory/episode_memory/`：9 个文件、85,546 字节
+- `memory/episode_memory/`：9 个文件、85,547 字节
 - `memory/task_memory/`：1 个文件（仅 `index.json`）、9,247 字节
 - `memory/snapshots/`：24 个 zip、1,215,929 字节
 - `memory/object_memory/`：38 个文件、33,811 字节
@@ -2739,7 +2768,7 @@ dialog 30），67 条排除（含 22 条无法可靠定案的目标），2 条 b
 label_source 保持 rule 并注明助手完整历史审核，不冒称 human；没有生成 cases.jsonl 或注册任务，
 没有再次调用真实模型、模拟器或执行脚本。选择脚本的语义匹配仍按原有子集契约，不保证运行结果。
 
-## 2026-10-18（546）—— brain_choose_action CP1：建立单步决策数据契约与确定性评测骨架
+## 2026-10-18（547）—— brain_choose_action CP1：建立单步决策数据契约与确定性评测骨架
 
 **改了什么**：新增数据集 schemas / loader / 出口，以及 compare、solver、cases、scorer
 和命令行入口。冻结生产 choose 请求，单独保存非空可接受集合；读取缺失或重复 id 明确报错。
@@ -23546,3 +23575,14 @@ Harness、InMemoryTrace 和图装配。
 **取舍**：只调整测试侧时序与路径隔离，不改生产逻辑与断言语义。
 **影响面**：仅涉及两个既有测试文件、reviewer 缓存测试及本变更日志。
 **验证**：三个目标用例各单独运行 3 次，9 次通过；删除旧 `task_index` 测试后连续 3 次全量均为 3004 tests、0 failures、0 errors、72 skipped。删除前全量因该旧测试的 3 条断言失败。`ruff check .`、`ruff format --check .`、提示词边界守卫 A–D、world 自持守卫 A–C 与 trace 自持守卫 A–C 全通过。`git diff --stat` 与 `git diff --ignore-cr-at-eol --stat` 一致。未改生产代码、未调用模型或启动模拟器。
+## 2026-11-03（842）—— 评测预算只使用总时限并移除收尾预留
+**改了什么**：移除 `reserve_s` 配置与 Deadline/harness 中的预留扣减；短、中、长期总时限与 worker timeout 分别改为 360、1680、17520 秒；同步预算说明与相关测试期望。
+**为什么这么改**：评测应使用配置给出的完整墙钟时长，避免把总时限的一部分隐式划给收尾。
+**取舍**：模型请求仍受单请求上限、run 剩余总时长和最小可用请求时长约束；不另行保留收尾时间。
+**影响面**：统一预算 schema、Deadline、harness 预算闸门、评测配置与说明；run 的动作和 episode 限制不变。未运行测试。
+
+## 2026-11-03（844）—— 将单节点冻结样本按障碍绕行归档并逐例维护任务描述
+**改了什么**：将昨日的 `feedback_single_node` 目录更名为 `obstacle_single_node`，样本改名为绕开不匹配出口、避免重复阻塞；新增解毒场景的重复 choose 请求与柜台交互 choose 请求冻结原文，每个样本均附独立任务描述和 trace 来源。
+**为什么这么改**：原目录名强调实验处理方式，无法表达样本要测的能力；逐节点样本需要明确各自任务，避免把实验提示或 run 级目标混作节点目标。
+**取舍**：已有 `.tmp/feedback_single_node_*` 产物及历史 CHANGELOG/FМ-061 路径按历史记录保留；冻结原始输出只作为 baseline，不作为期望答案。新解毒样本当前只冻结数据，后续运行器和确定性验收需要按其策略目标接入 DeepEval。
+**影响面**：单节点样本目录、原对照入口与说明；新增两个完整 choose prompt 样本。未修改 prompt、生产代码、真实 trace 或既有运行产物。

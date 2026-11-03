@@ -9,22 +9,20 @@ from pokemon_agent.schemas.harness import ModelCall
 
 
 class Deadline:
-    """一次 run 的时间预算；请求必须保留收尾时间，不足则不发送。"""
+    """一次 run 的完整总时限；请求受剩余时间与最小可用时长约束。"""
 
     def __init__(
         self,
         wall_clock_s: float,
-        reserve_s: float,
         min_request_s: float,
         *,
         clock: Callable[[], float] = time.monotonic,
     ) -> None:
-        """前置条件：正总时长超过非负预留，最小有用时长为正。"""
-        assert math.isfinite(wall_clock_s) and wall_clock_s > reserve_s >= 0
+        """前置条件：总时长与最小有用时长均为正。"""
+        assert math.isfinite(wall_clock_s) and wall_clock_s > 0
         assert math.isfinite(min_request_s) and min_request_s > 0
         self._clock = clock
         self._wall_clock_s = wall_clock_s
-        self._reserve_s = reserve_s
         self._min_request_s = min_request_s
         self.start()
 
@@ -53,7 +51,7 @@ class Deadline:
     ) -> float:
         """扣掉收尾预留与拟等待退避，低于最小有用时长则抛 BudgetExhausted。"""
         assert limit_s > 0 and delay_s >= 0
-        allowed = min(limit_s, self.remaining() - self._reserve_s - delay_s)
+        allowed = min(limit_s, self.remaining() - delay_s)
         if allowed < self._min_request_s:
             raise BudgetExhausted(source, calls)
         return allowed

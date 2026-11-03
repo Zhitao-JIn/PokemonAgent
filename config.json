@@ -1,0 +1,419 @@
+{
+  "run": {
+    "run_id": "local"
+  },
+  "models": {
+    "text": {
+      "model": "qwen3.8-flash",
+      "temperature": 0.3,
+      "max_tokens": 25600,
+      "timeout_s": 25,
+      "thinking": false
+    },
+    "judge": {
+      "model": "qwen3.8-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 60,
+      "thinking": false
+    },
+    "summary": {
+      "model": "claude-haiku-5-5",
+      "temperature": 0.0,
+      "max_tokens": 16000,
+      "timeout_s": 60,
+      "thinking": false,
+      "cache_marker": "## 本次输入"
+    },
+    "plan": {
+      "model": "deepseek-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 90,
+      "thinking": true
+    },
+    "node_thinking": {},
+    "json_mode": true
+  },
+  "prompt": {
+    "registry": "pokemon_agent/prompt/registry.json"
+  },
+  "retry": {
+    "eval_grader_format_attempts": 2,
+    "brain_max_attempts": 2,
+    "perception_max_retries": 3,
+    "backoff_s": 1.0,
+    "timeout_backoff_s": 2.0
+  },
+  "action_limits": {
+    "max_segments": 4,
+    "max_times": 8
+  },
+  "loop": {
+    "memory_expansion": "fixed",
+    "memory_expansion_max_rounds": 2,
+    "memory_expansion_max_ids": 2,
+    "act_stall_limit": 5,
+    "episode_stall_limit": 3,
+    "run_stall_limit": 3,
+    "episode_max_tasks_per_plan": 5,
+    "plan_max_new_goals": 3,
+    "episode_recursion_limit": 20000,
+    "run_recursion_limit": 200000,
+    "eval_freeze_run_plan": false,
+    "eval_freeze_episode_plan": false
+  },
+  "budget": {
+    "max_episodes": 12,
+    "max_total_actions": null,
+    "wall_clock_s": null,
+    "episode_max_tasks": 12,
+    "max_planning_rounds": 20,
+    "task_max_steps": 12,
+    "min_request_s": 3
+  },
+  "memory": {
+    "recall_limit": 5,
+    "scope_image_cap": 20,
+    "rrf_k": 60,
+    "fuse_multiplier": 3,
+    "fuse_floor": 10,
+    "embedding_model": "BAAI/bge-small-zh-v1.5",
+    "reranker_model": "BAAI/bge-reranker-base"
+  },
+  "review": {
+    "mode": "off",
+    "link_url": "ws://127.0.0.1:8765",
+    "link_lost_timeout_s": 120.0,
+    "layers": [
+      "run",
+      "episode"
+    ],
+    "ai_inject_max_rounds": 3,
+    "ai_countdown_s": 30,
+    "agent_max_tool_calls": 6,
+    "agent_turn_budget_s": 90,
+    "agent_model": "deepseek-flash",
+    "agent_base_url": "https://api.deepseek.com"
+  },
+  "trace": {
+    "backend": "local"
+  },
+  "paths": {
+    "runs_root": ".",
+    "trace": "tracelog",
+    "memory": "memory",
+    "config_snapshot": "config_snapshots"
+  },
+  "services": {
+    "memory_server_url": null,
+    "world_server_url": null
+  },
+  "debug": {
+    "vision_dump_dir": null
+  },
+  "eval": {
+    "default_profile": "short",
+    "profiles": {
+      "short": {
+        "version": "v20261101_short_frozen_v2",
+        "split": "val",
+        "samples": [],
+        "budget": {
+          "wall_clock_s": 360,
+          "max_episodes": 12,
+          "max_total_actions": 1728,
+          "episode_max_tasks": 12,
+          "task_max_steps": 12
+        },
+        "times": 3,
+        "times_parallelism": 3,
+        "epochs": 3,
+        "log_dir": "eval_results/inspect",
+        "trace_backend": "local",
+        "ignore_initial_memory": false,
+        "export_memory_dir": null,
+        "evaluation_models": {
+          "result_grader": {
+            "model": "deepseek/deepseek-flash",
+            "base_url": "https://api.deepseek.com",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "temperature": 0.0,
+            "max_tokens": 8192,
+            "timeout_s": 180,
+            "thinking": false
+          }
+        },
+        "models": {
+          "text_model": "deepseek-flash",
+          "judge_model": "deepseek-flash",
+          "summary_model": "deepseek-flash",
+          "plan_model": "deepseek-flash"
+        }
+      },
+      "mid": {
+        "version": "v20261101_mid_frozen_v2",
+        "split": "val",
+        "samples": [],
+        "budget": {
+          "wall_clock_s": 1680,
+          "max_episodes": 12,
+          "max_total_actions": 1728,
+          "episode_max_tasks": 12,
+          "task_max_steps": 12
+        },
+        "times": 3,
+        "times_parallelism": 3,
+        "epochs": 3,
+        "log_dir": "eval_results/inspect",
+        "trace_backend": "local",
+        "ignore_initial_memory": false,
+        "export_memory_dir": null,
+        "evaluation_models": {
+          "result_grader": {
+            "model": "deepseek/deepseek-flash",
+            "base_url": "https://api.deepseek.com",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "temperature": 0.0,
+            "max_tokens": 8192,
+            "timeout_s": 180,
+            "thinking": false
+          }
+        },
+        "models": {
+          "text_model": "deepseek-flash",
+          "judge_model": "deepseek-flash",
+          "summary_model": "deepseek-flash",
+          "plan_model": "deepseek-flash"
+        }
+      },
+      "long": {
+        "version": "v20261028_long",
+        "split": "val",
+        "samples": [],
+        "budget": {
+          "wall_clock_s": 17520,
+          "max_episodes": 12,
+          "max_total_actions": 1728,
+          "episode_max_tasks": 12,
+          "task_max_steps": 12
+        },
+        "times": 3,
+        "times_parallelism": 3,
+        "epochs": 3,
+        "log_dir": "eval_results/inspect",
+        "trace_backend": "local",
+        "ignore_initial_memory": false,
+        "export_memory_dir": null,
+        "evaluation_models": {
+          "result_grader": {
+            "model": "deepseek/deepseek-flash",
+            "base_url": "https://api.deepseek.com",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "temperature": 0.0,
+            "max_tokens": 8192,
+            "timeout_s": 180,
+            "thinking": false
+          }
+        },
+        "models": {
+          "text_model": "deepseek-flash",
+          "judge_model": "deepseek-flash",
+          "summary_model": "deepseek-flash",
+          "plan_model": "deepseek-flash"
+        }
+      },
+      "mid_composition": {
+        "version": "v20261103_mid_composition",
+        "split": "val",
+        "samples": [],
+        "budget": {
+          "wall_clock_s": 1680,
+          "max_episodes": 12,
+          "max_total_actions": 1728,
+          "episode_max_tasks": 12,
+          "task_max_steps": 12
+        },
+        "times": 1,
+        "times_parallelism": 1,
+        "epochs": 1,
+        "log_dir": "eval_results/mid_composition_smoke",
+        "trace_backend": "local",
+        "ignore_initial_memory": false,
+        "export_memory_dir": null,
+        "evaluation_models": {
+          "result_grader": {
+            "model": "deepseek/deepseek-flash",
+            "base_url": "https://api.deepseek.com",
+            "api_key_env": "DEEPSEEK_API_KEY",
+            "temperature": 0.0,
+            "max_tokens": 8192,
+            "timeout_s": 180,
+            "thinking": false
+          }
+        },
+        "models": {
+          "text_model": "deepseek-flash",
+          "judge_model": "deepseek-flash",
+          "summary_model": "deepseek-flash",
+          "plan_model": "deepseek-flash"
+        }
+      }
+    },
+    "experiments": {
+      "attic_exit": {
+        "probe": {
+          "start_state": "D:/Users/GummiGu/PycharmProjects/Pokemon_Agent/experiment/oracle_out/new_game_bedroom.state",
+          "expected_sha256": "95B2CABD5B83D7D6922F4504F6602BD4D121DE146B34C1A59DB13C8A8A977158",
+          "expected_start": {
+            "map_name": "REDS_HOUSE_2F",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "scene": "walk"
+          },
+          "wall_clock_s": 720,
+          "model": "deepseek-flash",
+          "run_id": null,
+          "run_id_prefix": "attic-exit"
+        },
+        "app": {
+          "run": {
+            "run_id": "attic-exit-probe"
+          },
+          "models": {
+            "text": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "judge": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "summary": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "plan": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "node_thinking": {},
+            "json_mode": true
+          },
+          "budget": {
+            "wall_clock_s": 720,
+            "min_request_s": 1
+          },
+          "review": {
+            "mode": "off"
+          },
+          "trace": {
+            "backend": "local"
+          },
+          "paths": {
+            "runs_root": ".",
+            "trace": "tracelog",
+            "memory": "memory",
+            "config_snapshot": "config_snapshots"
+          },
+          "services": {
+            "memory_server_url": "http://127.0.0.1:18766",
+            "world_server_url": "http://127.0.0.1:18767"
+          }
+        }
+      },
+      "run1_seed": {
+        "probe": {
+          "start_state": "D:/Users/GummiGu/PycharmProjects/Pokemon_Agent/experiment/oracle_out/new_game_bedroom.state",
+          "expected_sha256": "95B2CABD5B83D7D6922F4504F6602BD4D121DE146B34C1A59DB13C8A8A977158",
+          "expected_start": {
+            "map_name": "REDS_HOUSE_2F",
+            "map_id": 38,
+            "x": 3,
+            "y": 6,
+            "scene": "walk"
+          },
+          "wall_clock_s": 3600,
+          "model": "deepseek-flash",
+          "run_id_prefix": "run1-seed",
+          "rom": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\assets\\rom",
+          "output_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\_run1_seed_runs\\",
+          "world_server_url": "http://127.0.0.1:18767",
+          "memory_server_url": "http://127.0.0.1:18766"
+        },
+        "app": {
+          "run": {
+            "run_id": "run1-seed"
+          },
+          "models": {
+            "text": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "judge": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "summary": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "plan": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true
+            },
+            "node_thinking": {},
+            "json_mode": true
+          },
+          "budget": {
+            "max_episodes": 1000000,
+            "max_total_actions": null,
+            "wall_clock_s": 3600,
+            "min_request_s": 1
+          },
+          "review": {
+            "mode": "off"
+          },
+          "trace": {
+            "backend": "local"
+          },
+          "paths": {
+            "runs_root": ".",
+            "trace": "tracelog",
+            "memory": "memory",
+            "config_snapshot": "config_snapshots"
+          },
+          "services": {
+            "memory_server_url": "http://127.0.0.1:18766",
+            "world_server_url": "http://127.0.0.1:18767"
+          }
+        }
+      }
+    }
+  }
+}

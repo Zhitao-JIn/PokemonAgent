@@ -1,4 +1,4 @@
-"""启动一个 epoch 的目标评测（短 / 中 / 长由 --version 决定）。
+"""启动一个 epoch 的目标评测（预算与模型由 --profile 选择，数据集由 --version 决定）。
 
 每个 task 内的 times 由 solver 调度，同一 task 的多次运行共用一个 scorer 结算。
 """
@@ -23,15 +23,17 @@ def _arguments(argv: Sequence[str] | None = None) -> argparse.Namespace:
     """解析本次的数据集、提示词与输出覆盖；`times` 缺省读 config，可对冒烟覆写。"""
     bootstrap = argparse.ArgumentParser(add_help=False)
     bootstrap.add_argument("--config", default=str(CONFIG_PATH))
+    bootstrap.add_argument("--profile", default=None)
     bootstrap_arguments, _ = bootstrap.parse_known_args(argv)
-    config = load_config(bootstrap_arguments.config)
+    config = load_config(bootstrap_arguments.config, profile=bootstrap_arguments.profile)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default=bootstrap_arguments.config)
+    parser.add_argument("--profile", default=bootstrap_arguments.profile)
     parser.add_argument("--output", required=True, help="Unique root for this eval log and traces")
     parser.add_argument("--version", default=str(config["version"]))
     parser.add_argument("--split", default=str(config["split"]) if config["split"] else None)
     parser.add_argument("--samples", nargs="*", default=config.get("samples") or None)
-    parser.add_argument("--timeout", type=int, default=int(config["timeout"]))
+    parser.add_argument("--timeout", type=int, default=int(config["budget"]["wall_clock_s"]))
     parser.add_argument("--epoch", type=int, required=True)
     parser.add_argument("--trace-backend", default=str(config.get("trace_backend", "local")))
     parser.add_argument("--prompt-registry", default=config.get("prompt_registry"))
@@ -49,7 +51,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     """Run the selected task set once; each task solver runs its configured times."""
     arguments = _arguments(argv)
     config_path = str(Path(arguments.config).resolve())
-    config = load_config(config_path)
+    config = load_config(config_path, profile=arguments.profile)
     configured_times = int(config["times"])
     configured_epochs = int(config["epochs"])
     if configured_times < 1:
@@ -75,6 +77,7 @@ def main(argv: Sequence[str] | None = None) -> None:
     selected_ids = [sample.sample_id for sample in selected_samples]
     task_args = {
         "config_path": config_path,
+        "profile": arguments.profile,
         "version": arguments.version,
         "split": arguments.split,
         "samples": selected_ids,

@@ -14,7 +14,7 @@ from .memory import MemoryConfig
 from .models import ModelLink, ModelsConfig, PlanModelLink
 from .prompt import PromptSection
 from .resolved_config import ResolvedConfig
-from .retry import RequestTimeoutsConfig, RetryConfig
+from .retry import RetryConfig
 from .review import ReviewConfig
 
 __all__ = [
@@ -29,7 +29,6 @@ __all__ = [
     "PathsSection",
     "PlanModelLink",
     "PromptSection",
-    "RequestTimeoutsConfig",
     "ResolvedConfig",
     "RetryConfig",
     "ReviewConfig",

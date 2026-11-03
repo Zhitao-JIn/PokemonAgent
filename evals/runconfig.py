@@ -1,30 +1,22 @@
-"""e2e 跑批的启动配置（用户 0929 两次定向：入口统一 `inspect eval`；配置**全填、零缺省**）。
-
-`evals/config.json` 是唯一口径：task 装配时经 `load_config()` 读取，**缺任何一键直接
-ValueError 列出缺的键**——杜绝"缺省值兜底读错目录"一类事故（335 实锤）。`models`
-四条链路也必须显式全填，`resolve_models` 不再做 null/主型号回退。
-
-被测系统的 harness 旋钮（如红线阈值）不在这里——由 `pokemon_agent.settings` 的
-`default.json` 加覆盖文件解析，评测线只经 `evals/common/overlay.py` 写覆盖层。
-"""
+"""全局 `config.json` 中 eval profiles 的读取与校验。"""
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 
-CONFIG_PATH = Path(__file__).resolve().parent / "config.json"
-"""eval 线的启动配置文件（进 git——它是口径的一部分）。"""
+from pokemon_agent.settings import load_config as load_app_config
+
+CONFIG_PATH = Path(__file__).resolve().parents[1] / "config.json"
+"""全项目唯一配置文件；eval 档位作为其中的 profile。"""
 
 REQUIRED_KEYS: tuple[str, ...] = (
     "version",
     "split",
     "samples",
-    "timeout",
     "budget",
     "times",
     "log_dir",
@@ -58,12 +50,21 @@ class ResultGraderConfig(BaseModel):
     thinking: bool
 
 
-def load_config(config_path: str | Path | None = None) -> dict[str, Any]:
-    """读指定评测配置；缺省读 `config.json`，**零缺省**——缺键即报错。"""
+def load_config(
+    config_path: str | Path | None = None, *, profile: str | None = None
+) -> dict[str, Any]:
+    """读唯一配置中的 eval profile；缺少 profile 或必填键时明确报错。"""
     path = CONFIG_PATH if config_path is None else Path(config_path).resolve()
-    if not path.is_file():
-        raise ValueError(f"启动配置缺失：{path}")
-    cfg = json.loads(path.read_text(encoding="utf-8"))
+    app = load_app_config(None if path == CONFIG_PATH.resolve() else path)
+    eval_config = app.config.eval or {}
+    selected_profile = profile or eval_config.get("default_profile")
+    profiles = eval_config.get("profiles")
+    if not isinstance(profiles, dict) or not isinstance(selected_profile, str):
+        raise ValueError("config.json eval 必须提供 default_profile 与 profiles")
+    cfg = profiles.get(selected_profile)
+    if not isinstance(cfg, dict):
+        raise ValueError(f"config.json eval.profiles 缺少 profile: {selected_profile}")
+    cfg = dict(cfg)
     missing = [key for key in REQUIRED_KEYS if key not in cfg]
     if missing:
         raise ValueError(f"config.json 缺键：{missing}（配置必须全填，无缺省）")

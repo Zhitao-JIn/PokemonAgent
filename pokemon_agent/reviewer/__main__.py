@@ -105,7 +105,7 @@ def argument_parser() -> argparse.ArgumentParser:
         "--config",
         action="append",
         type=Path,
-        help="覆盖 default.json 的配置文件，可重复，后者胜；与 harness 用同一份",
+        help="覆盖全局 config.json 的运行时配置，可重复，后者胜；与 harness 用同一份",
     )
     parser.add_argument(
         "--image-root", type=Path, default=Path(tempfile.gettempdir()) / "pokemon-review"

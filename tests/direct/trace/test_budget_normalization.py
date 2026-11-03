@@ -32,7 +32,6 @@ def test_scalar_budget_and_provider_identity_survive_real_assembly_and_disk(
         layer="run",
         models=app.models,
         retry=app.retry,
-        request_timeouts=app.request_timeouts_s,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     )

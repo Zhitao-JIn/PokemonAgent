@@ -1,4 +1,4 @@
-"""测试用生效配置：保底 `default.json` 加按段覆盖，返回冻结的 `AppConfig`。
+"""测试用生效配置：全局 `config.json` 加按段覆盖，返回冻结的 `AppConfig`。
 
 用法示范：`app_config(budget={"max_episodes": 3})` 只改预算里的一个键，其余与生产保底一致。
 """

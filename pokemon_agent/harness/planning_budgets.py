@@ -55,13 +55,12 @@ def run_budgets(
 
 
 def episode_budgets(
-    config: BudgetConfig, *, advice: int, tasks: int, rounds: int
+    config: BudgetConfig, *, advice: int, tasks: int
 ) -> list[BudgetAllowance]:
     """拆解看见父级建议与本局硬限，以及每个子task的配置硬限。"""
     return [
         inherited("episode", "tasks", advice, tasks),
         configured(config, "episode_max_tasks", "episode", "tasks", tasks),
-        configured(config, "max_decompositions", "episode", "rounds", rounds),
         configured(config, "task_max_steps", "task", "actions"),
     ]
 
@@ -77,7 +76,7 @@ def task_budgets(config: BudgetConfig, *, advice: int, actions: int) -> list[Bud
 def shared_budgets(
     config: BudgetConfig, *, action_limit: int | None, actions: int, remaining_s: float | None
 ) -> list[BudgetAllowance]:
-    """下层继承本次派发剩余全局额度；时间扣除统一收尾预留。"""
+    """下层继承本次派发剩余全局额度与run总时限余量。"""
     return [
         BudgetAllowance(
             kind="hard",
@@ -92,13 +91,13 @@ def shared_budgets(
 
 
 def time_budget(config: BudgetConfig, remaining_s: float | None) -> BudgetAllowance:
-    """模型可用时间与Deadline同源，统一扣除配置收尾预留。"""
+    """模型可用时间与Deadline同源，按run总时限计算已用时间。"""
     return BudgetAllowance(
         kind="hard",
         scope="run",
         unit="seconds",
-        source="budget.wall_clock_s-minus-reserve_s",
-        limit=None if config.wall_clock_s is None else config.wall_clock_s - config.reserve_s,
+        source="budget.wall_clock_s",
+        limit=config.wall_clock_s,
         used=0
         if remaining_s is None or config.wall_clock_s is None
         else max(0, config.wall_clock_s - remaining_s),

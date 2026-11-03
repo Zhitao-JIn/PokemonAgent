@@ -23,14 +23,13 @@ def build_tool(registry: str | None = None) -> BrainTool:
         links=(),
         models=app.models,
         retry=app.retry,
-        request_timeouts=app.request_timeouts_s,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
         prompt_registry=registry,
     )
 
 
-def test_prompt_configuration_has_exactly_one_required_nullable_field(tmp_path: Path) -> None:
+def test_prompt_configuration_is_one_required_registry_pointer(tmp_path: Path) -> None:
     overlay = tmp_path / "overlay.json"
     overlay.write_bytes(json.dumps({"prompt": {"registry": "fixtures/registry.json"}}).encode())
 
@@ -39,7 +38,7 @@ def test_prompt_configuration_has_exactly_one_required_nullable_field(tmp_path: 
 
     assert set(PromptSection.model_fields) == {"registry"}
     assert PromptSection.model_fields["registry"].is_required()
-    assert defaults.prompt.registry is None
+    assert defaults.prompt.registry == "pokemon_agent/prompt/registry.json"
     assert overridden.prompt.registry == "fixtures/registry.json"
     with pytest.raises(ValidationError):
         PromptSection(registry=None, version="v1")
@@ -89,7 +88,6 @@ def test_progressive_brain_tool_builds_a_retrieve_provider_without_calling_it(
         links=(),
         models=app.models,
         retry=app.retry,
-        request_timeouts=app.request_timeouts_s,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
         expansion="progressive",

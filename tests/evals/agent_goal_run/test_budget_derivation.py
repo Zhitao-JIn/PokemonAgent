@@ -29,7 +29,6 @@ def _samples():
 def test_budget_uses_configured_time_and_preserves_long_action_limit():
     short, mid, long = _samples()
     config = {
-        "timeout": 600,
         "budget": {"max_total_actions": 60, "wall_clock_s": 600, "max_episodes": 3},
     }
 
@@ -57,7 +56,7 @@ def test_tier_configs_include_base_time():
     for sample, tier, expected in zip(
         _samples(), ("short", "mid", "long"), (240, 1560, 17400), strict=True
     ):
-        config = load_config(f"evals/config_{tier}.json")
+        config = load_config(profile=tier)
         budget = derive_sample_budget(sample, config)
         assert budget["wall_clock_s"] == expected
         assert budget["timeout"] == expected
@@ -115,7 +114,6 @@ def test_run_record_contains_effective_budget(tmp_path):
 def test_sample_timeout_is_derived_for_each_tier():
     short, mid, long = _samples()
     config = {
-        "timeout": 600,
         "budget": {"max_total_actions": 60, "wall_clock_s": 600, "max_episodes": 3},
     }
 
@@ -154,7 +152,6 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
         metadata={"sample_id": mid.sample_id},
     )
     config = {
-        "timeout": 600,
         "budget": {"max_total_actions": 60, "wall_clock_s": 600, "max_episodes": 3},
     }
     solve = run_one_solver(
@@ -186,7 +183,7 @@ def test_baseline_context_records_sample_budgets(tmp_path, monkeypatch):
     context = json.loads((tmp_path / "baseline_context.json").read_text(encoding="utf-8"))
     assert context["sample_budgets"]["mid_heal_buy_return"] == {
         "max_total_actions": 1728,
-        "wall_clock_s": 240,
-        "timeout": 240,
+        "wall_clock_s": 360,
+        "timeout": 360,
         "max_episodes": 12,
     }

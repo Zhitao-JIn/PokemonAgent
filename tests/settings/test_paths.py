@@ -52,4 +52,4 @@ def test_snapshot_records_sources_digest_and_effective_values(tmp_path: Path) ->
     assert payload["sha256"] == expected_hash
     assert first.name == f"run-1-{expected_hash[:8]}.json"
     assert payload["sources"] == list(resolved.sources)
-    assert payload["config"]["budget"]["max_episodes"] == 10
+    assert payload["config"]["budget"]["max_episodes"] == 12

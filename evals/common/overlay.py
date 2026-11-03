@@ -1,6 +1,6 @@
-"""evals 的配置覆盖文件构造：把 `evals/config.json` 与每条样本的运行时事实翻成 settings 覆盖层。
+"""evals 的配置覆盖文件构造：把全局 `config.json` 的 profile 与运行时事实翻成 settings 覆盖层。
 
-被测系统（`build_real`）只认 `pokemon_agent/settings/default.json` 加覆盖文件；评测线要改的
+被测系统（`build_real`）只认根目录 `config.json` 加运行时覆盖；评测线要改的
 只有预算、型号、trace 后端，以及每条样本独有的 run_id / 分支 / 落盘目录 / 服务地址。
 这些都写成覆盖 JSON 文件交给 `build_real(config=[…])`，跑完后文件原样留在工作目录里，
 "这次评测到底用了什么值"一目了然。

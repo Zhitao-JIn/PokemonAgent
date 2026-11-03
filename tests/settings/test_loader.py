@@ -1,4 +1,4 @@
-"""配置加载的用法：保底 `default.json` + 覆盖文件深度合并，非法配置在装配前被拒。"""
+"""配置加载的用法：全局 `config.json` + 显式运行时覆盖，非法配置在装配前被拒。"""
 
 import json
 from pathlib import Path
@@ -24,8 +24,8 @@ def test_default_alone_is_a_complete_valid_configuration() -> None:
     resolved = load_config()
 
     assert isinstance(resolved.config, AppConfig)
-    assert len(resolved.sources) == 1 and resolved.sources[0].endswith("default.json")
-    assert json.loads(resolved.merged_json)["budget"]["max_episodes"] == 10
+    assert len(resolved.sources) == 1 and resolved.sources[0].endswith("config.json")
+    assert json.loads(resolved.merged_json)["budget"]["max_episodes"] == 12
     assert resolved.config.models.text.model == "qwen3.8-flash"
     assert resolved.config.review.mode == "off"
 

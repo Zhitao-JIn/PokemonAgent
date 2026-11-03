@@ -22,6 +22,7 @@ __all__ = ["agent_goal_run", "_select", "write_run_config"]
 @task
 def agent_goal_run(
     config_path: str | None = None,
+    profile: str | None = None,
     version: str | None = None,
     split: str | None = None,
     samples: list[str] | None = None,
@@ -40,7 +41,7 @@ def agent_goal_run(
     `grader_model=None` keeps the optional result grader disabled. The task scorer receives typed
     trace events from solver state and does not open run or trace files.
     """
-    config = load_config(config_path)
+    config = load_config(config_path, profile=profile)
     load_env_file()
     os.environ.setdefault("DEEPSEEK_BASE_URL", "https://api.deepseek.com")
     options = _resolve_task_options(

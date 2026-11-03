@@ -1,4 +1,4 @@
-"""配置加载：保底 `default.json` 依次叠加覆盖文件，合并后一次性校验。
+"""配置加载：根目录 `config.json` 依次叠加运行时覆盖，合并后一次性校验。
 
 优先级只有两层：保底 < 覆盖文件（按传入顺序，后者胜）。没有显式参数、没有环境变量
 这类第三来源，所以"某个值从哪来"只需看这几份文件。
@@ -17,8 +17,8 @@ from pydantic import ValidationError
 from .errors import ConfigFileError, ConfigValidationError
 from .schema import AppConfig, ResolvedConfig
 
-DEFAULT_CONFIG_PATH = Path(__file__).resolve().parent / "default.json"
-"""随包分发的保底文件；全填、零缺省。"""
+GLOBAL_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.json"
+"""仓库唯一的人工维护配置文件；运行时覆盖仍通过调用方显式传入。"""
 
 
 def deep_merge(base: dict[str, Any], overlay: dict[str, Any]) -> dict[str, Any]:
@@ -54,7 +54,8 @@ def _read_object(path: Path) -> dict[str, Any]:
 def load_config(overlays: str | Path | Sequence[str | Path] | None = None) -> ResolvedConfig:
     """加载生效配置。
 
-    `overlays`：None 只用保底；单个路径或路径序列依次覆盖，后者胜。覆盖文件只写要改的键。
+    `overlays`：None 只用仓库根 `config.json`；单个路径或路径序列依次覆盖，后者胜。
+    覆盖文件只写要改的键。
     失败：文件读不到 / 非法 JSON / 顶层非对象 → `ConfigFileError`；
     合并结果未知键、类型错误、跨段约束不成立 → `ConfigValidationError`。
     后置条件：`sha256` 是 `merged_json` 的摘要；`sources[0]` 恒为保底文件。
@@ -68,7 +69,7 @@ def load_config(overlays: str | Path | Sequence[str | Path] | None = None) -> Re
         overlay_paths = [Path(item) for item in overlays]
 
     # 步骤 2：保底在前、覆盖在后，逐份深度合并。
-    sources = [DEFAULT_CONFIG_PATH, *overlay_paths]
+    sources = [GLOBAL_CONFIG_PATH, *overlay_paths]
     merged: dict[str, Any] = {}
     for path in sources:
         merged = deep_merge(merged, _read_object(path))
@@ -90,5 +91,5 @@ def load_config(overlays: str | Path | Sequence[str | Path] | None = None) -> Re
     resolved = ResolvedConfig(
         config=config, sources=source_names, merged_json=merged_json, sha256=digest
     )
-    assert resolved.sources[0] == str(DEFAULT_CONFIG_PATH), "default config must come first"
+    assert resolved.sources[0] == str(GLOBAL_CONFIG_PATH), "global config must come first"
     return resolved

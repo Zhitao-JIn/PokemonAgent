@@ -1,4 +1,4 @@
-"""`AppConfig`：全项目唯一的配置根，由 `default.json` 与覆盖文件合并而来。
+"""`AppConfig`：全项目唯一的配置根，由根目录 `config.json` 与运行时覆盖合并而来。
 
 按"谁消费"分段；跨段约束在这里集中校验。`eval` 段是 evals 包的专属配置，本模块
 不认识其内容、只透传，由 evals 自己校验（规范里登记的豁免，见 CHANGELOG 对应条目）。
@@ -20,18 +20,17 @@ from .loop import ActionLimitsConfig, BudgetConfig, LoopConfig
 from .memory import MemoryConfig
 from .models import ModelsConfig
 from .prompt import PromptSection
-from .retry import RequestTimeoutsConfig, RetryConfig
+from .retry import RetryConfig
 from .review import ReviewConfig
 
 
 class AppConfig(Section):
-    """生效配置。每个字段对应 `default.json` 的一个顶层键，零缺省。"""
+    """生效配置。每个字段对应全局配置中的一个顶层键，零缺省。"""
 
     run: RunSection
     models: ModelsConfig
     prompt: PromptSection
     retry: RetryConfig
-    request_timeouts_s: RequestTimeoutsConfig
     action_limits: ActionLimitsConfig
     loop: LoopConfig
     budget: BudgetConfig

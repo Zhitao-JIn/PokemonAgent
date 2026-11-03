@@ -53,7 +53,7 @@ def budget_reason(
     if source == "begin":
         return None
     deadline = deps.deadline
-    if deadline is not None and deadline.remaining() <= deps.config.budget.reserve_s:
+    if deadline is not None and deadline.remaining() <= 0:
         return Termination.TIME_EXHAUSTED
     outputs = (
         state.episode_outputs

@@ -167,7 +167,7 @@ def main() -> None:
     global _eval_control
     parser = argparse.ArgumentParser(description="pokemon memory MCP server")
     parser.add_argument(
-        "--config", action="append", type=Path, help="覆盖 default.json 的配置文件，可重复，后者胜"
+        "--config", action="append", type=Path, help="覆盖全局 config.json 的运行时配置，可重复，后者胜"
     )
     parser.add_argument("--host", default=None, help="覆盖配置里 memory_server_url 的主机")
     parser.add_argument(

@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 MAIN_ROOT = Path(r"D:\Users\GummiGu\PycharmProjects\Pokemon_Agent")
 ENV_FILE = MAIN_ROOT / ".env"
 PROBE_ROOT = Path(__file__).resolve().parent
-BASE_CONFIG = PROBE_ROOT / "config.json"
+GLOBAL_CONFIG = Path(__file__).resolve().parents[2] / "config.json"
 ROM = ROOT / "assets" / "rom"
 
 
@@ -41,8 +41,10 @@ class ProbeSettings:
 
 def _load_probe_settings() -> tuple[dict[str, Any], ProbeSettings]:
     """Load probe inputs and keep the custom section out of AppConfig."""
-    config = json.loads(BASE_CONFIG.read_text(encoding="utf-8"))
-    probe = config.pop("probe")
+    global_config = json.loads(GLOBAL_CONFIG.read_text(encoding="utf-8"))
+    experiment = global_config["eval"]["experiments"]["attic_exit"]
+    config = dict(experiment["app"])
+    probe = dict(experiment["probe"])
     run_id = probe.get("run_id") or (
         f"{probe['run_id_prefix']}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%SZ')}"
     )

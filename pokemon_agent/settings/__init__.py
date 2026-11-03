@@ -1,4 +1,4 @@
-"""settings：全项目配置的唯一入口——一份保底 JSON，启动时按需叠加覆盖文件。
+"""settings：根目录全局 `config.json` 的类型化入口，支持显式运行时覆盖。
 
 对外：`load_config()` 加载；`AppConfig` 是生效配置的类型；`ResolvedConfig` 带出处与摘要；
 各配置段的类型（`ModelsConfig` / `RetryConfig` / …）供 tool 层工厂做类型标注。
@@ -18,7 +18,6 @@ from .schema import (
     ModelsConfig,
     PathsSection,
     PlanModelLink,
-    RequestTimeoutsConfig,
     ResolvedConfig,
     RetryConfig,
     ReviewConfig,
@@ -40,7 +39,6 @@ __all__ = [
     "ModelsConfig",
     "PathsSection",
     "PlanModelLink",
-    "RequestTimeoutsConfig",
     "ResolvedConfig",
     "RetryConfig",
     "ReviewConfig",

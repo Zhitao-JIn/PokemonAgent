@@ -16,7 +16,7 @@ def derive_sample_budget(sample: EvalSample, config: Mapping[str, Any]) -> dict[
         if sample.tier == "long"
         else int(budget["max_total_actions"]),
         "wall_clock_s": int(budget["wall_clock_s"]),
-        "timeout": int(config["timeout"]),
+        "timeout": int(budget["wall_clock_s"]),
         "max_episodes": int(budget["max_episodes"]),
     }
 

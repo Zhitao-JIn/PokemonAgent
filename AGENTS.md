@@ -230,8 +230,8 @@ pokemon_agent/
 │                     （四张 Port 协议）。**跨模块的双向转换一律在这一层**
 │                     ——tool 认识两边的形状，是唯一的桥
 ├── prompt/           prompt 模块：唯一渲染出口。`PromptGateway.render(task, params)`
-│                     返回 `RenderedPrompt{text, task, version, hash}`；`registry.json`
-│                     决定唯一生效版本。任务与片段按版本目录存放（`prompt.md` +
+│                     返回 `RenderedPrompt{text, task, version, hash}`；由注册表 `pokemon_agent/prompt/registry.json`
+│                     决定每个任务/片段唯一生效版本（`config.json` 的 `prompt.registry` 只指向它）。任务与片段按版本目录存放（`prompt.md` +
 │                     `assemble.py`），只接收字段，不持有世界 / 记忆对象。
 ├── mcpclient/        Harness 伸向 memory / world 的手（原 `tools/` 的 memory/world 半边）：
 │                     `memory_local.py`（进程内 MemoryTool）/ `memory_tool.py`（MCP 远程
@@ -276,9 +276,10 @@ pokemon_agent/
 │                     real_check/（真实链路核对：维度 1 harness / 2 trace /
 │                     4 memory / 6 memory roundtrip；编号 3（checkpoint）与
 │                     5（restore）随恢复体系一起删了）——仓库根级，不在包内
-├── settings/         **全项目唯一的配置中心**（取代旧 `config.py` / `run_config.py` /
-│                     `run_budget.py`）：全部 JSON。`default.json` 是随包保底值，启动时
-│                     可叠任意多个覆盖文件（深合并：dict 递归、list/标量整体替换），
+├── settings/         **全项目唯一配置文件 `config.json` 的类型化读取层**（取代旧 `config.py` /
+│                     `run_config.py` / `run_budget.py`）：全局策略与 eval profiles 在仓库根配置；prompt
+│                     只配注册表路径，版本由注册表控制；启动时可叠加显式运行时覆盖（深合并：dict 递归、
+│                     list/标量整体替换），
 │                     `load_config(overlays)` → `ResolvedConfig`（冻结的严格 Pydantic
 │                     `AppConfig` + 来源 + 合并后 JSON + sha256）。每次 run 把合并结果
 │                     落成 `paths.config_snapshot` 下的快照文件。密钥（API key /
@@ -587,6 +588,6 @@ B 类每个状态一个 LLMTestCase，指标不调模型；缺标或无从判跳
 
 任务代码集中在 evals/<任务名>/，文件多时使用 dataset/、solver/、scorer/、compare/ 子包；各任务的数据版本紧邻加载代码。共享 DeepEval 运行器与 world 装配在 evals/common/；evals/dataset/ 只保留共用 frames/、io.py、errors.py。旧 tasks/、solvers/、scorers/ 槽位目录已删除。AGENTS 与 CLAUDE 的本节保持同步。
 
-`agent_goal_run` 的独立结果评分员由 `evals/config.json` 的 `evaluation_models.result_grader` 配置型号、地址、密钥环境变量名、温度、输出上限与 thinking；默认使用 DeepSeek 的 `deepseek-flash`（thinking 开）。`grader_model` 缺省使用该配置，字符串 `none`（大小写不敏感）关闭独立评分，其他字符串只覆盖型号。`brain_*` 五个独立评测也统一读取 `evaluation_models.result_grader`；`grader_model=none` 关闭评分。代码里不再校验评分员与被测型号是否相同。
+`agent_goal_run` 的独立结果评分员由 `根目录 `config.json` 的 `eval.profiles.<profile>.evaluation_models.result_grader` 配置型号、地址、密钥环境变量名、温度、输出上限与 thinking；默认使用 DeepSeek 的 `deepseek-flash`（thinking 开）。`grader_model` 缺省使用该配置，字符串 `none`（大小写不敏感）关闭独立评分，其他字符串只覆盖型号。`brain_*` 五个独立评测也统一读取 `evaluation_models.result_grader`；`grader_model=none` 关闭评分。代码里不再校验评分员与被测型号是否相同。
 
 真实模型测试使用配置型号。world 不调 LLM，memory 使用本地 embedding/reranker。harness_integrity 属于 tests 集成测试，不是公开评测任务。agent_goal_run 仍按最终机械结果、红线与独立模型结果评分；路径、步数与策略等仅用于诊断。

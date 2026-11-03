@@ -16,7 +16,6 @@ def single_link_brain(link: Literal["text", "judge", "summary", "plan"], model: 
         links=(link,),
         models=app.models.model_copy(update={link: chosen}),
         retry=app.retry,
-        request_timeouts=app.request_timeouts_s,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     )

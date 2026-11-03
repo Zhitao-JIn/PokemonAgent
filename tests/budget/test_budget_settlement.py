@@ -89,16 +89,9 @@ def test_action_budget_accumulates_across_successful_episodes(tmp_path):
     assert exc_info.value.reason == Termination.BUDGET_EXHAUSTED.value
 
 
-@pytest.mark.parametrize(
-    "limit, expected",
-    [
-        ({"episode_max_tasks": 1}, Termination.TASKS_EXHAUSTED),
-        ({"max_decompositions": 1}, Termination.DECOMPOSITIONS_EXHAUSTED),
-    ],
-)
-def test_episode_limits_produce_failed_outcomes_and_run_end(tmp_path, limit, expected):
+def test_episode_task_limit_produces_failed_outcomes_and_run_end(tmp_path):
     fake = build_fake(tmp_path, task=every(1), episode=never, run=never, tasks_per_plan=1)
-    configure(fake, max_episodes=1, **limit)
+    configure(fake, max_episodes=1, episode_max_tasks=1)
 
     with pytest.raises(BudgetExhausted) as exc_info:
         fake.harness.run("r1", [GOAL])
@@ -146,7 +139,7 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
         decompositions_used=2,
         run_goal="测试总目标",
     )
-    configure(fake, max_decompositions=2)
+    configure(fake, episode_max_tasks=2)
     with pytest.raises(BudgetExhausted) as episode_exc_info:
         fake.run_rt.episode_graph.invoke(
             EpisodeRunState.model_validate_json(ep.model_dump_json()),

@@ -29,8 +29,7 @@ from pokemon_agent.schemas.harness.domain import RunResult
 
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_ROOT = Path(r"D:\Users\GummiGu\PycharmProjects\Pokemon_Agent")
-SCRIPT_ROOT = Path(__file__).resolve().parent
-CONFIG_PATH = SCRIPT_ROOT / "seed_run1.json"
+GLOBAL_CONFIG_PATH = Path(__file__).resolve().parents[2] / "config.json"
 
 
 @dataclass(frozen=True)
@@ -72,8 +71,10 @@ class RunRecord:
 
 def _load_settings() -> SeedSettings:
     """Load custom probe settings and keep them out of the strict AppConfig."""
-    app_config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
-    probe = app_config.pop("probe")
+    global_config = json.loads(GLOBAL_CONFIG_PATH.read_text(encoding="utf-8"))
+    experiment = global_config["eval"]["experiments"]["run1_seed"]
+    app_config = dict(experiment["app"])
+    probe = dict(experiment["probe"])
     run_id = f"{probe['run_id_prefix']}-{datetime.now(UTC).strftime('%Y%m%dT%H%M%S.%fZ')}"
     return SeedSettings(
         start_state=Path(probe["start_state"]),

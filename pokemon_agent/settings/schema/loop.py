@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import Field
 
 from .base import Section
 
@@ -42,16 +42,7 @@ class BudgetConfig(Section):
     max_episodes: int = Field(gt=0)
     max_total_actions: int | None = Field(gt=0)
     wall_clock_s: float | None = Field(gt=0, allow_inf_nan=False)
-    reserve_s: float = Field(ge=0, allow_inf_nan=False)
     episode_max_tasks: int = Field(gt=0)
-    max_decompositions: int = Field(gt=0)
     max_planning_rounds: int = Field(gt=0)
     task_max_steps: int = Field(gt=0)
     min_request_s: float = Field(gt=0, allow_inf_nan=False)
-
-    @model_validator(mode="after")
-    def validate_wall_clock(self) -> "BudgetConfig":
-        """有限总时长必须容纳收尾预留。"""
-        if self.wall_clock_s is not None and self.wall_clock_s <= self.reserve_s:
-            raise ValueError("wall_clock_s must exceed reserve_s")
-        return self

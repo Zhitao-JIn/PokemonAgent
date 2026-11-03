@@ -164,8 +164,7 @@ def _resolve_task_options(
     sample_ids = (
         samples if samples is not None else [str(item) for item in config.get("samples", [])]
     )
-    timeout = int(config["timeout"]) if timeout is None else timeout
-    config["timeout"] = timeout
+    timeout = int(config["budget"]["wall_clock_s"]) if timeout is None else timeout
     report_dir = log_dir or str(config["log_dir"])
     trace_backend = trace_backend or str(config.get("trace_backend", "local"))
     prompt_registry = prompt_registry or (
@@ -191,7 +190,7 @@ def _resolve_task_options(
 
 def _prepare_task(options: _TaskOptions, baseline_epoch: int) -> _TaskSetup:
     """Write the epoch settings and return the fully resolved Inspect task setup."""
-    effective_config = {**options.config, "timeout": options.timeout}
+    effective_config = dict(options.config)
     overlay_config = {**effective_config, "trace_backend": options.trace_backend}
     if options.prompt_registry is not None:
         overlay_config["prompt_registry"] = options.prompt_registry

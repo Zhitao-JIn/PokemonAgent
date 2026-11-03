@@ -123,12 +123,7 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
     TaskMemory,
 )
-from pokemon_agent.settings import (
-    ActionLimitsConfig,
-    ModelsConfig,
-    RequestTimeoutsConfig,
-    RetryConfig,
-)
+from pokemon_agent.settings import ActionLimitsConfig, ModelsConfig, RetryConfig
 from pokemon_agent.world import (
     DIRECTION_KEYS,
     INTERACT_KEY,
@@ -1061,7 +1056,6 @@ class BrainTool:
         layer: BrainLayer | None = None,
         models: ModelsConfig,
         retry: RetryConfig,
-        request_timeouts: RequestTimeoutsConfig,
         action_limits: ActionLimitsConfig,
         image_cap: int,
         prompt_registry: str | None = None,
@@ -1080,7 +1074,7 @@ class BrainTool:
 
         型号、温度、输出上限、超时、思考开关全部取自 `models`；重试预算与退避取自 `retry`；
         `prompt_registry` 为 None 时用随包空表，相对路径按仓库根解析；网关由九个能力对象共享。
-        各链路的单请求时限取自 `request_timeouts`（规划与拆解取 `models.plan.timeout_s`）；
+        各链路的单请求时限统一取自对应的 `models.<link>.timeout_s`；
         `action_limits` 同时约束决策 prompt 与动作校验。没配的链路被调用时，`Brain` 方法入口的
         assert 当场拦下；容器造出来就是终态，中途改选型没有语义。
 
@@ -1134,9 +1128,9 @@ class BrainTool:
                 if provider is not None
                 else None
                 for provider, limit, source in (
-                    (decide, request_timeouts.choose, "choose"),
-                    (judge_llm, request_timeouts.judge, "judge"),
-                    (summary_llm, request_timeouts.verify, "summary"),
+                    (decide, models.text.timeout_s, "choose"),
+                    (judge_llm, models.judge.timeout_s, "judge"),
+                    (summary_llm, models.summary.timeout_s, "summary"),
                     (plan_llm, models.plan.timeout_s, "plan"),
                     (
                         retrieve_llm,
@@ -1182,39 +1176,39 @@ class BrainTool:
             ),
             chooser=Chooser(
                 nodes.brain("choose", "text"),
-                policy=policy("choose", "text", request_timeouts.choose),
+                policy=policy("choose", "text", models.text.timeout_s),
                 action_limits=action_limits,
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
             judger=Judger(
                 nodes.brain("judge", "judge"),
-                policy=policy("judge", "judge", request_timeouts.judge),
+                policy=policy("judge", "judge", models.judge.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
             reflector=Reflector(),
             verifier=Verifier(
                 nodes.brain("verify", "summary"),
-                policy=policy("verify", "summary", request_timeouts.verify),
+                policy=policy("verify", "summary", models.summary.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
             summarizer=Summarizer(
                 nodes.brain("summarize", "summary"),
-                policy=policy("summarize", "summary", request_timeouts.summarize),
+                policy=policy("summarize", "summary", models.summary.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
             run_summarizer=RunSummarizer(
                 nodes.brain("summarize_run", "summary"),
-                policy=policy("summarize_run", "summary", request_timeouts.summarize),
+                policy=policy("summarize_run", "summary", models.summary.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
             task_summarizer=TaskSummarizer(
                 nodes.brain("summarize_task", "summary"),
-                policy=policy("summarize_task", "summary", request_timeouts.summarize),
+                policy=policy("summarize_task", "summary", models.summary.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),

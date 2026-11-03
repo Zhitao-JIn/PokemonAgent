@@ -22,7 +22,7 @@ from pokemon_agent.settings import ConfigValidationError
 from pokemon_agent.settings import load_config as load_app_config
 
 SAMPLE_ID = "knowledge_door_transition"
-PROMPT_REGISTRY = "evals/agent_goal_run/prompt_registry/combined.json"
+PROMPT_REGISTRY = "fixtures/registry.json"
 
 
 def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypatch):
@@ -56,8 +56,8 @@ def test_task_writes_exact_overlay_bytes_and_matching_context(tmp_path, monkeypa
     assert context["prompt_registry"] == PROMPT_REGISTRY
     assert task.metadata["prompt_registry"] == PROMPT_REGISTRY
     assert app.prompt.registry == PROMPT_REGISTRY
-    assert (budget.wall_clock_s, budget.max_episodes, budget.max_total_actions) == (240, 12, 1728)
-    assert (budget.reserve_s, budget.episode_max_tasks, budget.max_decompositions) == (60, 12, 12)
+    assert (budget.wall_clock_s, budget.max_episodes, budget.max_total_actions) == (360, 12, 1728)
+    assert (budget.episode_max_tasks, budget.max_planning_rounds) == (12, 20)
     assert (budget.task_max_steps, budget.min_request_s) == (12, 3)
     assert (app.models.plan.thinking, app.models.plan.max_tokens, app.models.plan.timeout_s) == (
         True,
