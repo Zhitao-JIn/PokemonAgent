@@ -1,0 +1,8 @@
+{
+  "task": "run_plan",
+  "version": "v11",
+  "kind": "task",
+  "params": "RunPlanParams",
+  "reason": "过往 run 背景改用部分展开的记忆树",
+  "hash": "53732153229c2a0a5496425beb2bd42b962865576700f74ab8a8fc48ded75dc9"
+}

@@ -10,6 +10,7 @@ from ...records import (
     JudgeFeedbackRecord,
     TaskRecord,
     TaskTableRecord,
+    TreeNodeRecord,
 )
 
 
@@ -18,7 +19,7 @@ class DecomposeParams(BaseModel):
     observation: ObservationRecord
     task_memories: list[TaskRecord] = Field(default_factory=list)
     task_table: list[TaskTableRecord] = Field(default_factory=list)
-    episode_background: list[EpisodeRecord] = Field(default_factory=list)
+    episode_background: list[TreeNodeRecord] | list[EpisodeRecord] = Field(default_factory=list)
     knowledge: list[str] = Field(default_factory=list)
     last_judge: JudgeFeedbackRecord | None = None
     max_tasks: int

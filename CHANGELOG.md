@@ -1,3 +1,9 @@
+## 2026-11-03（847）—— 三层背景新增共用的部分展开记忆树渲染
+**改了什么**：prompt 方言新增 `TreeNodeRecord` 及 task/episode/run 三类索引戳，新增 `memory_tree` v1 共享片段，递归输出折叠索引行、被展开节点的蒸馏正文和可见子节点。新增未激活的 decide_action v18、judge_success v14、decompose v16、run_plan v11；decide 删除新版目录 JSON 渲染，judge 三层标签内改用树，decompose 仅替换 `Block.INDEX` 与 history indices，run_plan 仅替换背景树。分支 `feat/memory-tree`，HEAD `530d9e63cce6d6785c9631714885ca60f712dcf1`。
+**为什么这么改**：三层需要同一份逐层展开背景，折叠行直接展示成败、终止类别、规模与真实子项数，展开正文只保留结论、摘要和三类经验，避免各任务重复实现并消除 task 目录的额外视图。
+**取舍**：所有新版均未写入 `registry.json`，`TaskDirectoryRecord` 与 `task_directory` 保留到 CP3。为让仍激活的旧版本在 CP2 全量测试中继续接受旧记录，四个 params 的背景字段暂为“新树列表或旧记录列表”的联合类型；CP3 完成请求与 tool 转换接线后收窄为纯 `list[TreeNodeRecord]`。空树由片段入口返回空串，任务只在非空时组合，以遵守网关的非空片段约束。decompose v16 的 `prompt.md` 与 v15 逐字节相同。
+**影响面**：修改 `prompt/records.py` 与四个任务的 `params.py`；新增 `tasks/fragments/memory_tree/{params.py,v1/}`、`decide_action/v18/`、`judge_success/v14/`、`decompose/v16/`、`run_plan/v11/` 和 `tests/prompt/test_memory_tree_render.py`。N0 JUnit（`.pytest_tmp/n0b.xml`）为 3231/5/0/77，CP2 JUnit（`.pytest_tmp/cp2.xml`）为 3251/5/0/77（tests/failures/errors/skipped）；新增失败、错误、跳过均为空，失败集合保持冻结的 5 例。定向 45 项通过，prompt boundary 四条 OK，改动 Python 文件 ruff 通过。未完成 CP3；联合类型收窄、registry 激活、d9 快照与泛化检查留到后续。
+
 ## 2026-11-03（846）—— 记忆索引补出来源章戳与部分展开树节点
 **改了什么**：`MemoryIndexRow` 新增必填且与 `kind` 匹配的 `stamp`，`index()` 从 run/episode/task/act 的来源章现算终止类别与规模；run/episode 的 `child_count` 改为按存储中的实际直接子行计数，task/act 恒为 0。新增 `MemoryTreeNode`，校验折叠节点无子项、正文类型、无代表帧及直接父子关系，并从 memory schema 出口导出。分支 `feat/memory-tree`，HEAD `bdba82cb2a704c0fb86369fd2b6146c9b30d9c8e`。
 **为什么这么改**：后续三层背景需要共用一棵可逐层展开的树；折叠行必须不靠正文即可展示成败、终止类别与规模，子项数量也不能继续由可能失真的 pointers 代替。

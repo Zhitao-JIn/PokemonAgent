@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -142,6 +144,24 @@ class TaskDirectoryRecord(BaseModel):
     created_order: int = 0
 
 
+class TaskStamp(BaseModel):
+    termination: str = ""
+    steps_used: int = Field(ge=0)
+    total_acts: int = Field(ge=0)
+
+
+class EpisodeStamp(BaseModel):
+    termination: str = ""
+    steps: int = Field(ge=0)
+    acts_used: int = Field(ge=0)
+
+
+class RunStamp(BaseModel):
+    termination: str = ""
+    episodes: int = Field(ge=0)
+    succeeded: int = Field(ge=0)
+
+
 class TaskRecord(BaseModel):
     run_id: str = Field()
     episode_id: str = Field()
@@ -222,6 +242,20 @@ class RunRecord(BaseModel):
     def success(self) -> bool:
         """仅 termination 为 goal_done 时成功。"""
         return self.termination == "goal_done"
+
+
+class TreeNodeRecord(BaseModel):
+    """记忆树节点的 prompt 方言；与存储 schema 保持零依赖。"""
+
+    kind: Literal["task", "episode", "run"]
+    id: str
+    goal: str
+    child_count: int = Field(ge=0)
+    has_detail: bool
+    index: IndexRecord
+    stamp: TaskStamp | EpisodeStamp | RunStamp
+    body: TaskRecord | EpisodeRecord | RunRecord | None = None
+    children: list[TreeNodeRecord] = Field(default_factory=list)
 
 
 class VerdictRecord(BaseModel):

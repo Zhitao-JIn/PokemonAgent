@@ -1,0 +1,8 @@
+{
+  "task": "judge_success",
+  "version": "v14",
+  "kind": "task",
+  "params": "JudgeParams",
+  "reason": "task、episode、run 三层背景统一改用部分展开的记忆树",
+  "hash": "d38cb8bc84a3f073b2655c0df8704a3ee0787d5db55a1c334cfc65a1a2eaf149"
+}
