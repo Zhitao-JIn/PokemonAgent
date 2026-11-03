@@ -546,7 +546,7 @@ def _reflect_snapshot(obs: FrameObservation, ram: RamReadout | None) -> ActMemor
             (
                 mark
                 for mark in obs.facts.landmarks
-                if mark.place == target and mark.kind in {"人", "门", "招牌", "物"}
+                if mark.place == target and mark.kind in {"人", "门", "招牌", "物", "电脑"}
             ),
             None,
         )

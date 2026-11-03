@@ -38,7 +38,7 @@ if TYPE_CHECKING:
 from ..interface import PlaceInWorld, ScreenText, TerrainMap
 from ..interface.domain.step_observation import StepObservation
 
-_INTERACTIVE = ("人", "招牌", "门", "物")
+_INTERACTIVE = ("人", "招牌", "门", "物", "电脑")
 
 
 class WorldConsoleAdapter:
