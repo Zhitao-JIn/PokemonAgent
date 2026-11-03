@@ -22,14 +22,17 @@
 
 ## 动手前第 0 步（每次都做）
 
-在未改动的 worktree 上先跑一次全量 pytest，记录 N0（tests/failures/errors/skipped）。若 N0 有失败，停下汇报，不继续。之后每个检查点的全量结果与 N0 对比：失败数 0，skipped 只允许增加 spec 约定的 `D33:` 前缀用例。
+在未改动的 worktree 上先跑一次全量 pytest，记录 N0（tests/failures/errors/skipped）。
+
+基线 `20cbe0b` 所在分支不含 845 的测试修复（`fix/baseline-test-failures`）与 844 的代码，N0 实测 3221/35/0/77；35 个失败用例已冻结在 `docs/memory_tree/n0_failures.txt`，均为既有问题，不在本任务范围内，不修。
+验收口径改为**失败集合比较**：每个检查点全量跑后，失败用例集合必须是 N0 集合的子集（不得出现新的失败或 error）；skipped 只允许增加 spec 约定的 `D33:` 前缀用例。执行方的 N0 若与冻结清单不同，停下汇报。
 
 ## 已知需要特别处理的点
 
 - **golden 请求文件**：`tests/prompt/golden/**` 下含 `*_background` 字段的 `req.json`（约 80 个）在 CP3 随请求类型一起校验；只在校验必须失败时才改，并逐个汇报改了哪些、为什么。
 - **`state_schema_hash`**：CP3 内按既有约定更新对应常量，不为旧值保留分支。
 - **`scripts/smoke_chain_fixed.py`**：断言 `memory_expansion == "fixed"`，CP3 随配置清理同步改，列入允许清单。
-- **构造点**：CP1 开始前先 `git grep MemoryIndexRow(` 找出所有构造点；若生产代码里 `memory/recall.py` 之外还有构造点，停下汇报，不扩改。
+- **构造点**：CP1 开始前先 `git grep MemoryIndexRow(` 找出所有构造点；已核：`memory/recall.py` 为构造点（须补 `stamp` / `child_count`）；`mcpclient/memory_local.py:91` 是 `MemoryIndexRow(**row)` 对服务端返回字典的反序列化，行字典已带新字段，原则上不需改动。除这两处外若还有生产构造点，停下汇报，不扩改。
 
 ## 验收（设计侧）
 
