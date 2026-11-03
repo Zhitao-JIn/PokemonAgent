@@ -56,10 +56,16 @@ PowerShell 中先设置 $env:PYTHONIOENCODING="utf-8"，避免解码文字输出
 不要把 sample.max_steps 当作 mid 的运行预算。不要自行延长预算或无限重跑。
 
 停止与继续：
-- state/hash/预检失败、schema/trace 解析错误、服务启动失败、判据缺真值等链路错误：
+- state/hash/预检失败、非模型输出引起的 schema/trace 数据接线错误、服务启动失败等链路错误：
   保存完整 traceback 和最小证据，停止后续批次，不边跑边修。
-- 机械 fail、模型卡住或预算耗尽属于结果；若链路正常，记录后继续其余样本。
+- 机械 fail、模型卡住、预算耗尽、模型输出 ParseFailure 重试耗尽属于结果；
+  若服务和记录链路正常，记录后继续其余样本，不修改解析器或放宽结构契约。
+- eval_frozen_item_failed 是冻结条目已判负后的既有终止出口，不能仅凭它认定基础设施错误。
+  向前追查 episode_error/task_error/settle_goal 和模型调用；若由模型行为或输出失败触发，
+  按模型/规划错误记录后继续；若原因未知或暴露真正接线故障，才停止诊断。
 - 机械 unjudgeable 单独归类为证据不足，不当作模型失败或成功；先诊断缺什么证据。
+  run_result.json 不内嵌机械结论并不表示不可判：必须先以正式 mechanical_scorer 对原 trace 评分。
+  缺 run_end 导致不可判时如实保留，同时单独记录其模型错误或基础设施原因，不重复计算样本数。
 
 每条需记录：
 - sample_id、run_id/branch、起点哈希、实际型号及 prompt registry/配置快照。
@@ -84,3 +90,8 @@ PowerShell 中先设置 $env:PYTHONIOENCODING="utf-8"，避免解码文字输出
 覆盖后续破坏，也不能只报剔除不可判后的成功率。不得用一次冒烟宣称记忆收益或全面覆盖。
 最后确认原有已跟踪文件没有因冒烟产生净改动。把报告路径和简短结果交回用户。
 ```
+
+2026-11-03 首批复核：M01 正式机械重放为 fail；M12 为 unjudgeable，前置原因是 decompose
+的 execution_order 漏 new:2，两次解析重试耗尽，继而冻结条目判负。尚未确认基础设施故障。
+原结果与修正结论保存在 `.tmp/mid_smoke_20261103/critical/reviewed_report_20261103.md`
+及 `mechanical_replay_20261103.json`。前两条不自动重跑，剩余 11 条可按修正后的分类继续。
