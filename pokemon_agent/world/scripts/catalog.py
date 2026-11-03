@@ -93,7 +93,11 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
             ScriptParam(name="item", type="str", description="要购买的道具名称"),
             ScriptParam(name="count", type="int", description="购买数量"),
         ],
-        description="买 count 个 item（限本店在售清单；钱与背包事后对账）。商店买卖菜单里可用。",
+        description=(
+            "购买 count 个 item（限本店在售清单；钱与背包事后对账）。"
+            "在店内或已打开的购买菜单时可用；若尚在店内，脚本会按本店布局走到柜台、"
+            "面向店员并打开菜单，再完成购买。此脚本会完成购买，不适用于只要求打开菜单的目标。"
+        ),
     ),
     ActionEntry(
         kind="script",
