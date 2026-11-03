@@ -1,3 +1,9 @@
+## 2026-11-03（846）—— 记忆索引补出来源章戳与部分展开树节点
+**改了什么**：`MemoryIndexRow` 新增必填且与 `kind` 匹配的 `stamp`，`index()` 从 run/episode/task/act 的来源章现算终止类别与规模；run/episode 的 `child_count` 改为按存储中的实际直接子行计数，task/act 恒为 0。新增 `MemoryTreeNode`，校验折叠节点无子项、正文类型、无代表帧及直接父子关系，并从 memory schema 出口导出。分支 `feat/memory-tree`，HEAD `bdba82cb2a704c0fb86369fd2b6146c9b30d9c8e`。
+**为什么这么改**：后续三层背景需要共用一棵可逐层展开的树；折叠行必须不靠正文即可展示成败、终止类别与规模，子项数量也不能继续由可能失真的 pointers 代替。
+**取舍**：只为 act 保留索引戳以闭合联合类型，act 仍禁止进入树；不迁移任何已存记忆，不改读口、harness、prompt 或机械判定。`memory_local.py` 的反序列化构造点无需改动。
+**影响面**：生产改动为 `schemas/memory/datastore/index_row.py`、新增 `memory_tree.py`、`schemas/memory/__init__.py`、`memory/recall.py`；测试改动为 `tests/_harness_fixtures/memory.py`、六个既有构造点测试与 `test_capability_index_expand.py`，新增 `test_index_stamp.py` 和 `test_memory_tree_schema.py`。N0 JUnit（`.pytest_tmp/n0b.xml`）为 3231/5/0/77，CP1 JUnit（`.pytest_tmp/cp1b.xml`）为 3239/5/0/77（tests/failures/errors/skipped）；失败与跳过集合均无变化，5 个失败均为用户冻结的基线项。定向 70 项通过，prompt boundary 四条 OK，改动 Python 文件 ruff 通过。未完成 CP2/CP3；d9 快照与泛化检查按用户决定留到后续。
+
 ## 2026-11-03 —— 将短期 task 示例中的具体实体改为占位符
 **改了什么**：新增 decompose v15，以 v14 为基础将 39 个短期 task 示例及脚本组合示例里的具体宝可梦/昵称、道具、招式、地图/目的地、箱号与坐标改为统一占位符；goal 和判停结构保留，decompose 活动版本切至 v15。
 **为什么这么改**：固定样本实体与坐标会让情境示例过度贴合单个起点，弱化它作为通用 task 选择示范的作用。

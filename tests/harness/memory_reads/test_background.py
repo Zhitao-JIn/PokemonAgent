@@ -24,6 +24,7 @@ def _row(identifier: str) -> MemoryIndexRow:
         goal=identifier,
         index={"headline": "h", "keys": [], "evidence": []},
         summary="s",
+        stamp={"termination": "stalled", "steps_used": 1, "total_acts": 1},
         child_count=0,
         has_detail=True,
         created_order=0,

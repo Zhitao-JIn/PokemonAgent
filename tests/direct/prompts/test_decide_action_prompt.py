@@ -202,6 +202,7 @@ def test_choose_prompt_shows_full_task_directory_without_dropping_selected_index
                 goal="探索",
                 summary="unexpanded candidate summary",
                 index={"headline": "candidate-headline", "keys": ["NPC"], "evidence": []},
+                stamp={"termination": "stalled", "steps_used": 1, "total_acts": 0},
                 child_count=0,
                 has_detail=True,
                 created_order=1,

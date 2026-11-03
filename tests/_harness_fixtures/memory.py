@@ -152,20 +152,52 @@ class _Memory(MemoryToolPortDouble):
             "episode_id": "task",
             "task_id": "act",
         }
+        kind = kind_by_key[key]
         records = {
             "run": self.runs,
             "episode": self.episodes,
             "task": self.tasks,
             "act": self.acts,
-        }[kind_by_key[key]]
+        }[kind]
         rows = []
         for position, memory in enumerate(records):
             if str(getattr(memory, key, "")) != value:
                 continue
+            if kind == "run":
+                stamp = {
+                    "termination": memory.termination,
+                    "episodes": memory.episodes,
+                    "succeeded": memory.succeeded,
+                }
+            elif kind == "episode":
+                stamp = {
+                    "termination": memory.termination,
+                    "steps": memory.steps,
+                    "acts_used": memory.acts_used,
+                }
+            elif kind == "task":
+                stamp = {
+                    "termination": memory.termination,
+                    "steps_used": memory.steps_used,
+                    "total_acts": memory.total_acts,
+                }
+            else:
+                stamp = {"step": memory.step}
+            child_count = 0
+            if kind in {"run", "episode"}:
+                child_kind, parent_key = {
+                    "run": ("episode", "run_id"),
+                    "episode": ("task", "episode_id"),
+                }[kind]
+                identity = getattr(memory, f"{kind}_id")
+                child_count = sum(
+                    getattr(child, parent_key) == identity
+                    for child in getattr(self, f"{child_kind}s")
+                )
             rows.append(
                 MemoryIndexRow(
-                    id=f"{kind_by_key[key]}-{position}",
-                    kind=kind_by_key[key],
+                    id=f"{kind}-{position}",
+                    kind=kind,
                     parent_id=str(
                         getattr(
                             memory,
@@ -174,7 +206,7 @@ class _Memory(MemoryToolPortDouble):
                                 "episode": "run_id",
                                 "task": "episode_id",
                                 "act": "task_id",
-                            }[kind_by_key[key]],
+                            }[kind],
                             "",
                         )
                     ),
@@ -187,7 +219,8 @@ class _Memory(MemoryToolPortDouble):
                     goal=getattr(memory, "goal", getattr(memory, "run_goal", "")),
                     summary=getattr(memory, "summary", ""),
                     index=getattr(memory, "index", {"headline": "", "keys": [], "evidence": []}),
-                    child_count=len(getattr(memory, "pointers", [])),
+                    stamp=stamp,
+                    child_count=child_count,
                     has_detail=True,
                     created_order=len(rows),
                 )

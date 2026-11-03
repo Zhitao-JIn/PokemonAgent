@@ -22,6 +22,12 @@ def _row(identifier: str, kind: str, **scope: str) -> MemoryIndexRow:
         parent_id="",
         index={"headline": identifier, "keys": [], "evidence": []},
         summary=f"summary {identifier}",
+        stamp={
+            "run": {"termination": "goal_done", "episodes": 1, "succeeded": 1},
+            "episode": {"termination": "goal_done", "steps": 1, "acts_used": 1},
+            "task": {"termination": "goal_done", "steps_used": 1, "total_acts": 1},
+            "act": {"step": 1},
+        }[kind],
         has_detail=True,
         created_order=len(identifier),
         **scope,

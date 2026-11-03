@@ -99,7 +99,7 @@ def test_index_lists_each_hierarchy_level_and_rejects_invalid_scopes(tmp_path) -
 
     assert [row["run_id"] for row in run_rows] == ["r2", "r10"]
     assert run_rows[0]["kind"] == "run" and run_rows[0]["parent_id"] == "camp"
-    assert run_rows[0]["child_count"] == 1 and run_rows[0]["has_detail"] is True
+    assert run_rows[0]["child_count"] == 0 and run_rows[0]["has_detail"] is True
     assert (
         run_rows[0]["summary"] == "run summary" and run_rows[0]["index"]["headline"] == "run index"
     )
