@@ -117,7 +117,7 @@ def test_judgement_carries_knowledge_for_the_task_layer(tmp_path: Path) -> None:
 
     assert judge.knowledge == choose.knowledge == "\n\n".join(state.knowledge)
     assert judge.knowledge in prompt
-    assert judge.knowledge in prompt
+    assert "历史曾满足也不能替代要求此刻成立的条件" in prompt
 
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
