@@ -47,15 +47,15 @@ def plan_reply():
 
 def test_deadline_uses_one_clock_and_preserves_the_reserve():
     clock = Clock()
-    deadline = Deadline(600, 60, 3, clock=clock)
+    deadline = Deadline(600, 3, clock=clock)
 
     clock.advance(500)
 
     assert deadline.remaining() == 100
-    assert deadline.allowed(45, "plan") == 40
+    assert deadline.allowed(45, "plan", delay_s=60) == 40
     clock.advance(38)
     with pytest.raises(BudgetExhausted):
-        deadline.allowed(45, "plan")
+        deadline.allowed(45, "plan", delay_s=60)
     clock.advance(70)
     assert deadline.remaining() == 0
 
@@ -63,7 +63,7 @@ def test_deadline_uses_one_clock_and_preserves_the_reserve():
 def test_insufficient_remaining_time_never_calls_the_brain_provider():
     clock = Clock()
     provider = ScriptedLLM(plan_reply())
-    deadline = Deadline(100, 60, 3, clock=clock)
+    deadline = Deadline(40, 3, clock=clock)
     planner = Planner(
         Brain(plan_llm=provider),
         policy=call_policy(),
@@ -91,7 +91,7 @@ def test_retries_share_remaining_time_and_keep_completed_failure_calls(
             return super().complete(req)
 
     provider = SlowProvider(ToolTimeout("scripted timeout"), plan_reply())
-    deadline = Deadline(100, 60, 3, clock=clock)
+    deadline = Deadline(40, 3, clock=clock)
     planner = Planner(
         Brain(plan_llm=provider),
         policy=call_policy(max_attempts=2),
@@ -168,7 +168,7 @@ def test_provider_override_caps_socket_and_total_wait_without_an_extra_fifteen_s
     monkeypatch.setattr(module.urllib.request, "urlopen", urlopen)
     monkeypatch.setattr(module, "_POST_POOL", Executor())
     clock = Clock()
-    deadline = Deadline(100, 60, 3, clock=clock)
+    deadline = Deadline(40, 3, clock=clock)
     clock.advance(28)
     provider = BudgetProvider(DeepSeekProvider(temperature=0.0), deadline, 45, "plan")
 
@@ -198,7 +198,7 @@ def test_a_transport_timeout_can_exhaust_the_run_before_retrying(monkeypatch):
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", "not-a-real-key")
     monkeypatch.setattr(module, "_POST_POOL", Executor())
-    deadline = Deadline(100, 60, 3, clock=clock)
+    deadline = Deadline(43, 3, clock=clock)
     provider = BudgetProvider(DeepSeekProvider(temperature=0.0), deadline, 45, "plan")
     planner = Planner(
         Brain(plan_llm=provider),
@@ -212,4 +212,4 @@ def test_a_transport_timeout_can_exhaust_the_run_before_retrying(monkeypatch):
 
     assert len(submitted) == 1
     assert len(caught.value.calls) == 1
-    assert deadline.remaining() == 60
+    assert deadline.remaining() == 0

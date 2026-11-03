@@ -53,7 +53,7 @@ def test_slow_decomposition_leaves_time_for_mechanical_run_end(tmp_path):
     fake = build_fake(tmp_path)
     clock = Clock()
     budget = configure(fake, wall_clock_s=100.0)
-    deadline = Deadline(100, budget.reserve_s, budget.min_request_s, clock=clock)
+    deadline = Deadline(40, budget.min_request_s, clock=clock)
 
     class SlowProvider(ScriptedLLM):
         def complete(self, req):
@@ -151,7 +151,7 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
 
 def test_remaining_time_snapshot_only_tightens_a_restored_deadline():
     clock = Clock()
-    deadline = Deadline(600, 60, 3, clock=clock)
+    deadline = Deadline(600, 3, clock=clock)
     deadline.start(100)
     clock.now += 10
 
