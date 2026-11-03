@@ -1,0 +1,86 @@
+# 中期真实模型冒烟交接（2026-11-03）
+
+以下消息可直接交给另一个 AI 执行。
+
+```text
+任务：对新中期数据集做真实 harness、真实模拟器、真实模型冒烟，记录结果并诊断，不修代码。
+
+仓库及工作目录：D:\Users\GummiGu\PycharmProjects\Pokemon_Agent
+解释器：D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.venv\Scripts\python.exe
+数据集：evals/agent_goal_run/dataset/v20261103_mid_composition
+专用配置：evals/config_mid_composition.json
+设计及实现依据：docs/eval/mid_tasks/episode_sample_design_20261103.md
+
+范围：13 条样本，每条一个冻结 episode，tasks=[]，task 拆解由模型完成。
+冻结的是 run 的唯一 episode 目标，明确关闭 episode plan 冻结。
+样本包含起点 state/hash、完整目标与验收、机械契约及 check_id。
+mechanical_contract 是评测真值，不能注入模型目标或记忆。
+
+已经完成：
+- 13 个起点真实加载、参考解真实执行，正式机械 scorer 13/13 pass。
+- 两次独立构建的 13 个起点逐字节一致。
+- 完整无模型参考记录位于数据集 oracle_evidence/*.jsonl.gz，哈希见 manifest.json。
+- oracle_report.json 是机械参考结果，不是被测模型冒烟结果。
+- 新评分读取所有 task、失败重试、脚本逐键及等待观察，并核对终局。
+- 成员身份、昵称、招式、当前箱与箱内成员真值只进 trace；模型报告中已去除 evaluation。
+
+工作区有用户其他任务的预算改动。开始时记录 git rev-parse HEAD、git status --short、
+专用配置哈希；不要 reset、checkout、stash、清理现有产物或改任何已跟踪文件。
+不提交、不安装依赖、不改 prompt、起点、goal、冻结 plan 或 scorer 来提高通过率。
+本次允许真实模型调用；型号读取专用配置，不自行换模型。密钥只检查存在，不打印。
+
+前置（无模型）：
+PowerShell 中先设置 $env:PYTHONIOENCODING="utf-8"，避免解码文字输出触发 GBK 编码错误。
+1. 用 dataset.loader.load 和 scorer.RULES 核对版本：13 条，state 哈希全部正确，
+   check_id 全部登记，每条恰好一个 goal、tasks 为空。
+2. 运行下面离线测试：
+   .venv\Scripts\python.exe -m pytest tests/evals/agent_goal_run/test_mid_composition.py -q --basetemp=.tmp/mid_smoke_preflight_20261103
+   如目录已用过，换唯一后缀，不删除它。
+3. 确认当前进程没有要求复用外部 world/memory 服务的环境变量；若有，记录变量名，
+   仅在本次子进程环境中移除服务地址及评测控制 secret，让入口自动启动隔离评测服务。
+   不终止用户已有服务，不更改系统环境。不要打印 secret。
+4. 本次使用新进程、新输出根；不要拿本次格式读取旧实验的 trace。
+
+第一批：三个关键组合，各 1 次，重复并行度 1。
+实际 task 仍可能并发运行，入口的 --times-parallelism 只约束同一 task 的重复次数；
+如需严格控制资源，可按这三个 sample_id 逐个执行相同命令。
+
+.venv\Scripts\python.exe -m evals.agent_goal_run.run_eval --config evals/config_mid_composition.json --epoch 1 --times 1 --times-parallelism 1 --samples mid_buy_and_cure_poison mid_pc_deposit_then_capture mid_pc_change_box_withdraw_lead --output .tmp/mid_smoke_20261103/critical
+
+第一批无链路错误后，执行其余十条，各 1 次：
+
+.venv\Scripts\python.exe -m evals.agent_goal_run.run_eval --config evals/config_mid_composition.json --epoch 1 --times 1 --times-parallelism 1 --samples mid_capture_and_heal_party mid_hint_driven_purchase mid_sell_to_fund_purchase mid_switch_escape_heal mid_find_capture_name mid_read_sign_and_arrive mid_pc_withdraw_and_heal mid_clear_bag_and_buy mid_level_and_replace_move mid_level_and_keep_moves --output .tmp/mid_smoke_20261103/remaining
+
+输出目录如已存在，整体换一个唯一后缀，不覆盖或删除旧运行。
+时限读取专用配置（当前每次 1680 秒），同时保留实际生效的配置与 budget 快照；
+不要把 sample.max_steps 当作 mid 的运行预算。不要自行延长预算或无限重跑。
+
+停止与继续：
+- state/hash/预检失败、schema/trace 解析错误、服务启动失败、判据缺真值等链路错误：
+  保存完整 traceback 和最小证据，停止后续批次，不边跑边修。
+- 机械 fail、模型卡住或预算耗尽属于结果；若链路正常，记录后继续其余样本。
+- 机械 unjudgeable 单独归类为证据不足，不当作模型失败或成功；先诊断缺什么证据。
+
+每条需记录：
+- sample_id、run_id/branch、起点哈希、实际型号及 prompt registry/配置快照。
+- 模型自报与 termination，独立 mechanical outcome、各 checks、证据 UUID#采样序号。
+- 是否真的只有一个 episode；动态 task 目标表及调整经过，不要求固定 task 数。
+- act_call 数、内部采样/按键数（区分等待采样）、task 数、地图轨迹、耗时、token 与成本。
+- 初始及最终队伍身份/顺序、HP/异常、昵称/招式、金钱背包；PC 样本再列箱号和有关成员。
+
+重点核查：
+- M01：历史是否曾进中心；累计购买支出不能由出售收入抵扣。
+- M03：确实听到顾客线索后才买；知识种子中排除了 shop_purchase。
+- M04：先在商店出售取得资金，再实际买到两颗球；保护 ANTIDOTE 全程成立。
+- M06：昵称 ZHITAO 属于新捕获个体，不能给已有成员改名替代。
+- M09：确实丢弃 POTION 腾槽后购买，不能以已经持有球的堆叠绕过容量条件。
+- M10/M11：实际赢下起点战斗并触发学招，不接受只有终局招式表相同。
+- M12：先存 PIDGEY 腾位，才开始遭遇并捕获；不能先满队捕获自动送箱再倒腾。
+- M13：切到 3 号箱取出对应 PIDGEY，再调到首位；原有成员保留且界面收尾。
+- 模型输入不得出现 evaluation / mechanical_contract 中的隐藏真值。
+
+产出：在本次新输出根保存 report.md，逐条列结果与可定位证据，区分模型行为失败、
+起点/规则问题及基础设施问题。汇总 pass/fail/unjudgeable 数量，不能以任一次中途成功
+覆盖后续破坏，也不能只报剔除不可判后的成功率。不得用一次冒烟宣称记忆收益或全面覆盖。
+最后确认原有已跟踪文件没有因冒烟产生净改动。把报告路径和简短结果交回用户。
+```

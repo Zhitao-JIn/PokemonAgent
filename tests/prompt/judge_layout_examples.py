@@ -25,6 +25,7 @@ def reading(sequence: int) -> RamObservation:
         sequence=sequence,
         ram={
             "in_battle": False,
+            "evaluation": None,
             "covered": True,
             "text_source": "decode",
             "menu": {"current_item": 0, "max_item": 0, "top_x": 0},

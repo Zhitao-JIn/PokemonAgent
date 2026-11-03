@@ -360,6 +360,7 @@ def test_situation_smoke_uses_whitelisted_observation_and_ram_fields(layer: str)
         },
     )
     ram = RamReadout(
+        evaluation=None,
         in_battle=False,
         covered=True,
         text_source="decode",

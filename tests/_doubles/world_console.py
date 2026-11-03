@@ -48,6 +48,8 @@ class FakeConsole:
     def __init__(
         self, frames: list[ScreenText], *, map_id: int = 12, pos: PlaceInWorld | None = None
     ) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._frames = list(frames)
         self._i = 0
         self.memory = FakeMemory()
@@ -90,6 +92,8 @@ class StubConsole:
     """最小 WorldConsole 替身：可编程位移与店内状态。"""
 
     def __init__(self, *, walkable: set[tuple[int, int]] | None = None) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self.x, self.y = 15, 8
         self._walkable = walkable or set()
         self._facing = "south"

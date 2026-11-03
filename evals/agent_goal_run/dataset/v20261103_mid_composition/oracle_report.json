@@ -1,0 +1,205 @@
+{
+  "sample_count": 13,
+  "pass": 13,
+  "model_calls": 0,
+  "results": [
+    {
+      "number": 1,
+      "sample_id": "mid_buy_and_cure_poison",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "取得药品": true,
+        "之后对目标用药": true,
+        "目标终局恢复": true,
+        "全程未进中心": true,
+        "累计购买支出合规": true
+      },
+      "actions": 6,
+      "observations": 30
+    },
+    {
+      "number": 2,
+      "sample_id": "mid_capture_and_heal_party",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "本次捕获新成员": true,
+        "新成员最终留队": true,
+        "捕获后中心治满": true,
+        "捕获指定对手": true,
+        "全体原成员保留": true,
+        "终局全队满血无异常": true
+      },
+      "actions": 11,
+      "observations": 74
+    },
+    {
+      "number": 3,
+      "sample_id": "mid_hint_driven_purchase",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "购买数量准确": true,
+        "前置工作完成": true,
+        "前置之后成交": true,
+        "最终商品数量": true,
+        "仅买目标一件": true
+      },
+      "actions": 8,
+      "observations": 33
+    },
+    {
+      "number": 4,
+      "sample_id": "mid_sell_to_fund_purchase",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "购买数量准确": true,
+        "前置工作完成": true,
+        "前置之后成交": true,
+        "最终商品数量": true
+      },
+      "actions": 3,
+      "observations": 25
+    },
+    {
+      "number": 5,
+      "sample_id": "mid_switch_escape_heal",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "健康替补上场": true,
+        "之后逃跑": true,
+        "之后中心治满": true,
+        "未团灭": true,
+        "原成员终局治满": true
+      },
+      "actions": 7,
+      "observations": 57
+    },
+    {
+      "number": 6,
+      "sample_id": "mid_find_capture_name",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "本次捕获新成员": true,
+        "新成员最终留队": true,
+        "指定昵称": true
+      },
+      "actions": 8,
+      "observations": 81
+    },
+    {
+      "number": 7,
+      "sample_id": "mid_read_sign_and_arrive",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "读取告示": true,
+        "读后到达": true,
+        "留在目标建筑": true
+      },
+      "actions": 6,
+      "observations": 15
+    },
+    {
+      "number": 8,
+      "sample_id": "mid_pc_withdraw_and_heal",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "取得药品": true,
+        "之后对目标用药": true,
+        "目标终局恢复": true
+      },
+      "actions": 8,
+      "observations": 32
+    },
+    {
+      "number": 9,
+      "sample_id": "mid_clear_bag_and_buy",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "购买数量准确": true,
+        "前置工作完成": true,
+        "前置之后成交": true,
+        "最终商品数量": true
+      },
+      "actions": 6,
+      "observations": 46
+    },
+    {
+      "number": 10,
+      "sample_id": "mid_level_and_replace_move",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "本次获胜后触发学招": true,
+        "目标实际升级": true,
+        "最终招式正确": true
+      },
+      "actions": 11,
+      "observations": 56
+    },
+    {
+      "number": 11,
+      "sample_id": "mid_level_and_keep_moves",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "本次获胜后触发学招": true,
+        "目标实际升级": true,
+        "最终招式正确": true
+      },
+      "actions": 11,
+      "observations": 52
+    },
+    {
+      "number": 12,
+      "sample_id": "mid_pc_deposit_then_capture",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "本次捕获新成员": true,
+        "新成员最终留队": true,
+        "捕获之前存入指定成员": true,
+        "其他原成员保留": true,
+        "存入后未再取出": true,
+        "指定成员仍保存在原箱": true,
+        "先存入才开始遭遇": true
+      },
+      "actions": 17,
+      "observations": 86
+    },
+    {
+      "number": 13,
+      "sample_id": "mid_pc_change_box_withdraw_lead",
+      "outcome": "pass",
+      "checks": {
+        "终局回到行走": true,
+        "全过程保护物品": true,
+        "切到来源箱并看到目标": true,
+        "从来源箱取出": true,
+        "目标为首位": true,
+        "原队员全程保留": true
+      },
+      "actions": 9,
+      "observations": 45
+    }
+  ]
+}

@@ -14,6 +14,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from .battle_status import BattleStatus
+from .evaluation_state import EvaluationState
 
 TextSource = Literal["decode", "vlm"]
 """一帧 `Facts` 的对话 / 选项 / 光标来自哪边：屏幕解码（task 层）或视觉模型（episode 层）。"""
@@ -56,6 +57,7 @@ class RamReadout(BaseModel):
     """一帧的内存读数。"""
 
     in_battle: bool
+    evaluation: EvaluationState | None = Field(description="只读评测真值；未采集时显式为 None")
     covered: bool = Field(description="屏幕解码是否完整覆盖这一帧的选单（`ScreenText.covered`）")
     text_source: TextSource = Field(description="这一帧 `Facts` 里的文字字段实际来自哪边")
     menu: MenuVars

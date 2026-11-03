@@ -2,7 +2,19 @@
 
 from __future__ import annotations
 
-from . import battle, catch, center, dialog, long, mid, movement, recovery, script_sequences, shop
+from . import (
+    battle,
+    catch,
+    center,
+    dialog,
+    long,
+    mid,
+    mid_composition,
+    movement,
+    recovery,
+    script_sequences,
+    shop,
+)
 
 __all__ = [
     "battle",
@@ -11,6 +23,7 @@ __all__ = [
     "dialog",
     "long",
     "mid",
+    "mid_composition",
     "movement",
     "recovery",
     "script_sequences",

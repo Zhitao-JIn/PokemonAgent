@@ -53,6 +53,7 @@ def observation(scene: TaskScene = TaskScene.NAMING) -> FrameObservation:
 
 def ram_readout() -> RamReadout:
     return RamReadout(
+        evaluation=None,
         in_battle=False,
         covered=True,
         text_source="decode",

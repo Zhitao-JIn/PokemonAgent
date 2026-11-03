@@ -25,10 +25,48 @@ POTION = 20
 PARCEL = 70
 
 
+def _validate_composition_start(
+    sample: EvalSample,
+    ram: RamReadout | None,
+    observation: FrameObservation | None,
+) -> None:
+    """核新组合样本的冻结真值；缺读数或差异必须阻止执行。"""
+    expected = sample.mechanical_contract
+    assert expected is not None
+    if ram is None or ram.evaluation is None or observation is None or observation.place is None:
+        raise DatasetError(f"{sample.sample_id}：起点缺完整评测真值")
+    state = ram.evaluation
+    mismatch = [
+        field
+        for field in ("party", "box_number", "box", "pc_items", "battle_kind")
+        if getattr(state, field) != getattr(expected.initial, field)
+    ]
+    if (
+        ram.money != expected.money
+        or {item.item_id: item.quantity for item in ram.bag} != expected.bag
+    ):
+        mismatch.append("money/bag")
+    if observation.place.map_id != expected.map_id or observation.scene.value != expected.scene:
+        mismatch.append("map/scene")
+    if mismatch:
+        raise DatasetError(f"{sample.sample_id}：冻结起点不符：{mismatch}")
+
+
 def validate_start(
     sample: EvalSample, ram: RamReadout | None, observation: FrameObservation | None = None
 ) -> None:
     """拒绝不满足样本起点契约的真实世界状态。"""
+    if sample.mechanical_contract is not None:
+        _validate_composition_start(sample, ram, observation)
+    _validate_local_start(sample, ram, observation)
+    _validate_treatment_start(sample, ram, observation)
+    _validate_route_start(sample, ram, observation)
+
+
+def _validate_local_start(
+    sample: EvalSample, ram: RamReadout | None, observation: FrameObservation | None
+) -> None:
+    """核本组起点的固定前提，不合格时显式抛出 DatasetError。"""
     check_id = sample.check_id
     place = observation.place if observation is not None else None
     if check_id == "party_healed" and (
@@ -53,6 +91,14 @@ def validate_start(
         or any(mon.hp <= 0 for mon in ram.party)
     ):
         raise DatasetError(f"{sample.sample_id}：步行起点须在地图 1 行走，且队伍两只全员存活")
+
+
+def _validate_treatment_start(
+    sample: EvalSample, ram: RamReadout | None, observation: FrameObservation | None
+) -> None:
+    """核本组起点的固定前提，不合格时显式抛出 DatasetError。"""
+    check_id = sample.check_id
+    place = observation.place if observation is not None else None
     if check_id == "heal_buy_return" and (
         ram is None
         or observation is None
@@ -82,6 +128,14 @@ def validate_start(
             or _quantity(ram, POKE_BALL) < 1
         ):
             raise DatasetError(f"{sample.sample_id}：抓捕起点须为野生战斗，己方受伤读数一致且有球")
+
+
+def _validate_route_start(
+    sample: EvalSample, ram: RamReadout | None, observation: FrameObservation | None
+) -> None:
+    """核本组起点的固定前提，不合格时显式抛出 DatasetError。"""
+    check_id = sample.check_id
+    place = observation.place if observation is not None else None
     if check_id == "customer_hint_purchase" and (
         ram is None
         or place is None

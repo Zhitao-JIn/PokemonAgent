@@ -87,6 +87,7 @@ def capture(tmp_path: Path) -> CaptureRow:
     ram = RamReadout.model_validate(
         {
             "in_battle": False,
+            "evaluation": None,
             "covered": True,
             "text_source": "decode",
             "menu": {"current_item": 0, "max_item": 0, "top_x": 0},

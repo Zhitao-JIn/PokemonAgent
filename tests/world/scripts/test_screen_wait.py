@@ -20,6 +20,8 @@ class PollingConsole:
     """按 tick 顺序返回合成屏幕与战斗分类的 WorldConsole。"""
 
     def __init__(self, frames: list[tuple[str, bool]]) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self.frames = frames
         self.index = 0
         self.waited = 0

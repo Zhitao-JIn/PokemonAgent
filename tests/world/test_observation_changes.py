@@ -11,7 +11,7 @@ def observation(step: int, **updates: object) -> StepObservation:
         "facing": "north",
         "scene": "walk",
         "overlay": "none",
-        "ram": {"in_battle": False, "money": 100, "bag": [], "party": []},
+        "ram": {"evaluation": None, "in_battle": False, "money": 100, "bag": [], "party": []},
     }
     values.update(updates)
     return StepObservation.model_validate(values)
@@ -27,6 +27,7 @@ def test_all_mechanical_changes_keep_step_place_and_object() -> None:
         scene="dialog",
         overlay="dialog",
         ram={
+            "evaluation": None,
             "in_battle": False,
             "money": 50,
             "bag": [{"item_id": 20, "quantity": 1}],
@@ -73,7 +74,7 @@ def test_unsettled_text_is_suppressed_but_other_changes_are_kept() -> None:
         dialog_text="Half tex",
         place={"map_id": 2, "x": 4, "y": 4},
         scene="dialog",
-        ram={"in_battle": False, "money": 200, "bag": [], "party": []},
+        ram={"evaluation": None, "in_battle": False, "money": 200, "bag": [], "party": []},
     )
 
     result = changes(before, after)

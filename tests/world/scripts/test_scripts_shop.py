@@ -34,6 +34,8 @@ class ShopConsole:
         scene: str = "shop_items",
         inner_mode: str = "ok",
     ) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._map_id = map_id
         self._money = money
         self._bag = dict(bag or {})

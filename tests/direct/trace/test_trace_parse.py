@@ -92,6 +92,7 @@ def test_every_modelled_account_of_a_whole_run_parses_into_its_model(tmp_path) -
 
 def test_a_sense_frame_with_a_ram_readout_round_trips(tmp_path) -> None:
     ram = RamReadout(
+        evaluation=None,
         in_battle=True,
         covered=True,
         text_source="decode",

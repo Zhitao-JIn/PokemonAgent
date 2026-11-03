@@ -1,0 +1,67 @@
+[
+  {
+    "path": "M01.jsonl.gz",
+    "sha256": "18a5067fb50ee27ba603e92fa420c2e1fc4e9b73359ec2dcdd78cbd02ee3adfd",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M02.jsonl.gz",
+    "sha256": "55d68406e2bb4473127f0df837e327468e38fe90bf4dd5537ee6032fac185dfd",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M03.jsonl.gz",
+    "sha256": "5aadf4fc9cd10c2a33df639800ad03fde9acc61c5338c593833de736313fabf1",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M04.jsonl.gz",
+    "sha256": "596e7fce37ec0832c9135ce40d6a9b7416859aa96c54cfc85de1e146b285f87c",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M05.jsonl.gz",
+    "sha256": "e78845440ef5ece2ef22f708b12c17a4d3db746925cd1c5640f5a84a37646e61",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M06.jsonl.gz",
+    "sha256": "dacac124a9e1081fd446590f8ed7d0c5625a5fb909eac1f50406083a7e3f8996",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M07.jsonl.gz",
+    "sha256": "fbc1c994312cec9f332538089c6ffe40c1e833161c797ec47b34386ea208dd38",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M08.jsonl.gz",
+    "sha256": "dca041820cf46b847ffc50a3e3b0664fa5c83c362c56016c0ccbf38b84b8098f",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M09.jsonl.gz",
+    "sha256": "df6f65c9d338db0239a765df02ad62b7067a243ec43853347756c2504f68dcc1",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M10.jsonl.gz",
+    "sha256": "568c9d57ab1a5553e91b8108b4803e6e78030869dd980154f1540f7edf46ba1a",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M11.jsonl.gz",
+    "sha256": "c2038a23948b54a3de86963811c7d9160a18268bfb77b70bc2d94adfb8c43ce5",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M12.jsonl.gz",
+    "sha256": "8dbb2dd858066f573d35f2ed053a17e40da3c103a6ac25874d25439f8d46c0e2",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  },
+  {
+    "path": "M13.jsonl.gz",
+    "sha256": "d05849b7c297ebd8e6a62b70bd441f7f5f932feb01698a20a1c8f878dddeb781",
+    "source": "真实模拟器，无模型 oracle；按原样保留全部端点与逐键观察"
+  }
+]

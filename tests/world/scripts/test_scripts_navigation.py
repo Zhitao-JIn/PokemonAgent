@@ -43,6 +43,8 @@ class NavConsole:
         warp_on: set[str] | None = None,
         blocked_dirs: set[str] | None = None,
     ) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._walkable = set(walkable)
         self.x, self.y = start
         self._map_id = map_id
@@ -412,6 +414,8 @@ class HealConsole:
         start: tuple[int, int],
         map_id: int = 41,
     ) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._walkable = set(walkable)
         self.x, self.y = start
         self._map_id = map_id

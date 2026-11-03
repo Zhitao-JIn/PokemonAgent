@@ -28,6 +28,8 @@ class DialogConsole:
     """
 
     def __init__(self, script: list[dict[str, Any]], *, map_id: int = MAP) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._script = script
         self.presses = 0
         self._map_id = map_id
@@ -85,6 +87,8 @@ class SceneConsole:
     """场合序列：每 tick 推进一步；`scene()` 取当前阶段（wait_until_scene 用）。"""
 
     def __init__(self, scenes: list[str], *, map_id: int = MAP) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._scenes = scenes
         self._i = 0
         self.ticked_frames: list[int] = []
@@ -213,15 +217,16 @@ def test_advance_dialog_observations_keep_repeated_frames() -> None:
 # ---- wait_until_scene（附录 A #15）----
 
 
-def test_wait_until_scene_report_has_no_observations() -> None:
-    """已不在 transition 时立即成功，且不按键也不记录逐键观察。"""
+def test_wait_until_scene_records_a_read_only_endpoint_without_pressing_keys() -> None:
+    """已稳定时立即成功，保留一条只读采样且不推进帧。"""
     console = SceneConsole(["walk", "walk"])
     res = wait_until_scene(console, timeout_s=5.0)
 
     assert res.ok
     assert res.data["waited_frames"] == 0
     assert res.data["scene"] == "walk"
-    assert res.observations == []
+    assert len(res.observations) == 1
+    assert res.observations[0].settled
     assert "dialog" not in vars(res)
 
 

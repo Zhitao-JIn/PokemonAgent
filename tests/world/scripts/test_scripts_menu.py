@@ -29,6 +29,8 @@ class MenuConsole:
     """
 
     def __init__(self, *, select_works: bool = True) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._scene = "walk"
         self._cursor_idx = 0
         self._select_works = select_works

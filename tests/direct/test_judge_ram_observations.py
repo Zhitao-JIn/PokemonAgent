@@ -48,6 +48,7 @@ def _reading() -> RamObservation:
         observed_at=100.0,
         sequence=4,
         ram={
+            "evaluation": None,
             "in_battle": False,
             "covered": True,
             "text_source": "decode",

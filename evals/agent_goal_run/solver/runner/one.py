@@ -47,7 +47,7 @@ def loop_overrides(sample: EvalSample) -> dict[str, bool]:
     if sample.tier == "long":
         return {}
     if sample.tier == "mid":
-        return {"eval_freeze_run_plan": True}
+        return {"eval_freeze_run_plan": True, "eval_freeze_episode_plan": False}
     return {"eval_freeze_run_plan": True, "eval_freeze_episode_plan": True}
 
 
@@ -120,7 +120,7 @@ def run_one(
         stage = "start_state"
         state_path = DATASET_DIR / sample.dataset_version / sample.start.source_state
         game.use_start_state(state_path)
-        if sample.check_id in PREFLIGHT_CHECK_IDS:
+        if sample.check_id in PREFLIGHT_CHECK_IDS or sample.mechanical_contract is not None:
             stage = "preflight_reset"
             game.reset()
             stage = "preflight_perceive"

@@ -62,6 +62,7 @@ def frame(x: int = 1, *, map_id: int = 1, text: str = "", facing: str = "north")
             place=PlaceInWorld(map_id=map_id, x=x, y=1),
             facts=Facts(map_id=map_id, facing=facing, dialog_text=text),
             ram=RamReadout(
+                evaluation=None,
                 in_battle=False,
                 covered=True,
                 text_source="decode",

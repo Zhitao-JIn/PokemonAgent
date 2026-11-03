@@ -134,7 +134,7 @@ def test_the_mid_tier_freezes_the_goal_table(tmp_path, monkeypatch) -> None:
     ]
     assert [goal.max_steps for goal in call["goals"]] == [3, 3]
     assert call["eval_frozen_subgoals"] is None, "mid 不冻结 task 表"
-    assert overlay["loop"] == {"eval_freeze_run_plan": True}
+    assert overlay["loop"] == {"eval_freeze_run_plan": True, "eval_freeze_episode_plan": False}
 
 
 def test_the_short_tier_freezes_both_layers(tmp_path, monkeypatch) -> None:

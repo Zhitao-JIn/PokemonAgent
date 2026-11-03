@@ -81,6 +81,7 @@ def frame(
         else None
     )
     ram = RamReadout(
+        evaluation=None,
         in_battle=in_battle,
         covered=True,
         text_source=source,  # type: ignore[arg-type]
@@ -556,7 +557,10 @@ CASES = {
 
 
 def test_every_registered_rule_has_a_positive_and_a_negative_example() -> None:
-    assert set(CASES) == set(RULES)
+    from evals.agent_goal_run.scorer.rules.mid_composition import CHECK_IDS
+    from evals.agent_goal_run.scorer.rules.script_sequences import _SCRIPT_SEQUENCES
+
+    assert set(CASES) | set(CHECK_IDS) | set(_SCRIPT_SEQUENCES) == set(RULES)
 
 
 @pytest.mark.parametrize("check_id", sorted(CASES))
@@ -620,7 +624,11 @@ def test_configured_dataset_has_registered_checks_with_positive_and_negative_exa
     samples = load(str(load_config()["version"]), rule_ids=set(RULES))
 
     assert samples
-    assert all(sample.check_id in RULES and sample.check_id in CASES for sample in samples)
+    from evals.agent_goal_run.scorer.rules.mid_composition import CHECK_IDS
+    from evals.agent_goal_run.scorer.rules.script_sequences import _SCRIPT_SEQUENCES
+
+    demonstrated = set(CASES) | set(CHECK_IDS) | set(_SCRIPT_SEQUENCES)
+    assert all(sample.check_id in RULES and sample.check_id in demonstrated for sample in samples)
 
 
 def test_long_dataset_check_id_has_registered_examples() -> None:

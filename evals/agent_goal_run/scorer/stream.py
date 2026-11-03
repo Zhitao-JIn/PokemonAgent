@@ -29,7 +29,11 @@ def _of_run(events: list[TraceEvent], run_id: str) -> list[ParsedEvent]:
 
     前置条件：`events` 已按 `(ts, uuid)` 升序（`TraceToolPort.read_events` 的后置条件）。
     """
-    return [p for p in (parse(e) for e in events) if p.meta.run_id == run_id]
+    return [
+        p
+        for p in (parse(e) for e in sorted(events, key=lambda e: (e.ended_at, e.seq)))
+        if p.meta.run_id == run_id
+    ]
 
 
 def _event_matches(event: TraceEvent, run_id: str, branch: str) -> bool:

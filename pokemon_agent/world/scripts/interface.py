@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Protocol
 
 from ..interface import Memory, PlaceInWorld, ScreenText, TerrainMap
+from ..interface.domain.step_observation import StepObservation
 
 if TYPE_CHECKING:
     from .control_flow import ScriptResult
@@ -15,6 +16,8 @@ class WorldConsole(Protocol):
 
     memory: Memory
     rom: bytes
+    step_observations: list[StepObservation]
+    script_depth: int
 
     def press(self, key: str) -> None:
         """按下并按住一小会儿（松开在之后的帧里发生）。"""

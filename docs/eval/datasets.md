@@ -1,5 +1,8 @@
 # 评测数据集清单（agent_goal_run）
 
+> 2026-11-03：新增 `v20261103_mid_composition`，13 条单 episode 连贯组合；冻结起点、机械契约、全历史 scorer 与真实模拟器 oracle 已验证。详见 [版本覆盖与起点](../../evals/agent_goal_run/dataset/v20261103_mid_composition/coverage.md) 和 [模型冒烟交接](mid_tasks/smoke_handoff_20261103.md)。下方旧版本表保留历史记录，不作为新中期版本清单。
+
+
 > 位置：`evals/agent_goal_run/dataset/`。现行版本只有三个；退役的旧版本（`v1`、`v2`、`v20261021_corrected`、`v20261021_current_state`、`v20261021_merged_583`、`v20261021_retest4`）已由 686 整理并删除，内容保存在 git tag `archive/eval-datasets-before-tidy-20261028`（取回：`git show <tag>:<路径>` 或 `git checkout <tag> -- <路径>`）。
 > 默认运行版本由 `evals/config.json` 的 `version` 指定（整理后为 `v20261028_short_frozen`）；`loader` 的三个函数不再有默认版本，必须显式传。
 > 三档的性质、冻结与分层的关系、规划器条件的用法见 `docs/eval/tiers.md`（以它为准）；长期任务的设计见 `docs/eval/long_tasks/intent.md`。

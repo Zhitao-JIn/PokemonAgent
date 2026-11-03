@@ -22,6 +22,7 @@ from pokemon_agent.schemas.memory import ActMemory
 
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
+from .model_report import model_report
 
 
 def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
@@ -49,23 +50,7 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
         "step": state.step + 1,
     }
     if state.action.script is not None:
-        report = resp.report or {}
-        structured = report.get("structuredContent") or {}
-        data = structured.get("data", {}) if isinstance(structured, dict) else {}
-        deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
-                kind=TraceKind.ACT_CALL, meta=meta, action=state.action, report=report
-            )
-        )
-        return {
-            "step": state.step + 1,
-            "last_report": report,
-            "last_outcome": ActMemory.CallToolResult.model_validate(report),
-            "last_observations": [
-                ActMemory.Observation.StepObs.model_validate(item)
-                for item in data.get("observations", [])
-            ],
-        }
+        return _script_result(state, deps, resp.report or {}, meta)
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(kind=TraceKind.ACT_CALL, meta=meta, action=state.action)
     )
@@ -78,3 +63,27 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
 
 
 __all__ = ["act"]
+
+
+def _script_result(
+    state: TaskState, deps: TaskRuntime, report: dict[str, Any], meta: dict[str, str | int]
+) -> dict[str, Any]:
+    """完整报告先记 trace，再将可见投影交给后续决策与记忆。"""
+    assert state.action is not None
+    structured = report.get("structuredContent") or {}
+    data = structured.get("data", {}) if isinstance(structured, dict) else {}
+    deps.trace.append(
+        FromHarnessToTraceToolAppendReq(
+            kind=TraceKind.ACT_CALL, meta=meta, action=state.action, report=report
+        )
+    )
+    visible_report = model_report(report)
+    return {
+        "step": state.step + 1,
+        "last_report": visible_report,
+        "last_outcome": ActMemory.CallToolResult.model_validate(visible_report),
+        "last_observations": [
+            ActMemory.Observation.StepObs.model_validate(item)
+            for item in data.get("observations", [])
+        ],
+    }

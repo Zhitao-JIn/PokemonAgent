@@ -70,6 +70,8 @@ class _FakeWorldConsole:
     """step tool 用合成 WorldConsole，记录逐键等待且不启动模拟器。"""
 
     def __init__(self, world: _FakeWorld) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         from _doubles.world_console import FakeMemory
 
         self.world = world

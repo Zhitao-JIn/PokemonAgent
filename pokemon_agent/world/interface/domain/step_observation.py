@@ -5,6 +5,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from .battle_status import BattleStatus
+from .evaluation_state import EvaluationState
 from .facts import Facts
 from .place_in_world import PlaceInWorld
 from .ram_readout import BagItem, PartyMon
@@ -15,6 +16,7 @@ class RamState(BaseModel):
     """从 RamReadout 摘出的游戏状态，不携带菜单变量与解码诊断。"""
 
     in_battle: bool
+    evaluation: EvaluationState | None
     money: int
     bag: list[BagItem]
     party: list[PartyMon]
@@ -28,7 +30,7 @@ class FacingObject(BaseModel):
 
 
 class StepObservation(BaseModel):
-    """一次脚本内按键后的快照；step 从 1 起按本次 ScriptRun 的按键顺序编号。"""
+    """脚本内按键或等待采样的快照；step 从 1 起按实际采样顺序编号。"""
 
     step: int = Field(ge=0)
     place: PlaceInWorld

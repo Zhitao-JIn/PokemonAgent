@@ -23,6 +23,7 @@ def test_situation_includes_whitelisted_fields_and_omits_coordinates_and_other_d
         },
     )
     ram = RamReadout(
+        evaluation=None,
         in_battle=False,
         covered=True,
         text_source="decode",

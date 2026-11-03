@@ -69,6 +69,7 @@ def wait_until_scene(console: WorldConsole, timeout_s: int = 10) -> ScriptResult
     )
     waited = 0
     current_scene = console.scene()
+    run.observe(settled=current_scene != _TRANSITION)
     if current_scene != _TRANSITION:
         return run.finish(
             ok=True,
@@ -80,6 +81,7 @@ def wait_until_scene(console: WorldConsole, timeout_s: int = 10) -> ScriptResult
         console.tick(tick_frames)
         waited += tick_frames
         current_scene = console.scene()
+        run.observe(settled=current_scene != _TRANSITION)
         if current_scene != _TRANSITION:
             return run.finish(
                 ok=True,

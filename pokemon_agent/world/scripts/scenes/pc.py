@@ -12,19 +12,12 @@
 from __future__ import annotations
 
 from ...interface import (
-    ActionEntry,
-    BagEntry,
-    BoxEntry,
-    Memory,
-    PcView,
-    ScreenText,
     ScriptParam,
     TaskScene,
 )
 from ...items import item_id, item_name, item_price
 from ...moves import fold
-from ...ram import NAME_LENGTH
-from ..definitions import Check, Execute, ScriptDefinition
+from ..definitions import ScriptDefinition
 from ..engine import Abort, ScriptRun
 from ..execution_types import ScriptReason
 from .common import (
@@ -35,85 +28,29 @@ from .common import (
     bag_index,
     choose,
     find_mon,
-    nick,
     party,
     pick_mon,
     pick_row,
     set_quantity,
     unknown_mon,
 )
-from .policy import menu_policy
+from .pc_definition import _def
+from .pc_readout import (
+    BAG_CAPACITY,
+    BOX_CAPACITY,
+    BOX_NUM_MASK,
+    PARTY_CAPACITY,
+    PC_ITEM_CAPACITY,
+    W_CURRENT_BOX_NUM,
+    _box,
+    _pc_count,
+    _pc_items,
+    pc_view,
+)
+from .pc_steps import _back_to, _list_open, _open
 
-W_NUM_BOX_ITEMS = 0xD53A
-PC_ITEM_CAPACITY = 50
-BAG_CAPACITY = 20
-W_BOX_COUNT = 0xDA80
-W_BOX_MONS = 0xDA96
-BOX_MON_SIZE = 33
-BOX_MON_LEVEL = 3
-W_BOX_MON_NICKS = 0xDE06
-BOX_CAPACITY = 20
-W_CURRENT_BOX_NUM = 0xD5A0
-BOX_NUM_MASK = 0x7F
-PARTY_CAPACITY = 6
 ITEM_MENU = ("WITHDRAW ITEM", "DEPOSIT ITEM", "TOSS ITEM")
 BILL_MENU = ("WITHDRAW PKMN", "DEPOSIT PKMN", "RELEASE PKMN", "CHANGE BOX")
-
-
-def pc_view(mem: Memory) -> PcView:
-    """这一帧的 PC 视图。"""
-    return PcView(
-        items=[BagEntry(name=item_name(i), quantity=q) for i, q in _pc_items(mem)],
-        bag=bag(mem),
-        box=_box(mem),
-        box_number=(mem[W_CURRENT_BOX_NUM] & BOX_NUM_MASK) + 1,
-        party=party(mem),
-    )
-
-
-def _pc_items(mem: Memory) -> list[tuple[int, int]]:
-    items: list[tuple[int, int]] = []
-    for i in range(min(mem[W_NUM_BOX_ITEMS], PC_ITEM_CAPACITY)):
-        item = mem[W_NUM_BOX_ITEMS + 1 + 2 * i]
-        if item == 0xFF:
-            break
-        items.append((item, mem[W_NUM_BOX_ITEMS + 2 + 2 * i]))
-    return items
-
-
-def _pc_count(mem: Memory, item: int) -> int:
-    return sum(q for i, q in _pc_items(mem) if i == item)
-
-
-def _box(mem: Memory) -> list[BoxEntry]:
-    return [
-        BoxEntry(
-            name=nick(mem, W_BOX_MON_NICKS + i * NAME_LENGTH),
-            level=mem[W_BOX_MONS + i * BOX_MON_SIZE + BOX_MON_LEVEL],
-        )
-        for i in range(min(mem[W_BOX_COUNT], BOX_CAPACITY))
-    ]
-
-
-# ---- 共用步骤 ----
-
-
-def _open(run: ScriptRun, which: int, menu: tuple[str, ...]) -> None:
-    """主菜单选第 `which` 台 PC，推完 "Accessed …"，等它的菜单出现。"""
-    choose(run, run.screen().options[which])
-    run.wait_for(
-        lambda t: menu[0] in t.options,
-        expect=f"{menu[0]} 菜单出现",
-        advance=lambda t: bool(t.dialog_text) and menu[0] not in t.options,
-    )
-
-
-def _back_to(menu_option: str):  # noqa: ANN202
-    return lambda t: menu_option in t.options and t.has_cursor
-
-
-def _list_open(text: ScreenText) -> bool:
-    return text.has_cursor and "CANCEL" in text.options and not text.quantity_box
 
 
 # ---- 道具 ----
@@ -319,23 +256,6 @@ def _execute_log_off(run: ScriptRun, args: dict[str, str | int]) -> str:
 _ITEM = ScriptParam(name="item", type="str", description="道具名，照视图里的写")
 _QTY = ScriptParam(name="quantity", type="int", description="数量")
 _MON = ScriptParam(name="pokemon", type="str", description="宝可梦昵称，照视图里的写")
-
-
-def _def(
-    name: str,
-    params: list[ScriptParam],
-    description: str,
-    check: Check,
-    execute: Execute,
-    rewind: bool = True,
-) -> ScriptDefinition:
-    return ScriptDefinition(
-        policy=menu_policy(rewind_after=rewind),
-        spec=ActionEntry(kind="script", name=name, params=params, description=description),
-        scene=TaskScene.PC,
-        check=check,
-        execute=execute,
-    )
 
 
 PC_SCRIPTS: dict[str, ScriptDefinition] = {

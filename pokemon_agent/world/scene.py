@@ -95,6 +95,8 @@ def _field_scene(text: ScreenText, mem: Memory) -> TaskScene:
     # 步骤 3：野外的接管
     if "─MONEY─" in screen:
         return TaskScene.SHOP_ITEMS
+    if text.has_cursor and has_battle_menu_frame(tiles) and _list_pointer(mem) == BAG_ITEMS:
+        return TaskScene.BAG
     start_frame = tiles[0][10] == 0x79 and tiles[15][10] == 0x7D
     if start_frame and empty_menu_frame(tiles, 2, 4, 12) and _list_pointer(mem) == BAG_ITEMS:
         return TaskScene.BAG
@@ -157,13 +159,27 @@ def at_start(text: ScreenText, scene: TaskScene) -> bool:
         TaskScene.NAMING: True,
         TaskScene.SHOP_ITEMS: {"BUY", "SELL", "QUIT"} <= set(options),
         TaskScene.PC: _pc_home(text),
-        TaskScene.BAG: not _party_list(screen) and ("CANCEL" in _words(screen) or "×" in screen),
+        TaskScene.BAG: not _party_list(screen)
+        and ("CANCEL" in _words(screen) or "×" in screen or _scrolling_bag_list(screen, options)),
         TaskScene.BATTLE_MENU: options == BATTLE_ACTIONS and text.cursor == "FIGHT",
         TaskScene.BATTLE_SWITCH: _party_list(screen),
         TaskScene.PARTY: _party_list(screen),
         TaskScene.LEARN_MOVE: options == ["YES", "NO"] and "room" in text.dialog_text,
     }
     return home[scene]
+
+
+def _scrolling_bag_list(screen: str, options: list[str]) -> bool:
+    """未滚到 CANCEL 的背包列表仍是初态；有 USE/TOSS 子菜单时不成立。"""
+    lines = screen.splitlines()
+    return (
+        len(lines) > 12
+        and len(lines[2]) > 4
+        and len(lines[12]) > 4
+        and lines[2][4] == "┌"
+        and lines[12][4] == "└"
+        and not {"USE", "TOSS"} & set(options)
+    )
 
 
 def _pc_home(text: ScreenText) -> bool:

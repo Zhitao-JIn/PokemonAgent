@@ -20,6 +20,7 @@ def frame(
         scene=TaskScene.WALK,
     )
     ram = RamReadout(
+        evaluation=None,
         in_battle=False,
         covered=True,
         text_source="decode",

@@ -76,6 +76,7 @@ def from_check_verdict(
         outcome=verdict.outcome,
         evidence=verdict.evidence,
         reason=verdict.reason,
+        detail=verdict.model_dump(exclude={"outcome", "reason", "evidence"}),
         sample_id=sample_id,
         epoch=epoch,
     )

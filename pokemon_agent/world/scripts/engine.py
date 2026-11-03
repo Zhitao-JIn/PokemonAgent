@@ -104,6 +104,11 @@ class ScriptRun:
                 settled=settled,
             )
         )
+        self.console.step_observations.append(self.observations[-1])
+
+    def observe(self, *, settled: bool) -> None:
+        """只读记录一次等待采样，不按键或推进帧；调用方声明是否已判稳。"""
+        self._observe(self.screen(), settled=settled)
 
     def press(self, key: str, *, settle: bool = True) -> bool:
         """按一键，返回是否位移；声明的中断以 Halt 报告。"""

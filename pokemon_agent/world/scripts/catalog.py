@@ -9,6 +9,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING
 
 from ..interface.domain import ActionEntry, ScriptParam, TaskScene
+from .capture import capture_script
 from .definitions import run_definition
 from .engine import ScriptResult
 from .flow import advance_dialog, wait_until_scene
@@ -275,6 +276,9 @@ def run_script_by_name(
     func = SCRIPT_FUNCS.get(name)
     assert func is not None, f"unknown script {name!r}"
     return func(console, **args)
+
+
+SCRIPT_FUNCS = {name: capture_script(function) for name, function in SCRIPT_FUNCS.items()}
 
 
 __all__ = [

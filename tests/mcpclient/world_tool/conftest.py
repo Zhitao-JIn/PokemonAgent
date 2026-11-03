@@ -62,6 +62,8 @@ class _FakeWorldConsole:
     """统一等待所需的合成控制台；每个 press 对应一个 MCP 原子按键。"""
 
     def __init__(self, world: _FakeWorld) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         from _doubles.world_console import FakeMemory
 
         self.world = world

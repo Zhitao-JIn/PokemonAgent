@@ -16,6 +16,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from .mid_contract import MidContract
+
 
 class SampleStart(BaseModel):
     """样本起点为版本目录内的原始 `.state` 文件及其内容哈希。"""
@@ -89,6 +91,9 @@ class EvalSample(BaseModel):
 
     sample_id: str = Field(
         description="与 episode_goal_id 同值（episode_start.episode_goal_id 就是它）"
+    )
+    mechanical_contract: MidContract | None = Field(
+        default=None, description="组合中期样本的冻结机械契约，仅供评测使用"
     )
     dataset_version: str
     granularity: Literal["task", "episode", "run"] = "run"

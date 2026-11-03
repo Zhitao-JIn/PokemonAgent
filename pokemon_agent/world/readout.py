@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 from .battle_status import read_battle_status, status_abbr, u16
+from .evaluation_readout import read_evaluation
 from .interface import (
     BagItem,
     DecodedText,
@@ -43,6 +44,7 @@ def read_readout(
     decoded = DecodedText(dialog_text=text.dialog_text, options=text.options, cursor=text.cursor)
     return RamReadout(
         in_battle=text.in_battle,
+        evaluation=read_evaluation(mem),
         covered=text.covered,
         text_source=text_source,
         menu=MenuVars(

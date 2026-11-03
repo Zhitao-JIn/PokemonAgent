@@ -37,6 +37,8 @@ class TalkConsole:
         vanish_at_press: int | None = None,
         idle_scene: str = "walk",
     ) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._blocked = set(npcs or set())
         self._walkable = walkable | (grass or set()) - self._blocked
         self._grass = grass or set()

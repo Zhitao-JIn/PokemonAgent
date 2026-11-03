@@ -10,6 +10,7 @@ import json
 from collections.abc import Sequence
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
+from evals.agent_goal_run.dataset.mid_contract import MID_COMPOSITION_CHECK_IDS
 from evals.agent_goal_run.dataset.schemas import EvalSample, Rubric
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import contained_file, read_models, version_directory
@@ -34,6 +35,8 @@ def validate_tiers(samples: Sequence[EvalSample]) -> None:
     """
     problems: list[str] = []
     for sample in samples:
+        if sample.check_id in MID_COMPOSITION_CHECK_IDS:
+            _validate_composition(sample)
         goals = sample.goals
         if sample.tier == "long":
             if goals:
@@ -60,6 +63,17 @@ def validate_tiers(samples: Sequence[EvalSample]) -> None:
             problems.append(f"{sample.sample_id}：initial_memory 只允许 long 档")
     if problems:
         raise DatasetError("\n".join(problems))
+
+
+def _validate_composition(sample: EvalSample) -> None:
+    """组合中期必须携带冻结机械真值，且只冻结一个与样本相同的完整目标。"""
+    if sample.mechanical_contract is None:
+        raise DatasetError(f"{sample.sample_id}：组合样本缺必填 mechanical_contract")
+    if sample.tier != "mid" or len(sample.goals) != 1:
+        raise DatasetError(f"{sample.sample_id}：组合样本必须是一个中期 episode")
+    goal = sample.goals[0]
+    if goal.tasks or goal.goal != sample.goal or goal.success_criteria != sample.success_criteria:
+        raise DatasetError(f"{sample.sample_id}：冻结目标与完整目标不符，或错误冻结了 task")
 
 
 def load_rubric(version: str) -> Rubric:

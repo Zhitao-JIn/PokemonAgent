@@ -27,6 +27,8 @@ class GridConsole:
         warp_at: set[tuple[int, int]] | None = None,
         npcs: set[tuple[int, int]] | None = None,
     ) -> None:
+        self.step_observations = []
+        self.script_depth = 0
         self._walkable = walkable | (grass or set())
         self._grass = grass or set()
         self._battle_at = battle_at or set()

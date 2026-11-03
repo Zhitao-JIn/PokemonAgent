@@ -79,7 +79,7 @@ def test_each_key_keeps_a_compact_snapshot_after_existing_stable_wait() -> None:
         assert observation.settled and observation.facing_object is None
         assert observation.place == console.pos() and observation.facing == "east"
         assert observation.ram is not None
-        assert observation.ram.model_dump() == {
+        assert observation.ram.model_dump(exclude={"evaluation"}) == {
             "in_battle": False,
             "money": 1234,
             "bag": [{"item_id": 20, "quantity": 2}],

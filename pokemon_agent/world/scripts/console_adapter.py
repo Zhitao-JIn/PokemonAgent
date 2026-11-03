@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from .engine import ScriptResult
 
 from ..interface import PlaceInWorld, ScreenText, TerrainMap
+from ..interface.domain.step_observation import StepObservation
 
 _INTERACTIVE = ("人", "招牌", "门", "物")
 
@@ -46,6 +47,8 @@ class WorldConsoleAdapter:
     def __init__(self, world: PyBoyWorld) -> None:
         self._w = world
         self._cached_text: ScreenText | None = None
+        self.step_observations: list[StepObservation] = []
+        self.script_depth: int = 0
 
     @property
     def memory(self) -> Any:  # noqa: ANN401 —— Memory 协议按字节下标读

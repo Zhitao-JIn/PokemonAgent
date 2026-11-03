@@ -12,6 +12,7 @@ def _event(index: int, *, run_id: str = "r", branch: str = "main", ram: bool = T
     """一份真实形状的账本读数，HP 随观测编号变化。"""
     payload = {
         "in_battle": False,
+        "evaluation": None,
         "covered": True,
         "text_source": "decode",
         "menu": {"current_item": 0, "max_item": 0, "top_x": 0},
