@@ -1,6 +1,6 @@
 # 测评契约
 
-目标评测按所选配置使用固定总时限：短期 240 秒、中期 1560 秒、长期 17400 秒，均包含 120 秒基础时间。worker 超时与总时限相同；harness 原有 60 秒收尾预留包含在总时限内。长期样本的动作上限仍取样本自身的 `max_steps`。
+目标评测按所选配置使用固定总时限：短期 360 秒、中期 1680 秒、长期 17520 秒，分别为 240+120、240+120×12、240+120×12×12 秒。worker 超时与总时限相同，完整时长都属于 run；harness 不再扣除收尾预留。长期样本的动作上限仍取样本自身的 `max_steps`。
 
 ## 2026-10-08 真值修补与地形适用范围
 
@@ -38,8 +38,8 @@ scene/screen/takeover 均覆盖 1045 帧；terrain 的 map_id/where/facing 各�
 
 run 级样本的机械结果读取同一 run、同一执行分支的全部帧，包含重规划生成新 goal_id 后执行的局；不再只取原始 goal_id 的局。状态型判据仍比较首末帧，事件型判据仍按各自规则查找，红线与模型评分不变。episode 等较小粒度保留原目标对应局的取帧范围。
 
-单样本 worker 的硬超时仍为 `evals/config.json` 的 600 秒。评测只在该文件的
-`budget` 段覆盖总量：运行时长 600 秒、最多三局、累计动作 60 次；task 把这段写成
+单样本 worker 的硬超时由根目录 `config.json` 所选 `eval.profiles.<profile>.budget.wall_clock_s` 决定。评测只在该 profile 的
+`budget` 段覆盖总量；task 把这段写成
 报告目录下的覆盖 JSON（`config-eval.json` 与每样本的 `config-sample.json`，格式见 `evals/common/overlay.py`），在
 `baseline_context.json` 记录路径与 SHA256，worker 把两份文件路径交给 `build_real(config=[…])`。分层预算与生产共用，生产默认最多 50 局、
 总时长和累计动作不限；连续失败护栏不能替代总量预算。
@@ -130,7 +130,7 @@ decode 的代码全部位于 `evals/decode/`：`dataset.py` 将帧转为用例�
 
 ## 模型与启动
 
-完整系统链路使用 `evals/config.json` 配置的各自型号，world 内存观测不调用模型。
+完整系统链路使用根目录 `config.json` 所选 eval profile 配置的各自型号，world 内存观测不调用模型。
 
 真实模型测试使用配置型号；三个 B 类任务的确定性指标不调用模型。
 

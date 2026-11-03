@@ -27,5 +27,5 @@ oracle_evidence/*.jsonl.gz 是完整的物理参考记录（无模型），不�
 学招起点、满队与满背包包含确定性 RAM 派生，来源、WRAM 差异与实际准备操作见 revision.json。
 同一起点不同调用节奏的捕获/遭遇具有确定性随机数相关性，不能把重复执行当作独立世界样本。
 
-统一配置为 evals/config_mid_composition.json；时限及动作预算以实际运行快照为准，max_steps 不覆盖 mid 运行预算。
+统一配置为根目录 `config.json` 的 `eval.profiles.mid_composition`；时限及动作预算以实际运行快照为准，max_steps 不覆盖 mid 运行预算。
 本版本只用于这一组连贯组合的验证，不宣称完整覆盖所有短期样本的精确对象、数量和停手边界。

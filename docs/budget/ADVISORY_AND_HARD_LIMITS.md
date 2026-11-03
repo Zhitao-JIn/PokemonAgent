@@ -11,12 +11,11 @@
 | 范围 | 单位 | 配置 | 计数 |
 | --- | --- | --- | --- |
 | run | episodes | max_episodes | 已派episode数 |
-| episode | tasks | episode_max_tasks | 已派task数 |
+| episode | tasks / planning rounds | episode_max_tasks | 已派task数与逻辑拆解轮数分别受此上限约束 |
 | task | actions | task_max_steps | 已执行ACT数 |
 | run | actions | max_total_actions | 跨局累计ACT数 |
-| run | seconds | wall_clock_s、reserve_s | 共享Deadline及收尾预留 |
+| run | seconds | wall_clock_s | 共享Deadline完整总时限 |
 | run | rounds | max_planning_rounds | 已用逻辑规划轮数 |
-| episode | rounds | max_decompositions | 已用逻辑拆解轮数 |
 
 ACT沿用当前harness口径：一次键动作或一次脚本调用计一次，不将脚本内物理按键展开。
 本次不修改脚本计数、停止原因词表、机械评分或DeepSeek费用保护。
@@ -27,7 +26,8 @@ run规划、episode拆解、task动作选择都接收`budget_context`。每项�
 建议remaining为0，不能据此停止。下层还收到派发时剩余的全局动作额度和共享时间余量。
 run没有父级建议，规划时另列每个下层episode/task的配置上限。
 
-`loop.episode_max_tasks_per_plan`与`loop.plan_max_new_goals`仍是单版新增建议量，
+`episode_max_tasks`同时限定一局最多派发的task数和最多使用的逻辑拆解轮数；两种计数各自计算，
+但共享同一配置值。`loop.episode_max_tasks_per_plan`与`loop.plan_max_new_goals`仍是单版新增建议量，
 不是整个执行的硬预算。拆解单版建议量还会参考配置剩余task数；已有待办不被静默裁剪。
 模型输出正整数budget的结构校验、解析重试和trace保持。人审修改引发的逻辑重规划轮次
 会更新预算素材，内部解析重试不额外消耗逻辑轮次。
