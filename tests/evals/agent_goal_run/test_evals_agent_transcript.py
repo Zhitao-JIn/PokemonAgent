@@ -20,7 +20,6 @@ from evals.agent_goal_run.scorer.task_scorer import e2e_scorer
 from evals.agent_goal_run.solver.record import TaskRunBundle
 from evals.agent_goal_run.solver.solver import run_one_solver
 from evals.agent_goal_run.solver.transcript import replay_into_transcript
-from evals.paths import REPO_ROOT
 from pokemon_agent.direct.trace.content import EventMeta, ModelCallContent, OtherContent
 from pokemon_agent.direct.trace.parse import ParsedEvent
 from pokemon_agent.schemas.harness import TraceEvent
@@ -169,7 +168,17 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
         finally:
             service_events.append(("exit",))
 
+    @contextmanager
+    def fake_memory(_options):
+        yield {"MCP_MEMORY_SERVER_URL": service_urls["MCP_MEMORY_SERVER_URL"]}
+
+    @contextmanager
+    def fake_shared_memory():
+        yield (service_urls["MCP_MEMORY_SERVER_URL"], "fake-secret")
+
     def subprocess_run(*args, **kwargs):
+        if args[0][0] == "taskkill":
+            return None
         assert all(kwargs["env"][key] == value for key, value in service_urls.items())
         if mode == "timeout":
             raise subprocess.TimeoutExpired("run-one", 1)
@@ -198,6 +207,14 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
         return raw_events
 
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
+    monkeypatch.setattr(
+        "evals.agent_goal_run.solver.solver.shared_memory_service",
+        fake_shared_memory,
+    )
+    monkeypatch.setattr(
+        "evals.agent_goal_run.solver.run_process.eval_memory_space",
+        fake_memory,
+    )
     monkeypatch.setattr(subprocess, "run", subprocess_run)
     monkeypatch.setattr(RunStream, "read_trace_events", read_events)
     monkeypatch.setattr(
@@ -234,8 +251,7 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
             "enter",
             {
                 "world": True,
-                "memory": True,
-                "knowledge_source": REPO_ROOT / "memory" / "knowledge_memory",
+                "memory": False,
                 "export_env": False,
             },
         ),

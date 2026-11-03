@@ -71,7 +71,7 @@ def test_later_overlays_win_and_lists_are_replaced_not_merged(tmp_path: Path) ->
 
 
 def test_the_digest_follows_the_effective_values_only(tmp_path: Path) -> None:
-    same = write(tmp_path, "same.json", {"budget": {"max_episodes": 10}})
+    same = write(tmp_path, "same.json", {"budget": {"max_episodes": 12}})
     other = write(tmp_path, "other.json", {"budget": {"max_episodes": 11}})
 
     assert load_config(same).sha256 == load_config().sha256
@@ -86,7 +86,7 @@ def test_the_digest_follows_the_effective_values_only(tmp_path: Path) -> None:
         {"budget": {"max_episodes": "3"}},
         {"budget": {"max_episodes": True}},
         {"budget": {"task_max_steps": 0}},
-        {"budget": {"wall_clock_s": 60}},
+        {"budget": {"wall_clock_s": 0}},
         {"budget": {"task_max_steps": 20}},
         {"review": {"mode": "human", "link_url": None}},
         {"review": {"layers": ["run", "run"]}},

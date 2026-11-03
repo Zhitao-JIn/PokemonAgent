@@ -2,7 +2,6 @@
 
 import copy
 import importlib
-import json
 from collections.abc import Callable
 from pathlib import Path
 from types import SimpleNamespace
@@ -146,7 +145,9 @@ def test_brain_tasks_assemble_without_a_test_text_key(
     module = importlib.import_module(module_name)
     configuration = copy.deepcopy(load_config())
     assert "test_text" not in configuration["evaluation_models"]
-    monkeypatch.setattr(module, "load_config", lambda: copy.deepcopy(configuration))
+    monkeypatch.setattr(
+        module, "load_config", lambda *_args, **_kwargs: copy.deepcopy(configuration)
+    )
     monkeypatch.setattr(module, "load_env_file", lambda: None)
     monkeypatch.setattr(module, solver_name, lambda model: [])
 
@@ -227,7 +228,9 @@ def assembly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Assembly:
         seen.append(grader)
         return real_factory(grader)
 
-    monkeypatch.setattr(module, "load_config", lambda: copy.deepcopy(configuration))
+    monkeypatch.setattr(
+        module, "load_config", lambda *_args, **_kwargs: copy.deepcopy(configuration)
+    )
     monkeypatch.setattr(module, "load_env_file", lambda: None)
     monkeypatch.setattr(setup, "llm_task_completion_scorer", capture)
 
@@ -236,7 +239,7 @@ def assembly(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> Assembly:
             samples=["knowledge_door_transition"],
             log_dir=str(tmp_path),
             transcript=False,
-            **({"grader_model": override} if override is not None else {}),
+            grader_model=override,
         )
 
     return configuration, seen, build

@@ -141,6 +141,8 @@ def test_run_eval_starts_one_dataset_eval_and_keeps_solver_parallelism(monkeypat
         run_eval,
         "_arguments",
         lambda _: Namespace(
+            config=str(run_eval.CONFIG_PATH),
+            profile=None,
             output=str(tmp_path),
             version="v20261101_short_frozen",
             split="val",
@@ -149,6 +151,7 @@ def test_run_eval_starts_one_dataset_eval_and_keeps_solver_parallelism(monkeypat
             trace_backend="local",
             prompt_registry=None,
             times_parallelism=3,
+            times=None,
             epoch=1,
         ),
     )

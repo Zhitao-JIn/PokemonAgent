@@ -148,6 +148,7 @@ def test_an_empty_prompt_is_accepted_at_the_envelope_layer() -> None:
             LlmCompleteResp(text="x"),
             {
                 "text",
+                "reasoning_content",
                 "prompt_tokens",
                 "completion_tokens",
                 "cached_tokens",

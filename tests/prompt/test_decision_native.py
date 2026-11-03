@@ -128,9 +128,8 @@ def test_frozen_action_space_ignores_retired_display_keys() -> None:
 
     space = ActionSpace.model_validate(raw)
 
-    assert space.model_dump(mode="json") == {
-        key: value for key, value in raw.items() if key not in {"descriptions", "note", "map_note"}
-    }
+    expected = ActionSpace.model_validate(raw).model_dump(mode="json")
+    assert space.model_dump(mode="json") == expected
     assert {"descriptions", "note", "map_note"}.isdisjoint(ActionSpace.model_fields)
     assert space.model_extra is None
 

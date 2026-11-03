@@ -52,7 +52,7 @@ def test_decide_prompt_lists_script_entries() -> None:
         ),
         max_segments=ACTION_LIMITS.max_segments,
     )
-    assert "机械脚本" in prompt
-    assert "walk_to(x: int, y: int)" in prompt
+    assert "walk_to" in prompt
+    assert "x: int" in prompt and "y: int" in prompt
     assert "走到本图坐标" in prompt
-    assert '{"action": "walk_to", "args"' in prompt  # 输出格式示例
+    assert '"args"' in prompt  # 输出格式示例

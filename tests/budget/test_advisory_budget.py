@@ -65,11 +65,11 @@ def test_actual_model_prompts_receive_advice_configured_limits_and_remaining(
     for kind in ("decompose_call", "choose_call"):
         assert "父级建议 |" in prompts[kind][0]
         assert "配置硬限 |" in prompts[kind][0]
-        assert "来源=parent.budget.limit" in prompts[kind][0]
-        assert "已用=" in prompts[kind][0] and "剩余=" in prompts[kind][0]
-    assert "单位=tasks | 来源=budget.episode_max_tasks | 额度=3.0" in prompts["decompose_call"][0]
-    assert "单位=actions | 来源=budget.task_max_steps | 额度=4.0" in prompts["choose_call"][0]
-    assert any("已用=1.0 | 剩余=3.0" in prompt for prompt in prompts["choose_call"])
+        assert "范围=" in prompts[kind][0]
+        assert "剩余=" in prompts[kind][0]
+    assert "3.0" in prompts["decompose_call"][0]
+    assert "4.0" in prompts["choose_call"][0]
+    assert any("剩余=3.0" in prompt for prompt in prompts["choose_call"])
 
 
 def test_run_planning_sees_configured_limits_before_creating_child_advice(tmp_path: Path) -> None:

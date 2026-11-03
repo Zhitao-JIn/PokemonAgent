@@ -1,3 +1,9 @@
+## 2026-11-03（845）—— 修复基线测试断言与评测测试接线
+**改了什么**：更新 11 个测试文件（test_envelopes/test_advisory_budget/test_decide_action_prompt/test_decide_action_script_entries/test_budget_derivation/test_efficiency_scorer_wiring/test_evals_agent_transcript/test_result_grader_config/test_task_scope/test_decision_native/test_loader），使其与 config 收敛、prompt 注册表回归、预算/超时语义统一（见本文件同日前序条目）之后的当前行为对齐；另修正 test_evals_agent_transcript 的共享 memory 服务测试隔离（stub 掉真实服务）。另加上 tests/budget/test_deadline.py 与 test_budget_settlement.py 的 Deadline 两参签名修复（commit 2772cef，设计侧已先行提交）。
+**为什么这么改**：844 合并后全量 pytest 为 3231 tests/21 failures/0 errors/77 skipped；核对后确认全部 21 项失败均是本文件前序条目（prompt 版本表回归、配置收敛、预算/超时统一）落地时"尚未逐项归因"的遗留断言过时，与 844 PC landmark 改动无关；另确认 evals/agent_goal_run 的 19 项"run_one 要从仓库根起跑"失败是起跑目录问题，非代码缺陷，不计入本次改动。
+**取舍**：未改动任何生产代码；本次只处理断言/期望值/测试 fixture，不处理仓库级 Ruff 违规（56 项诊断、34 个未格式化文件，均在改动范围之外，另案处理）。
+**影响面**：全量 pytest 由 3231/21/0/77 变为 3231/0/0/77；改动的 11 个测试文件 ruff check 与 ruff format --check 通过。执行分支 fix/baseline-test-failures。
+
 ## 2026-11-03（844）—— 按 tile 识别宝可梦中心 PC 并接入地标与交互观测
 **改了什么**：在 POKECENTER tileset（6）下将左下子图块为 0x52 的格子标记为不可通行的 P，新增 KIND_PC（电脑）及三层 PC 出口；TerrainMap.landmarks() 从 P 格按既有坐标公式产出电脑地标，console_adapter 与 reflect_snapshot 的交互过滤同步接收电脑。新增 PC 正负例、坐标一致性、寻路拒绝、object_kind/facing_object/reflect_snapshot 和图例测试。执行分支 feat/pc-landmark。
 **为什么这么改**：PC 柜台是贴图层的专属图块，按 tileset 与 tile id 识别即可复用现有地形判断链，不需要按地图维护静态坐标表；结构化地标与交互观测让后续决策能定位并朝向 PC。

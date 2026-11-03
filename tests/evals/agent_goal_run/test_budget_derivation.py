@@ -54,7 +54,7 @@ def test_budget_uses_configured_time_and_preserves_long_action_limit():
 
 def test_tier_configs_include_base_time():
     for sample, tier, expected in zip(
-        _samples(), ("short", "mid", "long"), (240, 1560, 17400), strict=True
+        _samples(), ("short", "mid", "long"), (360, 1680, 17520), strict=True
     ):
         config = load_config(profile=tier)
         budget = derive_sample_budget(sample, config)
