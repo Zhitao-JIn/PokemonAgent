@@ -58,10 +58,10 @@ RunBudget/config、收尾与 checkpoint。
 1. 每次子执行后若继续都规划，包括已有 pending；入口正常判定策略保持明确。
 2. 规划后有 pending 才派发，无 pending 直接复判，复判继续才再规划。
 3. 最新规划、版次和复判原因进可序列化 state；复判不重复 perceive、吸收或结算。
-4. 新增 run 规划轮数上限与 PLANNING_EXHAUSTED；episode 沿用拆解轮数上限。
-5. 按 spec 设置生产 max_planning_rounds=20、max_decompositions=12；
-   二十场景显式设置为 6、12，保留 3 局、60 动作、600 秒限制。
-   核对 review 重写消耗，记录原 max_decompositions=2 不适合逐 task 重规划的原因；
+4. 新增 run 规划轮数上限与 PLANNING_EXHAUSTED；episode 拆解轮数使用 episode_max_tasks 上限。
+5. 生产设置 max_planning_rounds=20、episode_max_tasks=12；episode_max_tasks 同时限制
+   已派 task 数与逻辑拆解轮数。二十场景显式设置 max_planning_rounds=6、episode_max_tasks=12，
+   保留 3 局、60 动作、600 秒限制。核对 review 重写消耗；
    不依赖 LangGraph recursion_limit 代替业务预算，也不将两批结果作为同规划预算直接对照。
 6. achieved/blocked 经过对应 review 决策后统一收尾；机械预算和错误出口继续独立。
 7. 零执行也能返回明确来源章与原因；schema 指纹升级，旧存档不强行恢复。

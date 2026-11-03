@@ -159,8 +159,8 @@ restore_memory；`/health.admin` 报告开关，未开放时门面抛 MemoryAdmi
 ## 六、prompts（`prompt/`）
 
 prompt 的唯一出口是 `pokemon_agent/prompt/`：`PromptGateway.render(task, params)` 返回
-`RenderedPrompt{text, task, version, hash}`。`registry.json` 决定每个任务 / 片段唯一生效的
-版本；任务与片段按版本目录存放（`prompt.md` + `assemble.py`），没有 `version=` 参数，也没有
+`RenderedPrompt{text, task, version, hash}`。`pokemon_agent/prompt/registry.json` 决定每个任务 / 片段唯一生效的
+版本（`config.json` 的 `prompt.registry` 只指向它，不直接控制版本；要对比就直接改注册表）；任务与片段按版本目录存放（`prompt.md` + `assemble.py`），没有 `version=` 参数，也没有
 模块级 prompt 常量。每次模型调用的账带 `prompt_task` / `prompt_version` / `prompt_hash`。
 world 与记忆对象只返回字段，措辞和渲染全部在 prompt 模块；`BrainTool` 负责把原始对象转成
 入参字段。`decide_action` 的重试段是独立任务 `output_retry`（三条规划/决策链路共用）。

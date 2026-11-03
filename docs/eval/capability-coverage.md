@@ -57,7 +57,7 @@
 
 | 实验或数据集 | 盘点范围 | 限制 |
 |---|---|---|
-| 短期目标 | `v20261101_short_frozen`，20 条，当前 `evals/config.json` 默认版本 | 全部为 `val`；冻结 task 表；与此前短期版本有派生关系 |
+| 短期目标 | `v20261101_short_frozen`，20 条，默认由全局 `config.json` 的 `eval.profiles.short` 选择 | 全部为 `val`；冻结 task 表；与此前短期版本有派生关系 |
 | 中期目标 | `v20261028_mid`，5 条 | 冻结 episode 目标表；每种组合场景样本很少 |
 | 长期目标 | `v20261028_long`，1 条：`long_leave_pallet_town` | 从新游戏出发到离开真新镇；不代表通关或长期任务总体 |
 | 状态解码 | `evals/dataset/frames/v2`，1,045 帧 | 离线帧与真值用于解码核对；同批用于定位和验收，没有独立留出集 |
@@ -70,7 +70,7 @@
 
 ## 相关文件
 
-- `evals/config.json`：当前默认版本和评测运行配置。
+- `config.json`：全局默认设置、eval profiles 与 prompt 活动版本。
 - `evals/agent_goal_run/dataset/`：短、中、长期样本、起点与版本记录。
 - `evals/memory_store_recall/v1/dataset.json`：记忆存取样本。
 - `docs/eval/tiers.md`：三档性质、冻结与干扰类型。

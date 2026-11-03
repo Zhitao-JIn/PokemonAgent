@@ -163,7 +163,7 @@ W5/W6 允许分步接线，但不把尚未实现的能力发布给模型；本�
 
 ### E3 评分模型独立 + 一致率
 
-- `agent_goal_run` 的 `grader_model` 缺省值改读 `evals/config.json` 的 `evaluation_models.result_grader`，不再写死。**型号由用户定**（要求和被测系统的五个模型位都不同）。
+- `agent_goal_run` 的 `grader_model` 缺省值改读 根目录 `config.json` 的 `eval.profiles.<profile>.evaluation_models.result_grader`，不再写死。**型号由用户定**（要求和被测系统的五个模型位都不同）。
 - `result_model_scorer` 的输入按 E1 的型切换（final：末帧观测；event：全程解码文字去重序列 + 末帧）。
 - 一致率：新 metric 只在两列都为 C/I 的样本上算 `mech == model` 的比例；放在 `result_model_scorer` 上，需要读主列结论——两列的交接走 store（参照 `AgentRunRecord`），不反读 transcript。
 - **验收**：用假模型（inspect 的 `mockllm`）跑通一条，确认解析和 NOANSWER 路径都正确。

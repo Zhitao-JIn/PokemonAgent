@@ -8,7 +8,7 @@
 仓库及工作目录：D:\Users\GummiGu\PycharmProjects\Pokemon_Agent
 解释器：D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.venv\Scripts\python.exe
 数据集：evals/agent_goal_run/dataset/v20261103_mid_composition
-专用配置：evals/config_mid_composition.json
+全局配置 profile：mid_composition
 设计及实现依据：docs/eval/mid_tasks/episode_sample_design_20261103.md
 
 范围：13 条样本，每条一个冻结 episode，tasks=[]，task 拆解由模型完成。
@@ -45,11 +45,11 @@ PowerShell 中先设置 $env:PYTHONIOENCODING="utf-8"，避免解码文字输出
 实际 task 仍可能并发运行，入口的 --times-parallelism 只约束同一 task 的重复次数；
 如需严格控制资源，可按这三个 sample_id 逐个执行相同命令。
 
-.venv\Scripts\python.exe -m evals.agent_goal_run.run_eval --config evals/config_mid_composition.json --epoch 1 --times 1 --times-parallelism 1 --samples mid_buy_and_cure_poison mid_pc_deposit_then_capture mid_pc_change_box_withdraw_lead --output .tmp/mid_smoke_20261103/critical
+.venv\Scripts\python.exe -m evals.agent_goal_run.run_eval --profile mid_composition --epoch 1 --times 1 --times-parallelism 1 --samples mid_buy_and_cure_poison mid_pc_deposit_then_capture mid_pc_change_box_withdraw_lead --output .tmp/mid_smoke_20261103/critical
 
 第一批无链路错误后，执行其余十条，各 1 次：
 
-.venv\Scripts\python.exe -m evals.agent_goal_run.run_eval --config evals/config_mid_composition.json --epoch 1 --times 1 --times-parallelism 1 --samples mid_capture_and_heal_party mid_hint_driven_purchase mid_sell_to_fund_purchase mid_switch_escape_heal mid_find_capture_name mid_read_sign_and_arrive mid_pc_withdraw_and_heal mid_clear_bag_and_buy mid_level_and_replace_move mid_level_and_keep_moves --output .tmp/mid_smoke_20261103/remaining
+.venv\Scripts\python.exe -m evals.agent_goal_run.run_eval --profile mid_composition --epoch 1 --times 1 --times-parallelism 1 --samples mid_capture_and_heal_party mid_hint_driven_purchase mid_sell_to_fund_purchase mid_switch_escape_heal mid_find_capture_name mid_read_sign_and_arrive mid_pc_withdraw_and_heal mid_clear_bag_and_buy mid_level_and_replace_move mid_level_and_keep_moves --output .tmp/mid_smoke_20261103/remaining
 
 输出目录如已存在，整体换一个唯一后缀，不覆盖或删除旧运行。
 时限读取专用配置（当前每次 1680 秒），同时保留实际生效的配置与 budget 快照；
@@ -95,3 +95,25 @@ PowerShell 中先设置 $env:PYTHONIOENCODING="utf-8"，避免解码文字输出
 的 execution_order 漏 new:2，两次解析重试耗尽，继而冻结条目判负。尚未确认基础设施故障。
 原结果与修正结论保存在 `.tmp/mid_smoke_20261103/critical/reviewed_report_20261103.md`
 及 `mechanical_replay_20261103.json`。前两条不自动重跑，剩余 11 条可按修正后的分类继续。
+
+### M01 复跑新增失败模式：NPC 身份混淆后持续锁定同一目标（decompose v13）
+
+复跑输出：`.tmp/mid_smoke_20261103_desc_v13_run2/`；记录在 `report.md`，完整 trace 位于
+`runs/mid_buy_and_cure_poison#t1/trace/`。该次按用户要求中断，episode 未结束、没有最终机械评分；不能计入 M01 的正式 pass/fail 数。
+
+- **触发条件**：商店同屏有多个 NPC，RAM 地标统一只显示 `kind=人` 与坐标；柜台后的店员与可接近顾客没有角色标签。
+- **错误行为**：decomposer 把“走到柜台并开 BUY/SELL 菜单”与“购买”拆成不同 task。执行器从 `(3,5)` 走到 `(3,4)` 朝北，对 `(3,3)` 的顾客按 A，把顾客的 `No! POTIONs are all sold out.` 当作柜台交互结果；随后在同一人物处反复按 A，首 task 用尽 12 步。后续重规划仍持续猜测人物身份并围绕顾客/柜台走位，没有买入或使用 ANTIDOTE。
+- **能力边界证据**：choose 输入已包含 `buy_item` 描述（可按商店布局走至柜台、面向店员、开菜单并完成购买）；但首 task 的判停点只要求菜单出现，调用此完整购买脚本会越过该 task 边界。decompose 输入没有动态的当前场景脚本目录，只在短期样例中出现脚本名称，未获知 `buy_item` 的完整范围。
+- **定位证据**：decompose v13 首轮调用 seq 13，UUID `01a1a231-0abf-72db-8e3e-65e790545336`；task 表 seq 15，UUID `01a1a231-0ac4-7873-a71f-2ed644115f8f`；错误移动 seq 23，UUID `01a1a231-159a-7732-898c-89c651758cdb`；售罄对话 judge 记录 seq 42，UUID `01a1a231-3176-74b5-8c6d-17e79874cba6`；首 task 预算耗尽 seq 156，UUID `01a1a231-f783-75f4-8015-ef28bd85227c`。
+- **分类**：模型规划与对象选择失败，受当前观测缺少人物角色区分、decompose 未按组合脚本边界拆分共同影响；未见服务、trace 或 schema 链路错误。后续 task-level `achieved` 符合当时单独导航 task 的局部判据，episode judge 仍判整体未完成；不要误记为 judge 提前结束。
+- **待其他实现方处理**：评估如何让模型从环境证据区分店员与顾客，并避免在已获得无效回应后重复指向同一 NPC；同时让 episode 拆解能利用可用组合脚本的完整操作范围。本文只记录观察到的失败模式，不指定实现方案。
+
+### M01 v14 复跑：NPC 混淆消失，未关闭背包导致机械 fail
+
+运行与逐项证据见 `.tmp/mid_smoke_20261103_desc_v14/report.md`。使用 decompose v14，真实模型 `deepseek-flash`，完整运行 1 episode，正常 `goal_done` 结束。
+
+- **行为变化**：首个购买 task 直接调用 `buy_item(ANTIDOTE, 1)`，脚本按商店布局走到柜台并完成交易；未手动寻找或猜测店员身份。购买支出 100，随后成功给 BULBASAUR 解毒。该次未复现“把顾客当店员并重复按 A”的失败。
+- **机械结果**：fail，6/7 checks 通过。唯一失败为 `终局回到行走`：最终 `sense_frame` seq 115、UUID `01a1a241-e510-7521-aca9-a79be8a30314` 显示 `scene=bag`、`overlay=choice`、选项 `POKé BALL / CANCEL`，道具包仍打开。
+- **模型判定偏差**：run-level judge seq 122、UUID `01a1a241-fdcf-7277-85e3-9b925705d331` 自报 `achieved / goal_done`，把“已解毒”当作整体完成，漏掉终局界面收尾条件。
+- **分类**：组合购买脚本成功规避了本例的 NPC 身份混淆；本次模型失败转为没有在最后一个业务动作后关闭背包，且 judge 对终局完成度误报。mechanical scorer 正常识别失败；无服务或 trace 链路故障。
+- **数量与资源**：run 1 局、动态 3 tasks、4 个 act_call、20 次模型调用、117.7 秒；input/output tokens 为 124,653/8,370。trace 未记录计费金额；脚本内部有 23 条观察采样，不能据此等同按键数。

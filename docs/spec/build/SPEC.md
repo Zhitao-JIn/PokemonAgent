@@ -14,8 +14,7 @@
 - **只收配置路径**：`build_real(config=None)` 的唯一形参是配置文件路径（一个或多个覆盖层）；型号、地址、`run_id`、目录等一切取值都来自 `AppConfig`，装配点只把配置节里的字段递给 tool 层工厂，不传 provider 实例；
   **不装图、不跑 run**（节点表与边住 `harness/run/run_graph.py` / `harness/episode/episode_graph.py`，
   开局编排住 `harness/run/run_entry.py::run`）。
-- **`settings/`**：全项目唯一的配置中心（取代旧 `config.py` / `run_config.py` / `run_budget.py`）。`default.json`
-  是随包保底值，启动时可叠任意多个覆盖 JSON（深合并：dict 递归、list/标量整体替换），`load_config(overlays)` 返回
+- **`settings/`**：根目录 `config.json` 是全项目唯一的人工维护配置，包含全局策略、评测档位与 prompt 活动版本；启动时可叠显式运行时覆盖 JSON（深合并：dict 递归、list/标量整体替换），`load_config(overlays)` 返回
   `ResolvedConfig`（冻结的严格 `AppConfig` + 来源列表 + 合并后 JSON + sha256）。每次 run 把合并结果写成
   `paths.config_snapshot` 下的 `<run_id>-<sha8>.json`。判据不变——"改这个数是为了做实验（进 settings）还是为了让代码
   正确（留各模块）"。密钥与 `LANGFUSE_*` 只在 `.env`，不进 JSON。
@@ -46,7 +45,7 @@
 - **`reviewer` 必须是同一份策略对象**（`plan` 插话与 `review` 审两处读）；**`world` 与事件流都不在返回值里**
   （world 归 server 持有，调用方持有 `WorldMcpTool`，账一律经 `deps.trace` 读写）。
 
-`build_real` 的取值全部来自配置，默认值见 `pokemon_agent/settings/default.json`：`models.{text,judge,verify,plan}`
+`build_real` 的取值全部来自配置，默认值见根目录 `config.json`：`models.{text,judge,summary,plan}`
 各带型号、温度、输出上限、单请求超时与 `thinking`（默认 `false`，plan 必填），`models.json_mode` 四条链路共用；`run.{run_id,branch}`；
 `paths.{runs_root,trace,memory,checkpoint,config_snapshot}`（相对路径以仓库根为基准，`runs_root` 默认 `"."`）；
 `services.{memory_server_url,world_server_url}`；`review.mode`（`off`/`human`/`ai`/`both`）；`checkpoint.enabled`；
@@ -106,7 +105,7 @@ reviewer 与 memory server 的命令行入口、评测入口、核对与手动�
 
 - 可配置的策略值全在 `AppConfig` 里：`retry`（重试预算、退避）、`action_limits`（`MAX_SEGMENTS` / `MAX_TIMES` 一族）、
   `loop`（三层停判、图闸门、递归上限）、`budget`（分层运行预算）、`memory`（召回条数、RRF k、融合倍数与下限）、
-  `request_timeouts_s`、`review`、`trace`、`checkpoint`；`eval` 段对被测系统不透明，由评测线自己解释。
+  `review`、`trace`、`checkpoint`；`eval` 段对被测系统不透明，由评测线自己解释。
 - 图上没有存档格：存档由图外入口与 run 的 `act` 显式调用存档器（`docs/spec/checkpoint/SPEC.md`）；`build_real` 的 `branch` 只给恢复出来的执行线用（血缘由 trace 从账本推，不经装配点）。模块私有物理量故意不在 settings：`pyboy_world.PRESS_FRAMES`、
   `providers.IMAGE_TOKEN_FLOOR = 100`、`memory/store.py` 的 `_KINDS` / `_MD_KINDS`。
 
