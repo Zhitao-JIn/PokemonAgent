@@ -13,6 +13,7 @@ from .interface.domain import (
     LEDGE_DOWN,
     LEDGE_LEFT,
     LEDGE_RIGHT,
+    PC,
     PERSON,
     PLAYER_CELL,
     SIGN,
@@ -63,6 +64,10 @@ W_GRASS_TILE = 0xD535
 W_CUR_MAP_TILESET = 0xD367
 OVERWORLD_TILESET = 0
 """台阶只存在于野外 tileset（pokered `HandleLedges` 开头就判 `wCurMapTileset == OVERWORLD`）。"""
+POKECENTER_TILESET = 6
+"""宝可梦中心 tileset（pokered `constants/tileset_constants.asm` 第 12 行）。"""
+PC_DESK_TILE = 0x52
+"""PC 柜台图块（pokered `gfx/blocksets/pokecenter.bst`，已用项目 `assets/rom` 核验）。"""
 
 LEDGE_TILES: dict[int, str] = {
     0x36: LEDGE_DOWN,
@@ -182,6 +187,8 @@ def _terrain_cells(mem: Memory) -> tuple[list[list[str]], int]:
                 line.append(GRASS)
             elif tile in ledges:
                 line.append(ledges[tile])
+            elif int(mem[W_CUR_MAP_TILESET]) == POKECENTER_TILESET and tile == PC_DESK_TILE:
+                line.append(PC)
             else:
                 line.append("." if tile in passable else "#")
         rows.append(line)

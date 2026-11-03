@@ -46,8 +46,9 @@ class Facts(BaseModel):
         KIND_PERSON: ClassVar[str] = "人"
         KIND_ITEM: ClassVar[str] = "物"
         KIND_BOULDER: ClassVar[str] = "石"
+        KIND_PC: ClassVar[str] = "电脑"
 
-        kind: str = Field(description="门 / 招牌 / 人 / 物 / 石")
+        kind: str = Field(description="门 / 招牌 / 人 / 物 / 石 / 电脑")
         map_id: int
         x: int
         y: int

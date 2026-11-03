@@ -134,6 +134,7 @@ class TerrainMap(BaseModel):
             BOULDER,
             DOOR,
             ITEM,
+            PC,
             PERSON,
             PLAYER_CELL,
             SIGN,
@@ -148,7 +149,7 @@ class TerrainMap(BaseModel):
             BOULDER: Facts.Landmark.KIND_BOULDER,
         }
         here = self.place()
-        return [
+        landmarks = [
             Facts.Landmark(
                 kind=kind[ch],
                 map_id=here.map_id,
@@ -159,6 +160,18 @@ class TerrainMap(BaseModel):
             for c, ch in enumerate(line)
             if ch in kind
         ]
+        for r, line in enumerate(self.cells):
+            for c, ch in enumerate(line):
+                if ch == PC:
+                    landmarks.append(
+                        Facts.Landmark(
+                            kind=Facts.Landmark.KIND_PC,
+                            map_id=here.map_id,
+                            x=here.x + (c - pc),
+                            y=here.y + (r - pr),
+                        )
+                    )
+        return landmarks
 
     def place(self) -> Any:  # noqa: ANN401 —— 返回 PlaceInWorld；标 Any 避免顶层依赖，见模块 docstring
         """主角所在的格子。"""

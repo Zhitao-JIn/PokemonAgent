@@ -1,3 +1,9 @@
+## 2026-11-03（844）—— 按 tile 识别宝可梦中心 PC 并接入地标与交互观测
+**改了什么**：在 POKECENTER tileset（6）下将左下子图块为 0x52 的格子标记为不可通行的 P，新增 KIND_PC（电脑）及三层 PC 出口；TerrainMap.landmarks() 从 P 格按既有坐标公式产出电脑地标，console_adapter 与 reflect_snapshot 的交互过滤同步接收电脑。新增 PC 正负例、坐标一致性、寻路拒绝、object_kind/facing_object/reflect_snapshot 和图例测试。执行分支 feat/pc-landmark。
+**为什么这么改**：PC 柜台是贴图层的专属图块，按 tileset 与 tile id 识别即可复用现有地形判断链，不需要按地图维护静态坐标表；结构化地标与交互观测让后续决策能定位并朝向 PC。
+**取舍**：PC 地标单独扫描贴图格，不混入 sign/warp/sprite 对象表映射；不新增 JSON 表或生成脚本，不改 PC 操作脚本、heal_at_center、评测判据和 budget。
+**影响面**：world/ram.py、screen_model.py、facts.py、terrain_map.py、三层出口、console_adapter.py、direct/brain_tool.py 与新测试 test_world_pc_landmark.py。前置实测 tile=0x52、tileset=6。定向 JUnit 为 27/0/0/0；全量 JUnit 为 3228 tests、49 failures、0 errors、77 skipped（另 deselect 既定 3 条），49 条失败核对均落在未改动的 budget/config/prompt/schema/evals/settings 区域，与本次改动无关，详见 .coordination/ledger.md 844 条目；全量未达三项全绿，按用户裁决处理。
+
 ## 2026-11-03 —— prompt 版本表回归注册表，统一配置仅保留路径指针
 **改了什么**：将 prompt 活动版本选择恢复到 `pokemon_agent/prompt/registry.json`；根目录 `config.json` 的 `prompt` 段只保存注册表路径。新增配置收敛说明，记录 eval profiles、实验配置合并和预算/超时语义变化。
 **为什么这么改**：prompt 版本注册表应是唯一版本选择来源；把版本表复制进全局配置会让配置职责与注册表职责重复。
