@@ -52,7 +52,6 @@ class BrainLlmConfig:
     retrieve: LinkSpec | None = None
     json_mode: bool = False
     vision_dump_dir: str | None = None
-    expansion: str = "fixed"
 
 
 __all__ = ["BrainLlmConfig", "LinkSpec"]

@@ -25,6 +25,28 @@ BEFORE = "data:image/png;base64,YmVmb3Jl"
 AFTER = "data:image/png;base64,YWZ0ZXI="
 
 
+def _stamp(kind: str, payload: dict) -> dict:
+    if kind == "act":
+        return {"step": int(payload.get("step", 0))}
+    if kind == "task":
+        return {
+            "termination": str(payload.get("termination", "")),
+            "steps_used": int(payload.get("steps_used", 0)),
+            "total_acts": int(payload.get("total_acts", 0)),
+        }
+    if kind == "episode":
+        return {
+            "termination": str(payload.get("termination", "")),
+            "steps": int(payload.get("steps", 0)),
+            "acts_used": int(payload.get("acts_used", 0)),
+        }
+    return {
+        "termination": str(payload.get("termination", "")),
+        "episodes": int(payload.get("episodes", 0)),
+        "succeeded": int(payload.get("succeeded", 0)),
+    }
+
+
 class Memory:
     def __init__(self, items: list[FromHarnessToMemoryToolRecallItem]) -> None:
         self.items = items
@@ -51,6 +73,7 @@ class Memory:
                 goal="",
                 summary="",
                 index=MemoryIndex(),
+                stamp=_stamp(kind, item.payload),
                 has_detail=True,
                 created_order=position,
             )

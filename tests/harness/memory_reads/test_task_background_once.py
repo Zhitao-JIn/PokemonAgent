@@ -30,9 +30,9 @@ def test_task_background_is_loaded_once_across_perceive_rounds() -> None:
             selector=SelectorDouble(),
             config=SimpleNamespace(
                 loop=SimpleNamespace(
-                    memory_expansion="fixed",
-                    memory_expansion_max_rounds=2,
-                    memory_expansion_max_ids=2,
+                    memory_expansion=SimpleNamespace(
+                        task=SimpleNamespace(max_rounds=2, max_expanded=3)
+                    )
                 )
             ),
             trace=None,

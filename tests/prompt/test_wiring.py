@@ -59,7 +59,7 @@ def test_the_factory_injects_one_gateway_into_all_nine_model_capabilities() -> N
     assert other.planner._prompt_gateway is not gateways[0]
 
 
-def test_progressive_brain_tool_builds_a_retrieve_provider_without_calling_it(
+def test_brain_tool_builds_a_retrieve_provider_without_calling_it(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     from importlib import import_module
@@ -90,10 +90,9 @@ def test_progressive_brain_tool_builds_a_retrieve_provider_without_calling_it(
         retry=app.retry,
         action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
-        expansion="progressive",
     )
 
-    assert tool.selector._progressive
+    assert tool.selector._policy is not None
     assert tool.selector._brain._retrieve_llm.PROVIDER_NAME == "synthetic"
 
 

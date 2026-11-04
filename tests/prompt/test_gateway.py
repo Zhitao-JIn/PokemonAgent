@@ -101,6 +101,7 @@ def test_a_standalone_copy_uses_packaged_units_with_a_registry_stored_elsewhere(
         "PromptGateway",
         "RenderedPrompt",
         "RamObservationRecord",
+        "TreeNodeRecord",
         "PromptRegistryError",
         "active_versions",
         "VerifyParams",

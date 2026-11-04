@@ -1,4 +1,4 @@
-"""L1 背景只取本 run 同一个 goal 身份的其他局，与目标文本无关。"""
+"""L1 背景取本 run 的全部其他 episode，与目标身份和文本均无关。"""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -55,7 +55,7 @@ def _state(goal: str) -> EpisodeRunState:
         episode_id="current",
         step=2,
         goal=Goal(goal_id="g", goal="局目标", success_criteria="c", max_steps=5),
-        ep_ctx=EpisodeContext(episode_background=[_memory("r1", "stale", "old")]),
+        ep_ctx=EpisodeContext(background=[]),
     )
 
 
@@ -70,9 +70,9 @@ def _retrieve(
             selector=SelectorDouble(),
             config=SimpleNamespace(
                 loop=SimpleNamespace(
-                    memory_expansion="fixed",
-                    memory_expansion_max_rounds=2,
-                    memory_expansion_max_ids=2,
+                    memory_expansion=SimpleNamespace(
+                        episode=SimpleNamespace(max_rounds=2, max_expanded=4)
+                    )
                 )
             ),
         )
@@ -82,7 +82,7 @@ def _retrieve(
 
 
 @pytest.mark.parametrize("goal", ["same goal", "通关 第一 道馆", " goal with spaces "])
-def test_episode_index_excludes_current_episode_other_goals_and_other_runs(
+def test_episode_index_excludes_only_current_episode_and_other_runs(
     tmp_path: Path, goal: str
 ) -> None:
     memory = _RecordingMemory()
@@ -97,14 +97,14 @@ def test_episode_index_excludes_current_episode_other_goals_and_other_runs(
 
     context, _trace = _retrieve(_state(goal), memory, tmp_path)
 
-    assert [entry.episode_id for entry in context.background] == [
+    assert [entry.row.episode_id for entry in context.background] == [
         "earlier",
+        "same-text-different-goal",
         "different-run-goal-text",
+        "legacy-without-goal-id",
     ]
     assert memory.index_requests[0].scope == {"run_id": "r1"}
-    assert all(
-        entry.run_id == "r1" and entry.episode_goal_id == "g" for entry in context.background
-    )
+    assert all(entry.row.run_id == "r1" for entry in context.background)
 
 
 def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_path: Path) -> None:
@@ -114,10 +114,10 @@ def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_pat
     context, trace = _retrieve(state, memory, tmp_path)
 
     assert memory.index_requests[0].scope == {"run_id": "r1"}
-    assert [entry.episode_id for entry in context.background] == ["earlier"]
-    events = [parse(event) for event in trace.read_events()]
+    assert [entry.row.episode_id for entry in context.background] == ["earlier"]
+    events = [parse(event) for event in trace.read_events() if event.kind == "read_episode_memory"]
     assert len(events) == 1
-    assert events[0].content.query == "run_id=r1 episode_goal_id=g"
+    assert events[0].content.query == "run_id=r1 exclude_episode_id=current"
     assert events[0].content.refs == ["earlier"]
 
 
@@ -132,11 +132,11 @@ def test_episode_index_account_records_run_and_episode_goal_identity_query_and_r
     ]
 
     _context, trace = _retrieve(_state(goal), memory, tmp_path)
-    events = [parse(event) for event in trace.read_events()]
+    events = [parse(event) for event in trace.read_events() if event.kind == "read_episode_memory"]
 
     assert len(events) == 1
     assert events[0].kind == "read_episode_memory"
     assert events[0].meta.source == "retrieve_episode_index"
     assert events[0].meta.step == 3 and events[0].meta.episode_id == "current"
-    assert events[0].content.query == "run_id=r1 episode_goal_id=g"
+    assert events[0].content.query == "run_id=r1 exclude_episode_id=current"
     assert events[0].content.refs == ["earlier"]

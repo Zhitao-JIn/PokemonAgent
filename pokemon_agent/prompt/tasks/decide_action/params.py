@@ -9,8 +9,7 @@ from ...records import (
     ActRecord,
     ChangeRecord,
     GoalDefinition,
-    TaskDirectoryRecord,
-    TaskRecord,
+    TreeNodeRecord,
 )
 
 
@@ -20,8 +19,7 @@ class DecideActionParams(BaseModel):
     space: ActionSpaceRecord
     memories: list[ActRecord] = Field(default_factory=list)
     knowledge: str = ""
-    task_background: list[TaskRecord] = Field(default_factory=list)
-    task_directory: list[TaskDirectoryRecord] = Field(default_factory=list)
+    task_background: list[TreeNodeRecord] = Field(default_factory=list)
     last_result: str = ""
     last_outcome: ActRecord.Outcome | None = None
     last_changes: list[ChangeRecord] = Field(default_factory=list)

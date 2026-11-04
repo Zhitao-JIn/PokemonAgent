@@ -1,7 +1,5 @@
 """`action_limits`、`loop`、`budget` 三段：动作输出上限、循环控制、运行预算。"""
 
-from typing import Literal
-
 from pydantic import Field
 
 from .base import Section
@@ -12,6 +10,21 @@ class ActionLimitsConfig(Section):
 
     max_segments: int = Field(gt=0)
     max_times: int = Field(gt=0)
+
+
+class MemoryExpansionLimitConfig(Section):
+    """One layer's progressive expansion limits; zero disables all expansion."""
+
+    max_rounds: int = Field(ge=0)
+    max_expanded: int = Field(ge=0)
+
+
+class MemoryExpansionConfig(Section):
+    """Required independent expansion budgets for task, episode, and run trees."""
+
+    task: MemoryExpansionLimitConfig
+    episode: MemoryExpansionLimitConfig
+    run: MemoryExpansionLimitConfig
 
 
 class LoopConfig(Section):
@@ -29,9 +42,7 @@ class LoopConfig(Section):
     plan_max_new_goals: int = Field(gt=0)
     episode_recursion_limit: int = Field(gt=0)
     run_recursion_limit: int = Field(gt=0)
-    memory_expansion: Literal["fixed", "progressive"]
-    memory_expansion_max_rounds: int = Field(default=2, ge=0)
-    memory_expansion_max_ids: int = Field(default=2, gt=0)
+    memory_expansion: MemoryExpansionConfig
     eval_freeze_run_plan: bool
     eval_freeze_episode_plan: bool
 

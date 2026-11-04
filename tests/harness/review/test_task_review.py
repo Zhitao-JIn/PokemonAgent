@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from _fake_run import GOAL, build_fake, every
 from _harness_fixtures.app_config import app_config, reconfigure
+from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
@@ -111,19 +112,21 @@ def _state() -> TaskState:
         knowledge=["门需要确认"],
         task_ctx=TaskContext(
             background=[
-                TaskMemory(
-                    run_id="r1",
-                    episode_id="ep1",
-                    task_id="old",
-                    goal="进门",
-                    steps_used=1,
-                    total_acts=1,
-                    summary="旧任务首句。背景全文不应展开。",
-                    quality_score=0.5,
-                    quality_rationale="示例",
-                    facts=[],
-                    pointers=[],
-                    index={"headline": "", "keys": [], "evidence": []},
+                memory_node(
+                    TaskMemory(
+                        run_id="r1",
+                        episode_id="ep1",
+                        task_id="old",
+                        goal="进门",
+                        steps_used=1,
+                        total_acts=1,
+                        summary="旧任务首句。背景全文不应展开。",
+                        quality_score=0.5,
+                        quality_rationale="示例",
+                        facts=[],
+                        pointers=[],
+                        index={"headline": "", "keys": [], "evidence": []},
+                    )
                 )
             ],
             background_loaded=True,

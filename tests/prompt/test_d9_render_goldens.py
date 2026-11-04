@@ -9,11 +9,11 @@ from .judge_layout_examples import params as judge_examples
 from .layout_examples import examples as planning_examples
 
 SNAPSHOTS = {
-    "run_plan": "e3ea61ba49e82ff2a3f1529102d7c7372ed6a0016f6194d72140e31496a02b00",
-    "decompose": "6b19aa4db130049a335a70441165e6248f585eb1f01f7fd13eb0e69e7bd39b3a",
-    "decide_action": "982376e8e48d5e826c020b6c1edd33fbb29f678ad556dba0c56aa40d73360cb1",
-    "judge_task": "fcb19ef5b4e506623f4ecb1bda3d5887b910e55182886775ee8d23a8e64d23ed",
-    "judge_episode": "47c162e4f6edc98ac83df1878f72e32f0bc86c41fe879d2acab796ad7d5b0473",
+    "run_plan": "23911df104ef7383c21f6ad6a36b09278a74ac6dc9892939eaa7ab01d642ca1f",
+    "decompose": "bf9f27d8e0b99b711522c9ff0babdcbc7269b4c3febab548bcb97849824b3ede",
+    "decide_action": "a4a8bd944bb126084be80e4ecbcc0bbebc54fa369d0231643ef30c930a50fded",
+    "judge_task": "ddd323ad1c552619f6d1d1750cf12220441aa5552a681034e09ccc999bc72999",
+    "judge_episode": "3dbefd9508989ad836362b624c6282320674016228612f0f62c0a2644ecd928f",
     "judge_run": "342698c0c9895e266e5046673741821e06743e7476109aa2bc436c237599a6bd",
     # summarize_task active prompt moved to v10; its rendered text now has advisory index guidance.
     "summarize_task": "6d9d9ab8e51a08d5f3bdaf12270247a7c5e9308c5a7c84626512cdb1e89a9a0b",

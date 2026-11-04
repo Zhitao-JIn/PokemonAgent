@@ -309,6 +309,22 @@ class SituationSelector:
         return self.selector.select_expansion(req)
 
 
+class ExpandAllSelector:
+    """Model-free selector: expand every visible entry once, in catalog order."""
+
+    def select_expansion(self, req: Any) -> Any:
+        from pokemon_agent.brain import ExpansionChoice
+        from pokemon_agent.schemas.harness import FromHarnessToBrainToolSelectExpansionResp
+
+        expanded = set(req.expanded)
+        return FromHarnessToBrainToolSelectExpansionResp(
+            choice=ExpansionChoice(
+                expand=[entry.id for entry in req.catalog if entry.id not in expanded],
+                reason="smoke: expand every visible entry",
+            )
+        )
+
+
 class AuditedMemory:
     def __init__(self, delegate: Any) -> None:
         self.delegate = delegate
@@ -381,7 +397,7 @@ def run() -> dict[str, Any]:
     import urllib.request as urllib_module
 
     import pokemon_agent
-    from pokemon_agent.brain import Brain, Goal
+    from pokemon_agent.brain import Goal
     from pokemon_agent.brain.providers import _OpenAICompatibleBase
     from pokemon_agent.direct.brain_tool import (
         Chooser,
@@ -390,7 +406,6 @@ def run() -> dict[str, Any]:
         Planner,
         Reflector,
         RunSummarizer,
-        Selector,
         Summarizer,
         TaskSummarizer,
     )
@@ -433,7 +448,7 @@ def run() -> dict[str, Any]:
                 ),
             }
         )
-        assert config.loop.memory_expansion == "fixed"
+        assert config.loop.memory_expansion.task.max_expanded == 3
         game = WorldMcpTool.build(world_server_url=world_url, client_id="smoke721")
         game.use_start_state(STATE)
         memory = AuditedMemory(MemoryTool.build(memory_server_url=memory_url))
@@ -444,15 +459,10 @@ def run() -> dict[str, Any]:
             retry=app.retry, request_timeout_s=45, image_cap=app.memory.scope_image_cap
         )
         gateway = PromptGateway(None)
-        fixed_brain = Brain(expansion="fixed")
         captures: list[dict[str, str]] = []
-        run_selector = SituationSelector(Selector(fixed_brain, progressive=False), "run", captures)
-        episode_selector = SituationSelector(
-            Selector(fixed_brain, progressive=False), "episode", captures
-        )
-        task_selector = SituationSelector(
-            Selector(fixed_brain, progressive=False), "task", captures
-        )
+        run_selector = SituationSelector(ExpandAllSelector(), "run", captures)
+        episode_selector = SituationSelector(ExpandAllSelector(), "episode", captures)
+        task_selector = SituationSelector(ExpandAllSelector(), "task", captures)
         reviewer: Reviewer = NullReviewer()
         task_graph, episode_graph, run_graph = (
             compile_task_graph(),
@@ -555,9 +565,7 @@ def run_situation_only() -> int:
     import urllib.request as urllib_module
 
     import pokemon_agent
-    from pokemon_agent.brain import Brain
     from pokemon_agent.brain.providers import _OpenAICompatibleBase
-    from pokemon_agent.direct.brain_tool import Selector
     from pokemon_agent.harness.memory_reads import build_situation
     from pokemon_agent.mcpclient.world_tool import WorldMcpTool
     from pokemon_agent.schemas.harness import FromHarnessToBrainToolSelectExpansionReq
@@ -605,7 +613,7 @@ def run_situation_only() -> int:
 
         captures: dict[str, str] = {}
         for layer in ("run", "episode", "task"):
-            selector = Selector(Brain(expansion="fixed"), progressive=False)
+            selector = ExpandAllSelector()
             request = FromHarnessToBrainToolSelectExpansionReq(
                 purpose=f"{layer}.background",
                 situation=situation,
@@ -650,7 +658,8 @@ def main() -> int:
         )
         report_path.write_text(
             "# Smoke 721 report\n\n"
-            "- Preflight: PASS (HEAD 44d80f7; fixed expansion; caps 2/2; "
+            "- Preflight: PASS (HEAD 44d80f7; per-layer expansion; "
+            "caps task 3/2, episode 4/3, run 5/4; "
             "oracle state hash verified; ROM 1,048,576 bytes).\n"
             f"- Route: {result['route']}\n- Harness actions: {result['steps']}\n"
             f"- Milestones: {', '.join(result['milestones'])}\n"

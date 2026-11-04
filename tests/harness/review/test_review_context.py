@@ -4,6 +4,7 @@ import json
 from typing import Literal
 
 import pytest
+from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 from _review_context import review_context
 from pydantic import ValidationError
@@ -81,16 +82,18 @@ def _brain_input(kind: str) -> BrainInput:
             episode_memories=episodes,
             max_push=2,
             run_background=[
-                RunMemory(
-                    run_id="older",
-                    run_goal="旧目标",
-                    episodes=1,
-                    succeeded=1,
-                    summary="背景首句。后文",
-                    quality_score=0.5,
-                    quality_rationale="q",
-                    pointers=[],
-                    index={"headline": "", "keys": [], "evidence": []},
+                memory_node(
+                    RunMemory(
+                        run_id="older",
+                        run_goal="旧目标",
+                        episodes=1,
+                        succeeded=1,
+                        summary="背景首句。后文",
+                        quality_score=0.5,
+                        quality_rationale="q",
+                        pointers=[],
+                        index={"headline": "", "keys": [], "evidence": []},
+                    )
                 )
             ],
         )
@@ -100,7 +103,7 @@ def _brain_input(kind: str) -> BrainInput:
             observation=observation,
             task_memories=tasks,
             task_table=[PlanEntry(goal=table_task, round=1)],
-            episode_background=[_episode("older", FRAME_B, FRAME_C)],
+            episode_background=[memory_node(_episode("older", FRAME_B, FRAME_C))],
             max_tasks=2,
         )
     return FromHarnessToBrainToolJudgeReq(
@@ -109,7 +112,9 @@ def _brain_input(kind: str) -> BrainInput:
         episode_memories=episodes if kind == "judge_run" else [],
         task_memories=tasks if kind == "judge_episode" else [],
         task_table=[] if kind == "judge_run" else [PlanEntry(goal=table_task, round=1)],
-        episode_background=[] if kind == "judge_run" else [_episode("older", FRAME_B, FRAME_C)],
+        episode_background=(
+            [] if kind == "judge_run" else [memory_node(_episode("older", FRAME_B, FRAME_C))]
+        ),
     )
 
 
@@ -267,9 +272,9 @@ def test_reviewer_index_lines_are_byte_equal_to_the_memory_methods(
     ]
     req = FromHarnessToBrainToolJudgeReq(
         goal=Goal(goal="当前目标", success_criteria="已到达"),
-        episode_background=[memories[0]],
-        task_background=[memories[1]],
-        run_background=[memories[2]],
+        episode_background=[memory_node(memories[0])],
+        task_background=[memory_node(memories[1])],
+        run_background=[memory_node(memories[2])],
     )
     ctx = ReviewContext(
         layer="task",
@@ -288,5 +293,5 @@ def test_reviewer_index_lines_are_byte_equal_to_the_memory_methods(
     for field, memory in zip(
         ("episode_background", "task_background", "run_background"), memories, strict=True
     ):
-        assert rendered[field] == [index_text(memory)]
+        assert rendered[field] == [index_text(memory_node(memory))]
     assert req.model_dump_json() == original

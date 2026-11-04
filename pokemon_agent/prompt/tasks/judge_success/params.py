@@ -10,9 +10,9 @@ from ...records import (
     GoalDefinition,
     GoalRecord,
     PlanningRecord,
-    RunRecord,
     TaskRecord,
     TaskTableRecord,
+    TreeNodeRecord,
 )
 
 
@@ -26,9 +26,9 @@ class JudgeParams(BaseModel):
     task_memories: list[TaskRecord] = Field(default_factory=list)
     task_table: list[TaskTableRecord] = Field(default_factory=list)
     episode_memories: list[EpisodeRecord] = Field(default_factory=list)
-    task_background: list[TaskRecord] = Field(default_factory=list)
-    episode_background: list[EpisodeRecord] = Field(default_factory=list)
-    run_background: list[RunRecord] = Field(default_factory=list)
+    task_background: list[TreeNodeRecord] = Field(default_factory=list)
+    episode_background: list[TreeNodeRecord] = Field(default_factory=list)
+    run_background: list[TreeNodeRecord] = Field(default_factory=list)
     observation: ObservationRecord | None = None
     knowledge: str = ""
     allow_interrupt: bool = False

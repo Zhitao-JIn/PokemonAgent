@@ -17,11 +17,13 @@ from __future__ import annotations
 from functools import partial
 
 from _harness_fixtures.app_config import ACTION_LIMITS
+from _harness_fixtures.memory import memory_node
+from _harness_fixtures.prompt_text import index_text
 from prompt import decision_example as _decide_action
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
-from pokemon_agent.schemas.memory import MemoryIndexRow, TaskMemory
+from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
 build_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
@@ -165,54 +167,36 @@ def test_walk_prompt_prioritizes_navigation_scripts_for_long_or_blocked_routes()
     assert "基础按键：" in prompt
 
 
-def test_choose_prompt_shows_full_task_directory_without_dropping_selected_index() -> None:
+def test_choose_prompt_renders_the_background_tree_without_a_directory() -> None:
     observation = FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK)
+    memory = TaskMemory(
+        run_id="run",
+        episode_id="episode",
+        task_goal_id="goal-id",
+        task_id="prior-task",
+        goal="探索",
+        termination="stalled",
+        reason="",
+        steps_used=1,
+        total_acts=0,
+        summary="expanded record summary",
+        quality_score=0.5,
+        quality_rationale="test",
+        facts=[],
+        pointers=[],
+        index={"headline": "prior-index-headline", "keys": ["NPC"], "evidence": ["对话"]},
+    )
+    node = memory_node(memory)
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="探索", success_criteria="观察周围")],
         obs=observation,
         space=ActionSpace(names=["up"], descriptions={"up": "向上走"}),
         memories=[],
-        task_background=[
-            TaskMemory(
-                run_id="run",
-                episode_id="episode",
-                task_goal_id="goal-id",
-                task_id="expanded-task",
-                goal="探索",
-                termination="stalled",
-                reason="",
-                steps_used=1,
-                total_acts=0,
-                summary="expanded record summary",
-                quality_score=0.5,
-                quality_rationale="test",
-                facts=[],
-                pointers=[],
-                index={"headline": "expanded-index-headline", "keys": [], "evidence": []},
-            )
-        ],
-        task_directory=[
-            MemoryIndexRow(
-                id="unexpanded-task-id",
-                kind="task",
-                parent_id="episode",
-                episode_id="episode",
-                task_id="unexpanded-task",
-                task_goal_id="goal-id",
-                goal="探索",
-                summary="unexpanded candidate summary",
-                index={"headline": "candidate-headline", "keys": ["NPC"], "evidence": []},
-                child_count=0,
-                has_detail=True,
-                created_order=1,
-            )
-        ],
+        task_background=[node],
     )
 
     prompt = build_prompt(request)
 
-    assert "候选 TaskMemory 完整目录" in prompt
-    assert '"unexpanded-task-id"' in prompt
-    assert "unexpanded candidate summary" in prompt
-    assert "candidate-headline" in prompt
-    assert "expanded-index-headline" in prompt
+    assert index_text(node) in prompt
+    assert "候选 TaskMemory 完整目录" not in prompt
+    assert "task_directory" not in type(request).model_fields

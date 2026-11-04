@@ -148,9 +148,9 @@ scope 镜像中显式包含：不同 run 使用同一个 goal_id 字面值；同
 
 | 调用 | 必须保留的范围语义 |
 |---|---|
-| L0 plan/judge | 当前 run 全部 EpisodeMemory；其他 run 的 RunMemory 仅作背景索引 |
-| L1 decompose/judge | 当前 episode 全部 TaskMemory；背景只来自同 run、同 L1 goal 的其他 episode |
-| L2 choose/judge | 当前执行 task 的全部 ActMemory；背景为同 episode、同目标文本的此前 TaskMemory |
+| L0 plan/judge | 当前 run 全部 EpisodeMemory；其他 run 的 RunMemory 只作部分展开背景树（根为更早的 run） |
+| L1 decompose/judge | 当前 episode 全部 TaskMemory；背景为本 run 内更早 episode 的部分展开树，不按目标身份或文本过滤 |
+| L2 choose/judge | 当前执行 task 的全部 ActMemory；背景为本 episode 内更早 task 的部分展开树，不按目标身份或文本过滤 |
 
 详情与背景分开构造、记录 ID 和渲染角色，不能先混为一个候选池。
 同层生成器与 judge 复用同一份上下文；映射现有 recall hints 时保存展开后的条件与集合。

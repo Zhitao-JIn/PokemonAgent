@@ -30,18 +30,52 @@ def details_data() -> list[dict[str, JsonValue]]:
 
 
 def run_index_data() -> list[dict[str, JsonValue]]:
-    """完整的离线原料。"""
+    """完整的折叠 run 树行；展开正文不进入本层证据。"""
     return [
         {
-            "run_id": "past",
-            "run_goal": "读取招牌",
-            "episodes": 1,
-            "succeeded": 1,
-            "summary": "背景首句。背景正文不作本层证据。",
-            "quality_score": 0.5,
-            "quality_rationale": "核验",
-            "pointers": [],
+            "kind": "run",
+            "id": "past",
+            "goal": "读取招牌",
+            "child_count": 0,
+            "has_detail": True,
             "index": {"headline": "", "keys": [], "evidence": []},
+            "stamp": {"termination": "", "episodes": 1, "succeeded": 1},
+            "body": None,
+            "children": [],
+        }
+    ]
+
+
+def episode_index_data() -> list[dict[str, JsonValue]]:
+    """完整的折叠 episode 树行。"""
+    return [
+        {
+            "kind": "episode",
+            "id": "past-episode",
+            "goal": "读取招牌",
+            "child_count": 0,
+            "has_detail": True,
+            "index": {"headline": "", "keys": [], "evidence": []},
+            "stamp": {"termination": "", "steps": 1, "acts_used": 1},
+            "body": None,
+            "children": [],
+        }
+    ]
+
+
+def task_index_data() -> list[dict[str, JsonValue]]:
+    """完整的折叠 task 树行。"""
+    return [
+        {
+            "kind": "task",
+            "id": "past-task",
+            "goal": "读取招牌",
+            "child_count": 0,
+            "has_detail": True,
+            "index": {"headline": "", "keys": [], "evidence": []},
+            "stamp": {"termination": "", "steps_used": 1, "total_acts": 1},
+            "body": None,
+            "children": [],
         }
     ]
 
@@ -115,7 +149,7 @@ def episode_example(base: dict[str, JsonValue]) -> DecomposeParams:
             "goal": base["run_goal"],
             "max_tasks": 2,
             "task_memories": [task_data()],
-            "episode_background": base["episode_memories"],
+            "episode_background": episode_index_data(),
             "task_table": [{"goal": base["plan"][0]["goal"]}],
         }
     )
@@ -132,7 +166,7 @@ def choose_example(base: dict[str, JsonValue]) -> DecideActionParams:
             ],
             "space": {"names": ["up", "a"]},
             "knowledge": "\n\n".join(base["knowledge"]),
-            "task_background": [task_data()],
+            "task_background": task_index_data(),
             "memories": [
                 {
                     "episode_id": "e",

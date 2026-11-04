@@ -71,7 +71,6 @@ def _request(state: TaskState, deps: TaskRuntime) -> FromHarnessToBrainToolChoos
         space=state.task_ctx.action_space,
         memories=history,
         task_background=state.task_ctx.background,
-        task_directory=state.task_ctx.background_directory,
         last_outcome=state.last_outcome,
         knowledge="\n\n".join(state.knowledge),
         human_note=(

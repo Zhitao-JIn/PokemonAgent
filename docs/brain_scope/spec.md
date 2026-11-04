@@ -1,33 +1,32 @@
 # spec —— 大脑感知范围（brain_scope）
 
-> **2026-10-19 范围更正（用户确认，覆盖下文 v1.1–v1.3 的旧 L1 口径）**：
-> L1 背景只能来自本 run 内、同一个 plan 产出的 L1 goal 的其他 episode，不含本局。
-> 身份键为 `(run_id, goal_id)`，其中 `goal_id = EpisodeRunState.goal.task_id`。
-> 禁止按 `run_goal`、目标文本等值关联，禁止跨 run；`run_goal` 仅保留作来源章。
-> 正常蒸馏、无正文空章与整局异常空章均盖 goal_id；没有该身份的旧记录不推断、不回填。
-> L0 仍读本 run 全部 EpisodeMemory、以其他 run 的 RunMemory 为索引；
-> L2 仍读本 task 全部 ActMemory、以同 episode 内同目标文本的此前 task 为索引。
+> **2026-11-03 最终口径（覆盖下文旧索引语义）**：
+> 三层背景统一为**部分展开的记忆树**：根 = 同一父级下更早的兄弟，排除当前单元；
+> L0 = 过往 run，L1 = 本 run 内更早的 episode，L2 = 本 episode 内更早的 task。
+> **不再按 `goal_id` 或目标文本过滤**——同目标重试与其他目标的兄弟都在根里。
+> 读口 `read_prior_siblings` 按层限额逐轮选择展开；被选中节点带蒸馏正文与子项折叠行，
+> 未选中节点只留折叠行。索引行带来源章 `stamp` 与真实 `child_count`。
 > 生成器与同层 judge 的范围一致，二者调用时点不同可以有新增记录。
+> L0 详情仍为本 run 全部 EpisodeMemory；L2 详情仍为本 task 全部 ActMemory。
 
-> 流程位置：intent（已确认）→ **spec.md（本文，v1.3，Q1–Q9 已由用户确认）** → plan → 落码
-> v1.1 修订原因：按用户澄清收紧两条索引的口径——L1 = 被同一 `run_goal` 绑定的 episode（跨 run 只因同一目标被重新发起）；L2 = 本 episode 内目标文本相同的此前 task。
-> v1.2（2026-10-16）修订原因：主线已用 CHANGELOG 478 删除 `max_summaries` 与 `_trim_episodes`（局摘要数量上限），不再有全局淘汰；D4、D6、第八、九、十一节中依赖淘汰的表述同步更正，Q5 消解；本项目 CHANGELOG 编号改从 480 起（478 为 cap 删除，479 为 mcp-only 批 ①）。
-> v1.3（2026-10-17）修订原因：基线从 `352af88` 前移到主线 `ce1e9c3`（MCP-only 批 ①–③b 已合入），记忆侧引用对新代码逐项重核。D5：Req 字段名对齐 `RunResp`（只有 `total`，没有 `acts_used`），run 蒸馏的位置改为 `run_done` 之前的两个新格，并写明收尾路径核实结果；D6：kind 命名（存储 `run_memory`、对外 `run`）、两处 Literal、`memorize` 分发、`restore` 重读循环逐项对齐新代码，『列出 run 级记忆』的 hint 由 `kind` 改 `runs`（`RecallReq` 约定 conditions 不放 kind）；D3 / Q8：按用户 2026-10-17 的决定，旧 episode 直接删除、不写兼容逻辑；编号改从 485 起（484 预留给测试瘦身）；Q1–Q9 回写。
-> 依据：`docs/brain_scope/intent.md`。基线：分支 `feature/brain-scope`，提交 `ce1e9c3`（主线 `main`，CHANGELOG 顶号 483，MCP-only 全部合入）；分支于 2026-10-17 把 `ce1e9c3` merge 进来。
-> 基线数值：`state_schema_hash = 4f1cac6fcc7216d5`（MCP-only 期间没有改状态模型，预计不变；v1.3 沙箱没有项目依赖，**未复测**，CP1 起点由执行方在项目 venv 实测并汇报）；`CHANGELOG.md` 顶号 483；全部调研以该提交的代码为准（读码 + 探针，见第九节）。
-> 本文是**设计改动的完整清单**；Q1–Q9 已于 2026-10-17 确认，之后写 plan、按检查点派发。
+> 流程位置：intent（已确认）→ **spec.md（本文）** → plan → 落码
+> 依据：`docs/brain_scope/intent.md`。**零节是当前生效范围**；一~十一节是 2026-10-18 那次
+> 落码的逐调用点记录，字段名（`episode_index` / `task_index`）与"同 goal"过滤均已被
+> `docs/memory_tree/spec.md` 取代。
 
 ---
 
 ## 零、一页总览
 
-**一条规则，三处套用**：每次大脑调用只读它所服务的目标所绑定的单元——详情 = 该单元下全部下一级子单元记忆；背景 = 同级过往单元的一行索引；生成者与 judge 读同一份。
+**一条规则，三处套用**：每次大脑调用只读它所服务的目标所绑定的单元——详情 = 该单元下全部下一级子单元记忆；背景 = 同级更早兄弟的部分展开树；生成者与 judge 读同一份。
 
-| 调用点 | 绑定单元 | 详情（全部） | 背景索引（一行一条，不含本单元） | 图 |
+| 调用点 | 绑定单元 | 详情（全部） | 背景树（根为更早的兄弟，不含本单元） | 图 |
 |---|---|---|---|---|
 | `plan·L0` / `judge·L0` | run | 本 run 全部 EpisodeMemory | 过往的 run（RunMemory，不按 `run_goal` 限制） | 每局首末帧 |
-| `plan·L1` / `judge·L1` | episode | 本 episode 全部 TaskMemory | 本 run 内、同一个 L1 goal 的其他 episode；按 `(run_id, goal_id)` 绑定，不含本局、不按文本关联、不跨 run | 每 task 首末帧 |
-| `plan·L2` / `judge·L2` | task | 本 task 全部 ActMemory | 本 episode 内、目标文本与本 task 相同的此前 task 的 TaskMemory（不含本 task） | 每步前后帧（去重） |
+| `plan·L1` / `judge·L1` | episode | 本 episode 全部 TaskMemory | 本 run 内更早的其他 episode；不按目标身份或文本过滤，不跨 run | 每 task 首末帧 |
+| `plan·L2` / `judge·L2` | task | 本 task 全部 ActMemory | 本 episode 内更早的其他 task；不按目标身份或文本过滤，不跨 episode | 每步前后帧（去重） |
+
+三层共用 `read_prior_siblings`；折叠行读 `stamp` 与 `child_count`，被选中节点展开蒸馏正文与子项折叠行。
 
 六处另给**知识**与**当前 RAM 现状**。
 

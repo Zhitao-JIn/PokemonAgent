@@ -39,7 +39,7 @@ from pokemon_agent.schemas.harness.domain import (
     TaskOutput,
     Termination,
 )
-from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
+from pokemon_agent.schemas.memory import MemoryTreeNode, TaskMemory
 from pokemon_agent.world import FrameObservation, RamReadout
 
 
@@ -53,9 +53,9 @@ class EpisodeContext(BaseModel):
     working_set: list[TaskMemory] = Field(
         default_factory=list, description="本局全部 TaskMemory（按 total_acts 升序）"
     )
-    background: list[EpisodeMemory] = Field(
+    background: list[MemoryTreeNode] = Field(
         default_factory=list,
-        description="本 run 内同一个 episode 目标的其他局，不含本局；只用 index_line 渲染",
+        description="本 run 内更早的其他局部分展开树，不含本局",
     )
     knowledge_semantic_memory: list[str] | None = Field(
         default=None, description="知识库检索结果；None = 本局还没查过。之后沿用，到下次重查为止"

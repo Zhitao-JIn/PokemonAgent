@@ -29,11 +29,15 @@ from pokemon_agent.memory import EmbeddingProviderPort, LocalMemoryStore, Rerank
 from pokemon_agent.memory.retrieval import RRF_K
 from pokemon_agent.schemas.memory import (
     ActMemory,
+    ActStamp,
     EpisodeMemory,
+    EpisodeStamp,
     KnowledgeRecord,
     MemoryIndexRow,
     RunMemory,
+    RunStamp,
     TaskMemory,
+    TaskStamp,
 )
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 
@@ -151,7 +155,12 @@ class MemoryCapability:
                         goal=memory.run_goal,
                         summary=memory.summary,
                         index=memory.index,
-                        child_count=len(memory.pointers),
+                        stamp=RunStamp(
+                            termination=memory.termination,
+                            episodes=memory.episodes,
+                            succeeded=memory.succeeded,
+                        ),
+                        child_count=self._child_count("run", memory.run_id),
                         has_detail=bool(memory.markdown.strip()),
                         created_order=0,
                     )
@@ -168,7 +177,12 @@ class MemoryCapability:
                         goal=memory.goal,
                         summary=memory.summary,
                         index=memory.index,
-                        child_count=len(memory.pointers),
+                        stamp=EpisodeStamp(
+                            termination=memory.termination,
+                            steps=memory.steps,
+                            acts_used=memory.acts_used,
+                        ),
+                        child_count=self._child_count("episode", memory.episode_id),
                         has_detail=bool(memory.markdown.strip()),
                         created_order=0,
                     )
@@ -186,6 +200,12 @@ class MemoryCapability:
                         goal=memory.goal,
                         summary=memory.summary,
                         index=memory.index,
+                        stamp=TaskStamp(
+                            termination=memory.termination,
+                            steps_used=memory.steps_used,
+                            total_acts=memory.total_acts,
+                        ),
+                        child_count=0,
                         has_detail=bool(memory.summary.strip()),
                         created_order=0,
                     )
@@ -201,6 +221,8 @@ class MemoryCapability:
                         task_id=memory.task_id,
                         task_goal_id=memory.task_goal_id,
                         index=MemoryIndex(),
+                        stamp=ActStamp(step=memory.step),
+                        child_count=0,
                         has_detail=True,
                         created_order=0,
                     )
@@ -263,6 +285,15 @@ class MemoryCapability:
 
     def _store(self, kind: str) -> LocalMemoryStore:
         return self._stores[kind]
+
+    def _child_count(self, kind: str, identity: str) -> int:
+        """Count stored direct children instead of trusting derived pointers."""
+        child_kind, parent_key = {"run": ("episode", "run_id"), "episode": ("task", "episode_id")}[
+            kind
+        ]
+        store = self._store(child_kind)
+        store.refresh_changed()
+        return len(store.get_many(store.filter({parent_key: identity})))
 
     def _check_step_monotonic(
         self, episode_id: str, step: int, max_cache: dict[str, int], kind: str

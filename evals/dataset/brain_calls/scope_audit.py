@@ -32,30 +32,27 @@ def _run_scope(case: InputCase) -> None:
     details = request.episode_memories
     if any(memory.run_id != meta["run_id"] for memory in details):
         raise ValueError(f"{case.case_id}: foreign run details")
-    if any(memory.run_id == meta["run_id"] for memory in request.run_background):
+    if any(node.row.run_id == meta["run_id"] for node in request.run_background):
         raise ValueError(f"{case.case_id}: current run in background")
 
 
 def _episode_scope(case: InputCase, episode_goals: dict[str, str]) -> None:
-    """L1 背景必须同 run、同 L1 goal 身份，排除本局。"""
+    """L1 背景必须同 run 且排除本局；不再按目标身份过滤。"""
     request, meta = case.request, case.source.meta
-    goal_id = episode_goals[meta["episode_id"]]
     if any(
         memory.episode_id != meta["episode_id"] or memory.run_id != meta["run_id"]
         for memory in request.task_memories
     ):
         raise ValueError(f"{case.case_id}: foreign episode details")
     if any(
-        memory.run_id != meta["run_id"]
-        or memory.episode_goal_id != goal_id
-        or memory.episode_id == meta["episode_id"]
-        for memory in request.episode_background
+        node.row.run_id != meta["run_id"] or node.row.episode_id == meta["episode_id"]
+        for node in request.episode_background
     ):
         raise ValueError(f"{case.case_id}: invalid L1 background")
 
 
 def _task_scope(case: InputCase) -> None:
-    """L2 详情只属本 task；背景只属本 episode 内同目标文本的此前 task。"""
+    """L2 详情只属本 task；背景只属本 episode 内更早的兄弟 task。"""
     request, meta = case.request, case.source.meta
     memories = request.memories if case.family == "choose" else request.act_memories
     if any(
@@ -65,12 +62,9 @@ def _task_scope(case: InputCase) -> None:
         for memory in memories
     ):
         raise ValueError(f"{case.case_id}: foreign task details")
-    goal = request.goals[-1].goal if case.family == "choose" else request.goal.goal
     if any(
-        memory.episode_id != meta["episode_id"]
-        or memory.task_id == meta["task_id"]
-        or memory.goal != goal
-        for memory in request.task_background
+        node.row.episode_id != meta["episode_id"] or node.row.task_id == meta["task_id"]
+        for node in request.task_background
     ):
         raise ValueError(f"{case.case_id}: invalid L2 background")
 

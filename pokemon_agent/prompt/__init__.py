@@ -3,6 +3,7 @@
 from .errors import PromptRegistryError
 from .gateway import PromptGateway, RenderedPrompt
 from .ram_observation import RamObservationRecord
+from .records import TreeNodeRecord
 from .registry import active_versions
 from .tasks.decide_action.params import DecideActionParams
 from .tasks.decompose.params import DecomposeParams
@@ -24,6 +25,7 @@ __all__ = [
     "PromptGateway",
     "RenderedPrompt",
     "RamObservationRecord",
+    "TreeNodeRecord",
     "PromptRegistryError",
     "active_versions",
     "VerifyParams",

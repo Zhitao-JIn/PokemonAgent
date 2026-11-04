@@ -10,7 +10,7 @@
 
 ## 一、一句话意图
 
-大脑的每一次调用，只读**它所服务的那个目标所绑定的单元**：详情是该单元下已产生的**全部**下一级子单元记忆，背景是同级过往单元的**一行索引**。三级目标各读一份同构的范围，**生成者与 judge 读同一份**。
+大脑的每一次调用，只读**它所服务的那个目标所绑定的单元**：详情是该单元下已产生的**全部**下一级子单元记忆，背景是同级过往单元的**部分展开记忆树**（根为更早的兄弟，逐层按需展开）。三级目标各读一份同构的范围，**生成者与 judge 读同一份**。
 
 ## 二、为什么这样做
 
@@ -18,7 +18,7 @@
 2. **生成者与 judge 同范围。** judge 复核的正是生成者所依据的证据；两边看到不同的东西，复核就失去意义。
 3. **详情取全部，规模由既有预算兜住，三层没有例外。** 现有的步数窗口（`CHOOSE_HISTORY_STEPS` / `JUDGE_HISTORY_STEPS`）是为了防长 task 撑爆 prompt；而三层本来就有预算上限：task 层 `min(Task.max_steps, task_max_steps)`、episode 层 `min(goal.max_steps, episode_max_tasks)`、run 层 `max_episodes`。run 层的 `max_episodes` 默认值 50 偏大，本项目把它降到 10，详情即可取全部，不再叠第二套旋钮。
 4. **图跟着记忆走。** 读哪一级的记忆，就看那一级对应的 trace 帧；不为图另设来源。
-5. **索引机械生成，不调模型。** 一行索引由记忆已有字段拼成；Task / Episode / Run 三级记忆的正文都已由 LLM 蒸馏过一次，索引只是它们的一行视图。
+5. **索引机械生成，不调模型。** 折叠行由记忆已有字段拼成；Task / Episode / Run 三级记忆的正文都已由 LLM 蒸馏过一次，折叠行只是它们的一行视图。选择展开哪几个节点才调模型。
 6. **run 级记忆必须有蒸馏正文。** 只有一串数字的 run 记忆，下一个 run 读到后看不出上一个 run 做了什么；所以它与 episode 级同构：来源章加一段从本 run 全部 EpisodeMemory 蒸馏出的正文。
 
 ## 三、三级目标与绑定
@@ -33,13 +33,13 @@
 
 ## 四、可见范围
 
-| 调用点 | 详情（全部） | 背景索引（一行一条，不含本单元） | 图 |
+| 调用点 | 详情（全部） | 背景树（根为更早的兄弟，不含本单元） | 图 |
 |---|---|---|---|
-| `plan·L0`、`judge·L0` | 本 run 全部 EpisodeMemory | 过往的 run（run 级记忆，一个 run 一行；**不按 `run_goal` 限制**） | 每局首末帧 |
-| `plan·L1`、`judge·L1` | 本 episode 全部 TaskMemory | 本 run 内同一个 L1 goal 的其他 episode；按 `(run_id, goal_id)` 绑定，排除本局，不跨 run、不按文本关联 | 每个 task 首末帧 |
-| `plan·L2`、`judge·L2` | 本 task 全部 ActMemory | 本 episode 内、目标文本与当前 task 相同的此前 task，不含当前 task、不跨 episode | 每步前后帧 |
+| `plan·L0`、`judge·L0` | 本 run 全部 EpisodeMemory | 过往的 run（**不按 `run_goal` 限制**）；可展开其 episode / task 子节点 | 每局首末帧 |
+| `plan·L1`、`judge·L1` | 本 episode 全部 TaskMemory | 本 run 内更早的其他 episode；**不按目标身份或文本过滤**，不跨 run | 每个 task 首末帧 |
+| `plan·L2`、`judge·L2` | 本 task 全部 ActMemory | 本 episode 内更早的其他 task；**不按目标身份或文本过滤**，不跨 episode；同目标重试同样纳入 | 每步前后帧 |
 
-- **L1 用 `(run_id, goal_id)` 限定 episode 索引**；goal_id 是 plan 产出的 L1 goal 身份。`run_goal` 只保留作来源章；L0 的 run 索引不按目标限制。
+- **三层都不按 goal-id 过滤**：根 = 同一父级下更早的兄弟。进程内按层限额逐轮展开；只有被选中的节点带正文与子项折叠行。
 - 六处都另给**知识**与**当前 RAM 现状**。各调用点原有的、不属于「记忆」的输入照旧：goals 表（L0）、本 episode 的 task 表（L1）、动作空间与上一步结果（L2）、`last_judge`、`human_note`。
 
 **命名**：`plan·L0` 即原来的 plan，`plan·L1` 即原来的 decompose，`plan·L2` 即原来的 choose；`judge·L0 / L1 / L2` 即三层 judge。本命名只用于文档，代码里的函数名不在本次改动范围。
@@ -47,17 +47,17 @@
 ## 五、规则细则
 
 - **详情**：绑定单元下已产生的全部下一级子单元记忆，不设窗口，三层一视同仁。judge 与对应的 plan 同范围。
-- **索引**：每条一行，机械拼出，不加结论，不含本单元自己。
-  - episode / task 行：来源章（目标、成败、终止类别）加正文第一句；**成败只认章，不认正文**。
-  - run 行：run 级记忆的来源章（`run_id`、`run_goal`、局数、成功局数、终止类别）加正文第一句；成败只认章。
+- **索引**：折叠行机械拼出，不加结论，不含本单元自己；被选中的节点展开蒸馏正文，其余节点只留折叠行与子项计数。
+  - episode / task 行：来源章（目标、成败、终止类别、规模）加索引尾；**成败只认章，不认正文**。
+  - run 行：run 级记忆的来源章（`run_id`、`run_goal`、局数、成功局数、终止类别）加索引尾；成败只认章。
 - **图**：取自对应记忆里的 trace 帧，按帧去重；图片总数共用上限，超出从最旧的丢。
 - **「过往」**：同级、更早产生、且不是本绑定单元自己的单元。
 
 ## 六、记忆侧改动（用户已授权，写通道仅限于此）
 
-1. **EpisodeMemory** 来源章保存 `run_goal` 文本和 `goal_id`（所属 L1 goal 身份），只有 `(run_id, goal_id)` 用于限定 L1 背景；另有可空的 `first_frame` / `last_frame`（PNG data URI），由 harness 取该局首个 task 首帧与末个 task 末帧，不调模型。
+1. **EpisodeMemory** 来源章保存 `run_goal` 文本和 `goal_id`（所属 L1 goal 身份）；另有可空的 `first_frame` / `last_frame`（PNG data URI），由 harness 取该局首个 task 首帧与末个 task 末帧，不调模型。
 2. **新增 run 级记忆**：每个 run 收尾留一条，由 harness 盖来源章，正文由 LLM 从本 run 全部 EpisodeMemory 蒸馏（每条带成败标注，成败以目标表的最终定案为准，含人审推翻）。蒸馏失败或没有可蒸的 EpisodeMemory 时落一条 summary 兜底记录。正常判定走常规 summary；机械终止或其它异常由 run 入口从已落盘 EpisodeMemory 写 RunMemory 兜底、记录 `RUN_ERROR` 后重抛，不生成正常 `run_end`。它补上记忆阶梯的最高一级（Act → Task → Episode → Run），它和 EpisodeMemory 一样是派生物：可重建、可丢弃，成败只认章。
-3. **召回口**增加两种取法：按 `(run_id, goal_id)` 取 episode；列出 run 级记忆。L2 的背景索引不走召回：它取自 episode 层已装好的本 episode 全部 TaskMemory，按目标文本相同机械筛出，所以 TaskMemory 不加字段。
+3. **读口**统一为 `read_prior_siblings`：按父级 scope 取直接子行，保留更早的兄弟（排除当前单元），逐轮选展；三层各读自己那一层配置的 `memory_expansion` 限额。
 4. 旧记忆文件缺新字段时读作默认值，但不为旧数据写任何兼容逻辑；没有 `goal_id` 的旧 episode 在存档重打时随整库清空。
 5. 既有的蒸馏 prompt 不动；新增一个 run 级蒸馏 prompt、一次模型调用，以及它的账（蒸馏调用、读 run 记忆、写 run 记忆三本，已与用户确认）。
 
@@ -86,7 +86,7 @@
 
 ## 十、需在 spec 阶段落实的前提
 
-1. 召回口的具体取法：按 `(run_id, goal_id)` 取 episode 需要把它写进 episode 记录的可筛选元数据；run 级记忆的落盘位置与写入点（保证每个正常收尾的 run 恰好一条）；（原「全局 episode 条数上限 `max_summaries` 对 L1 索引的影响」已无需考虑：该上限与淘汰已由 CHANGELOG 478 删除，episode 记忆不再被淘汰。）
+1. 召回口的具体取法：按父级 scope 取直接子行，逐层组装部分展开树；三层各读自己的 `memory_expansion` 限额。（原「全局 episode 条数上限 `max_summaries` 对 L1 索引的影响」已无需考虑：该上限与淘汰已由 CHANGELOG 478 删除，episode 记忆不再被淘汰。）
 2. 评测存档：EpisodeMemory 与状态模型加字段会改变 `state_schema_hash`，存档要重打。
 3. brain 的对外接口：`plan` / `decompose` 目前不收图，L0 / L1 带图要加 `images`。
 4. 图片总数共用上限的数值。
@@ -98,9 +98,9 @@
 ## 十一、验收（机械可验）
 
 1. 三个 `plan·Ln` 与对应 `judge·Ln` 读到的详情条数相同，均等于绑定单元下的全部子单元记忆。
-2. 背景索引只来自第四节规定的范围，不含本单元自己；每条为单行文本。
-3. episode / task / run 行对固定样例断言整行相等（样例正文固定，首句由确定性规则取）。
-4. 索引生成过程零模型调用；run 级记忆的蒸馏发生在 run 收尾，每个 run 一次。
+2. 背景树只来自第四节规定的范围，不含本单元自己；根为更早的兄弟，未展开节点只留折叠行。
+3. 折叠行对固定样例断言整行相等（样例正文固定，来源章与索引尾由确定性规则拼出）。
+4. 折叠行生成零模型调用；展开选择由选择器调用，限额按层配置。
 5. `CHOOSE_HISTORY_STEPS`、`JUDGE_HISTORY_STEPS` 在代码、测试与现行文档中零残留（历史记录除外）。
 6. 图的帧来自对应记忆，按帧去重，总数不超过共用上限。
 7. 缺新字段的旧记忆文件仍可读（读作默认值）；每个正常收尾的 run 恰好留一条 run 级记忆。

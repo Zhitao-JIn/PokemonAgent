@@ -5,38 +5,65 @@ import json
 from pydantic import BaseModel
 
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext, frames_of
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
+from pokemon_agent.schemas.memory import MemoryTreeNode
 from pokemon_agent.schemas.reviewer.interaction import Ask
 
 from ..view.render import text_without_frames
 
 
-def _index_line(item: object) -> str:
-    """从来源章与结构化索引生成复核台索引。"""
-    if isinstance(item, (EpisodeMemory, TaskMemory, RunMemory)):
-        index = item.index
-        tail = (
-            f"{index.headline}（keys：{'、'.join(index.keys)}；含：{'、'.join(index.evidence)}）"
-            if index.headline
-            else "（无正文）"
+def _index_line(item: object, depth: int = 0) -> str:
+    """Render one memory tree row and its expanded body without prompt imports."""
+    if not isinstance(item, MemoryTreeNode):
+        raise TypeError(f"不认识的记忆节点类型：{type(item)!r}")
+    row = item.row
+    index = row.index
+    tail = (
+        f"{index.headline}（keys：{'、'.join(index.keys)}；含：{'、'.join(index.evidence)}）"
+        if index.headline
+        else "（无正文）"
+    )
+    indent = " " * (2 * depth)
+    if row.kind == "task":
+        line = (
+            f"- {row.task_id}｜{row.goal}｜"
+            f"{'成功' if row.stamp.termination == 'goal_done' else '未成功'}｜"
+            f"{row.stamp.termination or '-'}｜{row.stamp.steps_used} 键｜{tail}"
         )
-    if isinstance(item, EpisodeMemory):
-        return (
-            f"- {item.episode_id}｜{item.goal}｜{'成功' if item.success else '未成功'}｜"
-            f"{item.termination or '-'}｜{item.steps} task/{item.acts_used} 键｜"
-            f"{tail}"
+    elif row.kind == "episode":
+        line = (
+            f"- {row.episode_id}｜{row.goal}｜"
+            f"{'成功' if row.stamp.termination == 'goal_done' else '未成功'}｜"
+            f"{row.stamp.termination or '-'}｜{row.stamp.steps} 步｜"
+            f"{row.stamp.acts_used} 键｜{tail}"
         )
-    if isinstance(item, TaskMemory):
-        return (
-            f"- {item.task_id}｜{item.goal}｜{'成功' if item.success else '未成功'}｜"
-            f"{item.termination or '-'}｜{item.steps_used} 键｜{tail}"
+    else:
+        line = (
+            f"- {row.run_id}｜{row.goal}｜{row.stamp.succeeded}/{row.stamp.episodes} 局成功｜"
+            f"{row.stamp.termination or '-'}｜{tail}"
         )
-    if isinstance(item, RunMemory):
-        return (
-            f"- {item.run_id}｜{item.run_goal}｜{item.succeeded}/{item.episodes} 局成功｜"
-            f"{item.termination or '-'}｜{tail}"
-        )
-    raise TypeError(f"不认识的记忆类型：{type(item)!r}")
+    if item.body is None and row.child_count > 0:
+        line += f"｜子项 {row.child_count} 个未展开"
+
+    lines = [indent + line]
+    if item.body is not None:
+        body_indent = " " * (2 * (depth + 1))
+        if item.body.reason:
+            lines.append(f"{body_indent}结论：{item.body.reason}")
+        if item.body.summary:
+            lines.append(f"{body_indent}摘要：{item.body.summary}")
+        for field, label in (
+            ("reusable_patterns", "可复用做法："),
+            ("critical_decisions", "关键决策："),
+            ("failure_points", "失败点："),
+        ):
+            entries = getattr(item.body, field)
+            if not entries:
+                continue
+            lines.append(body_indent + label)
+            lines.extend(f"{body_indent}  - {entry}" for entry in entries)
+    for child in item.children:
+        lines.append(_index_line(child, depth + 1))
+    return "\n".join(lines)
 
 
 def context_sections(ctx: ReviewContext) -> dict[str, str]:

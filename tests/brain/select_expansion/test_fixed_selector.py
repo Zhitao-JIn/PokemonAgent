@@ -1,4 +1,9 @@
-"""固定 memory expansion 策略的用法示范。"""
+"""848：固定展开策略已删除——这里只钉住删除后的两个事实。
+
+固定策略（`expansion="fixed"`）让选择器不调模型、把目录一次全展开；改为唯一
+的渐进策略后，`Brain` 的展开必须是"有 retrieve provider 才允许调"，且配置面
+不再接受这个开关。旧行为没有替代断言可写，删掉的开关只能靠"传了就炸"来钉。
+"""
 
 import pytest
 
@@ -10,32 +15,23 @@ def _entry(identifier: str) -> CatalogEntry:
     return CatalogEntry(id=identifier, kind="task", goal="g", headline="h", keys=[], summary="s")
 
 
-def test_fixed_selector_expands_every_unseen_catalog_entry_in_order() -> None:
-    brain = Brain()
-
-    assert brain.select_expansion(
-        purpose="task.background",
-        situation="",
-        catalog=[_entry("a"), _entry("b"), _entry("c")],
-        expanded=["b"],
-        rounds_left=1,
-    ).expand == ["a", "c"]
-
-
-@pytest.mark.parametrize("catalog, rounds_left", [([], 1), ([_entry("a")], 0)])
-def test_fixed_selector_returns_no_ids_for_empty_or_exhausted_selection(
-    catalog: list[CatalogEntry], rounds_left: int
-) -> None:
-    choice = Brain().select_expansion(
-        purpose="task.background",
-        situation="",
-        catalog=catalog,
-        expanded=[],
-        rounds_left=rounds_left,
-    )
-
-    assert choice.expand == []
+def test_expansion_requires_a_retrieve_provider() -> None:
+    with pytest.raises(AssertionError, match="retrieve provider is required"):
+        Brain().select_expansion(
+            prompt="generic prompt",
+            purpose="task.background",
+            situation="",
+            catalog=[_entry("a")],
+            expanded=[],
+            rounds_left=1,
+        )
 
 
-def test_progressive_policy_is_accepted_by_brain_configuration() -> None:
-    assert BrainLlmConfig(expansion="progressive").expansion == "progressive"
+def test_brain_rejects_the_removed_expansion_policy() -> None:
+    with pytest.raises(TypeError):
+        Brain(expansion="fixed")  # type: ignore[call-arg]
+
+
+def test_brain_llm_config_rejects_the_removed_expansion_policy() -> None:
+    with pytest.raises(TypeError):
+        BrainLlmConfig(expansion="fixed")  # type: ignore[call-arg]

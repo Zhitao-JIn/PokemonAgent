@@ -145,7 +145,6 @@ class Brain:
         judge_llm: JudgeProvider | None = None,
         summary_llm: JudgeProvider | None = None,
         plan_llm: LLMProvider | None = None,
-        expansion: str = "fixed",
         retrieve_llm: LLMProvider | None = None,
     ) -> None:
         """依赖全部注入，类型标成接口而非实现（CLAUDE.md 第三节第 3 条）。
@@ -192,8 +191,6 @@ class Brain:
         self._summary_llm = summary_llm or judge_llm
         self._plan_llm = plan_llm or judge_llm
         self._retrieve_llm = retrieve_llm
-        assert expansion in ("fixed", "progressive"), f"unsupported expansion policy: {expansion!r}"
-        self._expansion = expansion
         # `decide_action.md`/`judge_success.md`/`verify.md`/`run_plan.md`
         # 完全不在这里——六个方法都只接收调用方已经拼好的 prompt
         # 字符串，`Brain` 不知道 `pokemon_agent.prompts` 这个包的存在，谁调用
@@ -1050,18 +1047,7 @@ class Brain:
         assert rounds_left >= 0
         expanded_ids = set(expanded)
         available = {entry.id for entry in catalog} - expanded_ids
-        if self._expansion == "fixed":
-            choices = [entry.id for entry in catalog if entry.id not in expanded_ids]
-            selected = choices if rounds_left > 0 else []
-            result = ExpansionChoice(
-                expand=selected,
-                reason="fixed: expand every catalog entry once",
-            )
-            assert len(result.expand) == len(set(result.expand))
-            assert set(result.expand) <= available
-            return result
-
-        assert self._retrieve_llm is not None, "progressive expansion requires retrieve provider"
+        assert self._retrieve_llm is not None, "retrieve provider is required for expansion"
         assert prompt
         assert max_ids > 0
         started_at = time.time()

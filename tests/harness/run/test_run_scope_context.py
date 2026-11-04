@@ -126,11 +126,13 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
 
     context = read_plan_context(state, _runtime(tmp_path, memory))["plan_ctx"]
 
-    assert [item.run_id for item in context.background] == ["older-same", "older-other"]
+    assert [item.row.run_id for item in context.background] == ["older-same", "older-other"]
     assert [item.episode_id for item in context.working_set] == ["r1-ep2", "r1-ep10"]
     assert [req.scope for req in memory.index_requests] == [
         {"run_id": "r1"},
         {"campaign_id": state.campaign_id},
+        {"run_id": "older-same"},
+        {"run_id": "older-other"},
     ]
 
 
@@ -144,9 +146,13 @@ def test_read_plan_context_records_read_run_memory_account(tmp_path: Path) -> No
 
     assert [event.kind for event in events] == [
         "read_episode_memory",
+        "read_selection",
+        "read_expansion",
         "read_run_memory",
     ]
-    assert events[-1].content.query == "runs=all" and events[-1].content.refs == ["past"]
+    assert events[-1].content.query == (
+        f"campaign_id={state.campaign_id} exclude_run_id={state.run_id}"
+    ) and events[-1].content.refs == ["past"]
     assert events[-1].meta.source == "run.perceive"
     assert events[-1].meta.episode_id == events[-1].meta.task_id == "r1"
     assert events[-1].meta.step == 1
@@ -197,9 +203,13 @@ def test_run_perceive_passes_the_new_context_to_the_knowledge_unit(tmp_path: Pat
     assert updates["observation"] is not None
     assert updates["plan_ctx"].knowledge == ["知识1"]
     assert [entry.episode_id for entry in updates["plan_ctx"].working_set] == ["r1-ep1"]
-    assert [entry.run_id for entry in updates["plan_ctx"].background] == ["past"]
+    assert [entry.row.run_id for entry in updates["plan_ctx"].background] == ["past"]
     assert len(memory.requests) == 1 and memory.requests[0].query
-    assert len(memory.index_requests) == 2
+    assert [request.scope for request in memory.index_requests] == [
+        {"run_id": "r1"},
+        {"campaign_id": state.campaign_id},
+        {"run_id": "past"},
+    ]
 
 
 def test_run_knowledge_requires_the_sensed_observation(tmp_path: Path) -> None:

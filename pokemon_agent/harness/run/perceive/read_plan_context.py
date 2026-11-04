@@ -9,14 +9,14 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.memory_reads import (
     build_situation,
-    read_background,
+    read_prior_siblings,
     read_working_set,
 )
 from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, MemoryTreeNode
 
 from ..run_state import PlanContext, RunState
 from ..runtime import RunRuntime
@@ -47,40 +47,38 @@ def _read_run_working_set(state: RunState, runtime: Runtime[RunRuntime]) -> list
     return working_set
 
 
-def _read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> list[RunMemory]:
-    """跨目标读取过往 run 的背景，排除本 run，并记录查询与实际保留的 refs。"""
+def _read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> list[MemoryTreeNode]:
+    """跨目标读取过往 run 树，refs 只记实际展开节点。"""
     started_at = time.time()
     assert runtime.context.selector is not None, "run memory selector is not configured"
-    memories = [
-        RunMemory(**item.payload, markdown=item.content)
-        for item in read_background(
-            runtime.context.memory,
-            runtime.context.selector,
-            {"campaign_id": state.campaign_id},
-            keep=lambda row: row.run_id != state.run_id,
-            purpose="run.background",
-            situation=build_situation(state.run_goal.goal, state.observation, state.ram),
-            descend=runtime.context.config.loop.memory_expansion == "progressive",
-            max_rounds=runtime.context.config.loop.memory_expansion_max_rounds,
-            max_ids=runtime.context.config.loop.memory_expansion_max_ids,
-            trace=runtime.context.trace,
-            trace_meta={
-                "source": "run.perceive",
-                "episode_id": state.run_id,
-                "task_id": state.run_id,
-                "step": state.step + 1,
-            },
-        )
-    ]
+    limits = runtime.context.config.loop.memory_expansion.run
+    background = read_prior_siblings(
+        runtime.context.memory,
+        runtime.context.selector,
+        {"campaign_id": state.campaign_id},
+        keep=lambda row: row.run_id != state.run_id,
+        purpose="run.background",
+        situation=build_situation(state.run_goal.goal, state.observation, state.ram),
+        max_rounds=limits.max_rounds,
+        max_expanded=limits.max_expanded,
+        trace=runtime.context.trace,
+        trace_meta={
+            "source": "run.perceive",
+            "episode_id": state.run_id,
+            "task_id": state.run_id,
+            "step": state.step + 1,
+        },
+    )
+    assert all(node.row.run_id != state.run_id for node in background)
     _record_read(
         state,
         runtime,
         TraceKind.READ_RUN_MEMORY,
-        "runs=all",
-        [memory.run_id for memory in memories],
+        f"campaign_id={state.campaign_id} exclude_run_id={state.run_id}",
+        [node.row.run_id for node in background if node.body is not None],
         started_at,
     )
-    return memories
+    return background
 
 
 def _record_read(

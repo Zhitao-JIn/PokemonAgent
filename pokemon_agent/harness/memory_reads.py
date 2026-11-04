@@ -1,4 +1,4 @@
-"""Shared working-set and fixed or progressive background memory reads."""
+"""Shared working-set reads and progressively expanded prior-sibling trees."""
 
 import time
 from collections.abc import Callable, Sequence
@@ -14,7 +14,13 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
-from pokemon_agent.schemas.memory import MemoryIndexRow
+from pokemon_agent.schemas.memory import (
+    EpisodeMemory,
+    MemoryIndexRow,
+    MemoryTreeNode,
+    RunMemory,
+    TaskMemory,
+)
 from pokemon_agent.world import FrameObservation, RamReadout
 
 
@@ -30,7 +36,7 @@ def read_working_set(
     return [by_id[uuid] for uuid in ids]
 
 
-def read_background(
+def read_prior_siblings(
     memory: MemoryToolPort,
     selector: SelectExpansionPort,
     scope: dict[str, str],
@@ -38,145 +44,41 @@ def read_background(
     keep: Callable[[MemoryIndexRow], bool],
     purpose: str,
     situation: str = "",
-    max_rounds: int = 2,
-    max_ids: int = 2,
-    descend: bool = False,
+    max_rounds: int,
+    max_expanded: int,
     trace: TraceToolPort | None = None,
     trace_meta: dict[str, str | int] | None = None,
-) -> list[FromHarnessToMemoryToolRecallItem]:
-    items, _directory = read_background_with_directory(
-        memory,
-        selector,
-        scope,
-        keep=keep,
-        purpose=purpose,
-        situation=situation,
-        max_rounds=max_rounds,
-        max_ids=max_ids,
-        descend=descend,
-        trace=trace,
-        trace_meta=trace_meta,
-    )
-    return items
+) -> list[MemoryTreeNode]:
+    """Return all kept roots while expanding at most ``max_expanded`` visible nodes.
 
-
-def read_background_with_directory(
-    memory: MemoryToolPort,
-    selector: SelectExpansionPort,
-    scope: dict[str, str],
-    *,
-    keep: Callable[[MemoryIndexRow], bool],
-    purpose: str,
-    situation: str = "",
-    max_rounds: int = 2,
-    max_ids: int = 2,
-    descend: bool = False,
-    trace: TraceToolPort | None = None,
-    trace_meta: dict[str, str | int] | None = None,
-) -> tuple[list[FromHarnessToMemoryToolRecallItem], list[MemoryIndexRow]]:
-    """Read selected background records and return the full filtered directory."""
+    Only roots and children of expanded nodes enter the selector catalog. Expanded
+    bodies omit representative frames. The memory service labels a direct child
+    row with its parent's business id (``run_id`` / ``episode_id``), whereas the
+    tree schema proves parentage with the parent's internal ``row.id``; assembly
+    therefore rewrites only the in-memory child row's ``parent_id`` to that UUID.
+    Stored memories and the service response are not mutated.
+    """
     assert purpose
     assert max_rounds >= 0
-    assert max_ids > 0
+    assert max_expanded >= 0
     rows = memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
-    selected_rows = [row for row in rows if keep(row)]
-    if not descend:
-        catalog = [_catalog_entry(row) for row in selected_rows]
-        allowed = {entry.id for entry in catalog}
-        expanded: set[str] = set()
-        items: dict[str, FromHarnessToMemoryToolRecallItem] = {}
-        for used_rounds in range(max_rounds):
-            choice = selector.select_expansion(
-                FromHarnessToBrainToolSelectExpansionReq(
-                    purpose=purpose,
-                    situation=situation,
-                    catalog=catalog,
-                    expanded=list(expanded),
-                    rounds_left=max_rounds - used_rounds,
-                    max_ids=max_ids,
-                )
-            ).choice
-            ids = choice.expand
-            assert len(ids) == len(set(ids)), "selector returned duplicate ids"
-            assert set(ids) <= allowed, "selector returned id outside catalog"
-            assert not set(ids) & expanded, "selector returned an already expanded id"
-            if not ids:
-                break
-            response = memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids))
-            assert not response.missing, (
-                f"memory index rows missing during expand: {response.missing}"
-            )
-            assert {item.uuid for item in response.items} == set(ids), (
-                "memory expand result mismatch"
-            )
-            items.update({item.uuid: item for item in response.items})
-            expanded.update(ids)
-        return [items[row.id] for row in selected_rows if row.id in items], selected_rows
+    roots = [MemoryTreeNode(row=row) for row in rows if keep(row)]
+    assert all(keep(node.row) for node in roots)
 
-    return (
-        _read_progressive_background(
-            memory,
-            selector,
-            selected_rows,
-            purpose=purpose,
-            situation=situation,
-            max_rounds=max_rounds,
-            max_ids=max_ids,
-            trace=trace,
-            trace_meta=trace_meta,
-        ),
-        selected_rows,
-    )
-
-
-def build_situation(
-    goal_text: str,
-    observation: FrameObservation | None,
-    ram: RamReadout | None = None,
-) -> str:
-    """Render available goal, observation, and RAM fields; omit frames and route data."""
-    parts: list[str] = []
-    if goal_text:
-        parts.append(f"goal: {goal_text}")
-    if observation is not None:
-        if observation.place is not None:
-            parts.append(f"map_id: {observation.place.map_id}")
-        parts.append(f"scene: {observation.scene.value}")
-    if ram is not None:
-        party = "; ".join(
-            f"species_id={mon.species}, level={mon.level}, hp={mon.hp}/{mon.max_hp}, "
-            f"status={mon.status}"
-            for mon in ram.party
-        )
-        if party:
-            parts.append(f"party: {party}")
-        parts.append(f"money: {ram.money}")
-        parts.append(f"in_battle: {str(ram.in_battle).lower()}")
-    return "\n".join(parts)
-
-
-def _read_progressive_background(
-    memory: MemoryToolPort,
-    selector: SelectExpansionPort,
-    roots: list[MemoryIndexRow],
-    *,
-    purpose: str,
-    situation: str,
-    max_rounds: int,
-    max_ids: int,
-    trace: TraceToolPort | None,
-    trace_meta: dict[str, str | int] | None,
-) -> list[FromHarnessToMemoryToolRecallItem]:
-    children: dict[str, list[MemoryIndexRow]] = {}
     expanded: set[str] = set()
-    items: dict[str, FromHarnessToMemoryToolRecallItem] = {}
     failures = 0
     for round_number in range(1, max_rounds + 1):
-        directory = _flatten_rows(roots, children)
-        available = [row for row in directory if row.has_detail and row.id not in expanded]
+        remaining = max_expanded - len(expanded)
+        if remaining <= 0:
+            break
+        available = [
+            node
+            for node in _visible_nodes(roots)
+            if node.body is None and node.row.has_detail and node.row.kind != "act"
+        ]
         if not available:
             break
-        catalog = [_catalog_entry(row) for row in available]
+        catalog = [_catalog_entry(node.row) for node in available]
         started_at = time.time()
         try:
             response = selector.select_expansion(
@@ -184,9 +86,9 @@ def _read_progressive_background(
                     purpose=purpose,
                     situation=situation,
                     catalog=catalog,
-                    expanded=list(expanded),
+                    expanded=sorted(expanded),
                     rounds_left=max_rounds - round_number + 1,
-                    max_ids=max_ids,
+                    max_ids=remaining,
                 )
             )
         except MaxRetriesExceeded as exc:
@@ -235,9 +137,9 @@ def _read_progressive_background(
             reason=choice.reason,
             started_at=started_at,
         )
-        valid_ids = {row.id for row in available}
+        valid_ids = {node.row.id for node in available}
         if (
-            len(ids) > max_ids
+            len(ids) > remaining
             or len(ids) != len(set(ids))
             or not set(ids) <= valid_ids
             or set(ids) & expanded
@@ -249,11 +151,10 @@ def _read_progressive_background(
         if not ids:
             break
 
-        by_id = {row.id: row for row in available}
+        by_id = {node.row.id: node for node in available}
         memory_response = memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids))
         returned = {item.uuid: item for item in memory_response.items}
         expanded.update(ids)
-        items.update(returned)
         _record_expansion(
             trace,
             trace_meta,
@@ -262,15 +163,81 @@ def _read_progressive_background(
             missing_count=len(memory_response.missing),
             body_characters=sum(len(item.content) for item in returned.values()),
         )
-        children.update(
-            {
-                row.id: _child_rows(memory, row)
-                for record_id, row in by_id.items()
-                if record_id in returned
-            }
+        for record_id in ids:
+            item = returned.get(record_id)
+            if item is None:
+                continue
+            node = by_id[record_id]
+            children = [
+                MemoryTreeNode(row=child.model_copy(update={"parent_id": node.row.id}))
+                for child in _direct_child_rows(memory, node.row)
+            ]
+            replacement = MemoryTreeNode(
+                row=node.row,
+                body=_tree_body(item),
+                children=children,
+            )
+            assert _replace_node(roots, replacement)
+
+    visible_ids = {node.row.id for node in _visible_nodes(roots)}
+    assert expanded <= visible_ids, "expanded ids must come from a visible selection catalog"
+    assert all(keep(node.row) for node in roots)
+    return roots
+
+
+def build_situation(
+    goal_text: str,
+    observation: FrameObservation | None,
+    ram: RamReadout | None = None,
+) -> str:
+    """Render available goal, observation, and RAM fields; omit frames and route data."""
+    parts: list[str] = []
+    if goal_text:
+        parts.append(f"goal: {goal_text}")
+    if observation is not None:
+        if observation.place is not None:
+            parts.append(f"map_id: {observation.place.map_id}")
+        parts.append(f"scene: {observation.scene.value}")
+    if ram is not None:
+        party = "; ".join(
+            f"species_id={mon.species}, level={mon.level}, hp={mon.hp}/{mon.max_hp}, "
+            f"status={mon.status}"
+            for mon in ram.party
         )
-    ordered = _flatten_rows(roots, children)
-    return [items[row.id] for row in ordered if row.id in items]
+        if party:
+            parts.append(f"party: {party}")
+        parts.append(f"money: {ram.money}")
+        parts.append(f"in_battle: {str(ram.in_battle).lower()}")
+    return "\n".join(parts)
+
+
+def _visible_nodes(roots: Sequence[MemoryTreeNode]) -> list[MemoryTreeNode]:
+    ordered: list[MemoryTreeNode] = []
+
+    def visit(node: MemoryTreeNode) -> None:
+        ordered.append(node)
+        for child in node.children:
+            visit(child)
+
+    for root in roots:
+        visit(root)
+    return ordered
+
+
+def _replace_node(roots: list[MemoryTreeNode], replacement: MemoryTreeNode) -> bool:
+    for index, node in enumerate(roots):
+        if node.row.id == replacement.row.id:
+            roots[index] = replacement
+            return True
+        if _replace_node(node.children, replacement):
+            return True
+    return False
+
+
+def _tree_body(item: FromHarnessToMemoryToolRecallItem) -> TaskMemory | EpisodeMemory | RunMemory:
+    body_type = {"task": TaskMemory, "episode": EpisodeMemory, "run": RunMemory}[item.kind]
+    body = body_type.model_validate({**item.payload, "markdown": item.content})
+    return body.model_copy(update={"first_frame": None, "last_frame": None})
 
 
 def _catalog_entry(row: MemoryIndexRow) -> CatalogEntry:
@@ -284,38 +251,14 @@ def _catalog_entry(row: MemoryIndexRow) -> CatalogEntry:
     )
 
 
-def _child_rows(memory: MemoryToolPort, row: MemoryIndexRow) -> list[MemoryIndexRow]:
+def _direct_child_rows(memory: MemoryToolPort, row: MemoryIndexRow) -> list[MemoryIndexRow]:
     if row.kind == "run" and row.run_id:
         scope = {"run_id": row.run_id}
     elif row.kind == "episode" and row.episode_id:
         scope = {"episode_id": row.episode_id}
     else:
         return []
-    return [
-        child
-        for child in memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
-        if child.kind != "act"
-    ]
-
-
-def _flatten_rows(
-    roots: Sequence[MemoryIndexRow], children: dict[str, list[MemoryIndexRow]]
-) -> list[MemoryIndexRow]:
-    ordered: list[MemoryIndexRow] = []
-    seen: set[str] = set()
-
-    def visit(row: MemoryIndexRow) -> None:
-        if row.id in seen:
-            return
-        seen.add(row.id)
-        ordered.append(row)
-        for child in children.get(row.id, []):
-            visit(child)
-
-    for root in roots:
-        if root.kind != "act":
-            visit(root)
-    return ordered
+    return memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
 
 
 def _record_selection_calls(
@@ -399,16 +342,11 @@ def _record_expansion(
 
 def _meta(meta: dict[str, str | int] | None) -> dict[str, str | int]:
     return meta or {
-        "source": "memory_reads.read_background",
+        "source": "memory_reads.read_prior_siblings",
         "episode_id": "",
         "task_id": "",
         "step": 0,
     }
 
 
-__all__ = [
-    "build_situation",
-    "read_background",
-    "read_background_with_directory",
-    "read_working_set",
-]
+__all__ = ["build_situation", "read_prior_siblings", "read_working_set"]

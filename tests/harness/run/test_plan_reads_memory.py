@@ -89,6 +89,11 @@ class _Memory(MemoryToolPortDouble):
                 goal=memory.goal,
                 summary=memory.summary,
                 index=memory.index,
+                stamp={
+                    "termination": memory.termination,
+                    "steps": memory.steps,
+                    "acts_used": memory.acts_used,
+                },
                 has_detail=bool(memory.markdown),
                 created_order=i,
             )
