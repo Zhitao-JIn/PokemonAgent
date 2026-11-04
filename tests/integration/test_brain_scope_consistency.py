@@ -46,7 +46,9 @@ def _seed_details(fake: FakeRun) -> None:
             run_id="r1",
             run_goal=RUN_GOAL,
             episode_goal_id=GOAL.goal_id,
-            episode_id=f"r1-ep{index + 1}",
+            # 一次 run 内 episode id 唯一：种子 id 不得与随后派发的 id 相同，
+            # 否则同一 id 会被并入工作集两次（触发吸收的重复断言）。
+            episode_id=f"r1-seed{index + 1}",
             goal="旧局",
             steps=1,
             summary="首句。\n正文第二句。",

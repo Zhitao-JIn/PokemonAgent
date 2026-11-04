@@ -175,6 +175,7 @@ RUN_SOURCES: tuple[str, ...] = (
     "run.sense",
     "run.perceive",
     "run.retrieve_knowledge",
+    "run.absorb_episode",
     "run.review_and_judge",
     "plan_run",
     "run.act",
@@ -243,6 +244,7 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     ),
     "task_entry.settle_error": (("lifecycle", "task_error"),),
     "run.sense": (("view", "sense_frame"),),
+    "run.absorb_episode": (("memory_io", "absorb_working_set"),),
     "run.perceive": (
         ("memory_io", "read_episode_memory"),
         ("memory_io", "read_run_memory"),
@@ -300,7 +302,7 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
 
 CELL_SOURCES: dict[str, tuple[str, ...]] = {
     "run.begin": ("run.begin",),
-    "run.perceive": ("run.sense", "run.perceive", "run.retrieve_knowledge"),
+    "run.perceive": ("run.sense", "run.perceive", "run.retrieve_knowledge", "run.absorb_episode"),
     "run.review_and_judge": ("run.review_and_judge",),
     "run.plan_run": ("plan_run",),
     "run.act": ("run.act",),
@@ -410,7 +412,8 @@ START = "^"
 RUN_NEXT: dict[str, frozenset[str]] = {
     START: frozenset({"run_start"}),
     "run_start": frozenset({"sense_frame"}),
-    "sense_frame": frozenset({"read_episode_memory"}),
+    "absorb_working_set": frozenset({"sense_frame"}),
+    "sense_frame": frozenset({"read_episode_memory", "settle_goal", "judge_verdict"}),
     "read_episode_memory": frozenset({"read_selection", "read_run_memory"}),
     "read_selection": frozenset({"read_selection", "read_expansion", "read_run_memory"}),
     "read_expansion": frozenset({"read_selection", "read_run_memory"}),
@@ -421,10 +424,11 @@ RUN_NEXT: dict[str, frozenset[str]] = {
     "run_summary_fallback": frozenset({"write_run_memory"}),
     "write_run_memory": frozenset({"run_end"}),
     "plan_verdict": frozenset({EPISODE_TOKEN}),
-    EPISODE_TOKEN: frozenset({"sense_frame"}),
+    EPISODE_TOKEN: frozenset({"absorb_working_set"}),
 }
-"""run 图：`begin[run_start]` → `perceive[run.sense 的 sense_frame → read_episode_memory →
-read_run_memory → read_knowledge]` →
+"""run 图：`begin[run_start]` → 首圈 `perceive[sense_frame → read_episode_memory →
+read_run_memory → read_knowledge]`，之后每圈 `perceive[absorb_working_set → sense_frame]`
+（三路装载各只做一次，增量由 `absorb_episode` 交出）→
 `review_and_judge[(定案 settle_goal) → judge_verdict]` →
 `plan_run[plan_verdict（插话重问只落最后一版）]` → `act[一局]` → perceive …；
 判停后 `run_done[run_end]`。
@@ -1406,6 +1410,9 @@ def check_node_coverage(events: Sequence[Event], episode_id: str) -> list[str]:
         if not any((source, fingerprint) in seen for fingerprint in fingerprints)
     ]
     known_ok = set(CONDITIONAL_NODES)
+    if len(episode_ids(events)) <= 1:
+        # 只派过一局的 run 没有"上一局"可吸收——`run.absorb_episode` 自然不会出现。
+        known_ok.add("run.absorb_episode")
     if any(kind_of(e) == "act_call" for e in events):
         known_ok -= KEY_CHAIN_SOURCES
     if episode_status(events, episode_id) != "closed":

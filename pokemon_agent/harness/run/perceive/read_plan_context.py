@@ -1,4 +1,14 @@
-"""读取本 run 全部局、过往 run 背景；两种读账分别留痕。"""
+"""run 层工作集与背景树：**两个单元，各只在首圈装一次**（与 task / episode 层同构）。
+
+拆开的理由与另两层相同：这一格的增量是 `plan_ctx` 的不同字段，拆成两个单元之后
+守卫各管各的，`working_loaded` / `background_loaded` 与 `knowledge_loaded` 三个位
+一一对应；读账（`read_episode_memory` / `read_run_memory`）因此也只在本 run 首圈出现。
+
+`plan_ctx` 为 None 时以 `PlanContext()` 起手——**不再靠"plan_ctx 是否存在"判断装过没有**：
+首圈装载单元把它建出来，之后的增量由 `absorb_episode` 直接交出来。
+
+（模块名沿用旧文件名；`read_plan_context` 这个单元已经不存在了，别按旧名找它。）
+"""
 
 from __future__ import annotations
 
@@ -16,21 +26,20 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
-from pokemon_agent.schemas.memory import EpisodeMemory, MemoryTreeNode
+from pokemon_agent.schemas.memory import EpisodeMemory
 
 from ..run_state import PlanContext, RunState
 from ..runtime import RunRuntime
 
 
-def read_plan_context(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
-    """写本圈 plan_ctx；详情与背景均全取，不改变读口给出的执行顺序。"""
-    working_set = _read_run_working_set(state, runtime)
-    background = _read_run_background(state, runtime)
-    return {"plan_ctx": PlanContext(working_set=working_set, background=background)}
+def read_run_working_set(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
+    """首圈按 `run_id` 召回全部局详情，写 `plan_ctx.working_set` 并置位，记原有读账。
 
-
-def _read_run_working_set(state: RunState, runtime: Runtime[RunRuntime]) -> list[EpisodeMemory]:
-    """按 run_id 召回全部局详情，记原有读账。"""
+    后续圈 `working_loaded` 已为 True，返回空增量、不查库、不记账。
+    """
+    ctx = state.plan_ctx if state.plan_ctx is not None else PlanContext()
+    if ctx.working_loaded:
+        return {}
     started_at = time.time()
     working_set = [
         EpisodeMemory(**item.payload, markdown=item.content)
@@ -44,11 +53,14 @@ def _read_run_working_set(state: RunState, runtime: Runtime[RunRuntime]) -> list
         [memory.episode_id for memory in working_set],
         started_at,
     )
-    return working_set
+    return {"plan_ctx": ctx.model_copy(update={"working_set": working_set, "working_loaded": True})}
 
 
-def _read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> list[MemoryTreeNode]:
-    """跨目标读取过往 run 树，refs 只记实际展开节点。"""
+def read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
+    """首圈跨目标读取过往 run 树，`refs` 只记实际展开节点；后续圈空增量。"""
+    ctx = state.plan_ctx if state.plan_ctx is not None else PlanContext()
+    if ctx.background_loaded:
+        return {}
     started_at = time.time()
     assert runtime.context.selector is not None, "run memory selector is not configured"
     limits = runtime.context.config.loop.memory_expansion.run
@@ -78,7 +90,9 @@ def _read_run_background(state: RunState, runtime: Runtime[RunRuntime]) -> list[
         [node.row.run_id for node in background if node.body is not None],
         started_at,
     )
-    return background
+    return {
+        "plan_ctx": ctx.model_copy(update={"background": background, "background_loaded": True})
+    }
 
 
 def _record_read(
@@ -107,4 +121,4 @@ def _record_read(
     )
 
 
-__all__ = ["read_plan_context"]
+__all__ = ["read_run_background", "read_run_working_set"]
