@@ -38,15 +38,17 @@ M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 
 | `_back_to()` | 目标项在 `options` 且有光标 | 结果对话覆盖子菜单时误过（`_move_mon`、`_execute_change_box`） |
 | `_execute_change_box` 的 `idle_until` | 只推进帧，不按键 | 结果对话活动时无法清除，只会等到预算耗尽 |
 | `_move_items` 步骤 3 | `advance=not has_cursor` | 已按 A 推进，但谓词 `_list_open` 不排除活动对话，需核对 |
-| `_execute_log_off` | 工作区已有未提交改动：等 `LOG OFF` 且无 `dialog_text` | 方向对，需纳入统一机制，并核对失败信息 |
+| `_execute_log_off` | main 上已有：等 `LOG OFF` 且无 `dialog_text` | 方向对，需纳入统一机制，并核对失败信息 |
 
-主仓库工作区里 `pc.py`（log_off 等待）等文件已有未提交改动，属于已确认正确的修正，实现时在其上继续，不覆盖不回退。
+`pc.py` 的 log_off 等待（提交 `4053d89`）已合入 main，实现时在其上继续，不覆盖不回退。
+
+设计细节与检查点见 [`spec.md`](spec.md)。
 
 ## 目标
 
 ### 1. Decode 表达当前按键接收层
 
-- 对 PC 主菜单与活动覆盖对话同屏的状态，输出当前活动层为对话（例如 `overlay=DIALOG`），可用按键与其一致，只允许推进对话。
+- 对 PC 主菜单与活动覆盖对话同屏的状态，输出当前活动层为对话（`overlay=DIALOG`），`OVERLAY_ACTIONS[DIALOG]` 仍为 `("a",)`。world SPEC 规定基础方向键在所有 overlay 上物理开放，这条设计决定不在本任务内改动；模型看到的是 `overlay=dialog` 而不是 `choice`。
 - 保留底层菜单文字/光标信息供状态理解，但不能用它覆盖“当前谁接收按键”的判定。
 - 对话清除后，后续感知应恢复 PC 菜单的 `CHOICE` 状态和菜单按键。
 - 不误判战斗菜单、数量框、Yes/No 确认框、图鉴说明框或其他场景。
@@ -75,8 +77,8 @@ M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 
 ## 验收条件
 
 1. **解码**：冻结帧含 PC 菜单光标和 “Accessed …” 活动对话时，活动控制层判为对话；清屏后的菜单帧判为可操作菜单。
-2. **动作空间**：覆盖对话期间方向键不可作为菜单导航动作；允许推进对话的按键与 `DIALOG` 语义一致。对话结束后恢复菜单导航键。
-3. **打开流程**：PC 脚本不会因底层 `options` 已含目标菜单项而跳过 “Accessed …” 对话。它按 A 清除提示，并在对话消失、目标菜单可操作后才继续。
+2. **动作空间与观测**：覆盖对话期间 `overlay` 为 `dialog`，`OVERLAY_ACTIONS[DIALOG]==("a",)` 不变；基础方向键仍按 world SPEC 物理开放，不在本任务内收窄。对话结束后 `overlay` 恢复为 `choice`。
+3. **打开流程**：PC 脚本不会在 “Accessed …” 对话仍覆盖菜单时放行（谓词需排除活动对话、要求光标）。它按 A 清除提示，并在对话消失、目标菜单可操作后才继续；脚本入口遇到上一手留下的覆盖对话，也先清再选。
 4. **操作收尾**：存取和换箱脚本不会在结果对话仍活动时误报已回到可操作菜单；失败信息包含足以排查的当前 scene、overlay、dialog、options/cursor。关机成功时已离开 PC。
 5. **回归保护**：测试覆盖上述叠层帧、动作空间、PC 脚本逐帧序列，并覆盖普通菜单、数量框、确认框等易混淆状态。相关测试与 ruff 通过，`git diff --check` 通过。
 6. 保留 episode 连续失败停摆和冻结样本判负语义；不靠移除保护阈值让流程继续。
