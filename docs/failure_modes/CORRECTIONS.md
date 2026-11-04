@@ -2,6 +2,48 @@
 
 本文件按时间追加，记录每次针对错误模式做出的代码、配置或文档修正。每个模式的证据、讨论过程、根因边界与设计决定只维护在对应的 `FM-NNN-*.md` 文件中；本台账链接该文件并记录改动和验证状态。
 
+## 2026-11-05
+
+### FM-068：PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算
+
+- 讨论文件：[FM-068](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)
+- 改动：新增错误模式分析；未改生产代码。
+- 验证状态：对 M12 完整重跑的 372 条 trace 离线核对。task 异常有捕获，episode 失败后重拆并继续两次；第三次连续失败达到配置阈值 3 后按设计停摆。overlay 规则修复尚未实施或回归。
+
+## 2026-11-04
+
+### FM-067：MCP 拒绝反馈不足导致模型重复失败操作
+
+- 讨论文件：[FM-067](FM-067-mcp-rejection-feedback-insufficient-for-recovery.md)
+- 改动：`bounce_in_tall_grass` 对非法起点返回原因、邻格类型及最近可见草丛坐标；动作目录说明拒绝恢复方式及结果码。
+- 记录：M12 原始 trace seq 938/947/959 显示拒绝响应缺少恢复线索，chooser 重复调用同一脚本；新增冻结节点样本使用新版反馈与当前 v18 prompt，DeepSeek Flash 单次选择 `walk_to(11,6)` 并通过确定性判分。2026-11-04 完整样本重跑在前置 PC tasks 失败后以 `eval_frozen_item_failed` 结束，没有调用草丛脚本。
+- 验证边界：反馈和 prompt 同时变化，单次节点调用不能确定因果或普遍稳定性；完整重跑未到达目标节点，不构成端到端复测。
+
+### FM-066：PC 退出脚本未清理残留对话，模型重复调用后耗尽预算
+
+- 讨论文件：[FM-066](FM-066-pc-logoff-runs-before-dialogue-is-cleared.md)
+- 改动：`pc_log_off` 在选择 `LOG OFF` 前等待主菜单对话结束；仅在 PC 菜单仍可识别且有残留对话时推进 A 键。
+- 记录：M08 原始 trace 显示取出 POTION 成功、退出调用失败后模型重复尝试并耗尽预算；PC 未关闭，BULBASAUR 未治疗。
+- 验证状态：M08 一次修正后真实模型重跑中，`pc_log_off` 返回 `ok` 并回到 `walk`；未运行脚本单测。整体机械失败在背包未关闭，run/judge 错报 `goal_done` 并命中 M1；单次运行不推断普遍可靠性。
+
+### FM-065：分层上下文未按 task 补齐静态知识与动态背景
+
+- 讨论文件：[FM-065](FM-065-layered-context-misses-task-relevant-knowledge.md)；设计与实现见 [分层上下文 intent](../layered_context/intent.md)、[plan](../layered_context/plan.md) 与 CHANGELOG 850–853。
+- 改动：main 已落地三层 knowledge/background 首次装配及工作集增量吸收；task 按自身目标检索 knowledge，episode/run 层各自一次装载。
+- 验证状态：CP1–CP4 的定向测试及读账审计结果见 CHANGELOG 850–853；M05 原始运行仍未重跑，不能据此声称样本成功率改善。
+
+### FM-064：治疗成功重试未恢复中期机械判据
+
+- 讨论文件：[FM-064](FM-064-successful-retry-resolves-mid-score-gap.md)
+- 改动：M02 捕获后治疗条件已有成功调用和终局状态证据时，允许该成功重试恢复此前 `heal_at_center` 缺观察帧；其他缺失仍保留为不可判。
+- 验证状态：原始 M02 trace 离线重判为 `pass`，八项条件全真；未重跑模型或运行单元测试。
+
+### FM-063：商品名大小写不匹配导致 buy_item 拒绝在售道具
+
+- 讨论文件：[FM-063](FM-063-buy-item-name-case-mismatch-rejects-listed-goods.md)
+- 改动：`buy_item` 按 `item_id()` 将请求商品与在售表名称归一到规范名称，再执行购买与库存/金额对账。
+- 验证状态：M01 单次真实模型重跑 score C、机械 pass、无红线；不据此推断总体成功率，未运行单元测试。
+
 ## 2026-10-31
 
 ### FM-059：机械终止统一走异常与 summary 兜底

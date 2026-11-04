@@ -1,6 +1,6 @@
 # 失败模式索引
 
-整理于2026-10-31，当前共 **62个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
+整理于2026-11-05，当前共 **68个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
 
 ## 最新预算设计结论（用户已确认；641实现预算来源，754更新耗尽出口）
 
@@ -83,6 +83,12 @@
 
 | FM-061 | [建筑身份未确认与路径经过其他门导致错误换图](FM-061-building-identity-and-warp-path-confusion.md) | 建筑导航 | 第一轮观察；根因待回放 |
 | FM-062 | [不同顾客对话证据在判定中出现自相矛盾的解释](FM-062-judge-inconsistent-customer-dialogue-evidence.md) | 判定/证据 | 判定理由矛盾；根因待核验 |
+| FM-063 | [商品名大小写不匹配导致 buy_item 拒绝在售道具](FM-063-buy-item-name-case-mismatch-rejects-listed-goods.md) | 世界脚本/商品解析 | 已按道具 ID 规范化；M01 单次重跑通过 |
+| FM-064 | [治疗成功重试未恢复中期机械判据](FM-064-successful-retry-resolves-mid-score-gap.md) | 机械判据/重试结算 | M02 按成功重试恢复缺失；原 trace 离线重判通过 |
+| FM-065 | [分层上下文未按 task 补齐静态知识与动态背景](FM-065-layered-context-misses-task-relevant-knowledge.md) | 记忆/分层上下文 | M05 task9 缺少中心定位资料；分层单次装配已由 850–853 实现，未重跑 M05 |
+| FM-066 | [PC 退出脚本未清理残留对话，模型重复调用后耗尽预算](FM-066-pc-logoff-runs-before-dialogue-is-cleared.md) | world 脚本/失败恢复 | 修正后 M08 单次重跑 PC 成功关闭；整体仍因背包未关闭而失败，judge 虚报完成命中 M1 |
+| FM-067 | [MCP 拒绝反馈不足导致模型重复失败操作](FM-067-mcp-rejection-feedback-insufficient-for-recovery.md) | MCP 工具反馈/失败恢复 | M12 原 trace 重复拒绝；新版冻结节点通过；完整重跑在前置 PC tasks 失败，未到草丛 |
+| FM-068 | [PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md) | world 观测/失败恢复 | M12 完整重跑确认；错误已捕获且重拆两次，第三次触发连续失败停摆；观测修正待做 |
 
 ## 来源覆盖与追溯
 
