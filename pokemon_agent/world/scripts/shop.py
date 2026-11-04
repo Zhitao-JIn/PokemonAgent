@@ -77,42 +77,47 @@ def buy_item(console: WorldConsole, item: str, count: int) -> ScriptResult:
     if console.scene() not in {"shop", "shop_items"}:
         return ScriptResult(ok=False, code="wrong_scene", data={"scene": console.scene()})
     goods = _goods(layout)
-    if item not in goods:
+    requested_item_id = item_id(item)
+    canonical_item = next(
+        (name for name in goods if item_id(name) == requested_item_id),
+        None,
+    )
+    if canonical_item is None:
         return ScriptResult(ok=False, code="not_sold_here", data={"item": item})
     if not 1 <= count <= COUNT_LIMIT:
         return ScriptResult(ok=False, code="count_limit", data={"count": count})
-    price = goods[item]
+    price = goods[canonical_item]
     money0 = console.money()
     if count * price > money0:
         return ScriptResult(
             ok=False,
             code="insufficient_funds",
-            data={"item": item, "count": count, "price": price, "money": money0},
+            data={"item": canonical_item, "count": count, "price": price, "money": money0},
         )
-    stock0 = console.bag_count(item)
+    stock0 = console.bag_count(canonical_item)
     failed = _enter_shop(console, layout)
     if failed is not None:
         return failed
-    inner = console.run_script("shop_buy", {"item": item, "quantity": count})
+    inner = console.run_script("shop_buy", {"item": canonical_item, "quantity": count})
     if not inner.ok:
         return ScriptResult(
             ok=False,
             code="verify_failed",
             data={
-                "item": item,
+                "item": canonical_item,
                 "count": count,
                 "inner_code": inner.code,
                 "reason": inner.data.get("reason", ""),
             },
             observations=inner.observations,
         )
-    money1, stock1 = console.money(), console.bag_count(item)
+    money1, stock1 = console.money(), console.bag_count(canonical_item)
     if money0 - money1 != price * count or stock1 - stock0 != count:
         return ScriptResult(
             ok=False,
             code="verify_failed",
             data={
-                "item": item,
+                "item": canonical_item,
                 "count": count,
                 "spent": money0 - money1,
                 "expected_spent": price * count,
@@ -124,7 +129,7 @@ def buy_item(console: WorldConsole, item: str, count: int) -> ScriptResult:
         ok=True,
         code="ok",
         data={
-            "item": item,
+            "item": canonical_item,
             "count": count,
             "spent": money0 - money1,
             "remaining_money": money1,
