@@ -8,8 +8,9 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = REPO_ROOT / "scripts" / "lint_prompt_generalization.py"
+# 当前评测对象是中期样本：它是留出集，活动 prompt 必须零命中。
+# 短期冻结样本（v20261028_short_frozen）已作为 decompose 的拆分与判停示例（v13 起），不再计入。
 SAMPLES = (
-    REPO_ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261028_short_frozen" / "samples.jsonl",
     REPO_ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261028_mid" / "samples.jsonl",
 )
 

@@ -1,3 +1,9 @@
+## 2026-11-04（849）—— 泛化检查只对中期留出样本保持零命中
+**改了什么**：`tests/prompt/test_prompt_generalization.py` 的活动注册表检查样本由「短期冻结 + 中期」两份改为只含中期样本，并在样本列表上方写明原因。
+**为什么这么改**：decompose 自 v13 起有意把短期冻结版 39 个 task 的 goal 与判据作为拆分、判停示例，现行评测对象是中期样本；继续让短期样本参与零命中检查，只会让这条检查对一个已确认的设计恒红。
+**取舍**：不改写 39 个示例，也不放宽检查规则本身（规则 A/B 与允许清单不变）；中期样本仍须零命中，短期样本以后若重新作为留出评测使用，需把它加回样本列表。
+**影响面**：仅 `tests/prompt/test_prompt_generalization.py`；该文件对活动注册表的检查原先红，现为绿（中期样本 15 条零命中，已用 `scripts/lint_prompt_generalization.py` 核对）。其余测试与生产代码不变。
+
 ## 2026-11-03（848）—— 三层背景接上部分展开记忆树并清理固定展开
 **改了什么**：三层背景统一走 `read_prior_siblings`：按父级 scope 取直接子行，根为同一父级下更早的兄弟（task 按 `task_id`、episode 按 `episode_id` 排除本单元，不再按 goal 身份或目标文本过滤），按层限额逐轮选择展开，被选中节点带蒸馏正文与子项折叠行。四个请求信封的 `task_background` / `episode_background` / `run_background` 收窄为纯 `MemoryTreeNode` 列表，删除 `task_directory`；tool 层新增 `memory_tree_records`，三个背景字段统一转 `TreeNodeRecord`。registry 激活 decide_action v18、judge_success v14、decompose v16、run_plan v11 与 memory_tree v1。删除 `read_background`、`read_background_with_directory`、`TaskDirectoryRecord`、`task_directory`、`fixed` 展开分支与 `loop.memory_expansion` 开关，配置改为 task/episode/run 三层 `{max_rounds, max_expanded}` 必填对象；`config.json` 与 `build.py` 同步。reviewer 的背景渲染改为对树递归输出缩进行；evals 旧请求适配与 smoke 脚本改用模型无关的全展开选择器。分支 `feat/memory-tree`，HEAD `95e9699`。
 **为什么这么改**：choose 只能看到"同目标"的旧 task，任务链重拆后目标文字一变背景就空，模型在 `mid_buy_and_cure_poison` 里对同一人物连按约 12 次 `a`；episode 层同样按 goal 身份过滤，跨目标经验进不了上下文。折叠行现在自带成败、终止类别、规模与真实子项数，展开正文只保留结论、摘要和三类经验，三层共用同一读口与同一渲染片段，不再维护"索引 + 目录 JSON"两套视图。
