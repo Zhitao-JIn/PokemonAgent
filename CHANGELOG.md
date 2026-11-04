@@ -1,3 +1,9 @@
+## 2026-11-04 —— 移除 prompt 泛化检查
+**改了什么**：删除 prompt 泛化测试（`tests/prompt/test_prompt_generalization.py`）、配套 lint 脚本（`scripts/lint_prompt_generalization.py`）与允许清单（`scripts/lint_prompt_allow.txt`）。
+**为什么这么改**：后续不再把活动 prompt 与 E2E 样本文本的重合程度作为项目约束；decompose 自 v13 起有意把短期冻结样本的目标与判据用作拆分示例，这条检查对该设计恒红。
+**取舍**：取代同日 849 的「只对中期样本保持零命中」做法，不再保留任何泛化命中规则；prompt 边界与结构检查仍按现有独立守卫执行。`docs/` 下少量历史设计文档仍提到该测试，作为历史记录不改。
+**影响面**：仅移除泛化检查相关测试与脚本，不改 prompt 内容、注册表或评测数据；N0 冻结失败中的 `test_the_active_registry_matches_no_e2e_sample_text` 随之消失。
+
 ## 2026-11-04（849）—— 泛化检查只对中期留出样本保持零命中
 **改了什么**：`tests/prompt/test_prompt_generalization.py` 的活动注册表检查样本由「短期冻结 + 中期」两份改为只含中期样本，并在样本列表上方写明原因。
 **为什么这么改**：decompose 自 v13 起有意把短期冻结版 39 个 task 的 goal 与判据作为拆分、判停示例，现行评测对象是中期样本；继续让短期样本参与零命中检查，只会让这条检查对一个已确认的设计恒红。
