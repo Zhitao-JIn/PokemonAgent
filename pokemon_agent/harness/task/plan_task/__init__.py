@@ -25,7 +25,7 @@ from pokemon_agent.schemas.harness import (
 
 from ...planning_budgets import shared_budgets, task_budgets
 from ..task_runtime import TaskRuntime
-from ..task_state import TaskState
+from ..task_state import TaskState, task_prompt_knowledge
 
 
 def plan_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
@@ -72,7 +72,7 @@ def _request(state: TaskState, deps: TaskRuntime) -> FromHarnessToBrainToolChoos
         memories=history,
         task_background=state.task_ctx.background,
         last_outcome=state.last_outcome,
-        knowledge="\n\n".join(state.knowledge),
+        knowledge="\n\n".join(task_prompt_knowledge(state)),
         human_note=(
             state.last_judge.note
             if state.last_judge is not None and state.last_judge.audit is AuditVerdict.OVERTURN

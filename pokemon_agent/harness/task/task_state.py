@@ -79,7 +79,8 @@ class TaskState(Settled, BaseModel):
 
     knowledge: list[str] = Field(
         default_factory=list,
-        description="episode 交下来的领域知识全文（task 内只读，每次决策原样带上）",
+        description="episode 交下来的领域知识全文（task 内只读；决策与判定走 "
+        "`task_prompt_knowledge`，与 task 自检索的那份去重合并）",
     )
 
     step: int = Field(
@@ -137,4 +138,25 @@ class TaskState(Settled, BaseModel):
     )
 
 
-__all__ = ["TaskContext", "TaskState"]
+def task_prompt_knowledge(state: TaskState) -> list[str]:
+    """决策与判定共用的知识清单：**task 自检索在前、episode 交下的在后**，全文去重。
+
+    `task_ctx.knowledge` 是本 task 按自己的目标与当前帧检索到的那一份；
+    `state.knowledge` 是 episode 派发时交下来的。两处都来自同一个知识库，
+    同一段全文只留第一次出现的那份（逐字比较、保序）——重复只会让 prompt 里
+    同一段话出现两次，白占 token 还会让模型以为看到两条不同的知识。
+
+    两个消费方（`plan_task` / task 层 `review_and_judge`）共用这一份，
+    不各自再取——否则"task 自己查到的"进不进模型就成了两处说了算。
+    """
+    merged = list(state.task_ctx.knowledge)
+    seen = set(merged)
+    for entry in state.knowledge:
+        if entry in seen:
+            continue
+        seen.add(entry)
+        merged.append(entry)
+    return merged
+
+
+__all__ = ["TaskContext", "TaskState", "task_prompt_knowledge"]

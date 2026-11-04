@@ -205,6 +205,7 @@ TASK_SOURCES: tuple[str, ...] = (
     "close_step",
     "retrieve_act_memories",
     "retrieve_task_background",
+    "retrieve_task_knowledge",
     "get_action_space",
     "task.review_and_judge",
     "plan_task",
@@ -288,6 +289,7 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "store_step_episode_memory": (("memory_io", "write_act_memory"),),
     "close_step": (("lifecycle", "advance_step"),),
     "retrieve_act_memories": (("memory_io", "read_act_memory"),),
+    "retrieve_task_knowledge": (("memory_io", "read_knowledge"),),
     "summarize_task": (("memory_io", "write_task_memory"),),
     "task_summary_fallback": (("memory_io", "task_summary_fallback"),),
     "close_task": (("lifecycle", "task_end"),),
@@ -323,6 +325,7 @@ CELL_SOURCES: dict[str, tuple[str, ...]] = {
         "store_step_episode_memory",
         "close_step",
         "retrieve_act_memories",
+        "retrieve_task_knowledge",
         "get_action_space",
     ),
     "task.review_and_judge": ("task.review_and_judge",),
@@ -484,22 +487,27 @@ TASK_NEXT: dict[str, frozenset[str]] = {
     "sense_frame": frozenset({"check_stall", "read_act_memory"}),
     "check_stall": frozenset({"write_act_memory"}),
     "write_act_memory": frozenset({"advance_step"}),
-    "advance_step": frozenset({"read_act_memory"}),
-    "read_act_memory": frozenset({"read_selection", "get_action_space"}),
-    "read_selection": frozenset({"read_selection", "read_expansion", "get_action_space"}),
-    "read_expansion": frozenset({"read_selection", "get_action_space"}),
+    "advance_step": frozenset({"get_action_space"}),
+    "read_act_memory": frozenset({"read_selection", "read_knowledge", "get_action_space"}),
+    "read_selection": frozenset(
+        {"read_selection", "read_expansion", "read_knowledge", "get_action_space"}
+    ),
+    "read_expansion": frozenset({"read_selection", "read_knowledge", "get_action_space"}),
+    "read_knowledge": frozenset({"get_action_space"}),
     "get_action_space": frozenset({"judge_verdict"}),
     "judge_verdict": frozenset({"choose_verdict", "write_task_memory", "task_end"}),
     "choose_verdict": frozenset({"act_call"}),
     "act_call": frozenset({"sense_frame"}),
     "write_task_memory": frozenset({"task_end"}),
 }
-"""task 图：`perceive[sense_frame → (check_stall → write_act_memory
-→ advance_step) → read_act_memory → get_action_space]` → `review_and_judge[judge_verdict]`
+"""task 图：`perceive[sense_frame → (check_stall → write_act_memory → advance_step)
+→ read_act_memory → (read_knowledge) → get_action_space]` → `review_and_judge[judge_verdict]`
 → `plan_task[choose_verdict]` → `act[act_call(key|script 形)]`
 → perceive …；判停后 `task_done[(judge_verdict → write_task_memory) → task_end]`。
 
-`sense` 每圈都取帧（`sense_frame`）；首圈还没按过键，`sense_frame` 直接接 `read_act_memory`。"""
+`sense` 每圈都取帧（`sense_frame`）；三路装载在**每个 task 的生命周期内各一次**：
+首圈还没按过键，`sense_frame` 直接接 `read_act_memory`，`read_knowledge` 也只在这一圈出现；
+之后每圈的 `advance_step` 直接接 `get_action_space`（工作集由写入方直接追加）。"""
 
 TASK_ENDS: frozenset[str] = frozenset({"task_end"})
 """task 流的结尾；异常 Task 以 `task_end(termination=error)` 截断，`task_error` 是旁路诊断账。"""
