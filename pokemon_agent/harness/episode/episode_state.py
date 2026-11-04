@@ -57,19 +57,8 @@ class EpisodeContext(BaseModel):
         default_factory=list,
         description="本 run 内更早的其他局部分展开树，不含本局",
     )
-    knowledge_semantic_memory: list[str] | None = Field(
-        default=None, description="知识库检索结果；None = 本局还没查过。之后沿用，到下次重查为止"
-    )
-    knowledge_scene: str = Field(
-        default="", description="上次检索知识时的场景（`FrameObservation.scene.value`）；变了就重查"
-    )
-    knowledge_at_tasks: int = Field(
-        default=0, ge=0, description="上次检索知识时已结算的 task 数；此后有 task 失败就重查"
-    )
 
     # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
-    # CP1 只加位、不改读口：`knowledge_semantic_memory` / `knowledge_scene` /
-    # `knowledge_at_tasks` 三格原样保留，改名与删除在 CP3 做。
     knowledge: list[str] = Field(
         default_factory=list, description="本局检索到的领域知识全文（一篇一条）"
     )
@@ -165,12 +154,12 @@ def current_goal(state: EpisodeRunState) -> Goal:
 
 
 def current_knowledge(state: EpisodeRunState) -> list[str]:
-    """本圈 perceive 检索到的领域知识全文，一篇一条；没查到给空列表。
+    """本局检索到的领域知识全文，一篇一条；没查到给空列表。
 
-    拆解（`plan_episode`）与派发（`act` 带进 `TaskInput`）共用这一份，不各自再取。
+    拆解（`plan_episode`）、判定（`review_and_judge`）与派发（`act` 带进 `TaskInput`）
+    共用这一份，不各自再取。**只在首圈检索一次**（`knowledge_loaded`），之后沿用。
     """
-    hit = state.ep_ctx.knowledge_semantic_memory
-    return list(hit) if hit is not None else []
+    return list(state.ep_ctx.knowledge)
 
 
 __all__ = ["EpisodeContext", "EpisodeRunState", "current_goal", "current_knowledge"]

@@ -10,8 +10,8 @@ SNAPSHOT_BLIND: frozenset[str] = frozenset({"knowledge"})
 """**不进记忆的字段。** 记忆里每一项都必须跨步骤成立，这两项都不成立：
 
 - `knowledge`：语义记忆的检索结果，本来就不是观察。它走
-  `ChooseOnceReq.knowledge`（`episode/decide/think_action.py` 从
-  `state.knowledge_semantic_memory` 现算文本装进去），不折进
+  `ChooseOnceReq.knowledge`（`episode/act/dispatch_task.py` 经 `current_knowledge(state)`
+  取 `ep_ctx.knowledge` 装进去），不折进
   `obs.facts`——这一条留着当双保险，万一哪次改动又把它塞回 `obs.facts`，
   这里还能挡一道，不会静默混进记忆。
 

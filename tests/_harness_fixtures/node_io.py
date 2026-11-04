@@ -185,6 +185,7 @@ RUN_SOURCES: tuple[str, ...] = (
 """run 侧发账位置（`begin` / `act` / `run_done` 不发账）。"""
 
 EPISODE_SOURCES: tuple[str, ...] = (
+    "absorb_task",
     "sense",
     "retrieve_task_memories",
     "retrieve_episode_index",
@@ -262,6 +263,7 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "run.store_run_memory": (("memory_io", "write_run_memory"),),
     "run_done": (("lifecycle", "run_end"),),
     # ---- episode ----
+    "absorb_task": (("memory_io", "absorb_working_set"),),
     "sense": (("view", "sense_frame"),),
     "retrieve_task_memories": (("memory_io", "read_task_memory"),),
     "retrieve_episode_index": (("memory_io", "read_episode_memory"),),
@@ -306,6 +308,7 @@ CELL_SOURCES: dict[str, tuple[str, ...]] = {
     "run.summarize_run": ("run.summarize_run",),
     "run.store_run_memory": ("run.store_run_memory",),
     "episode.perceive": (
+        "absorb_task",
         "sense",
         "retrieve_task_memories",
         "retrieve_episode_index",
@@ -436,7 +439,8 @@ RUN_ENDS: frozenset[str] = frozenset({"run_end", "run_error"})
 EPISODE_NEXT: dict[str, frozenset[str]] = {
     START: frozenset({"episode_start", "episode_summary_fallback"}),
     "episode_start": frozenset({"sense_frame"}),
-    "sense_frame": frozenset({"read_task_memory"}),
+    "absorb_working_set": frozenset({"sense_frame"}),
+    "sense_frame": frozenset({"read_task_memory", "settle_task", "judge_verdict"}),
     "read_task_memory": frozenset({"read_selection", "read_episode_memory"}),
     "read_selection": frozenset({"read_selection", "read_expansion", "read_episode_memory"}),
     "read_expansion": frozenset({"read_selection", "read_episode_memory"}),
@@ -463,12 +467,14 @@ EPISODE_NEXT: dict[str, frozenset[str]] = {
         }
     ),
     "decompose_verdict": frozenset({TASK_TOKEN}),
-    TASK_TOKEN: frozenset({"sense_frame"}),
+    TASK_TOKEN: frozenset({"absorb_working_set"}),
     "episode_summary_fallback": frozenset({"write_episode_memory", "episode_error", "episode_end"}),
     "write_episode_memory": frozenset({"episode_end", "episode_error"}),
 }
-"""episode 图：`perceive[sense_frame → read_task_memory → read_episode_memory → (read_knowledge)]`
-（`read_knowledge` 只在首圈、场景变化、有 task 失败时出现）
+"""episode 图：首圈 `perceive[sense_frame → read_task_memory → read_episode_memory
+→ read_knowledge]`，之后每圈 `perceive[absorb_working_set → sense_frame]`——
+三路装载各只做一次（`working_loaded` / `background_loaded` / `knowledge_loaded`），
+增量由 `absorb_task` 直接交出
 → `review_and_judge[(settle_task) → judge_verdict]` →
 `plan_episode[decompose_verdict（没有 PENDING 才拆）]` →
 `act[一个 task]` → perceive …；
@@ -630,6 +636,12 @@ _READ_WHY = {
 }
 for _kind, _why in _READ_WHY.items():
     _contract(("memory_io", _kind), _READ_SHAPE, _why)
+_contract(
+    ("memory_io", "absorb_working_set"),
+    _READ_SHAPE,
+    "父层把刚结算的那一条并进工作集：`query` 记 `absorb origin=carried|store_catchup`，"
+    "`refs` 记并入的那一条坐标（读不到记忆时为空数组）",
+)
 
 # ---- 渐进展开：选择与展开两本旁路账（848 起三层背景恒走渐进策略）----
 _contract(
@@ -1397,7 +1409,9 @@ def check_node_coverage(events: Sequence[Event], episode_id: str) -> list[str]:
     if any(kind_of(e) == "act_call" for e in events):
         known_ok -= KEY_CHAIN_SOURCES
     if episode_status(events, episode_id) != "closed":
-        known_ok |= set(CLOSING_SOURCES) | set(TASK_SOURCES) | {"plan_episode"}
+        # 半路死掉的局：收尾链、task 层、拆解都没跑完是结果不是漏；
+        # `absorb_task` 同理——没有跑完的 task 就没有可吸收的结算。
+        known_ok |= set(CLOSING_SOURCES) | set(TASK_SOURCES) | {"plan_episode", "absorb_task"}
     unexplained = [source for source in missing if source not in known_ok]
     assert not unexplained, (
         f"episode {episode_id} 所在的 run 里这些位置零痕迹，且不是条件未触发：{unexplained}"
