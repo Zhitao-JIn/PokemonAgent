@@ -1,3 +1,9 @@
+## 2026-11-04 —— 评测字段随逐键 RAM 观测进入 judge 与模型工具报告
+**改了什么**：judge 请求里的逐键 RAM 观测序列化不再排除 `evaluation`，`model_report` 不再从两份工具信封（`structuredContent` 与文本正文）中剥离 `evaluation`，只返回独立副本；对应的 judge、工具报告投影与逐键观测测试同步，新增 judge prompt 含 `box_number` 的断言。
+**为什么这么改**：按项目负责人的决定，评测所需的逐键 RAM 评测字段（盒号、PC 物品、敌方特征等）与其余 RAM 观测一起可见，不再单独隔离。
+**取舍**：`model_report` 此前保证评测真值只留在原始 trace、不进入模型可见的工具正文；这一保证随本次改动取消，模型与 judge 现在都能看到这些字段。`RamObservation` 的数据模型与采集逻辑不变。
+**影响面**：`pokemon_agent/direct/judge_prompt_params.py`、`pokemon_agent/harness/task/act/model_report.py`，以及 `tests/direct/test_judge_ram_observations.py`、`tests/harness/test_model_report_projection.py`、`tests/world/scripts/test_step_observations.py`。未运行测试，需在 Windows 上跑这三个测试文件确认。
+
 ## 2026-11-04 —— 移除 prompt 泛化检查
 **改了什么**：删除 prompt 泛化测试（`tests/prompt/test_prompt_generalization.py`）、配套 lint 脚本（`scripts/lint_prompt_generalization.py`）与允许清单（`scripts/lint_prompt_allow.txt`）。
 **为什么这么改**：后续不再把活动 prompt 与 E2E 样本文本的重合程度作为项目约束；decompose 自 v13 起有意把短期冻结样本的目标与判据用作拆分示例，这条检查对该设计恒红。

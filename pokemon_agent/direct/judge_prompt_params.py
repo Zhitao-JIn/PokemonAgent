@@ -42,7 +42,7 @@ def judge_prompt_params(request: FromHarnessToBrainToolJudgeReq) -> JudgeParams:
             step=entry.step,
             observed_at=entry.observed_at,
             sequence=entry.sequence,
-            ram_json=entry.ram.model_dump_json(exclude={"evaluation"}),
+            ram_json=entry.ram.model_dump_json(),
         )
         for entry in request.ram_observations
     ]

@@ -48,7 +48,17 @@ def _reading() -> RamObservation:
         observed_at=100.0,
         sequence=4,
         ram={
-            "evaluation": None,
+            "evaluation": {
+                "party": [],
+                "box_number": 3,
+                "box": [],
+                "pc_items": {},
+                "active_index": 0,
+                "enemy_signature": "",
+                "battle_kind": 0,
+                "pending_move": 0,
+                "learning_index": 0,
+            },
             "in_battle": False,
             "covered": True,
             "text_source": "decode",
@@ -73,6 +83,7 @@ def test_run_judge_and_result_grader_receive_the_same_numeric_evidence() -> None
     assert '"hp":25,"max_hp":25' in brain.prompt
     assert "trace=ram-event" in brain.prompt and "source=run.sense" in brain.prompt
     assert brain.prompt.count("trace=ram-event") == 1
+    assert '"box_number":3' in brain.prompt
     assert brain.prompt.index("## 最近 RAM 观测怎么读") < brain.prompt.index("## 本次输入")
     event = TraceEvent(
         uuid="judge-call",
