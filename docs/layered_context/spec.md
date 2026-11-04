@@ -66,7 +66,7 @@ TaskOutput.memory:    TaskMemory | None    = None
 EpisodeOutput.memory: EpisodeMemory | None = None
 ```
 
-- 不设 `exclude`：`model_dump()`、trace、检查点都带它。`TASK_END` / `EPISODE_END` 的渲染在原有字段之外增加 `memory`，复用 `WRITE_TASK_MEMORY` / `WRITE_EPISODE_MEMORY` 现有的记忆渲染方式（含代表帧），不另造形状。
+- 不设 `exclude`：`model_dump()`、trace、检查点都带它。`TASK_END` / `EPISODE_END` 的渲染在原有字段之外增加 `memory`，复用 `WRITE_TASK_MEMORY` / `WRITE_EPISODE_MEMORY` 现有的记忆渲染方式（同一个 `_body` 与同一份 drop 集，代表帧不进正文，真源仍在记忆库），不另造形状；`memory` 为 None 时省略该键。`direct/trace/content.py` 的 `TaskEndContent` / `EpisodeEndContent` 同步加可选 `memory`（解析模型是 `extra="forbid"`）。
 - 这条路径同时消除了"状态在节点边界 dump/validate 往返后字段丢失"的风险。
 - 写入方：
   - `TaskState.memory: TaskMemory | None = None`（新增，task_done 写）。`summarize_task` 返回 `{"reason", "memory"}`；`memorize` 返回里 `existing` 非空时 `memory` 返回 `None`；`close_task` 用 `memory=state.memory` 装 `TaskOutput`。

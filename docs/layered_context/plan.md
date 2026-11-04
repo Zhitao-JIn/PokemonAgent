@@ -40,6 +40,7 @@
 - `pokemon_agent/schemas/harness/domain/trace_kind.py`
 - `pokemon_agent/direct/trace/__init__.py`
 - `pokemon_agent/direct/trace/render.py`（仅 `task_end` / `episode_end`）
+- `pokemon_agent/direct/trace/content.py`（仅 `TaskEndContent` / `EpisodeEndContent` 的可选 `memory`；CP1 实施中补列）
 - `pokemon_agent/trace/langfuse_support.py`
 - `pokemon_agent/harness/task/task_state.py`
 - `pokemon_agent/harness/episode/episode_state.py`
