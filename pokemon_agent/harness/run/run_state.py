@@ -40,13 +40,24 @@ from pokemon_agent.world import FrameObservation, RamReadout
 
 
 class PlanContext(BaseModel):
-    """perceive 格的产物：`plan_run` 与 `review_and_judge` 这一圈的素材。"""
+    """perceive 格的产物：`plan_run` 与 `review_and_judge` 这一圈的素材。
 
-    working_set: list[EpisodeMemory] = Field(description="本 run 全部 EpisodeMemory，按执行顺序")
+    **可空构造**：CP1 起 `working_set` 默认空，装载单元用 `PlanContext()` 起手，
+    不再靠"`plan_ctx` 是否存在"判断装过没有——那件事由三个 `*_loaded` 位回答。
+    """
+
+    working_set: list[EpisodeMemory] = Field(
+        default_factory=list, description="本 run 全部 EpisodeMemory，按执行顺序"
+    )
     background: list[MemoryTreeNode] = Field(
         default_factory=list, description="过往 run 的部分展开树，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list, description="本圈检索到的领域知识全文")
+
+    # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
+    knowledge_loaded: bool = False
+    background_loaded: bool = False
+    working_loaded: bool = False
 
 
 class RunState(Settled, BaseModel):

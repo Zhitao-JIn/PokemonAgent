@@ -1,4 +1,8 @@
-"""`close_task`：从终态派生 `TaskOutput`，写 `output`（`task_entry.close` 取走），落 `task_end`。"""
+"""`close_task`：从终态派生 `TaskOutput`，写 `output`（`task_entry.close` 取走），落 `task_end`。
+
+结算里带上 `state.memory`（本 task 刚写进库的那条，父层增量吸收的来源）；
+异常摘要 / 空章时它是 None，父层按 id 补读。
+"""
 
 from __future__ import annotations
 
@@ -23,6 +27,7 @@ def close_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
         judge_reason=state.judge_reason,
         reason=state.reason,
         steps_used=state.step,
+        memory=state.memory,
     )
     runtime.context.trace.append(
         FromHarnessToTraceToolAppendReq(

@@ -105,6 +105,8 @@ _RENDERERS = {
     TraceKind.READ_TASK_MEMORY: render.retrieve_node,
     TraceKind.READ_SELECTION: render.read_selection,
     TraceKind.READ_EXPANSION: render.read_expansion,
+    # 吸收账与读口同形（`{query, refs}`），但它是"收下了什么"不是"查到了什么"。
+    TraceKind.ABSORB_WORKING_SET: render.retrieve_node,
     TraceKind.WRITE_ACT_MEMORY: render.memory_write,
     TraceKind.WRITE_EPISODE_MEMORY: render.episode_memory_write,
     TraceKind.WRITE_RUN_MEMORY: render.run_memory_write,

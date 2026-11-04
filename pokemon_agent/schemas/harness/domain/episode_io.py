@@ -9,6 +9,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Goal
+from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.world import FrameObservation
 
 from .termination import Settled, Termination
@@ -52,6 +53,11 @@ class EpisodeOutput(Settled, BaseModel):
     )
     tasks_used: int = Field(ge=0, description="本局派了几个 task")
     acts_used: int = Field(ge=0, description="本局累计按了几个键（统计用，不参与预算）")
+    memory: EpisodeMemory | None = Field(
+        default=None,
+        description="本局刚写进记忆库的那一条（run 层增量吸收的来源）；"
+        "异常收场、空章、`memorize` 报 `existing` 时为 None——父层按 id 补读",
+    )
     observation: FrameObservation | None = Field(default=None, description="终局帧；异常局为 None")
 
 

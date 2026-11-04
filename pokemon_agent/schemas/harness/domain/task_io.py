@@ -9,6 +9,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Goal
+from pokemon_agent.schemas.memory import TaskMemory
 
 from .termination import Settled, Termination
 
@@ -53,6 +54,11 @@ class TaskOutput(Settled, BaseModel):
     )
     reason: str = Field(default="", description="`task_done` 里 LLM 写的结论说明；没蒸馏时为空")
     steps_used: int = Field(ge=0, description="本 task 按了几个键")
+    memory: TaskMemory | None = Field(
+        default=None,
+        description="本 task 刚写进记忆库的那一条（父层增量吸收的来源）；"
+        "异常收场、空章、`memorize` 报 `existing` 时为 None——父层按 id 补读",
+    )
 
 
 __all__ = ["TaskInput", "TaskOutput"]

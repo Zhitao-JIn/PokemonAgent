@@ -162,6 +162,15 @@ class TraceKind(StrEnum):
     READ_SELECTION = "read_selection"
     READ_EXPANSION = "read_expansion"
 
+    # ---- 记忆吸收：父层把子层结算带来的那一条并进工作集（形状同读口 `{query, refs}`）----
+    ABSORB_WORKING_SET = "absorb_working_set"
+    """并进父层工作集的那一条：`query` 记 `absorb origin=<carried|store_catchup>`，
+    `refs` 是并入的那一条坐标（无增量为空列表）。
+
+    **为什么不是 `read_*`**：它不查库（`carried` 路径连 `index` 都不发），
+    "读了什么"与"收下了什么"是两件事——混成一个词形，读账的人分不出
+    "库里有"和"这一圈真的并进去了"。渲染仍复用 `render.retrieve_node`（形状同读口）。"""
+
     # ---- 记忆写：**三本账一个形状**（`content` + `meta`）----
     #
     # （`write_knowledge` 已整账删除，0914 跟进：knowledge 由人管理，根本没有

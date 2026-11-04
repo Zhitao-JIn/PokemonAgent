@@ -39,7 +39,7 @@ from pokemon_agent.schemas.harness.domain import (
     TaskOutput,
     Termination,
 )
-from pokemon_agent.schemas.memory import MemoryTreeNode, TaskMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, MemoryTreeNode, TaskMemory
 from pokemon_agent.world import FrameObservation, RamReadout
 
 
@@ -66,6 +66,16 @@ class EpisodeContext(BaseModel):
     knowledge_at_tasks: int = Field(
         default=0, ge=0, description="上次检索知识时已结算的 task 数；此后有 task 失败就重查"
     )
+
+    # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
+    # CP1 只加位、不改读口：`knowledge_semantic_memory` / `knowledge_scene` /
+    # `knowledge_at_tasks` 三格原样保留，改名与删除在 CP3 做。
+    knowledge: list[str] = Field(
+        default_factory=list, description="本局检索到的领域知识全文（一篇一条）"
+    )
+    knowledge_loaded: bool = False
+    background_loaded: bool = False
+    working_loaded: bool = False
 
 
 class EpisodeRunState(Settled, BaseModel):
@@ -139,6 +149,11 @@ class EpisodeRunState(Settled, BaseModel):
     )
 
     reason: str = Field(default="", description="episode_done 里 LLM 写的结论说明")
+    memory: EpisodeMemory | None = Field(
+        default=None,
+        description="summarize_episode 刚写进库的那条（close_episode 装进结算）；"
+        "异常摘要 / 空章 / `memorize` 报 `existing` 时为 None",
+    )
     output: EpisodeOutput | None = Field(
         default=None, description="episode_done 末单元写的结算；episode_entry.close 取走"
     )

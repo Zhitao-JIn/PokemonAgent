@@ -1,4 +1,8 @@
-"""`close_episode`：从终态派生 `EpisodeOutput`，写 `output`，落 `EPISODE_END`。"""
+"""`close_episode`：从终态派生 `EpisodeOutput`，写 `output`，落 `EPISODE_END`。
+
+结算里带上 `state.memory`（本局刚写进库的那条，run 层增量吸收的来源）；
+异常摘要 / 空章时它是 None，父层按 id 补读。
+"""
 
 from __future__ import annotations
 
@@ -25,6 +29,7 @@ def close_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
         tasks_used=state.step,
         acts_used=state.total_acts,
         observation=state.ep_ctx.observation,
+        memory=state.memory,
     )
     runtime.context.trace.append(
         FromHarnessToTraceToolAppendReq(

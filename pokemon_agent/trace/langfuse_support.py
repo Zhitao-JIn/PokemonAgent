@@ -35,15 +35,18 @@ LANGFUSE_ADAPTER_VERSION = "0.1.0"
 
 RETRIEVE_KINDS = frozenset(
     {
+        "absorb_working_set",
         "read_act_memory",
         "read_episode_memory",
         "read_knowledge",
         "read_task_memory",
     }
 )
-"""六条 RAG 读口账（`render.retrieve_node` 渲染的五本账名，run/perceive 的
-`read_plan_context` 一处发两本）——Langfuse 落库时落成 `retriever` 类型、
-input 投检索请求面。裸字符串：trace 是独立模块，不认识 `TraceKind`。"""
+"""同 `render.retrieve_node` 一个形状（`{query, refs}`）的账名全集——读口五本
+（`read_act_memory` / `read_episode_memory` / `read_knowledge` / `read_task_memory`，
+run/perceive 的 `read_plan_context` 一处发两本）加吸收账 `absorb_working_set`
+（"收下了哪条"，不是"查到了哪条"，但正文同形）。Langfuse 落库时落成 `retriever`
+类型、input 投检索请求面。裸字符串：trace 是独立模块，不认识 `TraceKind`。"""
 
 
 class _Observation(Protocol):

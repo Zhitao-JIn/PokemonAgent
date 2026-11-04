@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode
+from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode, TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
 
 
@@ -45,6 +45,13 @@ class TaskContext(BaseModel):
     )
     background: list[MemoryTreeNode] = Field(default_factory=list)
     background_loaded: bool = False
+
+    # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
+    knowledge: list[str] = Field(
+        default_factory=list, description="task 自检索到的领域知识全文（一篇一条）"
+    )
+    knowledge_loaded: bool = False
+    working_loaded: bool = False
 
 
 class TaskState(Settled, BaseModel):
@@ -120,6 +127,11 @@ class TaskState(Settled, BaseModel):
     )
 
     reason: str = Field(default="", description="task_done 里 LLM 写的结论说明")
+    memory: TaskMemory | None = Field(
+        default=None,
+        description="summarize_task 刚写进库的那条（close_task 装进结算）；"
+        "异常摘要 / 空章 / `memorize` 报 `existing` 时为 None",
+    )
     output: TaskOutput | None = Field(
         default=None, description="task_done 末单元写的结算；task_entry.close 取走"
     )

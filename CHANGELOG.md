@@ -1,3 +1,9 @@
+## 2026-11-04（850）—— CP1：结算携带记忆的契约与账
+**改了什么**：`TaskOutput.memory` / `EpisodeOutput.memory` 恢复为正常字段（不设 exclude，`model_dump()` 与 trace 都带）；`TaskState.memory` / `EpisodeRunState.memory` 新增；`summarize_task` / `summarize_episode` 返回 `{"reason", "memory"}`（`memorize` 报 `existing` 时 `memory=None`），`close_task` / `close_episode` 把 `state.memory` 装进结算；三层上下文同构新增 `knowledge` / `knowledge_loaded` / `background_loaded` / `working_loaded`，`PlanContext.working_set` 改为默认空；新增 `harness/working_set.py::merge_memory`（重复键断言、可选稳定排序、不改入参）与 `memory_reads.read_child_memory`（一次 index + 至多一次 expand，0 行 None、多行断言）；新增 `TraceKind.ABSORB_WORKING_SET`，登记渲染表（复用 `render.retrieve_node`）与 Langfuse retriever 集合，`parse.py` 不登记；`TASK_END` / `EPISODE_END` 正文增加 `memory`（形状与写账同源，None 时省略键），`direct/trace/content.py` 两个解析模型同步加可选键。分支 `feat/layered-context`，基线 `749a901`。
+**为什么这么改**：父层要按结算增量吸收子层刚写入的记忆，不再每圈对记忆服务做一次全量 `index + expand`；携带对象过节点边界后必须仍是同一条记录，所以字段正常序列化、不隐藏。
+**取舍**：CP1 只加字段与账，读路径与各单元行为一律不动（新字段无读写方）；`EpisodeContext` 的 `knowledge_semantic_memory` / `knowledge_scene` / `knowledge_at_tasks` 原样留到 CP3；END 账的 `memory` 复用写账的 `_body` 与同一份 drop 集，代表帧因此不进正文（真源仍在记忆库）；`memory=None` 时省略键而非写 null（同 `frame` / `ram` 口径）；`content.py` 的解析模型是 `extra="forbid"`，渲染加键后必须同步，属机械后果。
+**影响面**：生产改动 15 个文件（schema 契约 3、trace 渲染与解析 5、三层 state 3、四个 `*_done` 单元、`memory_reads.py`），新增 `harness/working_set.py`；测试新增 `tests/harness/layered_context/`（三文件 + `__init__.py`，包标记用于避开与 `tests/harness/memory_reads/test_working_set.py` 的同名收集冲突），`test_output_serialization.py` 改为断言含 `memory`。N0 3255/4/0/77，CP1 定向 403/0/0/0，全量 3274/4/0/77；失败集合与 N0 逐条相同。未完成：CP2–CP4。
+
 ## 2026-11-04 —— 评测字段随逐键 RAM 观测进入 judge 与模型工具报告
 **改了什么**：judge 请求里的逐键 RAM 观测序列化不再排除 `evaluation`，`model_report` 不再从两份工具信封（`structuredContent` 与文本正文）中剥离 `evaluation`，只返回独立副本；对应的 judge、工具报告投影与逐键观测测试同步，新增 judge prompt 含 `box_number` 的断言。
 **为什么这么改**：按项目负责人的决定，评测所需的逐键 RAM 评测字段（盒号、PC 物品、敌方特征等）与其余 RAM 观测一起可见，不再单独隔离。
