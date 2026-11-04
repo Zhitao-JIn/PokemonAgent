@@ -8,6 +8,8 @@ from evals.agent_goal_run.scorer.mid_history import mid_history
 from evals.agent_goal_run.scorer.registry import rule
 from evals.agent_goal_run.scorer.stream import RunStream
 from evals.agent_goal_run.scorer.verdict import CheckVerdict
+from pokemon_agent.direct.trace.content import ActCallContent
+from pokemon_agent.direct.trace.parse import ParsedEvent
 
 CHECK_IDS = MID_COMPOSITION_CHECK_IDS
 
@@ -51,19 +53,65 @@ def evaluate(stream: RunStream, sample: EvalSample, number: int) -> CheckVerdict
         }
     ]
     failed = [name for name, ok in checks.items() if not ok]
-    complete = history.ended and not history.missing
+    unresolved_missing = _unresolved_missing(stream, number, history.missing, checks)
+    complete = history.ended and not unresolved_missing
     outcome = (
         "fail" if violations else "unjudgeable" if not complete else "fail" if failed else "pass"
     )
     summary = "；".join(f"{name}={'通过' if ok else '未满足'}" for name, ok in checks.items())
     if not complete:
-        summary += f"；历史未闭合或缺真值：{history.missing}"
+        summary += f"；历史未闭合或缺真值：{unresolved_missing}"
     return CompositionVerdict(
         outcome=outcome,
         reason=summary,
         checks=checks,
         observations=[point.evidence for point in history.points],
         evidence=list(dict.fromkeys(point.evidence.split("#")[0] for point in history.points)),
+    )
+
+
+def _unresolved_missing(
+    stream: RunStream,
+    number: int,
+    missing: list[str],
+    checks: dict[str, bool],
+) -> list[str]:
+    """已成功满足的中心治疗目标可恢复此前同脚本失败调用的缺帧。"""
+    if number != 2 or not checks.get("捕获后中心治满", False):
+        return missing
+    events = {event.uuid: (index, event) for index, event in enumerate(stream.events)}
+    successful_heals = [
+        index
+        for index, event in enumerate(stream.events)
+        if isinstance(event.content, ActCallContent)
+        and event.content.script == "heal_at_center"
+        and event.content.code == "ok"
+        and (event.content.data or {}).get("healed") is True
+    ]
+    return [
+        reference
+        for reference in missing
+        if not _recovered_heal_failure(reference, events, successful_heals)
+    ]
+
+
+def _recovered_heal_failure(
+    reference: str,
+    events: dict[str, tuple[int, ParsedEvent]],
+    successful_heals: list[int],
+) -> bool:
+    """仅在更晚出现中心治疗成功时，恢复该治疗脚本调用缺失的帧。"""
+    if "#" in reference:
+        return False
+    located = events.get(reference)
+    if located is None:
+        return False
+    index, event = located
+    content = event.content
+    return (
+        isinstance(content, ActCallContent)
+        and content.script == "heal_at_center"
+        and any(success_index > index for success_index in successful_heals)
     )
 
 
