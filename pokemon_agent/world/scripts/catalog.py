@@ -79,6 +79,11 @@ _SCRIPT_SPECS: tuple[ActionEntry, ...] = (
         name="bounce_in_tall_grass",
         params=[ScriptParam(name="steps", type="int", default=30, description="最多来回移动步数")],
         description="在草丛里来回蹦直到遇怪（进战斗即成功）或步数用完。适合刷野生怪。",
+        return_description=(
+            "code=battle_started：已遇敌并进入战斗；code=no_encounter：步数用完但未遇敌；"
+            "code=rejected：起点不在草丛，并附 reason、neighbor_cells 与 visible_grass；"
+            "请先 walk_to 到 visible_grass 中的一格再重试。邻格字符 G 表示草丛，v/< /> 是台阶。"
+        ),
     ),
     ActionEntry(
         kind="script",

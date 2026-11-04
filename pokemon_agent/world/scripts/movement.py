@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..interface import GRASS, PLAYER_CELL, TerrainMap
 from .engine import Halt, ScriptResult, ScriptRun, WorldConsole
 from .interruptions import field_policy, navigation_policy
 from .pathfinding import WalkingMap
@@ -237,13 +238,43 @@ def circle_walk(console: WorldConsole, laps: int, extent: int = 1) -> ScriptResu
 # ---- bounce_in_tall_grass ----
 
 
+def _visible_grass_targets(console: WorldConsole, terrain: TerrainMap) -> list[dict[str, int]]:
+    """列出当前视野内最近的三格草丛及其可寻路坐标。"""
+    here = console.pos()
+    column, row = PLAYER_CELL
+    targets = [
+        {
+            "x": terrain.player_x + x - column,
+            "y": terrain.player_y + y - row,
+            "distance": abs(terrain.player_x + x - column - here.x)
+            + abs(terrain.player_y + y - row - here.y),
+        }
+        for y, cells in enumerate(terrain.cells)
+        for x, tile in enumerate(cells)
+        if tile == GRASS
+    ]
+    return sorted(targets, key=lambda target: target["distance"])[:3]
+
+
 def bounce_in_tall_grass(console: WorldConsole, steps: int = 30) -> ScriptResult:
     """草丛里双方向来回走撞怪：进战斗 = 目的达成（`ok:true, battle_started`，
     §6.2 bounce 捕获 BattleStarted 为正常终止）；步数用完无怪 → `no_encounter`（合法）；
-    起点不是草丛 → `rejected`。来回顶到草丛边缘不判 blocked（不查位移）。"""
+    起点不是草丛 → `rejected`，并返回原因、邻格地形与可见草丛坐标。来回顶到草丛边缘
+    不判 blocked（不查位移）。"""
     here = console.pos()
     if not console.is_grass(here.x, here.y):
-        return ScriptResult(ok=False, code="rejected", data={"pos": here.model_dump()})
+        terrain = console.terrain()
+        run = _run(console, budget=steps)
+        return run.finish(
+            ok=False,
+            code="rejected",
+            extra={
+                "reason": "当前位置不是草丛；请先 walk_to 到 visible_grass 中的一格，再重试。",
+                "on_grass": False,
+                "neighbor_cells": terrain.neighbors(),
+                "visible_grass": _visible_grass_targets(console, terrain),
+            },
+        )
     run = _run(console, budget=steps)
     used = 0
     try:
