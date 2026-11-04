@@ -122,7 +122,7 @@ read_prior_siblings(
 - task：删除 `task_ctx.background_directory`；删除 `memories.sort(total_acts)` 与手工去帧（服务端顺序已是 `total_acts` 升序，去帧在读口内做）。
 - episode：删除 `episode_goal_id == goal_id` 过滤与"必须同 goal"的 assert，只保留 `run_id` 一致的断言；删除手工 `EpisodeMemory(**payload, markdown=…)` 转换。
 - run：只换读口。
-- 三处的读账保留：`refs` 取"被展开的节点 id"（与原来"实际读到的记忆"同义），`query` 文字改为描述新范围；账名（`READ_*`）与 `purpose` 字符串不变。
+- 读账：episode / run 层原有的读账保留，`refs` 取"被展开的节点 id"（与原来"实际读到的记忆"同义），`query` 文字改为描述新范围；账名（`READ_*`）与 `purpose` 字符串不变。task 层原本没有读账，本次不新增；三层统一新增选择与展开两本旁路账（`READ_SELECTION` / `READ_EXPANSION`）。
 - 每个单元开局只读一次的机制（`background_loaded` 等）保持。
 - 相应的 `TaskContext` / `EpisodeContext` / `PlanContext` 字段类型随之改变。
 
