@@ -15,7 +15,10 @@ from pokemon_agent.harness.episode.perceive.retrieve_knowledge_semantic_memory i
 )
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
 from pokemon_agent.harness.run.perceive import perceive
-from pokemon_agent.harness.run.perceive.read_plan_context import read_plan_context
+from pokemon_agent.harness.run.perceive.read_plan_context import (
+    read_run_background,
+    read_run_working_set,
+)
 from pokemon_agent.harness.run.perceive.retrieve_run_knowledge import retrieve_run_knowledge
 from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.schemas.harness import (
@@ -111,6 +114,14 @@ def _runtime(root: Path, memory: _RecordingMemory) -> Runtime:
     )
 
 
+def _load_plan_context(state: RunState, runtime: Runtime) -> dict[str, object]:
+    """按 perceive 的顺序跑两个装载单元，返回合并增量（同 `compose_units` 的串接）。"""
+    updates = read_run_working_set(state, runtime)
+    state = state.model_copy(update=updates)
+    updates.update(read_run_background(state, runtime))
+    return updates
+
+
 def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> None:
     state, memory = _state(), _RecordingMemory()
     memory.episodes = [
@@ -124,7 +135,7 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
         _run("older-other", "完全不同目标"),
     ]
 
-    context = read_plan_context(state, _runtime(tmp_path, memory))["plan_ctx"]
+    context = _load_plan_context(state, _runtime(tmp_path, memory))["plan_ctx"]
 
     assert [item.row.run_id for item in context.background] == ["older-same", "older-other"]
     assert [item.episode_id for item in context.working_set] == ["r1-ep2", "r1-ep10"]
@@ -136,12 +147,12 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
     ]
 
 
-def test_read_plan_context_records_read_run_memory_account(tmp_path: Path) -> None:
+def test_run_background_records_read_run_memory_account(tmp_path: Path) -> None:
     state, memory = _state(), _RecordingMemory()
     memory.runs = [_run("r1", "g"), _run("past", "other")]
     runtime = _runtime(tmp_path, memory)
 
-    read_plan_context(state, runtime)
+    _load_plan_context(state, runtime)
     events = [parse(event) for event in runtime.context.trace.read_events()]
 
     assert [event.kind for event in events] == [
@@ -158,19 +169,23 @@ def test_read_plan_context_records_read_run_memory_account(tmp_path: Path) -> No
     assert events[-1].meta.step == 1
 
 
-def test_run_knowledge_is_retrieved_every_round_into_plan_ctx(tmp_path: Path) -> None:
+def test_run_knowledge_is_retrieved_once_into_plan_ctx(tmp_path: Path) -> None:
     state, memory = _state(), _RecordingMemory()
     runtime = _runtime(tmp_path, memory)
-    state = state.model_copy(update=read_plan_context(state, runtime))
+    state = state.model_copy(update=_load_plan_context(state, runtime))
     original = state.plan_ctx
 
-    for step in range(2):
-        state = state.model_copy(update={"step": step})
-        state = state.model_copy(update=retrieve_run_knowledge(state, runtime))
+    state = state.model_copy(update=retrieve_run_knowledge(state, runtime))
 
-    assert memory.knowledge_queries == 2 and state.plan_ctx.knowledge == ["知识2"]
+    assert memory.knowledge_queries == 1 and state.plan_ctx.knowledge == ["知识1"]
     assert state.plan_ctx.working_set is original.working_set
     assert state.plan_ctx.background is original.background
+
+    # 第二圈：守卫生效——不查库、不记账、计划上下文原样。
+    state = state.model_copy(update={"step": 1})
+    assert retrieve_run_knowledge(state, runtime) == {}
+    assert memory.knowledge_queries == 1
+
     requests = [req for req in memory.requests if req.query]
     assert all(req.limit == DEFAULT_APP_CONFIG.memory.recall_limit for req in requests)
     assert all(f"目标：{state.run_goal.goal}" in req.query for req in requests)
@@ -179,7 +194,7 @@ def test_run_knowledge_is_retrieved_every_round_into_plan_ctx(tmp_path: Path) ->
         for event in runtime.context.trace.read_events()
         if event.kind == "read_knowledge"
     ]
-    assert [event.meta.step for event in events] == [1, 2]
+    assert [event.meta.step for event in events] == [1]
     assert all(event.meta.source == "run.retrieve_knowledge" for event in events)
     assert all(event.content.refs == ["guide.md"] for event in events)
     assert [event.content.query for event in events] == [req.query for req in requests]

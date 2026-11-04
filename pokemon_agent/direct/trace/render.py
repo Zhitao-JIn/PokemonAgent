@@ -215,20 +215,23 @@ def episode_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     **判定依据不进这里**——它随最后一次判定的账单留档（`judge_call` 的
     `why`），不重复存。
 
+    本局刚写进库的那条记忆与 `write_episode_memory` **同一份形状**
+    （同一个 `_EPISODE_BODY_DROP`、同一个 `_body`）：收尾账回答"这一局结束时
+    带了哪条记忆给父层"。`memory` 为 None 时**不出现这个键**（口径同 `frame`）。
+
     前置条件：req.outcome_episode 非 None。
     """
     outcome = req.outcome_episode
-    return Rendered(
-        EventType.LIFECYCLE,
-        TraceKind.EPISODE_END,
-        {
-            "termination": outcome.termination.value,
-            "judge_reason": outcome.judge_reason,
-            "tasks_used": str(outcome.tasks_used),
-            "acts_used": str(outcome.acts_used),
-            "reason": outcome.reason,
-        },
-    )
+    content: dict[str, Any] = {
+        "termination": outcome.termination.value,
+        "judge_reason": outcome.judge_reason,
+        "tasks_used": str(outcome.tasks_used),
+        "acts_used": str(outcome.acts_used),
+        "reason": outcome.reason,
+    }
+    if outcome.memory is not None:
+        content["memory"] = _body(outcome.memory, drop=_EPISODE_BODY_DROP)
+    return Rendered(EventType.LIFECYCLE, TraceKind.EPISODE_END, content)
 
 
 def episode_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
@@ -1064,19 +1067,29 @@ def task_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 
 
 def task_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
-    """task 的收尾：结算。前置条件：req.outcome_task 非 None。"""
+    """task 的收尾：结算 + 本 task **刚写进库的那条记忆**。
+
+    记忆那一段与 `write_task_memory` **同一份形状**（同一个 `_TASK_BODY_DROP`、
+    同一个 `_body`）：收尾账回答"这一 task 结束时带了哪条记忆给父层"，
+    写账回答"落库的是什么"——两笔账说的是同一条记录，不该有两种写法。
+    代表帧与来源章一样不进正文（`_TASK_BODY_DROP` 已挡），真源仍在记忆库。
+
+    `memory` 为 None（异常收场 / 空章 / `memorize` 报 `existing`）时**不出现这个键**
+    ——与 `frame` / `ram` 同一口径：没有就是省略，不写空值哨兵。
+
+    前置条件：req.outcome_task 非 None。
+    """
     out = req.outcome_task
-    return Rendered(
-        EventType.LIFECYCLE,
-        TraceKind.TASK_END,
-        {
-            "termination": out.termination.value,
-            "judge_reason": out.judge_reason,
-            "steps_used": str(out.steps_used),
-            "task_goal_id": out.task_goal_id,
-            "reason": out.reason,
-        },
-    )
+    content: dict[str, Any] = {
+        "termination": out.termination.value,
+        "judge_reason": out.judge_reason,
+        "steps_used": str(out.steps_used),
+        "task_goal_id": out.task_goal_id,
+        "reason": out.reason,
+    }
+    if out.memory is not None:
+        content["memory"] = _body(out.memory, drop=_TASK_BODY_DROP)
+    return Rendered(EventType.LIFECYCLE, TraceKind.TASK_END, content)
 
 
 def task_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:

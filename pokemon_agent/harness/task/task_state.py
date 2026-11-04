@@ -28,7 +28,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode
+from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode, TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
 
 
@@ -45,6 +45,13 @@ class TaskContext(BaseModel):
     )
     background: list[MemoryTreeNode] = Field(default_factory=list)
     background_loaded: bool = False
+
+    # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
+    knowledge: list[str] = Field(
+        default_factory=list, description="task 自检索到的领域知识全文（一篇一条）"
+    )
+    knowledge_loaded: bool = False
+    working_loaded: bool = False
 
 
 class TaskState(Settled, BaseModel):
@@ -72,7 +79,8 @@ class TaskState(Settled, BaseModel):
 
     knowledge: list[str] = Field(
         default_factory=list,
-        description="episode 交下来的领域知识全文（task 内只读，每次决策原样带上）",
+        description="episode 交下来的领域知识全文（task 内只读；决策与判定走 "
+        "`task_prompt_knowledge`，与 task 自检索的那份去重合并）",
     )
 
     step: int = Field(
@@ -120,9 +128,35 @@ class TaskState(Settled, BaseModel):
     )
 
     reason: str = Field(default="", description="task_done 里 LLM 写的结论说明")
+    memory: TaskMemory | None = Field(
+        default=None,
+        description="summarize_task 刚写进库的那条（close_task 装进结算）；"
+        "异常摘要 / 空章 / `memorize` 报 `existing` 时为 None",
+    )
     output: TaskOutput | None = Field(
         default=None, description="task_done 末单元写的结算；task_entry.close 取走"
     )
 
 
-__all__ = ["TaskContext", "TaskState"]
+def task_prompt_knowledge(state: TaskState) -> list[str]:
+    """决策与判定共用的知识清单：**task 自检索在前、episode 交下的在后**，全文去重。
+
+    `task_ctx.knowledge` 是本 task 按自己的目标与当前帧检索到的那一份；
+    `state.knowledge` 是 episode 派发时交下来的。两处都来自同一个知识库，
+    同一段全文只留第一次出现的那份（逐字比较、保序）——重复只会让 prompt 里
+    同一段话出现两次，白占 token 还会让模型以为看到两条不同的知识。
+
+    两个消费方（`plan_task` / task 层 `review_and_judge`）共用这一份，
+    不各自再取——否则"task 自己查到的"进不进模型就成了两处说了算。
+    """
+    merged = list(state.task_ctx.knowledge)
+    seen = set(merged)
+    for entry in state.knowledge:
+        if entry in seen:
+            continue
+        seen.add(entry)
+        merged.append(entry)
+    return merged
+
+
+__all__ = ["TaskContext", "TaskState", "task_prompt_knowledge"]

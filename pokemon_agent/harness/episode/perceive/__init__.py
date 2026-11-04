@@ -1,9 +1,13 @@
 """`perceive` 格（episode 层）：先吸收上一个 task 的结算，再装配感知束 `ep_ctx`。
 
-    absorb_task → sense → 三路检索（episode 工作集 / 同目标 episode 背景 / 知识）→ merge_retrieval
+    absorb_task → sense → 三路检索（episode 工作集 / 同 run 其他局背景 / 知识）→ merge_retrieval
 
-`absorb_task` 只在上一圈派过 task 时干活（键数、失败连击、结算列表）；`sense` 每圈取一帧（完整档）；
-其余单元的增量都是同一个 `ep_ctx` 的逐单元更新。顺序是契约。
+`absorb_task` 只在上一圈派过 task 时干活（键数、失败连击、结算列表，**外加那个 task
+刚写的 TaskMemory**）；`sense` 每圈取一帧（完整档）；其余单元的增量都是同一个 `ep_ctx`
+的逐单元更新。顺序是契约。
+
+**三路检索各只在本局首圈做一次**（`working_loaded` / `background_loaded` /
+`knowledge_loaded` 三个守卫）：之后的增量由 `absorb_task` 直接交出来，不再每圈查库。
 """
 
 from __future__ import annotations

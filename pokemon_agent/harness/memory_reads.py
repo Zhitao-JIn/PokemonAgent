@@ -1,4 +1,4 @@
-"""Shared working-set reads and progressively expanded prior-sibling trees."""
+"""Shared working-set reads, single-row catch-up reads, and progressively expanded sibling trees."""
 
 import time
 from collections.abc import Callable, Sequence
@@ -34,6 +34,41 @@ def read_working_set(
     by_id = {item.uuid: item for item in response.items}
     assert set(by_id) == set(ids), "memory expand returned an unexpected working set"
     return [by_id[uuid] for uuid in ids]
+
+
+def read_child_memory(
+    memory: MemoryToolPort,
+    scope: dict[str, str],
+    *,
+    match: Callable[[MemoryIndexRow], bool],
+) -> FromHarnessToMemoryToolRecallItem | None:
+    """按作用域补读**一条**子层记忆（父层吸收的 `store_catchup` 路径）。
+
+    子层结算没带记忆时（异常收场、空章、`memorize` 报 `existing`），父层不能
+    静默丢掉这一次经历——按 id 从库里读回来，补齐同一份增量。
+
+    **只做一次 `index` + 至多一次 `expand`**：`index(scope)` 列出该作用域的直接子层，
+    `match` 过滤后必须**至多一行**；无匹配返回 None，多于一行直接断言
+    （同一 scope 下两条候选 = 调用方的 `match` 写错了，猜一条就是静默选错）。
+
+    前置条件：`scope` 恰好一个受支持的层级键（`index` 自己断言）。
+    后置条件：返回值是 `expand` 出来的完整记录；`index` 刚列出的 id 在
+    `expand` 里必须还在（`missing` 非空 = 存储层违约）。
+    """
+    listing = memory.index(FromHarnessToMemoryToolIndexReq(scope=scope))
+    rows = [row for row in listing.rows if match(row)]
+    assert len(rows) <= 1, (
+        f"scope {scope} 下匹配到 {len(rows)} 条子层记忆：{[row.id for row in rows]}——"
+        "`match` 应当只认一条"
+    )
+    if not rows:
+        return None
+    target = rows[0]
+    response = memory.expand(FromHarnessToMemoryToolExpandReq(ids=[target.id]))
+    assert not response.missing, f"memory index row missing during expand: {response.missing}"
+    (item,) = response.items
+    assert item.uuid == target.id, f"expand 换回了一条别的记忆：{item.uuid!r} != {target.id!r}"
+    return item
 
 
 def read_prior_siblings(
@@ -349,4 +384,4 @@ def _meta(meta: dict[str, str | int] | None) -> dict[str, str | int]:
     }
 
 
-__all__ = ["build_situation", "read_prior_siblings", "read_working_set"]
+__all__ = ["build_situation", "read_child_memory", "read_prior_siblings", "read_working_set"]

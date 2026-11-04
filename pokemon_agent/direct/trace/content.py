@@ -62,6 +62,11 @@ class EpisodeEndContent(_Content):
     tasks_used: int
     acts_used: int
     reason: str
+    memory: dict[str, Any] | None = None
+    """本局刚写进库的那条 `EpisodeMemory` 的正文（形状同 `write_episode_memory`）。
+
+    `None` = 结算没带记忆（异常收场 / 空章 / `memorize` 报 `existing`）——
+    渲染层那时**省略这个键**，读回来就是默认值。"""
 
 
 class TaskStartContent(_Content):
@@ -78,6 +83,11 @@ class TaskEndContent(_Content):
     judge_reason: str
     steps_used: int
     reason: str
+    memory: dict[str, Any] | None = None
+    """本 task 刚写进库的那条 `TaskMemory` 的正文（形状同 `write_task_memory`）。
+
+    `None` = 结算没带记忆（异常收场 / 空章 / `memorize` 报 `existing`）——
+    渲染层那时**省略这个键**，读回来就是默认值。"""
 
 
 class TaskSummaryFallbackContent(_Content):

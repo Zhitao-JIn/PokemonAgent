@@ -147,28 +147,26 @@ def test_current_and_legacy_memory_render_without_blind_note(snapshot: bool) -> 
     assert text == observation_text(obs)
 
 
-def test_knowledge_refresh_uses_task_scene_when_only_task_scene_changes(
+def test_knowledge_is_searched_once_and_a_scene_change_does_not_refresh(
     tmp_path: Path,
 ) -> None:
+    """知识只在本局首圈查一次：场景变了也不重查（852 取消了这条自动刷新）。"""
     fake = build_fake(tmp_path)
     state = episode_state(observation(TaskScene.WALK))
     runtime = Runtime(context=fake.run_rt.episode)
     state = state.model_copy(update=retrieve_knowledge_semantic_memory(state, runtime))
-    assert retrieve_knowledge_semantic_memory(state, runtime) == {}
+    assert state.ep_ctx.knowledge_loaded
     next_obs = observation(TaskScene.SHOP)
     assert next_obs.scene is TaskScene.SHOP
     state = state.model_copy(
         update={"ep_ctx": state.ep_ctx.model_copy(update={"observation": next_obs})}
     )
 
-    result = retrieve_knowledge_semantic_memory(state, runtime)
+    assert retrieve_knowledge_semantic_memory(state, runtime) == {}
 
-    assert "ep_ctx" in result
-    assert result["ep_ctx"].knowledge_scene == "shop"
     events = [parse(e) for e in fake.trace.read_events()]
-    assert [e.kind for e in events] == [TraceKind.READ_KNOWLEDGE] * 2
+    assert [e.kind for e in events] == [TraceKind.READ_KNOWLEDGE], "场景变化不该再记一条读账"
     assert "scene:walk" in events[0].content.query
-    assert "scene:shop" in events[1].content.query
 
 
 @pytest.mark.parametrize("carrier", ["run", "episode", "output", "decompose", "trace"])

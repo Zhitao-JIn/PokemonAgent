@@ -22,7 +22,7 @@ from ...judging import (
 )
 from ...reviewing import audit_judgement
 from ..task_runtime import TaskRuntime
-from ..task_state import TaskState
+from ..task_state import TaskState, task_prompt_knowledge
 
 _SOURCE = "task.review_and_judge"
 
@@ -89,7 +89,7 @@ def _request(state: TaskState) -> FromHarnessToBrainToolJudgeReq:
         act_memories=state.task_ctx.working_set,
         allow_interrupt=True,
         task_background=state.task_ctx.background,
-        knowledge="\n\n".join(state.knowledge),
+        knowledge="\n\n".join(task_prompt_knowledge(state)),
     )
     req.act_memories = state.task_ctx.working_set
     return req

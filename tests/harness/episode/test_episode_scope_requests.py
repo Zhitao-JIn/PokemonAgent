@@ -125,7 +125,7 @@ def _state() -> EpisodeRunState:
             observation=observation,
             working_set=[task],
             background=[memory_node(_prior_episode())],
-            knowledge_semantic_memory=["知识甲", "知识乙"],
+            knowledge=["知识甲", "知识乙"],
         ),
     )
 

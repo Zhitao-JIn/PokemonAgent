@@ -20,7 +20,10 @@ from ..episode_state import EpisodeRunState
 def read_episode_background(
     state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]
 ) -> dict[str, Any]:
-    """返回同 run 的先前兄弟树，并用实际展开节点记录读账 refs。"""
+    """首圈返回同 run 的先前兄弟树，并用实际展开节点记录读账 refs；后续圈空增量。"""
+    ctx = state.ep_ctx
+    if ctx.background_loaded:
+        return {}
     deps = runtime.context
     assert state.run_id and state.goal.goal_id, (
         "episode scope requires run and episode 目标 identities"
@@ -69,4 +72,4 @@ def read_episode_background(
             ended_at=time.time(),
         )
     )
-    return {"ep_ctx": state.ep_ctx.model_copy(update={"background": background})}
+    return {"ep_ctx": ctx.model_copy(update={"background": background, "background_loaded": True})}
