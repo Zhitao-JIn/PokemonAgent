@@ -248,6 +248,11 @@ def _check_none(run: ScriptRun, args: dict[str, str | int]) -> tuple[ScriptReaso
 
 
 def _execute_log_off(run: ScriptRun, args: dict[str, str | int]) -> str:
+    run.wait_for(
+        lambda text: "LOG OFF" in text.options and not text.dialog_text,
+        expect="PC 主菜单对话结束",
+        advance=lambda text: "LOG OFF" in text.options and bool(text.dialog_text),
+    )
     choose(run, "LOG OFF")
     run.wait_for(lambda _t: run.scene_now() is not TaskScene.PC, expect="离开 PC")
     return "关上 PC"
