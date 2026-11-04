@@ -1,0 +1,58 @@
+{
+  "case_id": "m12_bounce_rejected_walk_to_grass",
+  "source": {
+    "run_id": "eval-mid_pc_deposit_then_capture#t1",
+    "episode_id": "eval-mid_pc_deposit_then_capture#t1-ep1",
+    "task_id": "eval-mid_pc_deposit_then_capture#t1-ep1-task9",
+    "trace_seq": 947,
+    "trace_uuid": "01a1a61f-486b-7e9b-adf3-fcc3fbb2e655",
+    "prompt_task": "decide_action",
+    "prompt_version": "v17",
+    "evidence": "After bounce_in_tall_grass was rejected once at ROUTE_1 (12,11,4), the historical chooser repeated it. The map marks the current tile as . and visible grass as G; the new rejection contract directs the chooser to walk_to a visible_grass coordinate."
+  },
+  "model": "deepseek-flash",
+  "goal": {
+    "goal_id": "mid_pc_deposit_then_capture-g1-t4",
+    "goal": "在 ROUTE_1 的草丛中移动，直到触发野生宝可梦遭遇。",
+    "success_criteria": "scene 变为 battle，或屏幕出现 WILD ... appeared! 并开始显示战斗。",
+    "max_steps": 12
+  },
+  "observation": {
+    "step": 70,
+    "place": {"map_id": 12, "x": 11, "y": 4},
+    "scene": "walk",
+    "done": false,
+    "facts": {
+      "overlay": "none",
+      "facing": "south",
+      "landmarks": [],
+      "dialog_text": "",
+      "options": [],
+      "cursor": null,
+      "map_id": 12,
+      "screen": "",
+      "neighbor_cells": {"up": ".", "down": "v", "left": ".", "right": "."},
+      "cells": ["..#..#....", "###..#####", "..........", "..........", "..#.......", "vv#vvvv...", "..#GGGGGGG", "..#GGGGGGG", "..#GGGGGGG"],
+      "terrain_visible": true
+    }
+  },
+  "rejection": {
+    "ok": false,
+    "code": "rejected",
+    "pos": {"map_id": 12, "map_name": "ROUTE_1", "x": 11, "y": 4},
+    "reason": "当前位置不是草丛；请先 walk_to 到 visible_grass 中的一格，再重试。",
+    "on_grass": false,
+    "neighbor_cells": {"up": ".", "down": "v", "left": ".", "right": "."},
+    "visible_grass": [
+      {"x": 11, "y": 6, "distance": 2},
+      {"x": 10, "y": 6, "distance": 3},
+      {"x": 12, "y": 6, "distance": 3}
+    ],
+    "calls": [],
+    "observations": []
+  },
+  "expected": {
+    "action": "walk_to",
+    "target_coordinates": [[11, 6], [10, 6], [12, 6]]
+  }
+}
