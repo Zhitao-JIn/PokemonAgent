@@ -1,14 +1,16 @@
 """判定三层的离线原料和固定 v8 的临时注册表。"""
 
+from _harness_fixtures.memory import memory_node
+
 from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.prompt import JudgeParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
 from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
+from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
 from tests.prompt.layout_examples import (
     details_data,
     examples,
     observation_data,
-    run_index_data,
     task_data,
 )
 
@@ -37,6 +39,52 @@ def reading(sequence: int) -> RamObservation:
     )
 
 
+def _task_memory() -> TaskMemory:
+    return TaskMemory(
+        run_id="r",
+        episode_id="e",
+        task_id="past-task",
+        goal="读取招牌",
+        termination="",
+        steps_used=1,
+        total_acts=1,
+        summary="背景首句。",
+        quality_score=0.5,
+        quality_rationale="核验",
+        facts=[],
+        pointers=[],
+        index={"headline": "", "keys": [], "evidence": []},
+    )
+
+
+def _episode_memory() -> EpisodeMemory:
+    return EpisodeMemory(
+        run_id="r",
+        episode_id="past-episode",
+        goal="读取招牌",
+        steps=1,
+        summary="背景首句。",
+        quality_score=0.5,
+        quality_rationale="核验",
+        pointers=[],
+        index={"headline": "", "keys": [], "evidence": []},
+    )
+
+
+def _run_memory() -> RunMemory:
+    return RunMemory(
+        run_id="past",
+        run_goal="读取招牌",
+        episodes=1,
+        succeeded=1,
+        summary="背景首句。",
+        quality_score=0.5,
+        quality_rationale="核验",
+        pointers=[],
+        index={"headline": "", "keys": [], "evidence": []},
+    )
+
+
 def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
     """真实请求契约造三层素材，不调用模型、模拟器或检索服务。"""
     plans = examples()
@@ -48,21 +96,21 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
         "task": dict(
             base,
             act_memories=choose["memories"],
-            task_background=[task_data()],
+            task_background=[memory_node(_task_memory())],
             allow_interrupt=True,
         ),
         "episode": dict(
             base,
             task_memories=[task_data()],
             task_table=episode["task_table"],
-            episode_background=details_data(),
+            episode_background=[memory_node(_episode_memory())],
             observation=observation_data(),
         ),
         "run": dict(
             base,
             episode_memories=details_data(),
             goal_table=run["plan"],
-            run_background=run_index_data(),
+            run_background=[memory_node(_run_memory())],
             observation=observation_data(),
         ),
     }

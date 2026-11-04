@@ -1,8 +1,10 @@
 """run 规划完整详情、过往背景、知识与当前画面独立渲染，帧数据不进文本。"""
 
+from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text, record_text
 
 from pokemon_agent.brain import Goal
+from pokemon_agent.direct.judge_prompt_params import memory_tree_records
 from pokemon_agent.prompt import PromptGateway, RunPlanParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolPlanOnceReq
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
@@ -48,21 +50,26 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         run_id="r",
         plan=[],
         episode_memories=details,
-        run_background=[background],
+        run_background=[memory_node(background)],
         knowledge=["知识甲", "知识乙"],
         observation=observation,
         max_push=1,
     )
 
 
+def _params(request: FromHarnessToBrainToolPlanOnceReq) -> RunPlanParams:
+    return RunPlanParams.model_validate(
+        {
+            **request.model_dump(mode="json"),
+            "run_background": memory_tree_records(request.run_background),
+        }
+    )
+
+
 def test_run_plan_prompt_renders_all_details_run_index_knowledge_observation() -> None:
     request = _request()
 
-    prompt = (
-        PromptGateway(None)
-        .render("run_plan", RunPlanParams.model_validate(request.model_dump(mode="json")))
-        .text
-    )
+    prompt = PromptGateway(None).render("run_plan", _params(request)).text
 
     assert all(f"局{i}正文第二句" in prompt for i in range(3))
     assert index_text(request.run_background[0]) in prompt and "背景第二句" not in prompt
@@ -78,9 +85,7 @@ def test_run_plan_prompt_renders_all_details_run_index_knowledge_observation() -
 def test_run_history_starts_with_all_details_then_past_run_background() -> None:
     request = _request()
 
-    blocks = PromptGateway(None).render_history(
-        "run_plan", RunPlanParams.model_validate(request.model_dump(mode="json"))
-    )
+    blocks = PromptGateway(None).render_history("run_plan", _params(request))
 
     assert blocks[:3] == [record_text(memory) for memory in request.episode_memories]
     assert blocks[3] == index_text(request.run_background[0])

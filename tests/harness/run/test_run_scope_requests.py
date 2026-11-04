@@ -3,14 +3,16 @@
 from pathlib import Path
 
 from _harness_fixtures.harness import build_fake
+from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text, observation_text
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal, RunPlan
+from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.harness.run.plan_run import plan_run
 from pokemon_agent.harness.run.review_and_judge.review_and_judge import review_and_judge
 from pokemon_agent.harness.run.run_state import PlanContext, RunState
-from pokemon_agent.prompt import JudgeParams, PromptGateway
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
@@ -78,7 +80,7 @@ def _state() -> RunState:
         index={"headline": "", "keys": [], "evidence": []},
     )
     context = PlanContext(
-        working_set=details, background=[background], knowledge=["知识甲", "知识乙"]
+        working_set=details, background=[memory_node(background)], knowledge=["知识甲", "知识乙"]
     )
     observation = FrameObservation(
         step=3,
@@ -162,15 +164,9 @@ def test_run_judge_keeps_the_existing_empty_details_case_without_plan_context(
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the judgement materials through the gateway."""
-    return (
-        PromptGateway(None)
-        .render("judge_success", JudgeParams.model_validate(req.model_dump(mode="json")))
-        .text
-    )
+    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
 
 
 def memory_blocks(req: FromHarnessToBrainToolJudgeReq) -> list[str]:
     """Keep the independent judgement material blocks and their order."""
-    return PromptGateway(None).render_history(
-        "judge_success", JudgeParams.model_validate(req.model_dump(mode="json"))
-    )
+    return PromptGateway(None).render_history("judge_success", judge_prompt_params(req))

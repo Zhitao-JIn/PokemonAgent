@@ -64,7 +64,7 @@ def _run(**changes: object) -> RunMemory:
 @pytest.mark.parametrize(
     "factory,prefix",
     [
-        (_episode, "- r1-ep2｜走到门口并进去｜成功｜goal_done｜3 task/17 键｜"),
+        (_episode, "- r1-ep2｜走到门口并进去｜成功｜goal_done｜3 步｜17 键｜"),
         (_task, "- r1-ep2-t1｜走到门口｜成功｜goal_done｜5 键｜"),
         (_run, "- r1｜通关第一个道馆｜2/3 局成功｜goal_done｜"),
     ],

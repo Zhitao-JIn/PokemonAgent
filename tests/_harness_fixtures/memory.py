@@ -33,6 +33,7 @@ from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
     MemoryIndexRow,
+    MemoryTreeNode,
     RunMemory,
     TaskMemory,
 )
@@ -263,3 +264,63 @@ class _Memory(MemoryToolPortDouble):
             else:
                 missing.append(requested_id)
         return FromHarnessToMemoryToolExpandResp(items=items, missing=missing)
+
+
+def memory_node(
+    memory: TaskMemory | EpisodeMemory | RunMemory,
+    *,
+    expanded: bool = False,
+    children: list[MemoryTreeNode] | None = None,
+) -> MemoryTreeNode:
+    """Build a valid folded/expanded tree node from an existing test memory."""
+    kind = {"task": "task", "episode": "episode", "run": "run"}[
+        memory.__class__.__name__.replace("Memory", "").lower()
+    ]
+    identity = getattr(memory, f"{kind}_id")
+    stamp = {
+        "task": {
+            "termination": memory.termination,
+            "steps_used": getattr(memory, "steps_used", 0),
+            "total_acts": getattr(memory, "total_acts", 0),
+        },
+        "episode": {
+            "termination": memory.termination,
+            "steps": getattr(memory, "steps", 0),
+            "acts_used": getattr(memory, "acts_used", 0),
+        },
+        "run": {
+            "termination": memory.termination,
+            "episodes": getattr(memory, "episodes", 0),
+            "succeeded": getattr(memory, "succeeded", 0),
+        },
+    }[kind]
+    row = MemoryIndexRow(
+        id=f"uuid-{kind}-{identity}",
+        kind=kind,
+        parent_id=str(
+            getattr(
+                memory,
+                {"task": "episode_id", "episode": "run_id", "run": "campaign_id"}[kind],
+                "",
+            )
+        ),
+        campaign_id=getattr(memory, "campaign_id", ""),
+        run_id=getattr(memory, "run_id", ""),
+        episode_id=getattr(memory, "episode_id", ""),
+        task_id=getattr(memory, "task_id", ""),
+        episode_goal_id=getattr(memory, "episode_goal_id", ""),
+        task_goal_id=getattr(memory, "task_goal_id", ""),
+        goal=getattr(memory, "goal", getattr(memory, "run_goal", "")),
+        summary=memory.summary,
+        index=memory.index,
+        stamp=stamp,
+        child_count=len(children or []),
+        has_detail=True,
+        created_order=0,
+    )
+    normalized_children = [
+        child.model_copy(update={"row": child.row.model_copy(update={"parent_id": row.id})})
+        for child in children or []
+    ]
+    body = memory.model_copy(update={"first_frame": None, "last_frame": None}) if expanded else None
+    return MemoryTreeNode(row=row, body=body, children=normalized_children)

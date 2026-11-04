@@ -12,7 +12,6 @@ from _harness_fixtures.harness import GOAL, FakeRun, build_fake
 from _harness_fixtures.prompt_text import index_text
 from pydantic import BaseModel
 
-from pokemon_agent.direct.trace import parse
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
     FromHarnessToBrainToolDecomposeReq,
@@ -87,12 +86,18 @@ def _seed_details(fake: FakeRun) -> None:
 
 
 def _seed_indexes(fake: FakeRun) -> None:
-    """索引候选来自别的 run；异目标的局与异局 task 不能进入对应背景。"""
+    """预置跨 run、跨 episode、异目标与同目标重试候选。"""
     foreign = fake.memory.episodes[0].model_copy(
         update={"run_id": "past-run", "episode_id": "foreign-episode"}
     )
     fake.memory.episodes.extend(
-        [foreign, foreign.model_copy(update={"episode_id": "other-goal", "run_goal": "别的目标"})]
+        [
+            foreign,
+            foreign.model_copy(update={"episode_id": "other-goal", "run_goal": "别的目标"}),
+            fake.memory.episodes[0].model_copy(
+                update={"episode_id": "same-run-other-goal", "episode_goal_id": "other-goal-id"}
+            ),
+        ]
     )
     fake.memory.runs.append(
         RunMemory(
@@ -204,56 +209,50 @@ def _assert_shared_details(recording: _Recording) -> None:
         )
 
 
-def _assert_indexes(recording: _Recording, seeded: bool, episode_goals: dict[str, str]) -> None:
-    """验收 2：背景排除本单元，task 背景只取同局同目标的此前 task。"""
+def _assert_indexes(recording: _Recording, seeded: bool) -> None:
+    """验收 2：三层都按父级范围保留其他兄弟，不再按目标过滤。"""
     for name in ("L0.plan", "L0.judge", "L1.plan", "L1.judge", "L2.plan", "L2.judge"):
         for seen in recording.requests[name]:
             request = seen.request
             if name.startswith("L0"):
                 index = request.run_background
-                assert {memory.run_id for memory in index} == ({"past-run"} if seeded else set())
-                assert all(memory.run_id != "r1" for memory in index)
+                assert {node.row.run_id for node in index} == ({"past-run"} if seeded else set())
+                assert all(node.row.run_id != "r1" for node in index)
             elif name.startswith("L1"):
                 episode_id = request.task_memories[0].episode_id
-                goal_id = episode_goals[episode_id]
                 index = request.episode_background
-                assert {memory.episode_id for memory in index} == {
+                expected = [
                     memory.episode_id
                     for memory in seen.episodes
-                    if memory.run_id == "r1"
-                    and memory.episode_goal_id == goal_id
-                    and memory.episode_id != episode_id
-                }
-                assert all(memory.episode_id != episode_id for memory in index)
-                assert all(
-                    memory.run_id == "r1" and memory.episode_goal_id == goal_id for memory in index
-                )
-                assert "foreign-episode" not in {memory.episode_id for memory in index}
+                    if memory.run_id == "r1" and memory.episode_id != episode_id
+                ]
+                assert [node.row.episode_id for node in index] == expected
+                assert all(node.row.run_id == "r1" for node in index)
+                assert "foreign-episode" not in {node.row.episode_id for node in index}
             else:
                 index = request.task_background
                 if not index:
                     continue
-                episode_id = index[0].episode_id
-                goal_id = index[0].task_goal_id
-                current_task_id = request.act_memories[0].task_id if request.act_memories else None
+                episode_id = index[0].row.episode_id
                 expected = [
-                    memory.model_copy(update={"first_frame": None, "last_frame": None})
-                    for memory in seen.tasks
-                    if memory.episode_id == episode_id
-                    and memory.task_goal_id == goal_id
-                    and memory.task_id != current_task_id
+                    memory.task_id for memory in seen.tasks if memory.episode_id == episode_id
                 ]
-                assert list(index) == sorted(expected, key=lambda memory: memory.total_acts)
-                assert all(
-                    memory.episode_id == episode_id and memory.task_goal_id == goal_id
-                    for memory in index
-                )
+                assert [node.row.task_id for node in index] == expected
+                assert all(node.row.episode_id == episode_id for node in index)
                 if _details(request):
-                    assert all(memory.task_id != _details(request)[0].task_id for memory in index)
-            assert all(
-                "\n" not in index_text(memory) and "\r" not in index_text(memory)
-                for memory in index
-            )
+                    assert all(node.row.task_id != _details(request)[0].task_id for node in index)
+            for node in index:
+                assert index_text(node) == index_text(node)
+                for descendant in _walk_memory_tree(node):
+                    if descendant.body is not None:
+                        assert descendant.body.first_frame is None
+                        assert descendant.body.last_frame is None
+
+
+def _walk_memory_tree(node):
+    yield node
+    for child in node.children:
+        yield from _walk_memory_tree(child)
 
 
 def _assert_images(recording: _Recording) -> None:
@@ -303,12 +302,7 @@ def test_brain_scope_consistency_across_three_graphs(
         result = fake.harness.run("r1", [GOAL])
 
         _assert_shared_details(recording)
-        episode_goals = {
-            event.meta.episode_id: event.content.episode_goal_id
-            for raw in fake.run_rt.trace.read_events()
-            if (event := parse(raw)).kind == "episode_start"
-        }
-        _assert_indexes(recording, seeded, episode_goals)
+        _assert_indexes(recording, seeded)
         _assert_images(recording)
         assert Counter(name for name, _ in recording.calls)["summarize_run"] == 1
         memories = [memory for memory in fake.memory.runs if memory.run_id == "r1"]

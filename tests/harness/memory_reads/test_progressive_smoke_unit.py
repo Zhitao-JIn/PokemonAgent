@@ -15,7 +15,7 @@ from pokemon_agent.brain import ExpansionChoice
 from pokemon_agent.direct.trace import parse, render_request
 from pokemon_agent.direct.trace.content import ReadExpansionContent, ReadSelectionContent
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
-from pokemon_agent.harness.memory_reads import build_situation, read_background
+from pokemon_agent.harness.memory_reads import build_situation, read_prior_siblings
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToMemoryToolExpandResp,
@@ -23,7 +23,13 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallItem,
     TraceEvent,
 )
-from pokemon_agent.schemas.memory import MemoryIndexRow
+from pokemon_agent.schemas.memory import (
+    EpisodeMemory,
+    MemoryIndexRow,
+    MemoryTreeNode,
+    RunMemory,
+    TaskMemory,
+)
 from pokemon_agent.world import FrameObservation, PlaceInWorld, RamReadout, TaskScene
 from pokemon_agent.world.interface.domain.ram_readout import DecodedText, MenuVars, PartyMon
 
@@ -78,8 +84,37 @@ def _row(
     )
 
 
+def _payload(row: MemoryIndexRow) -> dict:
+    common = {
+        "termination": "goal_done",
+        "summary": row.summary,
+        "quality_score": 0.5,
+        "quality_rationale": "q",
+        "pointers": [],
+        "index": row.index.model_dump(mode="json"),
+    }
+    if row.kind == "run":
+        memory = RunMemory(run_id=row.run_id, run_goal=row.goal, episodes=1, succeeded=1, **common)
+    elif row.kind == "episode":
+        memory = EpisodeMemory(
+            episode_id=row.episode_id, run_id=row.run_id, goal=row.goal, steps=1, **common
+        )
+    else:
+        memory = TaskMemory(
+            run_id="r1",
+            episode_id=row.episode_id,
+            task_id=row.task_id,
+            goal=row.goal,
+            steps_used=1,
+            total_acts=1,
+            facts=[],
+            **common,
+        )
+    return memory.model_dump(mode="json")
+
+
 class MemoryTree:
-    """Provide a run → episode → task tree, with act rows to verify filtering."""
+    """Provide a run → episode → task tree through direct-child index scopes."""
 
     def __init__(self, missing: set[str] | None = None) -> None:
         r1 = _row("r1", "run", run_id="r1", created_order=1)
@@ -88,13 +123,12 @@ class MemoryTree:
         e1 = _row("e1", "episode", parent_id="r1", run_id="r1", episode_id="e1")
         e2 = _row("e2", "episode", parent_id="r2", run_id="r2", episode_id="e2")
         t1 = _row("t1", "task", parent_id="e1", episode_id="e1", task_id="t1")
-        act = _row("act1", "act", parent_id="t1", episode_id="e1", task_id="t1")
         self.scopes: dict[tuple[str, str], list[MemoryIndexRow]] = {
             ("campaign_id", "campaign"): [r1, r2, r3],
             ("run_id", "r1"): [e1],
             ("run_id", "r2"): [e2],
             ("run_id", "r3"): [],
-            ("episode_id", "e1"): [t1, act],
+            ("episode_id", "e1"): [t1],
             ("episode_id", "e2"): [],
         }
         self.records = {row.id: row for rows in self.scopes.values() for row in rows}
@@ -122,7 +156,7 @@ class MemoryTree:
                 kind=self.records[identifier].kind,
                 uuid=identifier,
                 content=f"detail {identifier}",
-                payload={"id": identifier},
+                payload=_payload(self.records[identifier]),
             )
             for identifier in ids
             if identifier not in self.missing
@@ -179,12 +213,11 @@ def _read(
     memory: MemoryTree,
     selector: ScriptedSelector,
     *,
-    descend: bool = True,
     rounds: int = 4,
-    max_ids: int = 2,
+    max_expanded: int = 6,
     trace: MemoryTrace | None = None,
-) -> list[FromHarnessToMemoryToolRecallItem]:
-    return read_background(
+) -> list[MemoryTreeNode]:
+    return read_prior_siblings(
         memory,
         selector,
         {"campaign_id": "campaign"},
@@ -192,8 +225,7 @@ def _read(
         purpose="progressive-smoke",
         situation="goal: synthetic objective\nscene: walk",
         max_rounds=rounds,
-        max_ids=max_ids,
-        descend=descend,
+        max_expanded=max_expanded,
         trace=trace,
         trace_meta={
             "source": "test_progressive_smoke_unit",
@@ -204,13 +236,21 @@ def _read(
     )
 
 
+def _expanded_ids(nodes: list[MemoryTreeNode]) -> list[str]:
+    return [node.row.id for root in nodes for node in _walk(root) if node.body is not None]
+
+
+def _walk(node: MemoryTreeNode) -> list[MemoryTreeNode]:
+    return [node, *[descendant for child in node.children for descendant in _walk(child)]]
+
+
 def test_progressive_smoke_descends_run_episode_task_in_catalog_order() -> None:
     memory = MemoryTree()
     selector = ScriptedSelector([["r1"], ["e1"], ["t1"], []])
 
     result = _read(memory, selector)
 
-    assert [item.uuid for item in result] == ["r1", "e1", "t1"]
+    assert _expanded_ids(result) == ["r1", "e1", "t1"]
     assert len(selector.requests) == 4
     assert all(row.kind != "act" for req in selector.requests for row in req.catalog)
     assert memory.index_requests == [
@@ -259,7 +299,7 @@ def test_progressive_smoke_writes_parseable_selection_and_expansion_ledgers() ->
 def test_progressive_smoke_stops_when_selection_is_empty() -> None:
     selector = ScriptedSelector([[]])
 
-    assert _read(MemoryTree(), selector) == []
+    assert all(node.body is None for node in _read(MemoryTree(), selector))
     assert len(selector.requests) == 1
 
 
@@ -268,7 +308,7 @@ def test_progressive_smoke_stops_when_max_rounds_is_reached() -> None:
 
     result = _read(MemoryTree(), selector, rounds=2)
 
-    assert [item.uuid for item in result] == ["r1", "e1"]
+    assert _expanded_ids(result) == ["r1", "e1"]
     assert len(selector.requests) == 2
     assert selector.script == [["t1"]]
 
@@ -281,7 +321,7 @@ def test_progressive_smoke_stops_after_two_selector_failures() -> None:
     ]
     selector = ScriptedSelector(failures)
 
-    assert _read(MemoryTree(), selector) == []
+    assert all(node.body is None for node in _read(MemoryTree(), selector))
     assert len(selector.requests) == 2
     assert selector.script == [["r1"]]
 
@@ -290,7 +330,7 @@ def test_progressive_smoke_stops_on_deadline_exhaustion() -> None:
     trace = MemoryTrace()
     selector = ScriptedSelector([BudgetExhausted("select_expansion", reason="deadline")])
 
-    assert _read(MemoryTree(), selector, trace=trace) == []
+    assert all(node.body is None for node in _read(MemoryTree(), selector, trace=trace))
     assert len(selector.requests) == 1
     assert [item.kind for item in map(parse, trace.events)] == ["call_exhausted", "read_selection"]
 
@@ -302,7 +342,7 @@ def test_progressive_smoke_skips_missing_ids_without_blocking_next_selection() -
 
     result = _read(memory, selector, rounds=2, trace=trace)
 
-    assert [item.uuid for item in result] == ["r2"]
+    assert _expanded_ids(result) == ["r2"]
     assert len(selector.requests) == 2
     parsed = [parse(event) for event in trace.events]
     expansions = [item.content for item in parsed if item.kind == "read_expansion"]
@@ -318,9 +358,9 @@ def test_progressive_smoke_retries_each_invalid_selection_once(invalid_ids: list
     selector = ScriptedSelector([invalid_ids, ["r1"], []])
     trace = MemoryTrace()
 
-    result = _read(MemoryTree(), selector, trace=trace)
+    result = _read(MemoryTree(), selector, max_expanded=2, trace=trace)
 
-    assert [item.uuid for item in result] == ["r1"]
+    assert _expanded_ids(result) == ["r1"]
     assert len(selector.requests) == 3
     selections = [item for item in map(parse, trace.events) if item.kind == "read_selection"]
     assert len(selections) == 3
@@ -332,24 +372,24 @@ def test_progressive_smoke_stops_after_two_invalid_selections() -> None:
     selector = ScriptedSelector([["outside"], ["outside"], ["r1"]])
     trace = MemoryTrace()
 
-    assert _read(memory, selector, trace=trace) == []
+    assert all(node.body is None for node in _read(memory, selector, trace=trace))
     assert len(selector.requests) == 2
     assert selector.script == [["r1"]]
     assert memory.expand_requests == []
 
 
-def test_fixed_smoke_matches_catalog_order_without_progressive_ledgers() -> None:
+def test_zero_expansion_returns_folded_catalog_without_selection_ledgers() -> None:
     memory = MemoryTree()
     trace = MemoryTrace()
-    selector = ScriptedSelector([["r2", "r1"], []])
+    selector = ScriptedSelector([])
 
-    result = _read(memory, selector, descend=False, trace=trace)
+    result = _read(memory, selector, max_expanded=0, trace=trace)
 
-    assert [item.uuid for item in result] == ["r1", "r2"]
-    assert memory.expand_requests == [["r2", "r1"]]
-    assert not [
-        event for event in trace.events if event.kind in {"read_selection", "read_expansion"}
-    ]
+    assert [node.row.id for node in result] == ["r1", "r2", "r3"]
+    assert _expanded_ids(result) == []
+    assert memory.expand_requests == []
+    assert selector.requests == []
+    assert trace.events == []
 
 
 @pytest.mark.parametrize("layer", ["run", "episode", "task"])

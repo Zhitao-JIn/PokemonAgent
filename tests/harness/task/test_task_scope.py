@@ -7,11 +7,12 @@ from _harness_fixtures.app_config import app_config
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.review_and_judge import review_and_judge
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
-from pokemon_agent.prompt import JudgeParams, PromptGateway
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
     FromHarnessToBrainToolChooseOnceResp,
@@ -122,8 +123,4 @@ def test_judgement_carries_knowledge_for_the_task_layer(tmp_path: Path) -> None:
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the judgement materials through the gateway."""
-    return (
-        PromptGateway(None)
-        .render("judge_success", JudgeParams.model_validate(req.model_dump(mode="json")))
-        .text
-    )
+    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text

@@ -17,7 +17,7 @@ from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
 from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
-    RunMemory,
+    MemoryTreeNode,
     TaskMemory,
 )
 from pokemon_agent.world import FrameObservation
@@ -35,9 +35,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_memories：episode 层判定的素材（本局已跑 task 的记忆）；task 层留空。
     task_table：judge 不以此表作为验收判据，也不将其渲染进提示词。
     episode_memories：L0 详情，本 run 全部局，与 plan·L1 的 episode_memories 共用；下两层留空。
-    run_background：L0 背景，过往 run 的一行记录，不含本 run。
-    task_background：本 episode 内此前同目标 task 的无帧背景索引，只有 task 层填写。
-    episode_background：本 run 内同一个 episode 目标 的其他局背景，只用 index_line 渲染。
+    run_background：L0 背景，过往 run 的部分展开树，不含本 run。
+    task_background：本 episode 内更早 task 的部分展开树，不含本 task，只有 task 层填写。
+    episode_background：本 run 内更早 episode 的部分展开树，不含本局。
     observation：episode / run 层当前画面；task 层留空。
     ram_observations：仅 run 层填写，同执行线最近至多五次已落盘 RAM 读数；不补造历史。
     knowledge：三层各自检索到的领域知识。
@@ -61,9 +61,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_memories: Sequence[TaskMemory] = ()
     task_table: Sequence[PlanEntry] = ()
     episode_memories: Sequence[EpisodeMemory] = ()
-    task_background: Sequence[TaskMemory] = ()
-    episode_background: Sequence[EpisodeMemory] = ()
-    run_background: Sequence[RunMemory] = ()
+    task_background: Sequence[MemoryTreeNode] = ()
+    episode_background: Sequence[MemoryTreeNode] = ()
+    run_background: Sequence[MemoryTreeNode] = ()
     observation: FrameObservation | None = None
     knowledge: str = ""
     allow_interrupt: bool = False

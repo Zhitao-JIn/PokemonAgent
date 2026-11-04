@@ -8,7 +8,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain import PlanEntry
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, MemoryTreeNode
 from pokemon_agent.world import FrameObservation
 
 from .judge_feedback import JudgeFeedback
@@ -38,8 +38,8 @@ class FromHarnessToBrainToolPlanOnceReq(BaseModel):
     episode_memories: list[EpisodeMemory] = Field(
         default_factory=list, description="本 run 全部局，与 judge·L0 同一份"
     )
-    run_background: list[RunMemory] = Field(
-        default_factory=list, description="过往 run 的一行背景，不含本 run"
+    run_background: list[MemoryTreeNode] = Field(
+        default_factory=list, description="过往 run 的部分展开树，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list)
     observation: FrameObservation | None = None

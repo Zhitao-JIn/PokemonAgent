@@ -76,7 +76,7 @@ def test_brain_tool_prompt_versions_returns_validated_registry_metadata() -> Non
 
     versions = BrainTool.prompt_versions(str(registry))
 
-    assert len(versions) == 27
+    assert len(versions) == 28
     assert list(versions) == sorted(versions)
     for name, fields in versions.items():
         meta_path = registry.parent / "tasks" / name / fields["version"] / "meta.json"
@@ -109,13 +109,8 @@ def test_each_layer_builds_its_own_brain_from_the_configured_models(stubbed) -> 
     assert all(kwargs["retry"].brain_max_attempts == 2 for kwargs in stubbed.brains)
 
 
-def test_progressive_policy_is_assembled_with_the_inherited_retrieve_model(stubbed) -> None:
-    assembly.build_real(
-        stubbed.overlay(
-            loop={"memory_expansion": "progressive"},
-            models={"plan": {"model": "deepseek-progressive"}},
-        )
-    )
+def test_retrieve_model_is_assembled_with_the_inherited_plan_model(stubbed) -> None:
+    assembly.build_real(stubbed.overlay(models={"plan": {"model": "deepseek-progressive"}}))
 
     assert all(
         kwargs["models"].retrieve.model == "deepseek-progressive" for kwargs in stubbed.brains
@@ -147,10 +142,8 @@ def test_the_effective_configuration_is_snapshotted_for_the_run(stubbed, tmp_pat
     assert path.parent == tmp_path / "config_snapshots" and path.name.startswith("snap-")
     payload = json.loads(path.read_text(encoding="utf-8"))
     prompts = payload["prompts"]
-    assert len(prompts) == 27
+    assert len(prompts) == 28
     assert list(prompts) == sorted(prompts)
-    print("prompts preview:", list(prompts.items())[:5])
-    print("prompts count:", len(prompts))
 
 
 def test_a_changed_prompt_registry_changes_the_snapshot_identity(stubbed, tmp_path) -> None:

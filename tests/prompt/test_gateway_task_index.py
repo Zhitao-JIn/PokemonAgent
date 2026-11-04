@@ -1,13 +1,15 @@
-"""同目标 task 索引在键与脚本决策、判定里使用同一行视图。"""
+"""同一父级下此前 task 的折叠行在键与脚本决策、判定里使用同一视图。"""
 
 from functools import partial
 
 import pytest
 from _harness_fixtures.app_config import ACTION_LIMITS
+from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.prompt import JudgeParams, PromptGateway
+from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
     FromHarnessToBrainToolJudgeReq,
@@ -47,25 +49,26 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
         obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=space,
         memories=[],
-        task_background=index,
+        task_background=[memory_node(memory) for memory in index],
     )
 
 
 @pytest.mark.parametrize("script", [False, True])
 def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> None:
     memory = _memory()
+    node = memory_node(memory)
     choose = _choose(script, [memory])
-    judge = FromHarnessToBrainToolJudgeReq(goal=choose.goals[0], task_background=[memory])
+    judge = FromHarnessToBrainToolJudgeReq(goal=choose.goals[0], task_background=[node])
 
     decision, verdict = decide_prompt(choose), render_verdict(judge)
 
-    assert index_text(memory) in decision and index_text(memory) in verdict
+    assert index_text(node) in decision and index_text(node) in verdict
     assert "不能证明当前状态或目标已完成" in decision
     assert "背景，不是本 task 完成的证据" in verdict
     empty = decide_prompt(_choose(script, []))
     assert "\n## 背景索引\n" not in empty
     empty_judge = render_verdict(FromHarnessToBrainToolJudgeReq(goal=choose.goals[0]))
-    assert "## 本局内此前同目标的 task（背景，不是本 task 完成的证据）" not in empty_judge
+    assert "## 本局内此前的 task（同一父级下此前的单元" not in empty_judge
     assert "（没有检索到相关知识）" not in empty_judge
     assert "\n## 检索知识\n" not in empty_judge
 
@@ -82,8 +85,4 @@ def test_decide_prompt_no_longer_has_the_cross_episode_section(script: bool) -> 
 
 def render_verdict(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the current judgement contract from a harness envelope."""
-    return (
-        PromptGateway(None)
-        .render("judge_success", JudgeParams.model_validate(req.model_dump(mode="json")))
-        .text
-    )
+    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text

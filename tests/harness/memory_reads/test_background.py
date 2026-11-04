@@ -1,17 +1,17 @@
-"""背景读取限制候选范围，展开后恢复目录顺序。"""
+"""先兄弟读口保留完整根目录，并只展开被选择的节点。"""
 
 from types import SimpleNamespace
 
 import pytest
 
 from pokemon_agent.brain import ExpansionChoice
-from pokemon_agent.harness.memory_reads import read_background, read_background_with_directory
+from pokemon_agent.harness.memory_reads import read_prior_siblings
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToMemoryToolExpandResp,
     FromHarnessToMemoryToolRecallItem,
 )
-from pokemon_agent.schemas.memory import MemoryIndexRow
+from pokemon_agent.schemas.memory import MemoryIndexRow, TaskMemory
 
 
 def _row(identifier: str) -> MemoryIndexRow:
@@ -31,6 +31,24 @@ def _row(identifier: str) -> MemoryIndexRow:
     )
 
 
+def _payload(identifier: str) -> dict:
+    return TaskMemory(
+        run_id="r",
+        episode_id="ep",
+        task_id=identifier,
+        goal=identifier,
+        termination="stalled",
+        steps_used=1,
+        total_acts=1,
+        summary=f"summary {identifier}",
+        quality_score=0.5,
+        quality_rationale="q",
+        facts=[],
+        pointers=[],
+        index={"headline": "h", "keys": [], "evidence": []},
+    ).model_dump(mode="json")
+
+
 class _Memory:
     def __init__(self) -> None:
         self.expanded: list[list[str]] = []
@@ -43,7 +61,7 @@ class _Memory:
         return FromHarnessToMemoryToolExpandResp(
             items=[
                 FromHarnessToMemoryToolRecallItem(
-                    kind="task", uuid=identifier, content=identifier, payload={}
+                    kind="task", uuid=identifier, content=identifier, payload=_payload(identifier)
                 )
                 for identifier in req.ids
             ],
@@ -63,64 +81,66 @@ class _Selector:
         )
 
 
-def test_background_returns_catalog_order_and_stops_after_one_round() -> None:
-    memory, selector = _Memory(), _Selector([["b", "a"]])
-
-    result = read_background(
+def _read(memory: _Memory, selector: _Selector, *, rounds: int = 1, expanded: int = 2):
+    return read_prior_siblings(
         memory,
         selector,
         {"episode_id": "ep"},
         keep=lambda _row: True,
         purpose="task.background",
-        max_rounds=1,
+        max_rounds=rounds,
+        max_expanded=expanded,
     )
 
-    assert [item.uuid for item in result] == ["a", "b"]
+
+def test_tree_preserves_catalog_order_and_stops_after_one_round() -> None:
+    memory, selector = _Memory(), _Selector([["b", "a"]])
+
+    result = _read(memory, selector)
+
+    assert [node.row.id for node in result] == ["a", "b"]
+    assert [node.body.task_id for node in result if node.body is not None] == ["a", "b"]
     assert memory.expanded == [["b", "a"]]
     assert len(selector.requests) == 1
 
 
-def test_background_directory_retains_summaries_for_unexpanded_candidates() -> None:
+def test_tree_retains_folded_candidate_and_its_summary() -> None:
     memory, selector = _Memory(), _Selector([["b"]])
 
-    items, directory = read_background_with_directory(
-        memory,
-        selector,
-        {"episode_id": "ep"},
-        keep=lambda _row: True,
-        purpose="task.background",
-        max_rounds=1,
-    )
+    result = _read(memory, selector)
 
-    assert [item.uuid for item in items] == ["b"]
-    assert [row.id for row in directory] == ["a", "b"]
-    assert [row.summary for row in directory] == ["s", "s"]
+    assert [node.row.id for node in result] == ["a", "b"]
+    assert [node.row.summary for node in result] == ["s", "s"]
+    assert result[0].body is None and result[0].children == []
+    assert result[1].body is not None
 
 
-@pytest.mark.parametrize("choice", [["outside"], ["a", "a"]])
-def test_background_rejects_invalid_or_duplicate_selection(choice: list[str]) -> None:
-    memory, selector = _Memory(), _Selector([choice])
+@pytest.mark.parametrize("choice", [["outside"], ["a", "a"], ["a", "b", "outside"]])
+def test_invalid_or_duplicate_selection_twice_leaves_roots_folded(choice: list[str]) -> None:
+    memory, selector = _Memory(), _Selector([choice, choice])
 
-    with pytest.raises(AssertionError):
-        read_background(
-            memory,
-            selector,
-            {"episode_id": "ep"},
-            keep=lambda _row: True,
-            purpose="task.background",
-            max_rounds=2,
-        )
+    result = _read(memory, selector, rounds=2)
+
+    assert [node.row.id for node in result] == ["a", "b"]
+    assert all(node.body is None for node in result)
+    assert memory.expanded == []
+    assert len(selector.requests) == 2
 
 
-def test_background_rejects_an_already_expanded_id() -> None:
-    memory, selector = _Memory(), _Selector([["a"], ["a"]])
+def test_already_expanded_id_counts_as_a_selection_failure() -> None:
+    memory, selector = _Memory(), _Selector([["a"], ["a"], ["a"]])
 
-    with pytest.raises(AssertionError, match="already expanded"):
-        read_background(
-            memory,
-            selector,
-            {"episode_id": "ep"},
-            keep=lambda _row: True,
-            purpose="task.background",
-            max_rounds=2,
-        )
+    result = _read(memory, selector, rounds=3)
+
+    assert result[0].body is not None and result[1].body is None
+    assert memory.expanded == [["a"]]
+    assert len(selector.requests) == 3
+
+
+def test_empty_roots_never_call_selector() -> None:
+    memory = _Memory()
+    memory.index = lambda _req: SimpleNamespace(rows=[])
+    selector = _Selector([])
+
+    assert _read(memory, selector) == []
+    assert selector.requests == []

@@ -75,7 +75,7 @@ from pokemon_agent.brain.errors import (
 from pokemon_agent.deadline import Deadline
 from pokemon_agent.direct.budget_provider import BudgetProvider, TimeoutProvider
 from pokemon_agent.direct.call_policy import CallPolicy
-from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
+from pokemon_agent.direct.judge_prompt_params import judge_prompt_params, memory_tree_records
 from pokemon_agent.direct.node_brain_factory import BrainLayer, NodeBrainFactory
 from pokemon_agent.direct.planning_validation import validate_result
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
@@ -235,6 +235,7 @@ class Planner:
     def plan(self, req: FromHarnessToBrainToolPlanOnceReq) -> FromHarnessToBrainToolPlanOnceResp:
         """渲染本轮规划并保留同源目标表与历史；重试保留全部调用账与版本戳。"""
         data = req.model_dump(mode="json")
+        data["run_background"] = memory_tree_records(req.run_background)
         data["terrain_meanings"] = TERRAIN_MEANING
         params = RunPlanParams.model_validate(data)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "run_plan", params, [])
@@ -289,9 +290,9 @@ class Decomposer:
         self, req: FromHarnessToBrainToolDecomposeReq
     ) -> FromHarnessToBrainToolDecomposeResp:
         """以原始字段渲染拆解与 context；结构校验失败重问，每次尝试在收编后盖章。"""
-        params = DecomposeParams.model_validate(
-            {**req.model_dump(mode="json"), "terrain_meanings": TERRAIN_MEANING}
-        )
+        data = req.model_dump(mode="json")
+        data["episode_background"] = memory_tree_records(req.episode_background)
+        params = DecomposeParams.model_validate({**data, "terrain_meanings": TERRAIN_MEANING})
         rendered_prompt = render_and_stamp(self._prompt_gateway, "decompose", params, [])
         current_prompt = rendered_prompt
         goal = f"{req.goal.goal}（判据：{req.goal.success_criteria}）"
@@ -368,6 +369,7 @@ def decide_prompt_params(
     """转换决策原料；调用方保证段数上限为正。"""
     assert max_segments > 0
     data = req.model_dump(mode="json")
+    data["task_background"] = memory_tree_records(req.task_background)
     data["observation"] = data.pop("obs")
     data.update(
         max_segments=max_segments,
@@ -955,7 +957,7 @@ class TaskSummarizer:
 
 
 class Selector:
-    """Selects catalog entries with the configured fixed or progressive policy."""
+    """Selects visible catalog entries through the progressive retrieve prompt."""
 
     def __init__(
         self,
@@ -964,54 +966,41 @@ class Selector:
         policy: CallPolicy | None = None,
         deadline: Deadline | None = None,
         prompt_gateway: PromptGateway | None = None,
-        progressive: bool = False,
     ) -> None:
         self._brain = brain
         self._policy = policy
         self._deadline = deadline
         self._prompt_gateway = prompt_gateway
-        self._progressive = progressive
 
     def select_expansion(
         self, req: FromHarnessToBrainToolSelectExpansionReq
     ) -> FromHarnessToBrainToolSelectExpansionResp:
-        if self._progressive:
-            assert self._policy is not None
-            assert self._prompt_gateway is not None
-            from pokemon_agent.prompt import SelectExpansionParams
+        assert self._policy is not None
+        assert self._prompt_gateway is not None
+        from pokemon_agent.prompt import SelectExpansionParams
 
-            params = SelectExpansionParams.model_validate(req.model_dump(mode="python"))
-            rendered = render_and_stamp(self._prompt_gateway, "select_expansion", params, [])
+        params = SelectExpansionParams.model_validate(req.model_dump(mode="python"))
+        rendered = render_and_stamp(self._prompt_gateway, "select_expansion", params, [])
 
-            def attempt(nth: int, calls: list[ModelCall]) -> object:
-                return self._brain.select_expansion(
-                    prompt=rendered.text,
-                    purpose=req.purpose,
-                    situation=req.situation,
-                    catalog=req.catalog,
-                    expanded=req.expanded,
-                    rounds_left=req.rounds_left,
-                    max_ids=req.max_ids,
-                )
-
-            selected, calls = _attempt_loop(
-                "select_expansion",
-                attempt,
-                policy=self._policy,
-                deadline=self._deadline,
-                rendered_prompt=rendered,
+        def attempt(nth: int, calls: list[ModelCall]) -> object:
+            return self._brain.select_expansion(
+                prompt=rendered.text,
+                purpose=req.purpose,
+                situation=req.situation,
+                catalog=req.catalog,
+                expanded=req.expanded,
+                rounds_left=req.rounds_left,
+                max_ids=req.max_ids,
             )
-            return FromHarnessToBrainToolSelectExpansionResp(choice=selected.choice, calls=calls)
 
-        choice = self._brain.select_expansion(
-            purpose=req.purpose,
-            situation=req.situation,
-            catalog=req.catalog,
-            expanded=req.expanded,
-            rounds_left=req.rounds_left,
-            max_ids=req.max_ids,
+        selected, calls = _attempt_loop(
+            "select_expansion",
+            attempt,
+            policy=self._policy,
+            deadline=self._deadline,
+            rendered_prompt=rendered,
         )
-        return FromHarnessToBrainToolSelectExpansionResp(choice=choice, calls=[])
+        return FromHarnessToBrainToolSelectExpansionResp(choice=selected.choice, calls=calls)
 
 
 @dataclass
@@ -1061,7 +1050,6 @@ class BrainTool:
         prompt_registry: str | None = None,
         vision_dump_dir: str | None = None,
         deadline: Deadline | None = None,
-        expansion: str = "fixed",
     ) -> BrainTool:
         """按需装配：`links` 列出这一层要的链路，没列的位置 provider 为 `None`。
 
@@ -1096,7 +1084,7 @@ class BrainTool:
         prompt_gateway = PromptGateway(registry_path)
 
         def spec(link: BrainLink) -> LinkSpec | None:
-            if link not in links and not (link == "retrieve" and expansion == "progressive"):
+            if link not in links and link != "retrieve":
                 return None
             chosen = getattr(models, link)
             return LinkSpec(
@@ -1113,10 +1101,9 @@ class BrainTool:
             judge=spec("judge"),
             summary=spec("summary"),
             plan=spec("plan"),
-            retrieve=spec("retrieve") if expansion == "progressive" else None,
+            retrieve=spec("retrieve"),
             json_mode=models.json_mode,
             vision_dump_dir=vision_dump_dir,
-            expansion=expansion,
         )
 
         def build_brain(configuration: BrainLlmConfig) -> BrainPort:
@@ -1146,7 +1133,6 @@ class BrainTool:
                 summary_llm=summary_llm,
                 plan_llm=plan_llm,
                 retrieve_llm=retrieve_llm,
-                expansion=configuration.expansion,
             )
 
         brain = build_brain(config)
@@ -1213,13 +1199,10 @@ class BrainTool:
                 prompt_gateway=prompt_gateway,
             ),
             selector=Selector(
-                nodes.brain("select_expansion", "retrieve")
-                if expansion == "progressive"
-                else brain,
+                nodes.brain("select_expansion", "retrieve"),
                 policy=policy("select_expansion", "retrieve", models.retrieve.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
-                progressive=expansion == "progressive",
             ),
         )
 

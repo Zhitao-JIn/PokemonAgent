@@ -51,7 +51,7 @@ class _RoleProvider(_Provider):
 )
 def test_progressive_brain_rejects_invalid_selection(output: str) -> None:
     provider = _Provider(output)
-    brain = Brain(retrieve_llm=provider, expansion="progressive")
+    brain = Brain(retrieve_llm=provider)
 
     with pytest.raises(PlanAttemptFailed):
         brain.select_expansion(
@@ -72,7 +72,7 @@ def test_progressive_brain_rejects_invalid_selection(output: str) -> None:
 
 def test_progressive_brain_accepts_catalog_selection_and_returns_call() -> None:
     provider = _Provider('{"expand":["a"],"reason":"matches purpose"}')
-    brain = Brain(retrieve_llm=provider, expansion="progressive")
+    brain = Brain(retrieve_llm=provider)
 
     result = brain.select_expansion(
         prompt="generic prompt",
@@ -91,7 +91,7 @@ def test_progressive_brain_accepts_catalog_selection_and_returns_call() -> None:
 
 def test_executor_bridge_role_identifies_select_expansion() -> None:
     provider = _RoleProvider('{"expand":[],"reason":"enough information"}')
-    brain = Brain(retrieve_llm=provider, expansion="progressive")
+    brain = Brain(retrieve_llm=provider)
 
     brain.select_expansion(
         prompt="generic prompt",
@@ -133,7 +133,6 @@ def test_selector_retries_failed_attempt_and_returns_all_calls() -> None:
         _RetryBrain(),
         policy=CallPolicy(retry=retry, request_timeout_s=30, image_cap=1),
         prompt_gateway=PromptGateway(None),
-        progressive=True,
     )
 
     response = selector.select_expansion(

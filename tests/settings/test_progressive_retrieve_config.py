@@ -32,7 +32,7 @@ def test_missing_retrieve_model_inherits_the_complete_plan_link() -> None:
     assert models.retrieve.model_dump() == models.plan.model_dump()
 
 
-def test_loop_accepts_progressive_policy_and_rejects_unknown_policy() -> None:
+def test_loop_requires_per_layer_expansion_limits_and_rejects_the_old_string() -> None:
     common = {
         "act_stall_limit": 1,
         "episode_stall_limit": 1,
@@ -44,8 +44,18 @@ def test_loop_accepts_progressive_policy_and_rejects_unknown_policy() -> None:
         "eval_freeze_run_plan": False,
         "eval_freeze_episode_plan": False,
     }
-    progressive = LoopConfig.model_validate({**common, "memory_expansion": "progressive"})
-    assert (progressive.memory_expansion_max_rounds, progressive.memory_expansion_max_ids) == (2, 2)
+    expansion = {
+        "task": {"max_rounds": 2, "max_expanded": 3},
+        "episode": {"max_rounds": 3, "max_expanded": 4},
+        "run": {"max_rounds": 4, "max_expanded": 5},
+    }
+    configured = LoopConfig.model_validate({**common, "memory_expansion": expansion})
+    task = configured.memory_expansion.task
+    episode = configured.memory_expansion.episode
+    run = configured.memory_expansion.run
+    assert (task.max_rounds, task.max_expanded) == (2, 3)
+    assert (episode.max_rounds, episode.max_expanded) == (3, 4)
+    assert (run.max_rounds, run.max_expanded) == (4, 5)
 
     with pytest.raises(ValidationError):
-        LoopConfig.model_validate({**common, "memory_expansion": "unknown"})
+        LoopConfig.model_validate({**common, "memory_expansion": "progressive"})

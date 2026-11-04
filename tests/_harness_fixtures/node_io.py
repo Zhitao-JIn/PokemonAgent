@@ -204,6 +204,7 @@ TASK_SOURCES: tuple[str, ...] = (
     "store_step_episode_memory",
     "close_step",
     "retrieve_act_memories",
+    "retrieve_task_background",
     "get_action_space",
     "task.review_and_judge",
     "plan_task",
@@ -404,7 +405,9 @@ RUN_NEXT: dict[str, frozenset[str]] = {
     START: frozenset({"run_start"}),
     "run_start": frozenset({"sense_frame"}),
     "sense_frame": frozenset({"read_episode_memory"}),
-    "read_episode_memory": frozenset({"read_run_memory"}),
+    "read_episode_memory": frozenset({"read_selection", "read_run_memory"}),
+    "read_selection": frozenset({"read_selection", "read_expansion", "read_run_memory"}),
+    "read_expansion": frozenset({"read_selection", "read_run_memory"}),
     "read_run_memory": frozenset({"read_knowledge"}),
     "read_knowledge": frozenset({"judge_verdict", "settle_goal"}),
     "settle_goal": frozenset({"judge_verdict"}),
@@ -431,7 +434,9 @@ EPISODE_NEXT: dict[str, frozenset[str]] = {
     START: frozenset({"episode_start", "episode_summary_fallback"}),
     "episode_start": frozenset({"sense_frame"}),
     "sense_frame": frozenset({"read_task_memory"}),
-    "read_task_memory": frozenset({"read_episode_memory"}),
+    "read_task_memory": frozenset({"read_selection", "read_episode_memory"}),
+    "read_selection": frozenset({"read_selection", "read_expansion", "read_episode_memory"}),
+    "read_expansion": frozenset({"read_selection", "read_episode_memory"}),
     "read_episode_memory": frozenset(
         {
             "read_knowledge",
@@ -480,7 +485,9 @@ TASK_NEXT: dict[str, frozenset[str]] = {
     "check_stall": frozenset({"write_act_memory"}),
     "write_act_memory": frozenset({"advance_step"}),
     "advance_step": frozenset({"read_act_memory"}),
-    "read_act_memory": frozenset({"get_action_space"}),
+    "read_act_memory": frozenset({"read_selection", "get_action_space"}),
+    "read_selection": frozenset({"read_selection", "read_expansion", "get_action_space"}),
+    "read_expansion": frozenset({"read_selection", "get_action_space"}),
     "get_action_space": frozenset({"judge_verdict"}),
     "judge_verdict": frozenset({"choose_verdict", "write_task_memory", "task_end"}),
     "choose_verdict": frozenset({"act_call"}),
@@ -615,6 +622,18 @@ _READ_WHY = {
 }
 for _kind, _why in _READ_WHY.items():
     _contract(("memory_io", _kind), _READ_SHAPE, _why)
+
+# ---- 渐进展开：选择与展开两本旁路账（848 起三层背景恒走渐进策略）----
+_contract(
+    ("memory_io", "read_selection"),
+    "purpose round catalog_count selected_ids reason source",
+    "逐轮选择器调用：选了哪些 id、候选几个、为什么（`source` 恒 progressive）",
+)
+_contract(
+    ("memory_io", "read_expansion"),
+    "ids returned_count missing_count body_characters",
+    "按 id 展开记忆的返回账（条数与正文规模，不含正文）",
+)
 
 # ---- 记忆写：四本账的正文**就是记录本体**（坐标与身份在封套/`meta` 上）----
 _WRITE_BODY_KEYS: dict[str, str] = {

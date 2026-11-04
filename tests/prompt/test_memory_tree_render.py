@@ -19,9 +19,7 @@ from pokemon_agent.prompt import (
 
 from .layout_examples import observation_data
 
-TreeNodeRecord = get_args(
-    get_args(DecideActionParams.model_fields["task_background"].annotation)[0]
-)[0]
+TreeNodeRecord = get_args(DecideActionParams.model_fields["task_background"].annotation)[0]
 PROMPT_ROOT = Path(__file__).resolve().parents[2] / "pokemon_agent" / "prompt"
 NEW_VERSIONS = {
     "decide_action": "v18",
@@ -29,6 +27,12 @@ NEW_VERSIONS = {
     "decompose": "v16",
     "run_plan": "v11",
     "memory_tree": "v1",
+}
+OLD_VERSIONS = {
+    "decide_action": "v17",
+    "judge_success": "v13",
+    "decompose": "v15",
+    "run_plan": "v10",
 }
 
 
@@ -262,7 +266,10 @@ def gateways(tmp_path_factory: pytest.TempPathFactory) -> tuple[PromptGateway, P
     root = tmp_path_factory.mktemp("memory_tree_versions")
     original = json.loads((PROMPT_ROOT / "registry.json").read_bytes())
     old_path = root / "old.json"
-    old_path.write_text(json.dumps(original), encoding="utf-8")
+    old = json.loads(json.dumps(original))
+    for name, version in OLD_VERSIONS.items():
+        old["tasks"][name] = {"active": version}
+    old_path.write_text(json.dumps(old), encoding="utf-8")
     updated = json.loads(json.dumps(original))
     for name, version in NEW_VERSIONS.items():
         updated["tasks"][name] = {"active": version}
@@ -288,6 +295,10 @@ def _params_pair(
     old_data = dict(new.__dict__)
     for field in background_fields:
         old_data[field] = [node.body for node in getattr(new, field)]
+    if params_type is DecideActionParams:
+        old_params = params_type.model_construct(**old_data)
+        object.__setattr__(old_params, "task_directory", [])
+        return old_params, new
     return params_type.model_construct(**old_data), new
 
 
@@ -297,8 +308,22 @@ def _without_index(text: str, next_block: str) -> str:
     return before + f"## {next_block}\n\n" + after
 
 
+DECOMPOSE_REWORDING = (
+    "背景索引是同目标的过往局，不是本局完成的证据；",
+    "背景索引是同一父级下此前的单元（目标可能与当前不同），不是本局完成的证据；",
+)
+"""decompose v16 在 CP3 授权后替换的背景说明（旧句, 新句）。"""
+
+RUN_PLAN_REWORDING = (
+    "背景索引是过往 run，一行一条，不是本 run 的经历；",
+    "背景索引是过往 run 的折叠行，每条一个单元；"
+    "被展开的单元在其下缩进列出结论、摘要、做法与子项。背景不是本 run 的经历；",
+)
+"""run_plan v11 在 CP3 授权后替换的折叠行说明（旧句, 新句）。"""
+
+
 @pytest.mark.parametrize(
-    ("task", "params_type", "data", "background_fields", "next_block"),
+    ("task", "params_type", "data", "background_fields", "next_block", "rewordings"),
     [
         (
             "decide_action",
@@ -313,6 +338,7 @@ def _without_index(text: str, next_block: str) -> str:
             },
             ("task_background",),
             "当前操作接口",
+            (),
         ),
         (
             "judge_success",
@@ -326,6 +352,7 @@ def _without_index(text: str, next_block: str) -> str:
             },
             ("task_background", "episode_background", "run_background"),
             "本层历史",
+            (),
         ),
         (
             "decompose",
@@ -340,6 +367,7 @@ def _without_index(text: str, next_block: str) -> str:
             },
             ("episode_background",),
             "本层历史",
+            (DECOMPOSE_REWORDING,),
         ),
         (
             "run_plan",
@@ -352,6 +380,7 @@ def _without_index(text: str, next_block: str) -> str:
             },
             ("run_background",),
             "本层历史",
+            (RUN_PLAN_REWORDING,),
         ),
     ],
 )
@@ -361,6 +390,7 @@ def test_new_versions_change_only_the_index_block(
     data: dict[str, object],
     background_fields: tuple[str, ...],
     next_block: str,
+    rewordings: tuple[tuple[str, str], ...],
     gateways: tuple[PromptGateway, PromptGateway],
 ) -> None:
     old_gateway, new_gateway = gateways
@@ -371,10 +401,18 @@ def test_new_versions_change_only_the_index_block(
 
     assert new.version == NEW_VERSIONS[task]
     assert old.text != new.text
-    assert _without_index(old.text, next_block) == _without_index(new.text, next_block)
+    normalized = new.text
+    for before, after in rewordings:
+        assert after in normalized
+        normalized = normalized.replace(after, before)
+    assert _without_index(old.text, next_block) == _without_index(normalized, next_block)
 
 
-def test_decompose_v16_prompt_md_is_byte_identical_to_v15() -> None:
-    old = PROMPT_ROOT / "tasks" / "decompose" / "v15" / "prompt.md"
-    new = PROMPT_ROOT / "tasks" / "decompose" / "v16" / "prompt.md"
-    assert new.read_bytes() == old.read_bytes()
+def test_decompose_v16_prompt_md_only_rewords_the_background_sentence() -> None:
+    old = (PROMPT_ROOT / "tasks" / "decompose" / "v15" / "prompt.md").read_text(encoding="utf-8")
+    new = (PROMPT_ROOT / "tasks" / "decompose" / "v16" / "prompt.md").read_text(encoding="utf-8")
+    before, after = DECOMPOSE_REWORDING
+
+    assert len(new.splitlines()) == len(old.splitlines())
+    assert after in new and before not in new
+    assert new.replace(after, before) == old

@@ -67,7 +67,7 @@ def test_active_versions_returns_sorted_registry_items_with_meta_hashes() -> Non
 
     versions = active_versions(registry)
 
-    assert len(versions) == 27
+    assert len(versions) == 28
     assert list(versions) == sorted(versions)
     tasks_root = registry.parent / "tasks"
     for name, (version, prompt_hash) in versions.items():

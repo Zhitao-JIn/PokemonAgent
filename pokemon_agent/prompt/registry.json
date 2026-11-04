@@ -3,6 +3,9 @@
     "memory_records": {
       "active": "v6"
     },
+    "memory_tree": {
+      "active": "v1"
+    },
     "verify": {
       "active": "v4"
     },
@@ -46,16 +49,16 @@
       "active": "v1"
     },
     "judge_success": {
-      "active": "v13"
+      "active": "v14"
     },
     "decompose": {
-      "active": "v15"
+      "active": "v16"
     },
     "run_plan": {
-      "active": "v10"
+      "active": "v11"
     },
     "decide_action": {
-      "active": "v17"
+      "active": "v18"
     },
     "output_retry": {
       "active": "v1"

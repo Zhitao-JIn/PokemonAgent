@@ -4,5 +4,5 @@
   "kind": "task",
   "params": "DecomposeParams",
   "reason": "以 v15 为底，仅将背景索引与 history indices 改为记忆树",
-  "hash": "d93bfc0607c70f2531514e2bed50c73bd5d410403730609a7fa21ed5eaddc3c0"
+  "hash": "05c8f10a705665060e79c0ec5ca063ce164e97b39cf226e7d928f3ed3605a29d"
 }

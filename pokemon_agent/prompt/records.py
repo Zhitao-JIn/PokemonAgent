@@ -126,24 +126,6 @@ class IndexRecord(BaseModel):
     evidence: list[str] = Field(default_factory=list)
 
 
-class TaskDirectoryRecord(BaseModel):
-    id: str
-    kind: str
-    parent_id: str
-    campaign_id: str = ""
-    run_id: str = ""
-    episode_id: str = ""
-    task_id: str = ""
-    episode_goal_id: str = ""
-    task_goal_id: str = ""
-    goal: str = ""
-    summary: str = ""
-    index: IndexRecord = Field(default_factory=IndexRecord)
-    child_count: int = 0
-    has_detail: bool
-    created_order: int = 0
-
-
 class TaskStamp(BaseModel):
     termination: str = ""
     steps_used: int = Field(ge=0)

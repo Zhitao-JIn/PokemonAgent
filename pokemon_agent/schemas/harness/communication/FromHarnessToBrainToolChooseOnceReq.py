@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_seri
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowance
-from pokemon_agent.schemas.memory import ActMemory, MemoryIndexRow, TaskMemory
+from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode
 from pokemon_agent.world import ActionSpace, FrameObservation
 
 
@@ -53,13 +53,9 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     last_outcome: ActMemory.CallToolResult | None = None
     last_changes: list[ActMemory.Change] = Field(default_factory=list)
     knowledge: str = ""
-    task_background: list[TaskMemory] = Field(
+    task_background: list[MemoryTreeNode] = Field(
         default_factory=list,
-        description="本 episode 内、goal 与本 task 相同的此前 task，已去掉两张帧",
-    )
-    task_directory: list[MemoryIndexRow] = Field(
-        default_factory=list,
-        description="本 episode 内与本 task 同目标的完整候选目录，含未展开记录的摘要",
+        description="本 episode 内此前 task 的部分展开树，不含本 task，正文无帧",
     )
     budget_context: list[BudgetAllowance] = Field(default_factory=list)
 

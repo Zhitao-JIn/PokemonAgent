@@ -13,7 +13,7 @@ from pydantic import BaseModel
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain import PlanEntry
-from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory
+from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, MemoryTreeNode
 from pokemon_agent.world import FrameObservation
 
 from .task_memory import TaskMemory
@@ -30,9 +30,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_memories：episode 层判定的素材（本局已跑 task 的记忆）；task 层留空。
     task_table：episode 层判定的素材（本局任务表——成败以表为准，含人审推翻）；另两层留空。
     episode_memories：L0 详情，本 run 全部局，与 plan·L0 的 details 共用；下两层留空。
-    run_background：L0 背景，过往 run 的一行记录，不含本 run。
-    task_background：本 episode 内此前同目标 task 的无帧背景索引，只有 task 层填写。
-    episode_background：本 run 内同一个 L1 goal 的其他局背景，只用 index_line 渲染。
+    run_background：过往 run 的部分展开树，不含本 run。
+    task_background：本 episode 内更早的兄弟 task 树，只有 task 层填写。
+    episode_background：本 run 内更早的兄弟局树，不含本局。
     observation：episode / run 层当前画面；task 层留空。
     knowledge：三层各自检索到的领域知识。
     allow_interrupt：只有 task 层置真——prompt 多一段「是不是被打断了」的判法，
@@ -51,9 +51,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_memories: Sequence[TaskMemory] = ()
     task_table: Sequence[PlanEntry] = ()
     episode_memories: Sequence[EpisodeMemory] = ()
-    task_background: Sequence[TaskMemory] = ()
-    episode_background: Sequence[EpisodeMemory] = ()
-    run_background: Sequence[RunMemory] = ()
+    task_background: Sequence[MemoryTreeNode] = ()
+    episode_background: Sequence[MemoryTreeNode] = ()
+    run_background: Sequence[MemoryTreeNode] = ()
     observation: FrameObservation | None = None
     knowledge: str = ""
     allow_interrupt: bool = False
