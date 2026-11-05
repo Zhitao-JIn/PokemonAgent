@@ -1,3 +1,9 @@
+## 2026-11-05（860）—— obstacle 单节点补 scene/keys/expected，新增确定性动作评分器
+**改了什么**：`evals/obstacle_single_node/` 三个冻结 case 只新增字段——pallet 加 `scene: walk` 与 `expected`（`avoid_actions`：禁止 `walk_to(x=13, y∈{5,6})` 与 `exit_map`），两个 poison case 加 `scene: shop`、`keys`（取自各自 prompt“基础按键：”下一行）、`expected`（repeated 为 `not_bare_key:a`，counter 为 `script_in:[talk_to_adjacent_npc, interact_facing, advance_dialog]`）；`prompt` / `baseline_prompt` / `guidance_prompt` / `images` 字节未动。新增 `evals/obstacle_single_node/scorer.py`：`ExpectedAction`（`BaseMetric`，threshold=1.0，无评价模型）按 `expected.kind` 分发到 `avoid_actions` / `not_bare_key` / `script_in` 三个纯函数，未知 `kind` 抛 `ValueError`，`error_type` 非空或空动作记 0 分并写明原因。新增 `tests/evals/test_obstacle_single_node_scorer.py` 与 `test_obstacle_single_node_cases.py`，覆盖 spec 第 6 节测试 1–5。
+**为什么这么改**：三个 obstacle 样本此前只有 `run.py`，没有评分器、不走 DeepEval；两个 poison 样本连动作空间（`keys` / 场景）都只能靠解析 prompt 复原，`evaluation_contract` 只是声明。
+**取舍**：判据全部由 case 的 `expected` 声明，不在代码里为某个 case 写死；`keys` 只在写入时从 prompt 解析一次，测试断言写入值与 prompt 行一致，运行时不再解析；`actual_output` 沿用 `{action, error_type, error, calls}` 信封；类名 `ExpectedAction`、汇总列名 `expected_action`，与 `DecisionMatch` / `decision_match` 的既有写法一致。未写 runner、未注册 `evals/registry.py`、未改 `run.py`，留给 CP2（861）。
+**影响面**：新增评分器与两个测试文件；三个 case 文件只新增字段；未改生产代码、prompt、`run.py`、`choose_single_node`、`judge_single_node`、registry。新增测试 39 例全绿；全量 3349 例中 4 例失败（`test_eval_service_wiring` ×3、`test_d9_render_goldens` ×1），在 main 同环境复现，与本改动无关。
+
 ## 2026-11-05 —— 单节点 spec：counter 判据把 advance_dialog 计入通过
 **改了什么**：`docs/single_node_samples/spec.md` 的 `mid_poison_counter_interaction` 判据由两个脚本改为三个（加入 `advance_dialog`），测试 4 同步，两处“待确认”改为已确认。
 **为什么这么改**：原理由“`advance_dialog` 会跳过中间台词”不成立——665 起每按一键的新对话行都进 `DialogCache` 并随 `ScriptResult.dialog` 返回；使用者也确认三者都算。
