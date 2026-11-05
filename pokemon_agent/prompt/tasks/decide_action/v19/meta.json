@@ -1,0 +1,8 @@
+{
+  "task": "decide_action",
+  "version": "v19",
+  "kind": "task",
+  "params": "DecideActionParams",
+  "reason": "补底层光标非当前层与无变化按键的换法",
+  "hash": "e9bb51f7c6b2151600fbed30ce0f201a5b50904f293e3780be370e82294573fc"
+}
