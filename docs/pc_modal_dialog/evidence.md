@@ -138,3 +138,84 @@ M12 的真实 trace 也印证了同一件事（`sense_frame` 事件）：seq 95 
 | **C. 收窄 R2 + 脚本侧放宽** | decode 只对**主菜单族**（含 `LOG OFF`）认叠层对话（这一族已实测只有 "Accessed …" 会盖上来）；结果/换箱提示不追求 `overlay=dialog`，脚本用"对话框画着且没有可选光标"作 `advance` | 不推进帧、不动 RAM；但模型在结果提示上仍看到 `overlay=none`，`intent` 里"模态对话一律表达为 DIALOG"的验收要相应收窄；`_dialog_safe` 需要改成"叠层对话 **或** 无可选光标" |
 
 三条都需要设计侧先定，CP1 未开工。
+
+---
+
+# CP1 审计：G6 / G7 / G8（2026-11-05，spec 已改写为走法 C）
+
+> 本节取代第 5 节的三选一：裁决已定为走法 C，判据改为 R-A / R-B（spec 2.3）。审计对象是这两个判据本身。
+
+## 6. 审计口径
+
+判据按 tile 结构计算，不读台词：
+
+| 位 | 判定 |
+|---|---|
+| `box` | `tiles[12][0] == 0x79`（底部对话框画着） |
+| `solid` | 屏上出现 `0xED`（实心 `▶`） |
+| `hollow` | 屏上出现 `0xEC`（空心 `▷`） |
+| `qty` | `_quantity_box(tiles)` |
+| `dex` | `_read_dex_text(tiles) is not None` |
+| **R-A** | `box and solid and "LOG OFF" in options and not qty and not dex` |
+| **R-B** | `box and not solid and hollow and not qty and not dex` |
+
+三个来源：
+
+1. `tests/_doubles/pc_modal_frames.py` 的 13 张冻结帧（逐帧静态判）。
+2. M12 trace 的 **38** 条 `sense_frame` 事件（用 `facts.screen` 的行 12 是否以 `┌` 开头判 `box`，`facts.cursor` 非空判 `solid`，屏上有 `▷` 判 `hollow`）。
+3. `experiment/experiment_states/**/*.state` 的 **28** 个存档（逐个 `load_state` 后 decode）。
+
+"输入在对话上"用按键实测：在候选帧上按 `down`，画面不变；按 `a`，对话推进。
+
+## 7. G6（R-B 前置）
+
+| 来源 | R-B 候选 | 实测 |
+|---|---|---|
+| 13 张冻结帧 | 2：`bill_deposit_result`、`pc_change_box_notice` | 前者 `down` 无变化、`a` 回到比尔菜单；后者 `down` 无变化、`a` 翻到下一页 |
+| M12 trace（38 条） | 1：seq 326 `PIDGEY was stored in Box 1.`（与 `bill_deposit_result` 同一状态） | 同上 |
+| 28 个 experiment 存档 | 0 | — |
+
+**没有反例，R-B 可用。** 唯一需要说明的边界：`pc_change_box_yes_no` 同时有实心 `YES` 与空心 `▷`，`solid` 为真，因此不进 R-B（它本来就被 `has_cursor` 判成 `CHOICE`，正确）。
+
+## 8. G7（R-A 前置）—— 出现反例，停下
+
+| 来源 | R-A 候选 | 其中真阳性 | **反例** |
+|---|---|---|---|
+| 13 张冻结帧 | 2 | `pc_accessed_item_storage` | **`pc_item_menu`**：`options = [WITHDRAW ITEM, DEPOSIT ITEM, TOSS ITEM, LOG OFF]`、`dialog_text="What do you want to do?"`、实心光标，但菜单持有输入 |
+| M12 trace（38 条） | 17 | 15 条 "Accessed …" | **seq 95、236**：同上的物品菜单帧 |
+| 28 个 experiment 存档 | 0 | — | — |
+
+实测证据（CP0 已取）：物品菜单帧上按 `down`，光标从 `WITHDRAW ITEM` 移到 `DEPOSIT ITEM`，`dialog_text` 不变。
+
+**原因**：`LOG OFF` 不只属于 PC 主菜单——`ITEM_MENU` 的第 4 项也是 `LOG OFF`。spec 2.3 里 "`options` 含 `LOG OFF`" 的括号注（"PC 主菜单"）不成立。
+
+## 9. G8（13 张冻结帧的判定）—— 按字面 R-A 不通过
+
+字面 R-A + R-B 下：
+
+| 帧 | 现判 | 新判 | 是否允许 |
+|---|---|---|---|
+| `pc_accessed_item_storage` | `choice` | `dialog` | 允许（目标） |
+| `bill_deposit_result` | `none` | `dialog` | 允许（G6 通过） |
+| `pc_change_box_notice` | `none` | `dialog` | 允许（G6 通过） |
+| **`pc_item_menu`** | `choice` | **`dialog`** | **不允许**（spec 5.2 要求保持 `CHOICE`） |
+| 其余 9 张 | — | 不变 | 允许 |
+
+即 G7 的反例同时打穿 G8。
+
+## 10. 建议的最小收紧（待裁决）
+
+在 R-A 上补一条**排除**（不是放宽）：
+
+> **R-A′**：`box`、`solid`、`options` 含 `LOG OFF`，且 `options` **不含** `WITHDRAW ITEM` / `DEPOSIT ITEM` / `TOSS ITEM`。
+
+按 R-A′ 复核：
+
+- 13 张冻结帧：只有 `pc_accessed_item_storage` 翻成 `dialog`，`pc_item_menu` 保持 `choice`，其余不变 → G8 通过。
+- M12 trace：17 个候选中剔除 seq 95 / 236，剩 15 条全是 "Accessed …" → G7 无反例。
+- experiment 存档：仍为 0 候选。
+
+其余选择（供参考）：要求 `options` 恰等于主菜单的四项——但主菜单首项随存档变化（`SOMEONE's PC` / `BILL's PC` 等），字面集合会脆。
+
+**当前状态：CP1 未写任何生产代码。** 等 R-A 的收紧口径确认后再实施。
+
