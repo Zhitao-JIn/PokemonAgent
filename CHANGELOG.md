@@ -1,3 +1,9 @@
+## 2026-11-05（858）—— PC 脚本入口沿用挂起的 PC 选择，不再按 A 清对话
+**改了什么**：删除 `pc_steps._clear_leftover_dialog`；`_open()` 读入口帧：`dialog_over_menu` 为真时，只有主菜单光标项等于 `options[which]` 才跳过 `choose()`、由既有 `wait_for` 的 `advance` 推进；挂起项不符、休眠菜单、认不出的对话都不按键，直接 `Abort(UNEXPECTED_SCREEN)` 并带 `scene / overlay / dialog / options / cursor`。新增冻结帧 `pc_accessed_pokemon_storage`，重写 6 条脚本测试。
+**为什么这么改**：CP3 真机回放证明 “Accessed …” 不是残留提示，而是已经选中某台 PC 的确认页——按 A 会提交这个选择、进入它的子菜单。856 的“先清到干净再重选”因此会在子菜单上选错项，回放里 `withdraw_item` / `deposit_item` 从 main 的 ok 退化为 aborted。
+**取舍**：只接受“挂起的就是本脚本要开的那台”；不匹配时立刻失败并说明两个名字，不替人改选，也不尝试按 B 退回主菜单。`wait_for` 的谓词与 `advance`、`_back_to`、`_list_open`、`idle_until`、`pc.py`、`screen_text.py` 均未改。
+**影响面**：只动 PC 脚本入口与脚本测试。11 条 v1 `pc_*` 用例与 main 完全一致（步数/按键数相同，且不再多 `key=""` 记录）；三个挂起项匹配的残留场景与 main 同步数同按键；挂起项不匹配时 0 键立即失败（main 是 120 次空转）。`tests/world` 343 例 1 例基线失败（`test_bounce_rejected_outside_grass`），无新增失败。
+
 ## 2026-11-05 —— CP3 回放推翻 CP2 入口清理，改为沿用挂起的 PC 选择
 **改了什么**：`spec.md` 第 3 节重写：“Accessed …” 是挂起的 PC 选择，`_open()` 入口按主菜单光标所在项与 `options[which]` 比对——匹配则跳过 `choose()` 沿用，不匹配则一键不按直接失败；删除 `_clear_leftover_dialog`。验收第 5 条改为真机回放对照 `main`，测试清单随之重写并要求补一张 `pc_accessed_pokemon_storage` 冻结帧。`intent.md` 同步三处。
 **为什么这么改**：CP3 真机回放（evidence.md 第 14 节）显示 CP2 的“先按 A 清到干净再 choose”比 `main` 差：那个 A 已经确认了挂起的选择，进入子菜单后 `choose` 按错项，`withdraw_item` / `deposit_item` 从 ok 退化为 aborted。设计侧在 CP2 验收时只核了 diff 和单测，没有真机回放，单测的替身又按设计假设编排帧，所以没拦住。
@@ -10,7 +16,7 @@
 **取舍**：认可这一步。代价是上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本会报“未知界面”，而不是在子菜单上按 A 选错项。
 **影响面**：仅文档。
 
-## 2026-11-05（856）—— PC 脚本入口清理：只清认得出的叠层对话
+## 2026-11-05（856，已被 858 取代）—— PC 脚本入口清理：只清认得出的叠层对话
 **改了什么**：`pc_steps._clear_leftover_dialog()` 在 `_open()` 的 `choose()` 之前跑：`dialog_over_menu` 为真时按 A（最多 `ADVANCE_LIMIT=30`），画面本来干净时一键不按；入口若有对话但 `dialog_over_menu` 为假（认不出的界面），不按键直接 `Abort`。`Abort` 消息统一追加 `scene / overlay / dialog / options / cursor`。新增 `tests/_doubles/pc_dialog_console.py`（按键驱动的帧序列控制台，只有 `a` 推进帧）与 `tests/world/scripts/test_pc_dialog_flow.py`（5 例）。
 **为什么这么改**：M12 第二个 task 开头残留的 “Accessed …” 盖着主菜单时，`choose()` 先按方向键会被对话吞掉。CP0 实测 `_back_to` / `_list_open` / `_open` 的谓词、换箱 `idle_until`、存取收尾都不需要改，所以脚本侧只补入口清理，其余行为用冻结帧测试钉住防回归。
 **取舍**：只清 `dialog_over_menu` 为真的对话，不按“有对话就按 A”；认不出的界面直接失败并带状态，不替模型选掉一项；清理有界（30 次 A），不会无限循环。入口前置检查是 spec 字面 lambda 之外加的一步（spec 已据此补记）：副作用是上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本报“未知界面”，而不是在子菜单上按 A 选错项。测试直接调用 `_open` / `_clear_leftover_dialog` / `_back_to`，与 AGENTS.md“不测私有函数”有出入，因为这些谓词没有更小的公开入口，已知并接受。
