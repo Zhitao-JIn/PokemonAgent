@@ -7,9 +7,9 @@ M12 重跑中，PC 主菜单的文字和光标仍留在屏幕上时，游戏弹�
 当前问题有两个相连原因：
 
 1. **Decode 把背景菜单当成当前控制层。** `screen_text.py::overlay_of()` 先看菜单光标，因而把这类帧标成 `CHOICE`；同时 `strict_dialog` 要求 `not has_cursor`，无法表达“底层菜单仍有光标，但上层对话接管输入”。模型看到 `overlay=choice` 后按方向键，游戏不响应。
-2. **PC 脚本会在结果对话仍覆盖菜单时提前判定“已回到菜单”。** 按代码核对，确定存在的路径是 `_back_to()`：它只看目标项在 `options` 且有光标。`_move_mon()` 存/取后等 `_back_to(action)`，而 "… was stored in Box N!" 之类的结果对话覆盖在子菜单上、子菜单光标仍画着，谓词立即成立，脚本在对话仍活动时返回；`_execute_change_box()` 的 `idle_until(_back_to("CHANGE BOX"))` 同理，且 `idle_until` 不按键，无法清对话。`_open()` 的情况需要验证后再下结论：它等的是子菜单首项（`WITHDRAW ITEM` / `WITHDRAW PKMN`），主菜单的 `options` 里没有这两项，“Accessed …” 显示期间谓词为假、`advance` 会按 A，因此“底层菜单选项满足谓词”在现有常量下并不成立。但 `_open()` 的谓词没有排除 `dialog_text`、也没有要求光标，对话与子菜单首项同屏时仍会误过，属于需要补上的加固，而不是已证实的 M12 直接原因。
+2. **PC 脚本入口不处理残留对话。** CP0 取证（`evidence.md`，在分支 `feat/pc-modal-dialog` 上）否定了原先对 `_back_to()` 的推断：存/取结果与换箱提示出现时，菜单光标变成空心 `▷`、`options` 为空、`has_cursor` 为假，`_back_to()` 的谓词因此为假，不会提前返回；`_open()` 等的子菜单首项也不在主菜单 `options` 里。脚本现在能走通，靠的是 `wait_for` 默认的 `advance`。真正缺的是：脚本入口若遇到上一手遗留的 “Accessed …”，`choose()` 先按方向键，被对话吞掉；而这些行为目前没有测试钉住。
 
-M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 来自第一个 task 里模型手工操作进入物品存储（FM-068 记录其拼接 JSON 只取首个动作），当时是否经过 PC 脚本尚未核实，实现者先核对 trace 再归因。可以确定的是：decode 的 `overlay=choice` 是模型对着对话连按方向键的直接原因，`_back_to()` 的提前返回是脚本留下结果对话的现存风险。修复必须同时覆盖识别和脚本流程。
+M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 来自第一个 task 里模型手工操作进入物品存储（FM-068 记录其拼接 JSON 只取首个动作），当时是否经过 PC 脚本尚未核实，实现者先核对 trace 再归因。可以确定的是：decode 的 `overlay=choice` 是模型对着对话连按方向键的直接原因；脚本侧的现存缺口是入口不清残留对话。修复覆盖识别和脚本入口两处。
 
 ## 代码勘察补充（实现前必须先吸收）
 
@@ -20,29 +20,24 @@ M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 
 
 因此既不能只调换 `overlay_of()` 的判断顺序，也不能只放宽 `strict_dialog`；`strict_dialog` 还被 `scene.py`、`interruptions.py` 以及若干脚本测试使用，改其语义要核对这些调用者。
 
-### 不能凭“有对话文字 + 有光标”就判对话
+### CP0 实测事实（决定了判据）
 
-下列画面里对话文字与有效光标同屏，但接收按键的是菜单：商店的 “Hello! May I help you?” 加 BUY/SELL/QUIT、宝可梦中心的提问加 YES/NO、数量框。叠层对话的判据必须能把它们区分开。候选证据（实现者先用冻结帧或 trace 取证，再定）：
+- 只有 “Accessed …” 这一族是“实心光标主菜单 + 对话框”的误判帧。
+- 存/取结果、换箱提示帧：`options=[]`、光标变空心 `▷`、`has_cursor=False`，现判 `none`。
+- **除主菜单外，每一级 PC 菜单（物品菜单、比尔菜单、物品/队伍/箱子列表）都把提示语写在底部对话框里，且菜单持有输入**。所以“有对话框 + 有光标”不能判对话，`not dialog_text` 也不能当“菜单就绪”。
+- 推进箭头 `▼` 只有 60.4% 的帧可见，最长盲窗 43 帧，不能当单帧判据。
 
-- 对话框内的推进箭头 `▼`（会闪烁，单帧可能缺失，需判断是否能稳定读到）。
-- 光标是实心 `▶` 还是空心 `▷`（CHARMAP 已有 `▷`，需确认叠层期间 PC 画的是哪一个；M12 trace 显示 `cursor=RED's PC`，说明至少这次读到的是实心）。
-- 对话是否为已打完的提问句。
+据此定案（见 spec 第 2.3 节）：只对“主菜单族 + 对话框”和“休眠（空心）菜单 + 对话框”认对话；不使用 `▼`，不匹配台词；商店、YES/NO、数量框、队伍选择保持 `CHOICE`。
 
-约束：decode 不得靠具体台词（如 “Accessed”）做匹配。若没有单帧稳定的判据，就增加显式的活动层字段，并写清其数据来源（帧窗口或 RAM 文本引擎状态）。脚本层可以用已知提示语白名单决定“该不该按 A”，这和 decode 的判定是两件事。
+### 脚本等待点盘点（按 CP0 结论）
 
-### 需要逐个盘点的脚本等待点
-
-| 位置 | 现状 | 风险 |
-|---|---|---|
-| `_open()` | 子菜单首项在 `options` | 未排除 `dialog_text`，未要求光标 |
-| `_back_to()` | 目标项在 `options` 且有光标 | 结果对话覆盖子菜单时误过（`_move_mon`、`_execute_change_box`） |
-| `_execute_change_box` 的 `idle_until` | 只推进帧，不按键 | 结果对话活动时无法清除，只会等到预算耗尽 |
-| `_move_items` 步骤 3 | `advance=not has_cursor` | 已按 A 推进，但谓词 `_list_open` 不排除活动对话，需核对 |
-| `_execute_log_off` | main 上已有：等 `LOG OFF` 且无 `dialog_text` | 方向对，需纳入统一机制，并核对失败信息 |
-
-`pc.py` 的 log_off 等待（提交 `4053d89`）已合入 main，实现时在其上继续，不覆盖不回退。
-
-设计细节与检查点见 [`spec.md`](spec.md)。
+| 位置 | 结论 |
+|---|---|
+| `_open()` | 谓词不改；入口加残留对话清理 |
+| `_back_to()` | 不会提前返回（结果对话期间无光标）；不改，用冻结帧测试钉住 |
+| `_execute_change_box` 的 `idle_until` | 存完直接回菜单，不需要改 |
+| `_move_items` / `_list_open` | 列表稳定时 `dialog_text` 非空，**不能**加 `not dialog_text`；不改 |
+| `_execute_log_off` | 提交 `4053d89` 已合入，保持 |
 
 ## 目标
 
@@ -55,12 +50,11 @@ M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 
 
 如果现有字段无法同时表达活动层与底层菜单，先提出并实现最小必要的结构化契约变更，同步 schemas、task perception、动作空间映射和 prompt 渲染；不得只改一个 decoder 布尔条件而留下接口语义不一致。
 
-### 2. PC 脚本负责推进自己流程中的提示
+### 2. PC 脚本入口清理，其余行为用测试钉住
 
-- 打开 PC 后，必须清完 “Accessed …” 提示，再把控制权交给菜单选择逻辑。
-- 道具存取、宝可梦存取、换箱等步骤中，若操作结果出现覆盖提示，脚本应按 A 推进到其契约规定的目标菜单，再返回成功。
-- 关机前确认对话已清空且 PC 主菜单确实可操作；选择 `LOG OFF` 后确认离开 PC。
-- 等待必须有界。只在当前状态确认为脚本预期的对话时按 A；遇到未知界面、提示无法清除、目标菜单未出现时，明确失败并报告当前观测，不循环发无效按键。
+- 脚本入口若遇上一手遗留的覆盖对话，先按 A 清到干净再选择；入口本来干净时不多按一键。
+- 存取、换箱、`log_off` 现有等待在冻结帧上的行为（结果对话期间不放行、菜单活的那一帧放行）用测试钉住，防回归。
+- 等待必须有界。只在确认为叠层对话时按 A；未知界面不按键，直接失败并报告 scene、overlay、dialog、options/cursor。
 
 ## 实现范围
 
@@ -76,10 +70,10 @@ M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 
 
 ## 验收条件
 
-1. **解码**：冻结帧含 PC 菜单光标和 “Accessed …” 活动对话时，活动控制层判为对话；清屏后的菜单帧判为可操作菜单。
+1. **解码**：冻结帧含 PC 主菜单实心光标和 “Accessed …” 活动对话时，活动控制层判为对话；清屏后的菜单帧、带提示语的各级 PC 菜单判为可操作菜单（`CHOICE`）。结果/换箱提示帧在 spec 的 G6 通过时判为对话。
 2. **动作空间与观测**：覆盖对话期间 `overlay` 为 `dialog`，`OVERLAY_ACTIONS[DIALOG]==("a",)` 不变；基础方向键仍按 world SPEC 物理开放，不在本任务内收窄。对话结束后 `overlay` 恢复为 `choice`。
-3. **打开流程**：PC 脚本不会在 “Accessed …” 对话仍覆盖菜单时放行（谓词需排除活动对话、要求光标）。它按 A 清除提示，并在对话消失、目标菜单可操作后才继续；脚本入口遇到上一手留下的覆盖对话，也先清再选。
-4. **操作收尾**：存取和换箱脚本不会在结果对话仍活动时误报已回到可操作菜单；失败信息包含足以排查的当前 scene、overlay、dialog、options/cursor。关机成功时已离开 PC。
+3. **入口清理**：脚本入口遇到 “Accessed …” 叠层对话时只按 A 清到干净再 `choose`；入口干净时不多按；未知对话不按 A，带状态失败。
+4. **操作收尾回归钉**：`_back_to` 在结果对话帧上为假、在菜单活的帧上为真；失败信息包含足以排查的当前 scene、overlay、dialog、options/cursor。关机成功时已离开 PC。
 5. **回归保护**：测试覆盖上述叠层帧、动作空间、PC 脚本逐帧序列，并覆盖普通菜单、数量框、确认框等易混淆状态。相关测试与 ruff 通过，`git diff --check` 通过。
 6. 保留 episode 连续失败停摆和冻结样本判负语义；不靠移除保护阈值让流程继续。
 
@@ -97,5 +91,5 @@ M12 trace 中第二个 task 开头残留的 “Accessed Item Storage System.” 
 ## 证据
 
 - FM-068 原始重跑 trace：`.tmp/mid_samples_20261104/mid_pc_deposit_then_capture_rerun_feedback_20261104/runs/mid_pc_deposit_then_capture#t1/trace/`。task2 开始时同时出现 `overlay=choice`、`cursor=RED's PC`、`dialog_text="Accessed Item Storage System."`；五次 `up` 后画面未变。
-- 当前脚本线索：`pc_steps._back_to()` 与 `_open()` 的谓词都不排除活动对话；前者在 `_move_mon` / `_execute_change_box` 里会让结果对话残留，后者需要验证（见“代码勘察补充”）。
+- 当前脚本线索：CP0 实测见 `evidence.md`（分支 `feat/pc-modal-dialog`，提交 `aadeee1`）。
 - 更完整的失败过程和边界见 [`FM-068`](../failure_modes/FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)。
