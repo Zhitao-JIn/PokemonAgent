@@ -1,6 +1,6 @@
 # 失败模式索引
 
-整理于2026-11-05，当前共 **69个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
+整理于2026-11-05，当前共 **70个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
 
 ## 最新预算设计结论（用户已确认；641实现预算来源，754更新耗尽出口）
 
@@ -90,8 +90,9 @@
 | FM-065 | [分层上下文未按 task 补齐静态知识与动态背景](FM-065-layered-context-misses-task-relevant-knowledge.md) | M 记忆·上下文与收尾 | 记忆/分层上下文 | M05 task9 缺少中心定位资料；分层单次装配已由 850–853 实现，未重跑 M05 |
 | FM-066 | [PC 退出脚本未清理残留对话，模型重复调用后耗尽预算](FM-066-pc-logoff-runs-before-dialogue-is-cleared.md) | W 世界·观测与脚本（次：P） | world 脚本/失败恢复 | 修正后 M08 单次重跑 PC 成功关闭；整体仍因背包未关闭而失败，judge 虚报完成命中 M1 |
 | FM-067 | [MCP 拒绝反馈不足导致模型重复失败操作](FM-067-mcp-rejection-feedback-insufficient-for-recovery.md) | W 世界·观测与脚本（次：P） | MCP 工具反馈/失败恢复 | M12 原 trace 重复拒绝；新版冻结节点通过；完整重跑在前置 PC tasks 失败，未到草丛 |
-| FM-068 | [PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md) | W 世界·观测与脚本（次：P） | world 观测/失败恢复 | M12 完整重跑确认；错误已捕获且重拆两次，第三次触发连续失败停摆；观测修正与脚本入口规则已合入 main（a056225）；尚无真实模型重跑；脚本侧见 FM-069 |
+| FM-068 | [PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md) | W 世界·观测与脚本（次：P） | world 观测/失败恢复 | 原 overlay 错误已由 a056225 修复；M12 真实重跑确认 Accessed 帧识别为 dialog；正确分类后的重复无进展行为见 FM-070；PC 脚本入口见 FM-069 |
 | FM-069 | [把 PC 主菜单上挂起的选择当成残留对话清除，入口清理比原来更差](FM-069-pending-pc-selection-treated-as-clearable-leftover.md) | W 世界·观测与脚本（次：E） | world 脚本/入口状态 + 设计验收流程 | CP3 真机回放确认；错误方案仅在分支，未进 main；设计已改并重做（858），真机回放通过，已合入 main（a056225） |
+| FM-070 | [PC 对话覆盖菜单时模型重复无进展方向键，直到 stall 才停止](FM-070-model-repeats-noop-direction-under-pc-dialog.md) | P 规划·拆解与编排 | 动作选择/无进展恢复 | M13 真实重试确认；方向键属于合法动作；连续 5 次 up 后状态未变，stall 保护终止 task |
 
 ## 来源覆盖与追溯
 

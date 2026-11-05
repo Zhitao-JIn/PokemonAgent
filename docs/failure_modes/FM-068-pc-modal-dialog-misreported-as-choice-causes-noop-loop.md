@@ -2,7 +2,7 @@
 
 - 整理日期：2026-11-05（Europe/Berlin）
 - 分类：W 世界·观测与脚本 / world 观测/失败恢复；次分类：P 规划·拆解与编排
-- 状态：M12 完整重跑 trace 确认；连续失败被正常捕获并重拆两次，第三次按 `episode_stall_limit=3` 机械停摆；观测层修正（`ScreenText.dialog_over_menu`）已合入 `main`（合并提交 `a056225`），经 11,110 条 trace 与 19 个真机界面审计无非 PC 误判；脚本侧入口改为沿用或拒绝挂起的 PC 选择（CP2′ 858，见 [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)），11 条 v1 用例与 4 个残留场景真机回放不差于合入前 `main`。尚无真实模型重跑，是否消除 M12 的空转以下一次重跑为准
+- 状态：历史 M12 trace 确认 overlay 误分类；观测层修正（`ScreenText.dialog_over_menu`）与脚本入口修正已合入 `main`（`a056225`）。2026-11-05 M12 真实重跑确认 Accessed 帧均为 `dialog`、模型选 `a`；M13 真实重试再次观察到同状态方向键空转，具体行为记录见 [FM-070](FM-070-model-repeats-noop-direction-under-pc-dialog.md)。脚本侧见 [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)
 - 适用边界：菜单光标与底部对话框同时存在时，若对话框覆盖菜单并接管按键，观测必须表达当前最上层交互状态。菜单底层光标不应压过有效模态对话。
 
 ## 现象
@@ -27,7 +27,7 @@ M12 `mid_pc_deposit_then_capture` 的完整重跑在草丛任务之前失败。�
 
 ## 修正方向
 
-先以冻结帧验证 overlay 契约：底部严格对话与底层菜单光标并存时，若对话框接管按键，overlay 应标为 `DIALOG`，动作空间只允许推进对话；清除后下一次感知再暴露 `CHOICE`。如果仅凭现有 `strict_dialog` 无法安全区分覆盖关系，应增加显式的当前交互层字段，而不是静默猜测。另需考虑拒绝/无效键的可观测反馈，避免相同状态下重复空转。
+先以冻结帧验证 overlay 契约：底部对话与底层菜单光标并存时，overlay 应正确表达当前交互层；动作空间按该状态真实支持的按键生成，不能从 `dialog` 标签推导“只允许 A”。对话清除后下一次感知再暴露相应菜单状态。如果仅凭现有 `strict_dialog` 无法安全区分覆盖关系，应增加显式的当前交互层字段，而不是静默猜测。另需考虑无进展动作的观测与恢复，避免模型在相同状态下重复空转（见 FM-070）。
 
 运行策略上，若希望失败后继续同一样本，应改变冻结评测/episode 的明确重试语义并限制重试次数；不能单纯移除 `episode_stall_limit`，否则会让模型在相同无变化状态下无限消耗。当前 trace 已显示 episode 层成功继续两次，因此并非“第一次失败就没继续”。
 

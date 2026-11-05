@@ -4,11 +4,18 @@
 
 ## 2026-11-05
 
+### FM-070：PC 对话覆盖菜单时模型重复无进展方向键，直到 stall 才停止
+
+- 讨论文件：[FM-070](FM-070-model-repeats-noop-direction-under-pc-dialog.md)
+- 改动：新增失败模式记录，未改代码。
+- 证据：M13 真实模型重试 trace seq 296 为 `overlay=dialog`；seq 302 的动作空间为合法的 `a,b,up,down,left,right`；seq 304/314/324/334/344 连续五次 `up` 后观测完全相同，task 由 stall 保护终止。方向键可用不是错误；记录的错误模式是模型在无状态变化后仍重复同一动作。
+- 验证状态：复现已确认；尚未修复。M13 无 `run_end`，正式评分为 unjudgeable；不是机械 fail。
+
 ### FM-068：PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算
 
 - 讨论文件：[FM-068](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)
 - 改动：新增错误模式分析；未改生产代码。
-- 验证状态：对 M12 完整重跑的 372 条 trace 离线核对。task 异常有捕获，episode 失败后重拆并继续两次；第三次连续失败达到配置阈值 3 后按设计停摆。overlay 规则修复尚未实施或回归。
+- 验证状态：原始 M12 trace 中的 overlay 误分类已由 `a056225` 修复；2026-11-05 M12 真实重跑确认 Accessed 帧均为 `dialog`；M13 真实重试中同一 dialog 状态连续五次 `up` 无进展，行为问题另记 FM-070。
 
 ## 2026-11-04
 

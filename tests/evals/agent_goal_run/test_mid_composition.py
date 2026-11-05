@@ -7,6 +7,7 @@ from evals.agent_goal_run.scorer.rules.mid_composition import CHECK_IDS
 from evals.agent_goal_run.scorer.scorer import mechanical_scorer
 from evals.agent_goal_run.scorer.stream import RunStream
 from evals.agent_goal_run.solver.runner.one import loop_overrides, run_arguments
+from pokemon_agent.world import TaskScene
 from tests.evals.agent_goal_run.composition_examples import example
 
 
@@ -149,3 +150,26 @@ def test_a_stored_member_cannot_disappear_from_its_box_after_capture() -> None:
     score = mechanical_scorer()(RunStream(events), sample)
 
     assert score.outcome == "fail" and not score.detail["checks"]["指定成员仍保存在原箱"]
+
+
+def test_mid12_party_menu_is_allowed_after_exiting_battle_pc_and_naming() -> None:
+    sample, events = example(12)
+    final = next(event for event in reversed(events) if event.kind == "sense_frame")
+    final.content.scene = TaskScene.PARTY
+
+    score = mechanical_scorer()(RunStream(events), sample)
+
+    assert score.outcome == "pass", score.reason
+    assert score.detail["checks"]["终局退出战斗、PC与命名界面"]
+
+
+@pytest.mark.parametrize("scene", [TaskScene.PC, TaskScene.NAMING])
+def test_mid12_still_requires_exiting_pc_and_naming(scene: TaskScene) -> None:
+    sample, events = example(12)
+    final = next(event for event in reversed(events) if event.kind == "sense_frame")
+    final.content.scene = scene
+
+    score = mechanical_scorer()(RunStream(events), sample)
+
+    assert score.outcome == "fail"
+    assert not score.detail["checks"]["终局退出战斗、PC与命名界面"]

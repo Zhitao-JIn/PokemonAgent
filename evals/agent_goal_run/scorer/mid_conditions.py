@@ -23,11 +23,22 @@ def conditions(number: int, points: list[WorldPoint], contract: MidContract) -> 
     """前置：非空且起点已核验；返回里程碑及终局的全部硬条件。"""
     assert points
     end = points[-1]
+    terminal_name, terminal_ok = (
+        (
+            "终局退出战斗、PC与命名界面",
+            not end.ram.in_battle and end.scene not in {"pc", "naming"},
+        )
+        if number == 12
+        else (
+            "终局回到行走",
+            end.scene in ("walk", "shop")
+            and not end.ram.in_battle
+            and not end.dialog
+            and not end.options,
+        )
+    )
     common = {
-        "终局回到行走": end.scene in ("walk", "shop")
-        and not end.ram.in_battle
-        and not end.dialog
-        and not end.options,
+        terminal_name: terminal_ok,
         "全过程保护物品": protected(points, contract),
     }
     if number in (2, 6, 12):
