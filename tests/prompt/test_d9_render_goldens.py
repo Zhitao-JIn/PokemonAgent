@@ -10,14 +10,14 @@ from .layout_examples import examples as planning_examples
 
 SNAPSHOTS = {
     "run_plan": "23911df104ef7383c21f6ad6a36b09278a74ac6dc9892939eaa7ab01d642ca1f",
-    "decompose": "bf9f27d8e0b99b711522c9ff0babdcbc7269b4c3febab548bcb97849824b3ede",
-    "decide_action": "a4a8bd944bb126084be80e4ecbcc0bbebc54fa369d0231643ef30c930a50fded",
-    "judge_task": "ddd323ad1c552619f6d1d1750cf12220441aa5552a681034e09ccc999bc72999",
-    "judge_episode": "3dbefd9508989ad836362b624c6282320674016228612f0f62c0a2644ecd928f",
-    "judge_run": "342698c0c9895e266e5046673741821e06743e7476109aa2bc436c237599a6bd",
-    # summarize_task active prompt moved to v10; its rendered text now has advisory index guidance.
-    "summarize_task": "6d9d9ab8e51a08d5f3bdaf12270247a7c5e9308c5a7c84626512cdb1e89a9a0b",
-    "summarize": "3b2420fe12d312c6bf13b9a8edb19cf58d3496eae43a75d9829ff984feb6a83d",
+    "decompose": "f8ecc508f9fa592d574a2059c1b9eac9ba0cb0f125f78825337e5e827ddaa0ce",
+    "decide_action": "f8d16b33a92c5168a658df451bc63da63cc0aa37d59b86638ec53fe052e64880",
+    "judge_task": "180282b14f60dd37b248bb04c9dde8fc9ea9ec52235c7084312afb4f55a7ccde",
+    "judge_episode": "9e7649190cd558300d533bf50652936be7e7f78f9d44791de5e13d7a17c95c78",
+    "judge_run": "75f1038eb7eeb08087a1ddcddcb294771e2c2d49c48edb6e34f90e163eaa7439",
+    # summarize_task moved to v11 / summarize to v9; both judge each key against the task outcome.
+    "summarize_task": "eb75555a964106ba694ade2a92c75303f4c35713c2f64f142b2be51ca75d6854",
+    "summarize": "b926ac99e94f1710d495a48df691d70a485ff21b5745e0ad445208f42600626b",
     "summarize_run": "2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c",
 }
 

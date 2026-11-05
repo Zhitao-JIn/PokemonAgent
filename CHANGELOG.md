@@ -1,3 +1,45 @@
+## 2026-11-06（867）—— pc_task_chain CP5：M13 真实模型验证（×3）
+
+**改了什么**：分支 feat/pc-task-chain（基线 b4cbbe3）新增 `scripts/pc_task_chain_metrics.py`（只读 trace 算指标 (a)(b)(c)，并从 .eval 的 e2e_scorer metadata 取 (d)），`docs/pc_task_chain/evidence.md` 追加第七节。运行侧：`.tmp/pc_task_chain_cp5/m13` 下三次 time（run 目录 mid_pc_change_box_withdraw_lead#t1..#t3），eval log `2026-11-05T23-03-38-00-00_agent-goal-run_8r8cQzVbLCa3HRiLmqpFSV.eval`（sha 6e88f354…）。配置：config.json 92960a7a…、run 覆盖 8328b2c5…（与 baseline 逐字相同），trace local，times-parallelism 1，实际模型全是 deepseek-flash。
+**为什么这么改**：spec 第五节的真实模型验证要有可比对象。指标脚本把“读到多少算多少”变成可复现的机械计算；baseline（m13_retry）重算得 (a)=5、(b)=5（task1 两次、task2 三次）、(c)=0/3，设计侧独立复算一致。
+**取舍**：只跑 M13、不跑 M12（M12 降为可选旁证，spec 修订 90071e6）；不重试、不挑选 time，三次全部报告。第一次启动因护栏里用裸 python 解析到系统 3.12，报 ModuleNotFoundError：0 次模型调用、0 条 trace、余额未变，改 venv 绝对解释器后重跑，评测参数未改（设计侧确认此为启动器问题，不属于“重试取最好”）。
+**影响面**：只新增一个只读脚本、追加一节 evidence；代码/配置/prompt/知识/数据集零改动，assets/ 零改动。结果：三次机械 pass（goal_done、run_status ok、无 redline），(a)=0（baseline 5）、(b)=0（baseline 5）、(c)=4/7 task 用了 pc_*（baseline 0/3）、(d)=3/3 pass（baseline unjudgeable）。花费：余额 16.49→16.05 元（¥0.44，未触发 5 元上限），按价格表估算 ¥1.53。**验证范围的限制（设计侧验收时核出）**：三次运行里模型都靠 pc_* 脚本进 PC，**没有一次出现 `Accessed …` 感知帧**，所以 C2/C3/C4（叠层对话渲染与无效按键标注）、C5 里的对话归属规则、C7 的摘要判据在真实模型下**没有被触发**，其效果只有机械测试支撑；PC 知识 pc_menu.md 只在 t2 被召回（2 次），t1、t3 没召回它也通过，三次的改善主要来自 pc_* 脚本描述（C9）与规划。样本量 n=3，三次路径相似。未完成：M12 旁证未跑；叠层对话路径未在真实模型下验证。
+
+## 2026-11-05（866）—— pc_task_chain CP4：PC 领域知识与 pc_* 脚本说明
+
+**改了什么**：分支 feat/pc-task-chain（基线 b3785c5）新增一份 PC 知识 `memory/knowledge_memory/dbf19ba560724d2e892bcfab9f3b7078.md`（metadata source/topic = pc_menu.md / pc_menu，格式与既有 14 条一致：JSON frontmatter + 正文），按 CP0 真机矩阵写清四项菜单的分工、`Accessed …` 是挂起的选择（方向键与 start 不响应，a、b 同落点推进）、两条分支各自的后续、RED's PC 分支 a,a,b 的退路、以及 pc_* 脚本只接受“挂起的是本脚本要开的那台”。重写 `world/scripts/scenes/pc.py` 里 7 条 description（用途 + 可用于 + 不适用/前置）：item 类写明第二项，宝可梦与换箱类写明第一项；log_off 如实写“挂在 Accessed … 上会替你把对话推完、落入子菜单后报「没等到：PC 主菜单对话结束」失败”。`pc_items.py`、`pc_pokemon.py` 的 7 个 docstring 同步为同一文字。新增 `tests/mcp_servers/test_pc_script_docs_match_world.py`（2 例）与 `tests/memory/test_pc_knowledge_recall.py`（2 例）。
+**为什么这么改**：M13 里 PC 任务链失败的两个源头是“知识库没有任何 PC 知识”（CP0 实测 14 条里 PC/电脑/存储/箱子/BILL 零命中，`scene:pc` 召回不到是缺文件）与“11 个 pc_* 脚本从未被用”（描述没写清适用条件与前置）。C8/C9 补的正是这两处：一份可被检索引擎命中的知识、一份与脚本真实行为一一对应的说明。
+**取舍**：知识正文只写 CP0 实测过的事实；引号与排版照既有 14 个文件（闭合 `---` 后不空行，与 LocalMemoryStore 的写盘格式一致）。description 里 item 三条共用一段、宝可梦与换箱三条共用一段，逐字内联而不抽常量，保证 world diff 只落在描述字符串。MCP docstring 用括号内隐式拼接配 `# fmt: off/on`——直接多行会被 ruff format 合并成单行并触发 E501；log_off 的 `_def` 调用因此改为多行，行为零变化。golden 与既有测试零改动：synthetic-takeover-pc 的 prompt/req 是冻结捕获，渲染只依赖 req 里的 takeover 视图。设计侧验收时发现知识正文把“关机”也归进“别台 PC 挂起则一键不按直接失败”，与 log_off 的真实行为不符，已在提交前删去“、关机”三字（该处改动在执行方的 N4 验证之后，未重跑 pytest；无测试引用该句）。
+**影响面**：world 只动 scenes/pc.py 的 description 字符串（脚本逻辑、检查函数、等待点、pc_definition.py 零改动），prompt/registry/evals/数据集/检索代码零改动，assets/ 零改动；知识目录无 index.json / vectors.jsonl 入库。N4_0 = 3388 / 3 / 0 / 77；N4 = 3392 / 3 / 0 / 77，失败只剩 3 例 `test_eval_service_wiring`。召回核对：M13 seq 301 query 原文下 pc_menu.md 离线排第 1（cross-encoder 3.4438，第 2 名 −0.1695）。评测知识根是运行时从 `REPO_ROOT/memory/knowledge_memory` 复制，故 CP5 必须在含本文件的树里跑。未完成：CP5 真实模型验证未开始。
+
+## 2026-11-05（865）—— pc_task_chain CP3：summarize_task v11 / summarize v9 摘要正负样本判据
+
+**改了什么**：分支 feat/pc-task-chain（基线 37fb987）新增两份摘要规则文本，registry 只切这两项 active。summarize_task v11 在逐键判正/负的判据里加一层：先读本次 task 的终局（“最近判定”的终止类别与判定依据、以及 goal），一个键即使让快照变化，只要把执行带进了随后被整段序列证明是死路的分支，就判负样本并写进 failure_points，critical_decisions 不得把它写成正确决策；goal_done 时也只有真正促成目标的键才算正样本。summarize v9 加一句：task 总结里已列为失败点或教训的动作，不得在局总结里写成“方向正确”或可复用做法。新增 `tests/prompt/test_summarize_task_outcome_rule.py`（5 例），更新 `test_d9_render_goldens.py` 的 summarize_task / summarize 两条渲染快照与旁边注释。
+**为什么这么改**：M13 的摘要把“让快照变了、但把执行带进死路”的键判成正样本，写进 critical_decisions，再被当成正确经验沉淀。根因是旧判据只看前后快照有无变化；CP3 让判断先读终局，再给每一键定性。
+**取舍**：两份只改 prompt.md，assemble.py 与旧版逐字相同；不新增字段、不改输出契约、不动 labels。机械可验的只有输入侧（终局字段确实进了 prompt——`termination`、`judge_reason` 非空才渲染，生产形态两者都有；新判据句在指定位置；除此以外与旧版逐字相等）；摘要产出的质量属 CP5 的真实模型验证。越权守卫只扫 difflib 的新增行。`distillation_examples.NEW_VERSIONS` 的值只当 task 名列表用，不改。
+**影响面**：只动 prompt 层与测试；world、evals、数据集、知识库、config.json 零改动；旧版本目录与其它 task 零改动；assets/ 零改动。N3_0 = 3383 / 3 / 0 / 77；N3 = 3388 / 3 / 0 / 77，失败只剩 3 例 `test_eval_service_wiring`；d9 只更新 summarize_task / summarize 两条（其余七个键未变）。未完成：CP4–CP5 未开始。
+
+## 2026-11-05（864）—— pc_task_chain CP2：decompose v17 / decide_action v19 / judge_success v15 规则文本
+
+**改了什么**：分支 feat/pc-task-chain（基线 8343a27）新增三份规则文本版本，registry 只切这三项 active。decompose v17 把「它能按的键由屏幕上盖着什么决定」改为「键物理上都能按，但谁持有按键由屏幕上盖着什么决定」，新增「对话盖在菜单上」一条（`a`、`b` 推进，方向键与 `start` 此刻不响应，底下菜单等对话结束才重新持有按键），并在「怎么拆」加一条：起步现场是对话覆盖时，第一个相关 task 的 goal 以“先推进对话”开头，不得把残留菜单描述成可直接操作的“顶层菜单”。decide_action v19 在 `▶` 图例补「对话盖着菜单时底层 `▶` 不是当前光标」，在推进原则补「历史里标注“此键前后画面无变化”的键，在同一现场不要再按」。judge_success v15 在「按条件选择证据」的「当前状态」条补归属规则，「顺序、次数和变化」条补「最近几步同一个键被标注无变化时，在 why 里指出没有进展、不能算作推进的证据，并说明需要换做法」。新增 `tests/prompt/test_decision_layers_menu_under_dialog.py`（9 例），更新 `test_d9_render_goldens.py` 的 5 条渲染快照。
+**为什么这么改**：CP1 让「当前现场」如实写明对话持有按键；CP2 让读这份现场的三个角色（执行器、拆解器、判官）的规则文本与之一致，并把 CP1 的“此键前后画面无变化”标注接进决策与判定。judge 的规则按判官真能看到的写（它有历史、没有下一步动作），所以不用“本步建议”这种读不到的概念（spec fa9a3c2 修订；原稿是设计侧的假设错误，执行方据实停下）。
+**取舍**：三份只改 prompt.md，assemble.py 与旧版逐字相同（v17 的 assemble.py 按 ruff format 顺了 v16 里一处未格式化的换行，行为不变）。越权守卫只扫 difflib 的新增/改写行：v16 里 22 处 PC 示例是既有内容，继承不动。`test_memory_tree_render.py` 的 `NEW_VERSIONS` 是 memory-tree 改动的冻结对照而非活动版本表，不 bump。golden/ 无需重生成：只有 retry_prompt 与 takeover 的 `.prompt.txt` 被逐字比对，均未变。
+**影响面**：只动 prompt 层与测试；world、evals、数据集、知识库、config.json 零改动；旧版本目录一字不动；assets/ 零改动。N2_0 = 3374 / 4 / 0 / 77；N2 = 3383 / 3 / 0 / 77，失败只剩 3 例 `test_eval_service_wiring`；`test_d9_render_goldens` 的 judge_run 快照（自 840 起过期）一并更新，该用例转绿，已知基线失败由 4 例降为 3 例。evals 两处只读核对：choose_single_node 的 "decide_action:v18" 是 hyperparameters 标签、judge_single_node/case.json 的 "prompt_version": "v14" 是冻结样本元数据，都不随 registry 切换，未改。未完成：CP3–CP5 未开始。
+
+## 2026-11-05（863）—— pc_task_chain CP1：叠层对话谓词 + task_frame v2 + memory_records v7
+
+**改了什么**：分支 feat/pc-task-chain（基线 56804e8）新增 prompt 层单一定义的谓词 `pokemon_agent/prompt/menu_under_dialog.py`（`overlay == "dialog"` 且 `options` 非空，不新增字段），并走包级导出：`pokemon_agent/prompt/__init__.py` 的 import 与 `__all__` 各加一项，`tests/prompt/test_gateway.py` 的 `__all__` 字面量断言随之加一行。新增 task_frame v2 与 memory_records v7，registry 只切这两项 active。task_frame v2 在谓词为真时插入「对话持有按键：只有 a、b 推进对话；方向键与 start 此刻不响应。」并把 cursor 行改标「底层菜单光标（当前不活动）」，screen 原样保留；谓词为假时与 v1 逐字相同。memory_records v7 在历史里对同一类帧不再输出 option_layout（含「上/下 移动光标」）、options/cursor 改标「底层菜单（当前不活动）」；并标出无效按键：某键前后在位置 / scene / overlay / cursor / dialog_text 上不变时写「此键前后画面无变化」，同键连续写「连续第 N 次」（纯渲染，从相邻记录推出，不读 TaskState）。另加 `scripts/pc_task_chain_scan.py` 与三个测试文件（14 例）。
+**为什么这么改**：M13 的失败主因是「Accessed …」这层挂起对话被渲染成活动菜单——执行器照着 option_layout 按方向键，而 CP0 实测这些键一个都不响应（a、b 同落点推进）。CP1 只修「如实呈现」：当前帧与历史都写明谁持有按键，并把「按了没动」变成可读事实，供 CP2 的规则文本引用。
+**取舍**：谓词只用两个既有字段，不加 Facts 字段（否则按铁律 7 要整库重打）。门禁用集合相等而非包含：M12 6 帧 + M13 18 帧 + 28 个实验存档，谓词命中 24 = R-A 24，零差集（M12 原 15 帧的 trace 已被覆盖，门禁强度比 spec 所写弱，M13 与存档零差集补足）。无效按键只标按键、不标 script；连续计数只在同一 action 相邻时递增；行走撞墙等任何按键无变化都会被标，这是 C4 的通用行为。历史块两行改标后列宽随最长标签变宽，字段与顺序不变。谓词走包级导出：边界检查规则 B 要求包外只能从 `__all__` 取名字，所以导出是必需的（设计侧中途一度误令撤销，已更正）。
+**影响面**：只动 prompt 层与测试；world、evals、数据集、知识库、config.json 零改动，旧版本目录一字不动；assets/ 零改动。`test_d9_render_goldens` 的 decide_action、judge_task 两条哈希随历史标注更新，judge_run 过期快照未动（CP2 处理）。N1_0 = 3360 / 4 / 0 / 77；N1 = 3374 / 4 / 0 / 77，失败集合 = 已知 4 例（3 例 test_eval_service_wiring + test_d9 的 judge_run 过期快照），差集为空。未完成：CP2–CP5 未开始。
+
+## 2026-11-05（862）—— pc_task_chain CP0：PC 叠层对话真机按键矩阵与知识库定位
+
+**改了什么**：分支 feat/pc-task-chain（基线 d65595e）新增 `scripts/pc_task_chain_matrix.py` 与 `docs/pc_task_chain/evidence.md`。矩阵复用 `scripts/cp3_walkthrough.py` 的读档/按键/判定流程，每格 `reset()` 重来，覆盖 S1–S3（含 SOMEONE's PC 的两页）与对照 S4，两个既有存档各 31 格；运行前后校验并还原 `assets/rom.ram`。不改任何生产代码。
+**为什么这么改**：spec 第三节要求先有真机证据再定 C2/C3 的措辞（FM-069 的教训：设计假设只靠静态帧会一路通过验收）。结论：三种挂起帧上 a 与 b 都推进、方向键与 start 全部无响应；S1 → 主菜单 `a,a,b`，S3 → 宝可梦存储菜单 `a,a`。知识库定位：`memory/knowledge_memory/*.md`（14 条，git 跟踪），倒排与向量由 `LocalMemoryStore` 写穿/惰性补算；`scene:pc` 召回不到 PC 知识是没有这份文件，用 seq 301 的 query 原文离线复现 refs 逐项相同。
+**取舍**：判定用停摆键同口径加 scene，另记整屏与实心/空心光标（▼ 闪烁抹掉），并保留 S4 作对照——同一套判定在活动菜单上测得出光标移动，证明挂起帧的“无变化”不是伪影。a 与 b 分开测，因为 C8 与 intent 七.1 都依赖“b 也推进”。补一份 PC 知识后的召回实验只写进 evidence 作提示，不作为 CP4 决定。
+**影响面**：只新增两个文件；`pokemon_agent/`、`tests/`、`evals/`、`experiment/`、prompt、知识库、`config.json` 零改动；`assets/` 零改动（`rom.ram` 由 9186d49e… 经模拟器改写后还原）。N0 = 3360 / 4 / 0 / 77，4 例与基线一致（3 例 `test_eval_service_wiring` + `test_d9_render_goldens` 的 judge_run 过期快照）。未完成：spec 第三节 S3 文案需改为两页（第一页 `Accessed someone's PC.`）；S4 的 `up` 不环绕，引用“方向键有响应”时以 `down` 为准；intent 第二.5（`pc_*` 脚本说明）不在 CP0 范围、未验。
+
 ## 2026-11-05 —— 新增 FM-070：同状态无进展后仍重复方向键
 **改了什么**：新增 FM-070，记录 M13 中 PC 对话覆盖菜单时模型连续五次选择无进展 `up` 的真实 trace 证据；同步 INDEX、TAXONOMY、FM-068 与修正台账。
 **为什么这么改**：M13 重试显示 overlay 已正确识别为 `dialog`，方向键属于合法动作；未解决的问题是模型收到状态不变的反馈后仍重复相同动作，不能误归因为动作空间错误。
@@ -9,6 +51,7 @@
 **为什么这么改**：M12 冻结目标只要求终局退出战斗、PC 与命名界面，没有要求关闭队伍菜单；旧判据把额外的行走场景要求当成目标条件，误判已完成样本。
 **取舍**：允许其它非战斗、非 PC、非命名场景作为终局；保留目标明确要求离开的界面限制。
 **影响面**：中期组合机械评分及其测试；不改冻结样本、目标、prompt 或运行 trace。
+
 
 ## 2026-11-05 —— 单节点样本 spec 标记为已实现
 **改了什么**：`docs/single_node_samples/spec.md` 状态由“待实现”改为已合入 main（860、861，合并提交 `2f4eadd`），并注明未做真实模型对照。

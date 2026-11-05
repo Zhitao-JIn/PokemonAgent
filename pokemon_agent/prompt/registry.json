@@ -1,7 +1,7 @@
 {
   "tasks": {
     "memory_records": {
-      "active": "v6"
+      "active": "v7"
     },
     "memory_tree": {
       "active": "v1"
@@ -10,10 +10,10 @@
       "active": "v4"
     },
     "summarize": {
-      "active": "v8"
+      "active": "v9"
     },
     "summarize_task": {
-      "active": "v10"
+      "active": "v11"
     },
     "summarize_run": {
       "active": "v7"
@@ -49,22 +49,22 @@
       "active": "v1"
     },
     "judge_success": {
-      "active": "v14"
+      "active": "v15"
     },
     "decompose": {
-      "active": "v16"
+      "active": "v17"
     },
     "run_plan": {
       "active": "v11"
     },
     "decide_action": {
-      "active": "v18"
+      "active": "v19"
     },
     "output_retry": {
       "active": "v1"
     },
     "task_frame": {
-      "active": "v1"
+      "active": "v2"
     },
     "script_signature": {
       "active": "v3"
