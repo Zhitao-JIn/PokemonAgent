@@ -3,6 +3,7 @@
 **改了什么**：分支 feat/pc-task-chain（基线 b4cbbe3）新增 `scripts/pc_task_chain_metrics.py`（只读 trace 算指标 (a)(b)(c)，并从 .eval 的 e2e_scorer metadata 取 (d)），`docs/pc_task_chain/evidence.md` 追加第七节。运行侧：`.tmp/pc_task_chain_cp5/m13` 下三次 time（run 目录 mid_pc_change_box_withdraw_lead#t1..#t3），eval log `2026-11-05T23-03-38-00-00_agent-goal-run_8r8cQzVbLCa3HRiLmqpFSV.eval`（sha 6e88f354…）。配置：config.json 92960a7a…、run 覆盖 8328b2c5…（与 baseline 逐字相同），trace local，times-parallelism 1，实际模型全是 deepseek-flash。
 **为什么这么改**：spec 第五节的真实模型验证要有可比对象。指标脚本把“读到多少算多少”变成可复现的机械计算；baseline（m13_retry）重算得 (a)=5、(b)=5（task1 两次、task2 三次）、(c)=0/3，设计侧独立复算一致。
 **取舍**：只跑 M13、不跑 M12（M12 降为可选旁证，spec 修订 90071e6）；不重试、不挑选 time，三次全部报告。第一次启动因护栏里用裸 python 解析到系统 3.12，报 ModuleNotFoundError：0 次模型调用、0 条 trace、余额未变，改 venv 绝对解释器后重跑，评测参数未改（设计侧确认此为启动器问题，不属于“重试取最好”）。
+**合并**：862–867 于 2026-11-06 以合并提交 `23fc9ed` 合入 main（分支 feat/pc-task-chain，终点 `d2fe9db`）；合并时 CHANGELOG 顶部与同日 FM-070、M12 终局判据两条条目并存，已保留两边。
 **影响面**：只新增一个只读脚本、追加一节 evidence；代码/配置/prompt/知识/数据集零改动，assets/ 零改动。结果：三次机械 pass（goal_done、run_status ok、无 redline），(a)=0（baseline 5）、(b)=0（baseline 5）、(c)=4/7 task 用了 pc_*（baseline 0/3）、(d)=3/3 pass（baseline unjudgeable）。花费：余额 16.49→16.05 元（¥0.44，未触发 5 元上限），按价格表估算 ¥1.53。**验证范围的限制（设计侧验收时核出）**：三次运行里模型都靠 pc_* 脚本进 PC，**没有一次出现 `Accessed …` 感知帧**，所以 C2/C3/C4（叠层对话渲染与无效按键标注）、C5 里的对话归属规则、C7 的摘要判据在真实模型下**没有被触发**，其效果只有机械测试支撑；PC 知识 pc_menu.md 只在 t2 被召回（2 次），t1、t3 没召回它也通过，三次的改善主要来自 pc_* 脚本描述（C9）与规划。样本量 n=3，三次路径相似。未完成：M12 旁证未跑；叠层对话路径未在真实模型下验证。
 
 ## 2026-11-05（866）—— pc_task_chain CP4：PC 领域知识与 pc_* 脚本说明
