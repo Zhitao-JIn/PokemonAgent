@@ -1,3 +1,9 @@
+## 2026-11-05（856）—— PC 脚本入口清理：只清认得出的叠层对话
+**改了什么**：`pc_steps._clear_leftover_dialog()` 在 `_open()` 的 `choose()` 之前跑：`dialog_over_menu` 为真时按 A（最多 `ADVANCE_LIMIT=30`），画面本来干净时一键不按；入口若有对话但 `dialog_over_menu` 为假（认不出的界面），不按键直接 `Abort`。`Abort` 消息统一追加 `scene / overlay / dialog / options / cursor`。新增 `tests/_doubles/pc_dialog_console.py`（按键驱动的帧序列控制台，只有 `a` 推进帧）与 `tests/world/scripts/test_pc_dialog_flow.py`（5 例）。
+**为什么这么改**：M12 第二个 task 开头残留的 “Accessed …” 盖着主菜单时，`choose()` 先按方向键会被对话吞掉。CP0 实测 `_back_to` / `_list_open` / `_open` 的谓词、换箱 `idle_until`、存取收尾都不需要改，所以脚本侧只补入口清理，其余行为用冻结帧测试钉住防回归。
+**取舍**：只清 `dialog_over_menu` 为真的对话，不按“有对话就按 A”；认不出的界面直接失败并带状态，不替模型选掉一项；清理有界（30 次 A），不会无限循环。入口前置检查是 spec 字面 lambda 之外加的一步（spec 已据此补记）：副作用是上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本报“未知界面”，而不是在子菜单上按 A 选错项。测试直接调用 `_open` / `_clear_leftover_dialog` / `_back_to`，与 AGENTS.md“不测私有函数”有出入，因为这些谓词没有更小的公开入口，已知并接受。
+**影响面**：只动 `pc_steps.py` 与新增测试；`_open` 的等待谓词、`pc.py`、`screen_text.py` 未改。全量 3309 例 5 例失败（3 例 safe-delete 环境项 + 2 例 main 基线：`test_d9_render_goldens`、`test_bounce_rejected_outside_grass`），无新增失败。验收：设计侧已逐文件对 CP1 基线核对 diff，与汇报一致。
+
 ## 2026-11-05（855）—— PC 叠层对话识别：主菜单与休眠菜单交出按键
 **改了什么**：`ScreenText` 新增 `dialog_over_menu`（`read_screen_text()` 按两条单帧结构判据计算：R-A 主菜单——底部有对话框、实心 `▶` 仍在、`options` 含 `LOG OFF` 且含至少一项以 `PC` 结尾的选项；R-B 休眠菜单——没有实心 `▶`、屏上有空心 `▷`）；`overlay_of()` 先判这一位，为真即 `DIALOG`。新增 `tests/world/test_pc_dialog_overlay.py`（13 张冻结帧 + perception），更新 world SPEC 的叠加层段；同分支 CP0/CP1 另含取证文档 `evidence.md`、取帧脚本 `scripts/pc_modal_probe.py` 与冻结帧 `tests/_doubles/pc_modal_frames.py`。
 **为什么这么改**：M12 的 “Accessed …” 盖在 PC 主菜单上时，`overlay_of` 先看光标判成 `choice`，模型按方向键空转（FM-068）。`strict_dialog` 要求无光标且屏上只有一个框，无法表达“底层菜单还在、上层对话接管”；又不能放宽它（`scene.py` / `interruptions.py` 在用，且有测试钉着）。
