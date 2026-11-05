@@ -15,7 +15,7 @@
 | 换箱 `idle_until` 会空等到超时 | **未复现**：存完档直接回比尔菜单，没有等 A 的提示 | 不改，不进清单 |
 | `_open()` 被底层选项满足 | 不成立（早已核对） | 不改谓词 |
 | 脚本今天能走通 | 靠 `wait_for` 默认 `advance`（无 `▶`、无数量框就按 A）清掉结果对话 | 保持，测试钉住 |
-| 脚本入口默认菜单可操作 | **不成立**：对话盖着主菜单时 `choose()` 的方向键被吞 | 加入口清理（第 3 节），这是脚本侧唯一需要新增的行为 |
+| 脚本入口默认菜单可操作 | **不成立**：对话盖着主菜单时 `choose()` 的方向键被吞 | 脚本入口要处理“挂起的 PC 选择”（第 3 节）。**CP2 的“先按 A 清到干净再 `choose`”被 CP3 真机回放证明是错的**：见第 3 节 |
 | `▼` 可作单帧判据 | **不成立**：96 帧里只亮 58 帧（60.4%），最长盲窗 43 帧 | 判据不使用 `▼` |
 | `ScreenText` 会落盘 | 不进 trace；仅 `evals/decode/solver.py` 写进解码产物，铁律 7 的条件未触发 | 新字段可给默认值 |
 | 基础方向键在所有 overlay 开放 | 成立（world SPEC），`OVERLAY_ACTIONS[DIALOG]==("a",)` 只是非接管基础集合 | 不动 |
@@ -59,16 +59,32 @@ CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成
 | G7 | 凡满足“有对话框 + 实心光标 + R-A 的 `options` 条件”的帧，输入都确实在对话上 | **已发现反例并收紧**：字面“含 `LOG OFF`”会误判 `pc_item_menu`、M12 seq 95/236；收紧后 13 张冻结帧只有 `pc_accessed_item_storage` 命中，trace 其余 15 个候选全是 “Accessed …”（见分支 evidence.md，`054f5d5`）。CP1 实现后复核仍须成立 |
 | G8 | 13 张冻结帧中，除 `pc_accessed_item_storage`（及 G6 通过时的 `bill_deposit_result`、`pc_change_box_notice`）外，其余判定与现状一致 | 判据收紧 |
 
-## 3. PC 脚本（相对初稿大幅收窄）
+## 3. PC 脚本
 
-唯一新增行为：**入口清理**。
+### 3.1 “Accessed …” 不是残留，是挂起的选择
 
-- `pc_steps._clear_leftover_dialog(run)`：`run.wait_for(lambda t: not t.dialog_over_menu, expect="PC 残留对话清除", advance=lambda t: t.dialog_over_menu)`。画面一开始就干净时一键不按；只在 `dialog_over_menu` 为真时按 A；有界（`wait_for` 的 `ADVANCE_LIMIT=30`）；未知界面时 `advance` 为假，直接 `Abort`。
-- **入口前置检查（CP2 实现时发现并认可，2026-11-05）**：上面的 lambda 在“入口是认不出的对话”时 `ok` 恒真，`wait_for` 会直接成功，随后 `choose()` 会按 A 选掉一项。所以 `wait_for` 之前加一道检查：`dialog_text` 非空且 `dialog_over_menu` 为假（例如入口停在物品菜单、比尔菜单）→ 不按键，直接 `Abort(UNEXPECTED_SCREEN)` 并带状态。副作用：上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本报“未知界面”，而不是像以前那样在子菜单上按 A 选错项，这是更安全的行为。
-- 在 `_open()` 里、`choose()` 之前调用。道具、宝可梦、换箱三条路径都经 `_open()`，不逐个改。
-- 失败消息：给 `_clear_leftover_dialog` 包一层，`Abort` 时追加 `scene / overlay / dialog / options / cursor`；不改全局 `screen_steps.brief`。
+CP3 真机回放（`evidence.md` 第 14 节）证明：主菜单上出现 “Accessed …” 时，玩家**已经选中了某一台 PC**，主菜单的实心光标停在被选中的那一项上；再按一次 A 就是**确认进入那台 PC 的子菜单**，不只是关掉提示。所以入口遇到 R-A 帧时不能“先清到干净再重新选择”：那一个 A 已经替人做了选择，随后 `choose(options[which])` 会在子菜单上按错项（回放里 `withdraw_item` / `deposit_item` 因此从 `main` 的 ok 退化成 aborted）。CP2 的 `_clear_leftover_dialog` 因此作废。
 
-不改：`_back_to`、`_list_open`、`_open` 的谓词、换箱的 `idle_until`、`_move_mon`、`_move_items`、`_execute_log_off`（已合入 `4053d89` 的等待保持）。它们的行为由第 6 节的冻结帧测试钉住，防回归。
+### 3.2 `_open()` 的入口规则
+
+`_open(run, which, menu)` 读入口帧后：
+
+1. **`dialog_over_menu` 为真（挂起的 PC 选择）**：
+   - 主菜单实心光标所在项 `text.cursor` 等于本脚本要开的那台 `text.options[which]` → 匹配：**跳过 `choose()`**，直接进入下面的 `wait_for(menu[0] in options)`。其 `advance`（`dialog_text` 非空且 `menu[0]` 不在 `options`）会按 A 推进 “Accessed …” 到子菜单。
+   - 光标在别的项 → 不匹配：**一键不按**，`Abort(UNEXPECTED_SCREEN)`，消息带“挂起的是 `<cursor>`，本脚本要开的是 `<options[which]>`”以及 `scene / overlay / dialog / options / cursor`。
+   - 不是 R-A 帧（R-B 休眠菜单等）：同样一键不按，`Abort`。
+2. **`dialog_over_menu` 为假但 `dialog_text` 非空**（认不出的对话，例如入口停在物品菜单、比尔菜单）：一键不按，`Abort`（CP2 的前置检查，保留）。
+3. **干净的主菜单**：`choose(options[which])`，再 `wait_for`，与 `main` 一致。
+
+删除 `_clear_leftover_dialog`。`Abort` 的状态串由 `_screen_state` 提供，保留。
+
+### 3.3 不改
+
+`_back_to`、`_list_open`、`_open` 的 `wait_for` 谓词与 `advance`、换箱 `idle_until`、`_move_mon`、`_move_items`、`_execute_log_off`（`4053d89`）、`pc.py`、`screen_text.py`。
+
+### 3.4 失败语义
+
+不改 `ScriptReason`；不新增重试，不改预算。
 
 ## 4. 受影响的调用者清单
 
@@ -83,7 +99,11 @@ CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成
 2. `pc_main_menu_clean`、`pc_item_menu`、`bill_menu`、`pc_item_list`、`bill_party_list`、`bill_box_list`、`pc_quantity_box`、`pc_change_box_yes_no`、`mart_buy_menu`、`battle_menu`：保持 `CHOICE`。
 3. G6 通过时，`bill_deposit_result`、`pc_change_box_notice`：`DIALOG`；G6 不通过则保持 `none`，并在 CHANGELOG 里写明残余。
 4. `OVERLAY_ACTIONS[DIALOG]==("a",)` 与基础方向键开放不变。
-5. 脚本：入口遇残留 “Accessed …” 时只按 A 清到干净再 `choose`；干净入口一键不多按；未知对话不按 A 并带状态 `Abort`。
+5. 脚本入口（真机回放对照 `main`）：
+   - 挂起 “Accessed POKéMON Storage System.” + `deposit_pokemon`、挂起 “Accessed Item Storage System.” + `withdraw_item` / `deposit_item`：与 `main` 一样 ok，步数不多于 `main`。
+   - 挂起 “Accessed Item Storage System.” + `deposit_pokemon`（挂起的不是本脚本要的那台）：**一键不按**、立即 aborted，消息写明挂起项与期望项；比 `main` 的 120 步空转更好。
+   - 干净入口、未知对话：行为同前。
+   - 11 条 v1 `pc_*` 用例与 `main` 完全一致，且不再多出 `key=""` 的清理记录。
 6. 回归钉：`_back_to("DEPOSIT PKMN")` 在 `bill_deposit_result` 上为假、在 `bill_menu` 上为真。
 
 ## 6. 测试
@@ -103,11 +123,14 @@ CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成
 
 **脚本**（`tests/world/scripts/test_pc_dialog_flow.py`，替身放 `tests/_doubles/`，按键驱动的帧序列控制台：收到 `a` 才推进下一帧，记录按键；构造方式先读 `test_scripts_interact.py`、`test_screen_wait.py`）：
 
-- `test_a_leftover_message_is_cleared_before_the_first_choice`
-- `test_a_clean_entry_presses_no_extra_a`
+- `test_a_pending_accessed_message_for_the_wanted_pc_is_pushed_without_reselecting`（挂起项 == `options[which]`：只按 A，不重选；落在目标子菜单）
+- `test_a_pending_accessed_message_for_another_pc_aborts_without_pressing_any_key`（挂起项 != `options[which]`：`keys == []`，消息含挂起项与期望项）
+- `test_a_clean_main_menu_entry_chooses_then_pushes_the_message`（`keys == ["a", "a"]`）
 - `test_an_unknown_dialog_over_the_menu_aborts_without_pressing_a`
-- `test_a_message_that_never_clears_aborts_with_the_screen_state_in_the_reason`
-- `test_back_to_is_false_under_the_stored_message_and_true_on_the_live_menu`
+- `test_a_message_that_never_clears_aborts_with_the_screen_state_in_the_reason`（正好 30 次 A）
+- `test_back_to_is_false_under_the_stored_message_and_true_on_the_live_menu`（保留）
+
+需要补一张冻结帧 `pc_accessed_pokemon_storage`（“Accessed POKéMON Storage System.” 盖在主菜单上，光标在 `SOMEONE's PC`），用 `scripts/pc_modal_probe.py` 取帧，加进 `tests/_doubles/pc_modal_frames.py`。
 
 数字只取 JUnit XML 的 `<testsuite>`；Windows 项目 venv 里跑。
 
@@ -117,8 +140,10 @@ CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成
 |---|---|---|
 | CP0 | 已完成（`aadeee1`） | — |
 | CP1 | G6–G8 审计 → decode + perception | `pokemon_agent/world/screen_text.py`、`world/interface/domain/screen_text.py`、`world/task_perception.py`（如需）、decode / perception 测试、`docs/spec/world/SPEC.md` 的 overlay 段（第 216–217 行一带）、`docs/pc_modal_dialog/evidence.md` 追加 G6–G8 |
-| CP2 | 入口清理 + 脚本测试 | `scenes/pc_steps.py`、`tests/world/scripts/test_pc_dialog_flow.py`、`tests/_doubles/` 新替身 |
-| CP3 | 收口 | 全量相关测试、ruff、`git diff --check`；CHANGELOG 条目文本；`CORRECTIONS.md` 追加 FM-068 修正记录；FM-068 状态更新 |
+| CP2（856，已作废重做） | 入口清理 + 脚本测试：CP3 回放证明方案错误 | — |
+| CP2′（858） | 按第 3 节重做入口规则；补冻结帧；复跑真机回放 | `scenes/pc_steps.py`、`tests/world/scripts/test_pc_dialog_flow.py`、`tests/_doubles/pc_dialog_console.py`、`tests/_doubles/pc_modal_frames.py`、`docs/pc_modal_dialog/evidence.md`（追加）、`scripts/cp3_pc_replay.py`（如需） |
+| CP3（857，已完成审计） | 误判扫描与走查通过；回放发现 CP2 错误 | `evidence.md`、`scripts/cp3_*.py`（已提交） |
+| CP4（859） | 收口 | 全量相关测试、ruff、`git diff --check`；CHANGELOG 条目文本；`CORRECTIONS.md` 追加 FM-068 修正记录；FM-068 状态更新 |
 
 顺序执行，不并行。**不修** `test_bounce_rejected_outside_grass`；JUnit 汇报里把它列为基线已有失败，与 CP 无关。
 
