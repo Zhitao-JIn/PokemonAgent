@@ -1,3 +1,9 @@
+## 2026-11-05 —— 单节点样本 spec 标记为已实现
+**改了什么**：`docs/single_node_samples/spec.md` 状态由“待实现”改为已合入 main（860、861，合并提交 `2f4eadd`），并注明未做真实模型对照。
+**为什么这么改**：两个检查点已验收并合入，文档状态应与代码一致。
+**取舍**：不改 spec 正文；判据是否合适要等真实模型对照后再评估。
+**影响面**：仅文档。
+
 ## 2026-11-05（861）—— obstacle 单节点补 DeepEval runner 与 case 加载
 **改了什么**：新增 `evals/obstacle_single_node/cases.py`（读 `case.json` 与 `cases/*.json`，统一成 `ObstacleCase`：pallet 两份 prompt、无图；poison 单份 prompt 加 data URI 图片，型号取 `source.model`）、`__init__.py`、`__main__.py`（入口 `python -m evals.obstacle_single_node`，参数 `--case/--arm/--model/--repeat/--thinking/--thinking-model/--output`）；单次调用走 `single_link_brain("text", model, thinking=…).chooser._brain.choose(prompt, keys, images, scripts)`，`AttemptFailed` 记成错误样本后继续；用例名 `{case_id}__{arm}__{model}__{attempt}`，指标复用 860 的 `ExpectedAction`。`SPEC.md` 改写为 runner 用法与参数表、三个样本的判据表、`evaluation_contract` 的处理，`run.py` 标为 legacy 并保留；新增两个测试文件覆盖 spec 第 6 节测试 6、7。
 **为什么这么改**：三个 obstacle 样本此前只有 legacy `run.py`（只跑 pallet、不走 DeepEval），两个 poison 样本没有 runner；860 补了判据与评分器，但没有地方按样本 / 处理组 / 型号重复执行。
