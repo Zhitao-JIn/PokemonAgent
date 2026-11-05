@@ -2,7 +2,7 @@
 
 - 日期：2026-11-05；**同日按 CP0 取证改写**（初稿的 R2 判据被实测推翻）
 - 依据：[`intent.md`](intent.md)、[FM-068](../failure_modes/FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)、CP0 取证 `docs/pc_modal_dialog/evidence.md`（在分支 `feat/pc-modal-dialog`，提交 `aadeee1`）
-- 状态：CP0 完成；**裁决走法 C**（不推进帧、不动 RAM，只用结构证据）；CP1 起实施
+- 状态：CP0 完成；**裁决走法 C**（不推进帧、不动 RAM，只用结构证据）；CP1 的 G6–G8 审计完成（`054f5d5`），R-A 已按 G7 反例收紧，待实施
 
 ## 1. 现状核对（以 CP0 实测为准）
 
@@ -42,7 +42,7 @@
 
 先算前置：底部对话框画着（`tiles[12][0]==┌`），无数量框，不是图鉴页。在此之上，满足任一条即为真：
 
-- **R-A，主菜单族**：有实心光标，且 `options` 含 `LOG OFF`（PC 主菜单）。依据：主菜单稳定无消息时底部**没有**对话框（G2 实测 `pc_main_menu_clean`），所以主菜单上方出现对话框就是消息在等 A。其余各级 PC 菜单稳定时本来就带框，故不纳入。
+- **R-A，主菜单族**（2026-11-05 按 CP1 的 G7 反例收紧）：有实心光标，且 `options` 同时满足 (1) 含 `LOG OFF`，(2) 含至少一项以 `PC` 结尾的选项（`BILL's PC`、`RED's PC`、`SOMEONE's PC`、`PROF.OAK's PC` 之类）。依据：主菜单稳定无消息时底部**没有**对话框（G2 实测 `pc_main_menu_clean`），所以主菜单上方出现对话框就是消息在等 A。其余各级 PC 菜单稳定时本来就带框，故不纳入。**`LOG OFF` 单独不够**：`ITEM_MENU` 的第 4 项也是 `LOG OFF`，该帧菜单持有输入（实测 `down` 能移动光标），含 `LOG OFF` 不等于是主菜单。条件 (2) 是主菜单独有的正向特征，不依赖物品菜单的选项名。若 (2) 在任一冻结帧或 trace 候选上与 CP1 审计结果不符，退回“含 `LOG OFF` 且不含 `WITHDRAW ITEM` / `DEPOSIT ITEM` / `TOSS ITEM`”的排除式，并在汇报里写明。
 - **R-B，休眠菜单**：**没有**实心光标，屏上有空心 `▷`。依据：游戏把失去输入的菜单光标画成空心 `▷`（`scene.at_start` 已依赖同一事实），而结果/换箱提示帧在 CP0 里稳定呈现这一特征（20–135 帧不变）。**须过 G6，否则丢弃 R-B**，这些帧保持现状 `none`。
 
 对话框消失后前置条件为假，下一帧自然回到 `CHOICE`。
@@ -55,8 +55,8 @@ CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成
 
 | 闸门 | 要确认的事实 | 不成立时 |
 |---|---|---|
-| G6 | 在全部冻结帧、M12 trace 的 `sense_frame` 事件、`experiment/experiment_states` 里，凡满足“有对话框 + 无实心光标 + 有 `▷` + 无数量框”的帧，输入都确实在对话上 | 出现反例 → 丢弃 R-B，只做 R-A |
-| G7 | 凡满足“有对话框 + 实心光标 + `options` 含 `LOG OFF`”的帧，输入都确实在对话上 | 出现反例 → 收紧 R-A（报告反例） |
+| G6（**已通过**：R-B 可用，13 帧里 2 个、trace 里 1 个候选，无反例） | 在全部冻结帧、M12 trace 的 `sense_frame` 事件、`experiment/experiment_states` 里，凡满足“有对话框 + 无实心光标 + 有 `▷` + 无数量框”的帧，输入都确实在对话上 | 出现反例 → 丢弃 R-B，只做 R-A |
+| G7 | 凡满足“有对话框 + 实心光标 + R-A 的 `options` 条件”的帧，输入都确实在对话上 | **已发现反例并收紧**：字面“含 `LOG OFF`”会误判 `pc_item_menu`、M12 seq 95/236；收紧后 13 张冻结帧只有 `pc_accessed_item_storage` 命中，trace 其余 15 个候选全是 “Accessed …”（见分支 evidence.md，`054f5d5`）。CP1 实现后复核仍须成立 |
 | G8 | 13 张冻结帧中，除 `pc_accessed_item_storage`（及 G6 通过时的 `bill_deposit_result`、`pc_change_box_notice`）外，其余判定与现状一致 | 判据收紧 |
 
 ## 3. PC 脚本（相对初稿大幅收窄）
