@@ -1,3 +1,9 @@
+## 2026-11-05（858）—— PC 脚本入口沿用挂起的 PC 选择，不再按 A 清对话
+**改了什么**：删除 `pc_steps._clear_leftover_dialog`；`_open()` 读入口帧：`dialog_over_menu` 为真时，只有主菜单光标项等于 `options[which]` 才跳过 `choose()`、由既有 `wait_for` 的 `advance` 推进；挂起项不符、休眠菜单、认不出的对话都不按键，直接 `Abort(UNEXPECTED_SCREEN)` 并带 `scene / overlay / dialog / options / cursor`。新增冻结帧 `pc_accessed_pokemon_storage`，重写 6 条脚本测试。
+**为什么这么改**：CP3 真机回放证明 “Accessed …” 不是残留提示，而是已经选中某台 PC 的确认页——按 A 会提交这个选择、进入它的子菜单。856 的“先清到干净再重选”因此会在子菜单上选错项，回放里 `withdraw_item` / `deposit_item` 从 main 的 ok 退化为 aborted。
+**取舍**：只接受“挂起的就是本脚本要开的那台”；不匹配时立刻失败并说明两个名字，不替人改选，也不尝试按 B 退回主菜单。`wait_for` 的谓词与 `advance`、`_back_to`、`_list_open`、`idle_until`、`pc.py`、`screen_text.py` 均未改。
+**影响面**：只动 PC 脚本入口与脚本测试。11 条 v1 `pc_*` 用例与 main 完全一致（步数/按键数相同，且不再多 `key=""` 记录）；三个挂起项匹配的残留场景与 main 同步数同按键；挂起项不匹配时 0 键立即失败（main 是 120 次空转）。`tests/world` 343 例 1 例基线失败（`test_bounce_rejected_outside_grass`），无新增失败。
+
 ## 2026-11-05 —— 新增 FM-069 并起草错误模式统一分类
 **改了什么**：新增 `FM-069`（CP2 入口清理把挂起的 PC 选择当残留清除，真机回放比 main 差；含设计—验收流程教训）；`FM-068` 状态与补充更新；`INDEX.md` 加 FM-069 行、模式数改为 69、链接分类草案；`CORRECTIONS.md` 追加 FM-068/069 记录；新增 `docs/failure_modes/TAXONOMY.md`：10 个大类、69 个模式各有主分类，22 个带次分类，另列待裁决归属。
 **为什么这么改**：错误模式已有 69 个，各文件的“分类”是自由写法（约 50 种），无法统计和比较；FM-069 是同一任务里设计与验收没拦住、靠真机回放才发现的错误，需要记下机制和流程教训。
@@ -15,6 +21,18 @@
 **为什么这么改**：spec 里的 `ok = not dialog_over_menu` 在“认不出的对话”上恒真，`wait_for` 直接成功，随后 `choose()` 会按 A 选掉一项；实现者发现并补了检查，spec 以此为准。
 **取舍**：认可这一步。代价是上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本会报“未知界面”，而不是在子菜单上按 A 选错项。
 **影响面**：仅文档。
+
+## 2026-11-05（856，已被 858 取代）—— PC 脚本入口清理：只清认得出的叠层对话
+**改了什么**：`pc_steps._clear_leftover_dialog()` 在 `_open()` 的 `choose()` 之前跑：`dialog_over_menu` 为真时按 A（最多 `ADVANCE_LIMIT=30`），画面本来干净时一键不按；入口若有对话但 `dialog_over_menu` 为假（认不出的界面），不按键直接 `Abort`。`Abort` 消息统一追加 `scene / overlay / dialog / options / cursor`。新增 `tests/_doubles/pc_dialog_console.py`（按键驱动的帧序列控制台，只有 `a` 推进帧）与 `tests/world/scripts/test_pc_dialog_flow.py`（5 例）。
+**为什么这么改**：M12 第二个 task 开头残留的 “Accessed …” 盖着主菜单时，`choose()` 先按方向键会被对话吞掉。CP0 实测 `_back_to` / `_list_open` / `_open` 的谓词、换箱 `idle_until`、存取收尾都不需要改，所以脚本侧只补入口清理，其余行为用冻结帧测试钉住防回归。
+**取舍**：只清 `dialog_over_menu` 为真的对话，不按“有对话就按 A”；认不出的界面直接失败并带状态，不替模型选掉一项；清理有界（30 次 A），不会无限循环。入口前置检查是 spec 字面 lambda 之外加的一步（spec 已据此补记）：副作用是上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本报“未知界面”，而不是在子菜单上按 A 选错项。测试直接调用 `_open` / `_clear_leftover_dialog` / `_back_to`，与 AGENTS.md“不测私有函数”有出入，因为这些谓词没有更小的公开入口，已知并接受。
+**影响面**：只动 `pc_steps.py` 与新增测试；`_open` 的等待谓词、`pc.py`、`screen_text.py` 未改。全量 3309 例 5 例失败（3 例 safe-delete 环境项 + 2 例 main 基线：`test_d9_render_goldens`、`test_bounce_rejected_outside_grass`），无新增失败。验收：设计侧已逐文件对 CP1 基线核对 diff，与汇报一致。
+
+## 2026-11-05（855）—— PC 叠层对话识别：主菜单与休眠菜单交出按键
+**改了什么**：`ScreenText` 新增 `dialog_over_menu`（`read_screen_text()` 按两条单帧结构判据计算：R-A 主菜单——底部有对话框、实心 `▶` 仍在、`options` 含 `LOG OFF` 且含至少一项以 `PC` 结尾的选项；R-B 休眠菜单——没有实心 `▶`、屏上有空心 `▷`）；`overlay_of()` 先判这一位，为真即 `DIALOG`。新增 `tests/world/test_pc_dialog_overlay.py`（13 张冻结帧 + perception），更新 world SPEC 的叠加层段；同分支 CP0/CP1 另含取证文档 `evidence.md`、取帧脚本 `scripts/pc_modal_probe.py` 与冻结帧 `tests/_doubles/pc_modal_frames.py`。
+**为什么这么改**：M12 的 “Accessed …” 盖在 PC 主菜单上时，`overlay_of` 先看光标判成 `choice`，模型按方向键空转（FM-068）。`strict_dialog` 要求无光标且屏上只有一个框，无法表达“底层菜单还在、上层对话接管”；又不能放宽它（`scene.py` / `interruptions.py` 在用，且有测试钉着）。
+**取舍**：判据只用结构，不用推进箭头（实测只有 60.4% 的帧可见）、不匹配台词、不推进模拟器帧、不新增 RAM 地址。`LOG OFF` 单独不够——物品菜单的第四项也是它，所以 R-A 还要求同屏出现以 `PC` 结尾的选项；非 PC 的叠层（商店寒暄、YES/NO、数量框、队伍选择）保持 `CHOICE`。存/取结果与换箱提示靠 R-B 归为 `DIALOG`，`_back_to` 等脚本谓词不受影响。R-B 只在 13 张冻结帧、M12 trace 的 38 条 `sense_frame`、28 个钉死存档上审计过，没有覆盖到的界面（如战斗中的空心光标）按“休眠菜单”处理的风险未穷尽，由 CP3 的真实帧复核兜底。
+**影响面**：只影响叠层帧的 overlay 与 `ScreenText` 序列化（解码产物多一个字段，默认 False）；`strict_dialog`、`OVERLAY_ACTIONS`、基础方向键开放均未改。定向 781 例 2 例基线失败，全量 3304 例 5 例失败（3 例 safe-delete 环境项、2 例 main 基线：`test_bounce_rejected_outside_grass`、`test_d9_render_goldens`），无新增失败。验收：设计侧已逐文件对 `main` 核对 diff，与汇报一致。
 
 ## 2026-11-05 —— 按 CP1 审计收紧 PC 主菜单判据 R-A
 **改了什么**：`spec.md` 的 R-A 从“含 `LOG OFF`”改为“含 `LOG OFF` 且含以 `PC` 结尾的选项”，并写明退回的排除式；G6 标为已通过、G7 记录反例与收紧结果。

@@ -13,7 +13,9 @@ W_IS_IN_BATTLE = 0xD057
 
 
 def overlay_of(text: ScreenText) -> Facts.Overlay:
-    """按键控制模式：光标、数量框或完整价格列表为 CHOICE，严格对话为 DIALOG。"""
+    """按键控制模式：盖在菜单上的对话与严格对话为 DIALOG，光标、数量框或完整价格列表为 CHOICE。"""
+    if text.dialog_over_menu:
+        return Facts.Overlay.DIALOG
     if text.has_cursor or text.quantity_box or (text.options and any(text.option_details)):
         return Facts.Overlay.CHOICE
     if text.strict_dialog:
@@ -24,6 +26,8 @@ def overlay_of(text: ScreenText) -> Facts.Overlay:
 """战斗标志：0 = 不在战斗；1 = 野生战；2 = 训练师战。"""
 
 CURSOR = 0xED
+HOLLOW_CURSOR = 0xEC
+"""实心光标 `▶` 与空心光标 `▷`：菜单把输入让给盖在上面的对话框时，游戏把光标画成空心。"""
 BOX_TOP_LEFT, BOX_HORIZONTAL, BOX_TOP_RIGHT = 0x79, 0x7A, 0x7B
 BOX_VERTICAL, BOX_BOTTOM_LEFT, BOX_BOTTOM_RIGHT = 0x7C, 0x7D, 0x7E
 _BORDERS = {
@@ -121,13 +125,22 @@ def read_screen_text(mem: Memory) -> ScreenText:
     if dex is not None:
         dialog = dex  # 图鉴说明按对话处理（用户 1007 裁决）
     dialog_box = tiles[DIALOG_TOP][0] == BOX_TOP_LEFT or dex is not None
+    options = [item for row in menu.grid for item in row]
     return ScreenText(
         dialog_text=dialog,
         has_cursor=has_cursor,
         quantity_box=quantity,
         strict_dialog=dialog_box and not has_cursor and not quantity and _only_dialog_box(tiles),
+        dialog_over_menu=_dialog_over_menu(
+            tiles,
+            options,
+            has_cursor=has_cursor,
+            has_hollow=any(HOLLOW_CURSOR in row for row in tiles),
+            quantity=quantity,
+            dex_page=dex is not None,
+        ),
         screen=render_screen(tiles, in_battle=in_battle),
-        options=[item for row in menu.grid for item in row],
+        options=options,
         cursor=menu.grid[menu.cell[0]][menu.cell[1]] if menu.cell is not None else "",
         option_grid=menu.grid,
         cursor_cell=menu.cell,
@@ -135,6 +148,30 @@ def read_screen_text(mem: Memory) -> ScreenText:
         covered=menu.covered,
         in_battle=in_battle,
     )
+
+
+def _dialog_over_menu(
+    tiles: list[list[int]],
+    options: list[str],
+    *,
+    has_cursor: bool,
+    has_hollow: bool,
+    quantity: bool,
+    dex_page: bool,
+) -> bool:
+    """盖在菜单上的对话此刻是否持有输入（单帧结构判据，不用推进箭头、不匹配台词）。
+
+    前置条件：底部对话框画着、没有数量框、不是图鉴页。
+    R-A（主菜单）：实心 `▶` 还在，`options` 同时含 `LOG OFF` 与至少一项以 `PC` 结尾的选项。
+        主菜单稳定时底部没有对话框，所以主菜单上方出现对话框就是消息在等 A；
+        `LOG OFF` 单独不够——物品菜单的第四项也是它。
+    R-B（休眠菜单）：没有实心 `▶`，但屏上有空心 `▷`，说明菜单把输入让给了对话。
+    """
+    if tiles[DIALOG_TOP][0] != BOX_TOP_LEFT or quantity or dex_page:
+        return False
+    if has_cursor:
+        return "LOG OFF" in options and any(option.endswith("PC") for option in options)
+    return has_hollow
 
 
 def render_screen(tiles: list[list[int]], *, in_battle: bool) -> str:
