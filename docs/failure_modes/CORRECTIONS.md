@@ -2,6 +2,14 @@
 
 本文件按时间追加，记录每次针对错误模式做出的代码、配置或文档修正。每个模式的证据、讨论过程、根因边界与设计决定只维护在对应的 `FM-NNN-*.md` 文件中；本台账链接该文件并记录改动和验证状态。
 
+## 2026-11-06
+
+### FM-071 / FM-072 / FM-073：PC 对话叠层链路（检查点 862–867）
+
+- 讨论文件：[FM-071](FM-071-overlay-dialog-rendered-as-active-menu-in-prompt.md)、[FM-072](FM-072-summarizer-judges-keys-by-snapshot-change-not-task-outcome.md)、[FM-073](FM-073-pc-script-applicability-and-knowledge-missing-so-scripts-unused.md)；并更新 [FM-070](FM-070-model-repeats-noop-direction-under-pc-dialog.md) 的验证记录。
+- 改动：分支 `feat/pc-task-chain` 合入 main（`23fc9ed`）：`menu_under_dialog` 谓词、`task_frame` v2、`memory_records` v7、`decompose` v17、`decide_action` v19、`judge_success` v15、`summarize_task` v11、`summarize` v9、PC 知识条目、`PC_SCRIPTS` 描述；动作空间未变。
+- 验证状态：M13×3 真实重跑（¥0.44）同一无响应键连续重复最长 0（基线 5）、选 RED's PC 0 次（基线 5）、`pc_*` task 占比 4/7（基线 0/3）、机械判定 3/3 pass。限制：n=3；三次均由脚本进入 PC，未经过 `Accessed …` 感知帧，帧级规则、judge 规则、摘要规则未被真实模型直接检验。
+
 ## 2026-11-05
 
 ### FM-070：PC 对话覆盖菜单时模型重复无进展方向键，直到 stall 才停止

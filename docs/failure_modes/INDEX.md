@@ -1,6 +1,6 @@
 # 失败模式索引
 
-整理于2026-11-05，当前共 **70个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
+整理于2026-11-05，当前共 **73个模式，每个模式一个文件**。按机制归并重复案例，保留历史修正和证据强弱；原始三轮coordination、结果和经验文档不移动、不覆盖。
 
 ## 最新预算设计结论（用户已确认；641实现预算来源，754更新耗尽出口）
 
@@ -93,6 +93,9 @@
 | FM-068 | [PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md) | W 世界·观测与脚本（次：P） | world 观测/失败恢复 | 原 overlay 错误已由 a056225 修复；M12 真实重跑确认 Accessed 帧识别为 dialog；正确分类后的重复无进展行为见 FM-070；PC 脚本入口见 FM-069 |
 | FM-069 | [把 PC 主菜单上挂起的选择当成残留对话清除，入口清理比原来更差](FM-069-pending-pc-selection-treated-as-clearable-leftover.md) | W 世界·观测与脚本（次：E） | world 脚本/入口状态 + 设计验收流程 | CP3 真机回放确认；错误方案仅在分支，未进 main；设计已改并重做（858），真机回放通过，已合入 main（a056225） |
 | FM-070 | [PC 对话覆盖菜单时模型重复无进展方向键，直到 stall 才停止](FM-070-model-repeats-noop-direction-under-pc-dialog.md) | P 规划·拆解与编排 | 动作选择/无进展恢复 | M13 真实重试确认；方向键属于合法动作；连续 5 次 up 后状态未变，stall 保护终止 task |
+| FM-071 | [对话盖在菜单上时，prompt 仍把底层菜单光标当作活动菜单呈现](FM-071-overlay-dialog-rendered-as-active-menu-in-prompt.md) | M 记忆·上下文与收尾（次：P） | 帧与历史渲染 | 已修复并合入 main（23fc9ed）；M13×3 无空转；Accessed 帧级规则未经真实模型检验 |
+| FM-072 | [摘要逐键判正负只看画面变化，不看 task 终局，错误选择被记成“正确经验”](FM-072-summarizer-judges-keys-by-snapshot-change-not-task-outcome.md) | M 记忆·上下文与收尾 | 摘要与经验写入 | 提示规则已改并合入 main（23fc9ed）；缺“先错后对”真实样本，效果未直接检验 |
+| FM-073 | [知识库缺 PC 知识且 pc_* 脚本描述缺适用条件，脚本在 PC 任务里从未被使用](FM-073-pc-script-applicability-and-knowledge-missing-so-scripts-unused.md) | W 世界·观测与脚本（次：M） | MCP 工具描述与知识覆盖 | 已补知识与描述并合入 main（23fc9ed）；pc_* 使用 4/7（基线 0/3），知识仅 1/3 召回，n=3 |
 
 ## 来源覆盖与追溯
 
