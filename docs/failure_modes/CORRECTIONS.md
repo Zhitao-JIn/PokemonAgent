@@ -89,3 +89,9 @@
 - FM-061 换图冒烟 1 task × 3 time：1 次通过、2 次 run 时间耗尽；三次仍重复选择 (13,5) 门，室内动态出口解析生效。尚无单变量对照。
 
 - FM-061 门导航修正：`walk_to` 门分支改用专用码 `exit_required`（指引字段 `message`→`reason`）；脚本说明改为“直接返回、不走近不进入”；`memory_records` v6 与 `decide_action` v13 不再渲染导航脚本的逐键观察。600s 单次 4 次 `exit_required` 转 3 次 `exit_map`（误入 BLUES_HOUSE 后纠正，墙钟耗尽）；900s 单次 25 动作、1→12→0→40、2 次全部转 `exit_map`、`goal_done` 且无错误。单次不构成成功率；`run_end.succeeded=0` 与 judge `achieved` 不一致另案。
+
+## 2026-11-05：PC 覆盖对话（FM-068 / FM-069）
+
+- [FM-068](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)：`ScreenText.dialog_over_menu` 与 `overlay_of` 新顺序已在分支 `feat/pc-modal-dialog`（`caf7c08`）实现；13 张冻结帧测试通过；扫描 11,110 条 `sense_frame` + 41 个存档命中 99 次全部 `scene=pc`，19 个真机界面均未误判。**未合入 `main`**，未经真实模型验证。
+- [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)：CP2 入口清理（`0a9925d`）经真机回放证明比 `main` 差，设计已改为“沿用或拒绝挂起选择”（spec 第 3 节，`a17b415`）；代码重做（CP2′）尚未实现。
+- 本次仅文档与分支提交，未调用模型。

@@ -2,7 +2,7 @@
 
 - 整理日期：2026-11-05（Europe/Berlin）
 - 分类：world 观测 / task 恢复与停止策略
-- 状态：M12 完整重跑 trace 确认；连续失败被正常捕获并重拆两次，第三次按 `episode_stall_limit=3` 机械停摆；观测层根因已定位，代码修正待做
+- 状态：M12 完整重跑 trace 确认；连续失败被正常捕获并重拆两次，第三次按 `episode_stall_limit=3` 机械停摆；观测层修正（`ScreenText.dialog_over_menu`）已在分支 `feat/pc-modal-dialog` 实现，经 11,110 条 trace 与 19 个真机界面审计无非 PC 误判，**未合入 `main`**；脚本侧入口处理见 [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)，重做待验收
 - 适用边界：菜单光标与底部对话框同时存在时，若对话框覆盖菜单并接管按键，观测必须表达当前最上层交互状态。菜单底层光标不应压过有效模态对话。
 
 ## 现象
@@ -30,3 +30,11 @@ M12 `mid_pc_deposit_then_capture` 的完整重跑在草丛任务之前失败。�
 先以冻结帧验证 overlay 契约：底部严格对话与底层菜单光标并存时，若对话框接管按键，overlay 应标为 `DIALOG`，动作空间只允许推进对话；清除后下一次感知再暴露 `CHOICE`。如果仅凭现有 `strict_dialog` 无法安全区分覆盖关系，应增加显式的当前交互层字段，而不是静默猜测。另需考虑拒绝/无效键的可观测反馈，避免相同状态下重复空转。
 
 运行策略上，若希望失败后继续同一样本，应改变冻结评测/episode 的明确重试语义并限制重试次数；不能单纯移除 `episode_stall_limit`，否则会让模型在相同无变化状态下无限消耗。当前 trace 已显示 episode 层成功继续两次，因此并非“第一次失败就没继续”。
+
+
+## 2026-11-05 补充：设计推翻与修正记录
+
+- 初稿判据（PC 菜单族判对话）被 CP0 取证推翻：每一级 PC 菜单都把提示语画在底部框里且持有输入。改为 R-A（主菜单含 `LOG OFF` 与以 `PC` 结尾的选项）与 R-B（空心 `▷` 休眠菜单）两条结构判据；CP1 审计又发现物品菜单第四项也是 `LOG OFF`，R-A 因此收紧。
+- `_back_to` 与换箱 `idle_until` 的“提前返回”在真机上未复现，不再列为本模式的脚本侧原因。
+- 入口 “Accessed …” 是挂起的 PC 选择，不是残留：见 FM-069。
+- 证据与审计：`docs/pc_modal_dialog/evidence.md`（分支 `feat/pc-modal-dialog`）。
