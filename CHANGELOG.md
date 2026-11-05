@@ -1,3 +1,9 @@
+## 2026-11-05（855）—— PC 叠层对话识别：主菜单与休眠菜单交出按键
+**改了什么**：`ScreenText` 新增 `dialog_over_menu`（`read_screen_text()` 按两条单帧结构判据计算：R-A 主菜单——底部有对话框、实心 `▶` 仍在、`options` 含 `LOG OFF` 且含至少一项以 `PC` 结尾的选项；R-B 休眠菜单——没有实心 `▶`、屏上有空心 `▷`）；`overlay_of()` 先判这一位，为真即 `DIALOG`。新增 `tests/world/test_pc_dialog_overlay.py`（13 张冻结帧 + perception），更新 world SPEC 的叠加层段；同分支 CP0/CP1 另含取证文档 `evidence.md`、取帧脚本 `scripts/pc_modal_probe.py` 与冻结帧 `tests/_doubles/pc_modal_frames.py`。
+**为什么这么改**：M12 的 “Accessed …” 盖在 PC 主菜单上时，`overlay_of` 先看光标判成 `choice`，模型按方向键空转（FM-068）。`strict_dialog` 要求无光标且屏上只有一个框，无法表达“底层菜单还在、上层对话接管”；又不能放宽它（`scene.py` / `interruptions.py` 在用，且有测试钉着）。
+**取舍**：判据只用结构，不用推进箭头（实测只有 60.4% 的帧可见）、不匹配台词、不推进模拟器帧、不新增 RAM 地址。`LOG OFF` 单独不够——物品菜单的第四项也是它，所以 R-A 还要求同屏出现以 `PC` 结尾的选项；非 PC 的叠层（商店寒暄、YES/NO、数量框、队伍选择）保持 `CHOICE`。存/取结果与换箱提示靠 R-B 归为 `DIALOG`，`_back_to` 等脚本谓词不受影响。R-B 只在 13 张冻结帧、M12 trace 的 38 条 `sense_frame`、28 个钉死存档上审计过，没有覆盖到的界面（如战斗中的空心光标）按“休眠菜单”处理的风险未穷尽，由 CP3 的真实帧复核兜底。
+**影响面**：只影响叠层帧的 overlay 与 `ScreenText` 序列化（解码产物多一个字段，默认 False）；`strict_dialog`、`OVERLAY_ACTIONS`、基础方向键开放均未改。定向 781 例 2 例基线失败，全量 3304 例 5 例失败（3 例 safe-delete 环境项、2 例 main 基线：`test_bounce_rejected_outside_grass`、`test_d9_render_goldens`），无新增失败。验收：设计侧已逐文件对 `main` 核对 diff，与汇报一致。
+
 ## 2026-11-05 —— 按 CP1 审计收紧 PC 主菜单判据 R-A
 **改了什么**：`spec.md` 的 R-A 从“含 `LOG OFF`”改为“含 `LOG OFF` 且含以 `PC` 结尾的选项”，并写明退回的排除式；G6 标为已通过、G7 记录反例与收紧结果。
 **为什么这么改**：CP1 审计（分支 `feat/pc-modal-dialog`，`054f5d5`）发现物品菜单 `ITEM_MENU` 的第 4 项也是 `LOG OFF`，该帧同时有底部对话框和实心光标但菜单持有输入；字面 R-A 会把它判成 DIALOG，违反 G8。
