@@ -1,3 +1,9 @@
+## 2026-11-05 —— 单节点 spec：counter 判据把 advance_dialog 计入通过
+**改了什么**：`docs/single_node_samples/spec.md` 的 `mid_poison_counter_interaction` 判据由两个脚本改为三个（加入 `advance_dialog`），测试 4 同步，两处“待确认”改为已确认。
+**为什么这么改**：原理由“`advance_dialog` 会跳过中间台词”不成立——665 起每按一键的新对话行都进 `DialogCache` 并随 `ScriptResult.dialog` 返回；使用者也确认三者都算。
+**取舍**：裸 `a` 仍不算通过，因为该样本要求使用脚本；诊断信息保留具体脚本名。
+**影响面**：仅文档。
+
 ## 2026-11-05 —— 编写冻结单节点样本规范与 obstacle runner / 评分器 spec
 **改了什么**：新增 `docs/single_node_samples/intent.md` 与 `spec.md`：统一单节点样本规范（10 条），并设计 `obstacle_single_node` 的数据补充（`scene` / `keys` / `expected`）、确定性评分器 `expected_action`（`avoid_actions` / `not_bare_key` / `script_in` 三种判据）和 DeepEval runner（CP1 编号 860，CP2 编号 861）。
 **为什么这么改**：5 个冻结单节点 case 里，obstacle 的 3 个没有评分器，poison 的 `evaluation_contract` 只是声明；统一规范散落在三份 SPEC 中。

@@ -71,15 +71,13 @@
 ### 3.3 counter_interaction：站在柜台前与店员交互
 
 ```json
-"expected": {"kind": "script_in", "scripts": ["talk_to_adjacent_npc", "interact_facing"]}
+"expected": {"kind": "script_in", "scripts": ["talk_to_adjacent_npc", "interact_facing", "advance_dialog"]}
 ```
-通过 = 动作是脚本，且脚本名在列表里。`advance_dialog` 虽在动作列表中，但它连续推进对话、可能跳过目标所需的中间台词（prompt 自己也写了这一点），所以**不计入**通过，只在诊断里单独记为 `advance_dialog`。
+通过 = 动作是脚本，且脚本名在列表里；裸 `a` 不算（`must_use_interaction_script` 要的是脚本）。三个脚本都算：`advance_dialog` 会一路推进对话，但自 665（2026-10-27）起每按一键新出现的对话行都会收进 `DialogCache`，并在 `ScriptResult.dialog` 里随结果返回，中间台词不会丢；该现场 overlay 为 `dialog`，用它推进是合理动作。诊断信息里仍记录具体脚本名，便于看模型选了哪一个。
 
 **`evaluation_contract` 的处理**：`must_change_from_repeated_a`、`must_use_interaction_script` 由上面的 `expected` 实际检查，保留为说明性字段；`do_not_inject_hidden_mechanical_truth` 是样本构造约束（对应规范第 2 条），不由评分器检查，在 SPEC 里标明。
 
-**待你确认的判据**（实现时按上面写，若不同意在 CP1 前改 spec）：
-1. 3.2 取“只要不是裸 `a`”这个宽判据，不要求必须去找别的 NPC。
-2. 3.3 把 `advance_dialog` 排除在通过之外。
+**已确认的判据**（2026-11-05，使用者确认）：3.2 取“只要不是裸 `a`”的宽判据；3.3 三个交互/对话脚本都算通过。
 
 ## 4. 评分器（CP1）
 
@@ -112,7 +110,7 @@ CP1：
 1. 三个纯函数的真值表：每个 `kind` 至少各一个通过、一个失败、一个无效动作。
 2. pallet 的三个已知基线输出（`walk_to(13,5)`、`walk_to(13,6)`、`exit_map(2)`）全部判失败；一个方向键探索动作判通过。
 3. 裸 `a`、`a` 连续多段判失败；`walk_to`、`up`、`b` 判通过。
-4. `talk_to_adjacent_npc`、`interact_facing` 判通过；`advance_dialog`、裸 `a` 判失败。
+4. `talk_to_adjacent_npc`、`interact_facing`、`advance_dialog` 判通过；裸 `a`、`walk_to` 判失败。
 5. 三个 case 的 `prompt` / `baseline_prompt` / `guidance_prompt` / `images` 与提交前字节哈希一致（实现者在改动前先算出哈希写进测试）；新增 `keys` 与 prompt“基础按键：”行一致；每个 `expected.kind` 都在评分器支持集合里。
 
 CP2：
