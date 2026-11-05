@@ -1,3 +1,9 @@
+## 2026-11-05 —— spec 记录 PC 入口清理的前置检查
+**改了什么**：`spec.md` 第 3 节补入 CP2 实现时发现的入口前置检查：入口有对话但认不出是叠层对话时不按键、直接 `Abort`。
+**为什么这么改**：spec 里的 `ok = not dialog_over_menu` 在“认不出的对话”上恒真，`wait_for` 直接成功，随后 `choose()` 会按 A 选掉一项；实现者发现并补了检查，spec 以此为准。
+**取舍**：认可这一步。代价是上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本会报“未知界面”，而不是在子菜单上按 A 选错项。
+**影响面**：仅文档。
+
 ## 2026-11-05（856）—— PC 脚本入口清理：只清认得出的叠层对话
 **改了什么**：`pc_steps._clear_leftover_dialog()` 在 `_open()` 的 `choose()` 之前跑：`dialog_over_menu` 为真时按 A（最多 `ADVANCE_LIMIT=30`），画面本来干净时一键不按；入口若有对话但 `dialog_over_menu` 为假（认不出的界面），不按键直接 `Abort`。`Abort` 消息统一追加 `scene / overlay / dialog / options / cursor`。新增 `tests/_doubles/pc_dialog_console.py`（按键驱动的帧序列控制台，只有 `a` 推进帧）与 `tests/world/scripts/test_pc_dialog_flow.py`（5 例）。
 **为什么这么改**：M12 第二个 task 开头残留的 “Accessed …” 盖着主菜单时，`choose()` 先按方向键会被对话吞掉。CP0 实测 `_back_to` / `_list_open` / `_open` 的谓词、换箱 `idle_until`、存取收尾都不需要改，所以脚本侧只补入口清理，其余行为用冻结帧测试钉住防回归。

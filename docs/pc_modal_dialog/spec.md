@@ -64,6 +64,7 @@ CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成
 唯一新增行为：**入口清理**。
 
 - `pc_steps._clear_leftover_dialog(run)`：`run.wait_for(lambda t: not t.dialog_over_menu, expect="PC 残留对话清除", advance=lambda t: t.dialog_over_menu)`。画面一开始就干净时一键不按；只在 `dialog_over_menu` 为真时按 A；有界（`wait_for` 的 `ADVANCE_LIMIT=30`）；未知界面时 `advance` 为假，直接 `Abort`。
+- **入口前置检查（CP2 实现时发现并认可，2026-11-05）**：上面的 lambda 在“入口是认不出的对话”时 `ok` 恒真，`wait_for` 会直接成功，随后 `choose()` 会按 A 选掉一项。所以 `wait_for` 之前加一道检查：`dialog_text` 非空且 `dialog_over_menu` 为假（例如入口停在物品菜单、比尔菜单）→ 不按键，直接 `Abort(UNEXPECTED_SCREEN)` 并带状态。副作用：上一手脚本把比尔菜单留在屏上时，下一个 PC 脚本报“未知界面”，而不是像以前那样在子菜单上按 A 选错项，这是更安全的行为。
 - 在 `_open()` 里、`choose()` 之前调用。道具、宝可梦、换箱三条路径都经 `_open()`，不逐个改。
 - 失败消息：给 `_clear_leftover_dialog` 包一层，`Abort` 时追加 `scene / overlay / dialog / options / cursor`；不改全局 `screen_steps.brief`。
 
