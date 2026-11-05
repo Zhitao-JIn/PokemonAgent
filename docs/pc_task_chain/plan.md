@@ -71,7 +71,7 @@ CP0 的结论只会落在三种情形，对应动作在这里先定下，避免�
 **CP4（866）**（知识库目录与索引机制以 CP0 定位为准，设计侧据此在派工时补全文件名）
 - 改 `pokemon_agent/world/scripts/scenes/pc.py`（**仅** `PC_SCRIPTS` 的 `description` / `return_description` 文字；`pc_definition.py` 若需透传 `return_description` 参数，只加一个可选参数）
 - 同步 `pokemon_agent/mcp_servers/world_script_tools/pc_items.py`、`pc_pokemon.py` 的 docstring
-- 新增 PC 知识文件及其索引登记（路径待 CP0）
+- 新增 PC 知识文件：`memory/knowledge_memory/<uuid>.md`（JSON frontmatter + 正文，`metadata.source` 为原文件名；CP0 已定位，文件式、git 跟踪）。索引（`index.json`、`vectors.jsonl`）是 gitignore 的派生物，**不入库**，靠 `refresh_changed()` 按 mtime+sha256 增量生效。**动手前先 grep** 有无测试或资产包断言知识文件数（现 14）或文件名清单，有则同批适配并写进汇报
 - 测试：新增一致性测试 `tests/mcp_servers/test_pc_script_docs_match_world.py`；适配 `tests/world/scripts/test_script_catalog.py`（若断言了旧文字）、`tests/mcp_servers/test_mcp_script_tools.py`（同上）；新增知识召回测试（文件名在派工时定，须全仓唯一）
 - **其余 `pokemon_agent/world/` 文件零改动**（spec C6）
 

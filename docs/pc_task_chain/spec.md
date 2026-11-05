@@ -40,12 +40,12 @@ prompt 层新增一个纯函数 `menu_under_dialog(observation) -> bool`，判�
 `menu_under_dialog` 为真时：
 
 - 照常输出 `overlay: dialog` 与对话文字；
-- **新增一行**明说输入归属：对话持有按键，方向键此刻不响应，`a` 推进对话；
+- **新增一行**明说输入归属：对话持有按键，只有 `a`、`b` 推进对话，方向键与 `start` 此刻不响应（CP0 实测，见第三节）；
 - `cursor` 行改标为"底层菜单光标（当前不活动）"，不再以活动光标的措辞出现；
 - 整屏 `screen` 原样保留（它是游戏自己写出来的字，是地面真相）；
 - 谓词为假时输出与 v1 逐字相同。
 
-措辞由 CP0 的矩阵结论定稿；若矩阵证明某类挂起帧上方向键**有**响应，措辞与谓词要收窄到矩阵验证过的帧。
+措辞已按 CP0 矩阵定稿：三种挂起帧（含 SOMEONE's PC 两页）上方向键与 `start` 全部无响应，`a`、`b` 同落点。引用“方向键有响应”的对照只能用活动菜单（S4）的 `down`，`up` 在第一项不环绕。
 
 ### C3　历史渲染（`memory_records` 新版本 v7）
 
@@ -76,8 +76,8 @@ prompt 层新增一个纯函数 `menu_under_dialog(observation) -> bool`，判�
 新增一份 PC 知识，要点（以 CP0 真机矩阵核实后定稿）：
 
 - `SOMEONE's PC` 是宝可梦存储（Bill's PC）；`RED's PC` 是道具存储；`PROF.OAK's PC` 是图鉴评价；`LOG OFF` 关闭。
-- 选中后弹出的 `Accessed …` 是**挂起的选择**，不是可无视的提示：对话期间方向键不响应，推进对话会进入该 PC 的子菜单。
-- 走错分支时的退路：在子菜单 `b` 回到主菜单，光标复位到 `SOMEONE's PC`（M13 seq 85、135、206、256 四次观测一致）。
+- 选中后弹出的 `Accessed …` 是**挂起的选择**，不是可无视的提示：对话期间方向键与 `start` 不响应；`a` 与 `b` 都推进对话并进入该 PC 的子菜单（CP0 实测，`b` 并非退出）。SOMEONE's PC 有两页（`Accessed someone's PC.` → `Accessed POKéMON Storage System.`），再推进才到存储菜单。
+- 走错分支时的退路：RED's PC 分支 `a,a,b` 回到主菜单，光标复位到 `SOMEONE's PC`（CP0 两存档一致；M13 seq 85、135、206、256 四次观测一致）。进 SOMEONE's PC 需 2 个 `a` 到 `WITHDRAW PKMN` 菜单。
 - 检索：`scene:pc` 的查询必须召回这份知识；若是索引缺项，补索引，若是排名问题，用 CP0 定位出的机制解决，不在代码里硬编码。
 
 ### C9　`pc_*` 脚本说明（沿用 `walk_to` 的结构）
@@ -96,8 +96,9 @@ prompt 层新增一个纯函数 `menu_under_dialog(observation) -> bool`，判�
 |---|---|---|
 | S1　`Accessed my PC.`（挂起 RED's PC） | 开机 → `down` → `a` | `a`、`b`、`up`、`down`、`left`、`right`、`start`（每次从同一存档重来） |
 | S2　`Accessed Item Storage System.` | S1 再 `a` | 同上 |
-| S3　`Accessed POKéMON Storage System.`（挂起 SOMEONE's PC） | 开机 → `a` | 同上 |
-| S4　道具菜单 `What do you want to do?` | S2 再 `a` | `b`、`up`、`down`（对照） |
+| S3　`Accessed someone's PC.`（挂起 SOMEONE's PC，第一页） | 开机 → `a` | 同上 |
+| S3b　`Accessed POKéMON Storage System.`（SOMEONE's PC 第二页） | S3 再 `a` | 同上 |
+| S4　道具菜单 `What do you want to do?` | S2 再 `a` | `b`、`up`、`down`（对照；`up` 在第一项不环绕，实测只有 `down` 移动光标） |
 
 每格记录：画面是否变化；变化后的 scene / overlay / dialog / cursor；`谓词 menu_under_dialog` 取值。
 
@@ -106,6 +107,12 @@ prompt 层新增一个纯函数 `menu_under_dialog(observation) -> bool`，判�
 **停止条件**：矩阵里只要出现"对话期间方向键**有**响应"的挂起帧，停止，回到 intent 重新讨论 C2 措辞与 D1；矩阵结论与 intent 第二节的假设不符时同样停止。这是 FM-069 的教训：设计假设不能只靠静态帧。
 
 CP0 同时定位知识库目录与检索索引机制（核对 #9），结果写进同一份 evidence。
+
+**CP0 结论**（862，`56804e8`，详见 `evidence.md`）：
+
+- 两存档 × 31 格逐格一致：S1/S2/S3/S3b 上 `a`、`b` 推进，`up/down/left/right/start` 全部无变化；S4 上 `b` 回主菜单、`down` 移动光标、`up` 无变化。停止条件未触发。
+- 恢复路径：R1 S1 → `a,a,b` 回主菜单且光标 `SOMEONE's PC`、对话清空；R2 S3 → 2 个 `a` 到 `WITHDRAW PKMN` 菜单。
+- 知识库：`memory/knowledge_memory/*.md` 共 14 条、git 跟踪；`LocalMemoryStore` 倒排 + 向量，检索不传 metadata 过滤；PC 相关词零命中，**召回不到是缺文件**，不是排名或索引问题。离线复现 seq 301 的 refs 与 trace 逐项相同。
 
 ## 四、检查点
 
@@ -160,6 +167,6 @@ CP1、CP2、CP3 都会改 `prompt/registry.json`，不得并行；派工前跑 `
 
 ## 七、待 CP0 回答的问题
 
-1. 三种挂起帧上 `a` / `b` / 方向键 / `start` 的真实响应；`b` 在挂起对话上是否同样推进（M13 seq 245→246 旁证 `b` 会推进 `Accessed Item Storage System.`）。
-2. 知识库目录与检索索引机制；`scene:pc` 查询为何召回不到 PC 文件（没有这份文件，还是有文件但排名靠后）。
-3. S1 → 主菜单的最短恢复序列。
+1. 三种挂起帧上 `a` / `b` / 方向键 / `start` 的真实响应；`b` 在挂起对话上是否同样推进（M13 seq 245→246 旁证 `b` 会推进 `Accessed Item Storage System.`）。**答**：`a`、`b` 同落点都推进，方向键与 `start` 无响应。
+2. 知识库目录与检索索引机制；`scene:pc` 查询为何召回不到 PC 文件（没有这份文件，还是有文件但排名靠后）。**答**：没有这份文件；CP4 在 `memory/knowledge_memory/` 新增 `<uuid>.md`（JSON frontmatter + `metadata.source`），先 grep 是否有测试按文件数（14）或资产包断言。
+3. S1 → 主菜单的最短恢复序列。**答**：`a,a,b`。
