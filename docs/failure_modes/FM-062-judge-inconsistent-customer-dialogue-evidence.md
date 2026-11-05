@@ -1,5 +1,6 @@
 # FM-062 不同顾客对话证据在判定中出现自相矛盾的解释
 
+- 分类：J 判定·证据与假阳 / 判定/证据
 - 日期：2026-11-02
 - 状态：判定理由矛盾已观察；根因及机械判据是否错误尚未确认。
 - 来源：`.tmp/mid_baseline_20261102_013532/epoch1/runs/mid_shop_interaction#t3/trace/` 与 `run_result.json`。

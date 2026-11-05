@@ -1,5 +1,6 @@
 # FM-064 治疗成功重试未恢复中期机械判据
 
+- 分类：S 评分·指标与报告 / 机械判据/重试结算
 - 日期：2026-11-04
 - 状态：M02 判据已调整；原始 trace 离线重判为机械通过。
 - 来源：`.tmp/mid_samples_20261104/mid_capture_and_heal_party/runs/mid_capture_and_heal_party#t1/trace/`。

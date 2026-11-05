@@ -1,5 +1,6 @@
 # FM-063 商品名大小写不匹配导致 buy_item 拒绝在售道具
 
+- 分类：W 世界·观测与脚本 / 世界脚本/商品解析
 - 日期：2026-11-04
 - 状态：实现已修复；M01 单次真实模型重跑通过。
 - 来源：`.tmp/mid_samples_20261104/mid_buy_and_cure_poison/` 的运行 trace；冻结 oracle `evals/agent_goal_run/dataset/v20261103_mid_composition/oracle_evidence/M01.jsonl.gz`。

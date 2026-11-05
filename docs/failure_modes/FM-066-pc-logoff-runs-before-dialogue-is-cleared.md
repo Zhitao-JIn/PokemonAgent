@@ -1,5 +1,7 @@
 # FM-066：PC 退出脚本未清理残留对话，模型重复调用后耗尽预算
 
+- 分类：W 世界·观测与脚本 / world 脚本/失败恢复；次分类：P 规划·拆解与编排
+
 ## 现象
 
 中期样本 M08 `mid_pc_withdraw_and_heal` 中，`pc_withdraw_item(POTION, 1)` 成功，PC 与背包库存完成转移。随后 `pc_log_off` 返回 `unexpected_screen`，PC 仍开着。模型没有改变策略，继续尝试菜单移动、确认和退出，最终耗尽预算；BULBASAUR 未使用药水，PC 与背包也未关闭。

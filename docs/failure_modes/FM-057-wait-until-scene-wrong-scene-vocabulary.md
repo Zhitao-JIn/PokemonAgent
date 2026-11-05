@@ -1,7 +1,7 @@
 # FM-057 wait_until_scene 使用了另一套场景词表的 field
 
 - 整理日期：2026-10-31（Europe/Berlin）
-- 分类：世界脚本/场景词表
+- 分类：W 世界·观测与脚本 / 世界脚本/场景词表
 - 状态：723 五分钟探针中已复现；脚本等待超时，未改词表或加别名
 - 适用边界：`wait_until_scene` 比较的是 `WorldConsole.scene()` 返回的 `TaskScene.value`，不是 episode 观测里的 `Facts.Scene`。
 
