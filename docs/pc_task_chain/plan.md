@@ -44,7 +44,7 @@ CP0 的结论只会落在三种情形，对应动作在这里先定下，避免�
 **CP0（862）**
 - 新增 `docs/pc_task_chain/evidence.md`
 - 新增 `scripts/pc_task_chain_matrix.py`（复用 `scripts/cp3_walkthrough.py` 的流程；只读 ROM 与存档，运行前后校验 `rom.ram` 哈希，改动则还原）
-- 起点存档用既有 `knowledge_pc_save.state`、`mid_pc_deposit_then_capture.state`；需要新存档时存到 worktree 下 `.tmp/`，不入库
+- 起点存档用既有 `knowledge_pc_save.state`、`mid_pc_deposit_then_capture.state`；需要新存档时存到 worktree 下 `.tmp/`，不入库。两个存档的入口前缀不同（CP0 勘查）：`mid_pc_deposit_then_capture.state` 面向 PC（`a,a` 到主菜单）；`knowledge_pc_save.state` 已在 BILL's PC 子菜单（`b` 回主菜单）
 - **不改**任何 `pokemon_agent/`、`tests/`、`evals/`、`experiment/` 文件
 
 **CP1（863）**
