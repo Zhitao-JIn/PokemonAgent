@@ -1,3 +1,9 @@
+## 2026-11-05 —— 编写冻结单节点样本规范与 obstacle runner / 评分器 spec
+**改了什么**：新增 `docs/single_node_samples/intent.md` 与 `spec.md`：统一单节点样本规范（10 条），并设计 `obstacle_single_node` 的数据补充（`scene` / `keys` / `expected`）、确定性评分器 `expected_action`（`avoid_actions` / `not_bare_key` / `script_in` 三种判据）和 DeepEval runner（CP1 编号 860，CP2 编号 861）。
+**为什么这么改**：5 个冻结单节点 case 里，obstacle 的 3 个没有评分器，poison 的 `evaluation_contract` 只是声明；统一规范散落在三份 SPEC 中。
+**取舍**：判据全部数据化，由 case 的 `expected` 声明；poison repeated 取宽判据（只要不是裸 `a`），counter 把 `advance_dialog` 排除在通过之外，两处标为待确认；`run.py` 原样保留为 legacy，不合并三个目录。
+**影响面**：仅文档；尚未改任何代码或数据。
+
 ## 2026-11-05 —— 提交 obstacle_single_node 冻结单节点样本
 **改了什么**：把此前未跟踪的 `evals/obstacle_single_node/` 提交为第三类冻结单节点样本目录（含 3 个 task.choose 样本：`pallet_town_no_matching_exit_obstacle`、`mid_poison_repeated_choose`、`mid_poison_counter_interaction`），与 `choose_single_node`（1 个）、`judge_single_node`（1 个）并列，合计 5 个冻结 case；`SPEC.md` 补全样本表，并把改名前的样本名 `..._feedback` 更正为 `..._obstacle`。
 **为什么这么改**：844 号改动把目录更名并新增两个 poison 样本后一直没有提交，样本只存在于本机工作区，随时可能丢失。
