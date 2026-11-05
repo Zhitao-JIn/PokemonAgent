@@ -1,3 +1,10 @@
+## 2026-11-05（863）—— pc_task_chain CP1：叠层对话谓词 + task_frame v2 + memory_records v7
+
+**改了什么**：分支 feat/pc-task-chain（基线 56804e8）新增 prompt 层单一定义的谓词 `pokemon_agent/prompt/menu_under_dialog.py`（`overlay == "dialog"` 且 `options` 非空，不新增字段），并走包级导出：`pokemon_agent/prompt/__init__.py` 的 import 与 `__all__` 各加一项，`tests/prompt/test_gateway.py` 的 `__all__` 字面量断言随之加一行。新增 task_frame v2 与 memory_records v7，registry 只切这两项 active。task_frame v2 在谓词为真时插入「对话持有按键：只有 a、b 推进对话；方向键与 start 此刻不响应。」并把 cursor 行改标「底层菜单光标（当前不活动）」，screen 原样保留；谓词为假时与 v1 逐字相同。memory_records v7 在历史里对同一类帧不再输出 option_layout（含「上/下 移动光标」）、options/cursor 改标「底层菜单（当前不活动）」；并标出无效按键：某键前后在位置 / scene / overlay / cursor / dialog_text 上不变时写「此键前后画面无变化」，同键连续写「连续第 N 次」（纯渲染，从相邻记录推出，不读 TaskState）。另加 `scripts/pc_task_chain_scan.py` 与三个测试文件（14 例）。
+**为什么这么改**：M13 的失败主因是「Accessed …」这层挂起对话被渲染成活动菜单——执行器照着 option_layout 按方向键，而 CP0 实测这些键一个都不响应（a、b 同落点推进）。CP1 只修「如实呈现」：当前帧与历史都写明谁持有按键，并把「按了没动」变成可读事实，供 CP2 的规则文本引用。
+**取舍**：谓词只用两个既有字段，不加 Facts 字段（否则按铁律 7 要整库重打）。门禁用集合相等而非包含：M12 6 帧 + M13 18 帧 + 28 个实验存档，谓词命中 24 = R-A 24，零差集（M12 原 15 帧的 trace 已被覆盖，门禁强度比 spec 所写弱，M13 与存档零差集补足）。无效按键只标按键、不标 script；连续计数只在同一 action 相邻时递增；行走撞墙等任何按键无变化都会被标，这是 C4 的通用行为。历史块两行改标后列宽随最长标签变宽，字段与顺序不变。谓词走包级导出：边界检查规则 B 要求包外只能从 `__all__` 取名字，所以导出是必需的（设计侧中途一度误令撤销，已更正）。
+**影响面**：只动 prompt 层与测试；world、evals、数据集、知识库、config.json 零改动，旧版本目录一字不动；assets/ 零改动。`test_d9_render_goldens` 的 decide_action、judge_task 两条哈希随历史标注更新，judge_run 过期快照未动（CP2 处理）。N1_0 = 3360 / 4 / 0 / 77；N1 = 3374 / 4 / 0 / 77，失败集合 = 已知 4 例（3 例 test_eval_service_wiring + test_d9 的 judge_run 过期快照），差集为空。未完成：CP2–CP5 未开始。
+
 ## 2026-11-05（862）—— pc_task_chain CP0：PC 叠层对话真机按键矩阵与知识库定位
 
 **改了什么**：分支 feat/pc-task-chain（基线 d65595e）新增 `scripts/pc_task_chain_matrix.py` 与 `docs/pc_task_chain/evidence.md`。矩阵复用 `scripts/cp3_walkthrough.py` 的读档/按键/判定流程，每格 `reset()` 重来，覆盖 S1–S3（含 SOMEONE's PC 的两页）与对照 S4，两个既有存档各 31 格；运行前后校验并还原 `assets/rom.ram`。不改任何生产代码。

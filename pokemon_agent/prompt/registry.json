@@ -1,7 +1,7 @@
 {
   "tasks": {
     "memory_records": {
-      "active": "v6"
+      "active": "v7"
     },
     "memory_tree": {
       "active": "v1"
@@ -64,7 +64,7 @@
       "active": "v1"
     },
     "task_frame": {
-      "active": "v1"
+      "active": "v2"
     },
     "script_signature": {
       "active": "v3"

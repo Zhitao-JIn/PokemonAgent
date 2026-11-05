@@ -11,8 +11,8 @@ from .layout_examples import examples as planning_examples
 SNAPSHOTS = {
     "run_plan": "23911df104ef7383c21f6ad6a36b09278a74ac6dc9892939eaa7ab01d642ca1f",
     "decompose": "bf9f27d8e0b99b711522c9ff0babdcbc7269b4c3febab548bcb97849824b3ede",
-    "decide_action": "a4a8bd944bb126084be80e4ecbcc0bbebc54fa369d0231643ef30c930a50fded",
-    "judge_task": "ddd323ad1c552619f6d1d1750cf12220441aa5552a681034e09ccc999bc72999",
+    "decide_action": "80713376935d17c1cfe43986641f2e51b9c6928c42cc7eaf1d5a5f2453007474",
+    "judge_task": "3bcd2d61481f8f2b50034f4e14404857dc1dcaeda94c0a49971c26bd0de030fa",
     "judge_episode": "3dbefd9508989ad836362b624c6282320674016228612f0f62c0a2644ecd928f",
     "judge_run": "342698c0c9895e266e5046673741821e06743e7476109aa2bc436c237599a6bd",
     # summarize_task active prompt moved to v10; its rendered text now has advisory index guidance.

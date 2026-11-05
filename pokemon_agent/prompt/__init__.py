@@ -2,6 +2,7 @@
 
 from .errors import PromptRegistryError
 from .gateway import PromptGateway, RenderedPrompt
+from .menu_under_dialog import menu_under_dialog
 from .ram_observation import RamObservationRecord
 from .records import TreeNodeRecord
 from .registry import active_versions
@@ -24,6 +25,7 @@ from .tasks.verify.params import VerifyParams
 __all__ = [
     "PromptGateway",
     "RenderedPrompt",
+    "menu_under_dialog",
     "RamObservationRecord",
     "TreeNodeRecord",
     "PromptRegistryError",
