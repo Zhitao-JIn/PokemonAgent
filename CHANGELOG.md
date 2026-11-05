@@ -1,3 +1,9 @@
+## 2026-11-05 —— 提交 obstacle_single_node 冻结单节点样本
+**改了什么**：把此前未跟踪的 `evals/obstacle_single_node/` 提交为第三类冻结单节点样本目录（含 3 个 task.choose 样本：`pallet_town_no_matching_exit_obstacle`、`mid_poison_repeated_choose`、`mid_poison_counter_interaction`），与 `choose_single_node`（1 个）、`judge_single_node`（1 个）并列，合计 5 个冻结 case；`SPEC.md` 补全样本表，并把改名前的样本名 `..._feedback` 更正为 `..._obstacle`。
+**为什么这么改**：844 号改动把目录更名并新增两个 poison 样本后一直没有提交，样本只存在于本机工作区，随时可能丢失。
+**取舍**：不并入 `choose_single_node`——它存观测加拒绝结果并由当前 prompt 渲染、有确定性评分器、走 DeepEval；本目录存已渲染的冻结 prompt、无评分器、不走 DeepEval，合并需要改 runner 与评分器，另立检查点。SPEC 如实写明：`run.py` 只跑 pallet，两个 poison 样本暂无 runner，`evaluation_contract` 只是声明。`__pycache__` 已被 `.gitignore` 忽略。
+**影响面**：仅新增评测样本与说明文件，未改生产代码、prompt 或其它评测；未运行测试。
+
 ## 2026-11-05 —— 失败模式统一分类落地
 **改了什么**：按 `TAXONOMY.md` 确认的 10 个大类，把 69 个 `FM-*.md` 的“分类”行改为 `大类 / 原细类；次分类：…`（FM-061 到 FM-064、FM-066 原先没有该行，已补）；`INDEX.md` 新增“大类”列；`TAXONOMY.md` 状态改为已确认，5 处待裁决归属按草案建议定下。
 **为什么这么改**：模式已有 69 个，原“分类”是约 50 种自由写法，无法统计比较。
