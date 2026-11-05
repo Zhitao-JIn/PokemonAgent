@@ -1,3 +1,10 @@
+## 2026-11-05（865）—— pc_task_chain CP3：summarize_task v11 / summarize v9 摘要正负样本判据
+
+**改了什么**：分支 feat/pc-task-chain（基线 37fb987）新增两份摘要规则文本，registry 只切这两项 active。summarize_task v11 在逐键判正/负的判据里加一层：先读本次 task 的终局（“最近判定”的终止类别与判定依据、以及 goal），一个键即使让快照变化，只要把执行带进了随后被整段序列证明是死路的分支，就判负样本并写进 failure_points，critical_decisions 不得把它写成正确决策；goal_done 时也只有真正促成目标的键才算正样本。summarize v9 加一句：task 总结里已列为失败点或教训的动作，不得在局总结里写成“方向正确”或可复用做法。新增 `tests/prompt/test_summarize_task_outcome_rule.py`（5 例），更新 `test_d9_render_goldens.py` 的 summarize_task / summarize 两条渲染快照与旁边注释。
+**为什么这么改**：M13 的摘要把“让快照变了、但把执行带进死路”的键判成正样本，写进 critical_decisions，再被当成正确经验沉淀。根因是旧判据只看前后快照有无变化；CP3 让判断先读终局，再给每一键定性。
+**取舍**：两份只改 prompt.md，assemble.py 与旧版逐字相同；不新增字段、不改输出契约、不动 labels。机械可验的只有输入侧（终局字段确实进了 prompt——`termination`、`judge_reason` 非空才渲染，生产形态两者都有；新判据句在指定位置；除此以外与旧版逐字相等）；摘要产出的质量属 CP5 的真实模型验证。越权守卫只扫 difflib 的新增行。`distillation_examples.NEW_VERSIONS` 的值只当 task 名列表用，不改。
+**影响面**：只动 prompt 层与测试；world、evals、数据集、知识库、config.json 零改动；旧版本目录与其它 task 零改动；assets/ 零改动。N3_0 = 3383 / 3 / 0 / 77；N3 = 3388 / 3 / 0 / 77，失败只剩 3 例 `test_eval_service_wiring`；d9 只更新 summarize_task / summarize 两条（其余七个键未变）。未完成：CP4–CP5 未开始。
+
 ## 2026-11-05（864）—— pc_task_chain CP2：decompose v17 / decide_action v19 / judge_success v15 规则文本
 
 **改了什么**：分支 feat/pc-task-chain（基线 8343a27）新增三份规则文本版本，registry 只切这三项 active。decompose v17 把「它能按的键由屏幕上盖着什么决定」改为「键物理上都能按，但谁持有按键由屏幕上盖着什么决定」，新增「对话盖在菜单上」一条（`a`、`b` 推进，方向键与 `start` 此刻不响应，底下菜单等对话结束才重新持有按键），并在「怎么拆」加一条：起步现场是对话覆盖时，第一个相关 task 的 goal 以“先推进对话”开头，不得把残留菜单描述成可直接操作的“顶层菜单”。decide_action v19 在 `▶` 图例补「对话盖着菜单时底层 `▶` 不是当前光标」，在推进原则补「历史里标注“此键前后画面无变化”的键，在同一现场不要再按」。judge_success v15 在「按条件选择证据」的「当前状态」条补归属规则，「顺序、次数和变化」条补「最近几步同一个键被标注无变化时，在 why 里指出没有进展、不能算作推进的证据，并说明需要换做法」。新增 `tests/prompt/test_decision_layers_menu_under_dialog.py`（9 例），更新 `test_d9_render_goldens.py` 的 5 条渲染快照。

@@ -1,0 +1,8 @@
+{
+  "task": "summarize",
+  "version": "v9",
+  "kind": "task",
+  "params": "SummarizeParams",
+  "reason": "task 已判失败点的动作不得写成方向正确",
+  "hash": "05cd33c0f2a66975adac7d4d5d8c428d4c41deb15ff38b165dbab951b5956c84"
+}

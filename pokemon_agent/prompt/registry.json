@@ -10,10 +10,10 @@
       "active": "v4"
     },
     "summarize": {
-      "active": "v8"
+      "active": "v9"
     },
     "summarize_task": {
-      "active": "v10"
+      "active": "v11"
     },
     "summarize_run": {
       "active": "v7"
