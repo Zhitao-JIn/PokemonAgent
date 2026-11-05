@@ -42,6 +42,12 @@ class ScreenText(BaseModel):
         description="严格的对话帧：底部对话框画着（空框也算，字可能还没打出来）、没有 `▶`、"
         "没有数量框、对话框外没有别的框",
     )
+    dialog_over_menu: bool = Field(
+        default=False,
+        description="盖在菜单上的对话此刻持有输入：底部对话框画着、无数量框、不是图鉴页，"
+        "且或主菜单仍画着实心 `▶`（`options` 同时含 `LOG OFF` 与至少一项以 `PC` 结尾的选项），"
+        "或菜单已休眠（没有 `▶`，屏上有空心 `▷`）。判据不用推进箭头，也不匹配台词",
+    )
     screen: str = Field(
         default="",
         description="整屏逐行渲成的文字（`screen_text.render_screen`），与切好的字段互相校验",

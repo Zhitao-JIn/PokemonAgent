@@ -219,3 +219,30 @@ M12 的真实 trace 也印证了同一件事（`sense_frame` 事件）：seq 95 
 
 **当前状态：CP1 未写任何生产代码。** 等 R-A 的收紧口径确认后再实施。
 
+---
+
+## 11. CP1 实现后复核（2026-11-05，R-A 已收紧）
+
+实现：`read_screen_text()` 计算 `ScreenText.dialog_over_menu`（前置：`tiles[12][0]==┌`、无数量框、不是图鉴页），`overlay_of()` 把它排在第一条。R-A 用裁决后的**正向**条件：`options` 含 `LOG OFF`，且含至少一项以 `PC` 结尾的选项；R-B 为“无实心 `▶`、屏上有空心 `▷`”。
+
+13 张冻结帧逐帧判定（`overlay` 为 `overlay_of()` 的输出）：
+
+| 帧 | `dialog_over_menu` | 现判 | 实现后 | 期望 |
+|---|---|---|---|---|
+| `pc_main_menu_clean` | False | choice | choice | 不变 |
+| `pc_item_menu` | False | choice | choice | 不变（G8 的关键项） |
+| `pc_item_list` | False | choice | choice | 不变 |
+| `pc_quantity_box` | False | choice | choice | 不变 |
+| `bill_menu` | False | choice | choice | 不变 |
+| `bill_party_list` | False | choice | choice | 不变 |
+| `bill_deposit_result` | **True** | none | **dialog** | G6 通过，允许 |
+| `bill_box_list` | False | choice | choice | 不变 |
+| `pc_accessed_item_storage` | **True** | choice | **dialog** | 目标 |
+| `pc_change_box_notice` | **True** | none | **dialog** | G6 通过，允许 |
+| `pc_change_box_yes_no` | False | choice | choice | 不变 |
+| `mart_buy_menu` | False | choice | choice | 不变 |
+| `battle_menu` | False | choice | choice | 不变 |
+
+M12 trace 的 17 个旧 R-A 候选：收紧后剩 **15 个**，逐个都是 “Accessed …”（seq 75/85/125/135/147/155/166/176/186/196/206/217/225/256/266）；seq 95 / 236 的物品菜单不再命中。R-B 仍是 seq 326 一条。`experiment` 的 28 个存档 0 候选。
+
+**结论：G7 无反例，G8 只有允许的三帧翻成 `DIALOG`；正向条件与审计结果一致，未退回排除式。**
