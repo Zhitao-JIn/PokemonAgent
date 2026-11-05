@@ -16,6 +16,12 @@
 **取舍**：状态写“尚无真实模型重跑”，不宣称已消除 M12 空转；该结论以下一次重跑为准。
 **影响面**：仅文档。
 
+## 2026-11-05 —— TalkConsole 补 terrain()，bounce 拒绝用例覆盖邻格与可见草丛
+**改了什么**：`tests/world/scripts/test_scripts_interact.py` 的 `TalkConsole` 补 `terrain()`：用 `_doubles.world_console.grid_terrain` 投影滚动视野，再把 `self._grass` 的格子标成 `G`；`test_bounce_rejected_outside_grass` 补断言 `on_grass is False`、`neighbor_cells`、`visible_grass`（起点 (10,5)、草在 (12,5)，期望 distance 2）。仅改测试替身与断言，未动生产代码。
+**为什么这么改**：`65bb93e` 让 `bounce_in_tall_grass` 在起点非草丛时调用 `console.terrain()` 返回 `neighbor_cells` / `visible_grass`，而 `TalkConsole` 没有 `terrain()`，用例以 `AttributeError` 失败；原断言也只覆盖 `rejected` 码，没有覆盖新增字段。
+**取舍**：不扩展通用 `grid_terrain`（`tests/_doubles/world_console.py` 未改），只在 `TalkConsole.terrain()` 里按 `grid_console.py` 的写法把草丛格覆盖成 `G`，其它用 `grid_terrain` 的测试不受影响。
+**影响面**：仅该测试文件；分支上 `tests/world` 343 例全过，ruff 与 `git diff --check` 通过。合入后在 main 重跑结果另记。
+
 ## 2026-11-05（858）—— PC 脚本入口沿用挂起的 PC 选择，不再按 A 清对话
 **改了什么**：删除 `pc_steps._clear_leftover_dialog`；`_open()` 读入口帧：`dialog_over_menu` 为真时，只有主菜单光标项等于 `options[which]` 才跳过 `choose()`、由既有 `wait_for` 的 `advance` 推进；挂起项不符、休眠菜单、认不出的对话都不按键，直接 `Abort(UNEXPECTED_SCREEN)` 并带 `scene / overlay / dialog / options / cursor`。新增冻结帧 `pc_accessed_pokemon_storage`，重写 6 条脚本测试。
 **为什么这么改**：CP3 真机回放证明 “Accessed …” 不是残留提示，而是已经选中某台 PC 的确认页——按 A 会提交这个选择、进入它的子菜单。856 的“先清到干净再重选”因此会在子菜单上选错项，回放里 `withdraw_item` / `deposit_item` 从 main 的 ok 退化为 aborted。
