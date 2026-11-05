@@ -148,7 +148,7 @@ CP1、CP2、CP3 都会改 `prompt/registry.json`，不得并行；派工前跑 `
 8. **脚本说明**：`pc_*` 的 MCP docstring = world `description`（一致性测试）；渲染进 prompt 的脚本列表原样含"不适用/前置"一句。
 9. **不退化**：FM-069 的挂起场景回放矩阵与 11 条 v1 `pc_*` 用例结果不变；`scripts/check_prompt_boundary.py`、`check_world_self_contained.py`、`check_trace_self_contained.py` 通过；全量测试与 `ruff check . && ruff format .` 通过。
 
-**真实模型验证**（CP5，串行，固定 `deepseek-flash`，样本 M12 / M13 各 3 次；预算按 `config.json` 与 M13 的 1680 秒；累计真实模型花费每 20 元停下向你确认）：
+**真实模型验证**（CP5，串行，固定 `deepseek-flash`，样本 M13 3 次（M12 降为可选的非退化旁证，余额充足时补跑 1 次，不作通过依据；2026-11-05 修订：M12 在 FM-068 修复后本就可跑、没有这几个指标的失败基线，费用与余额也不允许 6 次）；预算按 `config.json` 与 M13 的 1680 秒；累计真实模型花费每 20 元停下向你确认）：
 
 | 指标 | 目标 | 说明 |
 |---|---|---|

@@ -102,9 +102,9 @@ CP0 的结论只会落在三种情形，对应动作在这里先定下，避免�
 ## 六、基线、对照与真实模型前置
 
 - **N0**：CP0 开工第一步在 worktree 跑默认全量（`-m "not slow"`），汇报测试总数、失败名单、JUnit 路径。已知的既有失败（台账 2026-11-05；CP0 实测 N0 = 3360 / failures 4 / errors 0 / skipped 77）：`tests/evals` 里 3 例 `test_eval_service_wiring`（环境项）；`tests/prompt/test_d9_render_goldens.py::test_d9_parameter_renames_keep_rendered_prompt_snapshots` 1 例——`judge_run` 的 golden 快照过期（`5ed0be4`（848）把 `judge_success` 切到 v14 时只更新了 `judge_task` / `judge_episode` 两行，漏了 `judge_run`，自 840 起即失败，main 同环境复现）。`tests/world` 在 `6acde2b` 后全过。**该过期快照由 CP2 随 `judge_success` v15 重生成 `judge_*` 全部 golden 时一并更新**，CP2 汇报单独说明这一行；CP0、CP1 的失败集合不得超出这 4 例。
-- **slow 套件**：`tests/harness/checkpoint/test_checkpoint_restore.py` 默认不跑；本任务不改 run / episode / task 图与状态，CP5 前跑一次 `-m slow` 作为回归，失败则停下汇报。
+- **slow 套件**：（2026-11-05 修订）`tests/harness/checkpoint/` 已在 `4334fa6` 整体删除，`-m slow` 全仓收集 0 条，本条作废；等价回归证据用 CP5a 实测的 `tests/harness` 全绿（344/0/0/0）与 `tests/world`+`test_mid_composition`（378/0/0/0）。
 - **CP5 前置清单**（全部通过才派）：存档 SHA-256（M12 / M13 两个样本）、ROM 字节数、配置覆盖方式（只用既有机制，沿用 M13 的 `run_config.json`）、密钥存在性（只查存在，不打印）、墙钟上限（每次 1680 秒）、调用上限、记忆根（worktree 根下 `.tmp/pc_task_chain_cp5/memory_root`）。
-- **费用**：6 次运行（M12 / M13 各 3 次），M13 单次约 47 万 token、269 秒（`deepseek-flash`）。派 CP5 前用 `scripts/cost_guard.py` / `model_prices.py` 估算并报给你；**累计每 20 元停下确认**，我不在这里写未经核算的金额。
+- **费用**：（2026-11-05 修订）真实模型验证只跑 M13×3（`--times 3 --times-parallelism 1`，同一 scorer 合并结算）；CP5a 实测 baseline 单次 M13 ¥0.6027（46.8 万 token、269 秒）、M12 ¥1.9086。M13×3 估 ¥1.8（同规模）～¥3.6（翻倍）；DeepSeek 余额 ¥16.49。护栏用 `cost_guard.py --limit-cny 5`（比用户的 20 元规则更严）。M12 可选补跑 1 次（约 ¥1.9～3.8），不作通过依据。
 - 串行运行，不并行（沿用 `times_parallelism: 1`）。
 
 ## 七、建 worktree 与合入
