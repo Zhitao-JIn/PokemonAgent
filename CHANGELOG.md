@@ -1,3 +1,10 @@
+## 2026-11-05（862）—— pc_task_chain CP0：PC 叠层对话真机按键矩阵与知识库定位
+
+**改了什么**：分支 feat/pc-task-chain（基线 d65595e）新增 `scripts/pc_task_chain_matrix.py` 与 `docs/pc_task_chain/evidence.md`。矩阵复用 `scripts/cp3_walkthrough.py` 的读档/按键/判定流程，每格 `reset()` 重来，覆盖 S1–S3（含 SOMEONE's PC 的两页）与对照 S4，两个既有存档各 31 格；运行前后校验并还原 `assets/rom.ram`。不改任何生产代码。
+**为什么这么改**：spec 第三节要求先有真机证据再定 C2/C3 的措辞（FM-069 的教训：设计假设只靠静态帧会一路通过验收）。结论：三种挂起帧上 a 与 b 都推进、方向键与 start 全部无响应；S1 → 主菜单 `a,a,b`，S3 → 宝可梦存储菜单 `a,a`。知识库定位：`memory/knowledge_memory/*.md`（14 条，git 跟踪），倒排与向量由 `LocalMemoryStore` 写穿/惰性补算；`scene:pc` 召回不到 PC 知识是没有这份文件，用 seq 301 的 query 原文离线复现 refs 逐项相同。
+**取舍**：判定用停摆键同口径加 scene，另记整屏与实心/空心光标（▼ 闪烁抹掉），并保留 S4 作对照——同一套判定在活动菜单上测得出光标移动，证明挂起帧的“无变化”不是伪影。a 与 b 分开测，因为 C8 与 intent 七.1 都依赖“b 也推进”。补一份 PC 知识后的召回实验只写进 evidence 作提示，不作为 CP4 决定。
+**影响面**：只新增两个文件；`pokemon_agent/`、`tests/`、`evals/`、`experiment/`、prompt、知识库、`config.json` 零改动；`assets/` 零改动（`rom.ram` 由 9186d49e… 经模拟器改写后还原）。N0 = 3360 / 4 / 0 / 77，4 例与基线一致（3 例 `test_eval_service_wiring` + `test_d9_render_goldens` 的 judge_run 过期快照）。未完成：spec 第三节 S3 文案需改为两页（第一页 `Accessed someone's PC.`）；S4 的 `up` 不环绕，引用“方向键有响应”时以 `down` 为准；intent 第二.5（`pc_*` 脚本说明）不在 CP0 范围、未验。
+
 ## 2026-11-05 —— 单节点样本 spec 标记为已实现
 **改了什么**：`docs/single_node_samples/spec.md` 状态由“待实现”改为已合入 main（860、861，合并提交 `2f4eadd`），并注明未做真实模型对照。
 **为什么这么改**：两个检查点已验收并合入，文档状态应与代码一致。
