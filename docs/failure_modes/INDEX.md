@@ -90,8 +90,8 @@
 | FM-065 | [分层上下文未按 task 补齐静态知识与动态背景](FM-065-layered-context-misses-task-relevant-knowledge.md) | 记忆/分层上下文 | M05 task9 缺少中心定位资料；分层单次装配已由 850–853 实现，未重跑 M05 |
 | FM-066 | [PC 退出脚本未清理残留对话，模型重复调用后耗尽预算](FM-066-pc-logoff-runs-before-dialogue-is-cleared.md) | world 脚本/失败恢复 | 修正后 M08 单次重跑 PC 成功关闭；整体仍因背包未关闭而失败，judge 虚报完成命中 M1 |
 | FM-067 | [MCP 拒绝反馈不足导致模型重复失败操作](FM-067-mcp-rejection-feedback-insufficient-for-recovery.md) | MCP 工具反馈/失败恢复 | M12 原 trace 重复拒绝；新版冻结节点通过；完整重跑在前置 PC tasks 失败，未到草丛 |
-| FM-068 | [PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md) | world 观测/失败恢复 | M12 完整重跑确认；错误已捕获且重拆两次，第三次触发连续失败停摆；观测修正在分支 feat/pc-modal-dialog 已实现，未合入；脚本侧见 FM-069 |
-| FM-069 | [把 PC 主菜单上挂起的选择当成残留对话清除，入口清理比原来更差](FM-069-pending-pc-selection-treated-as-clearable-leftover.md) | world 脚本/入口状态 + 设计验收流程 | CP3 真机回放确认；错误方案仅在分支，未进 main；设计已改，重做待验收 |
+| FM-068 | [PC 菜单上的模态对话仍被识别为 choice，方向键空转耗尽预算](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md) | world 观测/失败恢复 | M12 完整重跑确认；错误已捕获且重拆两次，第三次触发连续失败停摆；观测修正与脚本入口规则已合入 main（a056225）；尚无真实模型重跑；脚本侧见 FM-069 |
+| FM-069 | [把 PC 主菜单上挂起的选择当成残留对话清除，入口清理比原来更差](FM-069-pending-pc-selection-treated-as-clearable-leftover.md) | world 脚本/入口状态 + 设计验收流程 | CP3 真机回放确认；错误方案仅在分支，未进 main；设计已改并重做（858），真机回放通过，已合入 main（a056225） |
 
 ## 来源覆盖与追溯
 

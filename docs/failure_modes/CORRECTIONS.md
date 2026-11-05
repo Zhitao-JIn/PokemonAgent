@@ -95,3 +95,5 @@
 - [FM-068](FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)：`ScreenText.dialog_over_menu` 与 `overlay_of` 新顺序已在分支 `feat/pc-modal-dialog`（`caf7c08`）实现；13 张冻结帧测试通过；扫描 11,110 条 `sense_frame` + 41 个存档命中 99 次全部 `scene=pc`，19 个真机界面均未误判。**未合入 `main`**，未经真实模型验证。
 - [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)：CP2 入口清理（`0a9925d`）经真机回放证明比 `main` 差，设计已改为“沿用或拒绝挂起选择”（spec 第 3 节，`a17b415`）；代码重做（CP2′）尚未实现。
 - 本次仅文档与分支提交，未调用模型。
+
+- 合入记录（2026-11-05）：`feat/pc-modal-dialog` 以 `a056225` 合入 `main`。最终实现 = FM-068 的 `dialog_over_menu` 判据（855，`caf7c08`）+ FM-069 的入口“沿用或拒绝挂起选择”（858，`8e687f6`）；856 的入口清理从未进入 `main`。合入后 `tests/world` 343 例，仅基线失败 `test_bounce_rejected_outside_grass`。仍未做真实模型重跑，FM-068 的实际效果待下一次 M12 重跑确认。

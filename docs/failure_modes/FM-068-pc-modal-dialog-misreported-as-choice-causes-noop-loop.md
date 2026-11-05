@@ -2,7 +2,7 @@
 
 - 整理日期：2026-11-05（Europe/Berlin）
 - 分类：world 观测 / task 恢复与停止策略
-- 状态：M12 完整重跑 trace 确认；连续失败被正常捕获并重拆两次，第三次按 `episode_stall_limit=3` 机械停摆；观测层修正（`ScreenText.dialog_over_menu`）已在分支 `feat/pc-modal-dialog` 实现，经 11,110 条 trace 与 19 个真机界面审计无非 PC 误判，**未合入 `main`**；脚本侧入口处理见 [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)，重做待验收
+- 状态：M12 完整重跑 trace 确认；连续失败被正常捕获并重拆两次，第三次按 `episode_stall_limit=3` 机械停摆；观测层修正（`ScreenText.dialog_over_menu`）已合入 `main`（合并提交 `a056225`），经 11,110 条 trace 与 19 个真机界面审计无非 PC 误判；脚本侧入口改为沿用或拒绝挂起的 PC 选择（CP2′ 858，见 [FM-069](FM-069-pending-pc-selection-treated-as-clearable-leftover.md)），11 条 v1 用例与 4 个残留场景真机回放不差于合入前 `main`。尚无真实模型重跑，是否消除 M12 的空转以下一次重跑为准
 - 适用边界：菜单光标与底部对话框同时存在时，若对话框覆盖菜单并接管按键，观测必须表达当前最上层交互状态。菜单底层光标不应压过有效模态对话。
 
 ## 现象

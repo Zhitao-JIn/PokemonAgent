@@ -1,3 +1,9 @@
+## 2026-11-05 —— FM-068 / FM-069 合入 main，更新状态与修正记录
+**改了什么**：`FM-068`、`FM-069` 状态改为已合入 `main`（`a056225`）；`INDEX.md` 同步两行；`CORRECTIONS.md` 追加合入记录（最终实现 = 855 判据 + 858 入口规则，856 从未进入 main）。
+**为什么这么改**：PC 叠层对话修复三个检查点已验收并合入，状态不应再写“未合入/待验收”。
+**取舍**：状态写“尚无真实模型重跑”，不宣称已消除 M12 空转；该结论以下一次重跑为准。
+**影响面**：仅文档。
+
 ## 2026-11-05（858）—— PC 脚本入口沿用挂起的 PC 选择，不再按 A 清对话
 **改了什么**：删除 `pc_steps._clear_leftover_dialog`；`_open()` 读入口帧：`dialog_over_menu` 为真时，只有主菜单光标项等于 `options[which]` 才跳过 `choose()`、由既有 `wait_for` 的 `advance` 推进；挂起项不符、休眠菜单、认不出的对话都不按键，直接 `Abort(UNEXPECTED_SCREEN)` 并带 `scene / overlay / dialog / options / cursor`。新增冻结帧 `pc_accessed_pokemon_storage`，重写 6 条脚本测试。
 **为什么这么改**：CP3 真机回放证明 “Accessed …” 不是残留提示，而是已经选中某台 PC 的确认页——按 A 会提交这个选择、进入它的子菜单。856 的“先清到干净再重选”因此会在子菜单上选错项，回放里 `withdraw_item` / `deposit_item` 从 main 的 ok 退化为 aborted。
