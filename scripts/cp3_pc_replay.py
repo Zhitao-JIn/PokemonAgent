@@ -49,6 +49,18 @@ CASES: list[tuple[str, str, dict[str, str | int]]] = [
 ]
 
 
+class LoggedConsole(WorldConsoleAdapter):
+    """记录实际按下的键（错误恢复里按的 B 也会记上）。"""
+
+    def __init__(self, world: PyBoyWorld) -> None:
+        super().__init__(world)
+        self.keys: list[str] = []
+
+    def press(self, key: str) -> None:
+        self.keys.append(key)
+        super().press(key)
+
+
 def read_world(world: PyBoyWorld) -> dict[str, object]:
     """脚本收尾后的关键读数。"""
     mem = world._pyboy.memory  # noqa: SLF001
@@ -72,7 +84,7 @@ def run_case(
         world._pyboy.button(key, delay=PRESS_FRAMES)  # noqa: SLF001
         world.evolve(PRESS_FRAMES + 90)
     before = read_world(world)
-    console = WorldConsoleAdapter(world)
+    console = LoggedConsole(world)
     result = run_definition(console, PC_SCRIPTS[script], dict(args))
     after = read_world(world)
     world.stop()
@@ -84,6 +96,7 @@ def run_case(
         "summary": result.data.get("summary"),
         "steps": len(result.data.get("steps") or []),
         "observations": len(result.observations),
+        "keys": console.keys,
         "before": before,
         "after": after,
     }

@@ -321,3 +321,28 @@ M12 trace 的 17 个旧 R-A 候选：收紧后剩 **15 个**，逐个都是 “A
 - `scripts/cp3_scan.py`：trace / 存档的 `dialog_over_menu` 扫描。
 - `scripts/cp3_walkthrough.py`：存档 → 按键走查 → 判定 + 输入归属探测。
 - `scripts/cp3_pc_replay.py`：PC 脚本真机回放（`--state` / `--case` / `--pre`），可经 `CP3_REPO_ROOT` 在 main 与分支上各跑一遍。
+
+## 16. CP2′ 回放复核（2026-11-05，入口规则重做后）
+
+入口规则改为“沿用挂起的 PC 选择”：`_open()` 读到 `dialog_over_menu` 为真时，只有主菜单光标所在项等于 `options[which]` 才跳过 `choose()`、由 `wait_for` 的 `advance` 按 A 推进；不相等、休眠菜单、认不出的对话都一键不按。CP2 的 `_clear_leftover_dialog` 已删除。
+
+**11 条 v1 `pc_*` 用例**（`knowledge_pc_save.state`，main 与分支各跑一遍）：
+
+| 项 | 结果 |
+|---|---|
+| ok / code / status / summary | 11 条全部与 main 一致 |
+| 记录步数 / 实际按键数 | 与 main 逐条一致（15/11、16/12、12/9、20/15、15/11、19/15、7/5 等） |
+| 多余的 `key=""` 清理记录 | **消失**（CP2 每条经 `_open` 的用例多 1 条，现在没有） |
+
+**入口残留场景**（`mid_pc_deposit_then_capture.state`，先手动按到 “Accessed …”）：
+
+| 残留 + 脚本 | main | 分支（CP2′） |
+|---|---|---|
+| “Accessed POKéMON Storage System.” + `deposit_pokemon` | ok，12 步 / 8 键 | **ok，12 步 / 8 键** |
+| “Accessed Item Storage System.” + `withdraw_item` | ok，11 步 / 7 键 | **ok，11 步 / 7 键** |
+| “Accessed Item Storage System.” + `deposit_item` | ok，11 步 / 7 键 | **ok，11 步 / 7 键** |
+| “Accessed Item Storage System.” + `deposit_pokemon`（挂起项不是本脚本要的那台） | aborted，120 步 / 120 键 | **aborted，0 步 / 0 键**，消息：`挂起的是 "RED's PC"，本脚本要开的是 "SOMEONE's PC"；scene=pc overlay=dialog dialog='Accessed Item Storage System.' options=[…] cursor="RED's PC"` |
+
+- 三种“挂起项匹配”的场景步数与按键数与 main 完全相同，没有多按；不匹配场景一键不按、立即失败，比 main 的 120 次空转好。
+- 回放用 `scripts/cp3_pc_replay.py`（新增 `keys` 字段记录实际按键）；main 侧经 `CP3_REPO_ROOT` 指向主工作树跑同一份脚本。
+- 回放后 `assets/rom.ram` 被 PyBoy 写过，已用 `git show HEAD:assets/rom.ram > assets/rom.ram` 还原，`git hash-object` 与 `HEAD:assets/rom.ram` 一致（`57ed578…`）。
