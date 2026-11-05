@@ -1,153 +1,130 @@
 # Spec：PC 覆盖对话的活动层识别与脚本清理
 
-- 日期：2026-11-05
-- 依据：[`intent.md`](intent.md)、[FM-068](../failure_modes/FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)
-- 状态：设计定稿，待取证（CP0）后实施。CP0 的结果只在“判据组合”上有分支，契约不变。
+- 日期：2026-11-05；**同日按 CP0 取证改写**（初稿的 R2 判据被实测推翻）
+- 依据：[`intent.md`](intent.md)、[FM-068](../failure_modes/FM-068-pc-modal-dialog-misreported-as-choice-causes-noop-loop.md)、CP0 取证 `docs/pc_modal_dialog/evidence.md`（在分支 `feat/pc-modal-dialog`，提交 `aadeee1`）
+- 状态：CP0 完成；**裁决走法 C**（不推进帧、不动 RAM，只用结构证据）；CP1 起实施
 
-## 1. 现状核对（intent 的说法 vs main 代码）
+## 1. 现状核对（以 CP0 实测为准）
 
-| intent / FM-068 的说法 | 核对结果 | 处理 |
+| 说法 | 实测结果 | 处理 |
 |---|---|---|
-| `overlay_of()` 先判 `has_cursor` 再判 `strict_dialog` | 成立（`screen_text.py`） | 新增判据排在最前 |
-| `strict_dialog` 要求无光标，对话框外无框线 | 成立；且 `tests/world/test_screen_text.py::test_a_dialog_with_another_box_on_screen_is_not_a_strict_dialog` 钉住这条 | **不改 `strict_dialog` 语义**，加新字段 |
-| `_open()` 被底层菜单选项满足而提前通过 | **不成立**：它等子菜单首项（`WITHDRAW ITEM` / `WITHDRAW PKMN`），主菜单 `options` 不含这两项；“Accessed …” 期间谓词为假且 `advance` 会按 A | 只做加固：谓词补上“无覆盖对话 + 有光标” |
-| `_back_to()` 会在结果对话覆盖时提前返回 | 成立：只看目标项在 `options` 且有光标，覆盖子菜单的结果对话不改变这两项 | 本 spec 的主修点 |
-| `idle_until(_back_to(...))`（换箱） | 不按键，结果对话活动时只能等到 900 帧超时 | 改为两段：先空等，再带 A 推进的等待 |
-| 脚本入口默认菜单可操作 | 不成立：`choose()` 先 `move_to` 再按 A，对话盖着菜单时方向键空转 | 加入口清理（第 3.3 节） |
-| “覆盖对话期间方向键不可作为动作” | **与 world SPEC 冲突**：`compute_action_space` 对所有 overlay 并入 up/down/left/right/a/b；`OVERLAY_ACTIONS[DIALOG]==("a",)` 只是“非接管基础集合” | 不改这条设计决定，验收改为 overlay 值与 prompt 呈现（第 5 节） |
-| PC 脚本有单元测试 | 不成立：`tests/` 下没有 PC 脚本测试；`pc_steps` 仅被真机核对覆盖 | 新增脚本测试，替身模式见第 6 节 |
-| `ScreenText` 会落盘 | 待实现者 grep 确认；若进 trace，新字段按铁律 7 不给默认值 | CP1 检查项 |
+| “Accessed …” 盖在 PC 主菜单上，主菜单实心 `▶` 仍画着 | **成立**：`options`=主菜单 4 项，`cursor=RED's PC`，`overlay=choice`。这是**唯一**把对话误判成 choice 的帧族 | decode 修这一族（R-A） |
+| 存/取结果、换箱提示也是“菜单仍有光标的叠层对话” | **不成立**：这些帧 `options=[]`、光标全变空心 `▷`、`has_cursor=False`，现判 `none` | 可选地归为 `DIALOG`（R-B，需过 G6） |
+| PC 各级菜单自己不带提示语（初稿 R2 的前提） | **不成立**：`ITEM_MENU` “What do you want to do?”、`BILL_MENU` “What?”、物品/队伍列表、箱子列表都把提示画在底部框里，且菜单持有输入 | R2 作废；这些帧必须保持 `CHOICE`；`not dialog_text` 不能当“菜单就绪”条件 |
+| `_back_to()` 会在结果对话覆盖时提前返回 | **未复现**：结果对话期间 `has_cursor=False`，谓词为假；它变真的那帧是菜单活的 `What?` 帧 | `_back_to` 不改，用冻结帧测试钉住 |
+| 换箱 `idle_until` 会空等到超时 | **未复现**：存完档直接回比尔菜单，没有等 A 的提示 | 不改，不进清单 |
+| `_open()` 被底层选项满足 | 不成立（早已核对） | 不改谓词 |
+| 脚本今天能走通 | 靠 `wait_for` 默认 `advance`（无 `▶`、无数量框就按 A）清掉结果对话 | 保持，测试钉住 |
+| 脚本入口默认菜单可操作 | **不成立**：对话盖着主菜单时 `choose()` 的方向键被吞 | 加入口清理（第 3 节），这是脚本侧唯一需要新增的行为 |
+| `▼` 可作单帧判据 | **不成立**：96 帧里只亮 58 帧（60.4%），最长盲窗 43 帧 | 判据不使用 `▼` |
+| `ScreenText` 会落盘 | 不进 trace；仅 `evals/decode/solver.py` 写进解码产物，铁律 7 的条件未触发 | 新字段可给默认值 |
+| 基础方向键在所有 overlay 开放 | 成立（world SPEC），`OVERLAY_ACTIONS[DIALOG]==("a",)` 只是非接管基础集合 | 不动 |
+| main 基线测试全绿 | **不成立**：`tests/world/scripts/test_scripts_interact.py::test_bounce_rejected_outside_grass` 失败（`TalkConsole` 没有 `terrain()`），来自提交 `65bb93e` | **与本任务无关**，单独处理，不进本任务清单 |
 
 ## 2. 契约
 
 ### 2.1 语义
 
-`Facts.Overlay` 的含义定为“**此刻持有输入的那一层**”。不新增枚举值：叠层帧里对话持有输入，`overlay=DIALOG`；底层菜单的 `options` / `cursor` / `option_grid` 照常保留在 `Facts` 里，供状态理解。
+`Facts.Overlay` = “此刻持有输入的那一层”。不新增枚举值。叠层或休眠菜单之上的对话持有输入时 `overlay=DIALOG`；底层菜单的 `options` / `cursor` / `option_grid` 照常保留在 `Facts` 里。
 
-### 2.2 新字段
+### 2.2 新字段与顺序
 
-`ScreenText.dialog_over_menu: bool = False`：底部对话框画着，且屏上还有带光标的菜单，且对话持有输入。它是 decode 的派生标志，不改 `strict_dialog`、`has_cursor`、`options` 的既有含义。
+`ScreenText.dialog_over_menu: bool = False`：底部对话框画着，且其下方的菜单正处于“让位于对话”的状态（活着但被盖，或已休眠）。`strict_dialog` 语义**不动**（`test_a_dialog_with_another_box_on_screen_is_not_a_strict_dialog` 钉着它）。
 
-`overlay_of()` 顺序改为：
+`overlay_of()` 顺序：
 
 1. `dialog_over_menu` → `DIALOG`
 2. 原有 `has_cursor` / `quantity_box` / 完整价格列表 → `CHOICE`
 3. `strict_dialog` → `DIALOG`
 4. 否则 `NONE`
 
-### 2.3 `dialog_over_menu` 的判据
+### 2.3 判据（单帧，不用 `▼`，不匹配台词）
 
-先算候选：`dialog_box`（`tiles[12][0]==┌`）画着、有光标、没有数量框、不是图鉴页。在候选帧上，满足下列任一条即为真：
+先算前置：底部对话框画着（`tiles[12][0]==┌`），无数量框，不是图鉴页。在此之上，满足任一条即为真：
 
-- **R1，推进箭头**：对话框内当前帧可见 `▼`。
-- **R2，PC 菜单族**：`options` 的集合是 PC 菜单族之一——主菜单（含 `LOG OFF`）、`ITEM_MENU`、`BILL_MENU`。这些菜单自己从不在对话框里带“待回答的提问”，所以叠着对话框就是消息在等 A。
+- **R-A，主菜单族**：有实心光标，且 `options` 含 `LOG OFF`（PC 主菜单）。依据：主菜单稳定无消息时底部**没有**对话框（G2 实测 `pc_main_menu_clean`），所以主菜单上方出现对话框就是消息在等 A。其余各级 PC 菜单稳定时本来就带框，故不纳入。
+- **R-B，休眠菜单**：**没有**实心光标，屏上有空心 `▷`。依据：游戏把失去输入的菜单光标画成空心 `▷`（`scene.at_start` 已依赖同一事实），而结果/换箱提示帧在 CP0 里稳定呈现这一特征（20–135 帧不变）。**须过 G6，否则丢弃 R-B**，这些帧保持现状 `none`。
 
-约束：
+对话框消失后前置条件为假，下一帧自然回到 `CHOICE`。
 
-- 判据只用结构（箭头、菜单族），**不匹配任何台词**。
-- `▼` 会闪烁，单帧可能不可见，所以 R1 单独不够，R2 补 PC 的缺口。
-- 商店的 BUY/SELL/QUIT、宝可梦中心的 YES/NO、数量框、队伍列表的 “Choose a POKéMON.” 不属于 PC 菜单族，也没有箭头时保持 `CHOICE`——与现状一致，不引入回归。**已知残余**：非 PC 的叠层帧在箭头熄灭的那一帧仍判 `CHOICE`，本任务不处理。
-- 对话框消失后候选为假，下一帧自然回到 `CHOICE`。
+不属于任一条的叠层（商店寒暄 + BUY/SELL/QUIT、`Is that okay?` + YES/NO、数量框、队伍选择）保持 `CHOICE`，与现状一致。
 
-### 2.4 CP0 取证闸门（必须先过，才能写判据）
+### 2.4 闸门
 
-用 `experiment/` 钉死存档或 M12 trace 的真实帧，把下列事实写进 `docs/pc_modal_dialog/evidence.md`，并把用到的帧冻结为测试 fixture：
+CP0 已完成：G1（部分）、G2、G3 不成立，G4 量化为 60.4%，G5 成立；结论见 evidence.md。CP1 开工前再过：
 
 | 闸门 | 要确认的事实 | 不成立时 |
 |---|---|---|
-| G1 | “Accessed …”、存/取结果、换箱提示出现时，`options` 的集合恰好是 R2 的某个菜单族；光标是实心 `▶` | 调整菜单族集合，或改用箭头窗口（见下） |
-| G2 | PC 各级菜单**稳定、无对话**时，`tiles[12][0]` 不是 `┌`（底部不留空框） | 候选条件改为 `dialog_text` 非空 |
-| G3 | 道具列表、宝可梦列表稳定时 `dialog_text` 为空 | `_list_open` 不加 `not dialog_text`，改用别的排除条件 |
-| G4 | `▼` 在 `ARROW_WINDOW`（48 帧）内的亮灭比例 | 比例过低则 R1 只作辅证 |
-| G5 | 商店、YES/NO、数量框、队伍选择的冻结帧在新判据下仍判 `CHOICE` | 判据收紧 |
+| G6 | 在全部冻结帧、M12 trace 的 `sense_frame` 事件、`experiment/experiment_states` 里，凡满足“有对话框 + 无实心光标 + 有 `▷` + 无数量框”的帧，输入都确实在对话上 | 出现反例 → 丢弃 R-B，只做 R-A |
+| G7 | 凡满足“有对话框 + 实心光标 + `options` 含 `LOG OFF`”的帧，输入都确实在对话上 | 出现反例 → 收紧 R-A（报告反例） |
+| G8 | 13 张冻结帧中，除 `pc_accessed_item_storage`（及 G6 通过时的 `bill_deposit_result`、`pc_change_box_notice`）外，其余判定与现状一致 | 判据收紧 |
 
-若 G1 不成立且没有别的单帧稳定证据，才升级为“窗口探针”：仅在候选帧上读 `ARROW_WINDOW` 帧看是否出现 `▼`。这会让观测路径推进模拟器帧，需另写一页取舍，不在本 spec 默认范围内。
+## 3. PC 脚本（相对初稿大幅收窄）
 
-## 3. PC 脚本
+唯一新增行为：**入口清理**。
 
-### 3.1 统一谓词与推进（`pc_steps.py`）
+- `pc_steps._clear_leftover_dialog(run)`：`run.wait_for(lambda t: not t.dialog_over_menu, expect="PC 残留对话清除", advance=lambda t: t.dialog_over_menu)`。画面一开始就干净时一键不按；只在 `dialog_over_menu` 为真时按 A；有界（`wait_for` 的 `ADVANCE_LIMIT=30`）；未知界面时 `advance` 为假，直接 `Abort`。
+- 在 `_open()` 里、`choose()` 之前调用。道具、宝可梦、换箱三条路径都经 `_open()`，不逐个改。
+- 失败消息：给 `_clear_leftover_dialog` 包一层，`Abort` 时追加 `scene / overlay / dialog / options / cursor`；不改全局 `screen_steps.brief`。
 
-- `_menu_ready(option)`：`option in t.options and t.has_cursor and not t.dialog_text and not t.dialog_over_menu`。取代 `_back_to`，`_open` 和 `_execute_log_off` 也用它。
-- `_dialog_safe`：`t.dialog_over_menu`。作为 `wait_for` 的 `advance`，**只有叠在 PC 菜单族上的对话才允许按 A**。
-- `_wait_pc(run, ok, expect)`：包一层 `run.wait_for(ok, expect=..., advance=_dialog_safe)`；失败时重抛 `Abort`，消息追加 `scene=… overlay=… dialog=… options=… cursor=…`。不改全局 `screen_steps.brief`。
-- 有界性沿用 `wait_for` 的 `ADVANCE_LIMIT=30`；按满仍不满足即 `Abort`。未知界面时 `_dialog_safe` 为假，一键不按，直接失败。
-
-### 3.2 各脚本的等待点
-
-| 位置 | 改法 |
-|---|---|
-| `_open` | 选 PC 后 `_wait_pc(menu[0] 就绪)`；谓词用 `_menu_ready(menu[0])` |
-| `_move_mon` 步骤 3 | `_wait_pc(_menu_ready(action))` |
-| `_execute_change_box` | 先 `idle_until(menu 就绪 或 dialog_over_menu)`（存档期间不按键），再 `_wait_pc(_menu_ready("CHANGE BOX"))` |
-| `_move_items` 步骤 3 | 保持 `advance=not has_cursor` 的既有语义；`_list_open` 是否加 `not dialog_text` 取决于 G3 |
-| `_execute_log_off` | 在已有的“等 `LOG OFF` 且无对话”基础上换成 `_wait_pc(_menu_ready("LOG OFF"))`；选后仍以 `scene_now() is not PC` 为成功 |
-
-### 3.3 入口清理
-
-每个 PC 脚本的第一步先 `_wait_pc(当前菜单族就绪)`，再 `choose()`。这样 M12 第二个 task 开头那种“上一手工操作留下的 ‘Accessed …’”会被先清掉，而不是让 `move_to` 的方向键空转。入口清理只在 `dialog_over_menu` 为真时按 A。
-
-### 3.4 失败语义
-
-不改 `ScriptReason`。未知界面、对话清不掉、目标菜单未出现均为 `UNEXPECTED_SCREEN`，消息带第 3.1 节的完整状态。不新增重试，不改预算。
+不改：`_back_to`、`_list_open`、`_open` 的谓词、换箱的 `idle_until`、`_move_mon`、`_move_items`、`_execute_log_off`（已合入 `4053d89` 的等待保持）。它们的行为由第 6 节的冻结帧测试钉住，防回归。
 
 ## 4. 受影响的调用者清单
 
-- `strict_dialog` 的使用者（`scene.py`、`interruptions.py`、脚本测试）**不变**，因为 `strict_dialog` 语义未动。
-- `overlay_of()` 的使用者：`task_perception.py`、`scripts/engine.py`、`evals/dataset/frames/build/build.py`、`tests/prompt/test_structured_only.py`。排序改动只影响叠层帧，实现者逐个核对。
-- `at_start()` 对叠层帧仍可为真，不改；第 3.3 节的入口清理使它无害。
-- prompt 的 task_frame 片段按 `overlay` 投影；不新增 prompt 版本。CP1 要核对 `scene=pc` + `overlay=dialog` 的渲染里有对话文字与整屏文字。
+- `strict_dialog` 的使用者（`scene.py`、`interruptions.py`、脚本测试）不变。
+- `overlay_of()` 的使用者：`task_perception.py`、`scripts/engine.py`、`evals/dataset/frames/build/build.py`、`tests/prompt/test_structured_only.py`。排序改动只影响叠层帧，逐个核对。
+- `at_start()` 对叠层帧仍可为真，不改；入口清理使它无害。
+- prompt 的 task_frame 片段按 `overlay` 投影；不新增 prompt 版本。CP1 核对 `scene=pc` + `overlay=dialog` 的渲染里有对话文字与整屏文字。
 
-## 5. 验收（对 intent 的可执行化）
+## 5. 验收
 
-1. 冻结的 PC 叠层帧：`dialog_over_menu` 为真，`overlay_of==DIALOG`，`Facts.options`、`cursor` 仍在。
-2. 同一菜单清屏后的帧：`CHOICE`。
-3. `OVERLAY_ACTIONS[DIALOG]==("a",)` 不变；world SPEC 的“基础方向键所有 overlay 开放”不变。叠层期间模型看到的是 `overlay=dialog`，不再是 `choice`。
-4. 商店、YES/NO、数量框、队伍选择等冻结帧仍为 `CHOICE`（G5）。
-5. 脚本：见第 6 节序列，`_open`、存取、换箱、`log_off`、入口清理各一条。
+1. `pc_accessed_item_storage`：`dialog_over_menu` 为真，`overlay_of==DIALOG`，`Facts.options`、`cursor` 仍在。
+2. `pc_main_menu_clean`、`pc_item_menu`、`bill_menu`、`pc_item_list`、`bill_party_list`、`bill_box_list`、`pc_quantity_box`、`pc_change_box_yes_no`、`mart_buy_menu`、`battle_menu`：保持 `CHOICE`。
+3. G6 通过时，`bill_deposit_result`、`pc_change_box_notice`：`DIALOG`；G6 不通过则保持 `none`，并在 CHANGELOG 里写明残余。
+4. `OVERLAY_ACTIONS[DIALOG]==("a",)` 与基础方向键开放不变。
+5. 脚本：入口遇残留 “Accessed …” 时只按 A 清到干净再 `choose`；干净入口一键不多按；未知对话不按 A 并带状态 `Abort`。
+6. 回归钉：`_back_to("DEPOSIT PKMN")` 在 `bill_deposit_result` 上为假、在 `bill_menu` 上为真。
 
 ## 6. 测试
 
-按 AGENTS.md 十、五：Arrange / Act / Assert 三段，函数名是一句话，不 mock 套 mock。
+冻结帧在 `tests/_doubles/pc_modal_frames.py`（CP0 已提交，13 帧原始 `wTileMap` 字节）。按 AGENTS.md 十、五：Arrange / Act / Assert 三段，函数名是一句话。
 
-**decode**（`tests/world/test_screen_text.py` 或同目录新文件，沿用文件里的 `_Memory` 造帧）：
+**decode / perception**（`tests/world/`）：
 
-- `test_a_pc_menu_under_a_message_box_hands_the_keys_to_the_dialog`
-- `test_the_same_pc_menu_without_the_message_box_is_a_choice`
+- `test_a_pc_main_menu_under_a_message_box_hands_the_keys_to_the_dialog`
+- `test_a_pc_main_menu_without_a_message_box_is_a_choice`
+- `test_pc_submenus_with_their_own_prompt_text_stay_choices`
 - `test_a_mart_menu_with_its_greeting_stays_a_choice`
 - `test_a_yes_no_box_with_its_question_stays_a_choice`
 - `test_a_quantity_box_stays_a_choice`
-- `test_an_arrow_in_the_box_over_a_cursor_menu_hands_the_keys_to_the_dialog`（仅当 G4 支持 R1）
-
-**perception**（`tests/world/`）：
-
+- `test_a_dormant_menu_under_a_result_message_hands_the_keys_to_the_dialog`（仅 G6 通过）
 - `test_a_pc_frame_under_a_message_reports_overlay_dialog_and_keeps_the_menu_options`
 
-**脚本**（`tests/world/scripts/test_pc_dialog_flow.py`，替身放 `tests/_doubles/`）：先读 `test_scripts_interact.py` 与 `test_screen_wait.py` 看 `ScriptRun` 与脚本控制台怎么造，替身是“按键驱动的帧序列控制台”：收到 `a` 才推进到下一帧，并记录按键。
+**脚本**（`tests/world/scripts/test_pc_dialog_flow.py`，替身放 `tests/_doubles/`，按键驱动的帧序列控制台：收到 `a` 才推进下一帧，记录按键；构造方式先读 `test_scripts_interact.py`、`test_screen_wait.py`）：
 
-- `test_open_clears_the_accessed_message_before_choosing_in_the_menu`
-- `test_deposit_does_not_return_while_the_stored_message_still_covers_the_menu`
-- `test_change_box_waits_idle_then_clears_the_result_message`
-- `test_log_off_clears_the_message_then_leaves_the_pc`
 - `test_a_leftover_message_is_cleared_before_the_first_choice`
+- `test_a_clean_entry_presses_no_extra_a`
 - `test_an_unknown_dialog_over_the_menu_aborts_without_pressing_a`
 - `test_a_message_that_never_clears_aborts_with_the_screen_state_in_the_reason`
+- `test_back_to_is_false_under_the_stored_message_and_true_on_the_live_menu`
 
-数字只取 JUnit XML 的 `<testsuite>`。纯 Linux 沙箱无法执行，必须在 Windows 项目 venv 里跑。
+数字只取 JUnit XML 的 `<testsuite>`；Windows 项目 venv 里跑。
 
 ## 7. 检查点与允许清单
 
 | CP | 内容 | 允许写入 |
 |---|---|---|
-| CP0 | 取证，不改生产代码 | `docs/pc_modal_dialog/evidence.md`、冻结帧 fixture、取证用的一次性脚本（放 `scripts/`） |
-| CP1 | decode + perception | `pokemon_agent/world/screen_text.py`、`world/interface/domain/screen_text.py`、`world/task_perception.py`、decode / perception 测试、`docs/spec/world/SPEC.md` 的 overlay 段 |
-| CP2 | PC 脚本 | `scenes/pc_steps.py`、`scenes/pc.py`、`tests/world/scripts/test_pc_dialog_flow.py`、`tests/_doubles/` 新替身 |
+| CP0 | 已完成（`aadeee1`） | — |
+| CP1 | G6–G8 审计 → decode + perception | `pokemon_agent/world/screen_text.py`、`world/interface/domain/screen_text.py`、`world/task_perception.py`（如需）、decode / perception 测试、`docs/spec/world/SPEC.md` 的 overlay 段（第 216–217 行一带）、`docs/pc_modal_dialog/evidence.md` 追加 G6–G8 |
+| CP2 | 入口清理 + 脚本测试 | `scenes/pc_steps.py`、`tests/world/scripts/test_pc_dialog_flow.py`、`tests/_doubles/` 新替身 |
 | CP3 | 收口 | 全量相关测试、ruff、`git diff --check`；CHANGELOG 条目文本；`CORRECTIONS.md` 追加 FM-068 修正记录；FM-068 状态更新 |
 
-CP 顺序执行，不并行：CP2 的谓词依赖 CP1 的字段。若测试 fixture 暴露 `tests/integration/` 或 `tests/_harness_fixtures/` 的适配，按“仅限适配断言”列入清单，不放宽不变量。
+顺序执行，不并行。**不修** `test_bounce_rejected_outside_grass`；JUnit 汇报里把它列为基线已有失败，与 CP 无关。
 
 ## 8. 非目标与残余
 
+- 不推进帧（不做窗口探针），不新增 RAM 地址。
 - 不做通用 JSON 解析、不改 task 分解、不改冻结评测与停摆阈值。
 - 不为“相同状态重复无效键”加反馈（FM-068 里提到，另立）。
-- 非 PC 叠层帧在箭头熄灭的那一帧仍可能判 `CHOICE`（第 2.3 节）。
+- 非 PC 叠层帧（商店等）在“文字打完、箭头熄灭”的状态仍判 `CHOICE`（与现状一致）。
 - 不以一次真实模型重跑作验收；如需重跑，先过“真实模型与探针前置清单”。
