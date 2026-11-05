@@ -246,3 +246,78 @@ M12 的真实 trace 也印证了同一件事（`sense_frame` 事件）：seq 95 
 M12 trace 的 17 个旧 R-A 候选：收紧后剩 **15 个**，逐个都是 “Accessed …”（seq 75/85/125/135/147/155/166/176/186/196/206/217/225/256/266）；seq 95 / 236 的物品菜单不再命中。R-B 仍是 seq 326 一条。`experiment` 的 28 个存档 0 候选。
 
 **结论：G7 无反例，G8 只有允许的三帧翻成 `DIALOG`；正向条件与审计结果一致，未退回排除式。**
+
+---
+
+# CP3 审计：误判扫描、真机走查与 PC 脚本回放（2026-11-05）
+
+> 结论：**前两项通过，第三项触发停止条件**——入口残留 "Accessed …" + 物品存取脚本时，分支比 main 差。未改任何生产代码。
+
+## 12. 误判扫描（离线）
+
+| 语料 | `sense_frame` 事件 | 命中 | R-A | R-B | 命中 scene 分布 |
+|---|---|---|---|---|---|
+| `Pokemon_Agent_mid_samples/.tmp/**/trace/` | 675 | 57 | 55 | 2 | pc 57 |
+| `Pokemon_Agent/.tmp/**/trace/` | 10,435 | 42 | 19 | 23 | pc 42 |
+| `experiment/experiment_states/**/*.state` | 28 存档 | 0 | 0 | 0 | — |
+| `v20261103_mid_composition/states/*.state` | 13 存档 | 0 | 0 | 0 | — |
+
+- 合计 **11,110 条 `sense_frame` + 41 个存档**，命中 99 次，**全部 `scene=pc`**；非 PC 命中 **0**。
+- trace 没有 WRAM，按渲染屏幕的同一组结构位（行 12 以 `┌` 开头、`▶`/`▷`、`│×`、`options`）复算 R-A/R-B；存档走真实 `read_screen_text`。
+- 因此「非 PC 界面被误判成对话」的反例为零，无需按 `down` 复核（也没有可复核的候选）。
+
+## 13. 真机界面走查（不调模型）
+
+19 个界面逐一采帧（存档 + 按键），`dialog_over_menu` 全为 False；末帧按 `down`/`up` 再按 `a` 判输入归属：
+
+| 界面 | scene | `dialog_over_menu` | 空心 `▷` | 输入归属 |
+|---|---|---|---|---|
+| 战斗行动菜单 | battle_menu | False | — | 菜单（方向键移动光标） |
+| 招式列表 | battle_menu | False | — | 菜单 |
+| “used move” 对话 | battle | False | — | 对话（方向键无效、A 推进） |
+| 换人列表（倒下换人，2 只） | battle_switch | False | — | 菜单 |
+| 战斗背包列表 | battle_menu | False | — | 菜单 |
+| “Use item on which POKéMON?” | battle_menu | False | — | 菜单（单只队伍，方向键无可去处） |
+| 开始菜单 | start_menu | False | — | 菜单 |
+| 背包 ITEM 列表 | bag | False | — | 菜单 |
+| 使用物品 USE/TOSS 子菜单 | bag | False | ✓（底层列表） | 菜单 |
+| 队伍列表 + STATS/SWITCH/CANCEL | party | False | ✓（底层列表） | 菜单 |
+| 商店 BUY/SELL/QUIT | shop_items | False | — | 菜单 |
+| 商店数量框 | shop_items | False | ✓ | 数量框（A 进入报价） |
+| 商店确认 “POKé BALL? That will be…” | shop_items | False | ✓ | 对话（A 推进；按 spec 保持 CHOICE） |
+| 宝可梦中心治疗对话 | dialog | False | — | 对话（本 ROM 的治疗流程没有 YES/NO，只有说明文字） |
+| 命名键盘 | naming | False | — | 菜单 |
+| 图鉴列表 | start_menu | False | — | 菜单 |
+| 图鉴条目页（DATA 子菜单 / 说明页） | start_menu / pokemon_info | False | ✓（DATA 子菜单） | 菜单 / 对话 |
+
+- **战斗里的空心 `▷`**：这批存档里没有出现。战斗的行动菜单、招式列表、换人列表、战斗背包都画实心 `▶`；被覆盖的菜单是整块替换，不是变空心。已采到的空心 `▷` 全在背包 / 队伍 / 商店 / 图鉴子菜单，均判 False。
+- 商店确认帧是“对话持有输入但按 spec 保持 CHOICE”的已知残余（spec 2.3 明列），不是新的误判。
+
+## 14. PC 脚本真机回放（不调模型）
+
+用例来源：`evals/world_script_execute/dataset/v1/cases.jsonl` 的 11 条 `pc_*` 用例；直接经 `WorldConsoleAdapter` + `run_definition` 在 `knowledge_pc_save.state` 上执行，main 与分支各跑一遍。
+
+| 用例 | main | 分支 |
+|---|---|---|
+| `withdraw_item_ok` / `deposit_item_ok` / `deposit_key_item` / `toss_item_ok` / `deposit_pokemon_ok` / `change_box_ok` / `log_off` | ok / done | ok / done |
+| `withdraw_item_missing` / `deposit_item_too_many` / `withdraw_pokemon_missing` / `change_box_range` | 预期拒绝码 | 同左 |
+
+- 11 条全部一致（ok / code / status / summary / 终局读数）；分支在经 `_open` 的用例上多 1 条 `key=""` 的“PC 残留对话清除”步骤记录，**没有多按 A**。
+- **入口残留场景**（`mid_pc_deposit_then_capture.state`，先按到 “Accessed …” 再调脚本）：
+
+| 残留 + 脚本 | main | 分支 |
+|---|---|---|
+| “Accessed POKéMON Storage System.” + `deposit_pokemon` | ok（12 步） | ok（15 步） |
+| “Accessed Item Storage System.” + `withdraw_item` | **ok（11 步）** | **aborted（36 步）**：“没等到：WITHDRAW ITEM 菜单出现；屏上是：数量框；How many?” |
+| “Accessed Item Storage System.” + `deposit_item` | **ok（11 步）** | **aborted（36 步）**：同上 |
+| “Accessed Item Storage System.” + `deposit_pokemon` | aborted（120 步） | aborted（36 步） |
+
+**根因**：`_clear_leftover_dialog` 按 A 不只是清掉 “Accessed …”，它同时**提交了挂起的菜单选择**，直接进入该 PC 的子菜单。`_open` 随后在子菜单上执行 `choose(options[which])`，选中的是子菜单的第 N 项（例如 `DEPOSIT ITEM`），而不是主菜单里的那台 PC；后续等 `WITHDRAW ITEM` 时已经站在存款列表 / 数量框上，只能中止。main 没有这一步，`choose` 在主菜单上本来就是空操作（光标已在目标项），同一个 A 既清消息又进对了菜单，所以能过。
+
+**按停止条件停下**：入口残留 + 物品存取脚本时分支比 main 差，且 CP2 的入口清理并没有真正恢复到“主菜单可操作”。未改任何生产代码或测试。
+
+## 15. 本轮脚本
+
+- `scripts/cp3_scan.py`：trace / 存档的 `dialog_over_menu` 扫描。
+- `scripts/cp3_walkthrough.py`：存档 → 按键走查 → 判定 + 输入归属探测。
+- `scripts/cp3_pc_replay.py`：PC 脚本真机回放（`--state` / `--case` / `--pre`），可经 `CP3_REPO_ROOT` 在 main 与分支上各跑一遍。
