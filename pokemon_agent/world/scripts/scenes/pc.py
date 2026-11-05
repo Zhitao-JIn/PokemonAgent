@@ -267,46 +267,75 @@ PC_SCRIPTS: dict[str, ScriptDefinition] = {
     "withdraw_item": _def(
         "withdraw_item",
         [_ITEM, _QTY],
-        "从 PC 取道具到背包",
+        "从 PC 取道具到背包。可用于：PC 主菜单（脚本自己选主角的 PC，即第二项），"
+        "或已选中主角的 PC、屏幕正显示其 `Accessed …` 的挂起页。"
+        "不适用/前置：入口若挂着另一台 PC 的 `Accessed …`，脚本一键不按、直接失败，"
+        "并报出挂起项与期望项，应先用按键退回主菜单再调用。",
         _check_withdraw_item,
         lambda r, a: _move_items(r, a, "WITHDRAW ITEM"),
     ),
     "deposit_item": _def(
         "deposit_item",
         [_ITEM, _QTY],
-        "把背包里的道具存进 PC",
+        "把背包里的道具存进 PC。可用于：PC 主菜单（脚本自己选主角的 PC，即第二项），"
+        "或已选中主角的 PC、屏幕正显示其 `Accessed …` 的挂起页。"
+        "不适用/前置：入口若挂着另一台 PC 的 `Accessed …`，脚本一键不按、直接失败，"
+        "并报出挂起项与期望项，应先用按键退回主菜单再调用。",
         _check_deposit_item,
         lambda r, a: _move_items(r, a, "DEPOSIT ITEM"),
     ),
     "toss_item": _def(
         "toss_item",
         [_ITEM, _QTY],
-        "丢掉 PC 里的道具；重要道具不能丢",
+        "丢掉 PC 里的道具；重要道具不能丢。可用于：PC 主菜单（脚本自己选主角的 PC，即第二项），"
+        "或已选中主角的 PC、屏幕正显示其 `Accessed …` 的挂起页。"
+        "不适用/前置：入口若挂着另一台 PC 的 `Accessed …`，脚本一键不按、直接失败，"
+        "并报出挂起项与期望项，应先用按键退回主菜单再调用。",
         _check_toss_item,
         lambda r, a: _move_items(r, a, "TOSS ITEM"),
     ),
     "withdraw_pokemon": _def(
         "withdraw_pokemon",
         [_MON],
-        "从当前箱取一只到队伍（队伍满 6 只不能取）",
+        "从当前箱取一只到队伍（队伍满 6 只不能取）。"
+        "可用于：PC 主菜单（脚本自己选 SOMEONE's PC，即第一项），"
+        "或已选中 SOMEONE's PC、屏幕正显示其 `Accessed …` 的挂起页。"
+        "不适用/前置：入口若挂着另一台 PC 的 `Accessed …`，脚本一键不按、直接失败，"
+        "并报出挂起项与期望项，应先用按键退回主菜单再调用。",
         _check_withdraw_mon,
         lambda r, a: _move_mon(r, a, "WITHDRAW PKMN"),
     ),
     "deposit_pokemon": _def(
         "deposit_pokemon",
         [_MON],
-        "把队伍里的一只存进当前箱（队伍只剩一只不能存）",
+        "把队伍里的一只存进当前箱（队伍只剩一只不能存）。"
+        "可用于：PC 主菜单（脚本自己选 SOMEONE's PC，即第一项），"
+        "或已选中 SOMEONE's PC、屏幕正显示其 `Accessed …` 的挂起页。"
+        "不适用/前置：入口若挂着另一台 PC 的 `Accessed …`，脚本一键不按、直接失败，"
+        "并报出挂起项与期望项，应先用按键退回主菜单再调用。",
         _check_deposit_mon,
         lambda r, a: _move_mon(r, a, "DEPOSIT PKMN"),
     ),
     "change_box": _def(
         "change_box",
         [ScriptParam(name="n", type="int", description="箱号 1–12")],
-        "换当前箱（游戏会存一次档）",
+        "换当前箱（游戏会存一次档）。可用于：PC 主菜单（脚本自己选 SOMEONE's PC，即第一项），"
+        "或已选中 SOMEONE's PC、屏幕正显示其 `Accessed …` 的挂起页。"
+        "不适用/前置：入口若挂着另一台 PC 的 `Accessed …`，脚本一键不按、直接失败，"
+        "并报出挂起项与期望项，应先用按键退回主菜单再调用。",
         _check_change_box,
         _execute_change_box,
     ),
-    "log_off": _def("log_off", [], "关上 PC", _check_none, _execute_log_off, rewind=False),
+    "log_off": _def(
+        "log_off",
+        [],
+        "关上 PC。可用于：PC 主菜单。"
+        "不适用/前置：入口还挂着 `Accessed …` 时，脚本会替你把对话推完并落进那台 PC 的子菜单，"
+        "随后报「没等到：PC 主菜单对话结束」失败；请先用按键退回主菜单。",
+        _check_none,
+        _execute_log_off,
+        rewind=False,
+    ),
 }
 
 __all__ = ["PC_SCRIPTS", "pc_view"]
