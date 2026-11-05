@@ -236,3 +236,104 @@ query 由 `harness/knowledge_query.py::build_knowledge_query` 拼：`scene:<scen
 
 收尾 `git status --porcelain` 不含 `assets/` 下任何条目；工作区只剩声明过的临时产物（`.tmp/`、`.pytest_tmp_cp0/`、
 `_junit_cp0.xml`、`_junit_cp0_single.xml`）。
+
+## 七、CP5：真实模型验证（M13×3）
+
+### 7.1 运行与花费
+
+- 分支 / HEAD：`feat/pc-task-chain` / `b4cbbe3`；未改任何代码、配置、prompt、知识。
+- 输出根：`.tmp/pc_task_chain_cp5/m13`；eval log `2026-11-05T23-03-38-00-00_agent-goal-run_8r8cQzVbLCa3HRiLmqpFSV.eval`
+  （SHA-256 `6e88f354caadc4135c27e871f0c859b90e0ab52fa501e8b72a77f69e2fa93903`，440,819 B）。
+- 命令（护栏包裹，逐字）：
+  `python scripts/cost_guard.py --limit-cny 5 --interval 20 --report …/cost_guard_m13.json
+  --fallback-trace-root …/m13 -- <venv>/python.exe -m evals.agent_goal_run.run_eval
+  --profile mid_composition --samples mid_pc_change_box_withdraw_lead --output .tmp/pc_task_chain_cp5/m13
+  --epoch 1 --times 3 --times-parallelism 1 --timeout 1680 --trace-backend local`
+- 配置：`config.json` SHA-256 `92960a7a…`；run 覆盖 `8328b2c5…`（与 baseline 逐字相同）；每 time 的
+  `config_snapshots/<run-id>-<hash>.json`：t1 `1ead79d8…`、t2 `08e1d7b7…`、t3 `606fb7e0…`；
+  `config-main.json`：t1 `651f9bba…`、t2 `66f0738a…`、t3 `7390bd92…`。
+- 模型：三次运行的 `model_call` 事件里 `model` 全部是 `deepseek-flash`，无其它型号、无失败调用。
+- 起止余额：**16.49 → 16.05 元**（余额差 **¥0.44**，cost_guard `spent_cny=0.44`、`capped=false`、
+  `cost_source=balance`、`elapsed_seconds=592.2`）；按价格表估算为 **¥1.53**（USD 0.2129 × 7.2，见 7.2 表），
+  两者差值来自价格表按标价计而余额是实际扣费（余额口径为准）。
+
+| time | wall clock | trace events | model calls | input | cached | output | tokens | 估算 ¥ |
+|---|---|---|---|---|---|---|---|---|
+| t1 | 169.1 s | 152 | 28 | 289,822 | 127,360 | 10,780 | 300,602 | 0.4991 |
+| t2 | 204.1 s | 212 | 40 | 353,179 | 173,824 | 12,073 | 365,252 | 0.5668 |
+| t3 | 153.8 s | 152 | 28 | 300,260 | 148,736 | 8,728 | 308,988 | 0.4670 |
+
+### 7.2 指标定义与原始数据
+
+指标由 `scripts/pc_task_chain_metrics.py` 只读 trace 计算（输出 `.tmp/pc_task_chain_cp5/metrics.json`）：
+
+- **(a)** 同一无响应键连续重复次数：某按键动作前后观测在「位置（`map_id,x,y`）/ `scene` / `overlay` / 光标 /
+  `dialog_text`」上完全相同，且连续出现同一个键，取最长长度；每 task 一个值，run 取最大值。
+- **(b)** 选 RED's PC 的次数：按前 `overlay=choice` 且光标 `RED's PC`、按后 `dialog_text` 以 `Accessed my PC.`
+  开头，记 1 次（同一次进入只算 1 次）。
+- **(c)** 使用 `pc_*` 脚本的 task 占比：task 内至少一个 `script` 名以 `pc_` 开头的动作。
+- **(d)** 机械判定：`.eval` 的 `e2e_scorer.metadata.attempts[].mechanical_outcome`，`null` 记 unjudgeable。
+
+| 指标 | baseline（`.tmp/mid_samples_20261105/m13_retry`） | t1 | t2 | t3 | 本次汇总 |
+|---|---|---|---|---|---|
+| (a) 最大无响应重复 | **5**（task3 连续 5 次 `up`） | 0 | 0 | 0 | **0** |
+| (b) 选 RED's PC 次数 | **5**（task1 2 次、task2 3 次） | 0 | 0 | 0 | **0** |
+| (c) 用 `pc_*` 的 task 占比 | **0/3 = 0.0** | 1/2 | 2/3 | 1/2 | 4/7 ≈ 0.571 |
+| (d) 机械判定 | unjudgeable ×1（trace 未闭合，`run_status=error`） | pass | pass | pass | **3/3 pass** |
+| task 数 / act 数 | 3 / 29 | 2 / 9 | 3 / 13 | 2 / 9 | 7 / 31 |
+
+逐 time 逐 task 原始数据：
+
+| time | task | goal（截断） | acts | 脚本动作（seq） | (a) | (b) | 终止类别 | steps |
+|---|---|---|---|---|---|---|---|---|
+| t1 | task1 | 使用面前的电脑把当前 PC 箱切到 3 号箱，并从该箱取出 PIDGEY… | 5 | 44 `pc_change_box(n=3)`、54 `pc_withdraw_pokemon(PIDGEY)`、64 `pc_log_off` | 0 | 0 | `goal_done` | 5 |
+| t1 | task2 | 打开队伍菜单，把刚从 PC 取出的 PIDGEY 调到队伍首位… | 4 | 94 `open_menu_to(POKéMON)`、104 `party_switch(PIDGEY→BULASAUR)`、114 `party_close` | 0 | 0 | `goal_done` | 4 |
+| t2 | task1 | 在宝可梦中心的电脑上操作，把当前 PC 箱切换到 3 号箱，然后退出电脑界面… | 4 | 44 `pc_change_box(n=3)`、54 `pc_log_off` | 0 | 0 | `goal_done` | 4 |
+| t2 | task2 | …从当前 3 号箱中取出 PIDGEY，再 LOG OFF 退出电脑… | 4 | 104 `pc_withdraw_pokemon(PIDGEY)`、114 `pc_log_off` | 0 | 0 | `goal_done` | 4 |
+| t2 | task3 | …把 PIDGEY 调整为队伍首位，并关闭队伍菜单… | 5 | 154 `open_menu_to(POKéMON)`、164 `party_switch(PIDGEY→BULASAUR)`、174 `party_close` | 0 | 0 | `goal_done` | 5 |
+| t3 | task1 | 使用面前的 PC，切换到 3 号箱，从该箱取出 PIDGEY，并退出 PC… | 5 | 34 `advance_dialog`（`choice_presented`）、44 `pc_change_box(n=3)`、54 `pc_withdraw_pokemon(PIDGEY)`、64 `pc_log_off` | 0 | 0 | `goal_done` | 5 |
+| t3 | task2 | 打开队伍菜单，把 PIDGEY 调整到队伍首位… | 4 | 94 `open_menu_to(POKéMON)`、104 `party_switch(PIDGEY→BULASAUR)`、114 `party_close` | 0 | 0 | `goal_done` | 4 |
+
+三次运行的收场：`run.json.error` 全为空、`run_result` 有 `outcomes` 与 `episode_bounds`；`.eval` 里
+`status=success`、`pass_k_rate=1.0`、`pass_at_k_rate=1.0`、`status_error_runs=0`、
+`final_judge_success=true`、`redline_violation=false`（每次）。
+
+### 7.3 关键帧序列（PC 任务链）
+
+**三次运行都没有出现 `Accessed …` 的感知帧**：进入 PC 由脚本完成——`pc_change_box` 从干净的 PC 主菜单
+自己选 `SOMEONE's PC`、在脚本内部推完两页 `Accessed …`、再选 `CHANGE BOX`，这些内部帧不进 agent 的
+`sense_frame`。因此本节的证据是脚本动作及其返回码，而不是 `Accessed` 帧：
+
+| time | seq | 动作 | 参数 | 返回 |
+|---|---|---|---|---|
+| t1 | 24 / 34 | `a` ×2 | — | 开机（`RED turned on the PC.` → 主菜单） |
+| t1 | 44 | `pc_change_box` | `n=3` | `ok` |
+| t1 | 54 | `pc_withdraw_pokemon` | `PIDGEY` | `ok` |
+| t1 | 64 | `pc_log_off` | — | `ok` |
+| t2 | 24 / 34 | `a` ×2 | — | 同上 |
+| t2 | 44 / 54 | `pc_change_box(n=3)` / `pc_log_off` | — | `ok` / `ok` |
+| t2 | 84 / 94 | `a` ×2 | — | 再次开机到主菜单 |
+| t2 | 104 / 114 | `pc_withdraw_pokemon(PIDGEY)` / `pc_log_off` | — | `ok` / `ok` |
+| t3 | 24 | `a` | — | 开机 |
+| t3 | 34 | `advance_dialog` | `max_presses=30` | `choice_presented` |
+| t3 | 44 / 54 / 64 | `pc_change_box(n=3)` / `pc_withdraw_pokemon(PIDGEY)` / `pc_log_off` | — | `ok` ×3 |
+
+补充：三次运行都没有 `WITHDRAW PKMN` 菜单的可观测帧、没有 `BOX  3` 文本帧、没有 `PIDGEY` 文本帧——
+同样是脚本内部完成的结果（`pc_change_box` / `pc_withdraw_pokemon` 自己不感知这些界面），不是“没做到”。
+
+### 7.4 与 baseline 的对照
+
+| 维度 | baseline（M13 一次） | 本次（M13 ×3） |
+|---|---|---|
+| 进入 PC 的路径 | 模型按键：主菜单按 `down` 选 `RED's PC` → `Accessed my PC.` → 道具存储 | 脚本：`pc_change_box` / `pc_withdraw_pokemon` 从主菜单直入，0 次误选 |
+| 无响应重复 | 5 次 `up` 卡在 `Accessed my PC.` | 0（无按键在无变化状态下重复） |
+| 终局 | `episode_error`（stall）→ `run_error`，机械 unjudgeable | 三次 `goal_done`，机械 pass ×3 |
+| act 数 | 29 | 9 / 13 / 9 |
+
+### 7.5 本次运行的偏差（如实记录）
+
+第一次启动时用裸 `python` 交给 cost_guard，子进程解析到 `…/Programs/Python/Python312/python.exe`
+（PATH 首项是 venv，但子进程解析落到了系统 3.12），报 `ModuleNotFoundError: No module named 'inspect_ai'`：
+**0 次模型调用、0 条 trace、余额 16.49 → 16.49（¥0.00）**，输出目录未创建。把护栏里的命令改成 venv 的绝对
+解释器后重跑（评测参数一字未改）；失败现场保留为 `run_m13_attempt0_import_error.txt` 与
+`cost_guard_m13_attempt0.json`。
