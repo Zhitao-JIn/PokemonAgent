@@ -9,8 +9,17 @@ from __future__ import annotations
 
 from typing import Any
 
+from _doubles.world_console import grid_terrain
+
 from pokemon_agent.world import PlaceInWorld, ScreenText
-from pokemon_agent.world.interface import BUTTON_FACING
+from pokemon_agent.world.interface import (
+    BUTTON_FACING,
+    GRASS,
+    GRID_COLS,
+    GRID_ROWS,
+    PLAYER_CELL,
+    TerrainMap,
+)
 from pokemon_agent.world.scripts.interact import talk_to_adjacent_npc
 from pokemon_agent.world.scripts.movement import bounce_in_tall_grass
 
@@ -95,6 +104,17 @@ class TalkConsole:
 
     def is_grass(self, x: int, y: int) -> bool:
         return (x, y) in self._grass
+
+    def terrain(self) -> TerrainMap:
+        """格网投影成滚动视野；草丛格标 `G`，供 `_visible_grass_targets` 识别。"""
+        terrain = grid_terrain(self.pos(), self._walkable)
+        column, row = PLAYER_CELL
+        for x, y in self._grass:
+            screen_x, screen_y = x - self.x + column, y - self.y + row
+            if 0 <= screen_x < GRID_COLS and 0 <= screen_y < GRID_ROWS:
+                line = terrain.cells[screen_y]
+                terrain.cells[screen_y] = line[:screen_x] + GRASS + line[screen_x + 1 :]
+        return terrain
 
     def is_npc(self, x: int, y: int) -> bool:
         return (x, y) in self._blocked
@@ -266,7 +286,12 @@ def test_bounce_no_encounter_is_legal() -> None:
 
 
 def test_bounce_rejected_outside_grass() -> None:
-    """③ 起始格非草丛 → rejected。"""
-    console = TalkConsole(_ground(), start=(10, 5))
+    """③ 起始格非草丛 → rejected，并给出邻格与可见草丛。"""
+    console = TalkConsole(_ground(), start=(10, 5), grass={(12, 5)})
+
     res = bounce_in_tall_grass(console, steps=10)
+
     assert not res.ok and res.code == "rejected"
+    assert res.data["on_grass"] is False
+    assert res.data["neighbor_cells"] == {"up": "#", "down": ".", "left": "#", "right": "."}
+    assert res.data["visible_grass"] == [{"x": 12, "y": 5, "distance": 2}]
