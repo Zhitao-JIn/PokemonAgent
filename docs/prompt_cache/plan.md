@@ -26,3 +26,14 @@
 - 每满 20 元停下请用户确认。
 - 报告：每节点 input/cached/output、每次未命中输入、命中率；通过率；`scripts/prompt_block_usage.py` 的共同前缀断点（judge·L2→summarize_task 是否在历史末之后才分叉）；与 11-03 基线对照（注明模型配置不同）。
 - 不改代码。
+
+## CP5（872）异常出口的 summarize 沿用该层 judge 时的 knowledge / background
+- 原因：见 spec C5 "异常出口同源"。871 mid_e1 已作为"修复前"对照保留，872 合格后 871 从 mid e1 起全部重跑。
+- 先核对再改：用 mid_e1 trace 把 task 12 例、episode 6 例分叉逐例归类（异常出口 / 其他），episode 的 6 例若不是异常出口，停下汇报，不自行扩大改动。
+- 改：`pokemon_agent/harness/task/task_entry.py`（`_settle_task_error` 的 error_state 带上图失败前的 task_ctx.knowledge / knowledge_loaded / background / background_loaded）、`pokemon_agent/harness/episode/episode_done/error_summary.py`（`_error_state` 保留 ep_ctx 的 knowledge / background，只换 working_set）。
+- 新增/改测试：`tests/harness/task/test_task_entry_error_summary.py`（新增：图中途抛错后，异常摘要请求的 `knowledge`、`task_background` 与抛错前最后一次 judge 请求逐字相同；该层无 judge 发出时不要求）、`tests/harness/episode/test_episode_error_summary.py`（修改：同口径）。
+- 若需经 `task_runtime.py` / `task_state.py` / `episode_runtime.py` / `episode_state.py` 传递上下文，验收消息带完整追加清单。
+- 不新增检索调用、不改 prompt 模板与信封契约、不调用真实模型（花费 0）。
+- 运行：tests/harness/task、tests/harness/episode、tests/harness/run + ruff；合入前全量。
+- CP4 的变化：871 暂停，872 合格后从"重跑 mid e1"起继续，其余不变。
+

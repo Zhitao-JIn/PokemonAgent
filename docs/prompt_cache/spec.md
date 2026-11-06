@@ -52,6 +52,7 @@
 - 三个 `FromHarnessToBrainToolSummarize*Req` 新增必填字段（无默认值）：目标判据、`knowledge`、对应层背景索引；`goal` 字符串字段保留（记忆来源章仍用它）。
 - harness 取值与该层最后一次 judge 同源：task 层 `state.goal.success_criteria`、`task_prompt_knowledge(state)`、`state.task_ctx.background`；episode 层 `current_goal(state)`、`current_knowledge(state)`、`state.ep_ctx.background`；run 层 `state.run_goal`、`plan_ctx.knowledge`、`plan_ctx.background`。
 - run 层 summarize_run 的历史素材改为最后一次 run judge 所用的 `plan_ctx.working_set`；若执行方发现它与 `read_working_set(memory, {run_id})` 内容不等价（条目或顺序），停下汇报。
+- **异常出口同源（2026-11-06 增补，871 mid_e1 实测发现）**：task 层 `task_entry._settle_task_error` 与 episode 层 `episode_done/error_summary._error_state` 在图抛错后重建 state，`task_ctx` / `ep_ctx` 只带 working_set，task/episode 自检索的 knowledge 与 background 丢失，使该层异常摘要的检索知识块与此前 judge 不同（约 6.7% 的 judge→summarize 配对在检索知识块起点分叉）。规则：异常出口的 summarize 用的 knowledge / background 必须与该层最后一次成功发出的 judge 请求所用一致；该层尚未判过（没有 judge 发出）时按重建 state 的现状取值，不算分叉。**不得为此新增检索调用**，上下文从图失败前已有的 state 传出（传递机制由执行方在允许清单内选，验收时说明）。episode 层的分叉实例先逐例核对再改。
 - 不兼容旧数据：旧 trace / 旧数据集里缺新字段的请求按铁律 7 响亮失败，不写回退。
 
 ### C6 不变量（即 intent 的 A）
