@@ -12,6 +12,7 @@ class Block(StrEnum):
     INDEX = "背景索引"
     OBJECTS = "地图交互事实"
     HISTORY = "本层历史"
+    ROLE = "本次任务"
     FEEDBACK = "状态与反馈"
     FRAME = "当前现场"
     BUDGET = "预算与进度"

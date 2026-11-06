@@ -76,6 +76,12 @@ def _prompt(task: str, version: str) -> str:
     return (PROMPT_ROOT / "tasks" / task / version / "prompt.md").read_text(encoding="utf-8")
 
 
+def _legacy_material(task: str):
+    """v10/v11 的目标是字符串；新版契约是 `GoalDefinition`，旧版渲染前还原旧形状。"""
+    material = examples()[task]
+    return material.model_construct(**{**material.__dict__, "goal": "读取招牌"})
+
+
 def _edited_lines(old: str, new: str) -> list[str]:
     """新版相对旧版的新增/改写行（`replace` 与 `insert` 段的新侧）。"""
     old_lines, new_lines = old.splitlines(), new.splitlines()
@@ -90,7 +96,7 @@ def _edited_lines(old: str, new: str) -> list[str]:
 @pytest.mark.parametrize("task", sorted(VERSIONS))
 def test_outcome_fields_and_new_rule_are_rendered(tmp_path: Path, task: str) -> None:
     old_version, new_version = VERSIONS[task]
-    material = examples()[task]
+    material = _legacy_material(task)
 
     new_text = _gateway(tmp_path, **{task: new_version}).render(task, material).text
 
@@ -102,7 +108,7 @@ def test_outcome_fields_and_new_rule_are_rendered(tmp_path: Path, task: str) -> 
 @pytest.mark.parametrize("task", sorted(VERSIONS))
 def test_new_render_is_the_old_one_plus_this_sentence(tmp_path: Path, task: str) -> None:
     old_version, new_version = VERSIONS[task]
-    material = examples()[task]
+    material = _legacy_material(task)
 
     old_text = _gateway(tmp_path, **{task: old_version}).render(task, material).text
     new_text = _gateway(tmp_path, **{task: new_version}).render(task, material).text

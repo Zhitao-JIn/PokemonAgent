@@ -344,6 +344,7 @@ RUN_PLAN_REWORDING = (
             "judge_success",
             JudgeParams,
             {
+                "layer": "task",
                 "goal": {"goal": "当前目标", "success_criteria": "判据"},
                 "task_memories": [_body("task", "task-current")],
                 "task_background": _expanded_nodes("task"),

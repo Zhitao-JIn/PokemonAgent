@@ -2,10 +2,9 @@
 
 import pytest
 
-from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
-from tests.prompt.judge_layout_examples import params
+from tests.prompt.judge_layout_examples import judge_params_for, params
 
 BLOCKS = (
     "规则",
@@ -46,15 +45,16 @@ def test_omitted_and_empty_ram_have_the_same_contract_and_prompt(explicit: bool)
         {**data, "ram_observations": []} if explicit else data
     )
     gateway = PromptGateway(None)
-    text = gateway.render("judge_success", judge_prompt_params(request)).text
+    text = gateway.render("judge_success", judge_params_for("task", request)).text
 
     assert request.model_dump(mode="json") == omitted.model_dump(mode="json")
     assert request.model_dump(mode="json")["ram_observations"] == []
     assert "layer" not in type(request).model_fields
-    assert text == gateway.render("judge_success", judge_prompt_params(omitted)).text
-    assert "最近 RAM 观测" not in text and "（没有检索到相关知识）" not in text
+    assert text == gateway.render("judge_success", judge_params_for("task", omitted)).text
+    assert "最近 RAM 观测（实际记录" not in text and "（没有检索到相关知识）" not in text
+    assert "#### 最近 RAM 观测怎么读" not in text and "#### task 意外打断" in text
     headings = [line for line in text.splitlines() if line.startswith("## ")]
-    assert headings == ["## 规则", "## 本次输入", "## 目标"]
+    assert headings == ["## 规则", "## 本次输入", "## 目标", "## 本次任务"]
 
 
 def test_task_keeps_explicit_observation_but_uses_task_frame() -> None:
@@ -68,7 +68,7 @@ def test_task_keeps_explicit_observation_but_uses_task_frame() -> None:
 def test_common_rules_share_a_prefix_before_optional_endings() -> None:
     gateway = PromptGateway(None)
     text = {name: gateway.render("judge_success", p).text for name, p in params().items()}
-    common = text["episode"].split("\n## 本次输入", 1)[0].rstrip()
+    common = text["episode"].split("\n### 总结任务\n", 1)[0]
 
     assert text["task"].startswith(common)
     assert text["run"].startswith(common)
@@ -98,6 +98,6 @@ def test_empty_run_ram_drops_reading_rules_without_losing_other_blocks() -> None
     material = params()["run"].model_copy(update={"ram_observations": []})
     text = PromptGateway(None).render("judge_success", material).text
 
-    assert "最近 RAM 观测" not in text
+    assert "#### 最近 RAM 观测怎么读" in text and "最近 RAM 观测（实际记录" not in text
     assert "\n## 当前现场\n" in text and "局全文包含完整招牌原文。" in text
     assert material.latest_planning.model_dump_json() not in text

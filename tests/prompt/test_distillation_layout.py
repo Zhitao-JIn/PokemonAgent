@@ -27,9 +27,14 @@ def test_run_final_goal_table_matches_run_plan_and_keeps_overturn_reason() -> No
 
 @pytest.mark.parametrize("task", TASKS)
 def test_empty_judge_reason_and_goal_table_have_no_placeholder(task: str) -> None:
-    updates: dict[str, object] = {"judge_reason": ""}
+    updates: dict[str, object] = {"judge_reason": "", "knowledge": ""}
     if task == "summarize_run":
         updates["goals"] = []
+        updates["run_background"] = []
+    elif task == "summarize":
+        updates["episode_background"] = []
+    else:
+        updates["task_background"] = []
     material = examples()[task].model_copy(update=updates)
     text = PromptGateway(None).render(task, material).text
     feedback = text.split("\n## 状态与反馈\n", 1)[1].split("\n## 预算与进度\n", 1)[0]

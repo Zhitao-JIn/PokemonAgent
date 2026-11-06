@@ -8,7 +8,6 @@ from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
@@ -17,6 +16,8 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import ActionEntry, ActionSpace, FrameObservation, TaskScene
 from prompt import decision_example as _decide_action
+
+from .judge_layout_examples import judge_params_for
 
 decide_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
 
@@ -84,5 +85,8 @@ def test_decide_prompt_no_longer_has_the_cross_episode_section(script: bool) -> 
 
 
 def render_verdict(req: FromHarnessToBrainToolJudgeReq) -> str:
-    """Render the current judgement contract from a harness envelope."""
-    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
+    """Render the current judgement contract from a harness envelope.
+
+    信封还没有 `layer`（CP3 才接线），这里按 task 层补上再渲染。
+    """
+    return PromptGateway(None).render("judge_success", judge_params_for("task", req)).text
