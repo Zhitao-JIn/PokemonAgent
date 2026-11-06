@@ -25,7 +25,8 @@
 - 跑：short v20261102_short_frozen_v4 ×2、mid_composition ×2（times=2），模型 deepseek-flash 四链路，thinking 按 CP1 基线值。尽量放在非高峰（北京时间 9–12、14–18 点以外）。
 - 每满 20 元停下请用户确认。
 - 报告：每节点 input/cached/output、每次未命中输入、命中率；通过率；`scripts/prompt_block_usage.py` 的共同前缀断点（judge·L2→summarize_task 是否在历史末之后才分叉）；与 11-03 基线对照（注明模型配置不同）。
-- 不改代码。
+- 不改代码，唯一例外（2026-11-06 追加放行）：`tests/evals/test_model_thinking_overlay.py::test_short_profiles_keep_root_inheritance_and_mid_composition_turns_judge_on` 的断言改为 CP1 基线值（short 的 judge / summary thinking 为 true），仅此一处，因 config.json 基线值已按 C7 改动。
+- 872 合格后恢复：先用占位 `DEEPSEEK_API_KEY` 复跑 `tests/direct/trace/test_model_identity.py` 两例确认只是环境缺变量；mid e1 从头重跑（872 前的 mid_e1 保留作“修复前”对照），再 mid e2、short e1、short e2；每个 epoch 结束出报告但不阻塞；实际花费上限 ¥80（cost_guard 估算单位 ¥240）。
 
 ## CP5（872）异常出口的 summarize 沿用该层 judge 时的 knowledge / background
 - 原因：见 spec C5 "异常出口同源"。871 mid_e1 已作为"修复前"对照保留，872 合格后 871 从 mid e1 起全部重跑。
