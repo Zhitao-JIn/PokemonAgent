@@ -43,6 +43,9 @@
 - 四个新版本的角色句写在各自 prompt.md。
 
 ### C5 参数与请求
+
+- **judge 的层（2026-11-06 裁决，CP2 执行方发现缺口）**：`scope_rules` 的 `layer` 不能从素材推断（episode/run 在 step 0 + no_pending 时素材可为空，会静默错层）。裁决：`JudgeParams` 新增必填 `layer: Literal["task","episode","run"]`（CP2）；`FromHarnessToBrainToolJudgeReq` 新增必填 `layer`，三层 judge 节点各自固定填值，`direct/judge_prompt_params.py` 原样转入 params（CP3）。这反转了 `tests/prompt/test_judge_layout.py` 里"信封不含 layer"的旧断言：该断言防的是 layer 影响布局，现在 layer 决定规则块，必须由调用方给定；CP3 改该断言并在汇报里说明。
+- 共享片段 `scope_material` 返回 JSON 字符串（四块正文），judge 与 summarize 各自 `json.loads` 取块，使"只经它取四块"成为机械事实。
 - `SummarizeTaskParams`：`goal: GoalDefinition`（含判据）、新增 `knowledge: str`、`task_background: list[TreeNodeRecord]`。
 - `SummarizeParams`：`goal: GoalDefinition`、新增 `knowledge`、`episode_background`。
 - `SummarizeRunParams`：`run_goal: GoalDefinition`、新增 `knowledge`、`run_background`。

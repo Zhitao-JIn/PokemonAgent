@@ -9,12 +9,12 @@
 - 验收：overlay 生成的 `models.<链路>.thinking` 与 profile 一致；缺项抛错。
 
 ## CP2（869）prompt 模块：布局 v5、共享片段、四个新版本
-- 新增：`prompt_layout/v5`、`fragments/scope_rules/v1`、`fragments/scope_material/v1`、`judge_success/v16`、`summarize_task/v12`、`summarize/v10`、`summarize_run/v8`；改：三个 summarize 的 `params.py`、`registry.json`、片段所在包的 `__init__.py`（如需登记）。
+- 新增：`prompt_layout/v5`、`fragments/scope_rules/v1`、`fragments/scope_material/v1`、`judge_success/v16`、`summarize_task/v12`、`summarize/v10`、`summarize_run/v8`；改：`judge_success/params.py`（JudgeParams 加必填 `layer`）、三个 summarize 的 `params.py`、`registry.json`、片段所在包的 `__init__.py`（如需登记）。
 - 测试：新增 `tests/prompt/test_scope_shared_prefix.py`（C6 第一条：三层各构造一份素材，judge 与 summarize 前缀到历史末逐字节相同；ROLE 在历史之后；decompose/run_plan/decide_action 用 v4 与 v5 渲染逐字节相同）；更新 `tests/prompt/test_d9_render_goldens.py`、`golden_cases.py`、`test_judge_layout.py`、`test_distillation_layout.py`、`test_summarize_task_outcome_rule.py`、`test_prompt_layout.py`、`distillation_examples.py` 中受影响的断言与快照——只改受新版本影响的部分，不放宽断言强度。
 - 运行：`tests/prompt` 全目录 + ruff。
 
 ## CP3（870）请求与 harness 接线
-- 改：`schemas/harness/communication/FromHarnessToBrainToolSummarize{Task,,Run}Req.py`、`direct/brain_tool.py`（三个 summarizer 把新字段转成 params）、`harness/task/task_done/summarize_task.py`、`harness/episode/episode_done/summarize_episode.py`、`harness/run/summarize_run/__init__.py`、`tests/_harness_fixtures/node_io.py`（登记契约）。
+- 改：`schemas/harness/communication/FromHarnessToBrainToolJudgeReq.py`（加必填 `layer`）、三层 `review_and_judge` 节点（固定填 layer）、`direct/judge_prompt_params.py`（转入 params）、`tests/prompt/test_judge_layout.py` 的信封断言（反转并说明）、`schemas/harness/communication/FromHarnessToBrainToolSummarize{Task,,Run}Req.py`、`direct/brain_tool.py`（三个 summarizer 把新字段转成 params）、`harness/task/task_done/summarize_task.py`、`harness/episode/episode_done/summarize_episode.py`、`harness/run/summarize_run/__init__.py`、`tests/_harness_fixtures/node_io.py`（登记契约）。
 - 受影响测试（仅适配构造请求的字段，不改断言强度）：`tests/harness/task/test_task_summary_fallback.py`、`tests/harness/run/test_run_memory_write.py`、`tests/harness/run/test_run_scope_requests.py`、`tests/harness/episode/test_episode_scope_requests.py`、`tests/harness/task/test_task_scope*.py`、`tests/direct/test_step_observation_summary.py`、`tests/direct/test_scope_image_channels.py`、`tests/brain/summarize/test_summarize_run.py`、`tests/integration/test_brain_scope_consistency.py`、`tests/harness/layered_context/test_output_memory_carry.py`；`evals/common/legacy_requests/summarize*.py` 与 `evals/brain_summary/*` 若因新必填字段失败，按铁律 7 不补回退，相关测试若读旧数据则沿用 "D33:" 跳过前缀并在汇报列出。
 - run 层素材改 `plan_ctx.working_set`；与 `read_working_set` 不等价时停下。
 - 新增集成断言（可放 `test_scope_shared_prefix.py` 或 `tests/integration/`）：经 BrainTool + 假 brain 跑一个 task 结束，最后一次 judge·L2 与 summarize_task 的 prompt 前缀到历史末相同。
