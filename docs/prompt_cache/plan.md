@@ -32,6 +32,7 @@
 - 先核对再改：用 mid_e1 trace 把 task 12 例、episode 6 例分叉逐例归类（异常出口 / 其他），episode 的 6 例若不是异常出口，停下汇报，不自行扩大改动。
 - 改：`pokemon_agent/harness/task/task_entry.py`（`_settle_task_error` 的 error_state 带上图失败前的 task_ctx.knowledge / knowledge_loaded / background / background_loaded）、`pokemon_agent/harness/episode/episode_done/error_summary.py`（`_error_state` 保留 ep_ctx 的 knowledge / background，只换 working_set）。
 - 新增/改测试：`tests/harness/task/test_task_entry_error_summary.py`（新增：图中途抛错后，异常摘要请求的 `knowledge`、`task_background` 与抛错前最后一次 judge 请求逐字相同；该层无 judge 发出时不要求）、`tests/harness/episode/test_episode_error_summary.py`（修改：同口径）。
+- 追加放行（2026-11-06，执行方核对发现）：`pokemon_agent/harness/episode/episode_entry.py`——`run_episode` 在 `graph.invoke` 抛错后传给异常结算的是调用前的初始 state，必须捕获图失败前的最新 state（task 层同理用 `stream_mode="values"` 局部保存，限在 `task_entry.run_task`）。12 个 task、6 个 episode 分叉经 trace 逐例核对全部来自异常出口。
 - 若需经 `task_runtime.py` / `task_state.py` / `episode_runtime.py` / `episode_state.py` 传递上下文，验收消息带完整追加清单。
 - 不新增检索调用、不改 prompt 模板与信封契约、不调用真实模型（花费 0）。
 - 运行：tests/harness/task、tests/harness/episode、tests/harness/run + ruff；合入前全量。
