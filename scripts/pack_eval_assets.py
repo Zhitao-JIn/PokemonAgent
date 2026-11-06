@@ -162,7 +162,10 @@ def build_pack(
     changelog_keywords = next(
         section.keywords for section in sections if section.title == CHANGELOG_KEYWORDS_HEADING
     )
-    changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    changelog = "\n\n".join(
+        path.read_text(encoding="utf-8")
+        for path in sorted((root / "changelog").glob("20*.md"), reverse=True)
+    )
     head = _git_output(root, "rev-parse", "HEAD").strip()
     pack_name = f"eval_assets_pack_{generated_on:%Y%m%d}{suffix}"
     output_dir = root / pack_name

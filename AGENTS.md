@@ -63,7 +63,11 @@
 
 ### 1. 变更日志 —— 每次改动都要留痕
 
-根目录维护 `CHANGELOG.md`。**每一次动代码都追加一条**，倒序排列（最新在最上）。格式：
+根目录维护 `changelog/` 目录，**一天一个文件** `changelog/YYYY-MM-DD.md`，同时是变更记录与任务台账：
+上半部分**看板**（执行中 / 待合入 / 待派发 / 未做 / 契约触点 / 待裁决，只列未关闭事项），
+下半部分**记录**（当天完成的检查点、合入、作废，新的在上）。**每个带编号的检查点验收后记一条**。
+只有主 session 写、只改当天的文件，分支上的提交不碰 `changelog/`；流程见 `docs/workflow.md`。
+条目格式：
 
 ```
 ## 2026-08-13 —— 搭起 ReAct 最小闭环
@@ -171,20 +175,20 @@ def choose(self, obs: Observation, space: ActionSpace) -> Action:
 - **不追覆盖率、不测私有函数、不写 mock 套 mock 的测试。**
   测试难写说明依赖注入没做好，回去改设计而不是加 mock。
 
-### 6. git commit 规范 —— 对应 CHANGELOG.md 条目，分步提交
+### 6. git commit 规范 —— 对应 changelog 条目，分步提交
 
-- **一条 CHANGELOG.md 编号条目 = 一个（或一组）commit**。不要把多条改动揉进一个 commit，
-  也不要把一条改动拆得比 CHANGELOG 条目还碎。
+- **一条 changelog 编号条目 = 一个（或一组）commit**。不要把多条改动揉进一个 commit，
+  也不要把一条改动拆得比 changelog 条目还碎。
 - **所有 commit 一律带 Conventional Commits 前缀**（`feat:` / `fix:` / `refactor:` / `docs(scope):` / `chore:` 等），
   可以带简短 body 说明范围。
 - **有对应编号条目的 commit**：前缀之后**逐字复用**该条目的标题文字（去掉 `**`、反引号等 Markdown 修饰符），
-  让 commit 与 CHANGELOG 条目能按编号对上；body 只写范围，理由不在 git log 里重复——已经写在 CHANGELOG.md 里。
-  例：CHANGELOG 标题是 `## 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`，
+  让 commit 与 changelog 条目能按编号对上；body 只写范围，理由不在 git log 里重复——已经写在 `changelog/` 里。
+  例：changelog 标题是 `## 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`，
   对应 commit 标题就是 `refactor(trace): 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`。
 - **没有对应编号条目的 commit**（零散收尾、格式修正、文档同步等日常维护）：同样用前缀，标题自拟。
-- **一次性追提多条积压的编号条目时，按编号从小到大依次提交**，保持 commit 顺序与 CHANGELOG 顺序一致。
-- CHANGELOG.md 本身的 diff（追加新条目）只随**最后一个**相关 commit 一起提交，不要在中途逐段拆分它
-  ——历史上尝试过按行区间手工拼接，撞过 CRLF/LF 混用导致整份文件误判为全量替换的坑。
+- **一次性追提多条积压的编号条目时，按编号从小到大依次提交**，保持 commit 顺序与编号顺序一致。
+- 代码提交（在分支上）**不含** `changelog/`；`changelog/` 的改动由主 session 在 main 上单独提交
+  （`docs(changelog): …`），合并时因此不会在 changelog 上冲突。
 
 ## 四、目录结构
 
@@ -292,7 +296,7 @@ pokemon_agent/
 
 tests/
 AGENTS.md          开发规范（本文件）
-CHANGELOG.md       变更日志，每次改动追加
+changelog/         变更记录 + 任务看板，一天一个文件（主 session 维护）
 pyproject.toml
 ```
 
@@ -387,7 +391,7 @@ restore_memory 与服务端 --enable-admin 已于 2026-10-29（694）整体移�
 - `ruff` 管 lint + format，行宽 100。提交前跑 `ruff check . && ruff format .`。
 - 命名用完整英文单词，不用缩写（`action_space` 不是 `act_sp`）。
 - 注释仅三处：**文件顶层 docstring、函数顶层 docstring、函数内步骤进度**（`# 步骤 N：`）。
-  注释只写契约与进度；取舍论证与历史叙事一律进 `CHANGELOG.md`（变更类）或
+  注释只写契约与进度；取舍论证与历史叙事一律进 `changelog/`（变更类）或
   `docs/spec/<模块>/SPEC.md`（设计类），不留在代码里。分节线（`# ---- x ----`）保留。
 - 不写 README 除非明确要求；说明写在 AGENTS.md 或 docstring。
 
