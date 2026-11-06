@@ -31,6 +31,7 @@ def memory_tree_records(nodes: Sequence[MemoryTreeNode]) -> list[TreeNodeRecord]
 def judge_prompt_params(request: FromHarnessToBrainToolJudgeReq) -> JudgeParams:
     """保留原判定素材，RAM 只序列化一次；空表不虚构任何观测。"""
     data = request.model_dump(mode="json")
+    data["layer"] = request.layer
     for name in ("task_background", "episode_background", "run_background"):
         data[name] = memory_tree_records(getattr(request, name))
     data["ram_observations"] = [

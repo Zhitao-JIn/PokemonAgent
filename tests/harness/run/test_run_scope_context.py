@@ -139,6 +139,7 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
 
     assert [item.row.run_id for item in context.background] == ["older-same", "older-other"]
     assert [item.episode_id for item in context.working_set] == ["r1-ep2", "r1-ep10"]
+    assert context.working_set == [item for item in memory.episodes if item.run_id == state.run_id]
     assert [req.scope for req in memory.index_requests] == [
         {"run_id": "r1"},
         {"campaign_id": state.campaign_id},

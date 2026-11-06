@@ -39,7 +39,7 @@ def test_ram_metadata_and_full_json_follow_current_observation() -> None:
 
 @pytest.mark.parametrize("explicit", [False, True])
 def test_omitted_and_empty_ram_have_the_same_contract_and_prompt(explicit: bool) -> None:
-    data = {"goal": {"goal": "目标", "success_criteria": "判据"}}
+    data = {"layer": "task", "goal": {"goal": "目标", "success_criteria": "判据"}}
     omitted = FromHarnessToBrainToolJudgeReq.model_validate(data)
     request = FromHarnessToBrainToolJudgeReq.model_validate(
         {**data, "ram_observations": []} if explicit else data
@@ -49,7 +49,11 @@ def test_omitted_and_empty_ram_have_the_same_contract_and_prompt(explicit: bool)
 
     assert request.model_dump(mode="json") == omitted.model_dump(mode="json")
     assert request.model_dump(mode="json")["ram_observations"] == []
-    assert "layer" not in type(request).model_fields
+    # spec C5（2026-11-06）：层是请求的必填字段，由发起的节点写死、不从素材推断——
+    # 同层 judge 与 summarize 共用同一个 `layer` 拼规则块，缺了它就没有"同一层"这回事。
+    # 原来的断言是"信封不含 layer"（那时判定员只有一层一种规则）；现在反过来钉住必填。
+    assert "layer" in type(request).model_fields
+    assert type(request).model_fields["layer"].is_required()
     assert text == gateway.render("judge_success", judge_params_for("task", omitted)).text
     assert "最近 RAM 观测（实际记录" not in text and "（没有检索到相关知识）" not in text
     assert "#### 最近 RAM 观测怎么读" not in text and "#### task 意外打断" in text

@@ -23,7 +23,9 @@ def test_blocked_and_continue_are_distinct_even_when_both_are_unsuccessful() -> 
 def test_a_binary_label_does_not_supply_a_full_decision_label() -> None:
     case = JudgeCase(
         case_id="old",
-        request=FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", success_criteria="c")),
+        request=FromHarnessToBrainToolJudgeReq(
+            layer="task", goal=Goal(goal="g", success_criteria="c")
+        ),
         achieved=False,
     )
 
@@ -36,7 +38,9 @@ def test_full_decision_labels_cannot_conflict_with_success_projection() -> None:
     with pytest.raises(ValidationError, match="conflicts"):
         JudgeCase(
             case_id="invalid",
-            request=FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", success_criteria="c")),
+            request=FromHarnessToBrainToolJudgeReq(
+                layer="task", goal=Goal(goal="g", success_criteria="c")
+            ),
             achieved=True,
             expected_decision="blocked",
         )

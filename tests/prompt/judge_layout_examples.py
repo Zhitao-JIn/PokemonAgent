@@ -2,8 +2,8 @@
 
 from _harness_fixtures.memory import memory_node
 
-from pokemon_agent.direct.judge_prompt_params import memory_tree_records
-from pokemon_agent.prompt import JudgeParams, RamObservationRecord
+from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
+from pokemon_agent.prompt import JudgeParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
 from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
@@ -119,6 +119,7 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
 
 def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
     """两层规划保留全部四组字段；三层均显式填写 RAM 窗口。"""
+    data["layer"] = name
     data["ram_observations"] = []
     if "criteria" in data["goal"]:
         data["goal"]["success_criteria"] = data["goal"].pop("criteria")
@@ -149,25 +150,9 @@ def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
 
 
 def judge_params_for(layer: str, request: FromHarnessToBrainToolJudgeReq) -> JudgeParams:
-    """信封还没有 layer（CP3 才接线）：这里按用例层名补上，其余转换与 tool 边界同源。"""
-    data = request.model_dump(mode="json")
-    data["layer"] = layer
-    for name in ("task_background", "episode_background", "run_background"):
-        data[name] = memory_tree_records(getattr(request, name))
-    data["ram_observations"] = [
-        RamObservationRecord(
-            event_id=entry.event_id,
-            source=entry.source,
-            episode_id=entry.episode_id,
-            task_id=entry.task_id,
-            step=entry.step,
-            observed_at=entry.observed_at,
-            sequence=entry.sequence,
-            ram_json=entry.ram.model_dump_json(),
-        )
-        for entry in request.ram_observations
-    ]
-    return JudgeParams.model_validate(data)
+    """层由信封带到（CP3 起必填）；转换走 tool 边界那一份，测试里不另写一遍。"""
+    assert request.layer == layer, "用例层名与请求的 layer 不一致"
+    return judge_prompt_params(request)
 
 
 def params() -> dict[str, JudgeParams]:

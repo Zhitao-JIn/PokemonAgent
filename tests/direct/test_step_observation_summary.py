@@ -19,6 +19,13 @@ from tests.prompt.distillation_examples import examples
 
 def _strict_data(layer: str) -> dict[str, object]:
     data = examples()[layer].model_dump(mode="json")
+    goal = data.pop("goal", None) or data.pop("run_goal", None)
+    if goal is not None:
+        data["goal"] = goal["goal"]
+        data["success_criteria"] = goal["success_criteria"]
+    for name in ("task_background", "episode_background", "run_background"):
+        if name in data:
+            data[name] = []
     if layer == "summarize_task":
         for entry in data["entries"]:
             entry["observations"] = []
