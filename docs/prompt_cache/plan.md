@@ -21,7 +21,7 @@
 - 运行：tests/harness、tests/direct、tests/brain、tests/integration、tests/evals + ruff；合入前全量。
 
 ## CP4（871）全 DeepSeek 基线
-- 前置（设计侧核对后放行）：DeepSeek 余额足够（估算 short 2 轮 + mid_composition 2 轮约 15–20 元非高峰、30–40 元高峰）；存档/ROM 哈希；知识根含 pc_menu.md；记忆根在 D 盘项目根临时目录；`.venv` 绝对解释器。
+- 前置（设计侧核对后放行）：DeepSeek 余额足够（估算 short 2 轮 + mid_composition 2 轮约 15–20 元非高峰、30–40 元高峰）；存档/ROM 哈希；知识根含 metadata.source 为 pc_menu.md 的知识文件（文件名是 UUID，现为 dbf19ba5…md）；记忆根在 D 盘项目根临时目录；`.venv` 绝对解释器。
 - 跑：short v20261102_short_frozen_v4 ×2、mid_composition ×2（times=2），模型 deepseek-flash 四链路，thinking 按 CP1 基线值。尽量放在非高峰（北京时间 9–12、14–18 点以外）。
 - 每满 20 元停下请用户确认。
 - 报告：每节点 input/cached/output、每次未命中输入、命中率；通过率；`scripts/prompt_block_usage.py` 的共同前缀断点（judge·L2→summarize_task 是否在历史末之后才分叉）；与 11-03 基线对照（注明模型配置不同）。
