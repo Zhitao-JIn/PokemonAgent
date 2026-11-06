@@ -1,7 +1,7 @@
 # Prompt 缓存与组装优化 —— intent（已确认 2026-11-06）
 
 ## 本线范围（用户 2026-11-06 定）
-先做 D（judge 与 summarize 同层共享前缀）及其前提（评测端按链路设 thinking、DeepSeek 思考开关缓存探针），随后跑全 DeepSeek 基线评测；之后另开线建立节点集，用于比较各节点上的模型差异。A 的不变量随 D 一起落实；B、C 保留为后续候选，本线不做。
+先做 D（judge 与 summarize 同层共享前缀）及其前提（评测端按链路设 thinking），随后跑全 DeepSeek 基线评测；之后另开线建立节点集，用于比较各节点上的模型差异。A 的不变量随 D 一起落实；B、C 保留为后续候选，本线不做。
 
 ## 背景与数据来源
 - 真实 trace 取自 `.tmp/` 下保留的评测运行（全部 deepseek-flash，评测 profile 四条链路同型号）：
@@ -61,7 +61,7 @@ D. **judge 与 summarize 同层共享前缀**（用户 2026-11-06 确定做，�
 ## 模型配置（全 DeepSeek 基线，用户 2026-11-06 定）
 - choose（text 链路）：deepseek-flash，thinking 关（Luna 本线不用）
 - judge：deepseek-flash，thinking 开
-- summary：deepseek-flash，thinking 关
+- summary：deepseek-flash，thinking 开（与 judge 一致，见下）
 - plan：未改动（deepseek-flash，thinking 开）
 - 现有评测覆盖只改型号名（`evals/common/overlay.py` 只写 `models.<链路>.model`），thinking 继承根配置（judge 现为关）；需让评测 profile 能按链路设 thinking 与 cache_marker。
 
@@ -70,10 +70,7 @@ D. **judge 与 summarize 同层共享前缀**（用户 2026-11-06 确定做，�
 - 三层同改：task 层 judge·L2 ↔ summarize_task，episode 层 judge·L1 ↔ summarize，run 层 judge·L0 ↔ summarize_run。
 - 不做改前对照，D 合入后直接出一版基线。
 - 基线：short 冻结集与 mid 组合集都跑，各 2 轮（times=2），尽量放在 DeepSeek 非高峰时段。
-- 思考开关：先跑探针。若 DeepSeek 思考开与关之间能共用缓存，按 judge 开、summary 关；若不能，judge 与 summary 都开（judge 是关键判定节点，保留思考；按现行 flash 价格，未命中输入约为输出单价的三分之一、命中约为未命中的 1/30，summary 每次省下的约 5 千 token 未命中输入大致抵得上 1.7 千以内的思考输出）。
-
-## 前置探针（低花费，先于实现）
-1. DeepSeek 同一前缀 thinking 开与关之间能否互相命中缓存（D 成立的前提；设计侧沙箱与用户电脑上的 Linux 环境都连不到 api.deepseek.com，由执行方或用户本地运行）。
+- 思考开关：用户 2026-11-06 已查证 DeepSeek 思考开与关之间不共用缓存，故 judge 与 summary 都开 thinking（judge 是关键判定节点，保留思考；按现行 flash 价格，summary 每次省下的约 5 千 token 未命中输入大致抵得上 1.7 千以内的思考输出）。
 
 ## 不做
 - 不改块顺序（见对比结论 4）。
@@ -81,6 +78,6 @@ D. **judge 与 summarize 同层共享前缀**（用户 2026-11-06 确定做，�
 - 不改 provider 缓存机制（Qwen 显式缓存、Claude 多断点）；只记录待核项：生产 summary 的 `cache_marker` 只覆盖约 1.1k 字符规则，可能低于 Claude 最小可缓存长度，需用生产 trace 核实。
 
 ## 后续
-- spec：`docs/prompt_cache/spec.md`；plan：`docs/prompt_cache/plan.md`（868–872）。
+- spec：`docs/prompt_cache/spec.md`；plan：`docs/prompt_cache/plan.md`（868–871）。
 - B（工具结果紧凑渲染）、C（接口块拆分，倾向 C4）留作后续候选。
 - 基线之后另开线建立节点集。

@@ -1,7 +1,7 @@
 # Prompt 缓存：judge 与 summarize 同层共享前缀 —— spec
 
 依据：`docs/prompt_cache/intent.md`（本线范围 = D + 评测端按链路 thinking + 全 DeepSeek 基线）。
-基线 HEAD：main `d1d5c07`。编号 868–872。
+基线 HEAD：main `d1d5c07`。编号 868–871。
 
 ## 1. 现状核对（main d1d5c07）
 | 项 | 现状 | 对 D 的影响 |
@@ -59,11 +59,7 @@
 ### C7 评测端按链路设 thinking
 - profile（含 `.tmp` 下 runner 生成的 eval_config）新增必填 `model_thinking: {text_model, judge_model, summary_model, plan_model} → bool`，四项全部显式；`eval_overlay` 写入 `models.<链路>.thinking`。缺项 ValueError，不回退根配置。
 - 根配置 `config.json` 的 `models` 不改（生产不变）。
-- 基线取值：text 关、judge 开、plan 开；summary 由 CP0 探针决定：思考开/关能互相命中缓存则关，否则开。
-
-### C8 探针（CP0）
-- 用生产 `DeepSeekProvider`（不另写 HTTP 客户端），deepseek-flash，同一段 ≥3000 token 文字（取 `.tmp` 下任一真实 judge prompt）：顺序为 开→关→关→开，再用"同前缀不同尾巴"重复 开→关；记录每次 input/cached/reasoning token。
-- 判定：关在开之后（及反向）的 cached_tokens ≥ 前缀 token 的 80% 即视为共用。调用上限 8 次。
+- 基线取值：text 关、judge 开、summary 开、plan 开。judge 与 summary 必须同开同关：用户 2026-11-06 查证 DeepSeek 思考开与关之间不共用缓存。
 
 ## 3. 验收
 - C6 第一条单元测试通过；decompose/run_plan/decide_action 的渲染快照不变（v5 布局对它们逐字节等价）。
