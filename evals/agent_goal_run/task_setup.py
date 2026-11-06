@@ -17,7 +17,12 @@ from evals.agent_goal_run.scorer.task_scorer import e2e_scorer
 from evals.agent_goal_run.solver.solver import run_k_solver
 from evals.common.budget import derive_sample_budget
 from evals.common.overlay import eval_overlay, write_overlay
-from evals.runconfig import ResultGraderConfig, resolve_grader, resolve_models
+from evals.runconfig import (
+    ResultGraderConfig,
+    resolve_grader,
+    resolve_model_thinking,
+    resolve_models,
+)
 from pokemon_agent.settings import load_config as load_app_config
 
 
@@ -63,6 +68,7 @@ class _TaskSetup:
     prompt_registry: str | None
     transcript: bool
     models: dict[str, str]
+    model_thinking: dict[str, bool]
     grader: ResultGraderConfig | None
     times: int
     times_parallelism: int
@@ -86,6 +92,7 @@ class _TaskOptions:
     prompt_registry: str | None
     transcript: bool
     models: dict[str, str]
+    model_thinking: dict[str, bool]
     grader: ResultGraderConfig | None
     times: int
     times_parallelism: int
@@ -96,6 +103,7 @@ def _write_baseline_context(
     *,
     config: dict[str, object],
     models: dict[str, str],
+    model_thinking: dict[str, bool],
     chosen: list[EvalSample],
     times: int,
     times_parallelism: int,
@@ -110,6 +118,7 @@ def _write_baseline_context(
         "run_config_path": str(run_config_path),
         "run_config_sha256": run_config_sha256,
         "models": models,
+        "model_thinking": model_thinking,
         "sample_ids": [sample.sample_id for sample in chosen],
         "times": times,
         "times_parallelism": times_parallelism,
@@ -182,6 +191,7 @@ def _resolve_task_options(
         prompt_registry=prompt_registry,
         transcript=transcript,
         models=resolve_models(config.get("models", {})),
+        model_thinking=resolve_model_thinking(config),
         grader=_result_grader(config["evaluation_models"], grader_model),
         times=times,
         times_parallelism=times_parallelism,
@@ -191,7 +201,11 @@ def _resolve_task_options(
 def _prepare_task(options: _TaskOptions, baseline_epoch: int) -> _TaskSetup:
     """Write the epoch settings and return the fully resolved Inspect task setup."""
     effective_config = dict(options.config)
-    overlay_config = {**effective_config, "trace_backend": options.trace_backend}
+    overlay_config = {
+        **effective_config,
+        "trace_backend": options.trace_backend,
+        "model_thinking": options.model_thinking,
+    }
     if options.prompt_registry is not None:
         overlay_config["prompt_registry"] = options.prompt_registry
     overlay = eval_overlay(overlay_config)
@@ -201,6 +215,7 @@ def _prepare_task(options: _TaskOptions, baseline_epoch: int) -> _TaskSetup:
         run_config_path,
         config=effective_config,
         models=options.models,
+        model_thinking=options.model_thinking,
         chosen=options.chosen,
         times=options.times,
         times_parallelism=options.times_parallelism,
@@ -221,6 +236,7 @@ def _prepare_task(options: _TaskOptions, baseline_epoch: int) -> _TaskSetup:
         prompt_registry=options.prompt_registry,
         transcript=options.transcript,
         models=options.models,
+        model_thinking=options.model_thinking,
         grader=options.grader,
         times=options.times,
         times_parallelism=options.times_parallelism,
@@ -264,6 +280,7 @@ def _build_task(setup: _TaskSetup) -> Task:
             "prompt_registry": setup.prompt_registry,
             "transcript": setup.transcript,
             "models": setup.models,
+            "model_thinking": setup.model_thinking,
             "stall_limits": list(setup.stall_limits),
             "sample_ids": sample_ids,
             "times": setup.times,

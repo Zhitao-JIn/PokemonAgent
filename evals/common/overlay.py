@@ -17,7 +17,7 @@ from typing import Any
 
 from evals.agent_goal_run.dataset.schemas import EvalSample
 from evals.common.budget import derive_sample_budget
-from evals.runconfig import resolve_models
+from evals.runconfig import MODEL_LINKS, resolve_model_thinking, resolve_models
 
 _LINK_OF_PARAM = {
     "text_model": "text",
@@ -28,12 +28,16 @@ _LINK_OF_PARAM = {
 
 
 def eval_overlay(cfg: Mapping[str, Any]) -> dict[str, Any]:
-    """`config.json` → settings 覆盖层：预算、型号、trace 后端与可选 prompt registry。"""
+    """`config.json` → settings 覆盖层：预算、型号与逐链路 thinking、trace 后端与可选 registry。"""
     models = resolve_models(cfg["models"])
+    thinking = resolve_model_thinking(cfg)
     overlay: dict[str, Any] = {
         "budget": dict(cfg["budget"]),
         "trace": {"backend": str(cfg.get("trace_backend", "local"))},
-        "models": {_LINK_OF_PARAM[param]: {"model": name} for param, name in models.items()},
+        "models": {
+            _LINK_OF_PARAM[param]: {"model": models[param], "thinking": thinking[param]}
+            for param in MODEL_LINKS
+        },
     }
     prompt_registry = cfg.get("prompt_registry")
     if prompt_registry:

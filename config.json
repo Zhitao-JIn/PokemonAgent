@@ -151,6 +151,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": false,
+          "summary_model": false,
+          "plan_model": true
         }
       },
       "mid": {
@@ -187,6 +193,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": false,
+          "summary_model": false,
+          "plan_model": true
         }
       },
       "long": {
@@ -223,6 +235,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": false,
+          "summary_model": false,
+          "plan_model": true
         }
       },
       "mid_composition": {
@@ -259,6 +277,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": true,
+          "summary_model": true,
+          "plan_model": true
         }
       }
     },

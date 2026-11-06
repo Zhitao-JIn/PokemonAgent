@@ -1,3 +1,10 @@
+## 2026-11-06（868）—— prompt-cache CP1：评测 profile 按链路显式设 thinking
+
+**改了什么**：`evals/runconfig.py` 新增 `resolve_model_thinking(cfg)`：四条链路（text_model / judge_model / summary_model / plan_model）必须全部显式给出布尔值，缺项或非布尔抛 ValueError；`evals/common/overlay.py` 的 `eval_overlay` 把它写进覆盖层 `models.<链路>.thinking`（与 `model` 同写）；`evals/agent_goal_run/task_setup.py` 把解析结果并入 `baseline_context.json` payload 与 Inspect `Task.metadata`（键名 `model_thinking`），并显式塞回交给 `eval_overlay` 的 cfg；`config.json` 四个 profile 各加一处 `model_thinking`（short/mid/long = 关/关/关/开，mid_composition = 关/开/开/开）。新增 `tests/evals/test_model_thinking_overlay.py`（14 例次）。
+**为什么这么改**：思考开与关之间不共用 prompt 缓存（用户 2026-11-06 查证），同层 judge 与 summarize 必须同开同关；thinking 此前靠根配置继承，运行记录里看不出这次到底开没开。显式必填并落进可复现记录，让“哪个 profile 用了哪套开关”成为可核对的机械事实。
+**取舍**：不设缺省、不回退根配置——漏配一条链路就让该链路前缀与同层另一条分叉，数字不可比。short/mid/long 这一轮只把继承效果写成显式值（judge/summary 仍关）；基线要用的 judge+summary 同开目前只落在 mid_composition，short 在 CP4 前调整。`model_thinking` 内未知键不拒绝。
+**影响面**：仅评测端；根 `models` 段零改动，生产不变。分支 `feat/prompt-cache`，基线 main `6f17b6b`。N0 全量 3395 tests / 3 failures / 0 errors / 77 skipped；CP1（tests/evals + tests/settings）733 / 3 / 0 / 72；失败集合恒为 3 例已知环境项 `test_eval_service_wiring::test_world_case_caller_closes_world_service_after_each_worker_outcome[*]`。
+
 ## 2026-11-06（867）—— pc_task_chain CP5：M13 真实模型验证（×3）
 
 **改了什么**：分支 feat/pc-task-chain（基线 b4cbbe3）新增 `scripts/pc_task_chain_metrics.py`（只读 trace 算指标 (a)(b)(c)，并从 .eval 的 e2e_scorer metadata 取 (d)），`docs/pc_task_chain/evidence.md` 追加第七节。运行侧：`.tmp/pc_task_chain_cp5/m13` 下三次 time（run 目录 mid_pc_change_box_withdraw_lead#t1..#t3），eval log `2026-11-05T23-03-38-00-00_agent-goal-run_8r8cQzVbLCa3HRiLmqpFSV.eval`（sha 6e88f354…）。配置：config.json 92960a7a…、run 覆盖 8328b2c5…（与 baseline 逐字相同），trace local，times-parallelism 1，实际模型全是 deepseek-flash。
