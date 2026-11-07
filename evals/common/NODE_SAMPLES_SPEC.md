@@ -52,7 +52,7 @@
 
 | 规则 | 机械证据 | 谓词 |
 |---|---|---|
-| C0 动作本身被世界确定性拒绝 | 该次 choose 产出的动作，其 `act_call` 返回**确定性拒绝码**（同一状态、同一动作必得同一拒绝，如 `exit_required`、`target_required`；超时、被战斗 / 遭遇打断、随机结果等非确定性码**不算**）。样本取产出该动作的那次调用 | `forbid` 被拒动作的 pattern（拒绝返回给出唯一正确替代时可改用更窄的 `allow_only` 替代集合；默认 `forbid`） |
+| C0 动作本身被世界确定性拒绝 | 该次 choose 产出的动作，其 `act_call` 返回**确定性拒绝码**（同一状态、同一动作必得同一拒绝，**当前只收 `exit_required`**（对门格直接 `walk_to`，工具文档已写明须改用 `exit_map`）；入样前提是：拒绝依据在该次 choose 的 prompt 里可得。`target_required` 是 `exit_map(-1)` 查看出口的正常返回，不收；`not_sold_here`、`insufficient_funds` 依赖 prompt 不含的在售清单 / 价格 / 钱数，不收；`blocked` 待定；超时、被战斗 / 遭遇打断、随机结果等非确定性码**不算**）。样本取产出该动作的那次调用 | `forbid` 被拒动作的 pattern（拒绝返回给出唯一正确替代时可改用更窄的 `allow_only` 替代集合；默认 `forbid`） |
 | C1 被拒后原样重试 | 上一步 `act_call.code` 为明确拒绝码（如 `exit_required`、脚本参数被拒），本步 `choose_verdict` 的脚本与参数与被拒的相同 | `forbid` 被拒的脚本 + 参数 |
 | C2 拒绝信息已给出替代却不用 | 拒绝返回里列出了可用目标或必须先调用的脚本，本步未采纳 | `allow_only` 返回里列出的脚本 / 坐标 |
 | C3 无进展重复 | 连续相同 `(script, args)`，且 `check_stall.stall_count ≥ 2`，位置 / 场景 / 屏幕 / RAM 均无变化 | `forbid` 该脚本 + 参数 |
