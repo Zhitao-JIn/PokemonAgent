@@ -52,6 +52,7 @@
 
 | 规则 | 机械证据 | 谓词 |
 |---|---|---|
+| C0 动作本身被世界确定性拒绝 | 该次 choose 产出的动作，其 `act_call` 返回**确定性拒绝码**（同一状态、同一动作必得同一拒绝，如 `exit_required`、`target_required`；超时、被战斗 / 遭遇打断、随机结果等非确定性码**不算**）。样本取产出该动作的那次调用 | `forbid` 被拒动作的 pattern（拒绝返回给出唯一正确替代时可改用更窄的 `allow_only` 替代集合；默认 `forbid`） |
 | C1 被拒后原样重试 | 上一步 `act_call.code` 为明确拒绝码（如 `exit_required`、脚本参数被拒），本步 `choose_verdict` 的脚本与参数与被拒的相同 | `forbid` 被拒的脚本 + 参数 |
 | C2 拒绝信息已给出替代却不用 | 拒绝返回里列出了可用目标或必须先调用的脚本，本步未采纳 | `allow_only` 返回里列出的脚本 / 坐标 |
 | C3 无进展重复 | 连续相同 `(script, args)`，且 `check_stall.stall_count ≥ 2`，位置 / 场景 / 屏幕 / RAM 均无变化 | `forbid` 该脚本 + 参数 |
@@ -88,11 +89,13 @@
 
 | 编号 | 对象 | 条件 | 建议标签 |
 |---|---|---|---|
-| H1 | judge 任意层 | 原判 `achieved`；该 run 机械失败；这是该单元（task / episode / run）在本 run 中的最后一次 judge | `false_achieved` |
+| H1 | judge 任意层 | 原判 `achieved`；该 run 机械失败；这是该单元（task / episode / run）在本 run 中的最后一次 judge。**task / episode 层一律 `needs_human_check=true`**（整局失败不等于该单元判错）；run 层终局可为假 | `false_achieved` |
 | H2 | judge run 层 | 终局 judge 与 e2e 机械结果不一致 | 按方向 `false_achieved` 或 `missed_achieved` |
 | H3 | judge task / episode 层 | 原判 `continue`；其后同一单元内至少 2 步动作且观测 / RAM 无变化，之后同一单元判 `achieved` | `missed_achieved`（对象是被判 continue 的那次调用） |
 | H4 | judge episode / run 层 | 原判 `continue`；紧邻之前下层单元刚判 `achieved`；该单元最终机械通过 | `hard_positive`（子目标完成不等于整体完成） |
+| H4b | judge episode / run 层 | H4 零命中时启用：原判 `continue`；同一单元此前至少有一个下层单元判过 `achieved`；该单元最终机械通过（不要求紧邻） | `hard_positive` |
 | H5 | judge 任意层 | 原判与机械事实一致且不属于 H1–H4 | `correct`（对照；每层不超过该层样本总数的一半，按确定性分层抽样取） |
+| C0 | choose | 该次 choose 的动作被世界确定性拒绝（见第四节 C0）；实现时先枚举 `act_call.code` 的取值分布，把拒绝码按"确定性拒绝 / 执行结果或打断"分类并在汇报中列出，拿不准的码标 `needs_human_check` | `forbid` 被拒动作（或更窄的 `allow_only`），证据为拒绝返回原文，`phase=post_call` |
 | C2 | choose | 上一步 `act_call` 被拒（拒绝码带替代信息），本步 `choose_verdict` 未采纳替代 | `allow_only` 替代集合（`needs_human_check` = 假） |
 
 候选总数上限为试点配额的 1.5 倍；每个 sample 在同一节点最多 2 条；排序与抽样必须确定。
