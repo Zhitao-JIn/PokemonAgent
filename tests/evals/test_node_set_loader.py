@@ -47,7 +47,9 @@ def _case(node: str, status: str, case_id: str) -> dict[str, object]:
         "label_review": {
             "status": status,
             "reviewed_at": "2026-11-07T12:00:00Z",
-            "evidence": ["mechanical evidence"],
+            "evidence": [
+                {"field": "trace.result", "quote": "mechanical evidence", "phase": "post_call"}
+            ],
             "note": "reviewed",
         },
         "tags": ["example"],

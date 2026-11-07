@@ -150,6 +150,16 @@ class FrozenPrompt(BaseModel):
     text: StrictStr
 
 
+class EvidenceQuote(BaseModel):
+    """One verbatim review quotation and whether it was visible in the frozen prompt."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    field: StrictStr = Field(min_length=1)
+    quote: StrictStr
+    phase: Literal["in_prompt", "post_call"]
+
+
 class LabelReview(BaseModel):
     """Review state, timestamp, evidence quotations, and reviewer note."""
 
@@ -157,7 +167,7 @@ class LabelReview(BaseModel):
 
     status: Literal["pending", "confirmed", "rejected"]
     reviewed_at: StrictStr
-    evidence: list[StrictStr]
+    evidence: list[EvidenceQuote]
     note: StrictStr
 
 
@@ -198,10 +208,10 @@ class NodeCase(BaseModel):
             assert self.baseline_output not in self.prompt.text, (
                 f"{self.case_id}: prompt contains baseline_output"
             )
-        for quotation in self.label_review.evidence:
-            if quotation:
-                assert quotation not in self.prompt.text, (
-                    f"{self.case_id}: prompt contains label_review evidence"
+        for evidence in self.label_review.evidence:
+            if evidence.phase == "post_call" and evidence.quote:
+                assert evidence.quote not in self.prompt.text, (
+                    f"{self.case_id}: prompt contains post-call label_review evidence"
                 )
 
 
@@ -271,6 +281,7 @@ __all__ = [
     "ChoosePattern",
     "Coordinate",
     "ExactValue",
+    "EvidenceQuote",
     "FrozenPrompt",
     "JudgeLabel",
     "LabelReview",

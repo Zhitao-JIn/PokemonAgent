@@ -33,7 +33,13 @@ def _case(prompt_text: str = "Frozen prompt only") -> NodeCase:
             "label_review": {
                 "status": "confirmed",
                 "reviewed_at": "2026-11-07T12:00:00Z",
-                "evidence": ["mechanical evidence quote"],
+                "evidence": [
+                    {
+                        "field": "trace.result",
+                        "quote": "mechanical evidence quote",
+                        "phase": "post_call",
+                    }
+                ],
                 "note": "reviewed",
             },
             "tags": ["movement"],
@@ -64,8 +70,18 @@ def test_node_case_accepts_a_complete_confirmed_case_without_prompt_leaks() -> N
         "Frozen prompt only; mechanical evidence quote",
     ],
 )
-def test_node_case_rejects_baseline_output_and_evidence_leaks(prompt_text: str) -> None:
+def test_node_case_rejects_baseline_output_and_post_call_evidence_leaks(prompt_text: str) -> None:
     case = _case(prompt_text)
 
     with pytest.raises(AssertionError):
         case.assert_prompt_is_unleaked()
+
+
+def test_node_case_allows_evidence_that_was_in_the_prompt() -> None:
+    case = _case()
+    payload = case.model_dump(mode="json")
+    payload["label_review"]["evidence"] = [
+        {"field": "prompt.scene", "quote": "Frozen prompt only", "phase": "in_prompt"}
+    ]
+
+    NodeCase.model_validate(payload).assert_prompt_is_unleaked()
