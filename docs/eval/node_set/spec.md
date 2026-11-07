@@ -69,7 +69,7 @@ metric：`decision_match`（0/1），另报告 `false_achieved_rate`、`missed_a
 
 ## 五、试点配额
 
-choose 约 15 条（含迁入的 5 条）；judge 约 15 条（含迁入的 2 条）。judge 的 15 条里：三层各 ≥ 3；`false_achieved` ≥ 4；`hard_positive` ≥ 3；short 与 mid 各 ≥ 5。基线里某类不够时按实际收，在 manifest 里写明缺口，不为凑数放宽收样规则。
+choose 约 15 条（含迁入的 5 条）；judge 约 15 条（含迁入的 2 条）。judge 的 15 条里：三层各 ≥ 3；`false_achieved` ≥ 4；`hard_positive` ≥ 3；short 与 mid 各 ≥ 5。基线里某类不够时按实际收，在 manifest 里写明缺口，不为凑数放宽收样规则（choose 不满 15 条已获用户接受，2026-11-07）。
 
 ## 六、既有样本迁移
 
@@ -80,9 +80,10 @@ choose 约 15 条（含迁入的 5 条）；judge 约 15 条（含迁入的 2 �
 
 做法：
 1. 映射成 `NodeCase`，标签按第三节词表重写，证据引文从原 `label_review` / SPEC 里取。
-2. **迁成最新**：用 trace 里该调用记录的结构化入参，经 `PromptGateway.render` 按现行注册表版本重渲染，`prompt_origin=rebuilt_current`；不手改 prompt 文本。重渲染前后各存 `prompt_version`。
-3. trace 里缺入参、无法重渲染的样本，保留原文本，`prompt_origin=legacy` 并标原版本；legacy 样本在报告里单列，不并入跨型号主汇总。每个样本重渲染最多尝试一轮，不通过即标 legacy 并在汇报里列出，不为它扩大改动。
-4. 迁入样本同样要过标签复核（`label_review.status=confirmed`）。
+2. **873 核实：trace 未记录类型化入参，不能经 `PromptGateway.render` 重渲染**。因此按下面分两类处理（2026-11-07 用户定）：
+   - `m12_bounce_rejected_walk_to_grass`：旧 case 自存结构化的 observation 与 rejection，经生产 `BrainTool.choose` 路径按现行注册表渲染，`prompt_origin=rebuilt_current`，存渲染所用的 `prompt_version`。它不依赖源 trace。
+   - 其余 6 条（`pallet_town_no_matching_exit_obstacle` 只取 baseline prompt、`mid_poison_counter_interaction`、`mid_poison_repeated_choose`、`short_knowledge_door_transition_t3_choose_exit_required`、`m08_task2_bag_still_open`、`mid_buy_and_cure_poison_t2_run_judge_still_in_shop`）：**按新版规则修正**——外壳换成 `NodeCase`，标签按第三节词表与收样规则重新写定，证据引文按规范第六节重填；prompt 文本保持原冻结文本，`prompt_origin=legacy` 并标原 `prompt_version`；legacy 样本在报告里单列，不并入跨型号主汇总。某条按新规则无法写出确定标签的，不强行保留，在汇报里列出由设计 session 裁决。
+3. 迁入样本同样要过标签复核（`label_review.status=confirmed`）。
 
 ## 七、运行
 
