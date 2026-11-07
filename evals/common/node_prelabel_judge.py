@@ -16,9 +16,9 @@ from evals.common.node_prelabel_judge_rules import (
     _no_progress_state_events,
     _no_progress_then_achieved,
     _previous_lower_achieved,
-    _run_match,
     _run_mismatch,
     judge_needs_human,
+    unit_agrees,
 )
 from evals.common.node_prelabel_models import Candidate
 from evals.common.node_prelabel_review import make_trace_candidate, trace_quote
@@ -75,7 +75,7 @@ def detect_judge_rules(
         return ["H4"]
     if decision == "continue" and _hard_positive(pair, calls, attempt, adjacent=False):
         return ["H4b"]
-    if pair.layer == "run" and last and _run_match(decision, attempt.mechanical_outcome):
+    if last and unit_agrees(pair.layer, decision, attempt.mechanical_outcome):
         return ["H5"]
     return []
 

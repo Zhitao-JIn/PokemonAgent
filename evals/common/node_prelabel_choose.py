@@ -233,25 +233,32 @@ def _prompt_refusal_evidence(pair: NodeCallPair, refusal: TraceEvent | None) -> 
 
 
 def _visible_refusal_excerpt(prompt: str, refusal: TraceEvent) -> str | None:
+    """Quote the refusal block that the frozen prompt repeats as history."""
     code = _code(refusal)
     if not code or code not in prompt:
         return None
     data = refusal.content.data or {}
+    reason = str(data.get("reason", ""))
     if code == "target_required" and "visible_exits" not in prompt:
         return None
-    reason = str(data.get("reason", ""))
-    if code != "target_required" and "exit_map" in reason:
-        if "exit_map" not in prompt or "target_warp" not in prompt:
-            return None
-    elif code not in prompt:
+    needs_exit_map = code != "target_required" and "exit_map" in reason
+    if needs_exit_map and ("exit_map" not in prompt or "target_warp" not in prompt):
         return None
-    marker = "visible_exits" if code == "target_required" else "target_warp"
-    if marker not in prompt:
-        marker = code
-    position = prompt.find(marker)
-    start = max(0, position - 80)
-    end = min(len(prompt), position + len(marker) + 180)
-    return prompt[start:end].strip()
+    anchor = _refusal_anchor(prompt, code, reason)
+    if anchor is None:
+        return None
+    return prompt[max(0, anchor - 120) : anchor + 340].strip()
+
+
+def _refusal_anchor(prompt: str, code: str, reason: str) -> int | None:
+    """Find the most recent place the prompt repeats this refusal."""
+    for needle in (f'"code": "{code}"', reason, code):
+        if not needle:
+            continue
+        found = prompt.rfind(needle)
+        if found >= 0:
+            return found
+    return None
 
 
 def _state_evidence(

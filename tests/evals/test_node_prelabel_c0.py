@@ -58,15 +58,19 @@ def _pair(code: str | None, *, file: str = "synthetic.json") -> NodeCallPair:
     return NodeCallPair(node="choose", layer="task", call=call, verdict=verdict, act_events=[act])
 
 
-def test_c0_requires_a_deterministic_rejection() -> None:
+def test_c0_requires_the_narrowed_door_rejection() -> None:
     assert choose_c0_rule_hit(_pair("exit_required"))
-    assert choose_c0_rule_hit(_pair("insufficient_funds"))
+    assert not choose_c0_rule_hit(_pair("target_required"))
+    assert not choose_c0_rule_hit(_pair("not_sold_here"))
+    assert not choose_c0_rule_hit(_pair("insufficient_funds"))
     assert not choose_c0_rule_hit(_pair("battle_started"))
     assert not choose_c0_rule_hit(_pair("blocked"))
     assert not choose_c0_rule_hit(_pair(None))
 
-    assert classify_act_code("target_required") == "deterministic_rejection"
-    assert classify_act_code("not_sold_here") == "deterministic_rejection"
+    assert classify_act_code("exit_required") == "deterministic_rejection"
+    assert classify_act_code("target_required") == "not_sampled"
+    assert classify_act_code("not_sold_here") == "not_sampled"
+    assert classify_act_code("insufficient_funds") == "not_sampled"
     assert classify_act_code("blocked") == "needs_human_check"
     assert classify_act_code("map_changed") == "execution_or_interrupt"
     assert classify_act_code(None) == "no_code"

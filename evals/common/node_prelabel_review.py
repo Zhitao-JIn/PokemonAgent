@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Mapping, Sequence
-from pathlib import Path
 
 from evals.judge_node.dataset.build.migrate import make_legacy_candidate, trace_quote
 
@@ -18,7 +16,7 @@ from .node_case import (
     NodeLabel,
 )
 from .node_prelabel_frames import _same_frame
-from .node_prelabel_models import Candidate, json_value, note_value
+from .node_prelabel_models import Candidate
 from .node_prelabel_models import (
     case_id as _case_id,
 )
@@ -168,114 +166,7 @@ __all__ = [
     "make_trace_candidate",
     "spec_quote",
     "trace_quote",
-    "write_candidate_bundle",
 ]
-
-
-def write_candidate_bundle(
-    output_directory: Path,
-    choose_candidates: Sequence[Candidate],
-    judge_candidates: Sequence[Candidate],
-    *,
-    gap_lines: Sequence[str],
-    audit_lines: Sequence[str],
-    act_code_lines: Sequence[str],
-) -> None:
-    """Write deterministic JSONL proposals, review pages, quotas, and the code table."""
-    output_directory.mkdir(parents=True, exist_ok=True)
-    choose = sorted(choose_candidates, key=lambda item: item.case.case_id)
-    judge = sorted(judge_candidates, key=lambda item: item.case.case_id)
-    all_candidates = [*choose, *judge]
-    _write_jsonl(output_directory / "choose.jsonl", choose)
-    _write_jsonl(output_directory / "judge.jsonl", judge)
-    (output_directory / "review.md").write_text(
-        _review_markdown(all_candidates, gap_lines, audit_lines), encoding="utf-8"
-    )
-    result = {"decisions": {item.case.case_id: None for item in all_candidates}, "notes": {}}
-    _write_json(output_directory / "review_result.template.json", result)
-    (output_directory / "gaps.md").write_text(
-        "# Candidate gaps\n\n" + "\n".join(gap_lines) + "\n", encoding="utf-8"
-    )
-    (output_directory / "act_codes.md").write_text(
-        "\n".join(act_code_lines) + "\n", encoding="utf-8"
-    )
-
-
-def _review_markdown(
-    candidates: Sequence[Candidate], gap_lines: Sequence[str], audit_lines: Sequence[str]
-) -> str:
-    counts = Counter(
-        (
-            item.case.node,
-            item.case.tier,
-            item.case.layer,
-            item.rule_id,
-            item.case.prompt_origin,
-        )
-        for item in candidates
-    )
-    lines = [
-        "# Node set CP3 review",
-        "",
-        "## Summary",
-        "",
-        "| Node | Tier | Layer | Rule | Prompt origin | Count |",
-        "|---|---|---|---|---|---:|",
-    ]
-    for key, count in sorted(counts.items()):
-        lines.append("| " + " | ".join((*key, str(count))) + " |")
-    lines.extend(
-        ["", "## Quotas and gaps", "", *gap_lines, "", "## Source audits", "", *audit_lines, ""]
-    )
-    for item in sorted(candidates, key=lambda candidate: candidate.case.case_id):
-        lines.extend(_candidate_review_lines(item))
-    return "\n".join(lines)
-
-
-def _candidate_review_lines(item: Candidate) -> list[str]:
-    case = item.case
-    source = case.source
-    lines = [
-        f"## {case.case_id}",
-        "",
-        (
-            f"- 定位：run=`{source.run_id}`、task=`{source.task_id}`、"
-            f"t=`{source.time_index}`、step=`{note_value(item.notes, 'trace_step:')}`、"
-            f"trace_uuid=`{source.trace_uuid}`、seq=`{source.trace_seq}`"
-        ),
-        f"- 候选：{case.node} / {case.layer} / {case.tier} / {item.rule_id} / {case.prompt_origin}",
-        f"- 建议标签：`{json_value(item.proposed.model_dump(mode='json'))}`",
-        f"- needs_human_check：{str(item.needs_human_check).lower()}",
-        "- 证据：",
-    ]
-    lines.extend(
-        f"  - `{evidence.field}` ({evidence.phase})：> {evidence.quote}"
-        for evidence in case.label_review.evidence
-    )
-    lines.extend(_review_note_lines(item.notes))
-    lines.extend(["", "[ ] confirmed  [ ] rejected", "备注：", ""])
-    return lines
-
-
-def _review_note_lines(notes: Sequence[str]) -> list[str]:
-    lines = []
-    for note in notes:
-        if note.startswith("target_criterion:"):
-            lines.append(f"- 目标判据文本：{note.removeprefix('target_criterion:')}")
-        elif note.startswith("same_frame:"):
-            lines.append(f"- 同帧状态字段：{note.removeprefix('same_frame:')}")
-        else:
-            lines.append(f"- 备注：{note}")
-    return lines
-
-
-def _write_jsonl(path: Path, candidates: Sequence[Candidate]) -> None:
-    contents = "".join(json_value(item.model_dump(mode="json")) + "\n" for item in candidates)
-    path.write_text(contents, encoding="utf-8")
-
-
-def _write_json(path: Path, value: object) -> None:
-    path.write_text(json_value(value) + "\n", encoding="utf-8")
 
 
 def spec_quote(marker: str) -> str:

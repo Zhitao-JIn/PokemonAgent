@@ -41,6 +41,15 @@ def _run_match(decision: str | None, outcome: str | None) -> bool:
     )
 
 
+def unit_agrees(layer: str, decision: str | None, outcome: str | None) -> bool:
+    """Return whether a terminal unit decision agrees with the mechanical run outcome."""
+    if outcome not in {"pass", "fail"} or decision is None:
+        return False
+    if layer == "run":
+        return _run_match(decision, outcome)
+    return outcome == "pass" and decision == "achieved"
+
+
 def _no_progress_then_achieved(
     pair: NodeCallPair, calls: Sequence[NodeCallPair], trace: RunTrace
 ) -> bool:
@@ -174,7 +183,7 @@ def _is_lower_achieved(item: NodeCallPair, expected: str, pair: NodeCallPair) ->
 
 def judge_needs_human(rule: str, layer: str) -> bool:
     """Decide whether a rule hit still requires a human label ruling."""
-    if rule == "H1":
+    if rule in {"H1", "H5"}:
         return layer != "run"
     return rule in {"H3", "H4", "H4b"}
 
@@ -192,4 +201,5 @@ __all__ = [
     "_run_match",
     "_run_mismatch",
     "judge_needs_human",
+    "unit_agrees",
 ]

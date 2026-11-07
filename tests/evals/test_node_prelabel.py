@@ -260,3 +260,17 @@ def test_judge_h1_needs_a_human_ruling_below_the_run_layer() -> None:
     assert not judge_needs_human("H1", "run")
     assert judge_needs_human("H4b", "episode")
     assert not judge_needs_human("H5", "run")
+
+
+def test_judge_h5_covers_task_and_episode_controls() -> None:
+    trace = _empty_trace()
+    task = _pair(1, node="judge", layer="task", script=None, decision="achieved", seq=1)
+    assert detect_judge_rules(task, [task], _attempt("pass"), trace) == ["H5"]
+    assert judge_needs_human("H5", "task")
+    episode = _pair(2, node="judge", layer="episode", script=None, decision="achieved", seq=3)
+    assert detect_judge_rules(episode, [episode], _attempt("pass"), trace) == ["H5"]
+    assert judge_needs_human("H5", "episode")
+    terminal = _pair(3, node="judge", layer="run", script=None, decision="achieved", seq=5)
+    assert detect_judge_rules(terminal, [terminal], _attempt("pass"), trace) == ["H5"]
+    assert not judge_needs_human("H5", "run")
+    assert detect_judge_rules(task, [task], _attempt("fail"), trace) == ["H1"]
