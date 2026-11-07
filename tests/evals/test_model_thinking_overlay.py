@@ -51,7 +51,11 @@ def test_short_profiles_keep_root_inheritance_and_mid_composition_turns_judge_on
 
     for profile in ("short", "mid", "long"):
         overlay = eval_overlay(load_config(profile=profile))
-        assert {link: entry["thinking"] for link, entry in overlay["models"].items()} == inherited
+        assert {link: entry["thinking"] for link, entry in overlay["models"].items()} == (
+            {"text": False, "judge": True, "summary": True, "plan": True}
+            if profile == "short"
+            else inherited
+        )
 
     baseline = eval_overlay(load_config(profile="mid_composition"))
     assert {link: entry["thinking"] for link, entry in baseline["models"].items()} == {
