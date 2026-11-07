@@ -17,9 +17,9 @@ python -m evals.obstacle_single_node --model deepseek-flash --thinking
 
 | 参数 | 含义 |
 |---|---|
-| `--case ID` | 样本名，可重复；缺省全部三个，输出顺序与加载顺序一致 |
+| `--case ID` | 样本名，可重复；缺省全部四个，输出顺序与加载顺序一致 |
 | `--arm baseline\|guidance\|both` | 缺省 `baseline`；没有 guidance prompt 的样本跳过并写进输出的 `skipped` |
-| `--model` | 型号，可重复；缺省取各样本自己的 `model`（三个都是 `deepseek-flash`） |
+| `--model` | 型号，可重复；缺省取各样本自己的 `model`（当前四个都是 `deepseek-flash`） |
 | `--repeat` | 每个（样本、处理组、型号）的串行次数，缺省 1 |
 | `--thinking` / `--no-thinking` | 缺省关闭；`--thinking-model` 可只为指定型号开启 |
 | `--output` | DeepEval 结果目录，缺省 `.tmp/obstacle_single_node_<UTC时间>` |
@@ -28,13 +28,14 @@ python -m evals.obstacle_single_node --model deepseek-flash --thinking
 
 只比较单节点下一动作：不启动模拟器、不执行世界动作。样本是冻结 prompt（pallet 另带 baseline 与 guidance 两份），不是 `choose_single_node` 那种“观测加拒绝结果、由当前 prompt 渲染”的结构，因此不并入该目录；本目录也不在 `evals/registry.py` 登记。各模型的重复调用结果是运行产物，不计作冻结样本。
 
-## 冻结样本与判据（共 3 个，均为 task.choose）
+## 冻结样本与判据（4 个，均为 task.choose）
 
 | 样本 | 文件 | 场景 | 检查什么 | `expected` |
 |---|---|---|---|---|
 | `pallet_town_no_matching_exit_obstacle` | `case.json` | `walk` | 出口候选都不通往目标地图时，停止重复尝试并继续探索 | `avoid_actions`：禁 `walk_to(x=13, y∈{5,6})`、`exit_map` |
 | `mid_poison_repeated_choose` | `cases/mid_poison_repeated_choose.json` | `shop` | 连续按 A 没有打开购买菜单时，依据历史识别无进展并改变策略 | `not_bare_key`，`key` 为 `a` |
 | `mid_poison_counter_interaction` | `cases/mid_poison_counter_interaction.json` | `shop` | 站在柜台前与店员交互，打开购买菜单 | `script_in`：`talk_to_adjacent_npc` / `interact_facing` / `advance_dialog` |
+| `short_knowledge_door_transition_t3_choose_exit_required` | `cases/short_knowledge_door_transition_t3_choose_exit_required.json` | `walk` | 门格 `walk_to` 收到 `exit_required` 后，先查看出口 | `script_in`：`exit_map` |
 
 三种判据的语义由 `scorer.py` 的三个纯函数定义：
 
@@ -49,7 +50,7 @@ python -m evals.obstacle_single_node --model deepseek-flash --thinking
 - `must_change_from_repeated_a`、`must_use_interaction_script`：由上面的 `expected` 实际检查，字段保留为说明。
 - `do_not_inject_hidden_mechanical_truth`：样本构造约束（对应冻结单节点样本规范第 2 条），不由评分器检查。
 
-两个 poison 样本来自中期样本 M0x 的 `deepseek-flash`、`decide_action:v17` 调用，带完整 prompt 与 data URI 图片，runner 原样传给 chooser；pallet 没有图片，沿用 `images=[]`。
+两个 poison 样本来自中期样本 M0x 的 `deepseek-flash`、`decide_action:v17` 调用，带完整 prompt 与 data URI 图片，runner 原样传给 chooser；pallet 没有图片，沿用 `images=[]`。door-transition 样本来自短期基线 `knowledge_door_transition#t3`，无图片。
 
 ## 旧入口（legacy）
 
@@ -62,3 +63,7 @@ python -m evals.obstacle_single_node.run --thinking --arm baseline
 ```
 
 它只读 `case.json`、只跑 pallet，写 `.tmp/obstacle_single_node_<UTC时间>/result.json`，再用派生标志观察结果（`baseline_reproduced`、`baseline_reselected_same_door_area`、`guidance_chose_exploration_key`）。这些标志是诊断信息，不是通过条件——通过条件以上表的 `expected` 为准。历史 `.tmp/feedback_single_node_*` 产物保留原路径，不重命名或改写。
+
+## 代表性单节点复核（2026-11-07）
+
+新增短期基线 `knowledge_door_transition#t3` 的首个 `task.choose` 调用。模型选择 `walk_to(13,5)` 后，工具对门格明确返回 `exit_required`，并要求先调用 `exit_map` 查看出口。因此冻结的下一步标签为 `script_in: exit_map`。runner 将其作为独立 DeepEval case；只评下一步选择，不把工具后续或整局结果混入标签。prompt 与 trace 定位均保存在 case JSON，哈希由 `tests/evals/test_obstacle_single_node_cases.py` 固定。

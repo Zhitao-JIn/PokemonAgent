@@ -134,3 +134,7 @@ CP2：
 - 冻结 prompt 或图片的哈希在任何时刻变化：立即停止并还原。
 - 发现某个 case 的 `expected` 与 prompt 内容矛盾（例如 pallet 的 `forbidden` 命中了 prompt 里的合法选项）：停下汇报，不自行改 `expected`。
 - 需要改动第 7 节允许清单以外的文件。
+
+## 2026-11-07 复核补充
+
+原有清单是 2026-11-05 的基线快照。本次新增两个经 trace 重新审阅的错误代表案例：`obstacle_single_node` 增加一个 `task.choose` case，`judge_single_node` 增加一个 `run.review_and_judge` case。前者标签依据工具对门格 `walk_to` 返回的 `exit_required`，期望先调用 `exit_map`；后者标签依据机械终态条件未满足（运行仍在商店），期望 `continue`。两者均冻结原始 prompt 与来源定位，纳入各自 DeepEval runner 的默认 case 集。它们只衡量对应节点的这一次决策，不推断整局能力；本次未调用真实模型。

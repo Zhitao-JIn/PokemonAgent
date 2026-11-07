@@ -85,12 +85,12 @@ def _run(monkeypatch: pytest.MonkeyPatch, outcome, argv: list[str]) -> tuple[dic
 
 
 def test_one_test_case_per_case_arm_model_and_attempt(monkeypatch) -> None:
-    """`--arm both --repeat 2`：pallet 两个 arm，两个 poison 只有 baseline，共 8 条。"""
+    """`--arm both --repeat 2`：pallet 两个 arm，其余三个 case 只有 baseline，共 10 条。"""
     captured, _ = _run(monkeypatch, _success(), ["--arm", "both", "--repeat", "2"])
     test_cases = captured["test_cases"]
     names = {case.name for case in test_cases}
 
-    assert len(test_cases) == 8
+    assert len(test_cases) == 10
     assert f"pallet_town_no_matching_exit_obstacle__guidance__{MODEL}__2" in names
     assert f"mid_poison_repeated_choose__baseline__{MODEL}__1" in names
     assert not any("mid_poison" in name and "guidance" in name for name in names)
@@ -108,7 +108,7 @@ def test_expected_output_is_the_case_expected_block(monkeypatch) -> None:
 
 
 def test_guidance_arm_skips_cases_without_a_guidance_prompt(monkeypatch, capsys) -> None:
-    """选 guidance 时，没有该处理组的两个 poison 样本被跳过并列出。"""
+    """选 guidance 时，没有该处理组的三个样本被跳过并列出。"""
     captured, _ = _run(monkeypatch, _success(), ["--arm", "guidance"])
     summary = json.loads(capsys.readouterr().out)
 
@@ -118,9 +118,13 @@ def test_guidance_arm_skips_cases_without_a_guidance_prompt(monkeypatch, capsys)
         == f"pallet_town_no_matching_exit_obstacle__guidance__{MODEL}__1"
     )
     assert summary["test_cases"] == 1
-    assert len(summary["skipped"]) == 2
+    assert len(summary["skipped"]) == 3
     assert any("mid_poison_counter_interaction:guidance" in item for item in summary["skipped"])
     assert any("mid_poison_repeated_choose:guidance" in item for item in summary["skipped"])
+    assert any(
+        "short_knowledge_door_transition_t3_choose_exit_required:guidance" in item
+        for item in summary["skipped"]
+    )
 
 
 def test_attempt_failed_becomes_an_error_sample_without_stopping_the_run(

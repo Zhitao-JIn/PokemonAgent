@@ -1,4 +1,4 @@
-"""cases.py 的加载契约：三个冻结样本、场景脚本非空、处理组与图片按文件内容给出。"""
+"""cases.py 的加载契约：四个冻结样本、场景脚本非空、处理组与图片按文件内容给出。"""
 
 from __future__ import annotations
 
@@ -11,11 +11,12 @@ CASE_IDS = [
     "pallet_town_no_matching_exit_obstacle",
     "mid_poison_counter_interaction",
     "mid_poison_repeated_choose",
+    "short_knowledge_door_transition_t3_choose_exit_required",
 ]
 
 
-def test_loader_reads_all_three_frozen_cases_in_file_order() -> None:
-    """`case.json` 在前，`cases/*.json` 按文件名顺序，共三个。"""
+def test_loader_reads_all_four_frozen_cases_in_file_order() -> None:
+    """`case.json` 在前，`cases/*.json` 按文件名顺序，共四个。"""
     assert [case.case_id for case in load_cases()] == CASE_IDS
 
 
@@ -29,12 +30,15 @@ def test_each_case_has_a_scene_with_scripts(case_id: str) -> None:
 
 
 def test_only_pallet_has_a_guidance_arm() -> None:
-    """pallet 存两份 prompt，两个 poison 只有 baseline。"""
+    """pallet 存两份 prompt，其余冻结样本只有 baseline。"""
     by_id = {case.case_id: case for case in load_cases()}
 
     assert set(by_id["pallet_town_no_matching_exit_obstacle"].prompts) == {"baseline", "guidance"}
     assert set(by_id["mid_poison_repeated_choose"].prompts) == {"baseline"}
     assert set(by_id["mid_poison_counter_interaction"].prompts) == {"baseline"}
+    assert set(by_id["short_knowledge_door_transition_t3_choose_exit_required"].prompts) == {
+        "baseline"
+    }
 
 
 def test_images_and_model_come_from_each_files_own_layout() -> None:

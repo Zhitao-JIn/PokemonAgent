@@ -20,6 +20,9 @@ CASE_FILES = {
     "pallet_town_no_matching_exit_obstacle": "case.json",
     "mid_poison_repeated_choose": "cases/mid_poison_repeated_choose.json",
     "mid_poison_counter_interaction": "cases/mid_poison_counter_interaction.json",
+    "short_knowledge_door_transition_t3_choose_exit_required": (
+        "cases/short_knowledge_door_transition_t3_choose_exit_required.json"
+    ),
 }
 
 FROZEN = {
@@ -49,12 +52,17 @@ FROZEN = {
             "c63316d5572fa0a1e8b9ca7bde5b05ce99165632e8482febbeabf899d935c463",
         ],
     },
+    "short_knowledge_door_transition_t3_choose_exit_required": {
+        "prompt": "e8bea4fbaddfc11afb7458a93f59fbbec5d786ab6ac0b428d421c5770556b892",
+        "images": [],
+    },
 }
 
 SCENES = {
     "pallet_town_no_matching_exit_obstacle": "walk",
     "mid_poison_repeated_choose": "shop",
     "mid_poison_counter_interaction": "shop",
+    "short_knowledge_door_transition_t3_choose_exit_required": "walk",
 }
 
 
