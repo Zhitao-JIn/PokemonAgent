@@ -95,12 +95,12 @@
 - 单个 sample 在同一节点最多贡献 2 条，避免个别样本主导。
 - 配额按 spec 第五节；基线里某类不够时，在 manifest 的 `gaps` 里写明数量与原因，不放宽收样规则。
 
-## 八、重渲染（迁移旧样本时）
+## 八、旧样本迁移（873 核实后）
 
-1. 取该调用在 trace 里记录的结构化入参（❓ 是否记录由第一个检查点核实）。
-2. 经 `PromptGateway.render(task, params)` 按**现行注册表版本**渲染，不手改文本；记录渲染前后的 `prompt_version`。
-3. 渲染结果与原调用相比，应保持：同一目标、同一证据块、同一动作空间。若 render 的输入契约已变而 trace 缺字段，标 `prompt_origin=legacy`，保留原文本与原版本，单列报告。
-4. 每个样本只尝试一轮，不通过不追加改动。
+1. trace 不记录类型化入参（873 核实），**不能**经 `PromptGateway.render` 重渲染 trace 调用；本规范第二节标 ❓ 的"结构化入参"一项以此为准。
+2. 旧 case 自存结构化输入的（目前仅 m12），经生产路径按现行注册表版本渲染，`prompt_origin=rebuilt_current`，记渲染所用 `prompt_version`。
+3. 其余旧样本保持原冻结 prompt 文本，`prompt_origin=legacy`，标原版本；标签、证据、外壳按本规范与 spec 重写；legacy 单列报告，不进跨型号主汇总。
+4. 无法按本规范写出确定标签的旧样本不强行保留，汇报并由设计 session 裁决。
 
 ## 九、禁止事项
 

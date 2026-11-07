@@ -103,4 +103,4 @@ choose 约 15 条（含迁入的 5 条）；judge 约 15 条（含迁入的 2 �
 ## 十、前置与风险
 
 - 工作区里 `evals/judge_single_node/`、`evals/obstacle_single_node/` 当前有未提交改动（871 新增的案例和 SPEC 改动）。**派工前须先由统筹提交**，否则迁移基线不一致。
-- 迁入样本多数来自 871 之前的 prompt，重渲染能否成功取决于 trace 是否记录结构化入参，第一个检查点要先核实这一点，并据此给出 `rebuilt_current` 与 `legacy` 的数量。
+- 873 已核实 trace 无结构化入参，旧样本只有 m12 能重渲染，其余按 legacy 修正迁入（见第六节）。
