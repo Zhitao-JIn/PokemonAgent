@@ -29,10 +29,10 @@
 | `scene`、`keys` | choose 需要：动作空间所需场景与按键；judge 不需要 |
 | `baseline_output` | 原始模型输出，**仅元数据**，不进 prompt |
 | `label` | 见第三节，choose 与 judge 各一种 |
-| `label_review` | `{status: confirmed, reviewed_at, evidence: [引文…], note}`；未 `confirmed` 的不进数据集 |
+| `label_review` | `{status: pending|confirmed|rejected, reviewed_at, evidence: [{field, quote, phase}…], note}`；`phase` 为 `in_prompt`（取自调用当时已在 prompt 中的字段）或 `post_call`（调用之后才产生的证据，如工具拒绝返回）；只有 `confirmed` 的进数据集 |
 | `tags` | 场景类别（行走/对话/菜单/战斗/商店/PC…）、错误类型 |
 
-加载时断言：`prompt.text` 不含 `baseline_output` 全文与 `label_review.evidence`（防泄漏，是契约断言，不是数据内容审计）。
+加载时断言：`prompt.text` 不含 `baseline_output` 全文与 `phase=post_call` 的证据引文（防泄漏，是契约断言，不是数据内容审计）。
 
 ## 三、标签
 

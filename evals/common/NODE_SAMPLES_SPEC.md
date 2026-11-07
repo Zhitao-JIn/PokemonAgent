@@ -82,6 +82,21 @@
 
 排除：机械事实在该时点不可得、成功条件文本本身有歧义、`run_status=error`、judge 不是模型调用。
 
+### 五之二、机械预标启发式（875 采用；全程不调模型）
+
+预标只给**建议标签**和证据，最终标签由用户复核定；`needs_human_check` 为真的，复核页并排给出目标判据文本与同帧状态字段（场景、RAM、对话 / 屏幕），由用户判定。
+
+| 编号 | 对象 | 条件 | 建议标签 |
+|---|---|---|---|
+| H1 | judge 任意层 | 原判 `achieved`；该 run 机械失败；这是该单元（task / episode / run）在本 run 中的最后一次 judge | `false_achieved` |
+| H2 | judge run 层 | 终局 judge 与 e2e 机械结果不一致 | 按方向 `false_achieved` 或 `missed_achieved` |
+| H3 | judge task / episode 层 | 原判 `continue`；其后同一单元内至少 2 步动作且观测 / RAM 无变化，之后同一单元判 `achieved` | `missed_achieved`（对象是被判 continue 的那次调用） |
+| H4 | judge episode / run 层 | 原判 `continue`；紧邻之前下层单元刚判 `achieved`；该单元最终机械通过 | `hard_positive`（子目标完成不等于整体完成） |
+| H5 | judge 任意层 | 原判与机械事实一致且不属于 H1–H4 | `correct`（对照；每层不超过该层样本总数的一半，按确定性分层抽样取） |
+| C2 | choose | 上一步 `act_call` 被拒（拒绝码带替代信息），本步 `choose_verdict` 未采纳替代 | `allow_only` 替代集合（`needs_human_check` = 假） |
+
+候选总数上限为试点配额的 1.5 倍；每个 sample 在同一节点最多 2 条；排序与抽样必须确定。
+
 ## 六、预标、复核、冻结
 
 1. **预标**（脚本）：按第四、五节规则产出候选，字段 = 定位（run、task、step、trace_uuid、trace_seq）+ 规则编号 + 预标标签 + **证据引文**（原文摘自 trace 的字段，写明字段路径，不改写）。
@@ -105,7 +120,7 @@
 ## 九、禁止事项
 
 - 不用 `judge_reason`、`raw`、模型的"理由"当标签依据。
-- 不把标签依据、证据引文或 `baseline_output` 放进 `prompt.text`（loader 有断言）。
+- 不把标签依据、`post_call` 类证据引文或 `baseline_output` 放进 `prompt.text`（loader 有断言）；`in_prompt` 类证据（取自调用当时已在 prompt 里的字段，如 RAM readout）不受此限。
 - 不收 11-03 及更早、prompt 与当前版本不同的基线；迁入的旧样本走第八节。
 - 不调真实模型，不改基线目录，不写 trace。
 - 不为凑配额改规则或降低证据门槛。
