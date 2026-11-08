@@ -1,0 +1,52 @@
+{
+  "baselines": {
+    "cases_by_baseline": {
+      "Mid composite": 2,
+      "Short 2026-11-07": 3,
+      "legacy": 2
+    },
+    "directories": [
+      ".worktrees/prompt-cache/.tmp/prompt_cache_cp4/rerun_after872/short_baseline_20261107",
+      ".worktrees/prompt-cache/.tmp/prompt_cache_cp4/rerun_continued_20261106T170233Z/mid_e1",
+      ".worktrees/prompt-cache/.tmp/prompt_cache_cp4/rerun_after872/targeted_divergence/mid_e1"
+    ],
+    "distinct_trace_files": 7
+  },
+  "count": 7,
+  "exclusions": {
+    "reasons": {
+      "duplicate": 2,
+      "fails_new_rules": 3,
+      "info_not_in_prompt": 4,
+      "not_definitely_wrong": 2,
+      "target_required_is_normal_probe": 3
+    },
+    "rejected": 14
+  },
+  "frozen_at": "2026-11-08",
+  "gaps": [
+    "total: target 15, frozen 7"
+  ],
+  "layer": {
+    "task": 7
+  },
+  "node": "choose",
+  "prompt_origin": {
+    "baseline_871": 5,
+    "legacy": 1,
+    "rebuilt_current": 1
+  },
+  "prompt_version": {
+    "decide_action:v19": 7
+  },
+  "rule_hits": {
+    "C0": 5,
+    "C1": 1,
+    "legacy_m12_visible_grass": 1
+  },
+  "tier": {
+    "mid": 3,
+    "short": 4
+  },
+  "version": "v20261107_pilot"
+}

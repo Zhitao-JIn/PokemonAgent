@@ -6,11 +6,10 @@ import json
 from pathlib import Path
 
 from evals.common.node_rerender import render_m12
-from evals.common.node_scan_config import PROJECT_ROOT
 
 
 def test_m12_rerender_captures_current_prompt_without_a_network_call(tmp_path: Path) -> None:
-    source = PROJECT_ROOT / "evals/choose_single_node/case.json"
+    source = Path(__file__).parent / "node_fixtures/m12_case.json"
     case = json.loads(source.read_text(encoding="utf-8"))
     case_path = tmp_path / "m12_case.json"
     case_path.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
