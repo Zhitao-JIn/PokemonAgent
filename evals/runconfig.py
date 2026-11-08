@@ -79,6 +79,27 @@ def resolve_models(models_cfg: dict[str, Any]) -> dict[str, str]:
     return {link: str(models_cfg[link]) for link in MODEL_LINKS}
 
 
+def resolve_model_thinking(cfg: Mapping[str, Any]) -> dict[str, bool]:
+    """链路思考开关表：四条链路必须**全部显式**给出布尔值，缺项或类型错即 ValueError。
+
+    思考开与关不共用缓存，所以不给缺省、也不回退根配置——漏配一条链路就会让该链路
+    的 prompt 前缀与同层另一条链路分叉，评测数字不可比。
+    """
+    table = cfg.get("model_thinking")
+    if not isinstance(table, Mapping):
+        raise ValueError(
+            "config.json eval profile 缺 model_thinking 对象（四条链路必须显式给出布尔值）"
+        )
+    missing = [link for link in MODEL_LINKS if link not in table]
+    not_bool = [link for link in MODEL_LINKS if link in table and not isinstance(table[link], bool)]
+    if missing or not_bool:
+        raise ValueError(
+            f"config.json model_thinking 不合法：缺项 {missing}，非布尔 {not_bool}"
+            "（四条链路必须显式给出布尔值，不回退根配置）"
+        )
+    return {link: bool(table[link]) for link in MODEL_LINKS}
+
+
 def resolve_result_grader(evaluation_models: Mapping[str, Any]) -> ResultGraderConfig:
     """读取 result_grader；缺对象或任意字段时 ValueError 列出缺键，无缺省。"""
     values = evaluation_models.get("result_grader")
@@ -110,6 +131,7 @@ __all__ = [
     "ResultGraderConfig",
     "load_config",
     "resolve_grader",
+    "resolve_model_thinking",
     "resolve_models",
     "resolve_result_grader",
 ]

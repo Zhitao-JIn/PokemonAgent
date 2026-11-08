@@ -8,7 +8,6 @@ from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
@@ -17,6 +16,8 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import ActionEntry, ActionSpace, FrameObservation, TaskScene
 from prompt import decision_example as _decide_action
+
+from .judge_layout_examples import judge_params_for
 
 decide_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
 
@@ -58,7 +59,9 @@ def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> N
     memory = _memory()
     node = memory_node(memory)
     choose = _choose(script, [memory])
-    judge = FromHarnessToBrainToolJudgeReq(goal=choose.goals[0], task_background=[node])
+    judge = FromHarnessToBrainToolJudgeReq(
+        layer="task", goal=choose.goals[0], task_background=[node]
+    )
 
     decision, verdict = decide_prompt(choose), render_verdict(judge)
 
@@ -67,7 +70,7 @@ def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> N
     assert "背景，不是本 task 完成的证据" in verdict
     empty = decide_prompt(_choose(script, []))
     assert "\n## 背景索引\n" not in empty
-    empty_judge = render_verdict(FromHarnessToBrainToolJudgeReq(goal=choose.goals[0]))
+    empty_judge = render_verdict(FromHarnessToBrainToolJudgeReq(layer="task", goal=choose.goals[0]))
     assert "## 本局内此前的 task（同一父级下此前的单元" not in empty_judge
     assert "（没有检索到相关知识）" not in empty_judge
     assert "\n## 检索知识\n" not in empty_judge
@@ -84,5 +87,8 @@ def test_decide_prompt_no_longer_has_the_cross_episode_section(script: bool) -> 
 
 
 def render_verdict(req: FromHarnessToBrainToolJudgeReq) -> str:
-    """Render the current judgement contract from a harness envelope."""
-    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
+    """Render the current judgement contract from a harness envelope.
+
+    信封还没有 `layer`（CP3 才接线），这里按 task 层补上再渲染。
+    """
+    return PromptGateway(None).render("judge_success", judge_params_for("task", req)).text

@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
+from typing import Literal
 
 from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
 
@@ -26,6 +27,9 @@ from pokemon_agent.world import FrameObservation
 class FromHarnessToBrainToolJudgeReq(BaseModel):
     """harness 侧组装、交给 `BrainTool` 的判定请求。
 
+    layer：判定发生在哪一层（`task` / `episode` / `run`）。**由发起的节点写死，不从素材
+        推断**——prompt 的规则块与材料顺序按层固定（同一层的 summarize 用同一个值拼
+        共享前缀），猜错这一位就等于让两条链路的前缀错位。
     goal：要判的目标。
     history：本 task 全部动作记忆（prompt 渲 `$history` 时与决策记忆同一渲染
         滤掉——判定看"发生了什么"，不看决策者的主张）。**要带的截图也由
@@ -52,6 +56,7 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     tool 入口，harness 只装素材。
     """
 
+    layer: Literal["task", "episode", "run"]
     goal_table: Sequence[PlanEntry] = ()
     latest_planning: RunPlan | Decomposition | None = None
     planning_round: int = 0

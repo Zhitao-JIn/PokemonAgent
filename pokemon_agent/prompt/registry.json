@@ -10,13 +10,13 @@
       "active": "v4"
     },
     "summarize": {
-      "active": "v9"
+      "active": "v10"
     },
     "summarize_task": {
-      "active": "v11"
+      "active": "v12"
     },
     "summarize_run": {
-      "active": "v7"
+      "active": "v8"
     },
     "select_expansion": {
       "active": "v2"
@@ -49,7 +49,7 @@
       "active": "v1"
     },
     "judge_success": {
-      "active": "v15"
+      "active": "v16"
     },
     "decompose": {
       "active": "v17"
@@ -70,7 +70,7 @@
       "active": "v3"
     },
     "prompt_layout": {
-      "active": "v4"
+      "active": "v5"
     },
     "goal": {
       "active": "v1"
@@ -82,6 +82,12 @@
       "active": "v1"
     },
     "image_reading": {
+      "active": "v1"
+    },
+    "scope_rules": {
+      "active": "v1"
+    },
+    "scope_material": {
       "active": "v1"
     }
   }

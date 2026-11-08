@@ -20,7 +20,7 @@ from pokemon_agent.schemas.harness import (
 )
 
 from ..task_runtime import TaskRuntime
-from ..task_state import TaskState
+from ..task_state import TaskState, task_prompt_knowledge
 
 
 def summarize_task(
@@ -50,6 +50,11 @@ def summarize_task(
         episode_id=state.episode_id,
         run_id=state.run_id,
         goal=state.goal.goal,
+        # 判据 / 知识 / 背景与该层最后一次判定同源（`review_and_judge._request`），
+        # 同层 judge 与 summarize 的前缀才能逐字节相同。
+        success_criteria=state.goal.success_criteria,
+        knowledge="\n\n".join(task_prompt_knowledge(state)),
+        task_background=state.task_ctx.background,
         termination=state.termination,
         judge_reason=state.judge_reason,
         steps_used=state.step,

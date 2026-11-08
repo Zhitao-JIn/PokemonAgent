@@ -1,0 +1,8 @@
+{
+  "task": "scope_material",
+  "version": "v1",
+  "kind": "fragment",
+  "params": "ScopeMaterialParams",
+  "reason": "同层判定与总结共用的四块正文，按层取历史",
+  "hash": "a56288d14376d475889e9b9c3afcc38505a4ab5bbdcae221f4ab8bdbb9227e91"
+}

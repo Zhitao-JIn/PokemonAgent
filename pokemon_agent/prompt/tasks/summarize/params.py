@@ -2,13 +2,15 @@
 
 from pydantic import BaseModel, Field
 
-from ...records import TaskRecord, VerdictRecord
+from ...records import GoalDefinition, TaskRecord, TreeNodeRecord, VerdictRecord
 
 
 class SummarizeParams(BaseModel):
-    goal: str
+    goal: GoalDefinition
     entries: list[TaskRecord]
     verdicts: list[VerdictRecord] = Field(default_factory=list)
+    knowledge: str
+    episode_background: list[TreeNodeRecord]
     termination: str
     success: bool
     judge_reason: str = ""

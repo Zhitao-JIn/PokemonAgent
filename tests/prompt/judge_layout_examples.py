@@ -119,6 +119,7 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
 
 def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
     """两层规划保留全部四组字段；三层均显式填写 RAM 窗口。"""
+    data["layer"] = name
     data["ram_observations"] = []
     if "criteria" in data["goal"]:
         data["goal"]["success_criteria"] = data["goal"].pop("criteria")
@@ -148,6 +149,12 @@ def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
     return FromHarnessToBrainToolJudgeReq.model_validate(data)
 
 
+def judge_params_for(layer: str, request: FromHarnessToBrainToolJudgeReq) -> JudgeParams:
+    """层由信封带到（CP3 起必填）；转换走 tool 边界那一份，测试里不另写一遍。"""
+    assert request.layer == layer, "用例层名与请求的 layer 不一致"
+    return judge_prompt_params(request)
+
+
 def params() -> dict[str, JudgeParams]:
-    """经生产 tool 边界转成 prompt 的独立参数。"""
-    return {name: judge_prompt_params(request) for name, request in requests().items()}
+    """三层各一份 layer 明确的判定参数。"""
+    return {name: judge_params_for(name, request) for name, request in requests().items()}

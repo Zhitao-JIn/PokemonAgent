@@ -39,6 +39,7 @@ def observation_text(observation: BaseModel) -> str:
     """经判定任务取完整当前观测文本。"""
     params = JudgeParams.model_validate(
         {
+            "layer": "task",
             "goal": {"goal": "g", "success_criteria": "c"},
             "observation": observation.model_dump(mode="json"),
         }
@@ -54,10 +55,12 @@ def sequence_text(entries: list[ActMemory]) -> list[str]:
     """经task蒸馏取相邻快照去重后的素材列表。"""
     params = SummarizeTaskParams.model_validate(
         {
-            "goal": "g",
+            "goal": {"goal": "g", "success_criteria": ""},
             "task_id": "t",
             "entries": [entry.model_dump(mode="json") for entry in entries],
             "verdicts": [],
+            "knowledge": "",
+            "task_background": [],
             "termination": "",
             "success": False,
             "steps_used": len(entries),

@@ -1,0 +1,8 @@
+{
+  "task": "summarize_run",
+  "version": "v8",
+  "kind": "task",
+  "params": "SummarizeRunParams",
+  "reason": "与同层判定共用规则与材料，补目标判据、知识与背景索引",
+  "hash": "8459148fc0cf9934ddf3fea121fd43433e7d852292d5fe93fea491320525e099"
+}

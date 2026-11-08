@@ -115,7 +115,7 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
 
     judged = judge.judge(
         FromHarnessToBrainToolJudgeReq(
-            goal=Goal(goal="g", success_criteria="c"), act_memories=[entry]
+            layer="task", goal=Goal(goal="g", success_criteria="c"), act_memories=[entry]
         )
     )
     verified = verify.verify(FromHarnessToBrainToolVerifyReq(goal="g", entries=[entry]))
@@ -128,6 +128,9 @@ def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
             episode_id="ep",
             run_id="r",
             goal="g",
+            success_criteria="c",
+            knowledge="",
+            task_background=[],
             termination="goal_done",
             steps_used=1,
             max_steps=3,

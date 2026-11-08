@@ -1,0 +1,8 @@
+{
+  "task": "prompt_layout",
+  "version": "v5",
+  "kind": "fragment",
+  "params": "PromptLayoutParams",
+  "reason": "本层历史之后插入角色块，不使用角色块的任务与 v4 逐字节相同",
+  "hash": "5abe5b65e61b53bdfd34eebe63601c325c3684343dabcd60c3f1cad4b79679ea"
+}

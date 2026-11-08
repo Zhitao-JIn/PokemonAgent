@@ -122,6 +122,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
             "step": state.step + 1,
         }
         req = FromHarnessToBrainToolJudgeReq(
+            layer="run",
             goal=state.run_goal,
             goal_table=updates.get("goals", state.goals),
             latest_planning=state.latest_planning,

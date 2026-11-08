@@ -110,7 +110,7 @@ def test_node_switch_isolated_across_layers_and_providers(
         )
     ]
     req = FromHarnessToBrainToolJudgeReq(
-        goal=Goal(goal="g", success_criteria="c"), task_memories=history
+        layer="run", goal=Goal(goal="g", success_criteria="c"), task_memories=history
     )
     response(isolated_http, model, '{"decision":"continue","why":"need evidence"}')
 
@@ -161,6 +161,9 @@ def test_verify_and_episode_summary_can_use_opposite_switches(isolated_http: Fak
             run_goal="g",
             episode_goal_id="g",
             goal="g",
+            success_criteria="",
+            knowledge="",
+            episode_background=[],
             termination="goal_done",
             steps=1,
             max_steps=2,
@@ -177,7 +180,7 @@ def test_unconfigured_node_inherits_its_link(isolated_http: FakeUrlopen) -> None
     response(isolated_http, "deepseek-flash", '{"decision":"continue","why":"check"}')
 
     result = tool.judger.judge(
-        FromHarnessToBrainToolJudgeReq(goal=Goal(goal="g", success_criteria="c"))
+        FromHarnessToBrainToolJudgeReq(layer="episode", goal=Goal(goal="g", success_criteria="c"))
     )
 
     assert sent_thinking(isolated_http.calls[0]["json"]) is True
@@ -203,6 +206,9 @@ def summary_requests() -> tuple[
     run_req = FromHarnessToBrainToolSummarizeRunReq(
         run_id="r",
         run_goal="g",
+        success_criteria="",
+        knowledge="",
+        run_background=[],
         goals=[],
         episode_memories=[episode],
         termination="goal_done",
@@ -230,6 +236,9 @@ def summary_requests() -> tuple[
         episode_id="e",
         run_id="r",
         goal="g",
+        success_criteria="",
+        knowledge="",
+        task_background=[],
         termination="goal_done",
         steps_used=1,
         max_steps=2,
