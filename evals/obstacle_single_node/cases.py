@@ -1,4 +1,4 @@
-"""三个 obstacle 冻结样本的统一形状：pallet 两份 prompt，poison 一份 prompt 加图片。"""
+"""四个 obstacle 冻结样本的统一形状：pallet 两份 prompt，其余按原现场冻结。"""
 
 from __future__ import annotations
 
