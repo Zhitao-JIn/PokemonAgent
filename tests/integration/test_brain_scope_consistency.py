@@ -31,6 +31,7 @@ class _Seen:
     images: list[str]
     tasks: list[TaskMemory]
     episodes: list[EpisodeMemory]
+    prompt: str
 
 
 @dataclass
@@ -143,6 +144,7 @@ def _record_requests(monkeypatch: pytest.MonkeyPatch, fake: FakeRun, recording: 
             response = method(request)
             calls = recording.calls[start:]
             assert len(calls) == 1
+            prompt_calls = response.calls
             recording.requests.setdefault(name, []).append(
                 _Seen(
                     request,
@@ -150,6 +152,7 @@ def _record_requests(monkeypatch: pytest.MonkeyPatch, fake: FakeRun, recording: 
                     calls[0][1],
                     list(fake.memory.tasks),
                     list(fake.memory.episodes),
+                    str(prompt_calls[0].payload.get("prompt", "")),
                 )
             )
             return response
@@ -160,11 +163,13 @@ def _record_requests(monkeypatch: pytest.MonkeyPatch, fake: FakeRun, recording: 
     for capability, method, name, family in (
         (fake.run_rt.planner, "plan", "L0.plan", "episodes"),
         (fake.run_rt.judger, "judge", "L0.judge", "episodes"),
+        (fake.run_rt.run_summarizer, "summarize_run", "run.summary", "episodes"),
         (episode.decomposer, "decompose", "L1.plan", "tasks"),
         (episode.judger, "judge", "L1.judge", "tasks"),
+        (episode.summarizer, "summarize", "episode.summary", "tasks"),
         (episode.task.chooser, "choose", "L2.plan", "acts"),
         (episode.task.judger, "judge", "L2.judge", "acts"),
-        (fake.run_rt.run_summarizer, "summarize_run", "run.summary", "episodes"),
+        (episode.task.task_summarizer, "summarize_task", "task.summary", "acts"),
     ):
         monkeypatch.setattr(capability, method, wrap(getattr(capability, method), name, family))
 
@@ -209,6 +214,26 @@ def _assert_shared_details(recording: _Recording) -> None:
             f"plan detail sizes={[len(_details(seen.request)) for seen in plans]}, "
             f"judge detail sizes={[len(_details(seen.request)) for seen in judges]}"
         )
+
+
+def _history_prefix(prompt: str) -> str:
+    return prompt.split("\n## 本次任务\n", 1)[0]
+
+
+def _assert_shared_judge_summary_prefixes(recording: _Recording) -> None:
+    for judge_name, summary_name in (
+        ("L2.judge", "task.summary"),
+        ("L1.judge", "episode.summary"),
+        ("L0.judge", "run.summary"),
+    ):
+        judges = recording.requests[judge_name]
+        summaries = recording.requests[summary_name]
+        assert judges and summaries, f"missing real tool calls: {judge_name}, {summary_name}"
+        assert any(
+            _history_prefix(judge.prompt) == _history_prefix(summary.prompt)
+            for judge in judges
+            for summary in summaries
+        ), f"{judge_name} and {summary_name} prompts diverged before role block"
 
 
 def _assert_indexes(recording: _Recording, seeded: bool) -> None:
@@ -304,6 +329,7 @@ def test_brain_scope_consistency_across_three_graphs(
         result = fake.harness.run("r1", [GOAL])
 
         _assert_shared_details(recording)
+        _assert_shared_judge_summary_prefixes(recording)
         _assert_indexes(recording, seeded)
         _assert_images(recording)
         assert Counter(name for name, _ in recording.calls)["summarize_run"] == 1

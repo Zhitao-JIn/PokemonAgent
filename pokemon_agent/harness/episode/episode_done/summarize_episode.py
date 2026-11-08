@@ -20,7 +20,7 @@ from pokemon_agent.schemas.harness import (
 )
 
 from ..episode_runtime import EpisodeRuntime
-from ..episode_state import EpisodeRunState
+from ..episode_state import EpisodeRunState, current_goal, current_knowledge
 from .fallback import write_fallback_episode_memory
 
 
@@ -50,6 +50,11 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
         run_goal=state.run_goal,
         episode_goal_id=state.goal.goal_id,
         goal=state.goal.goal,
+        # 判据 / 知识 / 背景与该层最后一次判定同源（`review_and_judge` 的 `_request` 组合）：
+        # `current_goal(state)` / `current_knowledge(state)` / `state.ep_ctx.background`。
+        success_criteria=current_goal(state).success_criteria,
+        knowledge="\n\n".join(current_knowledge(state)),
+        episode_background=state.ep_ctx.background,
         termination=state.termination,
         judge_reason=state.judge_reason,
         steps=state.step,

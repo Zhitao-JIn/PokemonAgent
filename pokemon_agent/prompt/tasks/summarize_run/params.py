@@ -2,13 +2,15 @@
 
 from pydantic import BaseModel
 
-from ...records import EpisodeRecord, GoalRecord
+from ...records import EpisodeRecord, GoalDefinition, GoalRecord, TreeNodeRecord
 
 
 class SummarizeRunParams(BaseModel):
-    run_goal: str
+    run_goal: GoalDefinition
     goals: list[GoalRecord]
     episode_memories: list[EpisodeRecord]
+    knowledge: str
+    run_background: list[TreeNodeRecord]
     termination: str
     judge_reason: str
     episodes: int

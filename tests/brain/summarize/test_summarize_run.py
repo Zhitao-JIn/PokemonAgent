@@ -91,6 +91,9 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
     req = FromHarnessToBrainToolSummarizeRunReq(
         run_id="r1",
         run_goal="总目标",
+        success_criteria="",
+        knowledge="",
+        run_background=[],
         goals=[PlanEntry(goal=task, status=EntryStatus.FAILED, note="人工判失败", overturned=True)],
         episode_memories=[memory],
         termination=Termination.STALLED,

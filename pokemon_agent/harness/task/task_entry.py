@@ -80,16 +80,28 @@ def exc_snapshot(exc: Exception) -> str:
 def run_task(deps: TaskRuntime, graph: CompiledStateGraph, *, task_input: TaskInput) -> TaskOutput:
     """跑完一个 task：正常出口取图内结算，异常出口摘要后返回 `ERROR` 结算。"""
     state = begin_task(deps, task_input)
+    latest_state = state
     try:
-        final = graph.invoke(
-            state, {"recursion_limit": task_budget(deps.config.budget.task_max_steps)}, context=deps
-        )
+        config = {"recursion_limit": task_budget(deps.config.budget.task_max_steps)}
+        stream = getattr(graph, "stream", None)
+        if callable(stream):
+            final = None
+            for snapshot in stream(state, config, context=deps, stream_mode="values"):
+                final = snapshot
+                latest_state = TaskState.model_validate(snapshot)
+            if final is None:
+                final = state.model_dump()
+        else:
+            final = graph.invoke(state, config, context=deps)
+            latest_state = TaskState.model_validate(final)
         return close(final, task_input, hard_limit=deps.config.budget.task_max_steps)
     except AgentError as exc:
-        return _settle_task_error(deps, task_input, exc)
+        return _settle_task_error(deps, task_input, exc, latest_state)
 
 
-def _settle_task_error(deps: TaskRuntime, task_input: TaskInput, exc: Exception) -> TaskOutput:
+def _settle_task_error(
+    deps: TaskRuntime, task_input: TaskInput, exc: Exception, failed_state: TaskState
+) -> TaskOutput:
     """Summarize persisted acts as an error task, using mechanical memory only as fallback."""
     from .task_done.fallback import read_task_acts, write_fallback_task_memory
     from .task_done.summarize_task import summarize_task
@@ -111,7 +123,7 @@ def _settle_task_error(deps: TaskRuntime, task_input: TaskInput, exc: Exception)
         total_acts=task_input.total_acts,
         knowledge=task_input.knowledge,
         step=len(acts),
-        task_ctx={"working_set": acts},
+        task_ctx=failed_state.task_ctx.model_copy(update={"working_set": acts}),
         termination=Termination.ERROR,
         judge_reason=error_reason,
     )

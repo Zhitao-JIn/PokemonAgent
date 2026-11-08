@@ -72,7 +72,11 @@ def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task:
             )
         elif task == "judge_success":
             params = JudgeParams.model_validate(
-                {"goal": {"goal": "g", "success_criteria": "c"}, "observation": value}
+                {
+                    "layer": "task",
+                    "goal": {"goal": "g", "success_criteria": "c"},
+                    "observation": value,
+                }
             )
         elif task == "decide_action":
             req = FromHarnessToBrainToolChooseOnceReq.model_validate(

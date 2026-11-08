@@ -76,7 +76,7 @@ def test_brain_tool_prompt_versions_returns_validated_registry_metadata() -> Non
 
     versions = BrainTool.prompt_versions(str(registry))
 
-    assert len(versions) == 28
+    assert len(versions) == 30
     assert list(versions) == sorted(versions)
     for name, fields in versions.items():
         meta_path = registry.parent / "tasks" / name / fields["version"] / "meta.json"
@@ -142,7 +142,7 @@ def test_the_effective_configuration_is_snapshotted_for_the_run(stubbed, tmp_pat
     assert path.parent == tmp_path / "config_snapshots" and path.name.startswith("snap-")
     payload = json.loads(path.read_text(encoding="utf-8"))
     prompts = payload["prompts"]
-    assert len(prompts) == 28
+    assert len(prompts) == 30
     assert list(prompts) == sorted(prompts)
 
 

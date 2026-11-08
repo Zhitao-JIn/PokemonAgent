@@ -195,6 +195,26 @@ def test_the_cell_lists_match_the_three_compiled_graphs() -> None:
     node_io.check_terminations_match_enum()
 
 
+def test_cp3_request_fields_are_registered_and_required() -> None:
+    from pokemon_agent.schemas.harness import (
+        FromHarnessToBrainToolJudgeReq,
+        FromHarnessToBrainToolSummarizeReq,
+        FromHarnessToBrainToolSummarizeRunReq,
+        FromHarnessToBrainToolSummarizeTaskReq,
+    )
+
+    request_types = {
+        "judge": FromHarnessToBrainToolJudgeReq,
+        "summarize_task": FromHarnessToBrainToolSummarizeTaskReq,
+        "summarize_episode": FromHarnessToBrainToolSummarizeReq,
+        "summarize_run": FromHarnessToBrainToolSummarizeRunReq,
+    }
+    for name, fields in node_io.REQUEST_FIELDS.items():
+        model_fields = request_types[name].model_fields
+        assert fields <= set(model_fields)
+        assert all(model_fields[field].is_required() for field in fields)
+
+
 def test_every_cell_either_names_its_sources_or_is_silent() -> None:
     for cell, sources in node_io.CELL_SOURCES.items():
         if sources:

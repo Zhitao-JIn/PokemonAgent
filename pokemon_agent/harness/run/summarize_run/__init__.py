@@ -5,7 +5,6 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
-from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeRunReq,
     FromHarnessToTraceToolAppendReq,
@@ -45,12 +44,20 @@ def _request(
     chapter: RunMemory,
     memories: list[EpisodeMemory],
 ) -> FromHarnessToBrainToolSummarizeRunReq:
-    """来源章计数取最终结算；调用方保证终态与素材非空。"""
+    """来源章计数取最终结算；调用方保证终态与素材非空。
+
+    判据 / 知识 / 背景与该层最后一次判定同源（`run.review_and_judge` 的请求组合）：
+    `state.run_goal.success_criteria` / `plan_ctx.knowledge` / `plan_ctx.background`。
+    """
     assert state.termination is not None
+    ctx = state.plan_ctx
     return FromHarnessToBrainToolSummarizeRunReq(
         run_id=state.run_id,
         campaign_id=state.campaign_id,
         run_goal=state.run_goal.goal,
+        success_criteria=state.run_goal.success_criteria,
+        knowledge="\n\n".join(ctx.knowledge) if ctx is not None else "",
+        run_background=ctx.background if ctx is not None else [],
         goals=state.goals,
         episode_memories=memories,
         termination=state.termination,
@@ -91,10 +98,10 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
         "task_id": state.run_id,
         "step": state.step + 1,
     }
-    memories = [
-        EpisodeMemory(**item.payload, markdown=item.content)
-        for item in read_working_set(deps.memory, {"run_id": state.run_id})
-    ]
+    # 素材就是本 run 最后一次判定用的那一份：同层 judge 与 summarize 的历史块要逐条同源，
+    # 另起一次 `read_working_set` 会在条目与顺序上留下第二个口径（spec C5）。
+    # `perceive` 首圈用 `PlanContext()` 起手，跑不到这里时工作集为空，由 `has_material` 早退。
+    memories = list(state.plan_ctx.working_set) if state.plan_ctx is not None else []
     has_material = any(memory.summary.strip() or memory.markdown.strip() for memory in memories)
     if not has_material:
         deps.trace.append(

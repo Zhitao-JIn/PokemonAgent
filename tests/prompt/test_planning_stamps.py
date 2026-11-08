@@ -26,7 +26,8 @@ def test_planning_and_judging_stamp_all_failed_and_successful_attempts(
         if task == "run_plan"
         else sorted((GOLDEN / task).glob("history-*.req.json"))[0]
     )
-    req = parse_request(GoldenCase.model_validate_json(path.read_bytes()))
+    case = GoldenCase.model_validate_json(path.read_bytes())
+    req = parse_request(case.model_copy(update={"request": {**case.request, "layer": "run"}}))
     if task == "run_plan":
         req = req.model_copy(update={"episode_memories": []})
     elif task == "decompose":

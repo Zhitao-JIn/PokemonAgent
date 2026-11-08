@@ -151,6 +151,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": true,
+          "summary_model": true,
+          "plan_model": true
         }
       },
       "mid": {
@@ -187,6 +193,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": false,
+          "summary_model": false,
+          "plan_model": true
         }
       },
       "long": {
@@ -223,6 +235,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": false,
+          "summary_model": false,
+          "plan_model": true
         }
       },
       "mid_composition": {
@@ -238,7 +256,7 @@
         },
         "times": 1,
         "times_parallelism": 1,
-        "epochs": 1,
+        "epochs": 2,
         "log_dir": "eval_results/mid_composition_smoke",
         "trace_backend": "local",
         "ignore_initial_memory": false,
@@ -259,6 +277,12 @@
           "judge_model": "deepseek-flash",
           "summary_model": "deepseek-flash",
           "plan_model": "deepseek-flash"
+        },
+        "model_thinking": {
+          "text_model": false,
+          "judge_model": true,
+          "summary_model": true,
+          "plan_model": true
         }
       }
     },

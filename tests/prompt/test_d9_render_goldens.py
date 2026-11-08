@@ -12,13 +12,13 @@ SNAPSHOTS = {
     "run_plan": "23911df104ef7383c21f6ad6a36b09278a74ac6dc9892939eaa7ab01d642ca1f",
     "decompose": "f8ecc508f9fa592d574a2059c1b9eac9ba0cb0f125f78825337e5e827ddaa0ce",
     "decide_action": "f8d16b33a92c5168a658df451bc63da63cc0aa37d59b86638ec53fe052e64880",
-    "judge_task": "180282b14f60dd37b248bb04c9dde8fc9ea9ec52235c7084312afb4f55a7ccde",
-    "judge_episode": "9e7649190cd558300d533bf50652936be7e7f78f9d44791de5e13d7a17c95c78",
-    "judge_run": "75f1038eb7eeb08087a1ddcddcb294771e2c2d49c48edb6e34f90e163eaa7439",
-    # summarize_task moved to v11 / summarize to v9; both judge each key against the task outcome.
-    "summarize_task": "eb75555a964106ba694ade2a92c75303f4c35713c2f64f142b2be51ca75d6854",
-    "summarize": "b926ac99e94f1710d495a48df691d70a485ff21b5745e0ad445208f42600626b",
-    "summarize_run": "2b1b02c5ff26c80d1b1a29b2eb88aa1d0c6307cd263cccd206c66eb09408600c",
+    "judge_task": "6d7b25569bd46f9bdebe9d9ae54ad56b22b811f3858af65671dc31e585cb8d91",
+    "judge_episode": "7e7e9c7f2c02d2b7af990f8c062e34a6b698f34612816e621403be4bbbbcfffa",
+    "judge_run": "02a2a4bffa93ad6e27560b254ec7ac8ff1d84cca95d8a945eae661385de7879b",
+    # summarize_task v12 / summarize v10 / summarize_run v8：与同层判定共用规则与材料。
+    "summarize_task": "174fbc7f6666df1be2bdc40967a896dfdfb2cbfd16d64d917016633493d461df",
+    "summarize": "01ad11482c3e0ab9c24611e30e6cef49e7f347c18a1d7b445fce0f7e0d0628bc",
+    "summarize_run": "1b58ba3fa2884d1bd843e20e7afa507beb3e8a546e5f0bc6b9d9e7f05ce38165",
 }
 
 

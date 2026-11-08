@@ -165,6 +165,9 @@ def _invoke(
             FromHarnessToBrainToolSummarizeRunReq(
                 run_id="r",
                 run_goal="总目标",
+                success_criteria="",
+                knowledge="",
+                run_background=[],
                 goals=[],
                 episode_memories=episodes,
                 termination=Termination.GOAL_DONE,

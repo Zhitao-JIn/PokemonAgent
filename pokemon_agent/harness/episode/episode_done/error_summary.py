@@ -10,7 +10,7 @@ from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, Te
 from pokemon_agent.schemas.memory import TaskMemory
 
 from ..episode_runtime import EpisodeRuntime
-from ..episode_state import EpisodeContext, EpisodeRunState
+from ..episode_state import EpisodeRunState
 from .fallback import read_episode_tasks, write_fallback_episode_memory
 from .summarize_episode import summarize_episode
 
@@ -56,7 +56,7 @@ def _error_state(
         update={
             "step": len(tasks),
             "total_acts": sum(task.steps_used for task in tasks),
-            "ep_ctx": EpisodeContext(working_set=tasks),
+            "ep_ctx": state.ep_ctx.model_copy(update={"working_set": tasks}),
             "termination": Termination.ERROR,
             "judge_reason": f"异常退出：{type(exc).__name__}: {exc}",
         }

@@ -717,9 +717,12 @@ class Summarizer:
             if text
         ]
         req = req.model_copy(update={"grounding_texts": grounding_texts})
-        params = SummarizeParams.model_validate(
-            {**req.model_dump(mode="json"), "success": req.success}
-        )
+        data = req.model_dump(mode="json")
+        # 目标在这里合成 `GoalDefinition`：信封的 `goal` 是来源章用的字符串，
+        # 判据单独一路（与同层判定同源）。
+        data["goal"] = {"goal": req.goal, "success_criteria": req.success_criteria}
+        data["episode_background"] = memory_tree_records(req.episode_background)
+        params = SummarizeParams.model_validate({**data, "success": req.success})
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize", params, [])
         prompt = rendered_prompt.text
         records = self._prompt_gateway.render_history("summarize", params)
@@ -815,7 +818,10 @@ class RunSummarizer:
             for text in [*entry.index.keys, entry.index.headline, entry.goal]
         ]
         req = req.model_copy(update={"grounding_texts": grounding_texts})
-        params = SummarizeRunParams.model_validate(req.model_dump(mode="json"))
+        data = req.model_dump(mode="json")
+        data["run_goal"] = {"goal": req.run_goal, "success_criteria": req.success_criteria}
+        data["run_background"] = memory_tree_records(req.run_background)
+        params = SummarizeRunParams.model_validate(data)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize_run", params, [])
         prompt = rendered_prompt.text
         records = self._prompt_gateway.render_history("summarize_run", params)
@@ -880,9 +886,10 @@ class TaskSummarizer:
     ) -> FromHarnessToBrainToolSummarizeTaskResp:
         """蒸馏本 task 的素材并组装 TaskMemory；请求保证条目非空，失败账随异常返回。"""
         facts = task_facts(req.entries, req.task_id, req.episode_id)
-        params = SummarizeTaskParams.model_validate(
-            {**req.model_dump(mode="json"), "success": req.success}
-        )
+        data = req.model_dump(mode="json")
+        data["goal"] = {"goal": req.goal, "success_criteria": req.success_criteria}
+        data["task_background"] = memory_tree_records(req.task_background)
+        params = SummarizeTaskParams.model_validate({**data, "success": req.success})
         params.entries = _act_records(req.entries, params.entries)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize_task", params, [])
         prompt = rendered_prompt.text

@@ -1,5 +1,7 @@
 """judge_success 的独立原始素材契约。"""
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 from ...observation import ObservationRecord
@@ -17,6 +19,7 @@ from ...records import (
 
 
 class JudgeParams(BaseModel):
+    layer: Literal["task", "episode", "run"]
     goal: GoalDefinition
     goal_table: list[GoalRecord] = Field(default_factory=list)
     latest_planning: PlanningRecord | None = None

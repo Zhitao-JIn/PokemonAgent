@@ -6,10 +6,20 @@ from pokemon_agent.prompt import (
     SummarizeTaskParams,
 )
 
-from .layout_examples import details_data, observation_data, plan_data, task_data
+from .layout_examples import (
+    details_data,
+    episode_index_data,
+    observation_data,
+    plan_data,
+    run_index_data,
+    task_data,
+    task_index_data,
+)
 
 Material = SummarizeTaskParams | SummarizeParams | SummarizeRunParams
-NEW_VERSIONS = {"summarize_task": "v9", "summarize": "v8", "summarize_run": "v7"}
+NEW_VERSIONS = {"summarize_task": "v12", "summarize": "v10", "summarize_run": "v8"}
+GOAL = {"goal": "读取招牌", "success_criteria": "取得招牌文字"}
+KNOWLEDGE = "知识甲全文。\n知识乙末句。"
 
 
 def task_example() -> SummarizeTaskParams:
@@ -44,9 +54,11 @@ def task_example() -> SummarizeTaskParams:
     ]
     return SummarizeTaskParams.model_validate(
         {
-            "goal": "读取招牌",
+            "goal": dict(GOAL),
             "task_id": "t",
             "entries": entries,
+            "knowledge": KNOWLEDGE,
+            "task_background": task_index_data(),
             "termination": "goal_done",
             "success": True,
             "judge_reason": "完整判定依据。",
@@ -72,8 +84,10 @@ def episode_example() -> SummarizeParams:
     }
     return SummarizeParams.model_validate(
         {
-            "goal": "读取招牌",
+            "goal": dict(GOAL),
             "entries": [first, second],
+            "knowledge": KNOWLEDGE,
+            "episode_background": episode_index_data(),
             "termination": "goal_done",
             "success": True,
             "judge_reason": "完整判定依据。",
@@ -100,8 +114,10 @@ def run_example() -> SummarizeRunParams:
     goals[0].update(status="failed", note="人审推翻的完整理由。", overturned=True)
     return SummarizeRunParams.model_validate(
         {
-            "run_goal": "读取招牌",
+            "run_goal": dict(GOAL),
             "goals": goals,
+            "knowledge": KNOWLEDGE,
+            "run_background": run_index_data(),
             "episode_memories": [first, second],
             "termination": "budget_exhausted",
             "judge_reason": "完整判定依据。",

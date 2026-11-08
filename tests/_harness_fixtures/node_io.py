@@ -68,6 +68,14 @@ Styled = tuple[str, str]
 
 META_KEYS: tuple[str, ...] = ("run_id", "branch", "source", "episode_id", "task_id", "step")
 
+REQUEST_FIELDS: dict[str, frozenset[str]] = {
+    "judge": frozenset({"layer"}),
+    "summarize_task": frozenset({"success_criteria", "knowledge", "task_background"}),
+    "summarize_episode": frozenset({"success_criteria", "knowledge", "episode_background"}),
+    "summarize_run": frozenset({"success_criteria", "knowledge", "run_background"}),
+}
+"""Harness-to-tool request fields introduced by prompt-cache CP3."""
+
 BOOLEAN_LOWER: frozenset[str] = frozenset({"true", "false"})
 """布尔字面量的**唯一**合法集合。"""
 

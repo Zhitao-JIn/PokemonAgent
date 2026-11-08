@@ -95,13 +95,23 @@ def run_episode(
     """
     assert episode_input.goal.max_steps > 0, "episode max_steps (task count) must be > 0"
     state = begin_episode(deps, episode_input)
+    latest_state = state
     try:
-        final = graph.invoke(
-            state, {"recursion_limit": deps.config.loop.episode_recursion_limit}, context=deps
-        )
+        config = {"recursion_limit": deps.config.loop.episode_recursion_limit}
+        stream = getattr(graph, "stream", None)
+        if callable(stream):
+            final = None
+            for snapshot in stream(state, config, context=deps, stream_mode="values"):
+                final = snapshot
+                latest_state = EpisodeRunState.model_validate(snapshot)
+            if final is None:
+                final = state.model_dump()
+        else:
+            final = graph.invoke(state, config, context=deps)
+            latest_state = EpisodeRunState.model_validate(final)
         return close(final, episode_input, hard_limit=deps.config.budget.episode_max_tasks)
     except AgentError as exc:
-        return settle_episode_error(deps, episode_input, state, exc)
+        return settle_episode_error(deps, episode_input, latest_state, exc)
 
 
 def close(final: dict[str, Any], episode_input: EpisodeInput, *, hard_limit: int) -> EpisodeOutput:

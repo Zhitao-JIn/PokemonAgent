@@ -16,7 +16,7 @@ from pokemon_agent.direct.trace import TraceTool, parse
 from pokemon_agent.direct.trace.content import WriteRunMemoryContent
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.harness.run.run_graph import compile_run_graph
-from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.harness.run.store_run_memory import store_run_memory
 from pokemon_agent.harness.run.summarize_run import summarize_run
 from pokemon_agent.harness.run.summarize_run.fallback import write_fallback_run_memory
@@ -84,6 +84,7 @@ def _state() -> RunState:
         goals=[],
         step=2,
         episode_outputs=outputs,
+        plan_ctx=PlanContext(working_set=_episode_memories()),
         termination=Termination.STALLED,
     )
 
@@ -160,7 +161,12 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
             episode.summary = ""
             episode.markdown = ""
     state = _state()
-
+    if failure == "empty":
+        state = state.model_copy(update={"plan_ctx": PlanContext()})
+    elif failure == "blank":
+        state = state.model_copy(
+            update={"plan_ctx": PlanContext(working_set=runtime.context.memory.episodes)}
+        )
     if failure in {"empty", "blank"}:
         memory = summarize_run(state, runtime)["run_memory"]
     else:
@@ -199,6 +205,28 @@ def test_run_fallback_is_idempotent_and_reports_existing(tmp_path: Path) -> None
     events = [parse(event) for event in runtime.context.trace.read_events({})]
     fallbacks = [event for event in events if event.kind == "run_summary_fallback"]
     assert fallbacks[-1].content.write_result == "existing"
+
+
+def test_run_summary_with_no_plan_context_uses_empty_material_fallback(tmp_path: Path) -> None:
+    runtime = _runtime(tmp_path, _summarizer(), with_memory=False)
+    state = _state().model_copy(update={"plan_ctx": None})
+
+    memory = summarize_run(state, runtime)["run_memory"]
+
+    assert memory.summary_source == "fallback_empty"
+    assert not any(
+        event.kind == "summarize_run_call" for event in runtime.context.trace.read_events({})
+    )
+
+
+def test_run_summary_without_plan_context_falls_back_to_persisted_episodes(tmp_path: Path) -> None:
+    runtime = _runtime(tmp_path, _summarizer(), with_memory=True)
+    state = _state().model_copy(update={"plan_ctx": None})
+
+    memory = summarize_run(state, runtime)["run_memory"]
+
+    assert memory.summary_source == "mechanical"
+    assert memory.episodes == 2
 
 
 def test_run_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
