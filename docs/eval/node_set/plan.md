@@ -39,6 +39,7 @@ git worktree add .worktrees/node-set -b feat/node-set main
 4. runner 命令行沿用现 judge runner（`--model` 可重复、`--repeat`、`--thinking` / `--no-thinking`、`--thinking-model`、`--output`）；模型调用走生产路径，直接发冻结 prompt 与图片。
 5. `evals/registry.py` 登记两个 deepeval 任务；同步 `AGENTS.md` 与 `CLAUDE.md`「测评任务收敛」一节（两份除镜像声明外逐字一致）。
 6. 测试按 spec 第八节，只测平台。
+7. 拆分 873 遗留的超长文件：`evals/common/node_scan.py` 保留为命令行入口（≤300 行），逻辑拆到同目录 `node_scan_*.py`；拆分前后扫描输出（`details.json` 去掉时间字段）必须逐项相同。
 
 **完成标准**：用测试内联夹具跑通"loader → 替身模型 → scorer → 汇总"；相关目录 pytest 与 ruff 通过。
 
@@ -46,7 +47,7 @@ git worktree add .worktrees/node-set -b feat/node-set main
 
 **范围**
 1. `evals/common/node_prelabel.py`：choose 规则 C1–C4、judge L2 / L1 / L0 归类，产出带证据引文的候选。
-2. `evals/common/node_rerender.py`：经 `PromptGateway.render` 按现行注册表重渲染；失败则标 `legacy`，每样本只试一轮。
+2. `evals/common/node_rerender.py`：仅服务 m12——经生产 `BrainTool.choose` 路径按现行注册表渲染其自存的 observation / rejection；其余旧样本不重渲染，按 `legacy` 修正迁入（见 spec 第六节）。
 3. `evals/choose_node/dataset/build/migrate.py`、`evals/judge_node/dataset/build/migrate.py`：把 7 个旧样本映射成 `NodeCase` 候选。
 4. 产出候选包到 `.tmp/node_set/candidates/`：`choose.jsonl`、`judge.jsonl`、`review.md`（每条一节：定位、规则、预标标签、证据引文、`prompt_origin`），候选数按配额的 1.5 倍上限。
 
@@ -71,6 +72,6 @@ git worktree add .worktrees/node-set -b feat/node-set main
 
 ## 风险
 
-- 重渲染成功比例未知（CP1 核实）；不成功的走 `legacy`，不阻塞。
+- 旧样本里仅 m12 可重渲染，其余走 `legacy`（873 已核实）。
 - 基线某类样本不足时，配额出现缺口，按 manifest 的 `gaps` 记录，不放宽规则。
 - 复核是人工关口，CP3 到 CP4 之间可能停顿较久。

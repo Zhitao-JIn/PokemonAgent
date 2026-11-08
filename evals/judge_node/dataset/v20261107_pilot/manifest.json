@@ -1,0 +1,55 @@
+{
+  "baselines": {
+    "cases_by_baseline": {
+      "Mid composite": 9,
+      "Short 2026-11-07": 4,
+      "legacy": 2
+    },
+    "directories": [
+      ".worktrees/prompt-cache/.tmp/prompt_cache_cp4/rerun_after872/short_baseline_20261107",
+      ".worktrees/prompt-cache/.tmp/prompt_cache_cp4/rerun_continued_20261106T170233Z/mid_e1",
+      ".worktrees/prompt-cache/.tmp/prompt_cache_cp4/rerun_after872/targeted_divergence/mid_e1"
+    ],
+    "distinct_trace_files": 15
+  },
+  "count": 15,
+  "exclusions": {
+    "reasons": {
+      "duplicate": 7,
+      "evidence_missing_original_decision": 1,
+      "judge_was_correct": 4,
+      "label_not_supported": 1
+    },
+    "rejected": 13
+  },
+  "frozen_at": "2026-11-08",
+  "gaps": [
+    "layer task: target 3, frozen 2",
+    "tier short: target 5, frozen 4"
+  ],
+  "layer": {
+    "episode": 9,
+    "run": 4,
+    "task": 2
+  },
+  "node": "judge",
+  "prompt_origin": {
+    "baseline_871": 13,
+    "legacy": 2
+  },
+  "prompt_version": {
+    "judge_success:v14": 1,
+    "judge_success:v16": 14
+  },
+  "rule_hits": {
+    "H1": 3,
+    "H4": 4,
+    "H5": 6,
+    "legacy_false_achieved": 2
+  },
+  "tier": {
+    "mid": 11,
+    "short": 4
+  },
+  "version": "v20261107_pilot"
+}
