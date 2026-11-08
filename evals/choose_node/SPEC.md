@@ -21,7 +21,8 @@ python -m evals.choose_node --model deepseek-flash --repeat 3 --no-thinking
 ```
 
 可重复传入 `--model`，用 `--thinking` 全局开启 thinking，或用 `--thinking-model` 只为
-指定型号开启；`--output` 指定 DeepEval 结果目录。省略 `--output` 时写入唯一的
+指定型号开启；`--output` 指定 DeepEval 结果目录；`--parse-retries N`（默认 2）在解析失败时最多额外重调 N 次，
+最终输出带 `attempts`，全部失败仍按解析失败计分。省略 `--output` 时写入唯一的
 `.tmp/choose_node_<UTC>` 目录。运行会直接调用生产 Brain provider，不启动模拟器。
 
 DeepEval 输出每次调用的通过结果；同目录 `summary.json` 按 case 重复次数、型号和层汇总

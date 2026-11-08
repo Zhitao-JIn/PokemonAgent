@@ -16,6 +16,7 @@ from evals.choose_node.dataset import load_cases
 from evals.choose_node.scorer import RulePass, score_output
 from evals.common.brain_link import single_link_brain
 from evals.common.node_case import ChooseLabel, NodeAction, NodeCase, NodeModelOutput
+from evals.common.node_retry import with_parse_retries
 from evals.common.run import run_evaluation
 from pokemon_agent.brain.errors import AttemptFailed
 from pokemon_agent.brain.interface import ScriptArg, ScriptSignature
@@ -247,9 +248,12 @@ def main() -> int:
     )
     parser.add_argument("--thinking-model", action="append", default=[])
     parser.add_argument("--output", help="DeepEval results directory")
+    parser.add_argument("--parse-retries", type=int, default=2, help="Extra calls on parse failure")
     arguments = parser.parse_args()
     if arguments.repeat < 1:
         parser.error("--repeat must be greater than zero")
+    if arguments.parse_retries < 0:
+        parser.error("--parse-retries must not be negative")
     load_env_file()
     cases = load_cases()
     if not cases:
@@ -262,7 +266,7 @@ def main() -> int:
         arguments.repeat,
         arguments.thinking,
         arguments.thinking_model,
-        _cached_invoker(),
+        with_parse_retries(_cached_invoker(), arguments.parse_retries),
     )
     status = run_evaluation(
         test_cases=batch.test_cases,
