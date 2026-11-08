@@ -3,7 +3,7 @@
 > 流程位置：intent → spec → **plan** → 落码
 > 依据：`docs/eval/node_set/intent.md`、`docs/eval/node_set/spec.md`、`evals/common/NODE_SAMPLES_SPEC.md`
 > 分支：`feat/node-set`；worktree：`.worktrees/node-set/`（由用户在 Windows 本机创建）
-> changelog 号：873（CP1）、874（CP2）、875（CP3）、876（CP4）。
+> changelog 号：873（CP1）、874（CP2）、875（CP3）、877（CP3 补强二）、876（CP4）、879（收尾）。
 > 真实模型调用：全程为零；runner 冒烟用录制输出的替身。
 
 ## 前置条件（派工前须满足）
@@ -64,6 +64,17 @@ git worktree add .worktrees/node-set -b feat/node-set main
 4. 历史文档（`docs/failure_modes/`、`docs/pc_task_chain/` 里提到 `single_node` 的）不改。
 
 **完成标准**：数据集可被两个 runner 加载并冒烟通过；旧物已删；相关目录 pytest 与 ruff 通过。
+
+## 收尾（879）：拆除 legacy 迁移分支
+
+**前置**：873–877 已合入 main（`08c0e30`）；冻结数据集 `v20261107_pilot` 为唯一真相。分支 `feat/node-cleanup`，基线 main `9ab8f5d`。
+
+**范围**
+1. 删除 `evals/{choose,judge}_node/dataset/build/migrate.py`、`tests/evals/test_node_migrate.py`；拆除 `node_prelabel*`、`node_scan*` 中只为 legacy 服务的分支、模型与字段（`node_scan_audit.py` 视拆后而定）。
+2. 候选生成只保留从 871 基线 trace 挖掘一条路；产物格式、`NodeCase` 契约、冻结数据集不变（`prompt_origin` 的 `"legacy"` 字面量保留）。
+3. 补候选生成入口示范测试（无任何 `*_single_node` 路径、最小合成 trace）。
+
+**完成标准**：悬挂引用 grep 清理后为 0（豁免清单除外）；冻结目录 `git diff --stat` 为空；`tests/evals` 全量通过；零真实模型调用。
 
 ## 并发与契约
 
