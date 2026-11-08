@@ -1,4 +1,4 @@
-"""Mine node candidates, carry confirmed reviews forward, and write the round bundle."""
+"""Mine node candidates from baseline traces, carry confirmed reviews forward, write the bundle."""
 
 from __future__ import annotations
 
@@ -7,7 +7,6 @@ from collections import Counter
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from evals.choose_node.dataset.build.migrate import migrate_legacy_choose
 from evals.common.node_prelabel_act_codes import (
     act_code_lines,
     classify_act_code,
@@ -19,12 +18,10 @@ from evals.common.node_prelabel_choose import build_choose_candidates
 from evals.common.node_prelabel_judge import build_judge_candidates
 from evals.common.node_prelabel_models import Candidate
 from evals.common.node_prelabel_quota import audit_lines, quota_lines, select_candidates
-from evals.common.node_prelabel_sources import BaselineIndex, apply_source_evidence
 from evals.common.node_scan_collect import _load_inputs, _select_runs
 from evals.common.node_scan_config import PROJECT_ROOT
 from evals.common.node_scan_models import Attempt, RunInput
 from evals.common.node_trace import pair_node_calls, read_run_trace
-from evals.judge_node.dataset.build.migrate import migrate_legacy_judge
 
 
 def main() -> int:
@@ -34,22 +31,17 @@ def main() -> int:
     composition, attempts = _load_inputs()
     specs = _select_runs(composition)
     lookup = {(item.baseline, item.sample_id, item.time_index): item for item in attempts}
-    choose_legacy = migrate_legacy_choose()
-    judge_legacy = migrate_legacy_judge()
-    index = _legacy_index(specs, [*choose_legacy, *judge_legacy])
     choose_mined, judge_mined, failures, codes = _scanned(specs, lookup)
-    choose_legacy = apply_source_evidence(choose_legacy, index)
-    judge_legacy = apply_source_evidence(judge_legacy, index)
     carried_choose = ledger.carried("choose")
     carried_judge = ledger.carried("judge")
     choose = select_candidates(
-        _unrejected([*choose_legacy, *choose_mined], ledger.rejected),
+        _unrejected(choose_mined, ledger.rejected),
         "choose",
         15,
         carried=carried_choose,
     )
     judge = select_candidates(
-        _unrejected([*judge_legacy, *judge_mined], ledger.rejected),
+        _unrejected(judge_mined, ledger.rejected),
         "judge",
         15,
         carried=carried_judge,
@@ -118,11 +110,6 @@ def _scanned(
     return choose, judge, failures, codes
 
 
-def _legacy_index(specs: Sequence[RunInput], legacy: Sequence[Candidate]) -> BaselineIndex:
-    wanted = {(item.case.source.sample_id, item.case.source.time_index) for item in legacy}
-    return BaselineIndex.from_specs(specs, wanted)
-
-
 def _code_summary(counts: Mapping[str, int]) -> str:
     classes: Counter[str] = Counter()
     for code, value in counts.items():
@@ -139,7 +126,7 @@ def _code_summary(counts: Mapping[str, int]) -> str:
 
 
 def _parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(description="Mine and migrate node case candidates")
+    parser = argparse.ArgumentParser(description="Mine node case candidates from baseline traces")
     parser.add_argument(
         "--output",
         type=Path,

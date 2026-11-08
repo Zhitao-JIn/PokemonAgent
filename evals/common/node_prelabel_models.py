@@ -1,10 +1,10 @@
-"""Typed proposal envelope for prelabel and legacy migration output."""
+"""Typed proposal envelope and note helpers for prelabel output."""
 
 from __future__ import annotations
 
 import json
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Sequence
 
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr, model_validator
 
@@ -39,34 +39,6 @@ def case_id(
     return f"{tier}_{safe_sample}_t{time_index}_{node}_{step or 0}_{safe_rule}_{uuid[:8]}"
 
 
-def legacy_case_id(tier: str, sample: str, time_index: int, node: str, old_id: str) -> str:
-    """Create a stable ID while preserving the source case name."""
-    safe_sample = re.sub(r"[^A-Za-z0-9_-]+", "_", sample)
-    safe_old = re.sub(r"[^A-Za-z0-9_-]+", "_", old_id)
-    return f"{tier}_{safe_sample}_t{time_index}_{node}_legacy_{safe_old}"
-
-
-def sample_time(source: Mapping[str, object], run_id: str) -> tuple[str, int]:
-    """Read sample and repetition index from old source fields or run ID."""
-    match = re.search(r"(?:eval-)?(.+)#t(\d+)$", run_id)
-    sample = str(source.get("sample_id") or (match.group(1) if match else "unknown"))
-    index = integer(source.get("time_index"), int(match.group(2)) if match else 0)
-    return sample.removeprefix("eval-"), index
-
-
-def mapping(value: object) -> Mapping[str, object]:
-    """Return a mapping value or an empty mapping."""
-    return value if isinstance(value, Mapping) else {}
-
-
-def integer(value: object, fallback: int) -> int:
-    """Parse an integer source field without fabricating a nonzero value."""
-    try:
-        return int(value) if value is not None else fallback
-    except (TypeError, ValueError):
-        return fallback
-
-
 def candidate_step(candidate: Candidate | None) -> int | None:
     """Read a mined trace step from its stable note field."""
     if candidate is None:
@@ -92,10 +64,6 @@ __all__ = [
     "Candidate",
     "candidate_step",
     "case_id",
-    "integer",
     "json_value",
-    "legacy_case_id",
-    "mapping",
     "note_value",
-    "sample_time",
 ]

@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Mapping, Sequence
-
-from evals.judge_node.dataset.build.migrate import make_legacy_candidate, trace_quote
+from pathlib import Path
 
 from .node_case import (
     CaseSource,
@@ -16,11 +17,10 @@ from .node_case import (
     NodeLabel,
 )
 from .node_prelabel_frames import _same_frame
-from .node_prelabel_models import Candidate
+from .node_prelabel_models import Candidate, json_value
 from .node_prelabel_models import (
     case_id as _case_id,
 )
-from .node_scan_config import PROJECT_ROOT
 from .node_scan_models import RunInput
 from .node_scan_utils import _scene, _step
 from .node_trace import NodeCallPair, RunTrace, TraceEvent
@@ -161,20 +161,28 @@ def coordinates(values: object) -> list[Coordinate]:
     return result
 
 
-__all__ = [
-    "make_legacy_candidate",
-    "make_trace_candidate",
-    "spec_quote",
-    "trace_quote",
-]
+__all__ = ["coordinates", "make_trace_candidate", "trace_quote"]
 
 
-def spec_quote(marker: str) -> str:
-    path = PROJECT_ROOT / "evals/judge_single_node/SPEC.md"
-    line = next(
-        (item.strip() for item in path.read_text(encoding="utf-8").splitlines() if marker in item),
-        "",
-    )
-    if not line:
-        raise ValueError(f"judge legacy evidence not found: {marker}")
-    return line
+def trace_quote(event: TraceEvent, field: str) -> str:
+    """Return the original JSON field excerpt from a trace event file."""
+    raw_text = Path(event.file).read_text(encoding="utf-8")
+    raw_event = json.loads(raw_text)
+    raw_content = raw_event.get("content", {})
+    content = json.loads(raw_content) if isinstance(raw_content, str) else raw_content
+    value = content.get(field) if isinstance(content, Mapping) else None
+    source_text = raw_content if isinstance(raw_content, str) else raw_text
+    start_from = 0 if isinstance(raw_content, str) else raw_text.find('"content"')
+    token = json.dumps(field)
+    match = re.search(re.escape(token) + r"\s*:", source_text[start_from:])
+    if match is None:
+        return f"{token}:{json_value(value)}"
+    start = start_from + match.start()
+    value_start = source_text.find(":", start) + 1
+    while value_start < len(source_text) and source_text[value_start].isspace():
+        value_start += 1
+    try:
+        _, width = json.JSONDecoder().raw_decode(source_text[value_start:])
+    except json.JSONDecodeError:
+        return f"{token}:{json_value(value)}"
+    return source_text[start : value_start + width].strip()

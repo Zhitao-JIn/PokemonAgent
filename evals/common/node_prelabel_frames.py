@@ -68,20 +68,6 @@ def _same_frame(pair: NodeCallPair, trace: RunTrace) -> str:
     return frame_summary(frame)
 
 
-def event_frame_summary(trace: RunTrace, event: TraceEvent) -> str:
-    """Summarize the last sense_frame before a located event, ignoring task identity."""
-    frame = next(
-        (
-            candidate
-            for candidate in reversed(trace.events)
-            if candidate.kind == "sense_frame"
-            and (candidate.ended_at, candidate.seq) < (event.ended_at, event.seq)
-        ),
-        None,
-    )
-    return frame_summary(frame)
-
-
 def _review_context(pair: NodeCallPair, trace: RunTrace) -> list[str]:
     """Build the criterion and frame notes shown on the review page."""
     prompt = pair.call.content.prompt or ""
@@ -90,7 +76,6 @@ def _review_context(pair: NodeCallPair, trace: RunTrace) -> list[str]:
 
 
 __all__ = [
-    "event_frame_summary",
     "frame_summary",
     "_review_context",
     "_same_frame",

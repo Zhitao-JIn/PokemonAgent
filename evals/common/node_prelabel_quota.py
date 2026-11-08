@@ -82,7 +82,7 @@ def select_candidates(
 
 
 def _ordered_pool(candidates: Sequence[Candidate], carried: Sequence[Candidate]) -> list[Candidate]:
-    """Drop carried identities, then order legacy first and mined by rule priority."""
+    """Drop carried identities, then order the pool by rule priority and deduplicate."""
     carried_ids = {item.case.case_id for item in carried}
     taken = {
         (item.case.source.trace_uuid, item.case.node)
@@ -95,9 +95,7 @@ def _ordered_pool(candidates: Sequence[Candidate], carried: Sequence[Candidate])
         if item.case.case_id not in carried_ids
         and (item.case.source.trace_uuid, item.case.node) not in taken
     ]
-    legacy = [item for item in remaining if "legacy" in item.case.tags]
-    mined = [item for item in remaining if "legacy" not in item.case.tags]
-    return _deduplicate([*legacy, *_ordered_mined(mined)])
+    return _deduplicate(_ordered_mined(remaining))
 
 
 def _rule_reservation(ordered: Sequence[Candidate], node: str) -> list[Candidate]:
@@ -265,8 +263,6 @@ def audit_lines(
         f"- fails_new_rules: {candidate_findings(fail_rules)}",
         f"- unrenderable: {candidate_findings(unrenderable)}",
         f"- Trace parse failures: {len(failures)}; none were written back to source traces.",
-        "- m12 uses production BrainTool.choose with a recording provider; "
-        "no real provider or network was used.",
         *[f"- parse failure: {failure}" for failure in failures],
     ]
 

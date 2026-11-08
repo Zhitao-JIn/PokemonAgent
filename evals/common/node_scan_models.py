@@ -61,7 +61,6 @@ class Candidate(BaseModel):
 
 class QuotaLine(BaseModel):
     quota: int
-    legacy: int
     baseline_needed: int
     coarse_candidates: int | None
     remaining: int | None
@@ -76,16 +75,6 @@ class ImageAudit(BaseModel):
     step: int | None
     image_count: int
     sha256_prefixes: list[str]
-
-
-class LegacyTraceAudit(BaseModel):
-    case_file: str
-    trace_uuid: str
-    trace_seq: int
-    event_kind: str
-    status: Literal["found", "missing", "mismatch"]
-    location: str | None
-    event_matches: bool
 
 
 class ScanReport(BaseModel):
@@ -109,7 +98,6 @@ class ScanReport(BaseModel):
     pairing_missing: dict[str, int]
     image_audits: list[ImageAudit]
     structured_prompt_params: dict[str, object]
-    legacy_trace_audit: list[LegacyTraceAudit]
     quotas: dict[str, QuotaLine]
     choose_candidates: list[Candidate]
     judge_candidates: list[Candidate]

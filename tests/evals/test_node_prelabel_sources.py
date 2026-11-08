@@ -1,4 +1,4 @@
-"""Show how source locators and frame facts are recovered for frozen node cases."""
+"""Show how mined candidates report missing source fields and carry same-frame facts."""
 
 from __future__ import annotations
 
@@ -8,11 +8,7 @@ from pathlib import Path
 from evals.common.node_case import ChooseLabel, EvidenceQuote, JudgeLabel, ScriptPattern
 from evals.common.node_prelabel_models import Candidate
 from evals.common.node_prelabel_review import make_trace_candidate
-from evals.common.node_prelabel_sources import (
-    BaselineIndex,
-    apply_source_evidence,
-    missing_source_fields,
-)
+from evals.common.node_prelabel_sources import missing_source_fields
 from evals.common.node_scan_models import RunInput
 from evals.common.node_trace import (
     NodeCallPair,
@@ -118,24 +114,6 @@ def _choose_pair(tmp_path: Path, *, task_id: str) -> tuple[NodeCallPair, RunTrac
     return pair, trace
 
 
-def _legacy(
-    candidate: Candidate, *, task_id: str = "unknown", trace_file: str = "unknown"
-) -> Candidate:
-    case = candidate.case
-    return candidate.model_copy(
-        update={
-            "case": case.model_copy(
-                update={
-                    "tags": sorted({*case.tags, "legacy"}),
-                    "source": case.source.model_copy(
-                        update={"task_id": task_id, "trace_file": trace_file}
-                    ),
-                }
-            )
-        }
-    )
-
-
 def test_episode_layer_case_does_not_require_a_task_id(tmp_path: Path) -> None:
     pair, trace = _judge_pair(tmp_path, task_id="", layer="episode")
 
@@ -164,42 +142,13 @@ def test_task_layer_case_without_task_id_stays_incomplete(tmp_path: Path) -> Non
     assert "task_id" in missing_source_fields(candidate.case)
 
 
-def test_legacy_case_recovers_locator_and_frame_from_the_baseline(tmp_path: Path) -> None:
-    pair, trace = _judge_pair(tmp_path, task_id="run-1", layer="run")
-    candidate = _legacy(_judge_candidate(pair, trace))
-    index = BaselineIndex({("sample-1", 1): trace})
-
-    recovered = apply_source_evidence([candidate], index)[0]
-
-    assert recovered.case.source.task_id == "run-1"
-    assert recovered.case.source.trace_file == pair.call.file
-    assert "source_incomplete" not in recovered.case.tags
-    assert any(note.startswith("source_recovered:task_id") for note in recovered.notes)
-    assert any(
-        note.startswith("same_frame:same-frame sense_frame unavailable") for note in recovered.notes
-    )
-
-
-def test_legacy_case_without_a_baseline_match_keeps_its_warning(tmp_path: Path) -> None:
-    pair, trace = _judge_pair(tmp_path, task_id="run-1", layer="run")
-    candidate = _legacy(_judge_candidate(pair, trace), task_id="unknown")
-
-    recovered = apply_source_evidence([candidate], BaselineIndex({}))[0]
-
-    assert "source_incomplete" in recovered.case.tags
-    assert any(
-        note.startswith("same_frame:same-frame sense_frame unavailable") for note in recovered.notes
-    )
-
-
 def test_frame_facts_come_from_sense_frame_content(tmp_path: Path) -> None:
-    pair, trace = _judge_pair(tmp_path, task_id="run-1", layer="run")
+    pair, trace = _choose_pair(tmp_path, task_id="run-1")
     frame = _event(
         1,
         "sense_frame",
         0,
         task_id="run-1",
-        layer="run",
         content=TraceContent(
             facts={"screen": "MART", "dialog_text": "Hello"},
             ram={"money": 100},
@@ -208,12 +157,19 @@ def test_frame_facts_come_from_sense_frame_content(tmp_path: Path) -> None:
         ),
     )
     trace = trace.model_copy(update={"events": [frame, pair.call, pair.verdict], "file_count": 3})
-    candidate = _legacy(_judge_candidate(pair, trace))
-    index = BaselineIndex({("sample-1", 1): trace})
+    label = ChooseLabel(rule="forbid", patterns=[ScriptPattern(kind="script", name="walk_to")])
 
-    recovered = apply_source_evidence([candidate], index)[0]
+    candidate = make_trace_candidate(
+        _run_input(),
+        "run-1",
+        pair,
+        trace,
+        label,
+        "C0",
+        [EvidenceQuote(field="act_call.content.code", quote='"code":"ok"', phase="post_call")],
+    )
 
-    note = next(item for item in recovered.notes if item.startswith("same_frame:"))
+    note = next(item for item in candidate.notes if item.startswith("same_frame:"))
     summary = json.loads(note.removeprefix("same_frame:"))
     assert summary["screen"] == "MART"
     assert summary["dialog_text"] == "Hello"
