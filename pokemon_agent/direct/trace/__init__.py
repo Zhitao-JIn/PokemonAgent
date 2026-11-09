@@ -90,6 +90,7 @@ _RENDERERS = {
     # （0914 之前是五个派发键 + 五个写死链路名的渲染函数）。
     TraceKind.CALL_EXHAUSTED: render.call_exhausted,
     TraceKind.SUMMARY_PARSE_ERROR: render.episode_summary_error,
+    TraceKind.WARNING: render.warning,
     TraceKind.SENSE_FRAME: render.sense_frame,
     TraceKind.CHOOSE_VERDICT: render.choose_verdict,
     TraceKind.ACT_CALL: render.act_call,
@@ -259,8 +260,8 @@ class TraceTool:
         不带 `run_id` / `branch`；
         `req.kind` 对应的渲染函数所需字段非空（各渲染函数入口 assert 就地爆炸）。
         后置条件：所有渲染出的事件已交给后端；每条的封套 `kind` **就是 `req.kind`**
-        ——**例外是账单连带补出来的 `call_failed`**（那是另一本账，
-        `type=error`），所以断言写成"要么是你点的那本账、要么是一条错误账"。
+        ——例外是账单连带补出来的错误或 warning 账（那是另一本账，`type=error`），
+        所以断言写成"要么是你点的那本账、要么是一条错误粗类事件"。
         """
         assert "branch" not in req.meta, f"{req.kind} 的 meta 带了 branch——那个键归本层盖"
         assert "run_id" not in req.meta, (

@@ -28,7 +28,7 @@ class _Provider:
 
     def complete(self, req):
         self.prompts.append(req.prompt)
-        return LlmCompleteResp(text=self.text)
+        return LlmCompleteResp(text=self.text, timeout_s=45)
 
 
 class _RoleProvider(_Provider):

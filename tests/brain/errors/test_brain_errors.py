@@ -21,7 +21,6 @@ from pokemon_agent.brain.errors import (
     IllegalAction,
     ImageNotDelivered,
     JudgeAttemptFailed,
-    OutputTruncated,
     ParseFailure,
     PlanAttemptFailed,
     ProviderRejected,
@@ -37,7 +36,6 @@ ALL_ERROR_NAMES = [
     "ParseFailure",
     "IllegalAction",
     "EmptyCompletion",
-    "OutputTruncated",
     "ToolTimeout",
     "ProviderRejected",
     "ImageNotDelivered",
@@ -86,7 +84,6 @@ def test_no_brain_error_descends_from_the_project_agent_error(name: str) -> None
         ("ParseFailure", False),
         ("IllegalAction", False),
         ("EmptyCompletion", False),
-        ("OutputTruncated", False),
         ("ToolTimeout", False),
         ("ProviderRejected", False),
         ("ImageNotDelivered", False),
@@ -170,13 +167,6 @@ def test_empty_completion_remembers_its_three_fields_in_the_message() -> None:
     assert "completion_tokens=10" in str(exc)
     assert "reasoning_tokens=8" in str(exc)
     assert "finish_reason='stop'" in str(exc)
-
-
-def test_output_truncated_remembers_the_token_count() -> None:
-    exc = OutputTruncated(512)
-
-    assert exc.tokens == 512
-    assert "512 tokens" in str(exc)
 
 
 def test_image_not_delivered_remembers_the_input_tokens_and_floor() -> None:

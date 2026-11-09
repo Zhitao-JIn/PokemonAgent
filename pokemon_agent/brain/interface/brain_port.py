@@ -120,7 +120,8 @@ class BrainPort(Protocol):
             `result.calls` 恰好一条（这次尝试自己的账，多次尝试的累积归调用方，
             不在这里滚存）。
         失败：抛 `DecisionAttemptFailed`（附这次的账）——模型调不通、解析不出、
-            选了不存在的键、被截断，全走这一个出口。
+            选了不存在的键，全走这一个出口。输出被截断本身不算失败：能解析就正常返回，
+            账上带 `warn_output_truncated`；解析不出才按解析失败处理。
         """
         ...
 

@@ -60,7 +60,7 @@ class ModelCall(BaseModel):
     )
     error_kind: str = Field(
         default="",
-        description="失败类型（ParseFailure / IllegalAction / OutputTruncated…）。"
+        description="失败类型（ParseFailure / IllegalAction…）。"
         "空串表示这次成功了。**单独一列**：聚合失败模式时不必去解析 error 字符串",
     )
     error: str = Field(default="", description="失败详情，一句话")

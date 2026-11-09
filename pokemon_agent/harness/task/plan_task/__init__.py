@@ -5,7 +5,7 @@
 （prompt 同样要求单键）；选了脚本则产出一个脚本调用，原样交出。
 
 失败契约同 judge：重试耗尽落整条账 + `CALL_EXHAUSTED`（`link="choose"`）后原样上抛。
-账：`choose_call`（MODEL_CALL）+ `choose_verdict`（LLM_OUTCOME）。
+账：`choose_call`（MODEL_CALL）+ 需要时的动作截断 warning + `choose_verdict`（LLM_OUTCOME）。
 """
 
 from __future__ import annotations
@@ -44,6 +44,17 @@ def plan_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]
     }
     action = _choose(deps, _request(state, deps), meta)
     if action.script is None:
+        segment_count = len(action.sequence)
+        first_times = action.sequence[0].times
+        if segment_count > 1 or first_times > 1:
+            deps.trace.append(
+                FromHarnessToTraceToolAppendReq(
+                    kind=TraceKind.WARNING,
+                    meta=meta,
+                    warning_code="choose_sequence_truncated",
+                    warning_detail=f"segments={segment_count} times={first_times}",
+                )
+            )
         action = Action(sequence=[action.sequence[0].model_copy(update={"times": 1})])
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(kind=TraceKind.CHOOSE_VERDICT, meta=meta, action=action)

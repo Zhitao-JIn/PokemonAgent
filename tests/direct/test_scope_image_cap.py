@@ -9,22 +9,23 @@ from pokemon_agent.settings import ConfigValidationError, load_config
 
 
 @pytest.mark.parametrize(
-    "frames, cap, expected",
+    "frames, cap, expected, expected_dropped",
     [
-        (["a", "b"], 3, ["a", "b"]),
-        (["a", "b"], 2, ["a", "b"]),
-        (["a", "b", "c"], 2, ["b", "c"]),
-        ([], 2, []),
+        (["a", "b"], 3, ["a", "b"], 0),
+        (["a", "b"], 2, ["a", "b"], 0),
+        (["a", "b", "c"], 2, ["b", "c"], 1),
+        ([], 2, [], 0),
     ],
 )
 def test_cap_images_keeps_newest_and_drops_oldest(
-    frames: list[str], cap: int, expected: list[str]
+    frames: list[str], cap: int, expected: list[str], expected_dropped: int
 ) -> None:
     original = list(frames)
 
-    result = cap_images(frames, cap)
+    result, dropped = cap_images(frames, cap)
 
     assert result == expected
+    assert dropped == expected_dropped
     assert result is not frames
     assert frames == original
 

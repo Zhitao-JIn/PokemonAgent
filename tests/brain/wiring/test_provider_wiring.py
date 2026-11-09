@@ -38,8 +38,10 @@ CALLS: dict[str, tuple[Callable[[Brain], object], str]] = {
             grounding_texts=["source"],
             termination="goal_done",
         ),
-        '{"summary": "s", "quality_score": 0.5, "quality_rationale": "q", '
-        '"index": {"headline": "复盘", "keys": [], "evidence": []}}',
+        '{"summary": "s", "reason": "r", "quality_score": 0.5, '
+        '"quality_rationale": "q", "reusable_patterns": [], '
+        '"critical_decisions": [], "failure_points": [], "applicable_scenes": [], '
+        '"tags": [], "markdown": "m", "index": {}}',
     ),
     "plan": (
         lambda brain: brain.plan(prompt="p", goal_stack=[], history=[], max_push=1),
@@ -120,8 +122,10 @@ def test_each_method_uses_its_own_provider_when_all_four_are_given() -> None:
     v = ScriptedJudge(
         text_reply('[{"index": 0, "positive": true, "why": "w"}]'),
         text_reply(
-            '{"summary": "s", "quality_score": 0.5, "quality_rationale": "q", '
-            '"index": {"headline": "复盘", "keys": [], "evidence": []}}'
+            '{"summary": "s", "reason": "r", "quality_score": 0.5, '
+            '"quality_rationale": "q", "reusable_patterns": [], '
+            '"critical_decisions": [], "failure_points": [], "applicable_scenes": [], '
+            '"tags": [], "markdown": "m", "index": {}}'
         ),
     )
     p = ScriptedJudge(

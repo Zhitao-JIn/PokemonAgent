@@ -7,7 +7,7 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 
 import pytest
-from _doubles.http import BlockingUrlopen, FakeUrlopen
+from _doubles.http import FakeUrlopen
 
 from pokemon_agent.brain.errors import ProviderRejected, ToolTimeout
 from pokemon_agent.brain.providers import QwenProvider
@@ -112,19 +112,35 @@ def test_a_blocked_request_hits_the_wall_clock_within_two_seconds(
 
     monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-q")
     provider = QwenProvider(temperature=0.0)
-    fake = BlockingUrlopen()
-    monkeypatch.setattr("urllib.request.urlopen", fake)
+
+    class SlowResponse:
+        closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.closed = True
+            return False
+
+        def read1(self, size):
+            time.sleep(0.1)
+            return b"x"
+
+    response = SlowResponse()
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout: response)
 
     started = time.monotonic()
     try:
-        with pytest.raises(ToolTimeout, match="QwenProvider 调用不通"):
+        with pytest.raises(ToolTimeout, match="QwenProvider 总时限超时"):
             provider.complete(LlmCompleteReq(prompt="hi"), timeout_s=0.2)
     finally:
-        fake.release.set()
+        pass
 
     elapsed = time.monotonic() - started
 
     assert elapsed < 2.0, f"阻塞请求 {elapsed:.2f}s 才抛，总时长闸没兜住"
+    assert response.closed
 
 
 @pytest.mark.parametrize("code", [401, 503])

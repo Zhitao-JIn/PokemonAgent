@@ -39,6 +39,7 @@ def test_the_ledger_carries_prompt_raw_and_token_counts_as_strings() -> None:
         "output_tokens",
         "cached_tokens",
         "reasoning_tokens",
+        "timeout_s",
         "ok",
         "raw",
         "prompt",

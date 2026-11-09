@@ -41,7 +41,7 @@ def test_choose_accepts_flat_script_parameters_through_the_public_brain_port() -
         """固定回答的文本 provider，不调用外部模型。"""
 
         def complete(self, request: LlmCompleteReq) -> LlmCompleteResp:
-            return LlmCompleteResp(text='{"action": "walk_to", "x": 5, "y": 2}')
+            return LlmCompleteResp(text='{"action": "walk_to", "x": 5, "y": 2}', timeout_s=45)
 
     brain = Brain(decide_llm=FlatScriptProvider())
 

@@ -16,4 +16,6 @@ def test_normalize_passes_script_through() -> None:
         None, policy=call_policy(), action_limits=ACTION_LIMITS, prompt_gateway=PromptGateway(None)
     )  # type: ignore[arg-type] — _normalize 不碰 brain
     action = Action(script=ScriptCall(name="walk_to", args={"x": 5, "y": 2}))
-    assert chooser._normalize(action) is action
+    normalized, interact_times = chooser._normalize(action)
+    assert normalized is action
+    assert interact_times is None

@@ -45,8 +45,14 @@ def reply(key: object, *, headline: object = "探索", evidence: object = "对�
         {
             "summary": "经过",
             "reason": "原因",
+            "reusable_patterns": [],
+            "critical_decisions": [],
+            "failure_points": [],
             "quality_score": 0.5,
             "quality_rationale": "依据",
+            "applicable_scenes": [],
+            "tags": [],
+            "markdown": "",
             "index": {
                 "headline": headline,
                 "keys": key if isinstance(key, list) else [key],

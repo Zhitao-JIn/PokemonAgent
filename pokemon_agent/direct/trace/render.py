@@ -12,9 +12,9 @@ content  这笔账的正文（可 JSON 化的对象；`store` 负责序列化成
 `meta`（`run_id` / `source` / `episode_id` / `step`）**不由本文件拼**：前两个归
 落盘层与信封，后两个直接来自 `req` 的公共字段，`TraceTool.append()` 统一组装。
 
-会连带产生第二条事件的几个（`model_call` / `judge_call` / `verify_call`——
-某次尝试失败时补一条 `call_failed`）吐出三元组的 list，由 `TraceTool.append()`
-展开逐条落盘。
+会连带产生额外事件的几个（`model_call` / `judge_call` / `verify_call`——
+某次尝试失败时补错误账，或带 `warn_` 字段时补 warning 账）吐出三元组的 list，
+由 `TraceTool.append()` 展开逐条落盘。
 
 **`content` 的字段名是跨模块契约**：观测台前端按字段名渲染
 （`cached_tokens` / `verdicts` / `success` / `input`……），harness 改字段名/删
@@ -291,7 +291,7 @@ _SUMMARY_LINKS = frozenset({"summarize_episode", "summarize_task"})
 
 
 def model_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
-    """一笔账里的**每一条**模型调用 → 一条调用账，失败的那次再补一条错误账。
+    """一笔账里的**每一条**模型调用 → 一条调用账，并按需补错误与 warning 账。
 
     错误账默认是 `call_failed`；两条蒸馏链（`summarize` / `summarize_task`）的
     **解析失败**改记 `summary_parse_error`——模型答了、钱花了、只是正文拼不成记忆，
@@ -339,7 +339,30 @@ def model_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
                     },
                 )
             )
+        for key in sorted(key for key in call.payload if key.startswith("warn_")):
+            events.append(
+                Rendered(
+                    EventType.ERROR,
+                    TraceKind.WARNING,
+                    {
+                        "link": link,
+                        "code": key.removeprefix("warn_"),
+                        "detail": str(call.payload[key]),
+                    },
+                )
+            )
     return events
+
+
+def warning(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+    """把 harness 直接报告的降级或数据修正记成 warning 事件。"""
+    assert req.warning_code and req.warning_code.strip(), "warning needs a non-empty code"
+    assert req.warning_detail and req.warning_detail.strip(), "warning needs a non-empty detail"
+    return Rendered(
+        EventType.ERROR,
+        TraceKind.WARNING,
+        {"link": req.meta["source"], "code": req.warning_code, "detail": req.warning_detail},
+    )
 
 
 def _payload_time(payload: dict[str, Any], key: str) -> float | None:

@@ -27,13 +27,13 @@ from pokemon_agent.brain.brain import _load_json
     ids=["json-tag", "no-tag", "uppercase-tag", "no-newline", "surrounding-whitespace"],
 )
 def test_a_fence_with_or_without_the_json_tag_is_stripped(text: str) -> None:
-    assert _load_json(text) == {"a": 1}
+    assert _load_json(text)[0] == {"a": 1}
 
 
 def test_only_the_outermost_fence_is_handled() -> None:
     text = '```json\n{"a": 1}\n``` and ```json\n{"b": 2}\n```'
 
-    assert _load_json(text) == {"a": 1}
+    assert _load_json(text)[0] == {"a": 1}
 
 
 @pytest.mark.parametrize(
@@ -46,7 +46,7 @@ def test_only_the_outermost_fence_is_handled() -> None:
     ids=["prose-then-object", "quote-then-object", "prose-then-fence"],
 )
 def test_text_before_the_first_brace_is_skipped(text: str) -> None:
-    assert _load_json(text) == {"a": 1}
+    assert _load_json(text)[0] == {"a": 1}
 
 
 @pytest.mark.parametrize(
@@ -60,23 +60,27 @@ def test_text_before_the_first_brace_is_skipped(text: str) -> None:
     ids=["trailing-words", "extra-brace", "comment-after", "second-object"],
 )
 def test_content_after_the_value_is_ignored(text: str) -> None:
-    assert _load_json(text) == {"a": 1}
+    assert _load_json(text)[0] == {"a": 1}
 
 
 def test_a_top_level_array_is_a_valid_start() -> None:
-    assert _load_json("prefix [1, 2] suffix") == [1, 2]
+    assert _load_json("prefix [1, 2] suffix")[0] == [1, 2]
 
 
 def test_the_earlier_of_an_object_and_an_array_wins() -> None:
-    assert _load_json('[{"a": 1}] {"b": 2}') == [{"a": 1}]
+    assert _load_json('[{"a": 1}] {"b": 2}')[0] == [{"a": 1}]
 
 
 def test_a_nested_value_is_read_whole() -> None:
-    assert _load_json('x {"a": {"b": [1, {"c": 2}]}} y') == {"a": {"b": [1, {"c": 2}]}}
+    assert _load_json('x {"a": {"b": [1, {"c": 2}]}} y')[0] == {"a": {"b": [1, {"c": 2}]}}
 
 
 def test_a_closing_brace_inside_a_string_does_not_end_the_value() -> None:
-    assert _load_json('{"a": "x}"} tail') == {"a": "x}"}
+    assert _load_json('{"a": "x}"} tail')[0] == {"a": "x}"}
+
+
+def test_the_non_whitespace_text_outside_the_json_value_is_counted() -> None:
+    assert _load_json('  before {"a": 1} tail  ') == ({"a": 1}, 10)
 
 
 @pytest.mark.parametrize(

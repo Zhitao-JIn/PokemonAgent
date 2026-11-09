@@ -141,13 +141,19 @@ _Result = TypeVar("_Result")
 _Record = TypeVar("_Record", bound=BaseModel)
 
 
-def cap_images(frames: Sequence[str], cap: int) -> list[str]:
-    """保留最新 cap 张并返回副本；调用方保证 cap > 0。本检查点先落地，后续才接线。
+def cap_images(frames: Sequence[str], cap: int) -> tuple[list[str], int]:
+    """保留最新 cap 张并返回副本与丢弃数量；调用方保证 cap > 0。
 
     L0 / L1 / run 蒸馏后续使用；L2 的帧与文字逐帧对应，不调用本函数。
     """
     assert cap > 0, "cap_images() needs a positive cap"
-    return list(frames[-cap:])
+    kept = list(frames[-cap:])
+    return kept, len(frames) - len(kept)
+
+
+def _images_capped_warning(dropped: int) -> dict[str, str]:
+    """返回图片上限丢帧时要写进调用账的警告字段。"""
+    return {"warn_images_capped": str(dropped)} if dropped else {}
 
 
 def collect_frames(memories: Sequence[EpisodeMemory | TaskMemory]) -> list[str]:
@@ -242,7 +248,9 @@ class Planner:
         current_prompt = rendered_prompt
         goal_stack = self._prompt_gateway.render_history("run_plan", params, part="goals")
         history = self._prompt_gateway.render_history("run_plan", params)
-        images = cap_images(collect_frames(req.episode_memories), self._policy.image_cap)
+        images, dropped_images = cap_images(
+            collect_frames(req.episode_memories), self._policy.image_cap
+        )
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
             nonlocal current_prompt
@@ -257,12 +265,19 @@ class Planner:
             )
             return validate_result(result, [e.status.value for e in req.plan])
 
+        def attempt_warnings(calls: list[ModelCall]) -> dict[str, str]:
+            warnings = _images_capped_warning(dropped_images)
+            if _thinking_after(calls) is False:
+                warnings["warn_thinking_forced_off"] = "true"
+            return warnings
+
         result, calls = _attempt_loop(
             "plan",
             attempt,
             policy=self._policy,
             deadline=self._deadline,
             rendered_prompt=lambda: current_prompt,
+            attempt_warnings=attempt_warnings,
         )
         return FromHarnessToBrainToolPlanOnceResp(plan=result.plan, calls=calls)
 
@@ -297,7 +312,9 @@ class Decomposer:
         current_prompt = rendered_prompt
         goal = f"{req.goal.goal}（判据：{req.goal.success_criteria}）"
         context = self._prompt_gateway.render_history("decompose", params)
-        images = cap_images(collect_frames(req.task_memories), self._policy.image_cap)
+        images, dropped_images = cap_images(
+            collect_frames(req.task_memories), self._policy.image_cap
+        )
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
             nonlocal current_prompt
@@ -312,12 +329,19 @@ class Decomposer:
             )
             return validate_result(result, [e.status.value for e in req.task_table])
 
+        def attempt_warnings(calls: list[ModelCall]) -> dict[str, str]:
+            warnings = _images_capped_warning(dropped_images)
+            if _thinking_after(calls) is False:
+                warnings["warn_thinking_forced_off"] = "true"
+            return warnings
+
         result, calls = _attempt_loop(
             "decompose",
             attempt,
             policy=self._policy,
             deadline=self._deadline,
             rendered_prompt=lambda: current_prompt,
+            attempt_warnings=attempt_warnings,
         )
         return FromHarnessToBrainToolDecomposeResp(decomposition=result.decomposition, calls=calls)
 
@@ -439,13 +463,17 @@ class Chooser:
             deadline=self._deadline,
             rendered_prompt=lambda: current_prompt,
         )
+        action, interact_times = self._normalize(result.action)
+        if interact_times is not None:
+            assert calls, "normalized interaction must have a model-call ledger"
+            calls[-1].payload["warn_interact_times_clamped"] = str(interact_times)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=self._normalize(result.action),
+            action=action,
             calls=calls,
         )
 
-    def _normalize(self, action: Action) -> Action:
-        """施加**这个世界的**动作语义规则，返回规范化后的动作。
+    def _normalize(self, action: Action) -> tuple[Action, int | None]:
+        """施加**这个世界的**动作语义规则，返回规范化动作与被改写的 `a` 次数。
 
         三条规则（都是从 brain 搬来的——它们是世界知识，不是决策知识）：
 
@@ -461,11 +489,8 @@ class Chooser:
         上限（`action_limits.max_segments` / `max_times`）也在这里校验——
         prompt 渲染与这里的校验读同一份配置，不会自相矛盾。
 
-        **改写不留痕、也不上抛**（2026-09-13 删 `normalized`）：规则 1 施加在
-        "连按 `a`"这种**本就没有意义的写法**上，改写的结果与模型原意等价——
-        报出去只是让 trace 多一个字段、多一处要维护的状态，没有一个消费者。
-        对比：**校验失败**（超上限、链体出现非方向键）仍然抛 `ParseFailure`
-        ——那是模型真的写错了，必须让它重写。
+        **被改写的次数随返回值交给 `choose()`，由最后一条调用账记录**；动作本身仍
+        按原规则规范化。
 
         **校验失败抛 `ParseFailure`**（本层的内部信号）：它跟"模型幻觉了按键"
         是同一类东西（外部输入不合法），所以由同一个重试循环接住再问一次。
@@ -473,8 +498,9 @@ class Chooser:
         脚本调用原样放行：参数的语义校验归 world 的执行器。
         """
         if action.script is not None:
-            return action
+            return action, None
         segments: list[ActionSegment] = []
+        interact_times: int | None = None
         for index, segment in enumerate(action.sequence, start=1):
             name, times = segment.name, segment.times
 
@@ -482,6 +508,8 @@ class Chooser:
                 raise _illegal(f"segment {index}: times {times} > {self._limits.max_times}")
 
             if name == INTERACT_KEY and times != 1:
+                if interact_times is None:
+                    interact_times = times
                 times = 1
 
             segments.append(ActionSegment(name=name, times=times))
@@ -499,7 +527,7 @@ class Chooser:
                     f"plus at most one trailing {INTERACT_KEY!r}"
                 )
 
-        return Action(sequence=segments)
+        return Action(sequence=segments), interact_times
 
 
 def _signature(entry: ActionEntry) -> ScriptSignature:
@@ -585,11 +613,12 @@ class Judger:
         goal = req.goal.goal
         history = self._prompt_gateway.render_history("judge_success", params)
         if not req.act_memories:
-            images = cap_images(
+            images, dropped_images = cap_images(
                 collect_frames([*req.task_memories, *req.episode_memories]), self._policy.image_cap
             )
         else:
             images, _snapshots = dedup_snapshots(list(req.act_memories))
+            dropped_images = 0
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
             result = self._brain.judge(prompt=prompt, goal=goal, history=history, images=images)
@@ -610,6 +639,7 @@ class Judger:
             policy=self._policy,
             deadline=self._deadline,
             rendered_prompt=rendered_prompt,
+            attempt_warnings=lambda _calls: _images_capped_warning(dropped_images),
         )
         return FromHarnessToBrainToolJudgeResp(
             decision=result.decision, why=result.why, calls=calls
@@ -825,7 +855,9 @@ class RunSummarizer:
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize_run", params, [])
         prompt = rendered_prompt.text
         records = self._prompt_gateway.render_history("summarize_run", params)
-        images = cap_images(collect_frames(req.episode_memories), self._policy.image_cap)
+        images, dropped_images = cap_images(
+            collect_frames(req.episode_memories), self._policy.image_cap
+        )
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
             return self._brain.summarize_run(
@@ -846,6 +878,7 @@ class RunSummarizer:
             policy=self._policy,
             deadline=self._deadline,
             rendered_prompt=rendered_prompt,
+            attempt_warnings=lambda _calls: _images_capped_warning(dropped_images),
         )
         summary: RunSummary = result.summary
         memory = RunMemory(
@@ -1245,6 +1278,11 @@ def _stamp_calls(
     }
     for call in calls:
         call.payload.update(stamp)
+        raw_timeout = call.payload.get("timeout_s")
+        if policy is not None and raw_timeout is not None:
+            actual_timeout = float(raw_timeout)
+            if actual_timeout < policy.request_timeout_s:
+                call.payload["warn_request_timeout_clamped"] = str(actual_timeout)
         if policy is not None and policy.thinking_node is not None:
             call.payload["thinking_node"] = policy.thinking_node
             call.payload["thinking_configured"] = str(policy.thinking).lower()
@@ -1266,6 +1304,7 @@ def _attempt_loop(
     policy: CallPolicy,
     deadline: Deadline | None = None,
     rendered_prompt: RenderedPrompt | Callable[[], RenderedPrompt] | None = None,
+    attempt_warnings: Callable[[list[ModelCall]], dict[str, str]] | None = None,
 ) -> tuple[_Result, list[ModelCall]]:
     """brain 各链路共用的重试循环：**成功带整条账返回 / 耗尽带整条账抛异常**。
 
@@ -1304,15 +1343,19 @@ def _attempt_loop(
     while True:
         if deadline is not None:
             deadline.allowed(policy.request_timeout_s, source, calls)
+        warnings = attempt_warnings(calls) if attempt_warnings is not None else {}
         try:
             result = attempt(len(calls) + 1, calls)
         except BudgetExhausted as exc:
             pending = [_adopt(call) for call in exc.calls] if rendered_prompt else exc.calls
+            for call in pending:
+                call.payload.update(warnings)
             if rendered_prompt is not None:
                 _stamp_calls(pending, active_prompt(), policy)
             raise BudgetExhausted(source, [*calls, *pending], exc.reason) from exc
         except AttemptFailed as exc:
             call = _adopt(exc.call)
+            call.payload.update(warnings)
             if rendered_prompt is not None:
                 _stamp_calls([call], active_prompt(), policy)
             calls.append(call)
@@ -1331,6 +1374,8 @@ def _attempt_loop(
             continue
 
         pending = [_adopt(call) for call in result.calls]
+        for call in pending:
+            call.payload.update(warnings)
         if rendered_prompt is not None:
             _stamp_calls(pending, active_prompt(), policy)
         calls.extend(pending)
@@ -1398,7 +1443,7 @@ def _retry_prompt(
 # 会叠加纠正说明的 `error_kind` 集合：模型看到了题、但输出不能用。
 # `ValidationError` 在 brain.choose 里已折算成 `ParseFailure`；`ProviderRejected`
 # 到不了重试的第二轮；其余（`ToolTimeout` 等）都是"模型没收到题"，原样重问。
-_PARSE_ERROR_KINDS = {"ParseFailure", "IllegalAction", "OutputTruncated"}
+_PARSE_ERROR_KINDS = {"ParseFailure", "IllegalAction"}
 
 
 def _last_error(attempts: list[ModelCall]) -> str:

@@ -27,13 +27,20 @@ _PROVIDERS = [
 
 
 class _FakeResponse:
+    def __init__(self) -> None:
+        self.read_once = False
+
     def __enter__(self) -> _FakeResponse:
         return self
 
     def __exit__(self, *exc: object) -> bool:
         return False
 
-    def read(self) -> bytes:
+    def read1(self, size: int) -> bytes:
+        del size
+        if self.read_once:
+            return b""
+        self.read_once = True
         reply = {"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}], "usage": {}}
         return json.dumps(reply).encode()
 

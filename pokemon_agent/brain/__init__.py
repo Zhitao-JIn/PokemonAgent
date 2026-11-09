@@ -16,7 +16,7 @@
   `pokemon_agent/providers/openai_compatible.py` 搬来——它服务的正是
   `build_llm_providers()` 造的这四个 provider，"谁消费归谁"。
   **`pokemon_agent/providers/` 这个包自此不存在。**
-- `errors.py`：brain 的内部词汇（`ParseFailure`/`IllegalAction`/`OutputTruncated`/
+- `errors.py`：brain 的内部词汇（`ParseFailure`/`IllegalAction`/
   `ToolTimeout`（传输失败·可重试）/`ProviderRejected`（4xx·不可重试）+
   `AttemptFailed` 家族 + `ImageNotDelivered`），**自成一根
   `BrainError(Exception)`**——brain 要能被整体拷走，词汇得跟着走，且不能欠外面

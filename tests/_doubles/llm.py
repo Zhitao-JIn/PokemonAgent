@@ -30,10 +30,12 @@ def text_reply(
     completion_tokens: int = 7,
     cached_tokens: int = 3,
     reasoning_tokens: int = 2,
+    timeout_s: float = 45,
 ) -> LlmCompleteResp:
     """一行造一份完整文本补全响应，token 字段给默认值，免得每个测试重写一遍。"""
     return LlmCompleteResp(
         text=text,
+        timeout_s=timeout_s,
         prompt_tokens=prompt_tokens,
         completion_tokens=completion_tokens,
         cached_tokens=cached_tokens,
@@ -49,10 +51,14 @@ def vision_reply(
     output_tokens: int = 9,
     cached_tokens: int = 4,
     reasoning_tokens: int = 5,
+    timeout_s: float = 45,
+    reasoning_content: str = "",
 ) -> VisionDescribeResp:
     """一行造一份完整视觉描述响应，token 字段给默认值，免得每个测试重写一遍。"""
     return VisionDescribeResp(
         text=text,
+        timeout_s=timeout_s,
+        reasoning_content=reasoning_content,
         input_tokens=input_tokens,
         output_tokens=output_tokens,
         cached_tokens=cached_tokens,

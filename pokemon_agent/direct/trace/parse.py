@@ -43,6 +43,7 @@ from .content import (
     TaskStartContent,
     TaskSummaryFallbackContent,
     VerifyVerdictContent,
+    WarningContent,
     WriteRunMemoryContent,
 )
 
@@ -84,6 +85,7 @@ CONTENT_MODELS: dict[str, type[BaseModel]] = {
     TraceKind.CALL_FAILED: CallFailedContent,
     TraceKind.CALL_EXHAUSTED: CallExhaustedContent,
     TraceKind.SUMMARY_PARSE_ERROR: SummaryParseErrorContent,
+    TraceKind.WARNING: WarningContent,
     TraceKind.SETTLE_GOAL: SettleGoalContent,
 }
 """账名 → 正文模型。键是 `TraceKind`（`StrEnum`，与落盘的 `kind` 字符串逐字相等）。"""

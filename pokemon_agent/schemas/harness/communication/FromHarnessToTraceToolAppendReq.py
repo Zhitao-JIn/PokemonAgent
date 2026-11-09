@@ -130,6 +130,11 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     模式**，链路是另一个维度——合成 15 个 kind（`decide_failed`…）会让词表
     膨胀三倍，而"按失败模式聚合"这个更值钱的切法会被埋掉。"""
 
+    warning_code: str | None = None
+    """warning 账的稳定类别名。"""
+    warning_detail: str | None = None
+    """warning 账的字符串详情。"""
+
     # ---- 边界 / 结算 ----
     task: Goal | None = None
     run_goals: list[Goal] | None = None

@@ -775,7 +775,7 @@ _contract(
 _contract(("act", "get_action_space"), "names", "这一步允许的动作名（掩码；数组）")
 _contract(("act", "check_stall"), "stall_key stall_count", "停摆快照")
 
-# ---- 错误：**三个闭集**（0914），三条**同带 `link`** ----
+# ---- error 粗类：三类失败与 warning ----
 _contract(
     ("error", "call_failed"),
     "link exception reason",
@@ -793,6 +793,7 @@ _contract(
     "link reason",
     "蒸馏答了但解析不了（`link` 为 `summarize` / `summarize_task`；取代那次的 `call_failed`）",
 )
+_contract(("error", "warning"), "link code detail", "可统计的降级或数据修正记录")
 
 # ---- 问人两本账（`harness/reviewing.py`）：**不进流**，条数随人插话几轮浮动 ----
 _contract(
@@ -809,11 +810,13 @@ _contract(
 REVIEW_KINDS: frozenset[str] = frozenset({"review_inject", "review_audit"})
 """问人两本账：同一格可问多轮（带着回话重问），条数与模型调用账一样浮动，所以不进流。"""
 
-ERROR_KINDS: frozenset[str] = frozenset({"call_failed", "call_exhausted", "summary_parse_error"})
-"""错误族的**三个成员**（`TraceKind` 里那三个）。
+ERROR_KINDS: frozenset[str] = frozenset(
+    {"call_failed", "call_exhausted", "summary_parse_error", "warning"}
+)
+"""落入 `EventType.ERROR` 粗类的账名：三类失败账与 warning 账。
 
 **0914 之前这一族是开集**：落盘 `kind` 取 `type(exc).__name__`——网关的
-`APIStatusError`、`OutputTruncated`、任何异常都可能落进来。于是"封套 kind 必在
+`APIStatusError`、任何异常都可能落进来。于是"封套 kind 必在
 词表内"这条判据不得不留一个特例：登记表按族收（"必填键 = `{reason, link, attempt}`"），
 判据写成"没登记过、又带一条真链路"就算这一族。**开集进不了枚举**，现在按
 失败模式分三档，逐个登记得完，特例与那套"先查表再按形状收"的写法一起删掉。"""
@@ -885,8 +888,8 @@ def check_vocabulary(events: Sequence[Event]) -> None:
     这条是"核对本身不会悄悄失效"的保证：图里加了节点、加了新账，本模块没跟上的话，
     这里立刻报出那个陌生的 `(type, kind)`，而不是让新账静默溜过下面所有判据。
 
-    `*_call` 按链路逐个登记（七个 kind 由 `MODEL_CALL_KINDS` 给出）；错误族三个成员
-    也在 `CONTRACTS` 里——**这一条没有"按形状收"的例外**（见 `ERROR_KINDS`）。
+    `*_call` 按链路逐个登记（七个 kind 由 `MODEL_CALL_KINDS` 给出）；三类错误账与
+    warning 账也在 `CONTRACTS` 里——**这一条没有"按形状收"的例外**。
     """
     known = set(CONTRACTS) | {("model_call", kind) for kind in MODEL_CALL_KINDS}
     unknown = sorted({styled(event) for event in events if styled(event) not in known})
