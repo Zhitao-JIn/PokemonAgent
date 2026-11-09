@@ -1,0 +1,18 @@
+# 审查修复工作线（2026-11-09）
+
+把 `2026-11-09_module_review.md` 的发现拆成可独立立项的工作线。每条线单独走 intent → spec → plan → 派工。reviewer 不在内（整体重写）。
+
+| 线 | 名称 | 覆盖的总表项 | 主要触及 | 依赖 / 待定 |
+|---|---|---|---|---|
+| L1 | 模型调用失败语义与降级留痕 | 3、5，§11 summary 解析，warning 账 | `brain/providers.py`、`brain/brain.py`、`direct/brain_tool.py` | 无，先做 |
+| L2 | 记录身份与跨 run 隔离 | 1 | `build.py`、`settings`、`memory/recall.py`、`harness/*/dispatch*`、`absorb_task` | 已确认本地生产 run 前会清库：降为缺防护，排在后面；仍需定 run_id 生成口径 |
+| L3 | trace 退出控制路径 | 2，§6 trace id 进 prompt | `harness/episode/act/settle_task_error.py`、`harness/run/review_and_judge`、`harness/run/run_entry.py`、judge prompt | 复核依据那一处随 reviewer 重写 |
+| L4 | world 与 MCP 通道 | 6、6a、10、17、17a | `mcp_servers/world_server.py`、`world/pyboy_world.py`、`mcpclient/*` | 需定 reset/load_state 帧口径 |
+| L5 | P-2 清理（ROADMAP CP5） | 7、13、13b，P3 死代码 | prompt 旧版本、schemas、trace、direct、world 兼容逻辑、verify 链、render_history | 按 ROADMAP 既定顺序；与几乎所有线冲突，须在 L1 之后、其余之前串行 |
+| L6 | 配置单一来源 | 8、9、11 | `settings`、各工厂与构造函数、ExecutorBridge、eval spaces | L5 之后 |
+| L7 | 类型化契约 | 13a，ModelCall | `FromHarnessToGameToolExecuteResp`、trace 请求、`ModelCall` 三份 | L5 之后 |
+| L8 | memory 读写代价 | 14、15 | `memory/store.py`、`memory/recall.py` | L2 之后（判重键会变） |
+| L9 | 模型输入措辞归位 | 6b、12 | harness 兜底文字、`prompt/budget.py` | L5 之后 |
+| L10 | choose 单键契约 | 4 | `harness/task/plan_task`、`Chooser._normalize`、decide_action prompt | 待你判断 `_normalize` 三条规则去留 |
+
+建议顺序：L1 → L5 → L3 → L4 → L10 → L2 → 其余。
