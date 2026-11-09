@@ -1,13 +1,11 @@
-"""Audit sampled image payloads, legacy sources, and prompt reconstructability."""
+"""Audit sampled image payloads and prompt reconstructability."""
 
 from __future__ import annotations
 
 import hashlib
-import json
-from pathlib import Path
 
-from .node_scan_config import IMAGE_AUDIT_UUIDS, PROJECT_ROOT, TRACE_ROOT
-from .node_scan_models import ImageAudit, LegacyTraceAudit
+from .node_scan_config import IMAGE_AUDIT_UUIDS
+from .node_scan_models import ImageAudit
 from .node_scan_utils import _step
 from .node_trace import PairedRunTrace
 
@@ -29,131 +27,6 @@ def _record_image_audits(pairs: PairedRunTrace, run_id: str, audits: list[ImageA
                     ],
                 )
             )
-
-
-LEGACY_TRACE_ROWS: tuple[tuple[str, str, int, str, Path | None], ...] = (
-    (
-        "evals/obstacle_single_node/case.json",
-        "01a19d09-ed04-7c8c-aacb-0053e7b1ce16",
-        535,
-        "choose_call",
-        PROJECT_ROOT.parent.parent.joinpath(
-            ".tmp",
-            "smoke_walk_to_pallet_mismatch_parallel3_retry_20261102_170417",
-            "runs",
-            "mid_walk_to_pallet#t2",
-            "trace",
-            "01a19d09-ed04-7c8c-aacb-0053e7b1ce16.json",
-        ),
-    ),
-    (
-        "evals/obstacle_single_node/cases/mid_poison_counter_interaction.json",
-        "01a1a115-09bd-7f67-96a0-5fa589ff649b",
-        65,
-        "choose_call",
-        PROJECT_ROOT.parent.parent.joinpath(
-            ".tmp",
-            "mid_smoke_20261103",
-            "critical",
-            "mid_buy_and_cure_poison",
-            "runs",
-            "mid_buy_and_cure_poison#t1",
-            "trace",
-            "01a1a115-09bd-7f67-96a0-5fa589ff649b.json",
-        ),
-    ),
-    (
-        "evals/obstacle_single_node/cases/mid_poison_repeated_choose.json",
-        "01a1a115-6036-7f17-9616-9db9eb7ecaa5",
-        120,
-        "choose_call",
-        PROJECT_ROOT.parent.parent.joinpath(
-            ".tmp",
-            "mid_smoke_20261103",
-            "critical",
-            "mid_buy_and_cure_poison",
-            "runs",
-            "mid_buy_and_cure_poison#t1",
-            "trace",
-            "01a1a115-6036-7f17-9616-9db9eb7ecaa5.json",
-        ),
-    ),
-    (
-        "evals/obstacle_single_node/cases/short_knowledge_door_transition_t3_choose_exit_required.json",
-        "01a1b3b5-e7e2-777f-aea3-79eb178e334b",
-        19,
-        "choose_call",
-        TRACE_ROOT.joinpath(
-            "rerun_after872",
-            "short_baseline_20261107",
-            "epochs",
-            "short_e1",
-            "runs",
-            "knowledge_door_transition#t3",
-            "trace",
-            "01a1b3b5-e7e2-777f-aea3-79eb178e334b.json",
-        ),
-    ),
-    (
-        "evals/judge_single_node/cases/mid_buy_and_cure_poison_t2_run_judge_still_in_shop.json",
-        "01a1b1d4-bbf1-73c3-82c3-cfa6d033e8c4",
-        169,
-        "judge_call",
-        TRACE_ROOT.joinpath(
-            "rerun_continued_20261106T170233Z",
-            "mid_e1",
-            "runs",
-            "mid_buy_and_cure_poison#t2",
-            "trace",
-            "01a1b1d4-bbf1-73c3-82c3-cfa6d033e8c4.json",
-        ),
-    ),
-    (
-        "evals/choose_single_node/case.json",
-        "01a1a61f-486b-7e9b-adf3-fcc3fbb2e655",
-        947,
-        "choose_call",
-        None,
-    ),
-    (
-        "evals/judge_single_node/case.json",
-        "01a1a872-dcdd-732a-afcb-320506b098da",
-        160,
-        "judge_call",
-        None,
-    ),
-)
-
-
-def _legacy_trace_audit() -> list[LegacyTraceAudit]:
-    """Return the seven legacy source lookups verified for this dispatch."""
-    result: list[LegacyTraceAudit] = []
-    for case_file, trace_uuid, trace_seq, event_kind, location in LEGACY_TRACE_ROWS:
-        exists = location is not None and location.is_file()
-        matches = exists and _legacy_event_matches(location, trace_uuid, trace_seq, event_kind)
-        result.append(
-            LegacyTraceAudit(
-                case_file=case_file,
-                trace_uuid=trace_uuid,
-                trace_seq=trace_seq,
-                event_kind=event_kind,
-                status="found" if matches else "mismatch" if exists else "missing",
-                location=location.as_posix() if exists else None,
-                event_matches=bool(matches),
-            )
-        )
-    return result
-
-
-def _legacy_event_matches(path: Path | None, uuid: str, seq: int, kind: str) -> bool:
-    """Verify a legacy source path against the event identity in its JSON payload."""
-    if path is None:
-        return False
-    try:
-        event = json.loads(path.read_text(encoding="utf-8"))
-        return event.get("uuid") == uuid and event.get("seq") == seq and event.get("kind") == kind
-    except (OSError, UnicodeDecodeError, json.JSONDecodeError, AttributeError):
-        return False
 
 
 def _choose_prompt_contract() -> dict[str, object]:

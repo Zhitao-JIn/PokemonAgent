@@ -259,6 +259,7 @@ class NodeModelOutput(BaseModel):
     error_type: StrictStr | None = None
     error: StrictStr | None = None
     parse_failure: StrictBool = False
+    attempts: StrictInt = Field(default=1, ge=1)
 
     @model_validator(mode="after")
     def _one_result_shape(self) -> NodeModelOutput:

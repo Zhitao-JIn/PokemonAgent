@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from collections import Counter
 
-from .node_scan_audit import _legacy_trace_audit, _structured_prompt_audit
+from .node_scan_audit import _structured_prompt_audit
 from .node_scan_collect import _load_inputs, _scan_baseline, _select_runs
 from .node_scan_config import ATTEMPTS_FILE, MID_NEW_ROOT, MID_OLD_ROOT, SHORT_ROOT
 from .node_scan_models import Candidate, QuotaLine, ScanAccumulation, ScanReport
@@ -14,7 +14,6 @@ from .node_scan_utils import _cap, _commit, _count_table
 
 def _quota_row(
     quota: int,
-    legacy: int,
     needed: int,
     candidates: int | None,
     status: str,
@@ -22,7 +21,6 @@ def _quota_row(
     remaining = max(0, needed - candidates) if candidates is not None else None
     return QuotaLine(
         quota=quota,
-        legacy=legacy,
         baseline_needed=needed,
         coarse_candidates=candidates,
         remaining=remaining,
@@ -34,25 +32,23 @@ def _quota_report(
     choose: list[Candidate], judge: list[Candidate], raw_judge: list[Candidate]
 ) -> dict[str, QuotaLine]:
     quotas = {
-        "choose_total": _quota_row(
-            15, 5, 10, len(choose), "enough" if len(choose) >= 10 else "short"
-        ),
-        "judge_total": _quota_row(15, 2, 13, None, "not_measurable_before_labeling"),
+        "choose_total": _quota_row(15, 10, len(choose), "enough" if len(choose) >= 10 else "short"),
+        "judge_total": _quota_row(15, 13, None, "not_measurable_before_labeling"),
         "judge_false_achieved": _quota_row(
-            4, 2, 2, len(judge), "enough" if len(judge) >= 2 else "short"
+            4, 2, len(judge), "enough" if len(judge) >= 2 else "short"
         ),
-        "judge_hard_positive": _quota_row(3, 0, 3, None, "not_measurable_before_evidence_review"),
+        "judge_hard_positive": _quota_row(3, 3, None, "not_measurable_before_evidence_review"),
     }
     deduplicated = _cap(raw_judge, "judge", sample_cap=None)
-    for layer, needed, legacy in (("task", 2, 1), ("episode", 3, 0), ("run", 2, 1)):
+    for layer, needed in (("task", 2), ("episode", 3), ("run", 2)):
         found = sum(item.layer == layer for item in deduplicated)
         quotas[f"judge_layer_{layer}"] = _quota_row(
-            3, legacy, needed, found, "pre_sample_cap_coarse_candidates"
+            3, needed, found, "pre_sample_cap_coarse_candidates"
         )
-    for tier, needed, legacy in (("short", 5, 0), ("mid", 3, 2)):
+    for tier, needed in (("short", 5), ("mid", 3)):
         found = sum(item.tier == tier for item in deduplicated)
         quotas[f"judge_tier_{tier}"] = _quota_row(
-            5, legacy, needed, found, "pre_sample_cap_coarse_candidates"
+            5, needed, found, "pre_sample_cap_coarse_candidates"
         )
     return quotas
 
@@ -105,7 +101,6 @@ def _create_report(
         pairing_missing=pairing,
         image_audits=sorted(accumulated.image_audits, key=lambda item: item.call_uuid),
         structured_prompt_params=_structured_prompt_audit(),
-        legacy_trace_audit=_legacy_trace_audit(),
         quotas=quotas,
         choose_candidates=choose,
         judge_candidates=judge,
@@ -201,17 +196,7 @@ def _trace_audit_lines(report: ScanReport) -> list[str]:
             "```json\n"
             + json.dumps(report.structured_prompt_params, ensure_ascii=False, indent=2)
             + "\n```",
-            "",
-            "### Legacy trace sources",
-            "",
-            "| Source case | UUID | Seq | Kind | Status | Location |",
-            "|---|---|---:|---|---|---|",
         ]
-    )
-    lines.extend(
-        f"| {item.case_file} | {item.trace_uuid} | {item.trace_seq} | {item.event_kind} | "
-        f"{item.status} | {item.location or 'not found in searched trace roots'} |"
-        for item in report.legacy_trace_audit
     )
     return lines
 
