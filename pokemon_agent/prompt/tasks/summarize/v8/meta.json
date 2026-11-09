@@ -1,8 +1,0 @@
-{
-  "task": "summarize",
-  "version": "v8",
-  "kind": "task",
-  "params": "SummarizeParams",
-  "reason": "解读与索引同次产出，事实由程序摘取",
-  "hash": "35415a3d283d1c0cf517ae2e0228789629a8672038265f45ad232aaf551480c8"
-}

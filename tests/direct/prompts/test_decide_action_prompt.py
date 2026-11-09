@@ -14,9 +14,6 @@
 
 from __future__ import annotations
 
-from functools import partial
-
-from _harness_fixtures.app_config import ACTION_LIMITS
 from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 from prompt import decision_example as _decide_action
@@ -26,7 +23,7 @@ from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
-build_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
+build_prompt = _decide_action.build_prompt
 
 MARK = "← 你现在要完成的"
 

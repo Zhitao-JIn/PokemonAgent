@@ -90,7 +90,7 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
         last_outcome=entry.outcome,
     )
 
-    params = decide_prompt_params(request, max_segments=1)
+    params = decide_prompt_params(request)
     text = PromptGateway(None).render("decide_action", params).text
 
     assert [change.text for change in params.memories[0].changes] == ["ALPHA", "BETA", "ALPHA"]
@@ -175,11 +175,7 @@ def test_navigation_outcome_drops_per_key_observations_from_memory_material() ->
         last_outcome=entry.outcome,
     )
 
-    text = (
-        PromptGateway(None)
-        .render("decide_action", decide_prompt_params(request, max_segments=1))
-        .text
-    )
+    text = PromptGateway(None).render("decide_action", decide_prompt_params(request)).text
 
     assert "exit_required" in text and "to_map_name" in text
     assert '"observations"' not in text
@@ -204,7 +200,7 @@ def test_long_script_observations_are_not_truncated_in_memory_material() -> None
         last_outcome=entry.outcome,
     )
 
-    params = decide_prompt_params(request, max_segments=1)
+    params = decide_prompt_params(request)
     text = PromptGateway(None).render("decide_action", params).text
 
     assert len(params.memories[0].changes) == 200

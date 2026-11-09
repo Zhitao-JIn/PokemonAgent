@@ -1,8 +1,0 @@
-{
-  "task": "decompose",
-  "version": "v13",
-  "kind": "task",
-  "params": "DecomposeParams",
-  "reason": "动态对象坐标只作当前定位；提供全部 39 个短期 task 的 goal 与判停标准作为拆分示例",
-  "hash": "ecf5416289ccccf7aa344b0beb9a5a03bffb667052b0db168837c6ed88607971"
-}

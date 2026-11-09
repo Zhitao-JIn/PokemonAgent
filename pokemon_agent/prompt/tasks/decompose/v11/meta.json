@@ -1,8 +1,0 @@
-{
-  "task": "decompose",
-  "version": "v11",
-  "kind": "task",
-  "params": "DecomposeParams",
-  "reason": "模型只输出预算数值，固定单位由接口补齐",
-  "hash": "9d5b9b6354c1d1b6137b7ecda1b2530f901c7d9193a00a1ec35eebaf98adc718"
-}

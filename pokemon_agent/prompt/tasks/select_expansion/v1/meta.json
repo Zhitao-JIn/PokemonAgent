@@ -1,8 +1,0 @@
-{
-  "task": "select_expansion",
-  "version": "v1",
-  "kind": "task",
-  "params": "SelectExpansionParams",
-  "reason": "Select memory records from the catalog",
-  "hash": "ab40b103470bcd822a4f9d99c6ce32710122ef56bbc4cc7dcea297bc0f60e383"
-}

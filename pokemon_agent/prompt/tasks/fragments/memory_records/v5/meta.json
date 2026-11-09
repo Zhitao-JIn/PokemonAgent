@@ -1,8 +1,0 @@
-{
-  "task": "memory_records",
-  "version": "v5",
-  "kind": "fragment",
-  "params": "MemoryParams",
-  "reason": "三级索引读取结构化 index",
-  "hash": "1dc5da1e0dd72a7c18a22a7560e7306daae4204f1a552ef0e715b0abc9c4247e"
-}

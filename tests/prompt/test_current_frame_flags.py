@@ -17,7 +17,6 @@ def render_frame(*, explicit: bool) -> str:
             "goals": [{"goal": "g", "success_criteria": "c"}],
             "observation": observation,
             "space": {"names": ["a"]},
-            "max_segments": 1,
             "terrain_meanings": {"#": "墙"},
         }
     )

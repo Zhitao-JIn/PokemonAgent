@@ -1,8 +1,0 @@
-{
-  "task": "decide_action",
-  "version": "v17",
-  "kind": "task",
-  "params": "DecideActionParams",
-  "reason": "知识和接口前置，完整操作历史只追加，独立结果仅补充缺失材料",
-  "hash": "36fbf4e1bd154057ca39d833a3f20d77102f057a7ca1eaadc62744920c2c815b"
-}

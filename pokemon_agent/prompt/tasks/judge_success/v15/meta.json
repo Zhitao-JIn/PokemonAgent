@@ -1,8 +1,0 @@
-{
-  "task": "judge_success",
-  "version": "v15",
-  "kind": "task",
-  "params": "JudgeParams",
-  "reason": "补对话持有按键的归属规则与无变化按键的判据",
-  "hash": "5b2b91263a90a7e84781023552368fef04ac189c628c6fa8ef624a04d7d33b15"
-}

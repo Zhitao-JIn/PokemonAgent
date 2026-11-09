@@ -36,8 +36,6 @@ def task_example() -> SummarizeTaskParams:
             "action": "a",
             "observations": [],
             "outcome": None,
-            "before_frame": "A",
-            "after_frame": "B",
         },
         {
             "episode_id": "e",
@@ -48,8 +46,6 @@ def task_example() -> SummarizeTaskParams:
             "action": "b",
             "observations": [],
             "outcome": None,
-            "before_frame": "B",
-            "after_frame": "C",
         },
     ]
     return SummarizeTaskParams.model_validate(

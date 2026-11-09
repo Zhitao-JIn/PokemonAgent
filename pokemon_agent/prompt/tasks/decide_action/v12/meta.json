@@ -1,8 +1,0 @@
-{
-  "task": "decide_action",
-  "version": "v12",
-  "kind": "task",
-  "params": "DecideActionParams",
-  "reason": "静态对象事实规则已移除",
-  "hash": "1f980202eaeb052fec51b1d47df4e689fe07306a9a5ce300aeb8af5880b95cc2"
-}

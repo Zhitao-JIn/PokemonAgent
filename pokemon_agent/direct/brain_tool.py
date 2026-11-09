@@ -388,15 +388,15 @@ def _act_records(
 
 
 def decide_prompt_params(
-    req: FromHarnessToBrainToolChooseOnceReq, *, max_segments: int
+    req: FromHarnessToBrainToolChooseOnceReq, *, max_segments: int | None = None
 ) -> DecideActionParams:
-    """转换决策原料；调用方保证段数上限为正。"""
-    assert max_segments > 0
+    """转换决策原料；传入段数上限时要求它为正。"""
+    assert max_segments is None or max_segments > 0
     data = req.model_dump(mode="json")
+    data.pop("last_result", None)
     data["task_background"] = memory_tree_records(req.task_background)
     data["observation"] = data.pop("obs")
     data.update(
-        max_segments=max_segments,
         terrain_meanings=TERRAIN_MEANING,
     )
     params = DecideActionParams.model_validate(data)
@@ -429,7 +429,7 @@ class Chooser:
         self, req: FromHarnessToBrainToolChooseOnceReq
     ) -> FromHarnessToBrainToolChooseOnceResp:
         """渲染决策并执行解析或传输重试；返回规范化动作及全部调用账。"""
-        params = decide_prompt_params(req, max_segments=self._limits.max_segments)
+        params = decide_prompt_params(req)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "decide_action", params, [])
         current_prompt = rendered_prompt
         # **images 在这里拼**（与 prompt 同一个归属："谁问模型，谁把 req 变成

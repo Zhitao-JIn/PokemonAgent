@@ -48,7 +48,6 @@ def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task:
     raw = obs.model_dump(mode="json")
     legacy = copy.deepcopy(raw)
     legacy["status"] = "old status must be ignored"
-    legacy["observation_notes"] = ["old notes must be ignored"]
     legacy["facts"].update(
         where="stale",
         neighbors="stale",
@@ -87,7 +86,7 @@ def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task:
                     "memories": [],
                 }
             )
-            base = decide_prompt_params(req, max_segments=3)
+            base = decide_prompt_params(req)
             params = type(base).model_validate(
                 {**base.model_dump(mode="json"), "observation": value}
             )

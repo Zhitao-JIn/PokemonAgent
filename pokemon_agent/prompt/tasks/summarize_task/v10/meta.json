@@ -1,8 +1,0 @@
-{
-  "task": "summarize_task",
-  "version": "v10",
-  "kind": "task",
-  "params": "SummarizeTaskParams",
-  "reason": "摘要索引内容只作建议，不以语义规则拒收",
-  "hash": "fd11f45cabbac8911f825e83658f40545ba6b7435dc0d39fcb9f2739c4706563"
-}

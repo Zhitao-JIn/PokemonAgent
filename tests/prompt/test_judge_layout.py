@@ -104,4 +104,3 @@ def test_empty_run_ram_drops_reading_rules_without_losing_other_blocks() -> None
 
     assert "#### 最近 RAM 观测怎么读" in text and "最近 RAM 观测（实际记录" not in text
     assert "\n## 当前现场\n" in text and "局全文包含完整招牌原文。" in text
-    assert material.latest_planning.model_dump_json() not in text

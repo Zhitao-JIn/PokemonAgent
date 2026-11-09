@@ -18,7 +18,6 @@ def memory_tree_records(nodes: Sequence[MemoryTreeNode]) -> list[TreeNodeRecord]
                 id=getattr(row, f"{row.kind}_id"),
                 goal=row.goal,
                 child_count=row.child_count,
-                has_detail=row.has_detail,
                 index=row.index.model_dump(mode="json"),
                 stamp=row.stamp.model_dump(mode="json"),
                 body=node.body.model_dump(mode="json") if node.body is not None else None,

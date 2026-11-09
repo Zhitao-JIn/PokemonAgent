@@ -97,7 +97,6 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
             base,
             act_memories=choose["memories"],
             task_background=[memory_node(_task_memory())],
-            allow_interrupt=True,
         ),
         "episode": dict(
             base,
@@ -127,23 +126,6 @@ def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
         data["act_memories"] = [
             {**entry, "observations": [], "outcome": None} for entry in data["act_memories"]
         ]
-    if name != "task":
-        data.update(
-            latest_planning={
-                "new_items": [
-                    {
-                        "goal": "读取完整结果",
-                        "success_criteria": "取得完整原文",
-                        "budget": {"limit": 2, "unit": "actions" if name == "episode" else "tasks"},
-                    }
-                ],
-                "updates": [{"index": 0, "status": "pending", "note": "规划更新全文"}],
-                "execution_order": ["existing:0", "new:0"],
-                "why": "最新规划理由全文",
-            },
-            trigger="after_child",
-            planning_round=2,
-        )
     if name == "run":
         data["ram_observations"] = [reading(i).model_dump(mode="json") for i in range(1, 6)]
     return FromHarnessToBrainToolJudgeReq.model_validate(data)

@@ -1,8 +1,0 @@
-{
-  "task": "decide_action",
-  "version": "v16",
-  "kind": "task",
-  "params": "DecideActionParams",
-  "reason": "通用规则、任务上下文与当前接口分层，合并重复说明和最新工具结果",
-  "hash": "8c80fba5045099094141ad9b9cefec2bd000fc3c83a118bb1710f7e44997d991"
-}

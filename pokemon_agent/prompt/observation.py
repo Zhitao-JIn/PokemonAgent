@@ -115,4 +115,3 @@ class ObservationRecord(ActRecord.Observation):
     menu_decode_complete: bool | None = None
     covered_by_script: bool = False
     selected_map_location: str | None = None
-    observation_notes: list[str] = Field(default_factory=list)

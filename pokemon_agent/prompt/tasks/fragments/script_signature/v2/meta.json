@@ -1,8 +1,0 @@
-{
-  "task": "script_signature",
-  "version": "v2",
-  "kind": "fragment",
-  "params": "ScriptSignatureParams",
-  "reason": "脚本签名显示参数用途",
-  "hash": "a6288ac8e88291ded39d548fa401fdf70b8359a8b84df3f090891aee5e7fd17b"
-}

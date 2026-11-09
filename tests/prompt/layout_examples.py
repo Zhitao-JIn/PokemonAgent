@@ -23,8 +23,6 @@ def details_data() -> list[dict[str, JsonValue]]:
             "quality_rationale": "核验",
             "pointers": [],
             "index": {"headline": "", "keys": [], "evidence": []},
-            "first_frame": "FRAME_FIRST",
-            "last_frame": "FRAME_LAST",
         }
     ]
 
@@ -37,7 +35,6 @@ def run_index_data() -> list[dict[str, JsonValue]]:
             "id": "past",
             "goal": "读取招牌",
             "child_count": 0,
-            "has_detail": True,
             "index": {"headline": "", "keys": [], "evidence": []},
             "stamp": {"termination": "", "episodes": 1, "succeeded": 1},
             "body": None,
@@ -54,7 +51,6 @@ def episode_index_data() -> list[dict[str, JsonValue]]:
             "id": "past-episode",
             "goal": "读取招牌",
             "child_count": 0,
-            "has_detail": True,
             "index": {"headline": "", "keys": [], "evidence": []},
             "stamp": {"termination": "", "steps": 1, "acts_used": 1},
             "body": None,
@@ -71,7 +67,6 @@ def task_index_data() -> list[dict[str, JsonValue]]:
             "id": "past-task",
             "goal": "读取招牌",
             "child_count": 0,
-            "has_detail": True,
             "index": {"headline": "", "keys": [], "evidence": []},
             "stamp": {"termination": "", "steps_used": 1, "total_acts": 1},
             "body": None,
@@ -121,7 +116,7 @@ def observation_data() -> dict[str, JsonValue]:
 
 
 def task_data() -> dict[str, JsonValue]:
-    """含全文与首末图的 task。"""
+    """含摘要全文的 task。"""
     return {
         "run_id": "r",
         "episode_id": "e",
@@ -136,8 +131,6 @@ def task_data() -> dict[str, JsonValue]:
         "facts": [],
         "pointers": [],
         "index": {"headline": "", "keys": [], "evidence": []},
-        "first_frame": "FRAME_FIRST",
-        "last_frame": "FRAME_LAST",
     }
 
 
@@ -176,13 +169,8 @@ def choose_example(base: dict[str, JsonValue]) -> DecideActionParams:
                     "action": "a",
                     "observations": [],
                     "outcome": None,
-                    "result": "动作完整结果",
-                    "before_frame": "FRAME_FIRST",
-                    "after_frame": "FRAME_LAST",
                 }
             ],
-            "last_result": "脚本完整结果",
-            "max_segments": 3,
         }
     )
 
