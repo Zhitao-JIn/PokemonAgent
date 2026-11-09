@@ -54,6 +54,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import Sequence
+from dataclasses import dataclass
 
 from pydantic import ValidationError
 
@@ -62,7 +63,6 @@ from pokemon_agent.brain.errors import (
     DecomposeAttemptFailed,
     IllegalAction,
     JudgeAttemptFailed,
-    OutputTruncated,
     ParseFailure,
     PlanAttemptFailed,
     SummarizeAttemptFailed,
@@ -107,11 +107,13 @@ def _strip_json_fence(text: str) -> str:
     """
     stripped = text.strip()
     if stripped.startswith("```"):
-        stripped = stripped.split("```")[1].removeprefix("json").strip()
+        stripped = stripped.split("```", maxsplit=2)[1].strip()
+        if stripped[:4].lower() == "json":
+            stripped = stripped[4:].strip()
     return stripped
 
 
-def _load_json(text: str) -> object:
+def _load_json(text: str) -> tuple[object, int]:
     """剥围栏后，从第一个 `{` 或 `[` 起读出**一个完整的 JSON 值**，它之后的内容一律忽略。
 
     容忍的只是**这个值之外**的多余内容：前面的一句话、后面多出的 `}`、解释文字、第二个对象
@@ -124,8 +126,10 @@ def _load_json(text: str) -> object:
     if not starts:
         raise json.JSONDecodeError("no JSON value found", stripped, 0)
     start = min(starts)
-    value, _end = json.JSONDecoder().raw_decode(stripped, start)
-    return value
+    value, end = json.JSONDecoder().raw_decode(stripped, start)
+    extra_characters = sum(not character.isspace() for character in stripped[:start])
+    extra_characters += sum(not character.isspace() for character in stripped[end:])
+    return value, extra_characters
 
 
 def _override(thinking: bool | None) -> str:
@@ -134,6 +138,75 @@ def _override(thinking: bool | None) -> str:
     `None`（沿用 provider）→ `"none"`；布尔 → 小写 `"true"` / `"false"`。
     """
     return "none" if thinking is None else str(thinking).lower()
+
+
+def _json_extra_characters(text: str) -> int:
+    try:
+        _, extra_characters = _load_json(text)
+    except json.JSONDecodeError:
+        return 0
+    return extra_characters
+
+
+_SUMMARY_FIELDS = (
+    "summary",
+    "reason",
+    "quality_rationale",
+    "markdown",
+    "reusable_patterns",
+    "critical_decisions",
+    "failure_points",
+    "applicable_scenes",
+    "tags",
+    "quality_score",
+    "index",
+)
+
+
+def _summary_extra_fields(text: str) -> list[str]:
+    try:
+        raw, _extra_json_characters = _load_json(text)
+    except json.JSONDecodeError:
+        return []
+    if not isinstance(raw, dict):
+        return []
+    return sorted(set(raw) - set(_SUMMARY_FIELDS))
+
+
+@dataclass(frozen=True)
+class _Answer:
+    text: str
+    input_tokens: int
+    output_tokens: int
+    cached_tokens: int
+    reasoning_tokens: int
+    reasoning_content: str
+    truncated: bool
+    timeout_s: float
+
+
+def _answer_payload(
+    answer: _Answer,
+    *,
+    extra_json_characters: int = 0,
+    images_not_sent: int = 0,
+) -> dict[str, str]:
+    payload = {
+        "input_tokens": str(answer.input_tokens),
+        "output_tokens": str(answer.output_tokens),
+        "cached_tokens": str(answer.cached_tokens),
+        "reasoning_tokens": str(answer.reasoning_tokens),
+        "timeout_s": str(answer.timeout_s),
+    }
+    if answer.reasoning_content:
+        payload["reasoning_content"] = answer.reasoning_content
+    if answer.truncated:
+        payload["warn_output_truncated"] = str(answer.output_tokens)
+    if extra_json_characters:
+        payload["warn_json_extra_ignored"] = str(extra_json_characters)
+    if images_not_sent:
+        payload["warn_images_not_sent"] = str(images_not_sent)
+    return payload
 
 
 class Brain:
@@ -222,7 +295,7 @@ class Brain:
         `keys` 内；脚本名都在签名表内；`calls` 恰好这一次尝试的一条账
         （多次尝试的累积由调用方的重试循环做）；**动作里不含任何被调用方改写过的
         字段**——"这个键在当前世界里连按几次才有意义"是世界语义，不归大脑管。
-        失败：模型调不通 / 解析不出来 / 选了不存在的键 / 被截断，都抛
+        失败：模型调不通 / 解析不出来 / 选了不存在的键，都抛
         `DecisionAttemptFailed`（附这次的账）——**"要不要再问一次"交给调用方**。
 
         步骤 1：调模型。
@@ -237,25 +310,9 @@ class Brain:
         # `sent_images` = **真发给模型的图**（发给什么存什么）：转发表退化成
         # 纯文本时为空列表，账上的 `images` 因此如实反映模型收到的东西。
         sent_images = list(images) if with_vision else []
-        reasoning_content = ""
         t0 = time.time()
         try:
-            if sent_images:
-                text, n_in, n_out, n_cached, n_reason = self._ask(self._decide, prompt, sent_images)
-                # `describe()` 的响应不带截断标记——按未截断处理（该链路的
-                # 截断风险在纯文本补全那条路上，多模态描述输出很短）。
-                truncated = False
-            else:
-                completion = self._decide.complete(LlmCompleteReq(prompt=prompt))
-                text, n_in, n_out, n_cached, n_reason = (
-                    completion.text,
-                    completion.prompt_tokens,
-                    completion.completion_tokens,
-                    completion.cached_tokens,
-                    completion.reasoning_tokens,
-                )
-                reasoning_content = completion.reasoning_content
-                truncated = completion.truncated
+            answer = self._ask(self._decide, prompt, sent_images)
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001
             call = ModelCall(
@@ -275,31 +332,31 @@ class Brain:
         # 步骤 2：解析。
         parsed: Action | None = None
         kind = reason = ""
+        extra_json_characters = 0
         try:
-            # 截断要**先于**解析检查，否则它会伪装成"少了个右括号"的 ParseFailure。
-            if truncated:
-                raise OutputTruncated(n_out)
-            parsed = self._parse(text, keys, scripts)
-        except (ParseFailure, IllegalAction, OutputTruncated) as exc:
+            parsed, extra_json_characters = self._parse_action(answer.text, keys, scripts)
+        except (ParseFailure, IllegalAction) as exc:
             kind, reason = type(exc).__name__, str(exc)
+            extra_json_characters = _json_extra_characters(answer.text)
         except ValidationError as exc:
             # `ValidationError` **不是** `AgentError` 的子类，不带上会让这次
             # 尝试之外的异常穿透。正常走不到（`_parse` 已经验过），但那套校验
             # 写了两遍且没有机制保证同步——兜住，退化成一次可统计的解析失败。
             kind, reason = "ParseFailure", f"Action 字段不合法：{exc.errors()[:1]}"
+            extra_json_characters = _json_extra_characters(answer.text)
 
         # 一次模型调用 = 一条账，成功失败都留：失败的那次同样烧了 token，
         # 而 `raw` 让改进解析器之后能离线重算，不必再花钱重跑。
         call = ModelCall(
             payload={
                 **self._identity(self._decide),
-                "input_tokens": str(n_in),
-                "output_tokens": str(n_out),
-                "cached_tokens": str(n_cached),
-                "reasoning_tokens": str(n_reason),
-                **({"reasoning_content": reasoning_content} if reasoning_content else {}),
+                **_answer_payload(
+                    answer,
+                    extra_json_characters=extra_json_characters,
+                    images_not_sent=len(images) if images and not with_vision else 0,
+                ),
                 "ok": str(parsed is not None).lower(),
-                "raw": text,
+                "raw": answer.text,
                 "prompt": prompt,
                 # 发给什么存什么：模型真收到图的账里才有图（转发表退化成
                 # 纯文本时为空列表——"带了图但没发出去"在这条账上看得见）
@@ -364,21 +421,7 @@ class Brain:
         sent_images = list(images) if with_vision else []
         t0 = time.time()
         try:
-            if with_vision:
-                text, n_in, n_out, n_cached, n_reason = self._ask(
-                    self._plan_llm, prompt, sent_images
-                )
-            else:
-                completion = self._plan_llm.complete(
-                    LlmCompleteReq(prompt=prompt, thinking=thinking)
-                )
-                text, n_in, n_out, n_cached, n_reason = (
-                    completion.text,
-                    completion.prompt_tokens,
-                    completion.completion_tokens,
-                    completion.cached_tokens,
-                    completion.reasoning_tokens,
-                )
+            answer = self._ask(self._plan_llm, prompt, sent_images, thinking=thinking)
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001  调不通也是"这一次失败"
             call = ModelCall(
@@ -400,23 +443,26 @@ class Brain:
         parsed: RunPlan | None = None
         normalizations: list[str] = []
         kind = reason = ""
+        extra_json_characters = 0
         try:
-            parsed, normalizations = self._parse_plan(text)
+            parsed, normalizations, extra_json_characters = self._parse_plan(answer.text)
         except ParseFailure as exc:
             kind, reason = type(exc).__name__, str(exc)
+            extra_json_characters = _json_extra_characters(answer.text)
 
         # 一次模型调用 = 一条账，成功失败都留：失败的那次同样烧了 token。
         call = ModelCall(
             payload={
                 **self._identity(self._plan_llm),
-                "input_tokens": str(n_in),
-                "output_tokens": str(n_out),
-                "cached_tokens": str(n_cached),
-                "reasoning_tokens": str(n_reason),
+                **_answer_payload(
+                    answer,
+                    extra_json_characters=extra_json_characters,
+                    images_not_sent=len(images) if images and not with_vision else 0,
+                ),
                 "thinking_override": _override(thinking),
                 "ok": str(parsed is not None).lower(),
                 **({"normalizations": normalizations} if normalizations else {}),
-                "raw": text,
+                "raw": answer.text,
                 "prompt": prompt,
                 "images": sent_images,
                 "started_at": t0,
@@ -463,21 +509,7 @@ class Brain:
         sent_images = list(images) if with_vision else []
         t0 = time.time()
         try:
-            if with_vision:
-                text, n_in, n_out, n_cached, n_reason = self._ask(
-                    self._plan_llm, prompt, sent_images
-                )
-            else:
-                completion = self._plan_llm.complete(
-                    LlmCompleteReq(prompt=prompt, thinking=thinking)
-                )
-                text, n_in, n_out, n_cached, n_reason = (
-                    completion.text,
-                    completion.prompt_tokens,
-                    completion.completion_tokens,
-                    completion.cached_tokens,
-                    completion.reasoning_tokens,
-                )
+            answer = self._ask(self._plan_llm, prompt, sent_images, thinking=thinking)
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001  调不通也是"这一次失败"
             call = ModelCall(
@@ -499,21 +531,24 @@ class Brain:
         parsed: Decomposition | None = None
         normalizations: list[str] = []
         kind = reason = ""
+        extra_json_characters = 0
         try:
-            parsed, normalizations = self._parse_decomposition(text)
+            parsed, normalizations, extra_json_characters = self._parse_decomposition(answer.text)
         except ParseFailure as exc:
             kind, reason = type(exc).__name__, str(exc)
+            extra_json_characters = _json_extra_characters(answer.text)
         call = ModelCall(
             payload={
                 **self._identity(self._plan_llm),
-                "input_tokens": str(n_in),
-                "output_tokens": str(n_out),
-                "cached_tokens": str(n_cached),
-                "reasoning_tokens": str(n_reason),
+                **_answer_payload(
+                    answer,
+                    extra_json_characters=extra_json_characters,
+                    images_not_sent=len(images) if images and not with_vision else 0,
+                ),
                 "thinking_override": _override(thinking),
                 "ok": str(parsed is not None).lower(),
                 **({"normalizations": normalizations} if normalizations else {}),
-                "raw": text,
+                "raw": answer.text,
                 "prompt": prompt,
                 "images": sent_images,
                 "started_at": t0,
@@ -527,18 +562,18 @@ class Brain:
         return DecomposeResult(decomposition=parsed, calls=[call])
 
     @staticmethod
-    def _parse_decomposition(text: str) -> tuple[Decomposition, list[str]]:
+    def _parse_decomposition(text: str) -> tuple[Decomposition, list[str], int]:
         """解析拆解提案并返回固定单位注入记录；失败抛 `ParseFailure`。"""
         stripped = _strip_json_fence(text)
         try:
-            raw = _load_json(stripped)
+            raw, extra_json_characters = _load_json(stripped)
         except json.JSONDecodeError as exc:
             raise ParseFailure(text, f"not valid json ({exc.msg})") from exc
         if not isinstance(raw, dict):
             raise ParseFailure(text, "top level is not an object")
         raw, normalizations = normalize_budget_amounts(raw, "actions")
         try:
-            return Decomposition.model_validate(raw), normalizations
+            return Decomposition.model_validate(raw), normalizations, extra_json_characters
         except ValidationError as exc:
             raise ParseFailure(text, f"Decomposition 字段不合法：{exc.errors()[:1]}") from exc
 
@@ -572,11 +607,10 @@ class Brain:
         )
         # 步骤 1：调模型。**异常也留账**——调不通的那次没烧 token，
         # 但"这次为什么不成立"必须是可统计的，所以补一条只有错误信息的账。
-        text = n_in = n_out = n_cached = n_reason = ""
         kind = ""
         t0 = time.time()
         try:
-            text, n_in, n_out, n_cached, n_reason = self._ask(self._judge_llm, prompt, images)
+            answer = self._ask(self._judge_llm, prompt, images)
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001  调不通也是"这一次失败"，转成 AttemptFailed
             kind = type(exc).__name__
@@ -595,16 +629,13 @@ class Brain:
             raise JudgeAttemptFailed(call) from exc
 
         # 步骤 2：解析裁决。
-        decision, why, kind = self._parse_verdict(text)
+        decision, why, kind, extra_json_characters = self._parse_verdict(answer.text)
 
         call = ModelCall(
             payload={
                 **self._identity(self._judge_llm),
-                "input_tokens": str(n_in),
-                "output_tokens": str(n_out),
-                "cached_tokens": str(n_cached),
-                "reasoning_tokens": str(n_reason),
-                "raw": text,
+                **_answer_payload(answer, extra_json_characters=extra_json_characters),
+                "raw": answer.text,
                 "ok": str(not kind).lower(),
                 "prompt": prompt,
                 # 带没带图、带了哪几张，直接看 `images`——发给什么存什么，
@@ -631,8 +662,12 @@ class Brain:
 
     @staticmethod
     def _ask(
-        provider: JudgeProvider | LLMProvider, prompt: str, images: Sequence[str]
-    ) -> tuple[str, int, int, int, int]:
+        provider: JudgeProvider | LLMProvider,
+        prompt: str,
+        images: Sequence[str],
+        *,
+        thinking: bool | None = None,
+    ) -> _Answer:
         """问一次：`images` 非空就带图问（`describe()`），空的话退化成
         纯文本（`complete()`）——一张便利副本缺失不该让整条判定链路直接失败，
         降级成纯文本判定总比抛异常/硬编一个失败结果强。
@@ -649,39 +684,42 @@ class Brain:
         一处**说谎的注解**：运行时值是字符串，谁照着注解去 `b64decode`
         一步就会在构造请求时炸（0913 真机核对实测，见 CHANGELOG）。
 
-        两种 provider 返回的字段名不一样（`LlmCompleteResp.prompt_tokens`/
-        `completion_tokens` vs `VisionDescribeResp.input_tokens`/
-        `output_tokens`，`cached_tokens` 字段名倒是两边一致）——这里统一抹平成
-        `(text, 输入 token, 输出 token, 命中缓存 token, 思考 token)` 五元组，
-        `judge()`/`verify()`/`summarize()`/`choose()` 都不用关心这次走的是哪条路。
+        将两种响应映射成统一的 `_Answer`，调用方不需区分文本与视觉字段名。
         """
         if images:
             resp = provider.describe(VisionDescribeReq(images=list(images), prompt=prompt))
-            return (
-                resp.text,
-                resp.input_tokens,
-                resp.output_tokens,
-                resp.cached_tokens,
-                resp.reasoning_tokens,
+            return _Answer(
+                text=resp.text,
+                input_tokens=resp.input_tokens,
+                output_tokens=resp.output_tokens,
+                cached_tokens=resp.cached_tokens,
+                reasoning_tokens=resp.reasoning_tokens,
+                reasoning_content=resp.reasoning_content,
+                truncated=resp.truncated,
+                timeout_s=resp.timeout_s,
             )
-        completion = provider.complete(LlmCompleteReq(prompt=prompt))
-        return (
-            completion.text,
-            completion.prompt_tokens,
-            completion.completion_tokens,
-            completion.cached_tokens,
-            completion.reasoning_tokens,
+        completion = provider.complete(LlmCompleteReq(prompt=prompt, thinking=thinking))
+        return _Answer(
+            text=completion.text,
+            input_tokens=completion.prompt_tokens,
+            output_tokens=completion.completion_tokens,
+            cached_tokens=completion.cached_tokens,
+            reasoning_tokens=completion.reasoning_tokens,
+            reasoning_content=completion.reasoning_content,
+            truncated=completion.truncated,
+            timeout_s=completion.timeout_s,
         )
 
     @staticmethod
-    def _parse_verdict(text: str) -> tuple[str, str, str]:
+    def _parse_verdict(text: str) -> tuple[str, str, str, int]:
         """解析单一 decision；缺失或非法结论为显式解析失败。"""
         try:
-            raw = _load_json(_strip_json_fence(text))
+            raw, extra_json_characters = _load_json(text)
             result = Judgement.model_validate(raw)
         except (json.JSONDecodeError, ValidationError) as exc:
-            return "continue", f"判定输出不合法：{exc}", "ParseFailure"
-        return result.decision, result.why, ""
+            extra_json_characters = _json_extra_characters(text)
+            return "continue", f"判定输出不合法：{exc}", "ParseFailure", extra_json_characters
+        return result.decision, result.why, "", extra_json_characters
 
     # ---- step 记忆校验（独立判定器）----
 
@@ -722,7 +760,7 @@ class Brain:
         # 步骤 1：调模型。
         t0 = time.time()
         try:
-            text, n_in, n_out, n_cached, n_reason = self._ask(self._summary_llm, prompt, images)
+            answer = self._ask(self._summary_llm, prompt, images)
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001  调不通也是"这一次失败"
             call = ModelCall(
@@ -741,16 +779,15 @@ class Brain:
 
         # 步骤 2：解析。**解析失败也走异常**——`_parse_verify` 仍返回补齐的列表，
         # 但"有没有解析成功"由它另给的标志决定，没成功就把账封进异常。
-        verdicts, parse_kind, parse_reason = self._parse_verify(text, count)
+        verdicts, parse_kind, parse_reason, extra_json_characters = self._parse_verify(
+            answer.text, count
+        )
 
         call = ModelCall(
             payload={
                 **self._identity(self._summary_llm),
-                "input_tokens": str(n_in),
-                "output_tokens": str(n_out),
-                "cached_tokens": str(n_cached),
-                "reasoning_tokens": str(n_reason),
-                "raw": text,
+                **_answer_payload(answer, extra_json_characters=extra_json_characters),
+                "raw": answer.text,
                 "ok": str(not parse_kind).lower(),
                 "prompt": prompt,
                 "images": list(images),
@@ -766,7 +803,7 @@ class Brain:
         return VerifyResult(verdicts=verdicts, calls=[call])
 
     @staticmethod
-    def _parse_verify(text: str, count: int) -> tuple[list[VerifyVerdict], str, str]:
+    def _parse_verify(text: str, count: int) -> tuple[list[VerifyVerdict], str, str, int]:
         """解析校验输出，按 `count` 补全、强制按 `index` 顺序输出。
 
         返回 `(verdicts, 失败类型, 失败原因)`——第三项为空串表示解析成功。
@@ -789,8 +826,9 @@ class Brain:
         `bool()` 判真会把负样本反转成正样本，方向反了）。
         `positive` 键缺失不算坏——那条按负样本。
         """
+        extra_json_characters = 0
         try:
-            raw = _load_json(text)
+            raw, extra_json_characters = _load_json(text)
             items = raw["verdicts"] if isinstance(raw, dict) else raw
             if not isinstance(items, list):
                 raise TypeError(f"verdicts 不是列表，是 {type(items).__name__}")
@@ -814,6 +852,7 @@ class Brain:
                 ],
                 "ParseFailure",
                 f"校验输出无法解析：{type(exc).__name__}",
+                _json_extra_characters(text),
             )
 
         verdicts: list[VerifyVerdict] = []
@@ -831,7 +870,7 @@ class Brain:
                         why=str(item.get("why", "")),
                     )
                 )
-        return verdicts, "", ""
+        return verdicts, "", "", extra_json_characters
 
     # ---- 蒸馏（跨局摘要）----
 
@@ -870,7 +909,7 @@ class Brain:
         # 步骤 1：调模型。
         t0 = time.time()
         try:
-            text, n_in, n_out, n_cached, n_reason = self._ask(self._summary_llm, prompt, images)
+            answer = self._ask(self._summary_llm, prompt, images)
             t1 = time.time()
         except Exception as exc:  # noqa: BLE001  调不通也是"这一次失败"
             call = ModelCall(
@@ -888,16 +927,23 @@ class Brain:
             raise SummarizeAttemptFailed(call) from exc
 
         # 步骤 2：解析摘要。
-        summary = self._parse_summary(text, grounding_texts, termination)
+        summary: EpisodeSummary | None = None
+        extra_json_characters = 0
+        extra_fields: list[str] = []
+        parse_error = ""
+        try:
+            summary, extra_json_characters, extra_fields = self._parse_summary(answer.text)
+        except ParseFailure as exc:
+            parse_error = exc.reason
+            extra_json_characters = _json_extra_characters(answer.text)
+            extra_fields = _summary_extra_fields(answer.text)
 
         call = ModelCall(
             payload={
                 **self._identity(self._summary_llm),
-                "input_tokens": str(n_in),
-                "output_tokens": str(n_out),
-                "cached_tokens": str(n_cached),
-                "reasoning_tokens": str(n_reason),
-                "raw": text,
+                **_answer_payload(answer, extra_json_characters=extra_json_characters),
+                **({"warn_summary_extra_fields": ",".join(extra_fields)} if extra_fields else {}),
+                "raw": answer.text,
                 "ok": str(summary is not None).lower(),
                 "prompt": prompt,
                 "images": list(images),
@@ -905,7 +951,7 @@ class Brain:
                 "ended_at": t1,
             },
             error_kind="" if summary is not None else "ParseFailure",
-            error="" if summary is not None else "摘要输出无法解析成 EpisodeSummary",
+            error=parse_error,
         )
         if summary is None:
             raise SummarizeAttemptFailed(call)
@@ -964,55 +1010,58 @@ class Brain:
         return not ("headline" in index and not isinstance(index["headline"], str))
 
     @staticmethod
-    def _parse_summary(
-        text: str, grounding_texts: Sequence[str], termination: str
-    ) -> EpisodeSummary | None:
-        """把蒸馏输出解析成 `EpisodeSummary`；解析不出来返回 `None`。
-
-        整段输出可以是「摘要对象本身」，也可以是「带 `summary` 字段的外层对象」
-        ——两种写法都收（prompt 约束一种，但解析器宽容一点不会更贵）。
-        """
+    def _parse_summary(text: str) -> tuple[EpisodeSummary, int, list[str]]:
+        """严格解析摘要对象，并返回值外字符数与被忽略的协议外字段。"""
         try:
-            raw = _load_json(text)
-        except Exception:  # noqa: BLE001  输出畸形，留 None
-            return None
+            raw, extra_json_characters = _load_json(text)
+        except json.JSONDecodeError as exc:
+            raise ParseFailure(text, f"不是合法 JSON：{exc}") from exc
         if not isinstance(raw, dict):
-            return None
+            raise ParseFailure(text, "顶层不是对象")
 
-        data = raw.get("summary") if isinstance(raw.get("summary"), dict) else raw
-        data = dict(data)
-        markdown = str(data.pop("markdown", ""))
-        # `filename` 从输出里**丢掉**（0914 98 全退）：模型可能还在给，
-        # 但字段已经不存在了——落盘用 uuid 命名，那一格从来没有读方。
-        data.pop("filename", None)
-        if not isinstance(data.get("summary"), str):
-            return None
-        index = data.get("index", {})
-        if not Brain._valid_summary_index(index):
-            return None
+        for field in _SUMMARY_FIELDS:
+            if field not in raw:
+                raise ParseFailure(text, f"缺少字段：{field}")
+
+        string_fields = ("summary", "reason", "quality_rationale", "markdown")
+        list_fields = (
+            "reusable_patterns",
+            "critical_decisions",
+            "failure_points",
+            "applicable_scenes",
+            "tags",
+        )
+        for field in string_fields:
+            if not isinstance(raw[field], str):
+                raise ParseFailure(text, f"字段类型错误：{field} 应为 字符串")
+        for field in list_fields:
+            if not isinstance(raw[field], list) or not all(
+                isinstance(item, str) for item in raw[field]
+            ):
+                raise ParseFailure(text, f"字段类型错误：{field} 应为 字符串数组")
+        quality_score = raw["quality_score"]
+        if isinstance(quality_score, bool) or not isinstance(quality_score, (int, float)):
+            raise ParseFailure(text, "字段类型错误：quality_score 应为 数值")
+        if not isinstance(raw["index"], dict):
+            raise ParseFailure(text, "字段类型错误：index 应为 对象")
+        if not Brain._valid_summary_index(raw["index"]):
+            raise ParseFailure(text, "index 不合规")
+
+        extra_fields = sorted(set(raw) - set(_SUMMARY_FIELDS))
+        summary_data = {field: raw[field] for field in _SUMMARY_FIELDS}
         try:
-            return EpisodeSummary(
-                summary=data["summary"],
-                reason=data.get("reason", ""),
-                reusable_patterns=data.get("reusable_patterns", []),
-                critical_decisions=data.get("critical_decisions", []),
-                failure_points=data.get("failure_points", []),
-                quality_score=data["quality_score"],
-                quality_rationale=data["quality_rationale"],
-                applicable_scenes=data.get("applicable_scenes", []),
-                tags=data.get("tags", []),
-                markdown=markdown,
-                index=index or {},
-            )
-        except Exception:  # noqa: BLE001  字段不全，留 None
-            return None
+            summary = EpisodeSummary.model_validate(summary_data)
+        except ValidationError as exc:
+            first_error = exc.errors()[0]
+            raise ParseFailure(text, f"EpisodeSummary 校验失败：{first_error}") from exc
+        return summary, extra_json_characters, extra_fields
 
     # ---- 世界知识抽取 ----
 
     # ---- 内部 ----
 
     @staticmethod
-    def _parse_plan(text: str) -> tuple[RunPlan, list[str]]:
+    def _parse_plan(text: str) -> tuple[RunPlan, list[str], int]:
         """解析规划提案并返回固定单位注入记录；失败抛 `ParseFailure`。
 
         先剥 ```json 围栏（模型最常见的格式偏差，`choose`/`_parse` 同样
@@ -1021,14 +1070,14 @@ class Brain:
         """
         stripped = _strip_json_fence(text)
         try:
-            raw = _load_json(stripped)
+            raw, extra_json_characters = _load_json(stripped)
         except json.JSONDecodeError as exc:
             raise ParseFailure(text, f"not valid json ({exc.msg})") from exc
         if not isinstance(raw, dict):
             raise ParseFailure(text, "top level is not an object")
         raw, normalizations = normalize_budget_amounts(raw, "tasks")
         try:
-            return RunPlan.model_validate(raw), normalizations
+            return RunPlan.model_validate(raw), normalizations, extra_json_characters
         except ValidationError as exc:
             raise ParseFailure(text, f"RunPlan 字段不合法：{exc.errors()[:1]}") from exc
 
@@ -1052,7 +1101,7 @@ class Brain:
         assert max_ids > 0
         started_at = time.time()
         try:
-            completion = self._retrieve_llm.complete(LlmCompleteReq(prompt=prompt))
+            answer = self._ask(self._retrieve_llm, prompt, [])
             ended_at = time.time()
         except Exception as exc:  # noqa: BLE001  provider failures enter the common retry family
             call = ModelCall(
@@ -1068,40 +1117,36 @@ class Brain:
             )
             raise PlanAttemptFailed(call, source="select_expansion") from exc
 
-        raw = completion.text
+        raw = answer.text
         choice: ExpansionChoice | None = None
         error_kind = error = ""
-        if completion.truncated:
-            error_kind, error = OutputTruncated.__name__, "selection response was truncated"
-        else:
-            try:
-                parsed = json.loads(_strip_json_fence(raw))
-                if not isinstance(parsed, dict) or set(parsed) != {"expand", "reason"}:
-                    raise ValueError("response must contain exactly expand and reason")
-                if not isinstance(parsed["expand"], list) or not all(
-                    isinstance(item, str) for item in parsed["expand"]
-                ):
-                    raise ValueError("expand must be a list of ids")
-                if not isinstance(parsed["reason"], str):
-                    raise ValueError("reason must be a string")
-                choice = ExpansionChoice.model_validate(parsed)
-                if len(choice.expand) > max_ids:
-                    raise ValueError("selection exceeds max_ids")
-                if len(choice.expand) != len(set(choice.expand)):
-                    raise ValueError("selection contains duplicate ids")
-                if not set(choice.expand) <= available:
-                    raise ValueError("selection contains an unavailable id")
-            except (json.JSONDecodeError, TypeError, ValueError, ValidationError) as exc:
-                choice = None
-                error_kind, error = ParseFailure.__name__, str(exc)
+        extra_json_characters = 0
+        try:
+            parsed, extra_json_characters = _load_json(raw)
+            if not isinstance(parsed, dict) or set(parsed) != {"expand", "reason"}:
+                raise ValueError("response must contain exactly expand and reason")
+            if not isinstance(parsed["expand"], list) or not all(
+                isinstance(item, str) for item in parsed["expand"]
+            ):
+                raise ValueError("expand must be a list of ids")
+            if not isinstance(parsed["reason"], str):
+                raise ValueError("reason must be a string")
+            choice = ExpansionChoice.model_validate(parsed)
+            if len(choice.expand) > max_ids:
+                raise ValueError("selection exceeds max_ids")
+            if len(choice.expand) != len(set(choice.expand)):
+                raise ValueError("selection contains duplicate ids")
+            if not set(choice.expand) <= available:
+                raise ValueError("selection contains an unavailable id")
+        except (json.JSONDecodeError, TypeError, ValueError, ValidationError) as exc:
+            choice = None
+            error_kind, error = ParseFailure.__name__, str(exc)
+            extra_json_characters = _json_extra_characters(raw)
 
         call = ModelCall(
             payload={
                 **self._identity(self._retrieve_llm),
-                "input_tokens": str(completion.prompt_tokens),
-                "output_tokens": str(completion.completion_tokens),
-                "cached_tokens": str(completion.cached_tokens),
-                "reasoning_tokens": str(completion.reasoning_tokens),
+                **_answer_payload(answer, extra_json_characters=extra_json_characters),
                 "ok": str(choice is not None).lower(),
                 "raw": raw,
                 "prompt": prompt,
@@ -1121,18 +1166,25 @@ class Brain:
         keys: Sequence[str],
         scripts: Sequence[ScriptSignature] = (),
     ) -> Action:
-        """把 LLM 输出解析成 `Action`，不合法就抛 `ParseFailure` / `IllegalAction`。
+        """把 LLM 输出解析成 `Action`，不合法就抛 `ParseFailure` / `IllegalAction`。"""
+        action, _extra_json_characters = self._parse_action(text, keys, scripts)
+        return action
 
-        **模型只交一个动作**：按键写 `{"action": "up"}`，包成单段、`times=1` 的 `Action`；
-        脚本写 `{"action": "walk_to", "args": {"x": 5, "y": 2}}`，参数按签名收成
-        `ScriptCall.args`（参数平铺在顶层 `{"action": "walk_to", "x": 5, "y": 2}` 也收）。
-        签名之外的字段一律忽略。只查名字在不在空间里、参数齐不齐、类型对不对，不做语义校验。
+    def _parse_action(
+        self,
+        text: str,
+        keys: Sequence[str],
+        scripts: Sequence[ScriptSignature] = (),
+    ) -> tuple[Action, int]:
+        """解析动作并返回 JSON 值外的非空白字符数。
+
+        按键写 `{"action": "up"}`；脚本可用 `args` 对象或顶层参数。只校验动作名与参数形状。
         """
         # 步骤 1：剥 ```json 围栏。
         stripped = _strip_json_fence(text)
 
         try:
-            raw = _load_json(stripped)
+            raw, extra_json_characters = _load_json(stripped)
         except json.JSONDecodeError as exc:
             raise ParseFailure(text, f"not valid json ({exc.msg})") from exc
 
@@ -1145,13 +1197,13 @@ class Brain:
             raise ParseFailure(text, "'action' must be a non-empty string")
         name = name.strip()
         if name in keys:
-            return Action(sequence=[ActionSegment(name=name, times=1)])
+            return Action(sequence=[ActionSegment(name=name, times=1)]), extra_json_characters
 
         # 步骤 3：脚本名则按签名收参数。
         signature = next((m for m in scripts if m.name == name), None)
         if signature is not None:
             call = ScriptCall(name=name, args=_collect_args(text, name, signature, raw))
-            return Action(script=call)
+            return Action(script=call), extra_json_characters
         raise IllegalAction(name, [*keys, *(m.name for m in scripts)])
 
 

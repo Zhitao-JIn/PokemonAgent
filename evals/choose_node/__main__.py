@@ -201,7 +201,7 @@ def _failed_output(exc: AttemptFailed) -> NodeModelOutput:
     return NodeModelOutput(
         error_type=error_type,
         error=call.error or str(exc),
-        parse_failure=error_type in {"ParseFailure", "IllegalAction", "OutputTruncated"},
+        parse_failure=error_type in {"ParseFailure", "IllegalAction"},
     )
 
 

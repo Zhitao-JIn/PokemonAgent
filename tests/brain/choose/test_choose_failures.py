@@ -1,6 +1,6 @@
 """`Brain.choose` 的失败分类：每类失败都有名字、带账、不吞。
 
-守的是「失败」这件事——幻觉动作、解析不出、缺参数、类型错、截断、provider 调不通，
+守的是「失败」这件事——幻觉动作、解析不出、缺参数、类型错、截断后解析失败、provider 调不通，
 一律抛 `DecisionAttemptFailed` 且带这一次的账；错误看 `call.error_kind`（replay 按它归类），
 不断言整句报错文本。
 """
@@ -94,16 +94,15 @@ def test_a_wrongly_typed_int_argument_fails_as_parse_failure(x: object) -> None:
     assert excinfo.value.call.payload["ok"] == "false"
 
 
-@pytest.mark.parametrize("reply", ['{"action": "up"}', '{"action": "u'])
-def test_a_truncated_completion_fails_as_truncated_even_if_it_would_not_parse(reply: str) -> None:
-    provider = ScriptedLLM(text_reply(reply, truncated=True))
+def test_a_truncated_invalid_completion_fails_as_parse_failure_with_warning() -> None:
+    provider = ScriptedLLM(text_reply('{"action": "u', truncated=True))
     brain = Brain(decide_llm=provider)
 
     with pytest.raises(DecisionAttemptFailed) as excinfo:
         brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert excinfo.value.call.error_kind == "OutputTruncated"
-    assert "7" in excinfo.value.call.error
+    assert excinfo.value.call.error_kind == "ParseFailure"
+    assert excinfo.value.call.payload["warn_output_truncated"] == "7"
     assert excinfo.value.call.payload["ok"] == "false"
 
 

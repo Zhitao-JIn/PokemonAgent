@@ -1398,7 +1398,7 @@ def _retry_prompt(
 # 会叠加纠正说明的 `error_kind` 集合：模型看到了题、但输出不能用。
 # `ValidationError` 在 brain.choose 里已折算成 `ParseFailure`；`ProviderRejected`
 # 到不了重试的第二轮；其余（`ToolTimeout` 等）都是"模型没收到题"，原样重问。
-_PARSE_ERROR_KINDS = {"ParseFailure", "IllegalAction", "OutputTruncated"}
+_PARSE_ERROR_KINDS = {"ParseFailure", "IllegalAction"}
 
 
 def _last_error(attempts: list[ModelCall]) -> str:

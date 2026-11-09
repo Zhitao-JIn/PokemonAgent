@@ -44,7 +44,7 @@ def choose_case(case: ChooseCase, chooser: ChoosePort) -> ChooseRun:
     try:
         response = chooser.choose(case.request)
     except MaxRetriesExceeded as error:
-        output_errors = {"ParseFailure", "IllegalAction", "OutputTruncated", "EmptyCompletion"}
+        output_errors = {"ParseFailure", "IllegalAction", "EmptyCompletion"}
         if any(call.error and call.error_kind not in output_errors for call in error.calls):
             raise ProviderUnreachable(str(error), error.calls) from error
         return ChooseRun(failure=str(error), calls=error.calls)

@@ -27,6 +27,7 @@ LEDGER_KEYS = {
     "output_tokens",
     "cached_tokens",
     "reasoning_tokens",
+    "timeout_s",
     "ok",
     "raw",
     "prompt",

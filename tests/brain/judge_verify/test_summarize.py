@@ -1,7 +1,7 @@
-"""`Brain.summarize`：一次蒸馏的解析（两种外层写法）、失败出口与转发表。
+"""`Brain.summarize`：一次蒸馏的严格解析、失败出口与转发表。
 
-守的是「蒸馏」这条链——摘要对象本身或 `summary` 包裹两种写法都收、`markdown` 保留而
-`filename` 丢弃、可选字段有默认、必填字段或评分越界算解析失败并抛
+守的是「蒸馏」这条链——摘要对象的 11 个字段齐全、`markdown` 保留而
+协议外字段忽略、字段类型或评分越界算解析失败并抛
 `SummarizeAttemptFailed`、有图走 describe 无图退化 complete、成功恰好一条账。
 """
 
@@ -28,6 +28,7 @@ LEDGER_KEYS = {
     "output_tokens",
     "cached_tokens",
     "reasoning_tokens",
+    "timeout_s",
     "ok",
     "raw",
     "prompt",
@@ -83,9 +84,8 @@ def test_a_bare_summary_object_parses() -> None:
     assert summary.markdown == "# notes"
 
 
-def test_a_summary_wrapped_in_an_outer_object_parses_too() -> None:
-    reply = json.dumps({"summary": json.loads(summary_json())})
-    brain = Brain(summary_llm=ScriptedJudge(text_reply(reply)))
+def test_a_summary_with_all_required_fields_parses() -> None:
+    brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json())))
 
     result = brain.summarize(
         prompt=PROMPT,
@@ -147,7 +147,7 @@ def test_a_filename_in_the_output_is_discarded() -> None:
 
 def test_a_missing_index_uses_summary_index_defaults() -> None:
     data = json.loads(summary_json())
-    data.pop("index")
+    data["index"] = {}
     brain = Brain(summary_llm=ScriptedJudge(text_reply(json.dumps(data))))
 
     result = brain.summarize(
@@ -166,13 +166,20 @@ def test_a_missing_index_uses_summary_index_defaults() -> None:
     assert result.summary.index.evidence == []
 
 
-def test_optional_fields_default_when_the_model_leaves_them_out() -> None:
+def test_empty_fields_are_kept_when_the_model_supplies_them() -> None:
     reply = json.dumps(
         {
             "summary": "s",
+            "reason": "",
+            "reusable_patterns": [],
+            "critical_decisions": [],
+            "failure_points": [],
             "quality_score": 0.5,
             "quality_rationale": "r",
-            "index": {"headline": "复盘", "keys": [], "evidence": []},
+            "applicable_scenes": [],
+            "tags": [],
+            "markdown": "",
+            "index": {},
         }
     )
     brain = Brain(summary_llm=ScriptedJudge(text_reply(reply)))

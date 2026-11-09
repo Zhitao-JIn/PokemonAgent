@@ -33,8 +33,14 @@ REPLIES = {
     "summarize": json.dumps(
         {
             "summary": "s",
+            "reason": "reached the goal",
+            "reusable_patterns": [],
+            "critical_decisions": [],
+            "failure_points": [],
             "quality_score": 0.5,
             "quality_rationale": "q",
+            "applicable_scenes": [],
+            "tags": [],
             "markdown": "m",
             "index": {"headline": "复盘", "keys": [], "evidence": []},
         }

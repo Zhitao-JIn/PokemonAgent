@@ -1,11 +1,10 @@
-"""brain 的内部失败：模型调不通 / 输出解析不出 / 幻觉了动作 / 被截断。
+"""brain 的内部失败：模型调不通 / 输出解析不出 / 幻觉了动作。
 
 划分依据（CLAUDE.md 第八节）：**调用方违约用 assert，外部世界不配合用这里的异常。**
-每类失败有名字，是因为 replay 要按失败类型归类统计——
-"修了 Z 类失败模式"这句话的 Z 就是这里的类数。
+每类失败有名字，是因为 replay 要按失败类型归类统计。
 
 **为什么这些异常住在 `brain/` 而不是顶层 `errors.py`**（0913 定案）：
-它们是 **brain 的内部词汇**——`ParseFailure`/`IllegalAction`/`OutputTruncated`
+它们是 **brain 的内部词汇**——`ParseFailure`/`IllegalAction`
 描述的是"大脑吐出来的东西为什么不能用"，`AttemptFailed` 家族是 brain 七方法的
 唯一失败出口。brain 是要能**被整体拷走复用**的模块（跟 `memory/` 同一规格），
 它的词汇得跟着它走，不能留在项目顶层等别人施舍。
@@ -92,23 +91,6 @@ class EmptyCompletion(BrainError):
         self.finish_reason = finish_reason
 
 
-class OutputTruncated(BrainError):
-    """模型话没说完就被 max_tokens 切断了。
-
-    **必须和 `ParseFailure` 分开。** 截断在下游长得和"模型不会写 JSON"一模一样
-    （都是少个右括号），但修法完全相反：截断要调大额度或让模型少说，
-    格式错要改 prompt 或上约束解码。混成一类，统计里就永远看不见它——
-    实测里它表现为一次烧了 23 秒、产出为零、错误信息还指错方向的调用。
-
-    判据来自服务端的 `finish_reason == "length"`，不是拿 token 数去猜。
-    """
-
-    def __init__(self, tokens: int) -> None:
-        """记下被切断时已经吐了多少 token。"""
-        super().__init__(f"output hit the token limit at {tokens} tokens and was cut off")
-        self.tokens = tokens
-
-
 class ToolTimeout(BrainError):
     """外部提供者（模型网关/API）这一次**没有调通**——网络层失败、5xx、或单请求超总时长闸。
 
@@ -185,7 +167,7 @@ class ImageNotDelivered(BrainError):
 
 
 class AttemptFailed(BrainError):
-    """**一次尝试**失败——模型调不通 / 输出解析不出 / 动作幻觉 / 被截断。
+    """**一次尝试**失败——模型调不通 / 输出解析不出 / 动作幻觉。
 
     家族基类，本身不直接抛。**这个家族的成员是 brain 七方法的唯一失败出口**：
     brain 不做重试（重试循环在 `BrainTool`），所以"这一次没成"必须作为一种
@@ -216,7 +198,7 @@ class AttemptFailed(BrainError):
 
 
 class DecisionAttemptFailed(AttemptFailed):
-    """一次决策尝试失败（解析不出动作 / 幻觉了按键 / 被截断）。
+    """一次决策尝试失败（解析不出动作 / 幻觉了按键）。
 
     可重试；`choose()` 的下一次尝试会**叠加纠正说明**（把上次错在哪拼进 prompt），
     所以重试本身携带信息增量。
@@ -304,7 +286,6 @@ __all__ = [
     "IllegalAction",
     "ImageNotDelivered",
     "JudgeAttemptFailed",
-    "OutputTruncated",
     "ParseFailure",
     "PlanAttemptFailed",
     "ProviderRejected",

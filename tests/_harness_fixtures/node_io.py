@@ -813,7 +813,7 @@ ERROR_KINDS: frozenset[str] = frozenset({"call_failed", "call_exhausted", "summa
 """错误族的**三个成员**（`TraceKind` 里那三个）。
 
 **0914 之前这一族是开集**：落盘 `kind` 取 `type(exc).__name__`——网关的
-`APIStatusError`、`OutputTruncated`、任何异常都可能落进来。于是"封套 kind 必在
+`APIStatusError`、任何异常都可能落进来。于是"封套 kind 必在
 词表内"这条判据不得不留一个特例：登记表按族收（"必填键 = `{reason, link, attempt}`"），
 判据写成"没登记过、又带一条真链路"就算这一族。**开集进不了枚举**，现在按
 失败模式分三档，逐个登记得完，特例与那套"先查表再按形状收"的写法一起删掉。"""
