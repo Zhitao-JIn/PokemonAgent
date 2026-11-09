@@ -68,7 +68,7 @@ __all__ = ["act"]
 def _script_result(
     state: TaskState, deps: TaskRuntime, report: dict[str, Any], meta: dict[str, str | int]
 ) -> dict[str, Any]:
-    """完整报告先记 trace，再将可见投影交给后续决策与记忆。"""
+    """记完整报告与未稳定观测 warning，再将可见投影交给后续决策与记忆。"""
     assert state.action is not None
     structured = report.get("structuredContent") or {}
     data = structured.get("data", {}) if isinstance(structured, dict) else {}
@@ -77,13 +77,25 @@ def _script_result(
             kind=TraceKind.ACT_CALL, meta=meta, action=state.action, report=report
         )
     )
+    observations = [
+        ActMemory.Observation.StepObs.model_validate(item) for item in data.get("observations", [])
+    ]
+    unsettled_steps = [
+        str(observation.step) for observation in observations if not observation.settled
+    ]
+    if unsettled_steps:
+        deps.trace.append(
+            FromHarnessToTraceToolAppendReq(
+                kind=TraceKind.WARNING,
+                meta=meta,
+                warning_code="observation_unsettled",
+                warning_detail=",".join(unsettled_steps),
+            )
+        )
     visible_report = model_report(report)
     return {
         "step": state.step + 1,
         "last_report": visible_report,
         "last_outcome": ActMemory.CallToolResult.model_validate(visible_report),
-        "last_observations": [
-            ActMemory.Observation.StepObs.model_validate(item)
-            for item in data.get("observations", [])
-        ],
+        "last_observations": observations,
     }

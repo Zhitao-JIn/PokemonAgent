@@ -111,6 +111,9 @@ class TraceKind(StrEnum):
     CALL_EXHAUSTED = "call_exhausted"
     SUMMARY_PARSE_ERROR = "summary_parse_error"
 
+    # ---- 可统计的降级与数据修正 ----
+    WARNING = "warning"
+
     # ---- 一步之内的各类事件（不经模型）----
     SENSE_FRAME = "sense_frame"
     CHOOSE_VERDICT = "choose_verdict"

@@ -261,6 +261,12 @@ class SummaryParseErrorContent(_Content):
     reason: str
 
 
+class WarningContent(_Content):
+    link: str
+    code: str
+    detail: str
+
+
 class SettleGoalContent(_Content):
     episode_goal_id: str
     status: str
@@ -319,6 +325,7 @@ __all__ = [
     "TaskEndContent",
     "TaskStartContent",
     "VerifyVerdictContent",
+    "WarningContent",
 ]
 
 
