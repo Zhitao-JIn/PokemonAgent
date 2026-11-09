@@ -53,3 +53,14 @@ eval_results/decode/
 config_snapshots/
 probes/**/runs/**/*.gb
 /_run1_seed_runs/
+
+# 2026-11-08 整理：会话/本机临时产物与外部克隆，不进版本库
+.tmp/
+_local_roms/
+langfuse/
+/outputs/
+_state_save_test_basetemp/
+_state_save_test_full_20261031_basetemp/
+/_main_cp4_world_junit.xml
+/_probe_727_test_*.xml
+/_state_save_test_*.xml
