@@ -28,6 +28,7 @@ class FakeProvider:
         assert timeout_s > 0
         return LlmCompleteResp(
             text='{"action":"a"}',
+            timeout_s=timeout_s,
             prompt_tokens=1500,
             completion_tokens=10,
             cached_tokens=1000,
@@ -37,7 +38,11 @@ class FakeProvider:
     def describe(self, request: object, *, timeout_s: float) -> VisionDescribeResp:
         self.calls += 1
         return VisionDescribeResp(
-            text="左半边是红色，右半边是蓝色", input_tokens=300, output_tokens=10
+            text="左半边是红色，右半边是蓝色",
+            timeout_s=timeout_s,
+            reasoning_content="",
+            input_tokens=300,
+            output_tokens=10,
         )
 
 
@@ -122,6 +127,7 @@ def test_summary_uses_min_median_max_and_weighted_cache_rate() -> None:
             name=item.name,
             kind="text",
             index=n,
+            timeout_s=45,
             latency=float(n),
             prompt_tokens=100,
             cached_tokens=50,
@@ -237,7 +243,13 @@ def test_accumulated_cost_gate_stops_the_run(
     monkeypatch.setattr(probe.Candidate, "build", lambda self: FakeProvider())
 
     def costly(candidate: probe.Candidate, provider: object, kind: str, index: int) -> probe.Record:
-        return probe.Record(name=candidate.name, kind=kind, index=index, estimated_cost=0.12)
+        return probe.Record(
+            name=candidate.name,
+            kind=kind,
+            index=index,
+            timeout_s=candidate.timeout,
+            estimated_cost=0.12,
+        )
 
     monkeypatch.setattr(probe, "call", costly)
     output = tmp_path / "results"

@@ -40,6 +40,8 @@ class VisionDescribeResp(BaseModel):
     """
 
     text: str
+    timeout_s: float = Field(gt=0)
+    reasoning_content: str
     input_tokens: int = 0
     output_tokens: int = 0
     cached_tokens: int = 0

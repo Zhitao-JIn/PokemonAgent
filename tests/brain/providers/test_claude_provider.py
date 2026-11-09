@@ -7,7 +7,7 @@ from urllib.error import URLError
 from urllib.request import Request
 
 import pytest
-from _doubles.http import BlockingUrlopen, FakeUrlopen
+from _doubles.http import FakeUrlopen
 
 from pokemon_agent.brain.errors import EmptyCompletion, ProviderRejected, ToolTimeout
 from pokemon_agent.brain.providers import ClaudeProvider, QwenProvider, provider_for
@@ -220,8 +220,22 @@ def test_network_errors_are_timeouts(error: Exception, fake_urlopen: FakeUrlopen
 
 
 def test_blocked_request_hits_total_deadline(monkeypatch: pytest.MonkeyPatch) -> None:
-    fake = BlockingUrlopen()
-    monkeypatch.setattr("urllib.request.urlopen", fake)
+    class SlowResponse:
+        closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *args):
+            self.closed = True
+            return False
+
+        def read1(self, size):
+            time.sleep(0.06)
+            return b"{" * min(size, 1)
+
+    response = SlowResponse()
+    monkeypatch.setattr("urllib.request.urlopen", lambda req, timeout: response)
     provider = ClaudeProvider(temperature=0.0)
 
     started = time.monotonic()
@@ -229,7 +243,9 @@ def test_blocked_request_hits_total_deadline(monkeypatch: pytest.MonkeyPatch) ->
         with pytest.raises(ToolTimeout):
             provider.complete(LlmCompleteReq(prompt="hi"), timeout_s=0.1)
     finally:
-        fake.release.set()
+        pass
+
+    assert response.closed
 
     assert time.monotonic() - started < 2.0
 

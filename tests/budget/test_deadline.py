@@ -140,7 +140,11 @@ def test_provider_override_caps_socket_and_total_wait_without_an_extra_fifteen_s
         def __exit__(self, *args):
             return False
 
-        def read(self):
+        def read1(self, size):
+            del size
+            if observed.get("read"):
+                return b""
+            observed["read"] = True
             return json.dumps(
                 {
                     "choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}],
@@ -152,21 +156,8 @@ def test_provider_override_caps_socket_and_total_wait_without_an_extra_fifteen_s
         observed["socket"] = timeout
         return Response()
 
-    class Future:
-        def __init__(self, work):
-            self.work = work
-
-        def result(self, timeout):
-            observed["total"] = timeout
-            return self.work()
-
-    class Executor:
-        def submit(self, work):
-            return Future(work)
-
     monkeypatch.setenv("DEEPSEEK_API_KEY", "not-a-real-key")
     monkeypatch.setattr(module.urllib.request, "urlopen", urlopen)
-    monkeypatch.setattr(module, "_POST_POOL", Executor())
     clock = Clock()
     deadline = Deadline(40, 3, clock=clock)
     clock.advance(28)
@@ -177,27 +168,28 @@ def test_provider_override_caps_socket_and_total_wait_without_an_extra_fifteen_s
     else:
         provider.complete(LlmCompleteReq(prompt="json"))
 
-    assert observed == {"socket": 12, "total": 12}
+    assert observed == {"socket": 12, "read": True}
     assert provider.config()["request_timeout_s"] == "45"
 
 
 def test_a_transport_timeout_can_exhaust_the_run_before_retrying(monkeypatch):
     module = importlib.import_module("pokemon_agent.brain.providers")
     clock = Clock()
-    submitted = []
 
-    class Future:
-        def result(self, timeout):
-            clock.advance(timeout)
-            raise TimeoutError("scripted hanging request")
+    class Response:
+        def __enter__(self):
+            return self
 
-    class Executor:
-        def submit(self, work):
-            submitted.append(work)
-            return Future()
+        def __exit__(self, *args):
+            return False
+
+        def read1(self, size):
+            del size
+            clock.advance(45)
+            return b""
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", "not-a-real-key")
-    monkeypatch.setattr(module, "_POST_POOL", Executor())
+    monkeypatch.setattr(module.urllib.request, "urlopen", lambda req, timeout: Response())
     deadline = Deadline(43, 3, clock=clock)
     provider = BudgetProvider(DeepSeekProvider(temperature=0.0), deadline, 45, "plan")
     planner = Planner(
@@ -210,6 +202,5 @@ def test_a_transport_timeout_can_exhaust_the_run_before_retrying(monkeypatch):
     with pytest.raises(BudgetExhausted) as caught:
         planner.plan(plan_request())
 
-    assert len(submitted) == 1
     assert len(caught.value.calls) == 1
     assert deadline.remaining() == 0

@@ -236,7 +236,11 @@ def has_action(text: str) -> bool:
 def call(candidate: Candidate, provider: object, kind: str, index: int) -> Record:
     """调用一次，无重试；所有异常转为脱敏记录。"""
     result = Record(
-        name=candidate.name, kind=kind, index=index, cache_strategy=cache_strategy(candidate)
+        name=candidate.name,
+        kind=kind,
+        index=index,
+        timeout_s=candidate.timeout,
+        cache_strategy=cache_strategy(candidate),
     )
     started = time.monotonic()
     try:
@@ -621,6 +625,7 @@ def supplement_response(item: SupplementCandidate, provider: object, index: int)
         )
         return LlmCompleteResp(
             text=response.text,
+            timeout_s=response.timeout_s,
             prompt_tokens=response.input_tokens,
             completion_tokens=response.output_tokens,
             cached_tokens=response.cached_tokens,
@@ -640,6 +645,7 @@ def supplement_response(item: SupplementCandidate, provider: object, index: int)
     )
     return LlmCompleteResp(
         text=response.text,
+        timeout_s=response.timeout_s,
         prompt_tokens=response.input_tokens,
         completion_tokens=response.output_tokens,
         cached_tokens=response.cached_tokens,
@@ -650,7 +656,9 @@ def supplement_response(item: SupplementCandidate, provider: object, index: int)
 
 def supplement_call(item: SupplementCandidate, provider: object, index: int) -> SupplementRecord:
     """调用一次并记录完整可见 usage；缓存写入量未暴露时保留为 null。"""
-    result = SupplementRecord(name=item.name, kind=item.purpose, index=index)
+    result = SupplementRecord(
+        name=item.name, kind=item.purpose, index=index, timeout_s=item.timeout
+    )
     if item.purpose == "image":
         result.image_count = 1 if index <= 2 else 2
         result.old_floor = result.image_count * 100
@@ -689,6 +697,7 @@ def supplement2_call(item: SupplementCandidate, provider: object, index: int) ->
         name=item.name,
         kind=item.purpose,
         index=index,
+        timeout_s=item.timeout,
         cache_strategy="split_messages" if item.purpose == "split_image" else "single_message",
     )
     result.image_count = 1 if item.purpose == "split_image" or index <= 2 else 2

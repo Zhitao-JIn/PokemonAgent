@@ -51,7 +51,7 @@ class _RecordingProvider:
 
     def complete(self, req: LlmCompleteReq, *, timeout_s: float | None = None) -> LlmCompleteResp:
         self.prompts.append(req.prompt)
-        return LlmCompleteResp(text='{"action":"a"}')
+        return LlmCompleteResp(text='{"action":"a"}', timeout_s=45)
 
     def describe(
         self, req: VisionDescribeReq, *, timeout_s: float | None = None

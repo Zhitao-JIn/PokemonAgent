@@ -11,7 +11,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class LlmCompleteReq(BaseModel):
@@ -45,6 +45,7 @@ class LlmCompleteResp(BaseModel):
     """
 
     text: str
+    timeout_s: float = Field(gt=0)
     reasoning_content: str = ""
     """供应商返回的思考正文；仅 thinking 开启且该供应商提供此字段时非空。"""
     prompt_tokens: int = 0

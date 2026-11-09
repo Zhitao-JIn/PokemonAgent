@@ -43,6 +43,14 @@ class _FakeResponse:
 
     def __init__(self, text: str) -> None:
         self._text = text
+        self._read = False
+
+    def read1(self, size: int) -> bytes:
+        del size
+        if self._read:
+            return b""
+        self._read = True
+        return self._text.encode()
 
     def read(self) -> bytes:
         return self._text.encode()

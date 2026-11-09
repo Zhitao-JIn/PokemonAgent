@@ -22,8 +22,12 @@ class _FakeResponse:
     def __exit__(self, *exc: object) -> bool:
         return False
 
-    def read(self) -> bytes:
+    def read1(self, size: int) -> bytes:
+        del size
         reply = {"choices": [{"message": {"content": "{}"}, "finish_reason": "stop"}], "usage": {}}
+        if getattr(self, "read_once", False):
+            return b""
+        self.read_once = True
         return json.dumps(reply).encode()
 
 

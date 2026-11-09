@@ -57,7 +57,6 @@ import pathlib
 import time
 import urllib.error
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 
 from PIL import Image
 
@@ -74,13 +73,6 @@ from .errors import EmptyCompletion, ImageNotDelivered, ProviderRejected, ToolTi
 # 实测静默丢图时输入会塌到 30 上下（纯提示词的量），两者差着一个数量级，
 # 所以这个阈值取在哪都行，不需要精调。
 IMAGE_TOKEN_FLOOR = 100
-
-_POST_POOL = ThreadPoolExecutor(max_workers=8, thread_name_prefix="llm-post")
-"""`_post` 的单请求总时长硬闸共用的工作线程池（见 `_post` 内注释）。
-
-挂起的那个请求会变成孤儿线程留在池里（占一个 worker，直到它自己被网关
-吐回来或进程退出）——`max_workers=8` 按"远大于并发链路数"给：整张图同时
-只有一个节点在调模型，8 个挂起槽位足够撑完一整局。"""
 
 
 class _OpenAICompatibleBase:
@@ -239,12 +231,8 @@ class _OpenAICompatibleBase:
         - **单请求总时长超闸 → 同样 `ToolTimeout`**：慢滴网关被硬闸掐掉，
           也算"没调通"。
 
-        **为什么保留总时长硬闸**（0914 真机实测：过载网关把一个 16-token
-        请求拖了 900s 才返回空正文——`urlopen(timeout=…)` 是 socket 级单次
-        recv 计时，挡不住"连着但慢滴不发数据"的服务器。把调用挪进工作线程、
-        `result(timeout=…)` 封**总时长**：任何挂起在 deadline 处变成一次
-        `ToolTimeout`——最坏情况是干净地失败，不是卡死。deadline 取
-        timeout+15：正常完成（健康时实测 max 8.2s）不受影响，慢滴 60s 内被弃。
+        最坏总耗时为 `total_timeout + socket_timeout`：最后一次 `read1`
+        可能阻塞到 socket 超时，然后下一轮检查总截止时刻并关闭连接。
         """
         socket_timeout = self._timeout if timeout_s is None else timeout_s
         total_timeout = self._timeout + 15 if timeout_s is None else timeout_s
@@ -259,14 +247,22 @@ class _OpenAICompatibleBase:
             headers=headers,
         )
 
-        def _do_post() -> dict:
-            with urllib.request.urlopen(req, timeout=socket_timeout) as r:
-                return json.loads(r.read())
-
         try:
-            # **单请求总时长硬闸**（见 docstring）。挂起的请求变成孤儿线程留在
-            # `_POST_POOL` 里占一个 worker，直到它自己被网关吐回来或进程退出。
-            return _POST_POOL.submit(_do_post).result(timeout=total_timeout)
+            started_at = time.monotonic()
+            deadline = started_at + total_timeout
+            chunks: list[bytes] = []
+            with urllib.request.urlopen(req, timeout=socket_timeout) as response:
+                while True:
+                    if time.monotonic() > deadline:
+                        raise ToolTimeout(f"{type(self).__name__} 总时限超时（{total_timeout:g}s）")
+                    chunk = response.read1(65536)
+                    if not chunk:
+                        break
+                    chunks.append(chunk)
+            try:
+                return json.loads(b"".join(chunks))
+            except (json.JSONDecodeError, UnicodeDecodeError) as error:
+                raise ToolTimeout(f"{type(self).__name__} 响应不是合法 JSON") from error
         except urllib.error.HTTPError as e:
             error_body = e.read().decode("utf-8", "ignore")
             if e.code == 429:
@@ -278,7 +274,6 @@ class _OpenAICompatibleBase:
             # 5xx 是服务端抖动：一次即抛，重试与否归调用方。
             raise ToolTimeout(f"{type(self).__name__} HTTP {e.code}: {error_body}") from e
         except (urllib.error.URLError, TimeoutError, ConnectionError, OSError) as e:
-            # 网络层（含总时长闸的 TimeoutError）：一次即抛，重试与否归调用方。
             raise ToolTimeout(f"{type(self).__name__} 调用不通：{type(e).__name__}: {e}") from e
 
     def config(self) -> dict[str, str]:
@@ -420,6 +415,7 @@ class _MultimodalMixin:
         reasoning_content = message.get("reasoning_content") or "" if thinking else ""
         return LlmCompleteResp(
             text=text,
+            timeout_s=self._timeout if timeout_s is None else timeout_s,
             reasoning_content=str(reasoning_content),
             prompt_tokens=n_in,
             completion_tokens=n_out,
@@ -430,7 +426,7 @@ class _MultimodalMixin:
 
     def _send_multimodal(
         self, prompt: str, images: list[str], *, timeout_s: float | None = None
-    ) -> tuple[str, int, int, int, int, bool]:
+    ) -> tuple[str, int, int, int, int, bool, str]:
         """带图发一次：发送前处理（拼网格/落盘）→ 组多模态 content → POST → 解包。
 
         `describe()` 与 `complete()`（带图时）的**共同下半段**——"图怎么发"
@@ -460,9 +456,11 @@ class _MultimodalMixin:
         # 帧本身就是完整 data URI（0915 起唯一格式）——`image_url.url` 要的
         # 正是这个形状，**直接透传**，这里没有任何拼接。
         content.extend(self._image_part(image_b64) for image_b64 in images)
-        text, n_in, n_out, n_cached, n_reason, cut = self._unpack(
-            self._post(content, timeout_s=timeout_s)
-        )
+        response = self._post(content, timeout_s=timeout_s)
+        text, n_in, n_out, n_cached, n_reason, cut = self._unpack(response)
+        choices = response.get("choices") or [{}]
+        message = choices[0].get("message") or {}
+        reasoning_content = message.get("reasoning_content") or "" if self._thinking else ""
 
         # 这一行是整个感知链路最重要的一行：没有它，丢图会表现为"一切正常"。
         # 多图按张数等比放大阈值——`_floor` 本来就是"一张图真被处理时至少这么
@@ -473,7 +471,7 @@ class _MultimodalMixin:
         if n_in < floor:
             raise ImageNotDelivered(n_in, floor)
 
-        return text, n_in, n_out, n_cached, n_reason, cut
+        return text, n_in, n_out, n_cached, n_reason, cut, str(reasoning_content)
 
     def describe(
         self, req: VisionDescribeReq, *, timeout_s: float | None = None
@@ -500,12 +498,14 @@ class _MultimodalMixin:
         assert req.images, "describe() got no images"
         assert req.prompt, "describe() got an empty prompt"
 
-        text, n_in, n_out, n_cached, n_reason, cut = self._send_multimodal(
+        text, n_in, n_out, n_cached, n_reason, cut, reasoning_content = self._send_multimodal(
             req.prompt, list(req.images), timeout_s=timeout_s
         )
 
         return VisionDescribeResp(
             text=text,
+            reasoning_content=reasoning_content,
+            timeout_s=self._timeout if timeout_s is None else timeout_s,
             input_tokens=n_in,
             output_tokens=n_out,
             cached_tokens=n_cached,
@@ -1004,7 +1004,7 @@ class ExecutorBridgeProvider:
         text = self._exchange(
             "complete", req.prompt, self._thinking if req.thinking is None else req.thinking, []
         )
-        return LlmCompleteResp(text=text, truncated=False)
+        return LlmCompleteResp(text=text, truncated=False, timeout_s=self._timeout_s)
 
     def describe(
         self, req: VisionDescribeReq, *, timeout_s: float | None = None
@@ -1017,7 +1017,9 @@ class ExecutorBridgeProvider:
             if "image/png" not in header:
                 raise ValueError("执行方桥图片必须是 PNG data URI")
         text = self._exchange("describe", req.prompt, self._thinking, req.images)
-        return VisionDescribeResp(text=text, truncated=False)
+        return VisionDescribeResp(
+            text=text, truncated=False, timeout_s=self._timeout_s, reasoning_content=""
+        )
 
     def _exchange(
         self, request_type: str, prompt: str, thinking: bool | None, encoded_images: list[str]

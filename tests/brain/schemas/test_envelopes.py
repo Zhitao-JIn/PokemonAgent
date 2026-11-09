@@ -36,10 +36,10 @@ def test_the_package_exports_exactly_the_four_envelopes() -> None:
     ("build", "loc", "err_type"),
     [
         (lambda: LlmCompleteReq(), "prompt", "missing"),
-        (lambda: LlmCompleteResp(), "text", "missing"),
+        (lambda: LlmCompleteResp(), "timeout_s", "missing"),
         (lambda: VisionDescribeReq(prompt="q"), "images", "missing"),
         (lambda: VisionDescribeReq(images=["a"]), "prompt", "missing"),
-        (lambda: VisionDescribeResp(), "text", "missing"),
+        (lambda: VisionDescribeResp(), "timeout_s", "missing"),
     ],
     ids=["req-prompt", "resp-text", "vision-images", "vision-prompt", "vision-resp-text"],
 )
@@ -71,11 +71,11 @@ def test_the_thinking_flag_is_preserved_verbatim(thinking: bool | None) -> None:
     ("model", "token_fields"),
     [
         (
-            LlmCompleteResp(text="x"),
+            LlmCompleteResp(text="x", timeout_s=1),
             ("prompt_tokens", "completion_tokens", "cached_tokens", "reasoning_tokens"),
         ),
         (
-            VisionDescribeResp(text="x"),
+            VisionDescribeResp(text="x", timeout_s=1, reasoning_content=""),
             ("input_tokens", "output_tokens", "cached_tokens", "reasoning_tokens"),
         ),
     ],
@@ -91,7 +91,7 @@ def test_the_token_counters_default_to_zero(model: object, token_fields: tuple[s
 def test_the_llm_response_truncated_defaults_to_false() -> None:
     """`LlmCompleteResp.truncated` 缺省为 False——截断必须由 provider 显式给。"""
 
-    assert LlmCompleteResp(text="x").truncated is False
+    assert LlmCompleteResp(text="x", timeout_s=1).truncated is False
 
 
 @pytest.mark.parametrize(
@@ -145,9 +145,10 @@ def test_an_empty_prompt_is_accepted_at_the_envelope_layer() -> None:
     [
         (LlmCompleteReq(prompt="p"), {"prompt", "thinking"}),
         (
-            LlmCompleteResp(text="x"),
+            LlmCompleteResp(text="x", timeout_s=1),
             {
                 "text",
+                "timeout_s",
                 "reasoning_content",
                 "prompt_tokens",
                 "completion_tokens",
@@ -158,9 +159,11 @@ def test_an_empty_prompt_is_accepted_at_the_envelope_layer() -> None:
         ),
         (VisionDescribeReq(images=["a"], prompt="q"), {"images", "prompt"}),
         (
-            VisionDescribeResp(text="x"),
+            VisionDescribeResp(text="x", timeout_s=1, reasoning_content=""),
             {
                 "text",
+                "timeout_s",
+                "reasoning_content",
                 "input_tokens",
                 "output_tokens",
                 "cached_tokens",
@@ -190,10 +193,17 @@ def test_the_field_set_is_exactly_the_declared_shape(
             cached_tokens=3,
             reasoning_tokens=4,
             truncated=True,
+            timeout_s=1,
         ),
         VisionDescribeReq(images=["a", "b"], prompt="q"),
         VisionDescribeResp(
-            text="x", input_tokens=1, output_tokens=2, cached_tokens=3, reasoning_tokens=4
+            text="x",
+            timeout_s=1,
+            reasoning_content="",
+            input_tokens=1,
+            output_tokens=2,
+            cached_tokens=3,
+            reasoning_tokens=4,
         ),
     ],
     ids=["llm-req", "llm-resp", "vision-req", "vision-resp"],
