@@ -48,6 +48,7 @@ def test_decide_prompt_lists_script_entries() -> None:
             obs=_obs(TaskScene.WALK),
             space=space,
             memories=[],
+            budget_context=[],
         ),
     )
     assert "walk_to" in prompt

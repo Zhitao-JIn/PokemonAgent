@@ -10,7 +10,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Literal
 
-from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Decomposition, Goal, RunPlan
 from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
@@ -74,9 +74,3 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     allow_interrupt: bool = False
 
     ram_observations: list[RamObservation] = Field(default_factory=list, max_length=5)
-
-    @model_serializer(mode="wrap")
-    def serialize_incremental(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
-        """历史对象事件保留原信封形状；RAM 空窗口统一输出空列表。"""
-        data = handler(self)
-        return data

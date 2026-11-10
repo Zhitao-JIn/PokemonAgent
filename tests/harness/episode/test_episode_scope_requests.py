@@ -47,7 +47,7 @@ class _Decomposer:
         )
         return FromHarnessToBrainToolDecomposeResp(
             decomposition=Decomposition(why="测试规划依据", new_items=[task]),
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -60,7 +60,7 @@ class _Judger:
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if False else "continue"),
             why="继续",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -90,6 +90,11 @@ def _prior_episode() -> EpisodeMemory:
         first_frame="data:image/png;base64,PRIOR",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -108,6 +113,10 @@ def _state() -> EpisodeRunState:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     observation = FrameObservation(
         scene=TaskScene.WALK,

@@ -149,28 +149,25 @@ def run_render(self: RunRecord) -> str:
 def snapshot_facts(
     obs: ActRecord.Observation, *, include_terrain: bool = False
 ) -> ActRecord.Observation.Facts:
-    """优先从同帧原料投影；旧记忆缺少增量字段时保留其已有文本。"""
+    """从恒在的结构化字段重建可渲染事实。"""
     facts = obs.facts.model_copy()
     if not include_terrain:
         facts.walk_map = ""
     elif facts.cells and obs.place is not None:
-        facts.walk_map = terrain_render(facts.cells, obs.place) if facts.terrain_visible else ""
+        facts.walk_map = terrain_render(facts.cells, obs.place) if not facts.screen else ""
     if obs.place is not None:
         place = obs.place
         facts.where = _LABELS["location"].format(place.map_id, place.x, place.y)
-    if "neighbor_cells" in facts.model_fields_set:
-        cells = facts.neighbor_cells
-        facts.neighbors = (
-            _LABELS["neighbors"].format(cells["up"], cells["down"], cells["left"], cells["right"])
-            if cells
-            else ""
-        )
+    cells = facts.neighbor_cells
+    facts.neighbors = (
+        _LABELS["neighbors"].format(cells["up"], cells["down"], cells["left"], cells["right"])
+        if cells
+        else ""
+    )
     updates: dict[str, Any] = {}
-    if "option_grid" in facts.model_fields_set:
-        updates["option_layout"] = ""
-    if "option_annotations" in facts.model_fields_set:
-        updates["option_details"] = ""
-    if "battle_status" in facts.model_fields_set and facts.battle_status is None:
+    updates["option_layout"] = ""
+    updates["option_details"] = ""
+    if facts.battle_status is None:
         updates.update(
             {
                 prefix + "_" + name: ""

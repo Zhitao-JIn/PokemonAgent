@@ -99,7 +99,9 @@ class BlockedJudge:
     def judge(self, request):
         self.request = request
         return FromHarnessToBrainToolJudgeResp(
-            decision="blocked", why="通行资格缺失，需要上层调整", calls=[ModelCall(payload={})]
+            decision="blocked",
+            why="通行资格缺失，需要上层调整",
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -135,7 +137,7 @@ class EmptyDecomposer:
     def decompose(self, request):
         return FromHarnessToBrainToolDecomposeResp(
             decomposition=Decomposition(why="当前没有合法待办，需要判定员核对现场"),
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -158,7 +160,9 @@ def test_continue_after_empty_decomposition_stops_at_the_planning_budget(tmp_pat
     class ContinueJudge:
         def judge(self, request):
             return FromHarnessToBrainToolJudgeResp(
-                decision="continue", why="可以有限探索", calls=[ModelCall(payload={})]
+                decision="continue",
+                why="可以有限探索",
+                calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
             )
 
     fake = build_fake(tmp_path)

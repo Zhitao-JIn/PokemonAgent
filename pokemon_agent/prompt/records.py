@@ -47,7 +47,6 @@ class ActRecord(BaseModel):
             cursor_cell: tuple[int, int] | None = Field(default=None)
             option_annotations: list[str] = Field(default_factory=list)
             battle_status: BattleStatus | None = Field(default=None)
-            terrain_visible: bool = Field(default=False)
 
             @property
             def scene_value(self) -> str:
@@ -67,7 +66,6 @@ class ActRecord(BaseModel):
 
         step: int = Field()
         place: Place | None = Field(default=None)
-        status: str = Field(default="")
         scene: str = Field(default="")
         facts: Facts = Field(default_factory=Facts)
         done: bool = Field(default=False)

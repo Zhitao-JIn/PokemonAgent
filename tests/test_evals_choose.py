@@ -35,6 +35,7 @@ def case(case_id="hit", **updates):
         obs=FrameObservation(facts={"overlay": "none"}, step=0, scene="walk"),
         space=ActionSpace(names=["up", "down"], mask={"up": True, "down": True, "a": False}),
         memories=[],
+        budget_context=[],
     )
     return ChooseCase(
         **{

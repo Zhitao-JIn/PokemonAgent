@@ -561,6 +561,11 @@ class Reflector:
             episode_id=req.episode_id,
             outcome=req.outcome,
             observations=req.observations,
+            run_id="",
+            task_id="",
+            task_goal_id="",
+            before_frame=None,
+            after_frame=None,
         )
         return FromHarnessToBrainToolReflectResp(entry=entry)
 

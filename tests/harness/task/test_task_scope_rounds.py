@@ -30,7 +30,7 @@ class _Chooser:
         self, req: FromHarnessToBrainToolChooseOnceReq
     ) -> FromHarnessToBrainToolChooseOnceResp:
         return FromHarnessToBrainToolChooseOnceResp(
-            action=self.action, calls=[ModelCall(payload={})]
+            action=self.action, calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})]
         )
 
 

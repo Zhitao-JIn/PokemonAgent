@@ -28,6 +28,8 @@ def _task_memory(i: int) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        summary_source="llm",
     )
 
 
@@ -68,10 +70,14 @@ def test_build_prompt_still_renders_act_memories_via_sequence() -> None:
         episode_id="r1-ep1",
         step=0,
         action="up",
-        before={"step": 0, "status": "站立", "map_id": 12},
-        after={"step": 1, "status": "站立", "map_id": 12},
+        before={"step": 0, "scene": "walk", "map_id": 12},
+        after={"step": 1, "scene": "walk", "map_id": 12},
         observations=[],
         outcome=None,
+        task_id="",
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     )
     req = FromHarnessToBrainToolVerifyReq(entries=[act], goal="向北走一步")
     prompt = (

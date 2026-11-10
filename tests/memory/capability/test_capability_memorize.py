@@ -24,7 +24,7 @@ def _capability(tmp_path) -> MemoryCapability:
 
 def _act(step: int = 1, episode_id: str = _EP) -> dict:
     place = ActMemory.Observation.Place(map_id=12, x=13, y=8)
-    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, place=place)
+    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, place=place, scene="")
     return ActMemory(
         before=obs,
         action="up",
@@ -35,6 +35,9 @@ def _act(step: int = 1, episode_id: str = _EP) -> dict:
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
 
 
@@ -54,6 +57,8 @@ def _task(task_id: str = "t1", episode_id: str = _EP) -> dict:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -69,6 +74,12 @@ def _episode(episode_id: str = "r1-ep1", markdown: str = "", summary: str = "") 
         markdown=markdown,
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 

@@ -30,13 +30,21 @@ def _strict_data(layer: str) -> dict[str, object]:
         for entry in data["entries"]:
             entry["observations"] = []
             entry["outcome"] = None
+            entry["task_goal_id"] = "task-goal"
+            entry["run_id"] = "r"
+            entry["task_id"] = "t"
     elif layer == "summarize":
         for entry in data["entries"]:
             entry["facts"] = []
             entry["pointers"] = []
+            entry["task_goal_id"] = "task-goal"
+            entry["episode_goal_id"] = "episode-goal"
+            entry["summary_source"] = "llm"
     else:
         for entry in data["episode_memories"]:
             entry["pointers"] = []
+            entry["episode_goal_id"] = "episode-goal"
+            entry["summary_source"] = "llm"
     return data
 
 
@@ -89,6 +97,9 @@ def test_summary_accepts_semantically_reworded_keywords_for_each_layer(layer: st
     data.update(run_id="r", episode_id="e", task_goal_id="entry", run_goal="总目标")
     if layer == "summarize_task":
         for entry in data["entries"]:
+            entry["task_goal_id"] = "task-goal"
+            entry["run_id"] = "r"
+            entry["task_id"] = "t"
             entry["before_frame"] = entry["after_frame"] = None
             entry["before"]["facts"]["screen"] = "上楼梯"
         data["termination"] = "goal_done"
@@ -140,6 +151,9 @@ def test_non_string_index_key_uses_existing_retry() -> None:
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
+        entry["task_goal_id"] = "task-goal"
+        entry["run_id"] = "r"
+        entry["task_id"] = "t"
         entry["before_frame"] = entry["after_frame"] = None
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
     provider = ScriptedJudge(text_reply(reply([42])), text_reply(reply("合法改写")))
@@ -159,6 +173,9 @@ def test_non_string_index_fields_use_existing_retry(bad: dict[str, object]) -> N
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
+        entry["task_goal_id"] = "task-goal"
+        entry["run_id"] = "r"
+        entry["task_id"] = "t"
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "标牌"
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
@@ -186,6 +203,9 @@ def test_index_content_is_not_rejected_by_semantic_rules(
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination=termination)
     for entry in data["entries"]:
+        entry["task_goal_id"] = "task-goal"
+        entry["run_id"] = "r"
+        entry["task_id"] = "t"
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "标牌"
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
@@ -206,6 +226,9 @@ def test_missing_headline_defaults_without_retry() -> None:
     data = _strict_data("summarize_task")
     data.update(run_id="r", episode_id="e", task_goal_id="entry", termination="goal_done")
     for entry in data["entries"]:
+        entry["task_goal_id"] = "task-goal"
+        entry["run_id"] = "r"
+        entry["task_id"] = "t"
         entry["before_frame"] = entry["after_frame"] = None
         entry["before"]["facts"]["screen"] = "探索依据"
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)

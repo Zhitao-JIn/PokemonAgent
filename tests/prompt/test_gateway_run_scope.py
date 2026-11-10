@@ -25,6 +25,11 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
             first_frame="data:image/png;base64,SECRET",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            episode_goal_id="",
+            acts_used=0,
+            termination="",
+            reason="",
+            summary_source="llm",
         )
         for i in range(3)
     ]
@@ -38,6 +43,11 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         quality_rationale="q",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     observation = FrameObservation(
         step=3,

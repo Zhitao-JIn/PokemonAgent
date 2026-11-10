@@ -171,6 +171,7 @@ def test_missing_task_steps_still_use_the_existing_parse_retry():
         goal=Goal(goal="g", success_criteria="c"),
         observation=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         max_tasks=2,
+        budget_context=[],
     )
 
     with pytest.raises(MaxRetriesExceeded) as caught:

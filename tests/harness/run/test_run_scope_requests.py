@@ -35,7 +35,8 @@ class _Planner:
             goal="下一局目标", success_criteria="c", budget={"limit": 2, "unit": "tasks"}
         )
         return FromHarnessToBrainToolPlanOnceResp(
-            plan=RunPlan(why="测试规划依据", new_items=[goal]), calls=[ModelCall(payload={})]
+            plan=RunPlan(why="测试规划依据", new_items=[goal]),
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -48,7 +49,7 @@ class _Judger:
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if False else "continue"),
             why="继续",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -65,6 +66,11 @@ def _state() -> RunState:
             quality_rationale="q",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            episode_goal_id="",
+            acts_used=0,
+            termination="",
+            reason="",
+            summary_source="llm",
         )
         for i in range(3)
     ]
@@ -78,6 +84,11 @@ def _state() -> RunState:
         quality_rationale="q",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     context = PlanContext(
         working_set=details, background=[memory_node(background)], knowledge=["知识甲", "知识乙"]

@@ -18,7 +18,7 @@
 
 from __future__ import annotations
 
-import logging
+import json
 import re
 from pathlib import Path
 from typing import Any
@@ -26,6 +26,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from pokemon_agent.memory import EmbeddingProviderPort, LocalMemoryStore, RerankerProviderPort
+from pokemon_agent.memory.errors import MemoryRecordParseError
 from pokemon_agent.memory.retrieval import RRF_K
 from pokemon_agent.schemas.memory import (
     ActMemory,
@@ -105,27 +106,12 @@ class MemoryCapability:
             for kind, dirname in _KIND_DIRS.items()
         }
         self._step_max: dict[str, int] = {}
-        self._unparsable: dict[str, int] = {}
-
-    @property
-    def unparsable_counts(self) -> dict[str, int]:
-        """A snapshot of invalid persisted records skipped by readers."""
-        return dict(self._unparsable)
-
-    def _note_unparsable(self, kind: str, uuid_: str, exc: ValidationError) -> None:
-        self._unparsable[kind] = self._unparsable.get(kind, 0) + 1
-        errors = "; ".join(
-            f"{error['loc']}: {error['msg']}" for error in exc.errors(include_input=False)
-        )
-        logging.getLogger(__name__).warning(
-            "Skipping unparsable %s memory %s: %s", kind, uuid_, errors
-        )
 
     def index(self, scope: dict[str, str]) -> list[dict[str, Any]]:
         """Return direct children selected by one hierarchy key.
 
         Scope must contain exactly one supported non-empty key; violations raise
-        AssertionError. Unparsable persisted rows are counted, logged, and omitted.
+        AssertionError. Invalid persisted rows raise `MemoryRecordParseError` with kind and UUID.
         """
         allowed = {"campaign_id", "run_id", "episode_id", "task_id"}
         assert len(scope) == 1, "index scope must contain exactly one key"
@@ -142,7 +128,14 @@ class MemoryCapability:
         store = self._store(kind)
         store.refresh_changed()
         rows: list[tuple[tuple, str, dict[str, Any], str]] = []
-        for uuid_, _meta, payload, text in store.get_many(store.filter({key: value})):
+        for uuid_ in store.filter({key: value}):
+            try:
+                record = store.get(uuid_)
+            except (json.JSONDecodeError, UnicodeDecodeError, TypeError, AssertionError) as exc:
+                raise MemoryRecordParseError(kind, uuid_, str(exc)) from exc
+            if record is None:
+                continue
+            _meta, payload, text = record
             try:
                 if kind == "run":
                     memory = RunMemory(**payload, markdown=text)
@@ -228,8 +221,7 @@ class MemoryCapability:
                     )
                     order = (memory.step,)
             except ValidationError as exc:
-                self._note_unparsable(kind, uuid_, exc)
-                continue
+                raise MemoryRecordParseError(kind, uuid_, str(exc)) from exc
             rows.append((order, uuid_, row.model_dump(), text))
         rows.sort(key=lambda item: item[0])
         return [

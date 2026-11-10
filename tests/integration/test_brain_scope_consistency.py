@@ -59,6 +59,10 @@ def _seed_details(fake: FakeRun) -> None:
             last_frame=f"frame-{index * 2 + 1}",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            acts_used=0,
+            termination="",
+            reason="",
+            summary_source="llm",
         )
         for index in range(12)
     )
@@ -84,6 +88,9 @@ def _seed_details(fake: FakeRun) -> None:
                     facts=[],
                     pointers=[],
                     index={"headline": "", "keys": [], "evidence": []},
+                    termination="",
+                    reason="",
+                    summary_source="llm",
                 )
             )
 
@@ -113,6 +120,11 @@ def _seed_indexes(fake: FakeRun) -> None:
             quality_rationale="固定样例",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            campaign_id="default",
+            acts_used=0,
+            termination="",
+            reason="",
+            summary_source="llm",
         )
     )
     fake.memory.tasks.append(

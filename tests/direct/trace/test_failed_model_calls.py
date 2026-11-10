@@ -15,7 +15,13 @@ def test_rejected_call_without_a_result_preserves_the_model_and_error_events(
 ) -> None:
     trace = TraceTool.build(run_id="probe", trace_root=tmp_path)
     call = ModelCall(
-        payload={"ok": "false", "prompt": "verify this", "raw": ""},
+        payload={
+            "ok": "false",
+            "prompt": "verify this",
+            "raw": "",
+            "started_at": 0.0,
+            "ended_at": 0.0,
+        },
         error_kind="ProviderRejected",
         error="HTTP 402: Insufficient Balance",
     )
@@ -41,8 +47,12 @@ def test_verify_retry_keeps_error_schema_separate_from_the_returned_verdicts(
 ) -> None:
     trace = TraceTool.build(run_id="probe", trace_root=tmp_path)
     calls = [
-        ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="invalid JSON"),
-        ModelCall(payload={"ok": "true"}),
+        ModelCall(
+            payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+            error_kind="ParseFailure",
+            error="invalid JSON",
+        ),
+        ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0}),
     ]
     verdict = VerifyVerdict(index=0, positive=True, why="matches goal")
 
@@ -58,8 +68,8 @@ def test_verify_retry_keeps_error_schema_separate_from_the_returned_verdicts(
     events = [parse(event) for event in trace.read_events()]
     assert [event.kind for event in events] == [
         TraceKind.VERIFY_CALL,
-        TraceKind.CALL_FAILED,
         TraceKind.VERIFY_CALL,
+        TraceKind.CALL_FAILED,
     ]
-    assert events[1].content.reason == "invalid JSON"
-    assert events[2].content.verdicts == [verdict.model_dump()]
+    assert events[2].content.reason == "invalid JSON"
+    assert events[1].content.verdicts == [verdict.model_dump()]

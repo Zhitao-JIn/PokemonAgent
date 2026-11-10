@@ -11,6 +11,8 @@ def _episode(**changes: object) -> EpisodeMemory:
         episode_id="r1-ep2",
         run_id="r1",
         goal="走到门口并进去",
+        run_goal="",
+        episode_goal_id="episode-goal",
         termination="goal_done",
         steps=3,
         acts_used=17,
@@ -19,6 +21,8 @@ def _episode(**changes: object) -> EpisodeMemory:
         quality_rationale="示例",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
     values.update(changes)
     return EpisodeMemory.model_validate(values)
@@ -30,6 +34,7 @@ def _task(**changes: object) -> TaskMemory:
         run_id="r1",
         episode_id="r1-ep2",
         goal="走到门口",
+        task_goal_id="task-goal",
         termination="goal_done",
         steps_used=5,
         total_acts=0,
@@ -39,6 +44,8 @@ def _task(**changes: object) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
     values.update(changes)
     return TaskMemory.model_validate(values)
@@ -50,12 +57,16 @@ def _run(**changes: object) -> RunMemory:
         run_goal="通关第一个道馆",
         episodes=3,
         succeeded=2,
+        campaign_id="default",
+        acts_used=0,
         termination="goal_done",
         summary="三局里两局成功。第三局卡在迷宫。",
         quality_score=0.5,
         quality_rationale="示例",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
     values.update(changes)
     return RunMemory.model_validate(values)

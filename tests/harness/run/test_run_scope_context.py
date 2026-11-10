@@ -70,6 +70,10 @@ def _episode(run: str, episode: str) -> EpisodeMemory:
         quality_rationale="q",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -85,6 +89,11 @@ def _run(run: str, goal: str) -> RunMemory:
         markdown="复盘正文",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 

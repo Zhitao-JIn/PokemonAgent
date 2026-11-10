@@ -129,6 +129,12 @@ def test_l1_background_uses_goal_identity_instead_of_goal_text() -> None:
         quality_rationale="test",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     changed = case.model_copy(
         update={"request": case.request.model_copy(update={"episode_background": [foreign]})}

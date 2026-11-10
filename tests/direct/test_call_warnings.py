@@ -36,6 +36,11 @@ def _episode_memory() -> EpisodeMemory:
         last_frame="frame-new",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -55,6 +60,10 @@ def _task_memory() -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -101,6 +110,7 @@ def test_image_cap_and_timeout_clamp_are_added_to_supported_call_ledgers() -> No
             observation=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
             task_memories=[task_memory],
             max_tasks=1,
+            budget_context=[],
         )
     )
     judge_response = Judger(
@@ -180,7 +190,17 @@ class _InteractBrain:
     def choose(self, **_kwargs: object) -> ChooseResult:
         return ChooseResult(
             action=Action(sequence=[ActionSegment(name="a", times=3)]),
-            calls=[BrainModelCall(payload={"ok": "true", "prompt": "choose", "timeout_s": "60"})],
+            calls=[
+                BrainModelCall(
+                    payload={
+                        "ok": "true",
+                        "prompt": "choose",
+                        "timeout_s": "60",
+                        "started_at": 0.0,
+                        "ended_at": 0.0,
+                    }
+                )
+            ],
         )
 
 
@@ -196,6 +216,7 @@ def test_interact_times_clamp_is_written_on_the_final_call() -> None:
             obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
             space=ActionSpace(names=["a"]),
             memories=[],
+            budget_context=[],
         )
     )
 

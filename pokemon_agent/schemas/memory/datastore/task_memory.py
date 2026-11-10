@@ -43,16 +43,15 @@ class TaskMemory(BaseModel):
     # —— 来源章（harness 盖的，取自 TaskState）——
     run_id: str = Field(description="所属 run 的标识")
     episode_id: str = Field(description="所属 episode 的标识")
-    task_goal_id: str = Field(default="", description="所属 task 目标的 id")
+    task_goal_id: str = Field(description="所属 task 目标的 id")
     task_id: str = Field(description="本 task 的标识")
     goal: str = Field(description="本 task 的目标")
     termination: str = Field(
-        default="",
-        description="终止类别：goal_done / world_ended / stalled / budget_exhausted / interrupted",
+        description="终止类别：goal_done / world_ended / stalled / budget_exhausted / interrupted"
     )
-    reason: str = Field(default="", description="task_done 里 LLM 写的结论说明")
+    reason: str = Field(description="task_done 里 LLM 写的结论说明")
     summary_source: Literal["llm", "mechanical", "fallback_empty"] = Field(
-        default="llm", description="本 task 摘要的生成来源"
+        description="本 task 摘要的生成来源"
     )
     steps_used: int = Field(ge=0, description="本 task 消耗的键数")
     total_acts: int = Field(

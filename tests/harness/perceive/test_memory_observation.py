@@ -193,6 +193,7 @@ def test_scene_and_takeover_survive_json_round_trip(carrier: str) -> None:
             goal=Goal(goal="g", success_criteria="c"),
             observation=obs,
             max_tasks=2,
+            budget_context=[],
         )
         restored = FromHarnessToBrainToolDecomposeReq.model_validate_json(
             value.model_dump_json()
@@ -250,6 +251,7 @@ def test_episode_prompt_keeps_existing_sections_after_memory_sense(tmp_path: Pat
         goal=Goal(goal="填写名字", success_criteria="名字为 RED"),
         observation=obs,
         max_tasks=2,
+        budget_context=[],
     )
 
     prompt = build_prompt(req)

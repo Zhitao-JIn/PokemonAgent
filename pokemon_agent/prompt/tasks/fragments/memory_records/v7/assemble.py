@@ -21,7 +21,7 @@ _LABELS = json.loads(
     .split("<!-- labels -->\n", 1)[1]
 )
 _EXTRA_ORDER = ("my_name", "my_level", "my_hp", "foe_name", "foe_level", "foe_hp")
-_HELPER_HASH = "5e9b8fb05b34593ec445d31919b236c4b046327a5a90f7ddbf40170aeaac5507"
+_HELPER_HASH = "569054646c6f8530b278ebd6533261bc4ee9226297ffdb7aaa0691ce5c896bca"
 _HELPER_PATH = Path(__file__).with_name("render_helpers.py")
 if sha256(_HELPER_PATH.read_bytes().replace(b"\r\n", b"\n")).hexdigest() != _HELPER_HASH:
     raise ValueError("memory_records v7 helper hash mismatch")
@@ -165,9 +165,7 @@ def observation_render(
     `history` 为真时按叠层对话谓词改写这一帧的菜单字段；当前帧（`history=False`）
     与旧版逐字相同。
     """
-    body = facts_render(self.facts, indent, under=history and menu_under_dialog(self))
-    text = body if body else _LABELS["L014"].format(indent, self.status) if self.status else ""
-    return text
+    return facts_render(self.facts, indent, under=history and menu_under_dialog(self))
 
 
 def _outcome_text(entry: ActRecord, block: dict[str, Any]) -> str:

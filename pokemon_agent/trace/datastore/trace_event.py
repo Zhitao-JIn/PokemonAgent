@@ -10,8 +10,8 @@
 - ~~`TRACE_SCHEMA_VERSION`~~ → **0914 删除**（封套改造）：它此前是落盘格式版本号，
   但**全 run 恒 `5`、零读方**，而且两份同值副本（这里 + `schemas/harness/domain/
   trace_event.py`）要人工同步。删掉它不会让"老数据被静默读错"——形状变到这个
-  程度，旧 json 缺 `uuid`/`kind`/`meta`/`content`，解析时**当场失败**
-  （`store._scan_events` 跳过残文件），不再是"少一个字段就当它空的"。
+  程度，旧 json 缺 `uuid`/`kind`/`meta`/`content` 时会被当前 `_Event` 拒绝，
+  读取方收到带文件路径的具名解析异常。
 
 **`EventType` 与 `TraceKind` 不是同一个概念，别合并**：`TraceKind` 是 harness
 声明"我记哪一笔账"（各节点各自声明），住 `schemas/harness/domain/`；

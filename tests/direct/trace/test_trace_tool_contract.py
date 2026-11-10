@@ -66,9 +66,17 @@ def test_call_kind_is_the_account_name_and_a_failed_attempt_is_its_own_event(
             meta={"source": "think_action", "episode_id": "ep-1", "task_id": "ep-1", "step": 1},
             kind=TraceKind.CHOOSE_CALL,
             calls=[
-                ModelCall(payload={"raw": "{}", "ok": "true", "prompt": "…"}),
                 ModelCall(
-                    payload={"ok": "false", "prompt": "…"},
+                    payload={
+                        "raw": "{}",
+                        "ok": "true",
+                        "prompt": "…",
+                        "started_at": 0.0,
+                        "ended_at": 0.0,
+                    }
+                ),
+                ModelCall(
+                    payload={"ok": "false", "prompt": "…", "started_at": 0.0, "ended_at": 0.0},
                     error_kind="ParseFailure",
                     error="Expecting ',' delimiter",
                 ),

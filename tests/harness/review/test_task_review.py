@@ -69,7 +69,7 @@ class Judger:
                 "achieved" if self.done else "interrupted" if self.interrupted else "continue"
             ),
             why="门口",
-            calls=[ModelCall()],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -82,7 +82,8 @@ class Chooser:
     ) -> FromHarnessToBrainToolChooseOnceResp:
         self.requests.append(req)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]), calls=[ModelCall()]
+            action=Action(sequence=[ActionSegment(name="up")]),
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -94,12 +95,14 @@ def _state() -> TaskState:
             episode_id="ep1",
             step=i,
             action="up",
-            before=ActMemory.Observation(facts={"overlay": "none"}, step=i),
-            after=ActMemory.Observation(facts={"overlay": "none"}, step=i + 1),
+            before=ActMemory.Observation(facts={"overlay": "none"}, step=i, scene=""),
+            after=ActMemory.Observation(facts={"overlay": "none"}, step=i + 1, scene=""),
             before_frame="data:image/png;base64,A",
             after_frame="data:image/png;base64,B" if i == 1 else None,
             observations=[],
             outcome=None,
+            task_goal_id="",
+            run_id="",
         )
         for i in (1, 2)
     ]
@@ -126,6 +129,10 @@ def _state() -> TaskState:
                         facts=[],
                         pointers=[],
                         index={"headline": "", "keys": [], "evidence": []},
+                        task_goal_id="",
+                        termination="",
+                        reason="",
+                        summary_source="llm",
                     )
                 )
             ],

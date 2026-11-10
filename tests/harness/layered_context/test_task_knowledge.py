@@ -76,7 +76,8 @@ class _RecordingChooser:
     def choose(self, req) -> FromHarnessToBrainToolChooseOnceResp:
         self.requests.append(req)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]), calls=[ModelCall(payload={})]
+            action=Action(sequence=[ActionSegment(name="up")]),
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 

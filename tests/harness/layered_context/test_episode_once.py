@@ -95,6 +95,8 @@ def _task_memory(task_id: str, total_acts: int, termination: str = "goal_done") 
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
 
 

@@ -58,7 +58,10 @@ class _Planner:
         return type(
             "Resp",
             (),
-            {"plan": RunPlan(why="替身不新增目标"), "calls": [ModelCall(payload={})]},
+            {
+                "plan": RunPlan(why="替身不新增目标"),
+                "calls": [ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
+            },
         )()
 
 
@@ -73,7 +76,7 @@ class _Judger:
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if self.asked == self._done_on else "continue"),
             why="桩",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 

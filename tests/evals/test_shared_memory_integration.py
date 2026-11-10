@@ -19,9 +19,14 @@ def test_shared_service_isolates_writes_and_rejects_missing_identity(monkeypatch
     monkeypatch.delenv("MCP_MEMORY_SERVER_URL", raising=False)
     payload = {
         "run_id": "same-run",
+        "campaign_id": "default",
         "run_goal": "goal",
         "episodes": 0,
         "succeeded": 0,
+        "acts_used": 0,
+        "termination": "",
+        "reason": "",
+        "summary_source": "fallback_empty",
         "summary": "",
         "quality_score": 0.0,
         "quality_rationale": "",

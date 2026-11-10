@@ -1,15 +1,7 @@
-"""实时输入仅带结构化字段；添加旧投影不会改变任何模型输入字节。"""
+"""实时输入仅带结构化字段。"""
 
-import copy
-
-import pytest
-
-from pokemon_agent.direct.brain_tool import decide_prompt_params
-from pokemon_agent.prompt import DecomposeParams, JudgeParams, PromptGateway, VerifyParams
-from pokemon_agent.schemas.harness import (
-    FromHarnessToBrainToolChooseOnceReq,
-    FromHarnessToBrainToolDecomposeReq,
-)
+from pokemon_agent.prompt import DecomposeParams, PromptGateway
+from pokemon_agent.schemas.harness import FromHarnessToBrainToolDecomposeReq
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import (
     TERRAIN_MEANING,
@@ -32,7 +24,6 @@ def observation() -> FrameObservation:
             map_id=12,
             neighbor_cells={"up": "#", "down": ".", "left": "G", "right": "N"},
             cells=["##########"] * 9,
-            terrain_visible=True,
             options=["YES", "NO"],
             option_grid=[["YES"], ["NO"]],
             cursor_cell=(1, 0),
@@ -40,74 +31,6 @@ def observation() -> FrameObservation:
             battle_status=None,
         ),
     )
-
-
-@pytest.mark.parametrize("task", ["decompose", "judge_success", "decide_action", "verify"])
-def test_structured_live_input_and_added_legacy_projections_are_byte_equal(task: str) -> None:
-    obs = observation()
-    raw = obs.model_dump(mode="json")
-    legacy = copy.deepcopy(raw)
-    legacy["status"] = "old status must be ignored"
-    legacy["facts"].update(
-        where="stale",
-        neighbors="stale",
-        walk_map="stale",
-        option_layout="stale",
-        option_details="stale",
-        my_hp="stale",
-        foe_hp="stale",
-    )
-    gateway = PromptGateway(None)
-
-    def render(value: dict) -> bytes:
-        if task == "decompose":
-            params = DecomposeParams.model_validate(
-                {
-                    "goal": {"goal": "g", "success_criteria": "c"},
-                    "observation": value,
-                    "max_tasks": 1,
-                    "terrain_meanings": TERRAIN_MEANING,
-                }
-            )
-        elif task == "judge_success":
-            params = JudgeParams.model_validate(
-                {
-                    "layer": "task",
-                    "goal": {"goal": "g", "success_criteria": "c"},
-                    "observation": value,
-                }
-            )
-        elif task == "decide_action":
-            req = FromHarnessToBrainToolChooseOnceReq.model_validate(
-                {
-                    "goals": [{"goal": "g", "success_criteria": "c"}],
-                    "obs": raw,
-                    "space": {"names": ["a"]},
-                    "memories": [],
-                }
-            )
-            base = decide_prompt_params(req)
-            params = type(base).model_validate(
-                {**base.model_dump(mode="json"), "observation": value}
-            )
-        else:
-            params = VerifyParams.model_validate(
-                {
-                    "goal": "g",
-                    "entries": [
-                        {
-                            "before": value,
-                            "after": value,
-                            "action": "a",
-                            "step": 0,
-                            "episode_id": "e",
-                        }
-                    ],
-                }
-            )
-        return gateway.render(task, params).text.encode("utf-8")
-
-    assert render(raw) == render(legacy)
 
 
 def test_real_decomposition_entry_accepts_observation_without_status() -> None:
@@ -124,7 +47,7 @@ def test_real_decomposition_entry_accepts_observation_without_status() -> None:
     )
 
     assert "status" not in req.observation.model_dump()
-    assert params.observation.status == ""
+    assert "status" not in params.observation.model_dump()
     text = PromptGateway(None).render("decompose", params).text
     assert "- overlay: choice" in text
     assert "YES" in text and "NO" in text

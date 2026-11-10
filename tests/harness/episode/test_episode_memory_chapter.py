@@ -75,7 +75,9 @@ class _Judger:
 
     def judge(self, req):
         return FromHarnessToBrainToolJudgeResp(
-            decision=("achieved" if False else "continue"), why="桩", calls=[ModelCall(payload={})]
+            decision=("achieved" if False else "continue"),
+            why="桩",
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -154,7 +156,7 @@ def _leave(deps: SimpleNamespace) -> None:
     )
 
 
-def test_legacy_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) -> None:
+def test_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) -> None:
     deps = _deps(memory)
 
     _leave(deps)
@@ -163,7 +165,7 @@ def test_legacy_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) ->
     assert len(stored) == 1, "一局一条"
     chapter = stored[0]
     assert chapter.markdown == "" and chapter.summary == ""
-    assert chapter.summary_source == "llm"
+    assert chapter.summary_source == "fallback_empty"
     assert chapter.episode_id == "r1-ep1" and chapter.run_id == "r1"
     assert chapter.goal == "目标 g1"
     assert chapter.success is False and chapter.steps == 0
@@ -188,6 +190,10 @@ def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: Memo
             facts=[],
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            task_goal_id="",
+            termination="",
+            reason="",
+            summary_source="llm",
         )
         for task_id, steps in (("t1", 2), ("t2", 3))
     ]
@@ -206,7 +212,7 @@ def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: Memo
     assert chapter.pointers == ["t1", "t2"]
     assert chapter.steps == 2
     assert chapter.acts_used == 5
-    assert chapter.summary_source == "llm"
+    assert chapter.summary_source == "fallback_empty"
     assert chapter.quality_score == 0
     assert chapter.summary == ""
 
@@ -229,6 +235,9 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        reason="",
+        summary_source="llm",
     )
     memory.memorize(
         FromHarnessToMemoryToolMemorizeReq(
@@ -237,7 +246,10 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
     )
     deps = _deps(memory)
     error = MaxRetriesExceeded(
-        1, "bad summary", [ModelCall(payload={})], source="summarize_episode"
+        1,
+        "bad summary",
+        [ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
+        source="summarize_episode",
     )
 
     class FailingSummarizer:
@@ -309,6 +321,12 @@ def test_an_episode_that_already_has_a_memory_is_left_alone(memory: MemoryTool) 
                         markdown="# 本局复盘\n\n撞了三次墙",
                         pointers=[],
                         index={"headline": "", "keys": [], "evidence": []},
+                        run_goal="",
+                        episode_goal_id="",
+                        acts_used=0,
+                        termination="",
+                        reason="",
+                        summary_source="llm",
                     ).model_dump(),
                 )
             ]
@@ -349,6 +367,12 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
         quality_rationale="本局没有产出可蒸馏的正文",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
     text = record_text(chapter)
@@ -376,6 +400,12 @@ def test_store_refuses_a_body_that_is_only_half_there(memory: MemoryTool) -> Non
         quality_rationale="桩",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
     with pytest.raises(AssertionError, match="同真同假"):

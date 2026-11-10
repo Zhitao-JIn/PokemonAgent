@@ -64,8 +64,12 @@ def memory() -> ActMemory:
             "step": 0,
             "episode_id": "ep",
             "task_id": "t",
+            "task_goal_id": "tg",
+            "run_id": "r",
             "action": "script:advance_dialog()",
             "observations": observations,
+            "before_frame": None,
+            "after_frame": None,
             "outcome": {
                 "content": [
                     {
@@ -88,6 +92,7 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
         space=ActionSpace(names=["a"]),
         memories=[entry],
         last_outcome=entry.outcome,
+        budget_context=[],
     )
 
     params = decide_prompt_params(request)
@@ -173,6 +178,7 @@ def test_navigation_outcome_drops_per_key_observations_from_memory_material() ->
         space=ActionSpace(names=["a"]),
         memories=[entry],
         last_outcome=entry.outcome,
+        budget_context=[],
     )
 
     text = PromptGateway(None).render("decide_action", decide_prompt_params(request)).text
@@ -198,6 +204,7 @@ def test_long_script_observations_are_not_truncated_in_memory_material() -> None
         space=ActionSpace(names=["a"]),
         memories=[entry],
         last_outcome=entry.outcome,
+        budget_context=[],
     )
 
     params = decide_prompt_params(request)

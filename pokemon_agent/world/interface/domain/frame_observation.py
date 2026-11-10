@@ -6,9 +6,7 @@
 
 from __future__ import annotations
 
-from typing import Any
-
-from pydantic import Field, SerializerFunctionWrapHandler, computed_field, model_serializer
+from pydantic import Field, computed_field
 
 from .observation import Observation
 from .takeover_view import TakeoverView
@@ -48,24 +46,6 @@ class FrameObservation(Observation):
         if lines and len(named) == 1 and lines[0] == named[0]:
             return named[0]
         return None
-
-    @model_serializer(mode="wrap")
-    def serialize_incremental(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        """历史观测没有结构化增量时保留原信封。"""
-        data = handler(self)
-        if not self.facts.model_fields_set.intersection(
-            (
-                "neighbor_cells",
-                "cells",
-                "option_grid",
-                "cursor_cell",
-                "option_annotations",
-                "battle_status",
-                "terrain_visible",
-            )
-        ):
-            data.pop("observation_flags", None)
-        return data
 
     @computed_field
     @property

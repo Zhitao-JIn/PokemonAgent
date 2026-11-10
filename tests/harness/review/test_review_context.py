@@ -42,6 +42,12 @@ def _episode(identifier: str, first: str | None, last: str | None) -> EpisodeMem
         last_frame=last,
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -61,6 +67,10 @@ def _task(identifier: str, first: str | None, last: str | None) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -93,6 +103,11 @@ def _brain_input(kind: str) -> BrainInput:
                         quality_rationale="q",
                         pointers=[],
                         index={"headline": "", "keys": [], "evidence": []},
+                        campaign_id="default",
+                        acts_used=0,
+                        termination="",
+                        reason="",
+                        summary_source="llm",
                     )
                 )
             ],
@@ -105,6 +120,7 @@ def _brain_input(kind: str) -> BrainInput:
             task_table=[PlanEntry(goal=table_task, round=1)],
             episode_background=[memory_node(_episode("older", FRAME_B, FRAME_C))],
             max_tasks=2,
+            budget_context=[],
         )
     return FromHarnessToBrainToolJudgeReq(
         layer="run" if kind == "judge_run" else "episode",
@@ -255,6 +271,11 @@ def test_reviewer_index_lines_are_byte_equal_to_the_memory_methods(
             quality_rationale="示例",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            campaign_id="default",
+            acts_used=0,
+            termination="",
+            reason="",
+            summary_source="llm",
         ),
     ]
     memories = [

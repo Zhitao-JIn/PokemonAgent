@@ -118,7 +118,6 @@ class RunSummaryFallbackContent(_Content):
 
 
 class SenseFrameContent(_Content):
-    status: str | None = None
     facts: Facts
     done: bool
     perceived: bool | None = None

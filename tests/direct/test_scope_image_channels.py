@@ -112,6 +112,11 @@ def _episode(first: str | None, last: str | None, number: int = 0) -> EpisodeMem
         last_frame=last,
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -131,6 +136,10 @@ def _task(first: str | None, last: str | None, number: int = 0) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -156,6 +165,7 @@ def _invoke(
                 ),
                 task_memories=tasks,
                 max_tasks=1,
+                budget_context=[],
             )
         )
     else:

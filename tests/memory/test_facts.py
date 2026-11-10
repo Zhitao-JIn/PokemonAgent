@@ -39,6 +39,10 @@ def test_fact_coordinates_separate_episode_step_from_script_substep() -> None:
         task_id="task-1",
         observations=[_step(1, "dialog", "你好"), _step(2, "dialog", "你好\n欢迎")],
         outcome=None,
+        task_goal_id="",
+        run_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
     facts = task_facts([entry], "task-1", "episode-1")
@@ -62,6 +66,10 @@ def test_key_action_boundary_fact_uses_substep_zero() -> None:
         task_id="task-1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        run_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
     facts = task_facts([entry], "task-1", "episode-1")

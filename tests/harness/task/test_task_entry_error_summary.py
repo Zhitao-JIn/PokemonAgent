@@ -40,14 +40,18 @@ def _task_input() -> TaskInput:
 
 def _act() -> ActMemory:
     return ActMemory(
-        before=ActMemory.Observation(facts={"overlay": "none"}, step=10),
+        before=ActMemory.Observation(facts={"overlay": "none"}, step=10, scene=""),
         action="up",
-        after=ActMemory.Observation(facts={"overlay": "none"}, step=11),
+        after=ActMemory.Observation(facts={"overlay": "none"}, step=11, scene=""),
         step=10,
         episode_id="e1",
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        run_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
 
@@ -67,6 +71,8 @@ def _background_memory() -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "先前任务", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -85,7 +91,9 @@ class _RecordingJudger:
     def judge(self, req: FromHarnessToBrainToolJudgeReq) -> FromHarnessToBrainToolJudgeResp:
         self.requests.append(req)
         return FromHarnessToBrainToolJudgeResp(
-            decision="continue", why="还需继续", calls=[ModelCall(payload={})]
+            decision="continue",
+            why="还需继续",
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 

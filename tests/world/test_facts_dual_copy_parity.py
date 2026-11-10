@@ -18,7 +18,6 @@ def live_facts() -> Facts:
         option_grid=[["YES"], ["NO"]],
         cursor_cell=(1, 0),
         option_annotations=["", "×2"],
-        terrain_visible=True,
     )
 
 
@@ -40,16 +39,6 @@ def test_snapshot_preserves_structured_data_byte_for_byte() -> None:
 
 def test_facts_serialization_does_not_include_scene() -> None:
     assert "scene" not in live_facts().model_dump(mode="json")
-
-
-def test_unknown_frozen_keys_survive_in_both_copies() -> None:
-    data = {"where": "old position", "neighbors": "old neighbors", "walk_map": "old map"}
-
-    real, snapshot = Facts.model_validate(data), SnapFacts.model_validate(data)
-
-    assert real.model_extra == snapshot.model_extra == data
-    assert not set(data) & Facts.model_fields.keys()
-    assert not set(data) & SnapFacts.model_fields.keys()
 
 
 def test_snapshot_preserves_combatant_status_as_structured_data() -> None:
@@ -74,21 +63,3 @@ def test_live_snapshot_contains_no_retired_text_keys() -> None:
         not {"where", "neighbors", "walk_map", "option_layout", "option_details"}
         & snapshot.facts.model_dump().keys()
     )
-
-
-def test_legacy_facts_dump_does_not_invent_incremental_fields() -> None:
-    fields = {"overlay": "none", "where": "old position"}
-    real, snapshot = Facts.model_validate(fields), SnapFacts.model_validate(fields)
-
-    for name in (
-        "neighbor_cells",
-        "cells",
-        "option_grid",
-        "cursor_cell",
-        "option_annotations",
-        "battle_status",
-        "terrain_visible",
-    ):
-        assert name not in real.model_dump(mode="json")
-        assert name not in snapshot.model_dump(mode="json")
-    assert real.model_extra["where"] == snapshot.model_extra["where"] == "old position"

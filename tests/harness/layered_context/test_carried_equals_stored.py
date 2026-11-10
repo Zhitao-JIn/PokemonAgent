@@ -48,6 +48,8 @@ def _act(step: int) -> ActMemory:
         task_goal_id="g1",
         observations=[],
         outcome=None,
+        before_frame=None,
+        after_frame=None,
     )
 
 
@@ -69,6 +71,7 @@ def _task(task_id: str, total_acts: int) -> TaskMemory:
         pointers=[f"{total_acts}-{total_acts + 2}"],
         index={"headline": "向东出城", "keys": ["east"], "evidence": []},
         markdown="# 向东\n\n到了 1 号道路。",
+        summary_source="llm",
     )
 
 
@@ -89,6 +92,7 @@ def _episode() -> EpisodeMemory:
         pointers=["t1", "t2"],
         index={"headline": "出城", "keys": ["east"], "evidence": []},
         markdown="# 本局\n\n走出常青市。",
+        summary_source="llm",
     )
 
 

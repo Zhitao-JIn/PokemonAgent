@@ -1,11 +1,11 @@
-"""世界的结构化观测事实；模型文字由prompt模块生成，冻结旧键由extra保留。"""
+"""世界的结构化观测事实；模型文字由prompt模块生成。"""
 
 from __future__ import annotations
 
 from enum import StrEnum
 from typing import Any, ClassVar
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, ConfigDict, Field
 
 from .battle_status import BattleStatus
 
@@ -18,7 +18,7 @@ from .battle_status import BattleStatus
 
 
 class Facts(BaseModel):
-    """叠加层与原始观测字段。extra仅保留冻结输入和额外事实，不生产旧文本投影。"""
+    """叠加层与原始观测字段。"""
 
     model_config = ConfigDict(extra="allow")
 
@@ -96,24 +96,6 @@ class Facts(BaseModel):
     cursor_cell: tuple[int, int] | None = Field(default=None, description="光标所在行列，零起点")
     option_annotations: list[str] = Field(default_factory=list, description="逐选项附注原文")
     battle_status: BattleStatus | None = Field(default=None, description="战斗双方原始状态框")
-    terrain_visible: bool = Field(default=False, description="旧投影是否显示地形图")
-
-    @model_serializer(mode="wrap")
-    def serialize_incremental(self, handler: SerializerFunctionWrapHandler) -> dict[str, Any]:
-        """旧快照未提供的增量字段不进入其序列化结果。"""
-        data = handler(self)
-        for name in (
-            "neighbor_cells",
-            "cells",
-            "option_grid",
-            "cursor_cell",
-            "option_annotations",
-            "battle_status",
-            "terrain_visible",
-        ):
-            if name not in self.model_fields_set:
-                data.pop(name, None)
-        return data
 
     @property
     def overlay_value(self) -> str:

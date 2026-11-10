@@ -26,6 +26,9 @@ def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> Non
         quality_rationale="test",
         pointers=["stale-pointer"],
         index={"headline": "run", "keys": [], "evidence": []},
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     )
     episodes = [
         EpisodeMemory(
@@ -41,6 +44,10 @@ def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> Non
             quality_rationale="test",
             pointers=["stale-pointer"],
             index={"headline": episode_id, "keys": [], "evidence": []},
+            run_goal="",
+            episode_goal_id="",
+            reason="",
+            summary_source="llm",
         )
         for episode_id in ("e1", "e2")
     ]
@@ -59,10 +66,13 @@ def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> Non
             facts=[],
             pointers=["stale-pointer"],
             index={"headline": task_id, "keys": [], "evidence": []},
+            task_goal_id="",
+            reason="",
+            summary_source="llm",
         )
         for task_id in ("t1", "t2")
     ]
-    observation = ActMemory.Observation(step=9)
+    observation = ActMemory.Observation(step=9, scene="")
     act = ActMemory(
         before=observation,
         after=observation,
@@ -73,6 +83,9 @@ def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> Non
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     )
     capability.memorize(
         [

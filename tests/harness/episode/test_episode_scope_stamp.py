@@ -33,6 +33,10 @@ def _task(index: int, first: str | None, last: str | None) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 

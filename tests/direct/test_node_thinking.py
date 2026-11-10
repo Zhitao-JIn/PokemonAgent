@@ -107,6 +107,10 @@ def test_node_switch_isolated_across_layers_and_providers(
             facts=[],
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            task_goal_id="",
+            termination="",
+            reason="",
+            summary_source="llm",
         )
     ]
     req = FromHarnessToBrainToolJudgeReq(
@@ -145,6 +149,10 @@ def test_verify_and_episode_summary_can_use_opposite_switches(isolated_http: Fak
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     response(
         isolated_http,
@@ -205,6 +213,11 @@ def summary_requests() -> tuple[
         quality_rationale="q",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     run_req = FromHarnessToBrainToolSummarizeRunReq(
         run_id="r",
@@ -226,10 +239,14 @@ def summary_requests() -> tuple[
         task_id="t",
         step=0,
         action="a",
-        before=ActMemory.Observation(facts={}, step=0),
-        after=ActMemory.Observation(facts={}, step=1),
+        before=ActMemory.Observation(facts={}, step=0, scene=""),
+        after=ActMemory.Observation(facts={}, step=1, scene=""),
         observations=[],
         outcome=None,
+        task_goal_id="",
+        run_id="",
+        before_frame=None,
+        after_frame=None,
     )
     task_req = FromHarnessToBrainToolSummarizeTaskReq(
         entries=[act],

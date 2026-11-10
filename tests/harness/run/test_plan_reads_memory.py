@@ -47,7 +47,15 @@ from pokemon_agent.world import FrameObservation, TaskScene
 
 
 def _CALL() -> ModelCall:
-    return ModelCall(payload={"prompt": "（规划 prompt）", "raw": "{}", "ok": "true"})
+    return ModelCall(
+        payload={
+            "prompt": "（规划 prompt）",
+            "raw": "{}",
+            "ok": "true",
+            "started_at": 0.0,
+            "ended_at": 0.0,
+        }
+    )
 
 
 # ---- 假件 ----
@@ -165,6 +173,11 @@ def _memory(episode_id: str, success: bool, goal: str = "某目标") -> EpisodeM
         quality_rationale="桩",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     )
 
 

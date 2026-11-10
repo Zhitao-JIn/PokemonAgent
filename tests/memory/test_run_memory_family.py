@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
@@ -34,6 +35,11 @@ def _run(run_id: str = "r1") -> RunMemory:
         quality_rationale="示例",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -53,6 +59,10 @@ def _episode(
         quality_rationale="示例",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -88,8 +98,9 @@ def test_run_memory_round_trips_through_memorize_and_expand(tmp_path: Path) -> N
     assert missing == []
 
 
-def test_run_memory_campaign_id_defaults_and_is_indexed(tmp_path: Path) -> None:
-    assert _run().campaign_id == "default"
+def test_run_memory_requires_campaign_id_and_indexes_it(tmp_path: Path) -> None:
+    with pytest.raises(ValidationError, match="campaign_id"):
+        RunMemory.model_validate(_run().model_dump(exclude={"campaign_id"}))
     capability = _capability(tmp_path)
     memory = _run().model_copy(update={"campaign_id": "c1"})
 

@@ -65,6 +65,7 @@ def store_empty_chapter(
         acts_used=sum(task.steps_used for task in tasks),
         termination=termination.value,
         reason=reason,
+        summary_source="fallback_empty",
         summary="",
         quality_score=0.0,
         quality_rationale=CHAPTER_RATIONALE,

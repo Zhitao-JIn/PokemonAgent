@@ -42,6 +42,10 @@ def _act() -> ActMemory:
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        run_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
 
@@ -174,7 +178,12 @@ def test_fallback_write_failure_preserves_original_exception_and_traces_failure(
 
 def test_normal_summary_failure_uses_error_summary_then_mechanical_fallback(tmp_path: Path) -> None:
     fake = build_fake(tmp_path, task=lambda _asked: True)
-    failure = MaxRetriesExceeded(1, "bad summary", [ModelCall(payload={})], source="summarize_task")
+    failure = MaxRetriesExceeded(
+        1,
+        "bad summary",
+        [ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
+        source="summarize_task",
+    )
     requests = []
 
     class _Summarizer:

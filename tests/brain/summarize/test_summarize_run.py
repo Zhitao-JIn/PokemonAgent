@@ -87,6 +87,10 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
         first_frame="data:image/png;base64,SECRET",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     )
     req = FromHarnessToBrainToolSummarizeRunReq(
         run_id="r1",

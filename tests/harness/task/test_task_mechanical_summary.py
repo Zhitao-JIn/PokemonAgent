@@ -47,6 +47,10 @@ def _entry() -> ActMemory:
         task_id="task1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        run_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
 

@@ -61,7 +61,7 @@ class _Judger:
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if self.asked == self._done_on else "continue"),
             why="桩",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 

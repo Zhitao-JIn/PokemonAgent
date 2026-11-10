@@ -40,6 +40,7 @@ def _goal_section(goals: list[Goal]) -> str:
             obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
             space=ActionSpace(names=["up"], descriptions={"up": "向上走"}),
             memories=[],
+            budget_context=[],
         )
     )
     return prompt.split("\n## 目标\n", 1)[1].split("\n## ", 1)[0]
@@ -108,6 +109,7 @@ def test_shop_prompt_lists_only_shop_scripts_and_requests_an_args_object() -> No
             mask={entry.name: True for entry in script_entries("shop_items")},
         ),
         memories=[],
+        budget_context=[],
     )
 
     prompt = build_prompt(request)
@@ -133,6 +135,7 @@ def test_battle_navigation_prompt_exposes_directions_scripts_and_cursor() -> Non
         obs=observation,
         space=compute_action_space(observation, ["up", "down", "left", "right", "a", "b"]),
         memories=[],
+        budget_context=[],
     )
 
     prompt = build_prompt(request)
@@ -155,6 +158,7 @@ def test_walk_prompt_prioritizes_navigation_scripts_for_long_or_blocked_routes()
         obs=observation,
         space=compute_action_space(observation, ["up", "down", "left", "right", "a", "b"]),
         memories=[],
+        budget_context=[],
     )
 
     prompt = build_prompt(request)
@@ -182,6 +186,7 @@ def test_choose_prompt_renders_the_background_tree_without_a_directory() -> None
         facts=[],
         pointers=[],
         index={"headline": "prior-index-headline", "keys": ["NPC"], "evidence": ["对话"]},
+        summary_source="llm",
     )
     node = memory_node(memory)
     request = FromHarnessToBrainToolChooseOnceReq(
@@ -190,6 +195,7 @@ def test_choose_prompt_renders_the_background_tree_without_a_directory() -> None
         space=ActionSpace(names=["up"], descriptions={"up": "向上走"}),
         memories=[],
         task_background=[node],
+        budget_context=[],
     )
 
     prompt = build_prompt(request)

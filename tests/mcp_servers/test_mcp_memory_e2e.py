@@ -49,7 +49,7 @@ EP = "e1"
 
 
 def _act_payload(step: int = 1) -> dict[str, Any]:
-    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step)
+    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, scene="")
     return ActMemory(
         before=obs,
         action="up",
@@ -61,6 +61,8 @@ def _act_payload(step: int = 1) -> dict[str, Any]:
         run_id=RUN,
         observations=[],
         outcome=None,
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
 
 
@@ -80,6 +82,8 @@ def _task_payload(task_id: str = "t1") -> dict[str, Any]:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -97,6 +101,11 @@ def _episode_payload() -> dict[str, Any]:
         applicable_scenes=["walk"],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -169,6 +178,10 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
                             "run_goal": "goal",
                             "episodes": 0,
                             "succeeded": 0,
+                            "acts_used": 0,
+                            "termination": "goal_done",
+                            "reason": "test",
+                            "summary_source": "llm",
                             "summary": "summary",
                             "markdown": "detail",
                             "quality_score": 0.5,
@@ -185,6 +198,10 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
                             "run_goal": "goal",
                             "episodes": 0,
                             "succeeded": 0,
+                            "acts_used": 0,
+                            "termination": "goal_done",
+                            "reason": "test",
+                            "summary_source": "llm",
                             "summary": "summary",
                             "markdown": "detail",
                             "quality_score": 0.5,
@@ -294,6 +311,11 @@ def test_layer_summary_source_is_written_to_episode_and_run_metadata(tmp_path) -
         quality_rationale="mechanical",
         pointers=[],
         index={},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
     )
     run = RunMemory(
         run_id="run-source",
@@ -307,6 +329,10 @@ def test_layer_summary_source_is_written_to_episode_and_run_metadata(tmp_path) -
         quality_rationale="empty",
         pointers=[],
         index={},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
     )
 
     capability.memorize(

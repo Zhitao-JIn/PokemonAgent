@@ -32,6 +32,12 @@ def capability(tmp_path: Path) -> MemoryCapability:
             quality_rationale="example",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            run_goal="",
+            episode_goal_id="",
+            acts_used=0,
+            termination="",
+            reason="",
+            summary_source="llm",
         )
         memory._store("episode").put(
             metadata={
@@ -103,6 +109,11 @@ def test_index_and_expand_run_read_respects_caller_selected_count(
                 quality_rationale="example",
                 pointers=[],
                 index={"headline": "", "keys": [], "evidence": []},
+                campaign_id="default",
+                acts_used=0,
+                termination="",
+                reason="",
+                summary_source="llm",
             ).model_dump(),
         }
         for index in range(10)

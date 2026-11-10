@@ -33,7 +33,8 @@ class _Chooser:
     ) -> FromHarnessToBrainToolChooseOnceResp:
         self.requests.append(req)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]), calls=[ModelCall(payload={})]
+            action=Action(sequence=[ActionSegment(name="up")]),
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -46,7 +47,7 @@ class _Judger:
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if False else "continue"),
             why="继续",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -57,10 +58,14 @@ def _state() -> TaskState:
             task_id="t1",
             step=index,
             action="up",
-            before=ActMemory.Observation(facts={"overlay": "none"}, step=index),
-            after=ActMemory.Observation(facts={"overlay": "none"}, step=index + 1),
+            before=ActMemory.Observation(facts={"overlay": "none"}, step=index, scene=""),
+            after=ActMemory.Observation(facts={"overlay": "none"}, step=index + 1, scene=""),
             observations=[],
             outcome=None,
+            task_goal_id="",
+            run_id="",
+            before_frame=None,
+            after_frame=None,
         )
         for index in range(10)
     ]

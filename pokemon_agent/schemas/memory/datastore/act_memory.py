@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Any, ClassVar, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, ConfigDict, Field
 
 SNAPSHOT_BLIND: frozenset[str] = frozenset({"knowledge"})
 """**不进记忆的字段。** 记忆里每一项都必须跨步骤成立，这两项都不成立：
@@ -145,9 +145,9 @@ class ActMemory(BaseModel):
         """独立的结构化观测快照，由tool层从world观测转换，不依赖world行为。"""
 
         class Facts(BaseModel):
-            """结构化事实快照；冻结旧键和未知额外事实通过extra原样读入。"""
+            """结构化事实快照。"""
 
-            model_config = ConfigDict(extra="allow")
+            model_config = ConfigDict(extra="ignore")
 
             class Landmark(BaseModel):
                 """同 `Facts.Landmark` 的快照版：门/招牌/人/物/石，只留渲染要用的字段。"""
@@ -196,26 +196,6 @@ class ActMemory(BaseModel):
             battle_status: BattleStatus | None = Field(
                 default=None, description="战斗双方原始状态框"
             )
-            terrain_visible: bool = Field(default=False, description="旧投影是否显示地形图")
-
-            @model_serializer(mode="wrap")
-            def serialize_incremental(
-                self, handler: SerializerFunctionWrapHandler
-            ) -> dict[str, Any]:
-                """旧快照未提供的增量字段不进入其序列化结果。"""
-                data = handler(self)
-                for name in (
-                    "neighbor_cells",
-                    "cells",
-                    "option_grid",
-                    "cursor_cell",
-                    "option_annotations",
-                    "battle_status",
-                    "terrain_visible",
-                ):
-                    if name not in self.model_fields_set:
-                        data.pop(name, None)
-                return data
 
             @property
             def scene_value(self) -> str:
@@ -242,9 +222,7 @@ class ActMemory(BaseModel):
             "局内跨 task 连续；harness 盖章）"
         )
         place: Place | None = Field(default=None, description="主角所在的格子（结构化坐标）")
-        scene: str = Field(
-            default="", description="task 层的场合（`TaskScene` 的值）；这一字段之前写下的记录为空"
-        )
+        scene: str = Field(description="task 层的场合（`TaskScene` 的值）")
         facts: Facts = Field(default_factory=Facts, description="结构化事实容器的快照")
         done: bool = Field(default=False, description="产生这份观测时世界层是否已经不在了")
         ram: SnapshotRam | None = None
@@ -265,15 +243,13 @@ class ActMemory(BaseModel):
         "相邻记忆构成 `step+1` 链，机制三沿它回填"
     )
     episode_id: str = Field(description="这条经验来自哪次尝试")
-    task_id: str = Field(default="", description="这条经验属于哪个 task（harness 盖章）")
-    task_goal_id: str = Field(default="", description="这条经验属于哪个 task 目标（harness 盖章）")
+    task_id: str = Field(description="这条经验属于哪个 task（harness 盖章）")
+    task_goal_id: str = Field(description="这条经验属于哪个 task 目标（harness 盖章）")
     run_id: str = Field(
-        default="",
-        description="这条经验来自哪个 run——由 Harness 盖章（大脑不知道自己在哪个 run）",
+        description="这条经验来自哪个 run——由 Harness 盖章（大脑不知道自己在哪个 run）"
     )
 
     before_frame: str | None = Field(
-        default=None,
         description="`before` 对应的截图，**完整的 PNG data URI 字符串**"
         "（`data:image/png;base64,…`，0915 起唯一格式：产出点直接带前缀、"
         "自描述、grep 可寻，裸 base64 已废）。不是文件名，也不是"
@@ -288,7 +264,6 @@ class ActMemory(BaseModel):
         "让整条判定链路失败",
     )
     after_frame: str | None = Field(
-        default=None,
         description="`after` 对应的截图，格式同 `before_frame`（完整 PNG data URI）。"
         "跟 `before_frame` 之间的关系正是 `render_sequence()`"
         "已经在处理的那种重复——相邻两条 `entries[i].after_frame ==`"

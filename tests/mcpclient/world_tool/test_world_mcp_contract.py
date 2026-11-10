@@ -78,6 +78,7 @@ def test_get_action_space_matches_the_local_raw_contract_and_gateway(
         obs=observation,
         space=local,
         memories=[],
+        budget_context=[],
     )
     gateway = PromptGateway(None)
     local_prompt = gateway.render(

@@ -26,6 +26,10 @@ def _run(run_id: str, markdown: str = "run detail") -> dict:
         quality_rationale="test",
         pointers=["ep"],
         index={"headline": "run index", "keys": [], "evidence": []},
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -42,6 +46,11 @@ def _episode(episode_id: str, *, markdown: str = "episode detail", goal_id: str 
         quality_rationale="test",
         pointers=["task"],
         index={"headline": "episode index", "keys": [], "evidence": []},
+        run_goal="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -60,11 +69,14 @@ def _task(task_id: str = "t1") -> dict:
         facts=[],
         pointers=[],
         index={"headline": "task index", "keys": [], "evidence": []},
+        termination="",
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
 def _act(step: int = 1) -> dict:
-    observation = ActMemory.Observation(facts={"overlay": "none"}, step=step)
+    observation = ActMemory.Observation(facts={"overlay": "none"}, step=step, scene="")
     return ActMemory(
         before=observation,
         after=observation,
@@ -76,6 +88,8 @@ def _act(step: int = 1) -> dict:
         task_goal_id="tg",
         observations=[],
         outcome=None,
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
 
 
@@ -196,9 +210,7 @@ def test_task_writes_keep_first_record_and_report_existing(tmp_path) -> None:
     assert missing == []
 
 
-def test_task_act_metadata_is_filterable_and_unparsable_records_are_logged(
-    tmp_path, caplog
-) -> None:
+def test_task_and_act_metadata_is_filterable_and_invalid_act_records_raise(tmp_path) -> None:
     capability = _capability(tmp_path)
     capability.memorize([{"kind": "task", "payload": _task()}, {"kind": "act", "payload": _act()}])
     assert capability._store("task").filter({"task_id": "t1", "task_goal_id": "tg"})
@@ -215,6 +227,7 @@ def test_task_act_metadata_is_filterable_and_unparsable_records_are_logged(
         payload={"invalid": True},
         text="",
     )
-    assert all(row["id"] != malformed_id for row in capability.index({"task_id": "t1"}))
-    assert capability.unparsable_counts["act"] == 1
-    assert "Skipping unparsable act memory" in caplog.text
+    from pokemon_agent.memory import MemoryRecordParseError
+
+    with pytest.raises(MemoryRecordParseError, match=f"act memory record {malformed_id}"):
+        capability.index({"task_id": "t1"})

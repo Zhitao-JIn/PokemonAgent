@@ -34,6 +34,9 @@ def _memory() -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -48,6 +51,7 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
         space=space,
         memories=[],
         task_background=[memory_node(memory) for memory in index],
+        budget_context=[],
     )
 
 

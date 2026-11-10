@@ -115,11 +115,15 @@ def test_selector_retries_failed_attempt_and_returns_all_calls() -> None:
             self.attempts += 1
             if self.attempts == 1:
                 raise PlanAttemptFailed(
-                    ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="bad")
+                    ModelCall(
+                        payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                        error_kind="ParseFailure",
+                        error="bad",
+                    )
                 )
             return SelectExpansionResult(
                 choice=ExpansionChoice(expand=["entry"], reason="useful"),
-                calls=[ModelCall(payload={"ok": "true"})],
+                calls=[ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0})],
             )
 
     retry = RetryConfig(

@@ -54,6 +54,9 @@ def _task_memory() -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -68,6 +71,12 @@ def _episode_memory() -> EpisodeMemory:
         quality_rationale="核验",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -82,6 +91,11 @@ def _run_memory() -> RunMemory:
         quality_rationale="核验",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -124,7 +138,38 @@ def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
         data["goal"]["success_criteria"] = data["goal"].pop("criteria")
     if name == "task":
         data["act_memories"] = [
-            {**entry, "observations": [], "outcome": None} for entry in data["act_memories"]
+            {
+                **entry,
+                "task_goal_id": entry.get("task_goal_id", "task-goal"),
+                "observations": [],
+                "outcome": None,
+                "before_frame": entry.get("before_frame"),
+                "after_frame": entry.get("after_frame"),
+            }
+            for entry in data["act_memories"]
+        ]
+    if name == "episode":
+        data["task_memories"] = [
+            {
+                **entry,
+                "task_goal_id": entry.get("task_goal_id", "task-goal"),
+                "reason": entry.get("reason", ""),
+                "summary_source": entry.get("summary_source", "llm"),
+            }
+            for entry in data["task_memories"]
+        ]
+    if name == "run":
+        data["episode_memories"] = [
+            {
+                **entry,
+                "run_goal": entry.get("run_goal", ""),
+                "episode_goal_id": entry.get("episode_goal_id", "episode-goal"),
+                "acts_used": entry.get("acts_used", 0),
+                "termination": entry.get("termination", ""),
+                "reason": entry.get("reason", ""),
+                "summary_source": entry.get("summary_source", "llm"),
+            }
+            for entry in data["episode_memories"]
         ]
     if name == "run":
         data["ram_observations"] = [reading(i).model_dump(mode="json") for i in range(1, 6)]

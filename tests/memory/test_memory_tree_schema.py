@@ -31,10 +31,13 @@ def _task(**overrides) -> TaskMemory:
         "run_id": "r1",
         "episode_id": "e1",
         "task_id": "t1",
+        "task_goal_id": "tg1",
         "goal": "task goal",
         "termination": "stalled",
         "steps_used": 1,
         "total_acts": 1,
+        "reason": "",
+        "summary_source": "llm",
         "summary": "task summary",
         "quality_score": 0.5,
         "quality_rationale": "test",
@@ -59,6 +62,10 @@ def _episode() -> EpisodeMemory:
         quality_rationale="test",
         pointers=[],
         index={"headline": "episode", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        reason="",
+        summary_source="llm",
     )
 
 

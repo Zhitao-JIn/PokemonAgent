@@ -21,11 +21,25 @@ def test_every_attempt_keeps_its_prompt_stamp_through_trace(tmp_path: Path, back
     gateway = PromptGateway(make_registry(tmp_path / "units", example="v1"))
     calls = [
         ModelCall(
-            payload={"ok": "false", "raw": "{broken", "prompt": "Hello Red.\n"},
+            payload={
+                "ok": "false",
+                "raw": "{broken",
+                "prompt": "Hello Red.\n",
+                "started_at": 0.0,
+                "ended_at": 0.0,
+            },
             error_kind="ParseFailure",
             error="invalid JSON",
         ),
-        ModelCall(payload={"ok": "true", "raw": "{}", "prompt": "Hello Red.\n"}),
+        ModelCall(
+            payload={
+                "ok": "true",
+                "raw": "{}",
+                "prompt": "Hello Red.\n",
+                "started_at": 0.0,
+                "ended_at": 0.0,
+            }
+        ),
     ]
     if backend == "local":
         trace = TraceTool.build(run_id="run-1", trace_root=tmp_path / "trace")
@@ -49,8 +63,8 @@ def test_every_attempt_keeps_its_prompt_stamp_through_trace(tmp_path: Path, back
     assert rendered.text == "Hello Red.\n"
     assert [event.kind for event in events] == [
         TraceKind.CHOOSE_CALL,
-        TraceKind.CALL_FAILED,
         TraceKind.CHOOSE_CALL,
+        TraceKind.CALL_FAILED,
     ]
     stamp = {"prompt_task": "example", "prompt_version": "v1", "prompt_hash": rendered.hash}
     model_events = [event for event in events if event.kind == TraceKind.CHOOSE_CALL]

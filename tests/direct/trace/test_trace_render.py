@@ -131,12 +131,18 @@ def test_judge_call_bill_keeps_only_the_reason() -> None:
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.JUDGE_CALL,
             meta={"source": "judge", "episode_id": "ep-1", "task_id": "ep-1", "step": 1},
-            calls=[ModelCall(payload={"ok": "false", "prompt": "…"})],
+            calls=[
+                ModelCall(
+                    payload={"ok": "false", "prompt": "…", "started_at": 0.0, "ended_at": 0.0}
+                )
+            ],
             why="没达成",
         )
     )
 
-    assert [set(event.content) for event in events] == [{"ok", "prompt", "why"}]
+    assert [set(event.content) for event in events] == [
+        {"ok", "prompt", "why", "started_at", "ended_at"}
+    ]
 
 
 def test_a_renderer_only_hands_back_type_kind_and_content() -> None:
@@ -171,7 +177,7 @@ EP = "runstate-20260914T1200-ep1"
 
 
 def _step_memory() -> ActMemory:
-    obs = ActMemory.Observation(facts={"overlay": "none"}, step=3)
+    obs = ActMemory.Observation(facts={"overlay": "none"}, step=3, scene="")
     return ActMemory(
         before=obs,
         action="up",
@@ -181,6 +187,10 @@ def _step_memory() -> ActMemory:
         run_id=RUN,
         observations=[],
         outcome=None,
+        task_id="",
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
 
@@ -200,6 +210,11 @@ def _writes() -> dict[str, object]:
         markdown="# 本局\n",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     )
     run_memory = RunMemory(
         run_id=RUN,
@@ -212,6 +227,11 @@ def _writes() -> dict[str, object]:
         markdown="# run\n",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     rendered = {
         "write_act_memory": render.memory_write(
@@ -246,6 +266,8 @@ def _writes() -> dict[str, object]:
                     facts=[],
                     pointers=[],
                     index={"headline": "", "keys": [], "evidence": []},
+                    task_goal_id="",
+                    summary_source="llm",
                 ),
             )
         ),
@@ -435,8 +457,16 @@ def test_a_summary_parse_failure_is_its_own_error_not_a_call_failure() -> None:
             kind=TraceKind.SUMMARIZE_TASK_CALL,
             meta=meta,
             calls=[
-                ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="不是 JSON"),
-                ModelCall(payload={"ok": "false"}, error_kind="ProviderRejected", error="429"),
+                ModelCall(
+                    payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                    error_kind="ParseFailure",
+                    error="不是 JSON",
+                ),
+                ModelCall(
+                    payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                    error_kind="ProviderRejected",
+                    error="429",
+                ),
             ],
         )
     )
@@ -456,7 +486,13 @@ def test_a_parse_failure_outside_the_summary_links_stays_a_call_failure() -> Non
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.CHOOSE_CALL,
             meta={"source": "plan_task", "episode_id": "ep-1", "task_id": "t1", "step": 3},
-            calls=[ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="x")],
+            calls=[
+                ModelCall(
+                    payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                    error_kind="ParseFailure",
+                    error="x",
+                )
+            ],
         )
     )
 

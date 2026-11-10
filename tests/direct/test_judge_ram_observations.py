@@ -34,7 +34,11 @@ class _RecordingBrain(_Brain):
         """记录素材，返回可解析结论。"""
         self.prompt = prompt
         self.calls += 1
-        return JudgeResult(decision="continue", why="证据已收到", calls=[ModelCall(payload={})])
+        return JudgeResult(
+            decision="continue",
+            why="证据已收到",
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
+        )
 
 
 def _reading() -> RamObservation:

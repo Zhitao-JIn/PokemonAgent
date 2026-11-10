@@ -15,15 +15,15 @@ class RunMemory(BaseModel):
     """本 run 全部 EpisodeMemory 的蒸馏正文与 harness 来源章。"""
 
     run_id: str = Field(description="所属 run 的标识符")
-    campaign_id: str = Field(default=DEFAULT_CAMPAIGN_ID, description="所属 campaign 的标识符")
+    campaign_id: str = Field(description="所属 campaign 的标识符")
     run_goal: str = Field(description="本 run 的目标文本")
     episodes: int = Field(ge=0, description="本 run 的局数")
     succeeded: int = Field(ge=0, description="本 run 的成功局数")
-    acts_used: int = Field(default=0, ge=0, description="本 run 累计按键数")
-    termination: str = Field(default="", description="run 的机械终止类别")
-    reason: str = Field(default="", description="run 蒸馏的结论说明；空章为异常摘要")
+    acts_used: int = Field(ge=0, description="本 run 累计按键数")
+    termination: str = Field(description="run 的机械终止类别")
+    reason: str = Field(description="run 蒸馏的结论说明；空章为异常摘要")
     summary_source: Literal["llm", "mechanical", "fallback_empty"] = Field(
-        default="llm", description="本 run 摘要的生成来源"
+        description="本 run 摘要的生成来源"
     )
     summary: str = Field(description="Episode的简明总结")
     reusable_patterns: list[str] = Field(

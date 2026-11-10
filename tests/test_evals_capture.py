@@ -29,6 +29,7 @@ def request() -> FromHarnessToBrainToolChooseOnceReq:
         last_result="上一动作失败",
         knowledge="向上可走",
         human_note="先向上",
+        budget_context=[],
     )
 
 
@@ -36,7 +37,7 @@ def response() -> FromHarnessToBrainToolChooseOnceResp:
     """返回有调用账的生产响应。"""
     return FromHarnessToBrainToolChooseOnceResp(
         action=Action(sequence=[ActionSegment(name="up")]),
-        calls=[ModelCall(payload={"raw": "up"})],
+        calls=[ModelCall(payload={"raw": "up", "started_at": 0.0, "ended_at": 0.0})],
     )
 
 

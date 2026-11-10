@@ -53,10 +53,12 @@ __all__ = [
     "LocalEmbeddingProvider",
     "LocalMemoryStore",
     "LocalRerankerProvider",
+    "MemoryRecordParseError",
     "MemoryStorePort",
     "RerankerProviderPort",
 ]
 from .embedding_provider import EmbeddingProviderPort
+from .errors import MemoryRecordParseError
 from .fastembed_reranker import LocalRerankerProvider
 from .fastembed_text import LocalEmbeddingProvider
 from .ports import MemoryStorePort

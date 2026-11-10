@@ -56,7 +56,6 @@ content  这笔账的正文（可 JSON 化的对象；`store` 负责序列化成
 章（成没成、几步、是不是空章）在 `episode_start` / `episode_end` 两条边界账上，
 **不进写账的 content**。
 
-sense_call 已停止产出；相关类型与映射仅为读取旧账保留。
 """
 
 from __future__ import annotations
@@ -256,7 +255,6 @@ def episode_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 # ---- 账：每一次模型调用共用同一条翻译规则 ----
 
 _CALL_LINK: dict[str, str] = {
-    TraceKind.SENSE_CALL: "sense",
     TraceKind.CHOOSE_CALL: "choose",
     TraceKind.PLAN_CALL: "plan",
     TraceKind.DECOMPOSE_CALL: "decompose",
@@ -315,8 +313,8 @@ def model_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
                 EventType.MODEL_CALL,
                 req.kind,
                 dict(call.payload),
-                started_at=_payload_time(call.payload, "started_at"),
-                ended_at=_payload_time(call.payload, "ended_at"),
+                started_at=float(call.payload["started_at"]),
+                ended_at=float(call.payload["ended_at"]),
             )
         )
         if call.error_kind == _PARSE_FAILURE and link in _SUMMARY_LINKS:
@@ -363,16 +361,6 @@ def warning(req: FromHarnessToTraceToolAppendReq) -> Rendered:
         TraceKind.WARNING,
         {"link": req.meta["source"], "code": req.warning_code, "detail": req.warning_detail},
     )
-
-
-def _payload_time(payload: dict[str, Any], key: str) -> float | None:
-    """从调用账 payload 里取双时刻（`started_at` / `ended_at`），缺键或非数退 None。
-
-    brain 侧（`brain/brain.py`）直接存 float；mock/旧路径可能没有这个键——
-    退 None 后由落盘层补记账时刻，不在这里补造假精度。
-    """
-    value = payload.get(key)
-    return float(value) if isinstance(value, (int, float)) else None
 
 
 def judge_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
@@ -473,15 +461,12 @@ def sense_frame(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """三层 `sense` 取到的内存观测，按 `meta` 分层。
 
     **facts 必须进正文**——它才是观测的实质内容；视觉给的 `facts.scene` / `overlay`
-    就在 `facts` 里，不另抄。**`status` 已停写**（决定 C，2026-10-22）：它是
-    `facts` 重渲出来的状态行，与 `facts` 是"同一件事两处说"；观测里字段还在，
-    trace 不再抄。旧账带 `status` 仍可读（`SenseFrameContent.status` 可空），
-    新账不写。
+    就在 `facts` 里，不另抄。
     正文：
     - `facts`：整份事实快照，**直接放对象**（不双重编码）；
     - `done`：世界还在不在；
     - `place`：主角格的结构化坐标，`None` 时省略这个键；
-    - `scene`：内存观测的场合（`FrameObservation.scene`），旧观测可以没有这个键；
+    - `scene`：内存观测的场合（`FrameObservation.scene`）；
     - `takeover`：仅开放脚本的场合的视图（**直接放对象**），没有就省略；
     - `frame`：这一帧的原始画面（base64 PNG），没有就省略；
     - `ram`：这一帧的内存读数（`RamReadout`，**直接放对象**），没有就省略。
