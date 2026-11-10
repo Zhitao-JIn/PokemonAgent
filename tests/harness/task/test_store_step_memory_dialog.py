@@ -150,6 +150,26 @@ def test_key_action_memory_has_no_script_outcome_or_observations() -> None:
     assert payload["observations"] == [] and payload["outcome"] is None
 
 
+def test_stored_act_memory_keeps_identity_and_frame_values_from_the_reflect_request() -> None:
+    memory, trace = _Memory(), _Trace()
+    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    runtime = _runtime(memory, trace)
+    runtime.frame_before = (state.episode_id, 0, "before-frame")
+    runtime.frame_after = (state.episode_id, 1, "after-frame")
+
+    store_step_episode_memory(state, Runtime(context=runtime))
+
+    entry = memory.records[0].payload
+    expected = {
+        "run_id": state.run_id,
+        "task_id": state.task_id,
+        "task_goal_id": state.goal.goal_id,
+        "before_frame": "before-frame",
+        "after_frame": "after-frame",
+    }
+    assert {name: entry[name] for name in expected} == expected
+
+
 def test_memory_without_observations_or_outcome_is_rejected() -> None:
     memory, trace = _Memory(), _Trace()
     state = _state(Action(sequence=[ActionSegment(name="up")]), None)

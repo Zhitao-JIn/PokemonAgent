@@ -232,6 +232,11 @@ def test_frame_observation_is_written_as_memory_with_retrieval_fields_filtered(
         action=Action(sequence=[ActionSegment(name="a")]),
         episode_id="r1-ep1",
         step=1,
+        run_id="r1",
+        task_id="t1",
+        task_goal_id="tg1",
+        before_frame=None,
+        after_frame=None,
     )
 
     entry = fake.run_rt.episode.task.reflector.reflect(req).entry

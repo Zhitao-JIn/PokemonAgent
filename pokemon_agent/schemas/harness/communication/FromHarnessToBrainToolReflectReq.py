@@ -23,6 +23,8 @@ class FromHarnessToBrainToolReflectReq(BaseModel):
     before/action/after：这一步的前后两帧观测与这次的动作。
     episode_id/step：这一条记忆的坐标——**由 harness 给，不由大脑猜**。
         大脑不知道自己在哪一局、第几步。
+    run_id/task_id/task_goal_id 与 before_frame/after_frame：由 harness 盖在记忆上的来源章
+        和帧数据；无帧时显式传 None。
     """
 
     before: FrameObservation
@@ -30,6 +32,11 @@ class FromHarnessToBrainToolReflectReq(BaseModel):
     after: FrameObservation
     episode_id: str = ""
     step: int = 0
+    run_id: str
+    task_id: str
+    task_goal_id: str
+    before_frame: str | None
+    after_frame: str | None
     outcome: ActMemory.CallToolResult | None = None
     observations: list[ActMemory.Observation.StepObs] = Field(default_factory=list)
     before_ram: RamReadout | None = None
