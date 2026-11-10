@@ -1,4 +1,4 @@
-"""规划/判定链的模型：Decomposition / RunPlan / Goal / VerifyVerdict / EpisodeSummary。
+"""规划/判定链的模型：Decomposition / RunPlan / Goal / EpisodeSummary。
 
 这些模型是 harness 内嵌的"数据形状"，字段约束变动会静默改变"模型输出解析得过不过"。
 本文件钉项目自己声明的约束与默认值：必填非空、`max_steps` 为正、`status` 只允许两个
@@ -15,7 +15,6 @@ from pokemon_agent.brain.interface.domain import (
     EpisodeSummary,
     Goal,
     RunPlan,
-    VerifyVerdict,
 )
 
 
@@ -93,11 +92,6 @@ def test_a_plan_update_requires_a_reason() -> None:
 def test_a_goal_requires_a_non_empty_goal_and_success_criteria(kwargs: dict) -> None:
     with pytest.raises(ValidationError):
         Goal(**kwargs)
-
-
-def test_a_verify_verdict_index_cannot_be_negative() -> None:
-    with pytest.raises(ValidationError):
-        VerifyVerdict(index=-1, positive=True, why="w")
 
 
 @pytest.mark.parametrize(

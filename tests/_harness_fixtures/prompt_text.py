@@ -2,11 +2,9 @@
 
 import json
 
-from pydantic import BaseModel
-
 from _harness_fixtures.memory import memory_node
 from pokemon_agent.direct.judge_prompt_params import memory_tree_records
-from pokemon_agent.prompt import JudgeParams, PromptGateway, SummarizeTaskParams
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
@@ -33,41 +31,3 @@ def record_text(memory: ActMemory | TaskMemory | EpisodeMemory) -> str:
         {"mode": "plain", "entries": [memory.model_dump(mode="json")], "serialized": True}
     )
     return json.loads(gateway._compose("memory_records", params))[0]
-
-
-def observation_text(observation: BaseModel) -> str:
-    """经判定任务取完整当前观测文本。"""
-    params = JudgeParams.model_validate(
-        {
-            "layer": "task",
-            "goal": {"goal": "g", "success_criteria": "c"},
-            "observation": observation.model_dump(mode="json"),
-        }
-    )
-    return (
-        PromptGateway(None)
-        .render_history("judge_success", params)[-1]
-        .removeprefix("## 当前画面\n")
-    )
-
-
-def sequence_text(entries: list[ActMemory]) -> list[str]:
-    """经task蒸馏取相邻快照去重后的素材列表。"""
-    params = SummarizeTaskParams.model_validate(
-        {
-            "goal": {"goal": "g", "success_criteria": ""},
-            "task_id": "t",
-            "entries": [entry.model_dump(mode="json") for entry in entries],
-            "verdicts": [],
-            "knowledge": "",
-            "task_background": [],
-            "termination": "",
-            "success": False,
-            "steps_used": len(entries),
-            "max_steps": max(1, len(entries)),
-        }
-    )
-    return [
-        block.split("\n", 1)[1]
-        for block in PromptGateway(None).render_history("summarize_task", params)
-    ]

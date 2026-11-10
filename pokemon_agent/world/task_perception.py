@@ -38,7 +38,6 @@ def observe_task(
         cursor_cell=text.cursor_cell,
         option_annotations=text.option_details,
         battle_status=battle,
-        terrain_visible=terrain is not None and not text.screen,
     )
     return TaskPerceived(
         observation=FrameObservation(

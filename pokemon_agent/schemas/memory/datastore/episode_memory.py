@@ -20,8 +20,8 @@ class EpisodeMemory(BaseModel):
     ## 它是派的，不是记的
 
     **正文**（`reason` 与 `summary` 起）由 LLM 从本局全部 TaskMemory 蒸馏而来；
-    每条 TaskMemory 都带 verify 的正/负标注一起送进去（负样本是 `failure_points`
-    的主要来源）。蒸馏点在 `harness/episode/episode_done/summarize_episode.py`。
+    蒸馏时由 LLM 结合目标判断各条 TaskMemory 的正负样本；负样本是
+    `failure_points` 的主要来源。调用点在 `harness/episode/episode_done/summarize_episode.py`。
 
     **来源章**（`episode_id` / `run_id` / `goal` / `success` / `steps` / `acts_used` /
     `termination`）是 harness 从 episode state 盖的，与正文无关。装配点
@@ -53,22 +53,17 @@ class EpisodeMemory(BaseModel):
     # —— 来源章（harness 盖的，取自 run state；与 step memory 无关）——
     episode_id: str = Field(description="蒸馏自哪一局")
     run_id: str = Field(description="所属 run 的标识符")
-    run_goal: str = Field(default="", description="所属 run 的目标文本")
-    episode_goal_id: str = Field(
-        default="", description="所属 episode 目标的 id；与 run_id 共同限定背景范围"
-    )
+    run_goal: str = Field(description="所属 run 的目标文本")
+    episode_goal_id: str = Field(description="所属 episode 目标的 id；与 run_id 共同限定背景范围")
     goal: str = Field(description="那一局的任务目标")
     steps: int = Field(ge=0, description="那一局派了几个 task（本层计数单位）")
-    acts_used: int = Field(default=0, ge=0, description="那一局累计按了几个键（统计用）")
+    acts_used: int = Field(ge=0, description="那一局累计按了几个键（统计用）")
     termination: str = Field(
-        default="",
-        description="机械终止类别：goal_done / world_ended / stalled / budget_exhausted / error",
+        description="机械终止类别：goal_done / world_ended / stalled / budget_exhausted / error"
     )
-    reason: str = Field(
-        default="", description="episode_done 里 LLM 写的结论说明；机械兜底写入事实摘要"
-    )
+    reason: str = Field(description="episode_done 里 LLM 写的结论说明；机械兜底写入事实摘要")
     summary_source: Literal["llm", "mechanical", "fallback_empty"] = Field(
-        default="llm", description="本 episode 摘要的生成来源"
+        description="本 episode 摘要的生成来源"
     )
 
     # —— 派生正文（本局可信 step memory 的蒸馏结果，可重建可丢弃）——

@@ -118,7 +118,6 @@ class RunSummaryFallbackContent(_Content):
 
 
 class SenseFrameContent(_Content):
-    status: str | None = None
     facts: Facts
     done: bool
     perceived: bool | None = None
@@ -207,11 +206,6 @@ class PlanVerdictContent(_Content):
     updates: list[Any]
     why: str
     human_note: str
-
-
-class VerifyVerdictContent(_Content):
-    checked: int
-    negative: int
 
 
 class ModelCallContent(BaseModel):
@@ -324,7 +318,6 @@ __all__ = [
     "SummaryParseErrorContent",
     "TaskEndContent",
     "TaskStartContent",
-    "VerifyVerdictContent",
     "WarningContent",
 ]
 

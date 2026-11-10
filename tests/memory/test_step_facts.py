@@ -7,8 +7,8 @@ from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory
 def test_facts_preserve_all_observed_changes_and_sources() -> None:
     entries = []
     for step in range(40):
-        before = {"step": step, "facts": {"dialog_text": "旧"}}
-        after = {"step": step + 1, "facts": {"dialog_text": "旧"}}
+        before = {"step": step, "scene": "walk", "facts": {"dialog_text": "旧"}}
+        after = {"step": step + 1, "scene": "walk", "facts": {"dialog_text": "旧"}}
         middle = {
             "step": step + 1,
             "place": {"map_id": 1, "x": 1, "y": 2},
@@ -23,10 +23,14 @@ def test_facts_preserve_all_observed_changes_and_sources() -> None:
                     "before": before,
                     "after": after,
                     "observations": [middle],
+                    "before_frame": None,
+                    "after_frame": None,
                     "outcome": None,
                     "action": "a",
                     "step": step,
                     "task_id": "t",
+                    "task_goal_id": "tg",
+                    "run_id": "r",
                     "episode_id": "e",
                 }
             )

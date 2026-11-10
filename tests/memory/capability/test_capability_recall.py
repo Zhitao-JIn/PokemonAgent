@@ -20,9 +20,15 @@ def _capability(tmp_path) -> MemoryCapability:
     return MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
 
 
+def _seed_knowledge(capability: MemoryCapability, payload: dict[str, str]) -> None:
+    capability._store("knowledge").put(
+        metadata={"source": payload["source"]}, payload=payload, text=payload["text"]
+    )
+
+
 def _act(step: int = 1, episode_id: str = _EP) -> dict:
     place = ActMemory.Observation.Place(map_id=12, x=13, y=8)
-    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, place=place)
+    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, place=place, scene="")
     return ActMemory(
         before=obs,
         action="up",
@@ -33,6 +39,9 @@ def _act(step: int = 1, episode_id: str = _EP) -> dict:
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
 
 
@@ -52,6 +61,8 @@ def _task(task_id: str = "t1", episode_id: str = _EP, total_acts: int = 1) -> di
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -67,6 +78,12 @@ def _episode(episode_id: str, markdown: str = "", summary: str = "") -> dict:
         markdown=markdown,
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -144,19 +161,15 @@ def test_recall_with_query_returns_knowledge_with_score_none(tmp_path) -> None:
 
     # Arrange
     capability = _capability(tmp_path)
-    capability.memorize(
-        [
-            {
-                "kind": "knowledge",
-                "payload": {
-                    "topic": "草丛",
-                    "text": "草丛里会遇到野生宝可梦。",
-                    "source": f"{_RUN}/{_EP}",
-                    "run_id": _RUN,
-                    "episode_id": _EP,
-                },
-            }
-        ]
+    _seed_knowledge(
+        capability,
+        {
+            "topic": "草丛",
+            "text": "草丛里会遇到野生宝可梦。",
+            "source": f"{_RUN}/{_EP}",
+            "run_id": _RUN,
+            "episode_id": _EP,
+        },
     )
 
     # Act
@@ -179,21 +192,17 @@ def test_recall_truncates_to_limit(tmp_path) -> None:
 
     # Arrange
     capability = _capability(tmp_path)
-    capability.memorize(
-        [
+    for step in range(1, 4):
+        _seed_knowledge(
+            capability,
             {
-                "kind": "knowledge",
-                "payload": {
-                    "topic": str(step),
-                    "text": "草丛知识",
-                    "source": str(step),
-                    "run_id": _RUN,
-                    "episode_id": _EP,
-                },
-            }
-            for step in range(1, 4)
-        ]
-    )
+                "topic": str(step),
+                "text": "草丛知识",
+                "source": str(step),
+                "run_id": _RUN,
+                "episode_id": _EP,
+            },
+        )
 
     # Act
     items = capability.recall("草丛", limit=2)
@@ -226,19 +235,15 @@ def test_recall_with_knowledge_query_and_zero_limit_raises_assertion(tmp_path) -
 
     # Arrange
     capability = _capability(tmp_path)
-    capability.memorize(
-        [
-            {
-                "kind": "knowledge",
-                "payload": {
-                    "topic": "草丛",
-                    "text": "草丛里会遇到野生宝可梦。",
-                    "source": f"{_RUN}/{_EP}",
-                    "run_id": _RUN,
-                    "episode_id": _EP,
-                },
-            }
-        ]
+    _seed_knowledge(
+        capability,
+        {
+            "topic": "草丛",
+            "text": "草丛里会遇到野生宝可梦。",
+            "source": f"{_RUN}/{_EP}",
+            "run_id": _RUN,
+            "episode_id": _EP,
+        },
     )
 
     # Act / Assert

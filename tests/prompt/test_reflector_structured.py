@@ -25,6 +25,11 @@ def test_reflector_preserves_the_full_record_without_a_brain(path: Path) -> None
         action=Action(sequence=[ActionSegment(name="up")]),
         episode_id="ep",
         step=7,
+        run_id="run",
+        task_id="task",
+        task_goal_id="task-goal",
+        before_frame="data:image/png;base64,YmVmb3Jl",
+        after_frame="data:image/png;base64,YWZ0ZXI=",
         outcome={
             "content": [{"type": "text", "text": "原样结果"}],
             "isError": False,
@@ -58,11 +63,11 @@ def test_reflector_preserves_the_full_record_without_a_brain(path: Path) -> None
         "observations": [],
         "step": 7,
         "episode_id": "ep",
-        "task_id": "",
-        "task_goal_id": "",
-        "run_id": "",
-        "before_frame": None,
-        "after_frame": None,
+        "task_id": "task",
+        "task_goal_id": "task-goal",
+        "run_id": "run",
+        "before_frame": "data:image/png;base64,YmVmb3Jl",
+        "after_frame": "data:image/png;base64,YWZ0ZXI=",
     }
     assert req.model_dump_json() == original
     assert vars(reflector) == {}

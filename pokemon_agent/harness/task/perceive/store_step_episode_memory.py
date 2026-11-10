@@ -54,7 +54,7 @@ def store_step_episode_memory(state: TaskState, runtime: Runtime[TaskRuntime]) -
         state.after_observation,
     )
 
-    # 步骤 1：反思成一条情景记忆，盖 run_id 与前后两帧。
+    # 步骤 1：反思成一条情景记忆，并随请求传入来源章与前后两帧。
     entry = deps.reflector.reflect(
         FromHarnessToBrainToolReflectReq(
             before=before,
@@ -62,20 +62,17 @@ def store_step_episode_memory(state: TaskState, runtime: Runtime[TaskRuntime]) -
             after=after,
             episode_id=ep,
             step=before.step,
+            run_id=state.run_id,
+            task_id=state.task_id,
+            task_goal_id=state.goal.goal_id,
+            before_frame=frame_b64(deps, ep, before.step),
+            after_frame=frame_b64(deps, ep, before.step + 1),
             outcome=state.last_outcome,
             observations=state.last_observations,
             before_ram=state.task_ctx.ram,
             after_ram=state.after_ram,
         )
-    ).entry.model_copy(
-        update={
-            "run_id": state.run_id,
-            "task_id": state.task_id,
-            "task_goal_id": state.goal.goal_id,
-            "before_frame": frame_b64(deps, ep, before.step),
-            "after_frame": frame_b64(deps, ep, before.step + 1),
-        }
-    )
+    ).entry
 
     # 步骤 2：落库并记账。
     _write_entry(deps, state, entry)

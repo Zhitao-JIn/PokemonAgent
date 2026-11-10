@@ -57,7 +57,6 @@ def test_progressive_brain_rejects_invalid_selection(output: str) -> None:
         brain.select_expansion(
             prompt="generic prompt",
             purpose="synthetic",
-            situation="",
             catalog=[
                 CatalogEntry(id="a", kind="task", goal="g", headline="h", keys=[], summary="s"),
                 CatalogEntry(id="b", kind="task", goal="g", headline="h", keys=[], summary="s"),
@@ -77,7 +76,6 @@ def test_progressive_brain_accepts_catalog_selection_and_returns_call() -> None:
     result = brain.select_expansion(
         prompt="generic prompt",
         purpose="synthetic",
-        situation="",
         catalog=[CatalogEntry(id="a", kind="task", goal="g", headline="h", keys=[], summary="s")],
         expanded=[],
         rounds_left=2,
@@ -96,7 +94,6 @@ def test_executor_bridge_role_identifies_select_expansion() -> None:
     brain.select_expansion(
         prompt="generic prompt",
         purpose="synthetic",
-        situation="",
         catalog=[],
         expanded=[],
         rounds_left=2,
@@ -115,17 +112,20 @@ def test_selector_retries_failed_attempt_and_returns_all_calls() -> None:
             self.attempts += 1
             if self.attempts == 1:
                 raise PlanAttemptFailed(
-                    ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="bad")
+                    ModelCall(
+                        payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                        error_kind="ParseFailure",
+                        error="bad",
+                    )
                 )
             return SelectExpansionResult(
                 choice=ExpansionChoice(expand=["entry"], reason="useful"),
-                calls=[ModelCall(payload={"ok": "true"})],
+                calls=[ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0})],
             )
 
     retry = RetryConfig(
         eval_grader_format_attempts=1,
         brain_max_attempts=2,
-        perception_max_retries=1,
         backoff_s=0,
         timeout_backoff_s=0,
     )

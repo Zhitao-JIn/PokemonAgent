@@ -197,15 +197,3 @@ def test_three_plans_omit_all_empty_optional_blocks(task: str) -> None:
     for block in ("检索知识", "背景索引", "本层历史", "人类插话"):
         assert f"\n## {block}\n" not in text
     assert "（没有检索到相关知识）" not in text.split("## 本次输入", 1)[1]
-
-
-def test_decompose_auxiliary_history_needs_no_rules_or_terrain() -> None:
-    params = examples()["decompose"].model_copy(update={"terrain_meanings": {}})
-
-    history = PromptGateway(None).render_history("decompose", params)
-
-    assert len(history) == 2
-    assert "完整招牌原文。" in history[0]
-    assert "（无正文）" in history[1]
-    assert "局首句。" not in history[1] and "局全文末句。" not in history[1]
-    assert all("取得招牌文字" not in part and "继续核对" not in part for part in history)

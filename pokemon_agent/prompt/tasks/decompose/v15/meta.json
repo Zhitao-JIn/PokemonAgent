@@ -1,8 +1,0 @@
-{
-  "task": "decompose",
-  "version": "v15",
-  "kind": "task",
-  "params": "DecomposeParams",
-  "reason": "将短期 task 示例中具体宝可梦、昵称、道具、招式、地图与坐标替换为统一占位符",
-  "hash": "2ac3e5346d38006761d48c402838b372f264cfdd122680a0bb1aa7fe9504c620"
-}

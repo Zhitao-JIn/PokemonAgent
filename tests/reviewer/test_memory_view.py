@@ -17,9 +17,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
 )
-from pokemon_agent.schemas.memory import MemoryIndexRow, RunMemory
+from pokemon_agent.schemas.memory import KnowledgeRecord, MemoryIndexRow, RunMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex, TaskMemory
 from pokemon_agent.schemas.reviewer import FrameQuery, RecallQuery
+from tests._doubles.knowledge import seed_knowledge
 
 BEFORE = "data:image/png;base64,YmVmb3Jl"
 AFTER = "data:image/png;base64,YWZ0ZXI="
@@ -133,6 +134,9 @@ def test_real_mcp_frame_queries_reach_steps_beyond_eight(
                         task_goal_id="goal",
                         task_id="t1",
                         goal="goal",
+                        termination="goal_done",
+                        reason="test",
+                        summary_source="llm",
                         steps_used=12,
                         total_acts=0,
                         summary="task",
@@ -171,9 +175,14 @@ def test_runs_all_is_rejected_because_it_has_no_single_index_scope(tmp_path: Pat
                 "kind": "run",
                 "payload": RunMemory(
                     run_id=name,
+                    campaign_id="default",
                     run_goal="badge",
                     episodes=0,
                     succeeded=0,
+                    acts_used=0,
+                    termination="goal_done",
+                    reason="test",
+                    summary_source="llm",
                     summary=name,
                     markdown=name,
                     quality_score=0.5,
@@ -198,19 +207,15 @@ def test_recall_may_refresh_derived_caches_but_never_changes_memory_record_text(
         capability,
         tool,
     ):
-        capability.memorize(
-            [
-                {
-                    "kind": "knowledge",
-                    "payload": {
-                        "topic": "probe",
-                        "text": "field original",
-                        "source": "probe",
-                        "run_id": "r",
-                        "episode_id": "e",
-                    },
-                }
-            ]
+        seed_knowledge(
+            capability._store("knowledge"),
+            KnowledgeRecord(
+                topic="probe",
+                text="field original",
+                source="probe",
+                run_id="r",
+                episode_id="e",
+            ),
         )
         root = tmp_path / "server" / "knowledge_memory"
         record = next(root.glob("*.md"))

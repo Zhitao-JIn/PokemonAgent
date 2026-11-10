@@ -179,30 +179,6 @@ class LocalMemoryStore:
             self._put_vector(record_id, text)
         return record_id
 
-    def delete_many(self, uuids: Sequence[str]) -> int:
-        """把一批记录**删掉**（摘出索引 + unlink 记录文件）——"让记录消失"的唯一路径。
-
-        当前没有生产代码调用它（跨局摘要的容量淘汰已于 2026-10-16 删除）。
-        **0916 起不再有"归档"**：原先的 `archive_many` 把文件搬进
-        `memory/voided-<ts>/<kind>/` 留档，淘汰本身应是干脆的。
-
-        走这条路之后，被删的记录会在**下次启动**时从向量 sidecar 里自然消失：
-        `_load_vectors` 只认活着的 uuid（见 `_vectors_for`）。
-
-        后置条件：每个存在的 uuid 的记录文件都已 unlink、从检索世界消失；
-        返回实际删掉的条数。不存在的 uuid 跳过、不报错。
-        """
-        deleted = 0
-        for record_id in uuids:
-            if record_id not in self._uuids:
-                continue
-            self._record_path(record_id).unlink(missing_ok=True)
-            self._unindex(record_id)
-            deleted += 1
-        if deleted:
-            self._save_index()
-        return deleted
-
     def refresh_changed(self) -> None:
         """md 类记录的文件被直接编辑过（**内容真的变了**）就重读整条记录——正文
         重算向量、frontmatter 里的 metadata 重建倒排——保留"运营改 `.md` 不重启

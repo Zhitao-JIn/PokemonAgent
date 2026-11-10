@@ -25,10 +25,6 @@
 排，同刻按 append 序决胜——`seq` 是进程内单调序号，比随机 `uuid` 可靠；`uuid` 退化成
 纯标识（旧 `(ts, uuid)` 会在同刻把执行序洗牌）。
 
-**`extra="allow"` 是这份契约的关键一半**：盘上可能躺着改形之前的老 json
-（带 `event_id`/`schema_version`/`payload`/`frame_png` 那套）。解析时它们不能丢
-——读端要能一眼看出"这批数据是旧格式"。`allow` 让它们挂在 `model_extra` 上随行。
-
 **不进任何 `__all__`**：外部一律通过 `Event` 协议说话，本类只服务
 `trace/store.py`（它 `from .datastore.event import _Event`）。
 """
@@ -45,13 +41,13 @@ class _Event(BaseModel):
     `store.py` 做，本类只管搬。
     """
 
-    model_config = ConfigDict(extra="allow")
+    model_config = ConfigDict(extra="forbid")
 
     uuid: str = Field(description="本次事件的唯一标识（= 文件名），落盘那一刻由 store 盖上")
     seq: int = Field(
         description="进程内 append 的单调序号（0928 325）：**同刻 ended_at 的决胜键**，"
         "排序看 `(ended_at, seq)`；由 LocalTrace.append 取进程内单调序号（next_seq()）。"
-        "旧格式账缺这个字段，解析当场失败被扫盘跳过（2026-09-28 用户拍板不兼容旧账）"
+        "缺少该字段的事件无法满足当前账本契约"
     )
     kind: str = Field(description="账名（裸 str，取值由声明方定义）")
     type: str = Field(description="事件种类（裸 str，取值由声明方定义）")

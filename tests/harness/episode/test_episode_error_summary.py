@@ -53,6 +53,8 @@ def _store_task(fake: Any) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "clerk dialogue", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
     fake.memory.memorize(
         FromHarnessToMemoryToolMemorizeReq(
@@ -75,6 +77,11 @@ def _prior_episode() -> EpisodeMemory:
         first_frame="data:image/png;base64,PRIOR",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -93,7 +100,9 @@ class _RecordingJudger:
     def judge(self, req: FromHarnessToBrainToolJudgeReq) -> FromHarnessToBrainToolJudgeResp:
         self.requests.append(req)
         return FromHarnessToBrainToolJudgeResp(
-            decision="continue", why="还需继续", calls=[ModelCall(payload={})]
+            decision="continue",
+            why="还需继续",
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 

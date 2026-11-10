@@ -1,8 +1,0 @@
-{
-  "task": "prompt_layout",
-  "version": "v3",
-  "kind": "fragment",
-  "params": "PromptLayoutParams",
-  "reason": "操作接口独立时使用目标在前的决策布局，其他任务保持原序",
-  "hash": "f0a634bd2178ae910a8be6a97ef80b896d06cadc03df9fda1ddc97442606fdf9"
-}

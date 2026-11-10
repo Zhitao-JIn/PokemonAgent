@@ -34,6 +34,8 @@ def _task(
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        reason="",
+        summary_source="llm",
     )
 
 

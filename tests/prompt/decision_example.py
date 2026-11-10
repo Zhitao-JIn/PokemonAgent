@@ -5,10 +5,6 @@ from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
 
 
-def build_prompt(req: FromHarnessToBrainToolChooseOnceReq, *, max_segments: int) -> str:
-    """调用方提供非空目标、动作空间与正的段数上限。"""
-    return (
-        PromptGateway(None)
-        .render("decide_action", decide_prompt_params(req, max_segments=max_segments))
-        .text
-    )
+def build_prompt(req: FromHarnessToBrainToolChooseOnceReq) -> str:
+    """渲染动作决策 prompt。"""
+    return PromptGateway(None).render("decide_action", decide_prompt_params(req)).text

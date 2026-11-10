@@ -19,7 +19,11 @@ from pokemon_agent.schemas.harness import (
 
 VERSION = "v20261020_1846"
 COUNTS = {"choose": 122, "judge": 183, "plan": 21, "decompose": 41}
-CALLS = [ModelCall(payload={"prompt": "production context", "images": []})]
+CALLS = [
+    ModelCall(
+        payload={"prompt": "production context", "images": [], "started_at": 0.0, "ended_at": 0.0}
+    )
+]
 
 
 def fake_port(family: str) -> SimpleNamespace:

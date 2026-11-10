@@ -165,20 +165,9 @@ def _compact_screen(screen: str) -> str:
 
 
 def _notes(observation: ObservationRecord) -> list[str]:
-    """从结构化限制标志生成措辞；旧观测缺标志时由同帧原料推导。"""
+    """从结构化限制标志生成措辞。"""
     notes: list[str] = []
     flags = set(observation.observation_flags)
-    if "observation_flags" not in observation.model_fields_set:
-        if not (
-            observation.facts.screen or observation.facts.dialog_text or observation.facts.options
-        ):
-            flags.add("no_text")
-        if observation.menu_decode_complete is False:
-            flags.add("incomplete_menu")
-        if observation.covered_by_script and observation.takeover is None:
-            flags.add("missing_takeover")
-        if observation.scene == "transition":
-            flags.add("transition")
     if "no_text" in flags:
         notes.append(_LABELS["L015"])
     if "incomplete_menu" in flags:

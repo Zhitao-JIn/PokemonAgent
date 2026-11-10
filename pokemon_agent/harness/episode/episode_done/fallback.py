@@ -44,8 +44,7 @@ def _build_memory(
     task_count = len(tasks)
     act_count = sum(task.steps_used for task in tasks)
     details = "; ".join(
-        f"{task.task_id}:停止类别={task.termination or '未知'},步数={task.steps_used}"
-        for task in tasks
+        f"{task.task_id}:停止类别={task.termination},步数={task.steps_used}" for task in tasks
     )
     summary = (
         f"摘要生成失败；本局停止类别：{termination.value}；"
@@ -55,7 +54,7 @@ def _build_memory(
         summary += f"；各 task：{details}"
     keys = ["摘要失败", f"tasks{task_count}"[:12], f"acts{act_count}"[:12]]
     if tasks:
-        terminal = tasks[-1].termination or "未知"
+        terminal = tasks[-1].termination
         keys.append(f"停止{terminal}"[:12])
     return EpisodeMemory(
         episode_id=episode_id,

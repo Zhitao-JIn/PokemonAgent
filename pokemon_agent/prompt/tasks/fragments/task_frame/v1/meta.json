@@ -1,8 +1,0 @@
-{
-  "task": "task_frame",
-  "version": "v1",
-  "kind": "fragment",
-  "params": "TaskFrameParams",
-  "reason": "CP5b 原始帧投影",
-  "hash": "133da7f855fff69d9729e373b2cc8ae2ce5d3dbfe5f6132f5fbd537fa115160f"
-}

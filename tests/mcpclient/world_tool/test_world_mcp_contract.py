@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from _harness_fixtures.app_config import ACTION_LIMITS
 
 from pokemon_agent.brain.interface import Action, ActionSegment, Goal, ScriptCall
 from pokemon_agent.direct.brain_tool import decide_prompt_params
@@ -78,16 +77,13 @@ def test_get_action_space_matches_the_local_raw_contract_and_gateway(
         obs=observation,
         space=local,
         memories=[],
+        budget_context=[],
     )
     gateway = PromptGateway(None)
-    local_prompt = gateway.render(
-        "decide_action", decide_prompt_params(request, max_segments=ACTION_LIMITS.max_segments)
-    ).text
+    local_prompt = gateway.render("decide_action", decide_prompt_params(request)).text
     remote_prompt = gateway.render(
         "decide_action",
-        decide_prompt_params(
-            request.model_copy(update={"space": remote}), max_segments=ACTION_LIMITS.max_segments
-        ),
+        decide_prompt_params(request.model_copy(update={"space": remote})),
     ).text
     assert remote_prompt == local_prompt
     assert remote_prompt.encode("utf-8") == local_prompt.encode("utf-8")

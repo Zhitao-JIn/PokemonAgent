@@ -20,10 +20,8 @@ class DecideActionParams(BaseModel):
     memories: list[ActRecord] = Field(default_factory=list)
     knowledge: str = ""
     task_background: list[TreeNodeRecord] = Field(default_factory=list)
-    last_result: str = ""
     last_outcome: ActRecord.Outcome | None = None
     last_changes: list[ChangeRecord] = Field(default_factory=list)
     budget_context: list[BudgetRecord] = Field(default_factory=list)
     human_note: str = ""
-    max_segments: int
     terrain_meanings: dict[str, str]

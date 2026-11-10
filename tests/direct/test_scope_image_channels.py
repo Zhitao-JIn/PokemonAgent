@@ -35,67 +35,33 @@ class _RecordingBrain(_Brain):
         self,
         *,
         prompt: str,
-        goal_stack: Sequence[str],
-        history: Sequence[str],
-        max_push: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
     ) -> PlanResult:
         self.frames["plan"], self.prompts["plan"] = list(images), prompt
-        return super().plan(
-            prompt=prompt,
-            goal_stack=goal_stack,
-            history=history,
-            max_push=max_push,
-            images=images,
-            thinking=thinking,
-        )
+        return super().plan(prompt=prompt, images=images, thinking=thinking)
 
     def decompose(
         self,
         *,
         prompt: str,
-        goal: str,
-        context: Sequence[str],
         max_tasks: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
     ) -> DecomposeResult:
         self.frames["decompose"], self.prompts["decompose"] = list(images), prompt
         return super().decompose(
-            prompt=prompt,
-            goal=goal,
-            context=context,
-            max_tasks=max_tasks,
-            images=images,
-            thinking=thinking,
+            prompt=prompt, max_tasks=max_tasks, images=images, thinking=thinking
         )
 
     def summarize_run(
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str] | None = None,
-        termination: str = "",
     ) -> SummarizeRunResult:
         self.frames["summarize_run"], self.prompts["summarize_run"] = list(images), prompt
-        return super().summarize_run(
-            prompt=prompt,
-            goal=goal,
-            history=history,
-            success=success,
-            steps=steps,
-            max_steps=max_steps,
-            images=images,
-            grounding_texts=grounding_texts,
-            termination=termination,
-        )
+        return super().summarize_run(prompt=prompt, images=images)
 
 
 def _episode(first: str | None, last: str | None, number: int = 0) -> EpisodeMemory:
@@ -112,6 +78,11 @@ def _episode(first: str | None, last: str | None, number: int = 0) -> EpisodeMem
         last_frame=last,
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -131,6 +102,10 @@ def _task(first: str | None, last: str | None, number: int = 0) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -156,6 +131,7 @@ def _invoke(
                 ),
                 task_memories=tasks,
                 max_tasks=1,
+                budget_context=[],
             )
         )
     else:

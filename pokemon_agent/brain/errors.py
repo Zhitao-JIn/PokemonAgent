@@ -244,32 +244,13 @@ class JudgeAttemptFailed(AttemptFailed):
         super().__init__(call, source)
 
 
-class VerifyAttemptFailed(AttemptFailed):
-    """一次校验尝试失败（模型调不通 / 输出解析不出）。
-
-    **此前这里不抛异常，而是把所有条目标成不可靠返回**。改抛之后
-    （2026-09-13 取消降级），"全部标不可靠"这份保守结果**不再由任何一层自动产出**
-    ——它与"这一局的记忆确实都不可信"在数据上无法区分，会把"校验器坏了"伪装成
-    业务结论。现在：`BrainTool` 重试 `BRAIN_MAX_ATTEMPTS` 次仍失败就抛
-    `MaxRetriesExceeded(source="verify")`，**harness 的调用点决定要不要给保守结果**
-    （要给的话也发生在它的 `except` 里，trace 上看得见）。
-
-    `verify._parse_verify` 仍会返回一份补齐的保守列表，但它**放在异常旁边**、
-    由调用方决定用不用，`brain` 自己不消费。
-    """
-
-    def __init__(self, call: ModelCall, source: str = "verify") -> None:
-        """记下这次失败的账单。"""
-        super().__init__(call, source)
-
-
 class SummarizeAttemptFailed(AttemptFailed):
     """一次蒸馏尝试失败（模型调不通 / 输出解析不出）。
 
     **此前这里不抛异常，而是返回 `summary=None`**。改抛之后（2026-09-13 取消降级），
     "这次没蒸出东西"不再是一种正常返回——`BrainTool` 重试耗尽就抛
     `MaxRetriesExceeded(source="summarize_episode")`，由 harness 的调用点决定怎么收场
-    （跟 `verify` 同一个处理）。
+    。
     """
 
     def __init__(self, call: ModelCall, source: str = "summarize_episode") -> None:
@@ -291,5 +272,4 @@ __all__ = [
     "ProviderRejected",
     "SummarizeAttemptFailed",
     "ToolTimeout",
-    "VerifyAttemptFailed",
 ]

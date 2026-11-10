@@ -5,19 +5,18 @@ from pathlib import Path
 from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake
 from _harness_fixtures.memory import memory_node
-from _harness_fixtures.prompt_text import index_text, observation_text
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
-from pokemon_agent.direct.judge_prompt_params import judge_prompt_params, memory_tree_records
+from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.direct.trace import parse
 from pokemon_agent.harness.episode.episode_done.fallback import write_fallback_episode_memory
 from pokemon_agent.harness.episode.episode_done.leave_chapter import leave_chapter
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.plan_episode.plan_episode import plan_episode
 from pokemon_agent.harness.episode.review_and_judge import review_and_judge
-from pokemon_agent.prompt import DecomposeParams, PromptGateway
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
     FromHarnessToBrainToolDecomposeResp,
@@ -29,9 +28,9 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToReviewerInjectResp,
     ModelCall,
 )
-from pokemon_agent.schemas.harness.domain import PlanEntry, Termination
+from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
-from pokemon_agent.world import TERRAIN_MEANING, Facts, FrameObservation, TaskScene
+from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
 
 class _Decomposer:
@@ -47,7 +46,7 @@ class _Decomposer:
         )
         return FromHarnessToBrainToolDecomposeResp(
             decomposition=Decomposition(why="测试规划依据", new_items=[task]),
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -60,7 +59,7 @@ class _Judger:
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if False else "continue"),
             why="继续",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -90,6 +89,11 @@ def _prior_episode() -> EpisodeMemory:
         first_frame="data:image/png;base64,PRIOR",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -108,6 +112,10 @@ def _state() -> EpisodeRunState:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     observation = FrameObservation(
         scene=TaskScene.WALK,
@@ -141,29 +149,6 @@ def _requests(
     plan_episode(state, runtime)
     review_and_judge(state, runtime)
     return decomposer.requests[0], judger.requests[0]
-
-
-def test_decompose_context_lists_episode_index_lines_not_full_text(tmp_path: Path) -> None:
-    state = _state()
-    request, _judge = _requests(state, tmp_path)
-
-    text = "\n".join(context_lines(request))
-
-    assert index_text(state.ep_ctx.background[0]) in text
-    assert "前局第二句" not in text and "data:image" not in text
-    assert "task 第二句仍需完整读取" in text
-    empty = request.model_copy(update={"episode_background": []})
-    assert index_text(state.ep_ctx.background[0]) not in "\n".join(context_lines(empty))
-    params = DecomposeParams.model_validate(
-        {
-            **request.model_dump(mode="json"),
-            "episode_background": memory_tree_records(request.episode_background),
-            "terrain_meanings": TERRAIN_MEANING,
-        }
-    )
-    prompt = PromptGateway(None).render("decompose", params).text
-    rules = prompt.split("\n## 本次输入\n", 1)[0]
-    assert "背景索引是同一父级下此前的单元（目标可能与当前不同），不是本局完成的证据" in rules
 
 
 def test_agent_revisions_respect_remaining_decomposition_budget(tmp_path: Path) -> None:
@@ -204,62 +189,17 @@ def test_episode_judge_request_carries_knowledge_observation_and_index(tmp_path:
     state = _state()
 
     plan, judge = _requests(state, tmp_path)
-    blocks, prompt = memory_blocks(judge), build_prompt(judge)
+    prompt = build_prompt(judge)
 
     assert judge.knowledge == "\n\n".join(plan.knowledge) == "知识甲\n\n知识乙"
     assert judge.observation is state.ep_ctx.observation
-    assert blocks[-2].startswith("## 本 run 内此前的局（同一父级下此前的单元，目标可能与当前不同；")
-    assert index_text(state.ep_ctx.background[0]) in blocks[-2]
-    assert "前局第二句" not in blocks[-2]
-    assert blocks[-1] == "## 当前画面\n" + observation_text(state.ep_ctx.observation)
     assert judge.knowledge in prompt and "地图12 x=3 y=5" in prompt
     assert "task 第二句仍需完整读取" in prompt and "data:image" not in prompt
-
-
-def test_judge_memory_blocks_keep_the_contractual_order(tmp_path: Path) -> None:
-    state = _state()
-    _plan, judge = _requests(state, tmp_path)
-    task = Goal(goal_id="t", goal="任务", success_criteria="c", max_steps=1)
-    judge = judge.model_copy(
-        update={
-            "task_table": [PlanEntry(goal=task, round=1)],
-            "episode_memories": [_prior_episode()],
-            "task_background": [memory_node(memory) for memory in state.ep_ctx.working_set],
-        }
-    )
-
-    blocks = memory_blocks(judge)
-
-    headers = [block.split("\n", 1)[0] for block in blocks]
-    # v12 的历史素材契约不包含本层规划表，保留实际历史证据顺序。
-    assert headers[0] == "## task t" and headers[1] == "## 局 prior"
-    assert headers[2].startswith("## 本局内此前的 task（同一父级下此前的单元，目标可能与当前不同；")
-    assert headers[3] == (
-        "## 本 run 内此前的局（同一父级下此前的单元，目标可能与当前不同；背景，不是本局完成的证据）"
-    )
-    assert headers[4] == "## 当前画面"
 
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the judgement materials through the gateway."""
     return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
-
-
-def memory_blocks(req: FromHarnessToBrainToolJudgeReq) -> list[str]:
-    """Keep the independent judgement material blocks and their order."""
-    return PromptGateway(None).render_history("judge_success", judge_prompt_params(req))
-
-
-def context_lines(req: FromHarnessToBrainToolDecomposeReq) -> list[str]:
-    """Keep decomposition material blocks and their order."""
-    params = DecomposeParams.model_validate(
-        {
-            **req.model_dump(mode="json"),
-            "episode_background": memory_tree_records(req.episode_background),
-            "terrain_meanings": TERRAIN_MEANING,
-        }
-    )
-    return PromptGateway(None).render_history("decompose", params)
 
 
 def test_budget_episode_chapter_points_to_existing_task_memories(tmp_path: Path) -> None:

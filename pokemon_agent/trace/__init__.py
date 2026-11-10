@@ -36,6 +36,7 @@ re-export，消费方只写 `from pokemon_agent.trace import LocalTrace, TracePo
 """
 
 from .datastore import EventType
+from .errors import TraceEventParseError
 from .interface import Event, TracePort
 from .langfuse_trace import LangfuseTrace
 from .store import LocalTrace, new_event_uuid
@@ -46,5 +47,6 @@ __all__ = [
     "LangfuseTrace",
     "LocalTrace",
     "TracePort",
+    "TraceEventParseError",
     "new_event_uuid",
 ]

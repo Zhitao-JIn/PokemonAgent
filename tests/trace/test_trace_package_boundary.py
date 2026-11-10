@@ -101,6 +101,7 @@ def test_the_package_root_exports_exactly_the_documented_names() -> None:
         "EventType",
         "LangfuseTrace",
         "LocalTrace",
+        "TraceEventParseError",
         "TracePort",
         "new_event_uuid",
     }

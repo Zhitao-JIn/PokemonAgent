@@ -1,8 +1,0 @@
-{
-  "task": "prompt_layout",
-  "version": "v4",
-  "kind": "fragment",
-  "params": "PromptLayoutParams",
-  "reason": "动作决策的知识及接口先于历史，保持其他任务布局不变",
-  "hash": "a674474b07fcd409b6e9a0371d6f4be48eb2f2fc381e001702391ebfedecc702"
-}

@@ -72,13 +72,6 @@ def run_index_lines(memories: Sequence[TreeNodeRecord], compose: Compose) -> lis
     return [compose("memory_tree", MemoryTreeParams(nodes=list(memories)))] if memories else []
 
 
-def history_blocks(params: RunPlanParams, compose: Compose) -> list[str]:
-    """消费独立原料，保留旧措辞、条件与顺序。"""
-    blocks = detail_blocks(params.episode_memories, compose)
-    background = run_index_lines(params.run_background, compose)
-    return blocks + background
-
-
 def _budgets(params: RunPlanParams) -> str:
     """保留额度、规划轮数、派发顺序与新增建议上限。"""
     remaining = (
@@ -124,13 +117,3 @@ def assemble(params: RunPlanParams, compose: Compose) -> str:
         else "",
     }
     return compose("prompt_layout", PromptLayoutParams(blocks=blocks))
-
-
-def history(params: RunPlanParams, compose: Compose) -> list[str]:
-    """BrainPort 的历史块与模板同源。"""
-    return history_blocks(params, compose)
-
-
-def goals(params: RunPlanParams, compose: Compose) -> list[str]:
-    """BrainPort 目标表与模型目标表同源。"""
-    return _goal_table(params.plan, compose)

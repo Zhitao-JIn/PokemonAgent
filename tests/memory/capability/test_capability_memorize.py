@@ -24,7 +24,7 @@ def _capability(tmp_path) -> MemoryCapability:
 
 def _act(step: int = 1, episode_id: str = _EP) -> dict:
     place = ActMemory.Observation.Place(map_id=12, x=13, y=8)
-    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, place=place)
+    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, place=place, scene="")
     return ActMemory(
         before=obs,
         action="up",
@@ -35,6 +35,9 @@ def _act(step: int = 1, episode_id: str = _EP) -> dict:
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
 
 
@@ -54,6 +57,8 @@ def _task(task_id: str = "t1", episode_id: str = _EP) -> dict:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -69,6 +74,12 @@ def _episode(episode_id: str = "r1-ep1", markdown: str = "", summary: str = "") 
         markdown=markdown,
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -213,45 +224,16 @@ def test_memorize_episode_accepts_both_empty(tmp_path) -> None:
     assert [entry["kind"] for entry in stored] == ["episode"]
 
 
-def test_memorize_knowledge_skips_identical_topic_and_text(tmp_path) -> None:
-    """knowledge 判重：第二次同 topic+text → stored 为空（探针已确认）。"""
-
-    # Arrange
-    capability = _capability(tmp_path)
-    capability.memorize([{"kind": "knowledge", "payload": _knowledge()}])
-
-    # Act
-    stored = capability.memorize([{"kind": "knowledge", "payload": _knowledge()}])
-
-    # Assert
-    assert stored == []
-
-
-def test_memorize_knowledge_keeps_same_topic_with_different_text(tmp_path) -> None:
-    """同 topic 不同正文 → 两条都入库（判重按 topic+正文逐字）。"""
-
-    # Arrange
-    capability = _capability(tmp_path)
-    capability.memorize([{"kind": "knowledge", "payload": _knowledge()}])
-
-    # Act
-    stored = capability.memorize(
-        [{"kind": "knowledge", "payload": _knowledge(text="草丛里可能有稀有宝可梦。")}]
-    )
-
-    # Assert
-    assert len(stored) == 1
-
-
-def test_memorize_rejects_unknown_kind(tmp_path) -> None:
-    """未知 kind → 断言（五族之外没有落盘点）。"""
+@pytest.mark.parametrize("kind", ["bogus", "knowledge"])
+def test_memorize_rejects_unsupported_kind(tmp_path, kind: str) -> None:
+    """只允许 act/task/episode/run 落库，knowledge 仅供 recall。"""
 
     # Arrange
     capability = _capability(tmp_path)
 
     # Act / Assert
-    with pytest.raises(AssertionError):
-        capability.memorize([{"kind": "bogus", "payload": {}}])
+    with pytest.raises(ValueError, match="unsupported kind"):
+        capability.memorize([{"kind": kind, "payload": {}}])
 
 
 def test_memorize_returns_stored_entries_with_kind_and_uuid(tmp_path) -> None:
@@ -264,10 +246,9 @@ def test_memorize_returns_stored_entries_with_kind_and_uuid(tmp_path) -> None:
     stored = capability.memorize(
         [
             {"kind": "act", "payload": _act()},
-            {"kind": "knowledge", "payload": _knowledge()},
         ]
     )
 
     # Assert
-    assert [entry["kind"] for entry in stored] == ["act", "knowledge"]
+    assert [entry["kind"] for entry in stored] == ["act"]
     assert all(entry["uuid"] for entry in stored)

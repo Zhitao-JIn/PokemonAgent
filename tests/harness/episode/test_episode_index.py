@@ -45,6 +45,10 @@ def _memory(run: str, episode: str, goal: str, episode_goal_id: str = "g") -> Ep
         quality_rationale="q",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 

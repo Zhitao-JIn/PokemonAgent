@@ -46,6 +46,9 @@ def _payload(identifier: str) -> dict:
         facts=[],
         pointers=[],
         index={"headline": "h", "keys": [], "evidence": []},
+        task_goal_id="",
+        reason="",
+        summary_source="llm",
     ).model_dump(mode="json")
 
 

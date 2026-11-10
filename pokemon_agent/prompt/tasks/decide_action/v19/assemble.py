@@ -87,7 +87,9 @@ def _field_guides(params: DecideActionParams, compose: Compose) -> list[str]:
     observation = params.observation
     parts: list[str] = []
     facts = observation.facts
-    has_terrain = facts.terrain_visible or facts.neighbor_cells or facts.landmarks
+    has_terrain = (
+        (bool(facts.cells) and not bool(facts.screen)) or facts.neighbor_cells or facts.landmarks
+    )
     has_terrain = has_terrain or facts.walk_map or facts.neighbors
     if (
         not observation.covered_by_script

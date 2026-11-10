@@ -12,6 +12,8 @@ def test_model_call_warnings_are_sorted_and_rendered_as_error_events() -> None:
         "warn_summary_extra_fields": "filename",
         "warn_output_truncated": "7",
         "warn_images_not_sent": "2",
+        "started_at": 0.0,
+        "ended_at": 0.0,
     }
     req = FromHarnessToTraceToolAppendReq(
         kind=TraceKind.CHOOSE_CALL,

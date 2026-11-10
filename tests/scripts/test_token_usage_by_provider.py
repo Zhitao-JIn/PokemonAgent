@@ -23,7 +23,7 @@ def write_call(root: Path, name: str = "one", **changes: object) -> Path:
     content = {
         "thinking_node": "task.choose",
         "prompt_task": "decide_action",
-        "prompt_version": "v9",
+        "prompt_version": "v19",
         "input_tokens": "100",
         "cached_tokens": "30",
         "output_tokens": "20",

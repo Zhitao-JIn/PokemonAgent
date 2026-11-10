@@ -45,19 +45,39 @@ def _payload(identifier: str, kind: str) -> dict:
     }
     if kind == "run":
         return RunMemory(
-            run_id=identifier, run_goal=identifier, episodes=1, succeeded=1, **common
+            run_id=identifier,
+            campaign_id="default",
+            run_goal=identifier,
+            episodes=1,
+            succeeded=1,
+            acts_used=0,
+            reason="",
+            summary_source="llm",
+            **common,
         ).model_dump(mode="json")
     if kind == "episode":
         return EpisodeMemory(
-            episode_id=identifier, run_id="r1", goal=identifier, steps=1, **common
+            episode_id=identifier,
+            run_id="r1",
+            run_goal="",
+            episode_goal_id=identifier,
+            goal=identifier,
+            steps=1,
+            acts_used=0,
+            reason="",
+            summary_source="llm",
+            **common,
         ).model_dump(mode="json")
     return TaskMemory(
         run_id="r1",
         episode_id="e1",
         task_id=identifier,
+        task_goal_id=identifier,
         goal=identifier,
         steps_used=1,
         total_acts=1,
+        reason="",
+        summary_source="llm",
         facts=[],
         **common,
     ).model_dump(mode="json")

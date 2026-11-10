@@ -30,6 +30,7 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
         total_acts=state.total_acts,
         termination=state.termination.value,
         reason=reason,
+        summary_source="mechanical",
         summary=reason,
         quality_score=0,
         quality_rationale="预算停止，未调用模型评价",

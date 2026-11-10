@@ -1,5 +1,5 @@
 """大脑各方法一次调用的产物：`ChooseResult`/`JudgeResult`/`PlanResult`/
-`DecomposeResult`/`VerifyResult`/`SummarizeResult`。
+`DecomposeResult`/`SummarizeResult`。
 
 **每个结果袋都是"硬性字段 + 软性字典"这个形状**——硬性字段是调用方一定要的
 （少一个就没法继续），`extra` 吸收其余一切：模型多给的字段、实现临时加的
@@ -26,7 +26,6 @@ from .judgement import Judgement
 from .model_call import ModelCall
 from .run_plan import RunPlan
 from .run_summary import RunSummary
-from .verify_verdict import VerifyVerdict
 
 
 class _ResultBase(BaseModel):
@@ -75,21 +74,6 @@ class DecomposeResult(_ResultBase):
 
     decomposition: Decomposition = Field(description="这次尝试解析出的任务链")
     calls: list[ModelCall] = Field(default_factory=list, description="这次尝试自己的账，恰好一条")
-
-
-class VerifyResult(_ResultBase):
-    """**`verify()` 的产物**：逐条判定 + 这次的账。
-
-    `verdicts` 与调用方给的 `count` **等长**（按 `index` 顺序补齐）。
-    **过滤归调用方**：本方法只判、不过滤，谁想用可信的那部分自己筛——
-    `summarize()` 就收筛完之后的历史。
-
-    **解析失败时抛 `VerifyAttemptFailed`**，不再返回"全部标不可靠"——
-    那份保守结果与"这一局记忆确实都不可信"在数据上无法区分。
-    """
-
-    verdicts: list[VerifyVerdict] = Field(description="与 count 等长的判定列表")
-    calls: list[ModelCall] = Field(default_factory=list, description="这次校验调用的账")
 
 
 class SummarizeResult(_ResultBase):

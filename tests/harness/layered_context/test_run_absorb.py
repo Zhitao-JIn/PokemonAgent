@@ -45,6 +45,8 @@ def _episode_memory(episode_id: str) -> EpisodeMemory:
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
         markdown=f"# {episode_id}",
+        reason="",
+        summary_source="llm",
     )
 
 

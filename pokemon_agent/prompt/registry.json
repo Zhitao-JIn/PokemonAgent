@@ -6,9 +6,6 @@
     "memory_tree": {
       "active": "v1"
     },
-    "verify": {
-      "active": "v4"
-    },
     "summarize": {
       "active": "v10"
     },

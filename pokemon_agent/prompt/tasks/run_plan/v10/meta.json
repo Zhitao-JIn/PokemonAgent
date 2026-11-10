@@ -1,8 +1,0 @@
-{
-  "task": "run_plan",
-  "version": "v10",
-  "kind": "task",
-  "params": "RunPlanParams",
-  "reason": "模型只输出预算数值，固定单位由接口补齐",
-  "hash": "2a5b532142e193c413de00f687aeb3fd0e9caa663149bc3f685e78d55db1404f"
-}

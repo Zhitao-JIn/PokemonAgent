@@ -30,6 +30,7 @@ def _chapter(state: RunState, reason: str) -> RunMemory:
         acts_used=sum(output.acts_used for output in state.episode_outputs),
         termination=state.termination.value,
         reason=reason,
+        summary_source="fallback_empty",
         summary="",
         quality_score=0.0,
         quality_rationale=reason,

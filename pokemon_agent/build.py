@@ -131,7 +131,7 @@ def build_real(
             retry=app.retry,
             action_limits=app.action_limits,
             image_cap=app.memory.scope_image_cap,
-            vision_dump_dir=app.debug.vision_dump_dir,
+            image_dump_dir=app.debug.image_dump_dir,
             deadline=deadline,
         )
 

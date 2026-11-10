@@ -10,8 +10,6 @@ from ....records import ActRecord, EpisodeRecord, RunRecord, TaskRecord, Verdict
 
 class MemoryParams(BaseModel):
     mode: Literal[
-        "verify",
-        "verify_entries",
         "summarize",
         "summarize_task",
         "summarize_run",

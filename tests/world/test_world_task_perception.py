@@ -187,7 +187,7 @@ def test_new_geometry_and_menu_data_match_the_old_projection_on_the_same_frame()
     assert observation.facts.option_grid == text.option_grid
     assert observation.facts.cursor_cell == text.cursor_cell
     assert observation.facts.option_annotations == text.option_details
-    assert observation.facts.terrain_visible
+    assert observation.facts.cells and not observation.facts.screen
 
 
 def test_observation_flags_are_structured_and_leave_the_old_notes_intact() -> None:

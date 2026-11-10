@@ -7,7 +7,7 @@
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowance
@@ -49,7 +49,6 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     obs: FrameObservation
     space: ActionSpace
     memories: list[ActMemory]
-    last_result: str = ""
     last_outcome: ActMemory.CallToolResult | None = None
     last_changes: list[ActMemory.Change] = Field(default_factory=list)
     knowledge: str = ""
@@ -60,11 +59,3 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     budget_context: list[BudgetAllowance] = Field(default_factory=list)
 
     human_note: str = ""
-
-    @model_serializer(mode="wrap")
-    def serialize_incremental(self, handler: SerializerFunctionWrapHandler) -> dict[str, object]:
-        """历史请求未提供原始事件时保留原信封形状。"""
-        data = handler(self)
-        if "budget_context" not in self.model_fields_set:
-            data.pop("budget_context", None)
-        return data

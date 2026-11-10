@@ -54,6 +54,7 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
         obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=ActionSpace(names=["up"], descriptions={"up": "north"}),
         memories=[],
+        budget_context=[],
     )
     if rejected:
         with pytest.raises(MaxRetriesExceeded) as caught:

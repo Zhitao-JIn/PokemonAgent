@@ -20,7 +20,6 @@ def test_expansion_requires_a_retrieve_provider() -> None:
         Brain().select_expansion(
             prompt="generic prompt",
             purpose="task.background",
-            situation="",
             catalog=[_entry("a")],
             expanded=[],
             rounds_left=1,

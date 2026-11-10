@@ -16,7 +16,7 @@ from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, Ta
 
 def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
     capability = MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
-    observation = ActMemory.Observation(facts={"overlay": "none"}, step=1)
+    observation = ActMemory.Observation(facts={"overlay": "none"}, step=1, scene="")
     records = [
         {
             "kind": "run",
@@ -32,6 +32,10 @@ def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
                 quality_rationale="q",
                 pointers=["e1"],
                 index={"headline": "run", "keys": [], "evidence": []},
+                acts_used=0,
+                termination="",
+                reason="",
+                summary_source="llm",
             ).model_dump(),
         },
         {
@@ -48,6 +52,11 @@ def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
                 quality_rationale="q",
                 pointers=["t1"],
                 index={"headline": "episode", "keys": [], "evidence": []},
+                run_goal="",
+                acts_used=0,
+                termination="",
+                reason="",
+                summary_source="llm",
             ).model_dump(),
         },
         {
@@ -66,6 +75,9 @@ def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
                 facts=[],
                 pointers=["a1"],
                 index={"headline": "task", "keys": [], "evidence": []},
+                termination="",
+                reason="",
+                summary_source="llm",
             ).model_dump(),
         },
         {
@@ -81,6 +93,8 @@ def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
                 task_goal_id="tg1",
                 observations=[],
                 outcome=None,
+                before_frame=None,
+                after_frame=None,
             ).model_dump(),
         },
     ]

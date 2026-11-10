@@ -90,10 +90,10 @@ def recall(
 def memorize(records: list[dict[str, Any]]) -> dict[str, Any]:
     """统一记忆口：把一批记忆写进记忆库，按每条的 kind 判别落族。
 
-    records 每条：{"kind": "act"|"task"|"episode"|"knowledge"|"run", "payload": {...}}。
+    records 每条：{"kind": "act"|"task"|"episode"|"run", "payload": {...}}。
     payload 形状按 kind 对应各自 schema 的 model_dump（act=ActMemory、
-    task=TaskMemory、episode=EpisodeMemory、
-    knowledge={topic, content, source}）。
+    task=TaskMemory、episode=EpisodeMemory、run=RunMemory）。knowledge 由
+    离线导入，不经此写入口。
     返回实际落库条目（被判重跳过的不在其中）。
     """
     try:
@@ -167,7 +167,10 @@ def main() -> None:
     global _eval_control
     parser = argparse.ArgumentParser(description="pokemon memory MCP server")
     parser.add_argument(
-        "--config", action="append", type=Path, help="覆盖全局 config.json 的运行时配置，可重复，后者胜"
+        "--config",
+        action="append",
+        type=Path,
+        help="覆盖全局 config.json 的运行时配置，可重复，后者胜",
     )
     parser.add_argument("--host", default=None, help="覆盖配置里 memory_server_url 的主机")
     parser.add_argument(

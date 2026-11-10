@@ -1,8 +1,0 @@
-{
-  "task": "summarize_task",
-  "version": "v11",
-  "kind": "task",
-  "params": "SummarizeTaskParams",
-  "reason": "先读 task 终局再判每一键的正负样本",
-  "hash": "843e2dfcf49218e1d16a9da7e926676e938967c0e230c09fcad3bcb96f83f613"
-}

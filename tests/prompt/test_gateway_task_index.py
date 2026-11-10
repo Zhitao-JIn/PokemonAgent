@@ -1,9 +1,6 @@
 """同一父级下此前 task 的折叠行在键与脚本决策、判定里使用同一视图。"""
 
-from functools import partial
-
 import pytest
-from _harness_fixtures.app_config import ACTION_LIMITS
 from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 
@@ -19,7 +16,7 @@ from prompt import decision_example as _decide_action
 
 from .judge_layout_examples import judge_params_for
 
-decide_prompt = partial(_decide_action.build_prompt, max_segments=ACTION_LIMITS.max_segments)
+decide_prompt = _decide_action.build_prompt
 
 
 def _memory() -> TaskMemory:
@@ -37,6 +34,9 @@ def _memory() -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -51,6 +51,7 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
         space=space,
         memories=[],
         task_background=[memory_node(memory) for memory in index],
+        budget_context=[],
     )
 
 

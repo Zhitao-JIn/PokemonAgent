@@ -9,9 +9,14 @@ from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
 def episode_record() -> dict[str, object]:
     return {
         "episode_id": "episode-1",
+        "run_goal": "reach the door",
+        "episode_goal_id": "episode-goal-1",
         "run_id": "run-1",
         "goal": "reach the door",
         "steps": 0,
+        "acts_used": 0,
+        "termination": "goal_done",
+        "reason": "A reason.",
         "summary": "A summary.",
         "quality_score": 0,
         "quality_rationale": "Mechanical fallback.",
@@ -23,9 +28,13 @@ def episode_record() -> dict[str, object]:
 def run_record() -> dict[str, object]:
     return {
         "run_id": "run-1",
+        "campaign_id": "default",
         "run_goal": "reach the door",
         "episodes": 0,
         "succeeded": 0,
+        "acts_used": 0,
+        "termination": "goal_done",
+        "reason": "A reason.",
         "summary": "A summary.",
         "quality_score": 0,
         "quality_rationale": "Mechanical fallback.",
@@ -48,11 +57,11 @@ def test_run_memory_accepts_each_summary_source(source: str) -> None:
     assert memory.summary_source == source
 
 
-def test_episode_and_run_memory_default_missing_summary_source_to_llm() -> None:
-    episode = EpisodeMemory.model_validate(episode_record())
-    run = RunMemory.model_validate(run_record())
-
-    assert episode.summary_source == run.summary_source == "llm"
+def test_episode_and_run_memory_require_summary_source() -> None:
+    with pytest.raises(ValidationError, match="summary_source"):
+        EpisodeMemory.model_validate(episode_record())
+    with pytest.raises(ValidationError, match="summary_source"):
+        RunMemory.model_validate(run_record())
 
 
 @pytest.mark.parametrize(

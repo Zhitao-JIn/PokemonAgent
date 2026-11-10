@@ -59,6 +59,7 @@ def native_request(
         space=space,
         memories=[],
         human_note="先核对",
+        budget_context=[],
     )
 
 
@@ -69,7 +70,7 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
 ) -> None:
     req = native_request(overlay, covered)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     assert {"descriptions", "note", "map_note"}.isdisjoint(req.space.model_dump())
     assert f"- covered_by_script: {str(covered).lower()}" in actual.text
@@ -90,7 +91,7 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
 def test_current_frame_renders_the_place_map_name() -> None:
     req = native_request(Facts.Overlay.NONE)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     assert "- map_name: VIRIDIAN_CITY" in actual.text
 
@@ -98,7 +99,7 @@ def test_current_frame_renders_the_place_map_name() -> None:
 def test_choose_action_space_explains_dynamic_exit_destination() -> None:
     req = native_request(Facts.Overlay.NONE)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     assert "exit_map" in actual.text
     assert "dynamic_return=true" in actual.text
@@ -111,7 +112,7 @@ def test_choose_action_space_explains_dynamic_exit_destination() -> None:
 def test_a_script_only_action_space_lists_scripts_without_basic_keys() -> None:
     req = native_request(Facts.Overlay.NONE, covered=True, script_only=True)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     assert "YOUR NAME?" in actual.text
     assert "## 当前操作接口" in actual.text
@@ -225,7 +226,7 @@ def test_all_takeover_frames_render_their_business_view(path: Path) -> None:
     req = parse_request(case)
     req.obs.place = None
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     assert "- covered_by_script: true" in actual.text
     overlay = req.obs.facts.overlay.value if req.obs.facts.overlay else "none"
@@ -252,7 +253,7 @@ def test_frame_visibility_and_notes_keep_every_scene_overlay_branch(
     req.obs.menu_decode_complete = False
     req.obs.facts.screen = "  TEXT  \n\n  > YES  "
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     assert f"- covered_by_script: {str(req.obs.covered_by_script).lower()}" in actual.text
     assert f"- overlay: {overlay.value}" in actual.text
@@ -291,9 +292,7 @@ def test_parse_timeout_success_preserves_input_and_attempt_specific_stamps(
         action_limits=ACTION_LIMITS,
         prompt_gateway=gateway,
     )
-    base = gateway.render(
-        "decide_action", decide_prompt_params(req, max_segments=ACTION_LIMITS.max_segments)
-    )
+    base = gateway.render("decide_action", decide_prompt_params(req))
 
     calls = chooser.choose(req).calls
 
@@ -362,7 +361,7 @@ def test_script_signature_defaults_keep_the_old_repr(default: str | int | None) 
     ]
     req.space.mask = {"example": True}
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req, max_segments=3))
+    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
 
     parameter = "int" if isinstance(default, int) else "str"
     signature = f"- value: {parameter}"

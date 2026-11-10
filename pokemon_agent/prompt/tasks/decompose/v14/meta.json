@@ -1,8 +1,0 @@
-{
-  "task": "decompose",
-  "version": "v14",
-  "kind": "task",
-  "params": "DecomposeParams",
-  "reason": "用简短的当前可观测情境替代短期样本 ID，展示情境与可选 task goal/判停标准的对应，并对齐组合业务脚本边界",
-  "hash": "c1eaa3abdcdccee8d2bd64eb943e621383920c34e4f816abc0224056c0544d84"
-}

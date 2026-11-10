@@ -14,6 +14,5 @@ class RetryConfig(Section):
 
     eval_grader_format_attempts: int = Field(gt=0)
     brain_max_attempts: int = Field(gt=0)
-    perception_max_retries: int = Field(gt=0)
     backoff_s: float = Field(ge=0, allow_inf_nan=False)
     timeout_backoff_s: float = Field(ge=0, allow_inf_nan=False)

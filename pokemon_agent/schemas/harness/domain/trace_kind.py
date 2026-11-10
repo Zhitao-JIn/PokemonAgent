@@ -32,9 +32,9 @@
 
 ## 0924 定案（204）：请求与结论、落点逐一对得上
 
-- **模型交互成对**：`<链路>_call` ↔ 它的结论账——`sense_call` ↔ `sense_frame`、
-  `choose_call` ↔ `choose_verdict`、`plan_call` ↔ `plan_verdict`、`decompose_call` ↔
-  `decompose_verdict`、`judge_call` ↔ `judge_verdict`、`verify_call` ↔ `verify_verdict`、
+- **模型交互成对**：`<链路>_call` ↔ 它的结论账——`choose_call` ↔ `choose_verdict`、
+  `plan_call` ↔ `plan_verdict`、`decompose_call` ↔
+  `decompose_verdict`、`judge_call` ↔ `judge_verdict`、
   `summarize_task_call` ↔ `write_task_memory`、`summarize_episode_call` ↔ `write_episode_memory`；
 - **记忆读写用全名**：`read_<记忆名>` / `write_<记忆名>`（act_memory / task_memory /
   episode_memory / knowledge）；
@@ -45,7 +45,6 @@
   run `act` 记录未处理异常的 `episode_error`；`run_entry.run_run` 记录 `run_error`。
 - **定案**：`settle_goal`（run 给目标表定案）/ `settle_task`（episode 给任务表定案）。
 
-sense_call 已停止产出；相关类型与映射仅为读取旧账保留。
 """
 
 from __future__ import annotations
@@ -76,12 +75,10 @@ class TraceKind(StrEnum):
     # 值带上 `_call` 后缀，与 `link` 那一维（纯链路名 `choose`）区分开：
     # "一次 choose 链的调用账"叫 `choose_call`，"这条账属于哪条链"叫 `link="choose"`。
     # 链路名的唯一真源是 `direct/trace/render._CALL_LINK`。
-    SENSE_CALL = "sense_call"
     CHOOSE_CALL = "choose_call"
     PLAN_CALL = "plan_call"
     DECOMPOSE_CALL = "decompose_call"
     JUDGE_CALL = "judge_call"
-    VERIFY_CALL = "verify_call"
     SUMMARIZE_EPISODE_CALL = "summarize_episode_call"
     SUMMARIZE_TASK_CALL = "summarize_task_call"
     SUMMARIZE_RUN_CALL = "summarize_run_call"
@@ -134,9 +131,6 @@ class TraceKind(StrEnum):
 
     # 结论类：三条账都是"某一格给了什么结论"，共用 `_verdict` 词形。
     JUDGE_VERDICT = "judge_verdict"
-    VERIFY_VERDICT = "verify_verdict"
-    """0914 改名：此前叫 `verify_result`——三个同类账里两个叫 verdict、一个叫
-    result，读的人得记两套说法。"""
     PLAN_VERDICT = "plan_verdict"
     DECOMPOSE_VERDICT = "decompose_verdict"
     """episode 级拆解的结论：这一版任务链（`plan_verdict` 在 episode 层的对应物）。"""
@@ -190,5 +184,4 @@ class TraceKind(StrEnum):
     RUN_SUMMARY_FALLBACK = "run_summary_fallback"
     WRITE_EPISODE_MEMORY = "write_episode_memory"
     WRITE_RUN_MEMORY = "write_run_memory"
-    BUDGET_CLAMPED = "budget_clamped"
     BUDGET_SKIPPED = "budget_skipped"

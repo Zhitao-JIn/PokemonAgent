@@ -4,23 +4,21 @@
 
     choose     看着当前画面和可用动作，问一次模型选下一步  decide_llm
     judge      看着当前画面和目标，判达成没达成（三层共用）  judge_llm
-    reflect    把这一键整理成一条可检索的经验            （本版无模型调用）
-    verify     给下级记忆逐条标正 / 负样本               summary_llm（缺省同 judge_llm）
-    summarize  用正负两组当参考蒸馏成一条上级记忆         summary_llm（缺省同 judge_llm）
+    summarize  从下级记忆蒸馏成一条上级记忆              summary_llm（缺省同 judge_llm）
     plan       看 run 级历史 + 目标表，问一次模型该推什么目标 / 改哪行  plan_llm
     decompose  把 episode 目标拆成只靠观测 + 固定动作空间可完成的 task 链  plan_llm
+    select_expansion  从候选目标变更中选择一项             plan_llm
 
 **七个调模型的方法都是「问一次」的语义，没有一个内部重试。** 失败时**一律抛
 `AttemptFailed` 家族**（`DecisionAttemptFailed` / `PlanAttemptFailed` /
-`DecomposeAttemptFailed` / `JudgeAttemptFailed` / `VerifyAttemptFailed` /
-`SummarizeAttemptFailed`），
+`DecomposeAttemptFailed` / `JudgeAttemptFailed` / `SummarizeAttemptFailed`），
 异常携带这一次尝试的 `ModelCall`。重试循环住 `direct/brain_tool.py`，
 预算住配置文件（`config.json` 的 `retry`）——**大脑不知道"问几次"这件事**。
 
 由此跟着两条推论：
 
-- **没有"降级"这回事**。`judge` 曾把调用失败吞成 `done=False`、`verify` 吞成
-  "全部标负"、`summarize` 吞成 `summary=None`——那是把"这条链路坏了"
+- **没有"降级"这回事**。`judge` 曾把调用失败吞成 `done=False`、
+  `summarize` 吞成 `summary=None`——那是把"这条链路坏了"
   伪装成"业务结论就是如此"，在 trace 里表现为成功率悄悄变 0 而失败原因看不见。
   现在它们照抛，兜底由调用方的重试预算决定。
 - **`attempt` 字段不由大脑盖**。它属于"这是第几次尝试"，只有循环控制者知道。
@@ -34,10 +32,6 @@
 它读错画面 → 以为达成了 → 判成功，错得越离谱数字越好看。隔离靠两条硬约束维持：
 `judge()` 看得到最近几步**发生了什么**，但拿不到决策者对那几步的任何说辞；
 `judge_llm` 是**另一个 provider 实例**，哪怕型号相同。
-
-**`verify` 和 `summarize` 分开**（曾合并为一次调用，理由是省一次模型往返）。
-拆开的取舍：两次调用、两次记账，换来的是"校验失败不必然导致摘要拿不到"——
-调用方可以自己决定"校验不可靠时还蒸不蒸"。
 
 **无状态**（铁律 1）：没有任何跨步骤的实例变量，构造函数存的是不可变的协作者；
 连续两次用相同参数调 `choose()`，行为必须完全一致。只认识 Protocol（铁律 2）。
@@ -66,7 +60,6 @@ from pokemon_agent.brain.errors import (
     ParseFailure,
     PlanAttemptFailed,
     SummarizeAttemptFailed,
-    VerifyAttemptFailed,
 )
 from pokemon_agent.brain.interface import JudgeProvider, LLMProvider
 from pokemon_agent.brain.schemas import LlmCompleteReq, VisionDescribeReq
@@ -91,8 +84,6 @@ from .interface import (
     SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
-    VerifyResult,
-    VerifyVerdict,
 )
 from .interface.domain.judgement import Judgement
 from .planning_output import normalize_budget_amounts
@@ -230,20 +221,19 @@ class Brain:
         `judge_llm` 单独一个参数、哪怕和 `decide_llm` 同型号：换判定模型时只改装配处，
         manifest 里两条链路也才看得出是可以分别选型的。
 
-        `summary_llm`：step 校验 / 蒸馏（`verify`/`summarize`）用的模型，单独一个参数——
-        跟 `judge_llm` 同理，哪怕型号相同也不共用同一个 provider 实例，manifest
-        才看得出这条链路可以单独换型号/调参。缺省（`None`）回退到 `judge_llm`：
-        两者都是"独立判定"性质，不传时沿用旧行为（复用同一个判定模型）。
+        `summary_llm`：蒸馏用的模型，单独一个参数——跟 `judge_llm` 同理，哪怕型号
+        相同也不共用同一个 provider 实例，manifest 才看得出这条链路可以单独换型号/调参。
+        缺省（`None`）回退到 `judge_llm`。
 
         `plan_llm`：run 级规划（`plan`）用的模型，同样单独一个参数、
         缺省回退到 `judge_llm`——跟 `summary_llm` 同理：规划和判定都不是"决策"，
         分组更接近，装配处（`build.py`）实际也一直把这条链路的模型跟
-        judge/verify 放在同一个供应商（火山方舟）下。类型是纯 `LLMProvider`
+        judge 放在同一个供应商（火山方舟）下。类型是纯 `LLMProvider`
         （不是 `JudgeProvider`）：plan / decompose 与 choose 一样检查 multimodal
         标志，有图且可用时走 describe()，否则走 complete()。
 
         `judge_llm`/`summary_llm` 的类型是 `JudgeProvider`（brain 自己的协议：
-        `complete()` + `describe()`），不是纯 `LLMProvider`——`judge()`/`verify()`/
+        `complete()` + `describe()`），不是纯 `LLMProvider`——`judge()`/
         `summarize()` 带得到截图时会走 `describe()` 问一次多模态，一张图都
         凑不齐时才退化成 `complete()`。`decide_llm` 也一样：类型虽是纯
         `LLMProvider`，`choose()` 会查 provider 实例上的 `multimodal` 布尔
@@ -264,7 +254,7 @@ class Brain:
         self._summary_llm = summary_llm or judge_llm
         self._plan_llm = plan_llm or judge_llm
         self._retrieve_llm = retrieve_llm
-        # `decide_action.md`/`judge_success.md`/`verify.md`/`run_plan.md`
+        # `decide_action.md`/`judge_success.md`/`run_plan.md`
         # 完全不在这里——六个方法都只接收调用方已经拼好的 prompt
         # 字符串，`Brain` 不知道 `pokemon_agent.prompts` 这个包的存在，谁调用
         # 它、prompt 从哪来，`Brain` 不关心。
@@ -387,9 +377,6 @@ class Brain:
         self,
         *,
         prompt: str,
-        goal_stack: Sequence[str],
-        history: Sequence[str],
-        max_push: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
     ) -> PlanResult:
@@ -480,8 +467,6 @@ class Brain:
         self,
         *,
         prompt: str,
-        goal: str,
-        context: Sequence[str],
         max_tasks: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
@@ -583,8 +568,6 @@ class Brain:
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
         images: Sequence[str] = (),
     ) -> JudgeResult:
         """一次判定尝试：问一次模型、解析裁决。**不重试**——重试是调用方的循环。
@@ -673,7 +656,7 @@ class Brain:
         降级成纯文本判定总比抛异常/硬编一个失败结果强。
 
         **调用方要保证**：`images` 非空时 `provider` 真的有 `describe()`——
-        `judge`/`verify`/`summarize` 的 provider 类型就带；choose / plan / decompose
+        `judge`/`summarize` 的 provider 类型就带；choose / plan / decompose
         只有 provider 的 multimodal 标志为真才会带图进来。
         类型联合只是把"两个位置都可能传"写出来，运行时分派靠的是这条前置条件。
 
@@ -723,188 +706,24 @@ class Brain:
 
     # ---- step 记忆校验（独立判定器）----
 
-    def verify(
-        self,
-        *,
-        prompt: str,
-        entries: Sequence[str],
-        goal: str,
-        knowledge: str,
-        images: Sequence[str] = (),
-    ) -> VerifyResult:
-        """一次校验尝试：问一次模型、解析逐条裁决。**不重试**——重试是调用方的循环。
-
-        校验的动机：step 记忆是模型自述（`reflect` 拼的 before/action/after），
-        没有验证——直接当事实喂蒸馏，错误操作会被蒸馏成经验并跨局传播。
-
-        **四块素材：`entries` / `goal` / `knowledge` /
-        `prompt`**（见 `BrainPort.verify`）。本方法只**消费 `entries`**
-        （数它的长度：`verdicts` 要跟它等长对齐）——其余三块收下不读，
-        同样因为素材已由调用方渲进 `prompt`，签名立的是约定。
-
-        **过滤不在这里**——本方法只判，谁想用可信的那部分自己筛。
-
-        后置条件：成功时 `verdicts` 与 `entries` **等长**且按 `index` 顺序；
-        `calls` 恰好一条。
-        失败：模型调不通、输出解析不出，都抛 `VerifyAttemptFailed`（附这次的账）。
-
-        **解析不出时会「全部标不可靠」还是抛**：抛。以前的保守兜底
-        （解析失败→全部标不可靠）与"这一局记忆确实都不可信"在结果上无法区分，
-        静默吞掉了"校验器坏了"这个事实。现在兜底的责任在调用方的重试预算里。
-        """
-        count = len(entries)
-
-        assert self._summary_llm is not None, (
-            "verify() 需要一个 verify provider——这次装配没给它（按需装配）"
-        )
-        # 步骤 1：调模型。
-        t0 = time.time()
-        try:
-            answer = self._ask(self._summary_llm, prompt, images)
-            t1 = time.time()
-        except Exception as exc:  # noqa: BLE001  调不通也是"这一次失败"
-            call = ModelCall(
-                payload={
-                    **self._identity(self._summary_llm),
-                    "ok": "false",
-                    "prompt": prompt,
-                    "images": list(images),
-                    "started_at": t0,
-                    "ended_at": time.time(),
-                },
-                error_kind=type(exc).__name__,
-                error=f"{exc}",
-            )
-            raise VerifyAttemptFailed(call) from exc
-
-        # 步骤 2：解析。**解析失败也走异常**——`_parse_verify` 仍返回补齐的列表，
-        # 但"有没有解析成功"由它另给的标志决定，没成功就把账封进异常。
-        verdicts, parse_kind, parse_reason, extra_json_characters = self._parse_verify(
-            answer.text, count
-        )
-
-        call = ModelCall(
-            payload={
-                **self._identity(self._summary_llm),
-                **_answer_payload(answer, extra_json_characters=extra_json_characters),
-                "raw": answer.text,
-                "ok": str(not parse_kind).lower(),
-                "prompt": prompt,
-                "images": list(images),
-                "started_at": t0,
-                "ended_at": t1,
-            },
-            error_kind=parse_kind,
-            error=parse_reason,
-        )
-        if parse_kind:
-            raise VerifyAttemptFailed(call)
-
-        return VerifyResult(verdicts=verdicts, calls=[call])
-
-    @staticmethod
-    def _parse_verify(text: str, count: int) -> tuple[list[VerifyVerdict], str, str, int]:
-        """解析校验输出，按 `count` 补全、强制按 `index` 顺序输出。
-
-        返回 `(verdicts, 失败类型, 失败原因)`——第三项为空串表示解析成功。
-        **解析失败时也返回一份「全部标负样本」的列表**（长度、顺序都对），
-        因为调用方拿到异常后如果决定降级，要的正是这份保守结果；
-        交给它比让它在异常里自己造一份更省事（`verify` 自己**不**降级，
-        它照抛，降级是 tool 层的决定）。
-
-        模型可能漏条、乱序、重复——`by_index` 按 `index` 收；漏掉的条目
-        标注"校验遗漏该条"但**不算整体解析失败**（那是模型少判了一条，
-        不是输出坏了，标负样本正是保守的正确答案——不确认达标就不给下游
-        `summarize` 喂）。
-
-        重复 `index` 时**后出现的覆盖先出现的**（`by_index` 字典按序赋值的
-        自然结果）——模型自我修正的最后一条算数，这个行为是有意的。
-
-        以下三种算「输出坏了」，整份按解析失败（`ParseFailure`）处理：
-        顶层不是列表也不是带 `verdicts` 键的对象、`verdicts` 本身不是列表、
-        某条的 `positive` 存在但不是真正的布尔值（字符串 "false" 被
-        `bool()` 判真会把负样本反转成正样本，方向反了）。
-        `positive` 键缺失不算坏——那条按负样本。
-        """
-        extra_json_characters = 0
-        try:
-            raw, extra_json_characters = _load_json(text)
-            items = raw["verdicts"] if isinstance(raw, dict) else raw
-            if not isinstance(items, list):
-                raise TypeError(f"verdicts 不是列表，是 {type(items).__name__}")
-            by_index = {
-                int(item["index"]): item
-                for item in items
-                if isinstance(item, dict) and "index" in item
-            }
-            for item in items:
-                if (
-                    isinstance(item, dict)
-                    and "positive" in item
-                    and not isinstance(item["positive"], bool)
-                ):
-                    raise TypeError(f"positive 不是布尔值，是 {type(item['positive']).__name__}")
-        except Exception as exc:  # noqa: BLE001  畸形，保守兜底 + 上抛
-            return (
-                [
-                    VerifyVerdict(index=i, positive=False, why="校验输出解析失败")
-                    for i in range(count)
-                ],
-                "ParseFailure",
-                f"校验输出无法解析：{type(exc).__name__}",
-                _json_extra_characters(text),
-            )
-
-        verdicts: list[VerifyVerdict] = []
-        for i in range(count):
-            item = by_index.get(i)
-            if item is None:
-                verdicts.append(
-                    VerifyVerdict(index=i, positive=False, why="校验遗漏该条，按负样本处理")
-                )
-            else:
-                verdicts.append(
-                    VerifyVerdict(
-                        index=i,
-                        positive=bool(item.get("positive", False)),
-                        why=str(item.get("why", "")),
-                    )
-                )
-        return verdicts, "", "", extra_json_characters
-
     # ---- 蒸馏（跨局摘要）----
 
     def summarize(
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str],
-        termination: str,
     ) -> SummarizeResult:
         """一次蒸馏尝试：问一次模型、解析摘要。**不重试**——重试是调用方的循环。
 
-        **六块素材：`goal` / `history` / `success` / `steps` / `max_steps` /
-        `prompt`**（见 `BrainPort.summarize`）。本方法**全部收下、全部不读**：
-        素材已由调用方过滤并渲进 `prompt`，签名立的是约定——"蒸馏必须有这几块"。
-
-        **`history` 里的记录含决策者的论据**（蒸馏要总结"为什么这么做"，
-        跟 `verify()` 相反）——这个差异由调用方在渲染时决定，
-        本方法只认成品文本。
-
-        前置条件：`history` 只装已过滤的可信记录，至少一条（归调用方保证）。
+        调用方把蒸馏规则与素材完整渲进 `prompt`；本方法只接收成品文本与可选图像。
 
         后置条件：成功时 `summary` 非 `None`，`calls` 恰好一条。
         失败：模型调不通、输出解析不出，都抛 `SummarizeAttemptFailed`
         （附这次的账）——"这次没蒸出东西"由调用方的重试预算决定怎么收场。
         """
         assert self._summary_llm is not None, (
-            "summarize() 需要一个 verify provider——这次装配没给它（按需装配）"
+            "summarize() 需要一个 summary provider——这次装配没给它（按需装配）"
         )
         # 步骤 1：调模型。
         t0 = time.time()
@@ -962,32 +781,14 @@ class Brain:
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str],
-        termination: str,
     ) -> SummarizeRunResult:
         """问一次现有蒸馏 provider，交回 run 方言；失败沿用 SummarizeAttemptFailed。
 
-        前置条件：history 至少一条；调用方负责素材渲染。
+        前置条件：调用方负责把完整素材渲入 prompt。
         后置条件：RunSummary 非空，calls 为本次调用的整条账。
         """
-        assert history, "summarize_run() needs episode history"
-        result = self.summarize(
-            prompt=prompt,
-            goal=goal,
-            history=history,
-            success=success,
-            steps=steps,
-            max_steps=max_steps,
-            images=images,
-            grounding_texts=grounding_texts,
-            termination=termination,
-        )
+        result = self.summarize(prompt=prompt, images=images)
         return SummarizeRunResult(
             summary=RunSummary.model_validate(result.summary.model_dump()), calls=result.calls
         )
@@ -1086,7 +887,6 @@ class Brain:
         *,
         prompt: str = "",
         purpose: str,
-        situation: str,
         catalog: Sequence[CatalogEntry],
         expanded: Sequence[str],
         rounds_left: int,

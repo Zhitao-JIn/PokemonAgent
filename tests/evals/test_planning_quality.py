@@ -67,7 +67,7 @@ def test_disabled_source_grader_returns_noanswer_without_a_model() -> None:
             None,
             case.reference,
             RunPlan(why="测试规划依据"),
-            [ModelCall(payload={"prompt": "context"})],
+            [ModelCall(payload={"prompt": "context", "started_at": 0.0, "ended_at": 0.0})],
         )
     )
 
@@ -81,7 +81,16 @@ def test_semantic_grader_gets_actual_context_images_candidate_and_separate_refer
     case = load()[0]
     seen = []
     image = "data:image/png;base64,AA=="
-    calls = [ModelCall(payload={"prompt": "actual original context", "images": [image]})]
+    calls = [
+        ModelCall(
+            payload={
+                "prompt": "actual original context",
+                "images": [image],
+                "started_at": 0.0,
+                "ended_at": 0.0,
+            }
+        )
+    ]
 
     class Grader:
         async def generate(self, messages):
@@ -135,7 +144,7 @@ def test_invalid_model_grade_is_unjudged_instead_of_a_success(monkeypatch) -> No
             RunPlan(
                 why="测试规划依据",
             ),
-            [ModelCall(payload={"prompt": "context"})],
+            [ModelCall(payload={"prompt": "context", "started_at": 0.0, "ended_at": 0.0})],
         )
     )
 

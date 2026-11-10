@@ -1,8 +1,0 @@
-{
-  "task": "memory_records",
-  "version": "v6",
-  "kind": "fragment",
-  "params": "MemoryParams",
-  "reason": "历史动作观察按已知地图 ID 显示名称",
-  "hash": "3e8a6208601177dcf056d9826d87017527cd14ffd3a2627e1a98925f5206633d"
-}

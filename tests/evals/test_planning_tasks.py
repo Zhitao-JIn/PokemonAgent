@@ -99,7 +99,16 @@ def test_independent_tasks_run_production_ports_without_leaking_references(
 
     def invoke(request):
         seen.append(request)
-        calls = [ModelCall(payload={"prompt": "actual production context", "images": []})]
+        calls = [
+            ModelCall(
+                payload={
+                    "prompt": "actual production context",
+                    "images": [],
+                    "started_at": 0.0,
+                    "ended_at": 0.0,
+                }
+            )
+        ]
         if family == "plan":
             return FromHarnessToBrainToolPlanOnceResp(
                 plan=RunPlan(
@@ -170,6 +179,6 @@ def synthetic_request(family, original):
     else:
         source = original.request
         request = FromHarnessToBrainToolDecomposeReq(
-            goal=source.goal, observation=source.observation, max_tasks=2
+            goal=source.goal, observation=source.observation, max_tasks=2, budget_context=[]
         )
     return request

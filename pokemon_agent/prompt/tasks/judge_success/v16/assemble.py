@@ -15,8 +15,6 @@ from ...records import (
     TaskRecord,
 )
 from ..fragments.memory_records.params import MemoryParams
-from ..fragments.memory_tree.params import MemoryTreeParams
-from ..fragments.observation.params import ObservationParams
 from ..fragments.prompt_layout.params import Block, PromptLayoutParams
 from ..fragments.scope_material.params import ScopeMaterialParams
 from ..fragments.scope_rules.params import ScopeRulesParams
@@ -47,34 +45,6 @@ def _records(
 def _record(entry: ActRecord | TaskRecord | EpisodeRecord | RunRecord, compose: Compose) -> str:
     """单条正文，不省略相邻快照或结果。"""
     return _records([entry], "plain", compose)[0]
-
-
-def memory_blocks(params: JudgeParams, compose: Compose) -> list[str]:
-    """只渲染本层目标的历史证据，不渲染本层规划器的子目标表。"""
-    blocks: list[str] = []
-    blocks += [_LABELS["L003"].format(m.task_id, _record(m, compose)) for m in params.task_memories]
-    blocks += [
-        _LABELS["L004"].format(m.episode_id, _record(m, compose)) for m in params.episode_memories
-    ]
-    if params.task_background:
-        tree = compose("memory_tree", MemoryTreeParams(nodes=params.task_background))
-        blocks.append(_LABELS["L005"].format(tree))
-    if params.episode_background:
-        tree = compose("memory_tree", MemoryTreeParams(nodes=params.episode_background))
-        blocks.append(_LABELS["L006"].format(tree))
-    if params.run_background:
-        tree = compose("memory_tree", MemoryTreeParams(nodes=params.run_background))
-        blocks.append(_LABELS["L007"].format(tree))
-    if params.observation is not None:
-        blocks.append(
-            _LABELS["L008"].format(
-                compose(
-                    "observation",
-                    ObservationParams(observation=params.observation),
-                )
-            )
-        )
-    return blocks
 
 
 def _ram_observations(entries: Sequence[RamObservationRecord]) -> str:
@@ -131,8 +101,3 @@ def assemble(params: JudgeParams, compose: Compose) -> str:
         Block.FRAME: _current(params, compose),
     }
     return compose("prompt_layout", PromptLayoutParams(blocks=blocks))
-
-
-def history(params: JudgeParams, compose: Compose) -> list[str]:
-    """BrainPort 仍接收完整单条历史与上层记忆块。"""
-    return _records(params.act_memories, "plain", compose) + memory_blocks(params, compose)

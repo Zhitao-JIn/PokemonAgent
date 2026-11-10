@@ -1,6 +1,6 @@
 """`FromHarnessToBrainToolSummarizeReq`：harness → `BrainTool` 的 episode 蒸馏请求。
 
-**`entries` 装本局全部 TaskMemory**；正/负判断由蒸馏那次调用自己做（verify 已并入，
+**`entries` 装本局全部 TaskMemory**；正/负判断由蒸馏那次调用自己做（
 不再有单独的标注入参）。
 `prompt` 不在这里：`BrainTool.summarize()` 入口处自己拼。
 """

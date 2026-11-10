@@ -4,5 +4,5 @@
   "kind": "task",
   "params": "SummarizeParams",
   "reason": "与同层判定共用规则与材料，补目标判据、知识与背景索引",
-  "hash": "a7ba60ee8929618371c9abc48b38f1568a3c585a30093785cfb099cab2befeb6"
+  "hash": "ccfd165ea2fe9c12ba40099d64b2c325f2b69f8979c42552896a19278c65850a"
 }

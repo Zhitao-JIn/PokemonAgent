@@ -35,7 +35,6 @@ trace 是独立第三方模块，只有"桥"认识它。
 **本包收拢两个 trace 相关文件**：`__init__.py`（分派器 + 端口实现）、
 `render.py`（每种账的正文，纯函数）。
 
-sense_call 已停止产出；相关类型与映射仅为读取旧账保留。
 """
 
 from __future__ import annotations
@@ -61,7 +60,6 @@ from .budget_render import budget_record
 from .parse import CONTENT_MODELS, MODEL_CALL_KINDS, ParsedEvent, parse
 
 _RENDERERS = {
-    TraceKind.BUDGET_CLAMPED: budget_record,
     TraceKind.BUDGET_SKIPPED: budget_record,
     TraceKind.RUN_START: render.run_start,
     TraceKind.RUN_END: render.run_end,
@@ -73,12 +71,10 @@ _RENDERERS = {
     TraceKind.TASK_END: render.task_end,
     TraceKind.TASK_ERROR: render.task_error,
     # 九条链路各一种调用账：判定 / 校验各自多带一两个字段，其余共用 `model_call`。
-    TraceKind.SENSE_CALL: render.model_call,
     TraceKind.CHOOSE_CALL: render.model_call,
     TraceKind.PLAN_CALL: render.model_call,
     TraceKind.DECOMPOSE_CALL: render.model_call,
     TraceKind.JUDGE_CALL: render.judge_call,
-    TraceKind.VERIFY_CALL: render.verify_call,
     TraceKind.SUMMARIZE_EPISODE_CALL: render.model_call,
     TraceKind.SUMMARIZE_TASK_CALL: render.model_call,
     TraceKind.SUMMARIZE_RUN_CALL: render.model_call,
@@ -97,7 +93,6 @@ _RENDERERS = {
     TraceKind.CHECK_STALL: render.check_stall,
     TraceKind.GET_ACTION_SPACE: render.action_space,
     TraceKind.JUDGE_VERDICT: render.judge_verdict,
-    TraceKind.VERIFY_VERDICT: render.verify_verdict,
     # 五条读口共用 `retrieve_node` 一个渲染函数，账名由 `req.kind` 定。
     TraceKind.READ_ACT_MEMORY: render.retrieve_node,
     TraceKind.READ_EPISODE_MEMORY: render.retrieve_node,
@@ -127,15 +122,6 @@ _RENDERERS = {
 落盘的 `kind` 就是 `req.kind`。"""
 
 
-_LEGACY_KIND_ALIASES: dict[str, str] = {
-    "read_step": "read_act_memory",
-    "write_step": "write_act_memory",
-    "read_verify_step": "read_task_memory",
-    "read_verify_knowledge": "read_knowledge",
-}
-"""历史 trace 的旧 kind 值 → 新值（0923 断代表）。只在渲染读侧兜底。"""
-
-
 def _stamp_meta(meta: dict[str, Any], run_id: str, branch: str) -> dict[str, Any]:
     """把 `run_id` 与 `branch` 盖进 `meta`——**排在头两个**（0927 定案）。
 
@@ -163,12 +149,6 @@ def render_request(req: FromHarnessToTraceToolAppendReq) -> list[render.Rendered
     失败：`req.kind` 没有渲染函数 → `KeyError`。
     """
     renderer = _RENDERERS.get(req.kind)
-    if renderer is None and getattr(req.kind, "value", None) in _LEGACY_KIND_ALIASES:
-        # **断代兼容**（0923 189/190）：187–190 压格与记忆阶梯把一批 `kind`
-        # 改了名（read_step→read_act_memory、write_step→write_act_memory、read_verify_step→
-        # read_task_memory…）。新账一律用新名；读到**历史 trace** 的旧名时
-        # 按同族渲染函数兜住——只保证"能渲"，不保证逐字段语义仍在。
-        renderer = _RENDERERS[TraceKind(_LEGACY_KIND_ALIASES[req.kind.value])]
     if renderer is None:
         raise KeyError(req.kind)
     out = _as_list(renderer(req))
@@ -276,10 +256,6 @@ class TraceTool:
         )
         assert str(req.meta["source"]).strip(), (
             f"{req.kind} 的 meta.source 是空的——每笔账都要说清是哪个位置发的"
-        )
-        assert req.count is None, (
-            f"{req.kind} 交了一份 count——那个槽 0914 跟进起已废："
-            "六条读口的命中条数恒等于 `refs` 的长度，而 `refs` 已经是数组了"
         )
         stamped_meta = _stamp_meta(dict(req.meta), self._run_id, self._branch)
         for rendered in render_request(req):

@@ -631,8 +631,8 @@ _contract(("lifecycle", "advance_step"), "next_step", "步号推进（close_step
 _contract(
     ("view", "sense_frame"),
     "facts done",
-    "三层 sense 取到的一帧（run/episode 视觉档 / task 层轻档；`status` 已随决定 C 停写"
-    "（旧账若带 `status` 仍可读，但它不再是必填键）；`place` 有值才出现、"
+    "三层 sense 取到的一帧（run/episode 视觉档 / task 层轻档；不再写顶层 `status`；"
+    "`place` 有值才出现、"
     "`scene` 只在 task 层、`overlay` 在 `facts` 里、`frame` 是 base64 PNG、"
     "`ram` 是内存读数对象，没有就缺省，都不进必填表）",
 )
@@ -754,11 +754,6 @@ _contract(
     "episode 级拆解结论（tasks 是数组）",
 )
 _contract(
-    ("llm_outcome", "verify_verdict"),
-    "checked negative",
-    "校验汇总（那次成功的请求与原文在调用账里，2026-09-27 字段适配起不再复制）",
-)
-_contract(
     ("llm_outcome", "plan_verdict"),
     "pushed_goals updates why human_note",
     "run 级规划结论（pushed_goals / updates 是数组；停机不归规划）",
@@ -822,12 +817,10 @@ ERROR_KINDS: frozenset[str] = frozenset(
 失败模式分三档，逐个登记得完，特例与那套"先查表再按形状收"的写法一起删掉。"""
 
 MODEL_CALL_LINKS: tuple[str, ...] = (
-    "sense",
     "choose",
     "plan",
     "decompose",
     "judge",
-    "verify",
     "summarize_episode",
     "summarize_task",
     "summarize_run",
@@ -862,7 +855,6 @@ MODEL_CALL_ON_SUCCESS: frozenset[str] = frozenset(
 
 EXTRA_PER_LINK: dict[str, frozenset[str]] = {
     "judge": frozenset({"why"}),
-    "verify": frozenset({"verdicts"}),
 }
 """某些链路在账单上多挂的字段（`judge_call` / `verify_call` 的渲染追加项）。
 

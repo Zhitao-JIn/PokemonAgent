@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import pathlib
+import time
 from types import SimpleNamespace
 
 import pytest
@@ -51,6 +52,7 @@ class _Planner:
         self._reopen = reopen
 
     def plan(self, req):
+        now = time.time()
         updates = [
             RunPlan.PlanUpdate(note="explicit planning reason", index=i, status="pending")
             for i, entry in enumerate(req.plan)
@@ -61,7 +63,7 @@ class _Planner:
             (),
             {
                 "plan": RunPlan(why="测试规划依据", updates=updates),
-                "calls": [ModelCall(payload={})],
+                "calls": [ModelCall(payload={"started_at": now, "ended_at": now})],
             },
         )()
 
@@ -73,11 +75,12 @@ class _Judger:
         self._done_on, self.asked = done_on, 0
 
     def judge(self, req):
+        now = time.time()
         self.asked += 1
         return FromHarnessToBrainToolJudgeResp(
             decision=("achieved" if self.asked == self._done_on else "continue"),
             why="桩",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": now, "ended_at": now})],
         )
 
 

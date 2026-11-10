@@ -29,8 +29,6 @@ from pokemon_agent.brain.interface import (
     ScriptSignature,
     SummarizeResult,
     SummarizeRunResult,
-    VerifyResult,
-    VerifyVerdict,
 )
 from pokemon_agent.errors import AgentError
 
@@ -103,10 +101,8 @@ class _Brain:
         result = ChooseResult(action=Action(sequence=[ActionSegment(name=keys[0])]), calls=[])
         return result.model_copy(update={"calls": _call(prompt, result)})
 
-    def judge(
-        self, *, prompt: str, goal: str, history: Sequence[str], images: Sequence[str] = ()
-    ) -> JudgeResult:
-        layer = "task" if goal == SUBTASK else "run" if goal.startswith("依次完成") else "episode"
+    def judge(self, *, prompt: str, images: Sequence[str] = ()) -> JudgeResult:
+        layer = "task" if "## 第 " in prompt else "run" if "## 局 " in prompt else "episode"
         self._asked[layer] += 1
         result = JudgeResult(
             decision=("achieved" if self._policies[layer](self._asked[layer]) else "continue"),
@@ -119,9 +115,6 @@ class _Brain:
         self,
         *,
         prompt: str,
-        goal_stack: Sequence[str],
-        history: Sequence[str],
-        max_push: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
     ) -> PlanResult:
@@ -135,8 +128,6 @@ class _Brain:
         self,
         *,
         prompt: str,
-        goal: str,
-        context: Sequence[str],
         max_tasks: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
@@ -155,33 +146,11 @@ class _Brain:
         )
         return result.model_copy(update={"calls": _call(prompt, result)})
 
-    def verify(
-        self,
-        *,
-        prompt: str,
-        entries: Sequence[str],
-        goal: str,
-        knowledge: str,
-        images: Sequence[str] = (),
-    ) -> VerifyResult:
-        verdicts = [
-            VerifyVerdict(index=i, positive=i % 2 == 0, why="y") for i in range(len(entries))
-        ]
-        result = VerifyResult(verdicts=verdicts, calls=[])
-        return result.model_copy(update={"calls": _call(prompt, result)})
-
     def summarize(
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str] | None = None,
-        termination: str = "",
     ) -> SummarizeResult:
         summary = EpisodeSummary(
             summary="s", reason="原因", quality_score=0.5, quality_rationale="q"
@@ -193,14 +162,7 @@ class _Brain:
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str] | None = None,
-        termination: str = "",
     ) -> SummarizeRunResult:
         """假 run 蒸馏与真实 BrainPort 同签名，返回可落库正文及一次调用账。"""
         summary = RunSummary(

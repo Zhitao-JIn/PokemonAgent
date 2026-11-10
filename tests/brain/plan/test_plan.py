@@ -65,7 +65,7 @@ def plan_json(**overrides: object) -> str:
 def test_a_valid_plan_object_parses_into_a_run_plan() -> None:
     brain = Brain(plan_llm=ScriptedLLM(text_reply(plan_json())))
 
-    result = brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    result = brain.plan(prompt=PROMPT)
 
     plan = result.plan
     assert [g.goal for g in plan.push_goals] == ["reach the gym", "beat the leader"]
@@ -81,7 +81,7 @@ def test_a_json_fence_around_the_plan_is_tolerated() -> None:
     reply = "```json\n" + plan_json() + "\n```"
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
-    result = brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    result = brain.plan(prompt=PROMPT)
 
     assert result.plan.why == "gym first"
 
@@ -90,14 +90,14 @@ def test_an_empty_object_requires_a_reason() -> None:
     brain = Brain(plan_llm=ScriptedLLM(text_reply("{}")))
 
     with pytest.raises(PlanAttemptFailed):
-        brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+        brain.plan(prompt=PROMPT)
 
 
 def test_an_update_index_beyond_the_table_is_passed_through_for_the_caller_to_drop() -> None:
     reply = plan_json(updates=[{"index": 9, "status": "pending", "note": "retry"}])
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
-    result = brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    result = brain.plan(prompt=PROMPT)
 
     assert result.plan.updates[0].index == 9
     assert result.plan.updates[0].note == "retry"
@@ -133,7 +133,7 @@ def test_an_invalid_plan_field_fails_as_parse_failure_naming_the_field(
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
     with pytest.raises(PlanAttemptFailed) as excinfo:
-        brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+        brain.plan(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.source == "plan"
@@ -149,7 +149,7 @@ def test_non_json_or_non_object_output_fails_as_parse_failure_and_keeps_the_raw_
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
     with pytest.raises(PlanAttemptFailed) as excinfo:
-        brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+        brain.plan(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.payload["raw"] == reply
@@ -166,14 +166,10 @@ def test_plan_without_images_uses_text_and_records_an_empty_image_list(
 
     if raises:
         with pytest.raises(PlanAttemptFailed) as excinfo:
-            brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+            brain.plan(prompt=PROMPT)
         payload = excinfo.value.call.payload
     else:
-        payload = (
-            brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
-            .calls[0]
-            .payload
-        )
+        payload = brain.plan(prompt=PROMPT).calls[0].payload
 
     assert payload["images"] == []
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
@@ -189,13 +185,7 @@ def test_the_thinking_override_reaches_the_request_and_the_ledger(
     provider = ScriptedLLM(text_reply(plan_json()))
     brain = Brain(plan_llm=provider)
 
-    result = brain.plan(
-        prompt=PROMPT,
-        goal_stack=GOAL_STACK,
-        history=HISTORY,
-        max_push=MAX_PUSH,
-        thinking=thinking,
-    )
+    result = brain.plan(prompt=PROMPT, thinking=thinking)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT, thinking=thinking)]
     assert result.calls[0].payload["thinking_override"] == override_str
@@ -204,7 +194,7 @@ def test_the_thinking_override_reaches_the_request_and_the_ledger(
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     brain = Brain(plan_llm=ScriptedLLM(text_reply(plan_json())))
 
-    result = brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    result = brain.plan(prompt=PROMPT)
 
     call = result.calls[0]
     assert len(result.calls) == 1
@@ -229,7 +219,7 @@ def test_the_prompt_reaches_the_provider_verbatim_whatever_the_materials_say() -
     provider = ScriptedLLM(text_reply(plan_json()))
     brain = Brain(plan_llm=provider)
 
-    brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    brain.plan(prompt=PROMPT)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
 
@@ -238,7 +228,7 @@ def test_plan_falls_back_to_the_judge_provider_when_no_plan_provider_is_given() 
     judge = ScriptedLLM(text_reply(plan_json()))
     brain = Brain(judge_llm=judge)
 
-    result = brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    result = brain.plan(prompt=PROMPT)
 
     assert result.plan.why == "gym first"
     assert len(judge.requests) == 1
@@ -249,7 +239,7 @@ def test_an_explicit_plan_provider_is_used_instead_of_the_judge_provider() -> No
     plan = ScriptedLLM(text_reply(plan_json()))
     brain = Brain(judge_llm=judge, plan_llm=plan)
 
-    result = brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+    result = brain.plan(prompt=PROMPT)
 
     assert result.plan.why == "gym first"
     assert len(plan.requests) == 1
@@ -261,13 +251,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
     brain = Brain(plan_llm=ScriptedLLM(timeout))
 
     with pytest.raises(PlanAttemptFailed) as excinfo:
-        brain.plan(
-            prompt=PROMPT,
-            goal_stack=GOAL_STACK,
-            history=HISTORY,
-            max_push=MAX_PUSH,
-            thinking=True,
-        )
+        brain.plan(prompt=PROMPT, thinking=True)
 
     assert excinfo.value.call.error_kind == "ToolTimeout"
     assert "gateway down" in excinfo.value.call.error
@@ -290,7 +274,7 @@ def test_plan_never_retries_by_itself() -> None:
     brain = Brain(plan_llm=provider)
 
     with pytest.raises(PlanAttemptFailed):
-        brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+        brain.plan(prompt=PROMPT)
 
     assert len(provider.requests) == 1
 
@@ -299,4 +283,4 @@ def test_calling_plan_without_any_provider_trips_the_entry_assert() -> None:
     brain = Brain()
 
     with pytest.raises(AssertionError, match="plan provider"):
-        brain.plan(prompt=PROMPT, goal_stack=GOAL_STACK, history=HISTORY, max_push=MAX_PUSH)
+        brain.plan(prompt=PROMPT)

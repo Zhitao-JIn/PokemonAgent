@@ -66,9 +66,17 @@ def test_call_kind_is_the_account_name_and_a_failed_attempt_is_its_own_event(
             meta={"source": "think_action", "episode_id": "ep-1", "task_id": "ep-1", "step": 1},
             kind=TraceKind.CHOOSE_CALL,
             calls=[
-                ModelCall(payload={"raw": "{}", "ok": "true", "prompt": "…"}),
                 ModelCall(
-                    payload={"ok": "false", "prompt": "…"},
+                    payload={
+                        "raw": "{}",
+                        "ok": "true",
+                        "prompt": "…",
+                        "started_at": 0.0,
+                        "ended_at": 0.0,
+                    }
+                ),
+                ModelCall(
+                    payload={"ok": "false", "prompt": "…", "started_at": 0.0, "ended_at": 0.0},
                     error_kind="ParseFailure",
                     error="Expecting ',' delimiter",
                 ),
@@ -148,16 +156,6 @@ def test_a_caller_supplied_run_id_is_refused(tmp_path: pathlib.Path) -> None:
     }
 
     with pytest.raises(AssertionError, match="run_id"):
-        tool.append(req)
-
-
-def test_a_caller_supplied_count_is_refused(tmp_path: pathlib.Path) -> None:
-    """`req.count` 同理已废——命中条数恒等于 `refs` 的长度，那个字段是纯派生。"""
-    tool = _tool(tmp_path)
-    req = _step_advance()
-    req.count = 3
-
-    with pytest.raises(AssertionError, match="交了一份 count"):
         tool.append(req)
 
 

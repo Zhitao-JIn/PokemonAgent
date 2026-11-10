@@ -98,7 +98,7 @@ class _OpenAICompatibleBase:
         multimodal: bool = True,
         json_mode: bool = False,
         thinking: bool = False,
-        vision_dump_dir: str | None = None,
+        image_dump_dir: str | None = None,
     ) -> None:
         """`temperature` 没有默认值，**必须由调用方显式给出**。
 
@@ -154,7 +154,7 @@ class _OpenAICompatibleBase:
         self.multimodal = multimodal
         self._json_mode = json_mode
         self._thinking = thinking
-        self._vision_dump_dir = vision_dump_dir
+        self._image_dump_dir = image_dump_dir
         self._base = self.BASE_URL.rstrip("/")
         self._timeout = timeout
         self._key = next(
@@ -447,10 +447,10 @@ class _MultimodalMixin:
         # 实测卡过一整轮：人看得清光标在 RUN，模型始终报 FIGHT，而当时没有任何办法
         # 分辨是"图里没有"还是"模型没看"。
         #
-        # 靠配置 `debug.vision_dump_dir` 开，默认不写：这是排查用的，不该在正常实验里生成上千张图。
-        if self._vision_dump_dir:
+        # 靠配置 `debug.image_dump_dir` 开，默认不写：这是排查用的，不该在正常实验里生成上千张图。
+        if self._image_dump_dir:
             for image_b64 in images:
-                _dump(image_b64, self._vision_dump_dir)
+                _dump(image_b64, self._image_dump_dir)
 
         content: list[dict[str, object]] = [{"type": "text", "text": prompt}]
         # 帧本身就是完整 data URI（0915 起唯一格式）——`image_url.url` 要的
@@ -478,13 +478,13 @@ class _MultimodalMixin:
     ) -> VisionDescribeResp:
         """见 `JudgeProvider.describe` 的契约，尤其是关于静默丢图的那一段。
 
-        图片是一组（`judge`/`verify`/`summarize` 会带 `ActMemory` 历史里的
+        图片是一组（`judge`/`summarize` 会带 `ActMemory` 历史里的
         截图一起问），按 `req.images` 的顺序排列。
 
         **文字块在最前面，图片在最后面**——
         DashScope/火山方舟的隐式缓存都是从请求
         **最开头**匹配前缀的，而我们的 `prompt` 里前面一大截是静态规则文字
-        （`judge_success.md`/`verify.md` 那种，每次调用几乎一字不
+        （`judge_success.md` 那种，每次调用几乎一字不
         变），后面才是这一帧才有的动态内容；`images` 却是每一步都不同的一
         帧截图。图片摆在最前面时，这个天天不变的静态前缀永远排在"会变的
         图片"后面，前缀匹配从第一个 token 起就断了，静态部分**一分钱缓存
@@ -492,7 +492,7 @@ class _MultimodalMixin:
         被跨调用复用、按标准价的 20% 计费。**图在前/图在后会改变视觉模型实际
         读到的 token 顺序**，对识别准确率的影响没有实测数据，需要真机跑几局
         观察 `ModelCall.payload["cached_tokens"]` 涨没涨、以及识别准确率
-        （`ImageNotDelivered`/`ParseFailure` 频率、judge/verify 的实际判断
+        （`ImageNotDelivered`/`ParseFailure` 频率、judge 的实际判断
         质量）有没有退化（调整决策记录见 `CHANGELOG.md` 2026-09-05 条目）。
         """
         assert req.images, "describe() got no images"
@@ -569,7 +569,7 @@ def image_grid_dims(n: int) -> tuple[int, int]:
     """N 张帧拼图用的网格 `(rows, cols)`——**列数固定 3**，行数 `ceil(n/3)`。
 
     3 列是布局契约：`pack_images_grid`（实际打包）按它算画布尺寸；
-    prompt 文案（`prompts/calls/verify.md` 与 `summarize.md` 的截图一节）静态写死
+    prompt 文案（`summarize.md` 的截图一节）静态写死
     3 列，行数由模型看图自己数——两边描述的是同一张图。
     """
     cols = 3
@@ -625,7 +625,7 @@ class ArkProvider(_MultimodalMixin, _OpenAICompatibleBase):
 
     **多帧入参会在此处自动拼成一张网格图再发送**（`_prepare_images`）——
     豆包图像按张计费且与分辨率无关，拼接是 provider 层的结构保证，
-    调用方（verify/judge/未来的 plan 带图）传几张都不多花钱。
+    调用方（judge/未来的 plan 带图）传几张都不多花钱。
     """
 
     PROVIDER_NAME: str = "ark"
@@ -697,7 +697,7 @@ class DeepSeekProvider(_MultimodalMixin, _OpenAICompatibleBase):
     "图片真被处理时的下界"，两者的角色不同，别混用。
 
     **多帧那一侧已按 3.4 节的方法用真机账标定（0915）**：`judge` 带最近 3 条
-    step 的图（去重后实测 4 张）、`verify`/`summarize` 带全量 entries 的图（29 步
+    step 的图（去重后实测 4 张）、`summarize` 带全量 entries 的图（29 步
     那局去重后 30 张）。拿**无图**的 `choose_call` 当纯文本基线（≈0.57 tok/字），
     从 `input_tokens` 里扣掉文字成本后每帧落在 **185~198 tok**——与上面单帧实测的
     196 一致、且**不随帧数变**（4 / 7 / 30 张都是这个量级）。floor 判的是**总
@@ -1122,7 +1122,6 @@ def _executor_role() -> str:
         "plan",
         "decompose",
         "judge",
-        "verify",
         "summarize",
         "summarize_run",
         "select_expansion",
@@ -1157,7 +1156,7 @@ def provider_for(
     timeout: float = 45,
     json_mode: bool = False,
     thinking: bool = False,
-    vision_dump_dir: str | None = None,
+    image_dump_dir: str | None = None,
     cache_marker: str | None = None,
 ) -> _OpenAICompatibleBase:
     """按型号名造一个 provider 实例——**"哪条链路接哪家厂商"的唯一判据**。
@@ -1180,7 +1179,7 @@ def provider_for(
     （PASS 局 `realcheck-0914-202735`）：视觉单次 max 1.16s、决策 max 8.24s，
     两者差 7 倍，一个阈值套两头要么放文本的松、要么给视觉白等。
 
-    `vision_dump_dir`：非空时把实际送出的图落到该目录（排查用）。
+    `image_dump_dir`：非空时把实际送出的图落到该目录（排查用）。
 
     `cache_marker`：Claude/OpenAI 的可选静态前缀分界；其他厂商使用自身自动缓存。
 
@@ -1201,7 +1200,7 @@ def provider_for(
             kwargs["timeout"] = timeout
             kwargs["json_mode"] = json_mode
             kwargs["thinking"] = thinking
-            kwargs["vision_dump_dir"] = vision_dump_dir
+            kwargs["image_dump_dir"] = image_dump_dir
             if cache_marker is not None and provider_cls in (ClaudeProvider, OpenAIProvider):
                 kwargs["cache_marker"] = cache_marker
             return provider_cls(model, temperature=temperature, **kwargs)

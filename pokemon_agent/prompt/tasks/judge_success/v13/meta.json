@@ -1,8 +1,0 @@
-{
-  "task": "judge_success",
-  "version": "v13",
-  "kind": "task",
-  "params": "JudgeParams",
-  "reason": "统一摘要、结算与现场的证据读法，避免要求上层重审完整操作过程",
-  "hash": "fdc6ed4e4c2d0e72e17153d62a21d11732f9123503fade439a1c959e424a1a04"
-}

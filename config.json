@@ -41,7 +41,6 @@
   "retry": {
     "eval_grader_format_attempts": 2,
     "brain_max_attempts": 2,
-    "perception_max_retries": 3,
     "backoff_s": 1.0,
     "timeout_backoff_s": 2.0
   },
@@ -51,9 +50,18 @@
   },
   "loop": {
     "memory_expansion": {
-      "task": {"max_rounds": 2, "max_expanded": 3},
-      "episode": {"max_rounds": 3, "max_expanded": 4},
-      "run": {"max_rounds": 4, "max_expanded": 5}
+      "task": {
+        "max_rounds": 2,
+        "max_expanded": 3
+      },
+      "episode": {
+        "max_rounds": 3,
+        "max_expanded": 4
+      },
+      "run": {
+        "max_rounds": 4,
+        "max_expanded": 5
+      }
     },
     "act_stall_limit": 5,
     "episode_stall_limit": 3,
@@ -112,7 +120,7 @@
     "world_server_url": null
   },
   "debug": {
-    "vision_dump_dir": null
+    "image_dump_dir": null
   },
   "eval": {
     "default_profile": "short",

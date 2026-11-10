@@ -23,14 +23,12 @@ class _RecordingBrain(_Brain):
         )
         self.frames: list[str] = []
 
-    def judge(
-        self, *, prompt: str, goal: str, history: Sequence[str], images: Sequence[str] = ()
-    ) -> JudgeResult:
+    def judge(self, *, prompt: str, images: Sequence[str] = ()) -> JudgeResult:
         self.frames = list(images)
         return JudgeResult(
             decision=("achieved" if False else "continue"),
             why="继续",
-            calls=[ModelCall(payload={})],
+            calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -50,6 +48,10 @@ def _task(number: int, first: str | None, last: str | None) -> TaskMemory:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        termination="",
+        reason="",
+        summary_source="llm",
     )
 
 
@@ -59,12 +61,14 @@ def _act(step: int, first: str, last: str) -> ActMemory:
         task_id="t",
         step=step,
         action="up",
-        before=ActMemory.Observation(facts={"overlay": "none"}, step=step),
-        after=ActMemory.Observation(facts={"overlay": "none"}, step=step + 1),
+        before=ActMemory.Observation(facts={"overlay": "none"}, step=step, scene=""),
+        after=ActMemory.Observation(facts={"overlay": "none"}, step=step + 1, scene=""),
         before_frame=first,
         after_frame=last,
         observations=[],
         outcome=None,
+        task_goal_id="",
+        run_id="",
     )
 
 
@@ -124,6 +128,11 @@ def test_judger_sends_capped_episode_frames_when_history_is_empty() -> None:
         last_frame="frame-1",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
     )
     frames = [f"frame-{index}" for index in range(24)]
     memories = [

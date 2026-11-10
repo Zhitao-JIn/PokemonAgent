@@ -1,6 +1,6 @@
 """`FromHarnessToBrainToolSummarizeTaskReq`：harness → `BrainTool` 的 task 蒸馏请求。
 
-**`entries` 装本 task 区间的全部 ActMemory**；正/负判断由蒸馏那次调用自己做（verify 已并入，
+**`entries` 装本 task 区间的全部 ActMemory**；正/负判断由蒸馏那次调用自己做（
 不再有单独的标注入参）。
 `prompt` 不在这里：`TaskSummarizer.summarize_task()` 入口处自己拼。
 """

@@ -1,8 +1,0 @@
-{
-  "task": "decompose",
-  "version": "v16",
-  "kind": "task",
-  "params": "DecomposeParams",
-  "reason": "以 v15 为底，仅将背景索引与 history indices 改为记忆树",
-  "hash": "05c8f10a705665060e79c0ec5ca063ce164e97b39cf226e7d928f3ed3605a29d"
-}

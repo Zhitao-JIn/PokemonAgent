@@ -10,8 +10,7 @@
    的概念（harness→tool 那一跳有自己的信封），不属于模块层。大部分素材是
    `str`（历史、目标、prompt 都是渲染好的文本）；**只有参与逻辑运算或
    索引对齐的"关键字段"才要数据结构**：`keys`（要拿它校验动作合法性）、
-   `images`（多模态素材，物理上塞不进文本）、`entries`（`verdicts` 的
-   `index` 要落回它的下标）。
+   `images`（多模态素材，物理上塞不进文本）。
 2. **prompt 是规则，入参是素材。** "怎么判、怎么想、怎么规划"全在 prompt 里
    （调用方组装、brain 原样拿去问模型的）；"判什么、想什么"才是入参。
    所以同一个东西不会既在 prompt 里又在入参里传两遍——**论据就是这样去掉的**。
@@ -19,21 +18,17 @@
    `brain` 的 `__init__` 只收 provider，不读任何本项目配置——**当作能被整体
    拷走复用**，跟 `memory/` 同一个规格。
 
-方法名与"一个方法一件事"对应：`choose`/`judge`/`plan`/`decompose`/`verify`/
-`summarize`/`summarize_run`。**没有 `*_once` 后缀**——"一次"是调用方的循环术语，模块层的方法
-天然就是"做一次"。
+方法名与"一个方法一件事"对应：`choose`/`judge`/`plan`/`decompose`/
+`summarize`/`summarize_run`/`select_expansion`。**没有 `*_once` 后缀**——"一次"是
+调用方的循环术语，模块层的方法天然就是"做一次"。
 
 **带图方法的形状统一**：`prompt`（规则）+ 素材 + 可选 `images`。
-`choose`/`judge`/`verify`/`summarize`/`summarize_run`/`plan`/`decompose` 接受
+`choose`/`judge`/`summarize`/`summarize_run`/`plan`/`decompose` 接受
 `images`——多模态素材物理上塞不进文本 prompt，只能独立传；默认空序列表示
 这次纯文本（模型多模态可用时走 `describe()`，否则 `complete()`）。
 
 **`reflect` 已删除**（决定 D，2026-10-22）：它是纯复制，唯一下游是 `ActMemory`，
 而那份记忆要的本来就是结构化快照——现在由 tool 层的 `Reflector` 直接从观测组装。
-
-**`verify`/`summarize` 两条链路共用同一类素材**（下级记忆），但产物归属不同：
-裁决属于判定、摘要属于上一级记忆。**拆成两个方法而不是一个**，是因为"哪条链路花了多少钱、坏在哪"要在账上分得开
-（0913 拆 `verify`/`summarize` 的同一条理由）。
 
 **`images` 的元素一律是 base64 编码的 PNG 字符串（`Sequence[str]`），
 不是原始 `bytes`**——与 `VisionDescribeReq.images`（`list[str]`，
@@ -50,7 +45,6 @@ harness 的截图本来就是以 base64 存的（"截图直存 base64"），谁�
 | `plan` | `PlanAttemptFailed` | 同上 |
 | `decompose` | `DecomposeAttemptFailed` | 同上 |
 | `judge` | `JudgeAttemptFailed` | 同上 |
-| `verify` | `VerifyAttemptFailed` | 同上 |
 | `summarize` | `SummarizeAttemptFailed` | 同上 |
 | `summarize_run` | `SummarizeAttemptFailed` | 同上 |
 
@@ -81,7 +75,6 @@ from .domain import (
     SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
-    VerifyResult,
 )
 
 
@@ -131,8 +124,6 @@ class BrainPort(Protocol):
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
         images: Sequence[str] = (),
     ) -> JudgeResult:
         """判断这个目标达成了没有。
@@ -172,9 +163,6 @@ class BrainPort(Protocol):
         self,
         *,
         prompt: str,
-        goal_stack: Sequence[str],
-        history: Sequence[str],
-        max_push: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
     ) -> PlanResult:
@@ -184,7 +172,6 @@ class BrainPort(Protocol):
 
         - `goal_stack`：当前**目标表**（已渲染好的行，**表序 = 派发顺序**——
           第一条待做的先做）。名字里的 "stack" 是历史称呼：这张表曾经是纯 LIFO
-          栈，0914 起改成了带状态的表（见 `schemas/harness/domain/goal_entry.py`），
           **签名刻意不动**——它收下的本来就是"一排已经渲染好的文本"。
         - `history`：run 级的"发生过什么"——**已渲染好的文本序列**，
           本项目把它折成"局索引 + 详情 + 地图交互事实"（`plan` 节点从
@@ -215,8 +202,6 @@ class BrainPort(Protocol):
         self,
         *,
         prompt: str,
-        goal: str,
-        context: Sequence[str],
         max_tasks: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
@@ -237,71 +222,18 @@ class BrainPort(Protocol):
         """
         ...
 
-    def verify(
-        self,
-        *,
-        prompt: str,
-        entries: Sequence[str],
-        goal: str,
-        knowledge: str,
-        images: Sequence[str] = (),
-    ) -> VerifyResult:
-        """逐条判定这一局的情景记录哪些可信。
-
-        **校验必须的四块：`entries` / `goal` / `knowledge` / `prompt`。**
-
-        - `entries`：**要逐条判定的素材**——`result.verdicts` 里每条判定的
-          `index` 就指向它的下标，所以这里必须给条目本身、不能只给条数：
-          调用方要能知道"是哪一条错了"。
-        - `goal`：这些记录是为哪个目标做的——校验要看"这一步对目标有没有用"，
-          脱开目标就只剩格式检查。
-        - `knowledge`：领域知识（本项目是可检索的经验条目），空串表示没有。
-        - `prompt`：怎么判、输出什么格式的规则。
-
-        images：可选截图。
-
-        后置条件：`verdicts` 与 `entries` **等长**且按 `index` 顺序；
-            `calls` 恰好一条。
-        失败：抛 `VerifyAttemptFailed`（附这次的账）——**"永远返回一份裁决"
-            这条旧契约已废弃**。**过滤仍不在这里**——本方法只判，
-            谁想用可信的那部分自己筛。
-        """
-        ...
-
     # ---- 蒸馏 ----
 
     def summarize(
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str],
-        termination: str,
     ) -> SummarizeResult:
-        """把**这一局**的步骤记录蒸馏成一条摘要（一条只对应一局）。
+        """把**这一局**的素材蒸馏成一条摘要（一条只对应一局）。
 
-        **蒸馏必须的六块：`goal` / `history` / `success` / `steps` / `max_steps`
-        / `prompt`。**
+        调用方将规则与素材渲进 prompt；images 是可选截图。
 
-        - `goal`：这一局打的是什么目标。
-        - `history`：这一局可信步骤的记录（**已渲染好的文本序列，含决策者
-          的论据**——蒸馏要总结"为什么这么做"，说辞在这里是有用素材）。
-          调用方拿 `verify()` 的 `verdicts` 自己筛完再传（**过滤是调用方的事**，
-          这样想怎么用就怎么用）。
-        - `success` / `steps` / `max_steps`：这一局的**结局与预算**——
-          蒸馏要评价"这个做法值不值得复用"，不知道它是成功还是失败、
-          花了多少步，评价就没有基准。
-        - `prompt`：怎么蒸馏、输出什么格式的规则。
-
-        images：可选截图。
-
-        前置条件：`history` 只装**已过滤的可信记录**，且至少一条——
-            本方法不校验素材的可信度（那归调用方），也不认识"条目"。
         后置条件：`result.summary` 非 `None`；`calls` 恰好一条。
         失败：抛 `SummarizeAttemptFailed`（附这次的账）——"这次没蒸出东西"
             不是一种正常返回，而是一次失败。
@@ -314,18 +246,11 @@ class BrainPort(Protocol):
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str],
-        termination: str,
     ) -> SummarizeRunResult:
         """一次 run 蒸馏，复用 summarize 的 provider；不持有状态、不重试。
 
-        前置条件：调用方已将最终目标表与全部局摘要渲入 prompt，history 非空。
+        前置条件：调用方已将最终目标表与全部局摘要渲入 prompt。
         后置条件：返回 RunSummary 与恰好一次调用的账。
         失败：调用或解析失败抛 SummarizeAttemptFailed，由调用方决定重试。
         """
@@ -336,7 +261,6 @@ class BrainPort(Protocol):
         *,
         prompt: str = "",
         purpose: str,
-        situation: str,
         catalog: Sequence[CatalogEntry],
         expanded: Sequence[str],
         rounds_left: int,

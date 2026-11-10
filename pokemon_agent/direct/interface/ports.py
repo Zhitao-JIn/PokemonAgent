@@ -1,6 +1,6 @@
 """tools 层的对外契约：`GameToolPort`/`MemoryToolPort`/`TraceToolPort` 三张整口，
-外加 brain 那族按能力拆开的**八张单方法口**（`PlanPort`/`DecomposePort`/`ChoosePort`/`JudgePort`/
-`ReflectPort`/`VerifyPort`/`SummarizePort`/`TaskSummarizePort`）——harness 认识的工具门面。
+外加 brain 那族按能力拆开的**七张单方法口**（`PlanPort`/`DecomposePort`/`ChoosePort`/`JudgePort`/
+`ReflectPort`/`SummarizePort`/`TaskSummarizePort`）——harness 认识的工具门面。
 
 （曾是五张整口：旧恢复专用 Port 已在步 5b 解散；`BrainToolPort` 七方法总口
 0922 185 按能力拆开——一个接口方法超 6 个就该拆，且"按消费方切口"后，runtime 字段
@@ -55,9 +55,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeRunResp,
     FromHarnessToBrainToolSummarizeTaskReq,
     FromHarnessToBrainToolSummarizeTaskResp,
-    FromHarnessToBrainToolVerifyReq,
-    FromHarnessToBrainToolVerifyResp,
-    FromHarnessToGameToolEvolveReq,
     FromHarnessToGameToolExecuteReq,
     FromHarnessToGameToolExecuteResp,
     FromHarnessToGameToolGetActionSpaceReq,
@@ -130,18 +127,6 @@ class ReflectPort(Protocol):
 
     def reflect(self, req: FromHarnessToBrainToolReflectReq) -> FromHarnessToBrainToolReflectResp:
         """一次反思：过滤存储盲区，用结构化观测 + 坐标组装 `ActMemory`（不经大脑）。"""
-        ...
-
-
-@runtime_checkable
-class VerifyPort(Protocol):
-    """校验口：`Verifier` 满足它。"""
-
-    def verify(self, req: FromHarnessToBrainToolVerifyReq) -> FromHarnessToBrainToolVerifyResp:
-        """标记 entries 的正/负样本（行为/总结符不符合 goal）。永远返回 resp，不抛异常。
-
-        **不过滤**——`verdicts.index` 对应 `req.entries` 的下标，调用方自己筛。
-        """
         ...
 
 
@@ -222,21 +207,6 @@ class GameToolPort(Protocol):
 
         不会失败、不重试、没有模型调用记录。
         后置条件：resp.observation 非空、`perceived=False`；step 未盖章（Harness 的事）。
-        """
-        ...
-
-    def evolve(self, req: FromHarnessToGameToolEvolveReq) -> None:
-        """**无输入**推进 N 帧——世界自己演化（音乐、动画、NPC 走动），不感知。
-
-        和按键后的演化是同一回事，只是独立于按键被调用。**目前没有调用方**：
-        决策改成同步调用（重试循环在 `BrainTool.choose()`）之后，"等 LLM 返回时
-        填空闲窗口"这件事省不出时间——不限速时世界跑得比等待快。这一格仍是契约
-        的一部分，留给将来真需要"按时间推进而不感知"的场景。
-
-        前置条件：req.frames >= 0。
-        调用方要保证：这段演化不破坏"观测-决策"一致性——决策期间世界变化是
-        **刻意接受的取舍**（决策基于稍早的快照，错位由下一步感知修正），
-        感知/判定期间**不能**调用本方法（那要求快照稳定）。
         """
         ...
 

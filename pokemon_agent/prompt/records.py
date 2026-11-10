@@ -47,7 +47,6 @@ class ActRecord(BaseModel):
             cursor_cell: tuple[int, int] | None = Field(default=None)
             option_annotations: list[str] = Field(default_factory=list)
             battle_status: BattleStatus | None = Field(default=None)
-            terrain_visible: bool = Field(default=False)
 
             @property
             def scene_value(self) -> str:
@@ -67,7 +66,6 @@ class ActRecord(BaseModel):
 
         step: int = Field()
         place: Place | None = Field(default=None)
-        status: str = Field(default="")
         scene: str = Field(default="")
         facts: Facts = Field(default_factory=Facts)
         done: bool = Field(default=False)
@@ -80,30 +78,16 @@ class ActRecord(BaseModel):
 
         content: list[dict[str, object]]
         is_error: bool = Field(default=False, alias="isError")
-        structured_content: dict[str, object] | None = Field(
-            default=None, alias="structuredContent", exclude_if=lambda value: value is None
-        )
-        meta: dict[str, object] | None = Field(
-            default=None, alias="_meta", exclude_if=lambda value: value is None
-        )
 
     before: Observation = Field()
     action: str = Field()
     after: Observation = Field()
-    result: str = Field(default="")
-    dialog: list[str] = Field(
-        default_factory=list,
-        description="脚本调用期间屏幕上依次出现的对话行（一行一个元素，不截断）；"
-        "按键动作与旧记忆为空列表",
-    )
     changes: list[ChangeRecord] = Field(default_factory=list)
     outcome: Outcome | None = None
     step: int = Field()
     episode_id: str = Field()
     task_id: str = Field(default="")
     run_id: str = Field(default="")
-    before_frame: str | None = Field(default=None)
-    after_frame: str | None = Field(default=None)
 
 
 class ChangeRecord(BaseModel):
@@ -147,7 +131,6 @@ class RunStamp(BaseModel):
 class TaskRecord(BaseModel):
     run_id: str = Field()
     episode_id: str = Field()
-    task_goal_id: str = Field(default="")
     task_id: str = Field()
     goal: str = Field()
     termination: str = Field(default="")
@@ -161,10 +144,7 @@ class TaskRecord(BaseModel):
     quality_score: float = Field(ge=0.0, le=1.0)
     quality_rationale: str = Field()
     tags: list[str] = Field(default_factory=list)
-    first_frame: str | None = Field(default=None)
-    last_frame: str | None = Field(default=None)
     index: IndexRecord = Field(default_factory=IndexRecord)
-    markdown: str = Field(default="")
 
     @property
     def success(self) -> bool:
@@ -176,7 +156,6 @@ class EpisodeRecord(BaseModel):
     episode_id: str = Field()
     run_id: str = Field()
     run_goal: str = Field(default="")
-    episode_goal_id: str = Field(default="")
     goal: str = Field()
     steps: int = Field(ge=0)
     acts_used: int = Field(default=0, ge=0)
@@ -188,12 +167,8 @@ class EpisodeRecord(BaseModel):
     failure_points: list[str] = Field(default_factory=list)
     quality_score: float = Field(ge=0.0, le=1.0)
     quality_rationale: str = Field()
-    applicable_scenes: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
-    first_frame: str | None = Field(default=None)
-    last_frame: str | None = Field(default=None)
     index: IndexRecord = Field(default_factory=IndexRecord)
-    markdown: str = Field(default="")
 
     @property
     def success(self) -> bool:
@@ -215,10 +190,8 @@ class RunRecord(BaseModel):
     failure_points: list[str] = Field(default_factory=list)
     quality_score: float = Field(ge=0.0, le=1.0)
     quality_rationale: str = Field()
-    applicable_scenes: list[str] = Field(default_factory=list)
     tags: list[str] = Field(default_factory=list)
     index: IndexRecord = Field(default_factory=IndexRecord)
-    markdown: str = Field(default="")
 
     @property
     def success(self) -> bool:
@@ -233,7 +206,6 @@ class TreeNodeRecord(BaseModel):
     id: str
     goal: str
     child_count: int = Field(ge=0)
-    has_detail: bool
     index: IndexRecord
     stamp: TaskStamp | EpisodeStamp | RunStamp
     body: TaskRecord | EpisodeRecord | RunRecord | None = None
@@ -261,7 +233,6 @@ class GoalRecord(BaseModel):
     note: str = ""
     overturned: bool = False
     round: int = 1
-    eval_frozen_subgoals: list[TaskSpecRecord] = Field(default_factory=list)
 
 
 class GoalDefinition(BaseModel):
@@ -277,7 +248,6 @@ class TaskTableRecord(BaseModel):
     note: str = ""
     overturned: bool = False
     round: int = 1
-    eval_frozen_subgoals: list[TaskSpecRecord] = Field(default_factory=list)
 
 
 class JudgeFeedbackRecord(BaseModel):
@@ -285,27 +255,3 @@ class JudgeFeedbackRecord(BaseModel):
     why: str
     audit: str | None = None
     note: str = ""
-
-
-class PlanningBudgetRecord(BaseModel):
-    limit: int
-    unit: str
-
-
-class PlannedRecord(BaseModel):
-    goal: str
-    success_criteria: str
-    budget: PlanningBudgetRecord
-
-
-class PlanningUpdateRecord(BaseModel):
-    index: int
-    status: str
-    note: str
-
-
-class PlanningRecord(BaseModel):
-    new_items: list[PlannedRecord] = Field(default_factory=list)
-    updates: list[PlanningUpdateRecord] = Field(default_factory=list)
-    execution_order: list[str] | None = None
-    why: str

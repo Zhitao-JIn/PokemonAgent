@@ -17,7 +17,6 @@ from pathlib import Path
 
 from pokemon_agent.errors import AgentError
 from pokemon_agent.schemas.harness import (
-    FromHarnessToGameToolEvolveReq,
     FromHarnessToGameToolExecuteReq,
     FromHarnessToGameToolExecuteResp,
     FromHarnessToGameToolGetActionSpaceReq,
@@ -72,9 +71,6 @@ class _Game:
 
     def reset(self) -> None:
         pass
-
-    def evolve(self, req: FromHarnessToGameToolEvolveReq) -> None:
-        """确定性假世界不自行演化；观测随 perceive 推进。"""
 
     def load_state(self, req: FromHarnessToGameToolLoadStateReq) -> None:
         state = json.loads(Path(req.path).read_bytes())

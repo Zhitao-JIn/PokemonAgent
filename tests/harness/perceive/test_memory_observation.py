@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 from _harness_fixtures.harness import build_fake
-from _harness_fixtures.prompt_text import observation_text
 from _harness_fixtures.world import _Game
 from langgraph.runtime import Runtime
 
@@ -26,7 +25,6 @@ from pokemon_agent.schemas.harness import (
     TraceKind,
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import (
     TERRAIN_MEANING,
     Facts,
@@ -132,21 +130,6 @@ def test_sense_uses_memory_observation_and_preserves_both_step_numbers(
     assert events[0].content.takeover == obs.takeover
 
 
-@pytest.mark.parametrize("snapshot", [False, True])
-def test_current_and_legacy_memory_render_without_blind_note(snapshot: bool) -> None:
-    obs = observation()
-    stored = ActMemory.Observation.model_validate(
-        {**obs.model_dump(mode="json"), "perceived": False}
-    )
-
-    text = observation_text(stored) if snapshot else observation_text(obs)
-
-    assert "没做视觉感知" not in text
-    assert "地图12 x=3 y=5" in text
-    assert "perceived" not in obs.model_dump()
-    assert text == observation_text(obs)
-
-
 def test_knowledge_is_searched_once_and_a_scene_change_does_not_refresh(
     tmp_path: Path,
 ) -> None:
@@ -193,6 +176,7 @@ def test_scene_and_takeover_survive_json_round_trip(carrier: str) -> None:
             goal=Goal(goal="g", success_criteria="c"),
             observation=obs,
             max_tasks=2,
+            budget_context=[],
         )
         restored = FromHarnessToBrainToolDecomposeReq.model_validate_json(
             value.model_dump_json()
@@ -231,6 +215,11 @@ def test_frame_observation_is_written_as_memory_with_retrieval_fields_filtered(
         action=Action(sequence=[ActionSegment(name="a")]),
         episode_id="r1-ep1",
         step=1,
+        run_id="r1",
+        task_id="t1",
+        task_goal_id="tg1",
+        before_frame=None,
+        after_frame=None,
     )
 
     entry = fake.run_rt.episode.task.reflector.reflect(req).entry
@@ -250,6 +239,7 @@ def test_episode_prompt_keeps_existing_sections_after_memory_sense(tmp_path: Pat
         goal=Goal(goal="填写名字", success_criteria="名字为 RED"),
         observation=obs,
         max_tasks=2,
+        budget_context=[],
     )
 
     prompt = build_prompt(req)

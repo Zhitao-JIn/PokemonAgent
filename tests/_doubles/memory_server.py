@@ -48,7 +48,7 @@ class InMemoryClient(McpClient):
 
 
 def act(step: int) -> dict[str, Any]:
-    observation = ActMemory.Observation(facts={"overlay": "none"}, step=step)
+    observation = ActMemory.Observation(facts={"overlay": "none"}, step=step, scene="")
     payload = ActMemory(
         before=observation,
         after=observation,
@@ -60,6 +60,8 @@ def act(step: int) -> dict[str, Any]:
         episode_id="episode",
         observations=[],
         outcome=None,
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
     return {"kind": "act", "payload": payload}
 

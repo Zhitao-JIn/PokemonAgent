@@ -27,13 +27,27 @@ def test_run_memory_trace_round_trips_three_registered_kinds(tmp_path: Path) -> 
         quality_rationale="q",
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        campaign_id="default",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     )
 
     trace.append(
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.SUMMARIZE_RUN_CALL,
             meta=meta,
-            calls=[ModelCall(payload={"ok": "true", "prompt": "复盘", "raw": "{}"})],
+            calls=[
+                ModelCall(
+                    payload={
+                        "ok": "true",
+                        "prompt": "复盘",
+                        "raw": "{}",
+                        "started_at": 0.0,
+                        "ended_at": 0.0,
+                    }
+                )
+            ],
         )
     )
     trace.append(

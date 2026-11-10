@@ -35,9 +35,10 @@ def _read_episodes(deps: RunRuntime, run_id: str) -> list[EpisodeMemory]:
 
 
 def _build_memory(state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
+    assert state.termination is not None
     source: Literal["mechanical", "fallback_empty"] = "mechanical" if episodes else "fallback_empty"
     details = "; ".join(
-        f"{episode.episode_id}:停止类别={episode.termination or '未知'},task数={episode.steps}"
+        f"{episode.episode_id}:停止类别={episode.termination},task数={episode.steps}"
         for episode in episodes
     )
     summary = f"摘要生成失败；episode 数：{len(episodes)}"
@@ -47,7 +48,7 @@ def _build_memory(state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
         summary += "；无可蒸素材"
     keys = ["摘要失败", f"episodes{len(episodes)}"[:12]]
     if episodes:
-        keys.append(f"停止{episodes[-1].termination or '未知'}"[:12])
+        keys.append(f"停止{episodes[-1].termination}"[:12])
     return RunMemory(
         run_id=state.run_id,
         campaign_id=state.campaign_id,
@@ -55,7 +56,7 @@ def _build_memory(state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
         episodes=len(episodes),
         succeeded=sum(episode.success for episode in episodes),
         acts_used=sum(episode.acts_used for episode in episodes),
-        termination=state.termination.value if state.termination else "",
+        termination=state.termination.value,
         reason=summary,
         summary_source=source,
         summary=summary,

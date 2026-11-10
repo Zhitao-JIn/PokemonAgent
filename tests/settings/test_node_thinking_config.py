@@ -10,11 +10,11 @@ from pokemon_agent.settings import ModelsConfig, load_config
 
 def test_node_thinking_is_optional_and_can_override_both_directions() -> None:
     data = load_config().config.models.model_dump(mode="json")
-    data["node_thinking"] = {"task.verify": True, "run.plan": False}
+    data["node_thinking"] = {"task.judge": True, "run.plan": False}
 
     models = ModelsConfig.model_validate_json(json.dumps(data))
 
-    assert models.node_thinking == {"task.verify": True, "run.plan": False}
+    assert models.node_thinking == {"task.judge": True, "run.plan": False}
     assert models.summary.thinking is False
     assert models.plan.thinking is True
 

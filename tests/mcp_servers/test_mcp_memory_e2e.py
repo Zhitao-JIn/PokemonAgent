@@ -25,7 +25,14 @@ from mcp.shared.memory import create_connected_server_and_client_session
 
 from pokemon_agent.mcp_servers import memory_server
 from pokemon_agent.memory.recall import MemoryCapability
-from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
+from pokemon_agent.schemas.memory import (
+    ActMemory,
+    EpisodeMemory,
+    KnowledgeRecord,
+    RunMemory,
+    TaskMemory,
+)
+from tests._doubles.knowledge import seed_knowledge
 
 
 class _FakeEmbedder:
@@ -49,7 +56,7 @@ EP = "e1"
 
 
 def _act_payload(step: int = 1) -> dict[str, Any]:
-    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step)
+    obs = ActMemory.Observation(facts={"overlay": "none"}, step=step, scene="")
     return ActMemory(
         before=obs,
         action="up",
@@ -61,6 +68,8 @@ def _act_payload(step: int = 1) -> dict[str, Any]:
         run_id=RUN,
         observations=[],
         outcome=None,
+        before_frame=None,
+        after_frame=None,
     ).model_dump()
 
 
@@ -80,6 +89,8 @@ def _task_payload(task_id: str = "t1") -> dict[str, Any]:
         facts=[],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        task_goal_id="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -97,6 +108,11 @@ def _episode_payload() -> dict[str, Any]:
         applicable_scenes=["walk"],
         pointers=[],
         index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        reason="",
+        summary_source="llm",
     ).model_dump()
 
 
@@ -169,6 +185,10 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
                             "run_goal": "goal",
                             "episodes": 0,
                             "succeeded": 0,
+                            "acts_used": 0,
+                            "termination": "goal_done",
+                            "reason": "test",
+                            "summary_source": "llm",
                             "summary": "summary",
                             "markdown": "detail",
                             "quality_score": 0.5,
@@ -185,6 +205,10 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
                             "run_goal": "goal",
                             "episodes": 0,
                             "succeeded": 0,
+                            "acts_used": 0,
+                            "termination": "goal_done",
+                            "reason": "test",
+                            "summary_source": "llm",
                             "summary": "summary",
                             "markdown": "detail",
                             "quality_score": 0.5,
@@ -220,23 +244,35 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
 
 
 def test_memorize_dispatches_kinds_and_recall_filters_by_hint(tmp_path):
-    """五 kind 各 memorize → recall 按 hint 分族命中；knowledge 判重跳过。"""
-    _build_capability(tmp_path)
+    """四种可写 kind 经 MCP 落库，knowledge 由 store 预置后仍可召回。"""
+    capability = _build_capability(tmp_path)
+    seed_knowledge(
+        capability._store("knowledge"),
+        KnowledgeRecord(
+            topic="草丛",
+            text="草丛里会遇到野生宝可梦。",
+            source=f"{RUN}/{EP}",
+            run_id=RUN,
+            episode_id=EP,
+        ),
+    )
     records = [
         {"kind": "act", "payload": _act_payload(step=1)},
         {"kind": "act", "payload": _act_payload(step=2)},
         {"kind": "task", "payload": _task_payload()},
         {"kind": "episode", "payload": _episode_payload()},
-        {"kind": "knowledge", "payload": _knowledge_payload()},
-        # 判重：同 topic + 正文逐字相同 → 跳过
-        {"kind": "knowledge", "payload": _knowledge_payload()},
     ]
 
     async def flow(session: Any) -> None:
         body = await _call(session, "memorize", {"records": records})
         assert body["ok"] is True
-        # 6 条输入、1 条判重跳过 → 落库 5 条
-        assert len(body["data"]["stored"]) == 5
+        assert len(body["data"]["stored"]) == 4
+
+        rejected = await session.call_tool(
+            "memorize", {"records": [{"kind": "knowledge", "payload": _knowledge_payload()}]}
+        )
+        assert rejected.isError is True
+        assert "unsupported kind" in rejected.content[0].text
 
         rows = await _call(session, "index", {"scope": {"episode_id": EP}})
         tasks = rows["data"]["rows"]
@@ -261,10 +297,19 @@ def test_memorize_dispatches_kinds_and_recall_filters_by_hint(tmp_path):
 def test_dual_path_alignment_capability_vs_server(tmp_path):
     """双路径对齐：进程内直调 MemoryCapability 与经 MCP 调 server 逐字段一致。"""
     capability = _build_capability(tmp_path)
+    seed_knowledge(
+        capability._store("knowledge"),
+        KnowledgeRecord(
+            topic="草丛",
+            text="草丛里会遇到野生宝可梦。",
+            source=f"{RUN}/{EP}",
+            run_id=RUN,
+            episode_id=EP,
+        ),
+    )
     records = [
         {"kind": "act", "payload": _act_payload(step=1)},
         {"kind": "task", "payload": _task_payload()},
-        {"kind": "knowledge", "payload": _knowledge_payload()},
     ]
 
     async def flow(session: Any) -> list[dict[str, Any]]:
@@ -294,6 +339,11 @@ def test_layer_summary_source_is_written_to_episode_and_run_metadata(tmp_path) -
         quality_rationale="mechanical",
         pointers=[],
         index={},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
     )
     run = RunMemory(
         run_id="run-source",
@@ -307,6 +357,10 @@ def test_layer_summary_source_is_written_to_episode_and_run_metadata(tmp_path) -
         quality_rationale="empty",
         pointers=[],
         index={},
+        campaign_id="default",
+        acts_used=0,
+        termination="",
+        reason="",
     )
 
     capability.memorize(

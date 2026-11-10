@@ -11,8 +11,10 @@ def task_record() -> dict[str, object]:
         "run_id": "run-1",
         "episode_id": "episode-1",
         "task_id": "task-1",
+        "task_goal_id": "task-goal-1",
         "goal": "reach the door",
         "termination": "error",
+        "reason": "A reason.",
         "steps_used": 1,
         "total_acts": 1,
         "summary": "A task summary.",
@@ -33,10 +35,9 @@ def test_task_memory_accepts_each_summary_source(source: str) -> None:
     assert memory.summary_source == source
 
 
-def test_task_memory_defaults_missing_summary_source_for_old_records() -> None:
-    memory = TaskMemory.model_validate(task_record())
-
-    assert memory.summary_source == "llm"
+def test_task_memory_requires_summary_source() -> None:
+    with pytest.raises(ValidationError, match="summary_source"):
+        TaskMemory.model_validate(task_record())
 
 
 def test_task_memory_rejects_unknown_summary_source() -> None:

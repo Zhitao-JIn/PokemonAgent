@@ -2,7 +2,7 @@
 
 `pokemon_agent/brain/errors.py` 里 15 个异常是 brain 自持的失败词汇：根 `BrainError`
 （不是项目顶层的 `AgentError`——brain 要能被整体拷走，不欠外部基类）；`AttemptFailed`
-家族六子类对应六个方法、各自带默认 `source`；其余八类各有自己的字段。replay 靠类名
+家族五子类对应五个方法、各自带默认 `source`；其余八类各有自己的字段。replay 靠类名
 统计失败类型，外部 `except BrainError` / `except AttemptFailed` 依赖这套继承关系。
 本文件只测这些关系，不测 provider 产出异常（那在 providers/ 目录）。
 """
@@ -26,7 +26,6 @@ from pokemon_agent.brain.errors import (
     ProviderRejected,
     SummarizeAttemptFailed,
     ToolTimeout,
-    VerifyAttemptFailed,
 )
 from pokemon_agent.brain.interface import ModelCall
 from pokemon_agent.errors import AgentError
@@ -44,7 +43,6 @@ ALL_ERROR_NAMES = [
     "PlanAttemptFailed",
     "DecomposeAttemptFailed",
     "JudgeAttemptFailed",
-    "VerifyAttemptFailed",
     "SummarizeAttemptFailed",
 ]
 
@@ -53,7 +51,6 @@ ATTEMPT_FAILED_DEFAULT_SOURCES = [
     (PlanAttemptFailed, "plan"),
     (DecomposeAttemptFailed, "decompose"),
     (JudgeAttemptFailed, "judge"),
-    (VerifyAttemptFailed, "verify"),
     (SummarizeAttemptFailed, "summarize_episode"),
 ]
 
@@ -79,7 +76,6 @@ def test_no_brain_error_descends_from_the_project_agent_error(name: str) -> None
         ("PlanAttemptFailed", True),
         ("DecomposeAttemptFailed", True),
         ("JudgeAttemptFailed", True),
-        ("VerifyAttemptFailed", True),
         ("SummarizeAttemptFailed", True),
         ("ParseFailure", False),
         ("IllegalAction", False),

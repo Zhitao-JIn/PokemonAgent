@@ -47,7 +47,7 @@ def invoke(
 
 @solver
 def summary_solver(model: str) -> Solver:
-    """复用生产 verify provider；失败保留账并作为 Inspect sample error 上抛。"""
+    """复用生产 summary provider；失败保留账并作为 Inspect sample error 上抛。"""
     tools = single_link_brain("summary", model)
 
     async def solve(state: TaskState, generate: Generate) -> TaskState:

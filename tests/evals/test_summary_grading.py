@@ -142,7 +142,11 @@ def test_malformed_grader_response_is_unscored(
     )
     score = asyncio.run(
         grading.assess(
-            grader, case.layer, case.reference, answer, [ModelCall(payload={"prompt": "sent"})]
+            grader,
+            case.layer,
+            case.reference,
+            answer,
+            [ModelCall(payload={"prompt": "sent", "started_at": 0.0, "ended_at": 0.0})],
         )
     )
 

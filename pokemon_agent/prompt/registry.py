@@ -8,7 +8,7 @@ from typing import cast
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from .errors import PromptRegistryError
-from .interfaces.assembly import Assemble, History
+from .interfaces.assembly import Assemble
 from .loading import load_source, task_package
 from .meta import PromptMeta, version_hash
 from .references import composition_names
@@ -37,8 +37,6 @@ class PromptUnit:
     assemble: Assemble
     directory: Path
     fragments: frozenset[str]
-    history: History | None = None
-    goals: History | None = None
 
 
 def load_unit(root: Path, task: str, version: str) -> PromptUnit:
@@ -81,24 +79,12 @@ def load_unit(root: Path, task: str, version: str) -> PromptUnit:
         for argument in arguments
     ):
         raise PromptRegistryError(f"Expected assemble(params, compose): {directory}")
-    materials: dict[str, History | None] = {}
-    for name in ("history", "goals"):
-        renderer = getattr(module, name, None)
-        if renderer is not None and (
-            not callable(renderer)
-            or inspect.iscoroutinefunction(renderer)
-            or list(inspect.signature(renderer).parameters) != ["params", "compose"]
-        ):
-            raise PromptRegistryError(f"Expected {name}(params, compose): {directory}")
-        materials[name] = cast(History | None, renderer)
     return PromptUnit(
         meta,
         params_type,
         cast(Assemble, assemble),
         directory,
         fragments,
-        materials["history"],
-        materials["goals"],
     )
 
 

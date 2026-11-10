@@ -15,7 +15,6 @@ def _obs(scene: TaskScene) -> FrameObservation:
 
 
 def test_decide_prompt_lists_script_entries() -> None:
-    from _harness_fixtures.app_config import ACTION_LIMITS
     from prompt.decision_example import build_prompt
 
     from pokemon_agent.brain.interface import Goal
@@ -49,8 +48,8 @@ def test_decide_prompt_lists_script_entries() -> None:
             obs=_obs(TaskScene.WALK),
             space=space,
             memories=[],
+            budget_context=[],
         ),
-        max_segments=ACTION_LIMITS.max_segments,
     )
     assert "walk_to" in prompt
     assert "x: int" in prompt and "y: int" in prompt

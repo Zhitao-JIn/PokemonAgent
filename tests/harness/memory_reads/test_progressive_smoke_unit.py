@@ -94,19 +94,41 @@ def _payload(row: MemoryIndexRow) -> dict:
         "index": row.index.model_dump(mode="json"),
     }
     if row.kind == "run":
-        memory = RunMemory(run_id=row.run_id, run_goal=row.goal, episodes=1, succeeded=1, **common)
+        memory = RunMemory(
+            run_id=row.run_id,
+            campaign_id="default",
+            run_goal=row.goal,
+            episodes=1,
+            succeeded=1,
+            acts_used=0,
+            reason="",
+            summary_source="llm",
+            **common,
+        )
     elif row.kind == "episode":
         memory = EpisodeMemory(
-            episode_id=row.episode_id, run_id=row.run_id, goal=row.goal, steps=1, **common
+            episode_id=row.episode_id,
+            run_id=row.run_id,
+            run_goal="",
+            episode_goal_id=row.episode_id,
+            goal=row.goal,
+            steps=1,
+            acts_used=0,
+            reason="",
+            summary_source="llm",
+            **common,
         )
     else:
         memory = TaskMemory(
             run_id="r1",
             episode_id=row.episode_id,
             task_id=row.task_id,
+            task_goal_id=row.task_id,
             goal=row.goal,
             steps_used=1,
             total_acts=1,
+            reason="",
+            summary_source="llm",
             facts=[],
             **common,
         )

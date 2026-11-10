@@ -42,6 +42,9 @@ def _episode_memories() -> list[EpisodeMemory]:
             quality_rationale="q",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            episode_goal_id="",
+            reason="",
+            summary_source="llm",
         ),
         EpisodeMemory(
             run_id="r1",
@@ -57,6 +60,9 @@ def _episode_memories() -> list[EpisodeMemory]:
             quality_rationale="异常空章",
             pointers=[],
             index={"headline": "", "keys": [], "evidence": []},
+            episode_goal_id="",
+            reason="",
+            summary_source="llm",
         ),
     ]
 
@@ -144,7 +150,13 @@ def test_store_run_memory_writes_once_even_when_called_twice(tmp_path: Path) -> 
 
 @pytest.mark.parametrize("failure", ["retries", "budget", "empty", "blank"])
 def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure: str) -> None:
-    calls = [ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="bad")]
+    calls = [
+        ModelCall(
+            payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+            error_kind="ParseFailure",
+            error="bad",
+        )
+    ]
     error = (
         MaxRetriesExceeded(1, "bad", calls, source="summarize_run")
         if failure == "retries"
@@ -253,7 +265,13 @@ def test_run_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
 def test_run_fallback_write_failure_preserves_summary_error_and_traces_failure(
     tmp_path: Path,
 ) -> None:
-    calls = [ModelCall(payload={"ok": "false"}, error_kind="ParseFailure", error="bad")]
+    calls = [
+        ModelCall(
+            payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+            error_kind="ParseFailure",
+            error="bad",
+        )
+    ]
     original = MaxRetriesExceeded(1, "bad", calls, source="summarize_run")
 
     class FailingSummarizer:

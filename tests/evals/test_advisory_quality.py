@@ -123,7 +123,7 @@ def test_missing_dimensions_are_unscored_instead_of_silently_ignored(
             grader_config(),
             case.reference,
             Action.model_validate({"sequence": [{"name": "right", "times": 1}]}),
-            [ModelCall(payload={"prompt": "actual context"})],
+            [ModelCall(payload={"prompt": "actual context", "started_at": 0.0, "ended_at": 0.0})],
         )
     )
 
@@ -170,7 +170,16 @@ def test_unlisted_recovery_action_gets_ai_score_without_leaking_reference_to_cho
         requests.append(request)
         return FromHarnessToBrainToolChooseOnceResp(
             action=action,
-            calls=[ModelCall(payload={"prompt": "actual original choose context", "images": []})],
+            calls=[
+                ModelCall(
+                    payload={
+                        "prompt": "actual original choose context",
+                        "images": [],
+                        "started_at": 0.0,
+                        "ended_at": 0.0,
+                    }
+                )
+            ],
         )
 
     monkeypatch.setattr(task, "load", lambda version: [case])

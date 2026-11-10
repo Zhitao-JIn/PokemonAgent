@@ -1,8 +1,5 @@
 """同层判定与总结共享规则和材料：历史之前逐字节相同，差异只在角色块之后。"""
 
-import json
-from pathlib import Path
-
 import pytest
 from pydantic import BaseModel
 
@@ -17,7 +14,6 @@ from pokemon_agent.prompt import (
 from .layout_examples import (
     details_data,
     episode_index_data,
-    examples,
     observation_data,
     plan_data,
     run_index_data,
@@ -25,7 +21,6 @@ from .layout_examples import (
     task_index_data,
 )
 
-REGISTRY = Path(__file__).resolve().parents[2] / "pokemon_agent/prompt/registry.json"
 GOAL = {"goal": "读取招牌", "success_criteria": "取得招牌文字"}
 KNOWLEDGE = "知识甲全文。\n知识乙末句。"
 SUMMARIES = {"task": "summarize_task", "episode": "summarize", "run": "summarize_run"}
@@ -44,8 +39,6 @@ def _acts() -> list[dict[str, object]]:
             "observations": [],
             "outcome": None,
             "result": "动作完整结果",
-            "before_frame": "FRAME_FIRST",
-            "after_frame": "FRAME_LAST",
         }
     ]
 
@@ -134,16 +127,6 @@ def _rules(text: str) -> str:
     return text.split("\n## 本次输入\n", 1)[0]
 
 
-def _gateway(tmp_path: Path, **active: str) -> PromptGateway:
-    """按指定的活动版本造一个注册表（其余项照活动注册表）。"""
-    data = json.loads(REGISTRY.read_text(encoding="utf-8"))
-    for name, version in active.items():
-        data["tasks"][name] = {"active": version}
-    path = tmp_path / f"registry_{'_'.join(sorted(active.values()))}.json"
-    path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-    return PromptGateway(path)
-
-
 @pytest.mark.parametrize("layer", sorted(SUMMARIES))
 def test_same_layer_judge_and_summary_share_bytes_through_history(layer: str) -> None:
     gateway = PromptGateway(None)
@@ -192,16 +175,6 @@ def test_the_rule_sections_follow_the_layer_not_the_material(
     assert ("#### 最近 RAM 观测怎么读" in full) is ram
     assert ("#### 最近 RAM 观测怎么读" in empty) is ram
     assert "最近 RAM 观测（实际记录" not in empty
-
-
-@pytest.mark.parametrize("task", ["decompose", "run_plan", "decide_action"])
-def test_plan_tasks_render_identically_under_layout_v4_and_v5(tmp_path: Path, task: str) -> None:
-    params = examples()[task]
-    old = _gateway(tmp_path, prompt_layout="v4").render(task, params).text
-    new = PromptGateway(None).render(task, params).text
-
-    assert old == new
-    assert "## 本次任务\n" not in new
 
 
 def test_the_shared_history_block_carries_every_layer_record_type() -> None:

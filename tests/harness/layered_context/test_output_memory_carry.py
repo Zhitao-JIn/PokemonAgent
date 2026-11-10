@@ -67,6 +67,8 @@ def _act() -> ActMemory:
         task_goal_id="g1",
         observations=[],
         outcome=None,
+        before_frame=None,
+        after_frame=None,
     )
 
 
@@ -88,6 +90,7 @@ def _task_memory() -> TaskMemory:
         pointers=["0-1"],
         index={"headline": "向东出城", "keys": ["east"], "evidence": []},
         markdown="# 向东\n\n到了 1 号道路。",
+        summary_source="llm",
     )
 
 
@@ -108,6 +111,7 @@ def _episode_memory() -> EpisodeMemory:
         pointers=["t1"],
         index={"headline": "出城", "keys": ["east"], "evidence": []},
         markdown="# 本局\n\n走出常青市。",
+        summary_source="llm",
     )
 
 
@@ -160,7 +164,9 @@ class _TaskSummarizer:
 
     def summarize_task(self, _req):
         return FromHarnessToBrainToolSummarizeTaskResp(
-            summary=_summary(), memory=self._memory, calls=[ModelCall(payload={"ok": "true"})]
+            summary=_summary(),
+            memory=self._memory,
+            calls=[ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -172,7 +178,7 @@ class _Summarizer:
         return FromHarnessToBrainToolSummarizeResp(
             summary=_summary(),
             episode_memory=self._memory,
-            calls=[ModelCall(payload={"ok": "true"})],
+            calls=[ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0})],
         )
 
 

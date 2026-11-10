@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from importlib import import_module
 from pathlib import Path
 
 from evals.common.node_rerender import render_m12
@@ -15,10 +16,15 @@ def test_m12_rerender_captures_current_prompt_without_a_network_call(tmp_path: P
     case_path.write_text(json.dumps(case, ensure_ascii=False), encoding="utf-8")
 
     rendered = render_m12(case_path)
+    version_dir = (
+        Path(__file__).resolve().parents[2] / "pokemon_agent/prompt/tasks/decide_action/v19"
+    )
+    meta = json.loads((version_dir / "meta.json").read_text(encoding="utf-8"))
+    version_hash = import_module("pokemon_agent.prompt.meta").version_hash
 
     assert rendered.task == "decide_action"
     assert rendered.version == "v19"
-    assert rendered.hash == "e9bb51f7c6b2151600fbed30ce0f201a5b50904f293e3780be370e82294573fc"
+    assert rendered.hash == meta["hash"] == version_hash(version_dir)
     assert "visible_grass" in rendered.text
     assert rendered.raw == '{"action":"a"}'
     assert rendered.keys

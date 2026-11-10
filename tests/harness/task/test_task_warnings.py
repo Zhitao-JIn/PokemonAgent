@@ -33,7 +33,11 @@ class _Chooser:
             action=Action(
                 sequence=[ActionSegment(name="up", times=2), ActionSegment(name="a", times=3)]
             ),
-            calls=[ModelCall(payload={"ok": "true", "prompt": "choose"})],
+            calls=[
+                ModelCall(
+                    payload={"ok": "true", "prompt": "choose", "started_at": 0.0, "ended_at": 0.0}
+                )
+            ],
         )
 
 

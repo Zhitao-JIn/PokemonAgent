@@ -12,13 +12,13 @@
 3. **盖章坐标**：`episode_id`/`step` 由 harness 给、在这里装进 `ActMemory`
    ——大脑不知道自己在哪一局、第几步；账上也不替它记尝试序号——"第几次"由账在链上的
    位置回答（0914 跟进删 `attempt`）。
-4. **重试循环 + 记账**：调模型的链路（`choose`/`plan`/`decompose`/`judge`/`verify`/
+4. **重试循环 + 记账**：调模型的链路（`choose`/`plan`/`decompose`/`judge`/
    `summarize`/`summarize_task`）走**同一个** `_attempt_loop()`。`reflect` 不调模型，不走循环。
 
 **0922 185：函数变对象，按层分发**（用户定稿）。原先的方法是 `BrainTool`
 一个类上的兄弟，harness 三层各拿整张口——run 层能看见 `choose`、task 层能
 看见 `judge`，全靠约定不调。现在每个能力是一个**独立的对象**（`Planner`/
-`Decomposer`/`Chooser`/`Judger`/`Reflector`/`Verifier`/`Summarizer`/`TaskSummarizer`，
+`Decomposer`/`Chooser`/`Judger`/`Reflector`/`Summarizer`/`TaskSummarizer`，
 都住本层、签名只吃信封），`BrainTool` 退化成**装配容器**：`build()` 造 Brain 与 provider、
 组装八个对象；`build.py` 把每层需要的对象分发给三个 runtime。于是
 "不属于本层的方法"在结构上看不见，mock 按对象换（铁律 4：一份协议一份假实现）。
@@ -34,7 +34,7 @@
 （决策失败让这一局失败、规划失败交人工、校验失败可以降级继续），
 brain 是第三方模块，不知道这些。它只回答"这一次成没成"。
 
-**这里没有降级，只有重试**：`judge`/`verify`/`summarize` 曾在 brain 里把调用失败
+**这里没有降级，只有重试**：`judge`/`summarize` 曾在 brain 里把调用失败
 吞成"看起来正常的业务结果"（`done=False` / 全标不可靠 / `summary=None`）。那个
 兜底已整个取消——它让"链路坏了"与"业务结论就是如此"在数据里分不开。
 现在各条链路一致：重试耗尽就抛，由 harness 决定要不要给保守结果
@@ -91,7 +91,6 @@ from pokemon_agent.prompt import (
     SummarizeParams,
     SummarizeRunParams,
     SummarizeTaskParams,
-    VerifyParams,
 )
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
@@ -112,8 +111,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeRunResp,
     FromHarnessToBrainToolSummarizeTaskReq,
     FromHarnessToBrainToolSummarizeTaskResp,
-    FromHarnessToBrainToolVerifyReq,
-    FromHarnessToBrainToolVerifyResp,
     ModelCall,
 )
 from pokemon_agent.schemas.memory import (
@@ -246,8 +243,6 @@ class Planner:
         params = RunPlanParams.model_validate(data)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "run_plan", params, [])
         current_prompt = rendered_prompt
-        goal_stack = self._prompt_gateway.render_history("run_plan", params, part="goals")
-        history = self._prompt_gateway.render_history("run_plan", params)
         images, dropped_images = cap_images(
             collect_frames(req.episode_memories), self._policy.image_cap
         )
@@ -256,12 +251,7 @@ class Planner:
             nonlocal current_prompt
             current_prompt = _retry_prompt(rendered_prompt, calls, self._prompt_gateway)
             result = self._brain.plan(
-                prompt=current_prompt.text,
-                goal_stack=goal_stack,
-                history=history,
-                max_push=req.max_push,
-                images=images,
-                thinking=_thinking_after(calls),
+                prompt=current_prompt.text, images=images, thinking=_thinking_after(calls)
             )
             return validate_result(result, [e.status.value for e in req.plan])
 
@@ -310,8 +300,6 @@ class Decomposer:
         params = DecomposeParams.model_validate({**data, "terrain_meanings": TERRAIN_MEANING})
         rendered_prompt = render_and_stamp(self._prompt_gateway, "decompose", params, [])
         current_prompt = rendered_prompt
-        goal = f"{req.goal.goal}（判据：{req.goal.success_criteria}）"
-        context = self._prompt_gateway.render_history("decompose", params)
         images, dropped_images = cap_images(
             collect_frames(req.task_memories), self._policy.image_cap
         )
@@ -321,8 +309,6 @@ class Decomposer:
             current_prompt = _retry_prompt(rendered_prompt, calls, self._prompt_gateway)
             result = self._brain.decompose(
                 prompt=current_prompt.text,
-                goal=goal,
-                context=context,
                 max_tasks=req.max_tasks,
                 images=images,
                 thinking=_thinking_after(calls),
@@ -387,16 +373,12 @@ def _act_records(
     return prepared
 
 
-def decide_prompt_params(
-    req: FromHarnessToBrainToolChooseOnceReq, *, max_segments: int
-) -> DecideActionParams:
-    """转换决策原料；调用方保证段数上限为正。"""
-    assert max_segments > 0
+def decide_prompt_params(req: FromHarnessToBrainToolChooseOnceReq) -> DecideActionParams:
+    """转换决策原料；传入段数上限时要求它为正。"""
     data = req.model_dump(mode="json")
     data["task_background"] = memory_tree_records(req.task_background)
     data["observation"] = data.pop("obs")
     data.update(
-        max_segments=max_segments,
         terrain_meanings=TERRAIN_MEANING,
     )
     params = DecideActionParams.model_validate(data)
@@ -429,7 +411,7 @@ class Chooser:
         self, req: FromHarnessToBrainToolChooseOnceReq
     ) -> FromHarnessToBrainToolChooseOnceResp:
         """渲染决策并执行解析或传输重试；返回规范化动作及全部调用账。"""
-        params = decide_prompt_params(req, max_segments=self._limits.max_segments)
+        params = decide_prompt_params(req)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "decide_action", params, [])
         current_prompt = rendered_prompt
         # **images 在这里拼**（与 prompt 同一个归属："谁问模型，谁把 req 变成
@@ -561,6 +543,11 @@ class Reflector:
             episode_id=req.episode_id,
             outcome=req.outcome,
             observations=req.observations,
+            run_id=req.run_id,
+            task_id=req.task_id,
+            task_goal_id=req.task_goal_id,
+            before_frame=req.before_frame,
+            after_frame=req.after_frame,
         )
         return FromHarnessToBrainToolReflectResp(entry=entry)
 
@@ -610,8 +597,6 @@ class Judger:
         params.act_memories = _act_records(req.act_memories, params.act_memories)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "judge_success", params, [])
         prompt = rendered_prompt.text
-        goal = req.goal.goal
-        history = self._prompt_gateway.render_history("judge_success", params)
         if not req.act_memories:
             images, dropped_images = cap_images(
                 collect_frames([*req.task_memories, *req.episode_memories]), self._policy.image_cap
@@ -621,7 +606,7 @@ class Judger:
             dropped_images = 0
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
-            result = self._brain.judge(prompt=prompt, goal=goal, history=history, images=images)
+            result = self._brain.judge(prompt=prompt, images=images)
             if result.interrupted and not req.allow_interrupt:
                 call = result.calls[-1].model_copy(
                     update={
@@ -647,74 +632,6 @@ class Judger:
 
 
 # ---- 校验 ----
-
-
-class Verifier:
-    """`VerifyPort` 的实现：校验的信封翻译器。episode/task 层 runtime 持它。"""
-
-    def __init__(
-        self,
-        brain: BrainPort,
-        *,
-        policy: CallPolicy,
-        deadline: Deadline | None = None,
-        prompt_gateway: PromptGateway,
-    ) -> None:
-        self._brain = brain
-        self._prompt_gateway = prompt_gateway
-        self._policy = policy
-        self._deadline = deadline
-
-    def verify(self, req: FromHarnessToBrainToolVerifyReq) -> FromHarnessToBrainToolVerifyResp:
-        """校验完整素材；网关渲染 prompt 与逐条素材，所有尝试在收编后盖章。"""
-        params = VerifyParams.model_validate(req.model_dump(mode="json"))
-        params.entries = _act_records(req.entries, params.entries)
-        rendered_prompt = render_and_stamp(self._prompt_gateway, "verify", params, [])
-        prompt = rendered_prompt.text
-        records = self._prompt_gateway.render_history("verify", params)
-        # **images 在这里拼**（0915 130 收权，与 judge/choose 同归属）：
-        # harness 只装素材（entries），帧由本层对同一批 entries 取——
-        # ActMemory 取 before/after 帧，TaskMemory 取首末代表帧；
-        # 与 prompt 的 `$entries` 渲染同源。
-        images = _verify_images(req.entries)
-
-        def attempt(nth: int, calls: list[ModelCall]) -> object:
-            return self._brain.verify(
-                prompt=prompt,
-                entries=records,
-                goal=req.goal,
-                knowledge=req.knowledge,
-                images=images,
-            )
-
-        result, calls = _attempt_loop(
-            "verify",
-            attempt,
-            policy=self._policy,
-            deadline=self._deadline,
-            rendered_prompt=rendered_prompt,
-        )
-        return FromHarnessToBrainToolVerifyResp(verdicts=result.verdicts, calls=calls)
-
-
-def _verify_images(entries: list[ActMemory | TaskMemory]) -> list[str]:
-    """校验用的截图序列：相邻去重后摊平成一张网格图的原料。
-
-    ActMemory 每条贡献 `(before_frame, after_frame)`，TaskMemory 每条贡献
-    `(first_frame, last_frame)`；`None`（感知失败没落盘/没取到代表帧）不进
-    序列，与上一张逐字节相等的也不进（同一帧不重发，多模态按张计费）。
-    """
-    frames: list[str] = []
-    for entry in entries:
-        if isinstance(entry, TaskMemory):
-            candidates = (entry.first_frame, entry.last_frame)
-        else:
-            candidates = (entry.before_frame, entry.after_frame)
-        for frame in candidates:
-            if frame is None or (frames and frames[-1] == frame):
-                continue
-            frames.append(frame)
-    return frames
 
 
 # ---- 蒸馏 ----
@@ -755,7 +672,6 @@ class Summarizer:
         params = SummarizeParams.model_validate({**data, "success": req.success})
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize", params, [])
         prompt = rendered_prompt.text
-        records = self._prompt_gateway.render_history("summarize", params)
         # **images 在这里拼**（0923 189：原料是 TaskMemory，取各条的代表帧去重）
         seen: set[str] = set()
         images: list[str] = []
@@ -766,17 +682,7 @@ class Summarizer:
                     images.append(f)
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
-            return self._brain.summarize(
-                prompt=prompt,
-                goal=req.goal,
-                history=records,
-                success=req.success,
-                steps=req.steps,
-                max_steps=req.max_steps,
-                images=images,
-                grounding_texts=req.grounding_texts,
-                termination=req.termination.value,
-            )
+            return self._brain.summarize(prompt=prompt, images=images)
 
         result, calls = _attempt_loop(
             "summarize_episode",
@@ -854,23 +760,13 @@ class RunSummarizer:
         params = SummarizeRunParams.model_validate(data)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize_run", params, [])
         prompt = rendered_prompt.text
-        records = self._prompt_gateway.render_history("summarize_run", params)
+        assert req.episode_memories, "summarize_run requires episode memories"
         images, dropped_images = cap_images(
             collect_frames(req.episode_memories), self._policy.image_cap
         )
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
-            return self._brain.summarize_run(
-                prompt=prompt,
-                goal=req.run_goal,
-                history=records,
-                success=req.success,
-                steps=req.episodes,
-                max_steps=req.max_episodes,
-                images=images,
-                grounding_texts=req.grounding_texts,
-                termination=req.termination.value,
-            )
+            return self._brain.summarize_run(prompt=prompt, images=images)
 
         result, calls = _attempt_loop(
             "summarize_run",
@@ -926,7 +822,6 @@ class TaskSummarizer:
         params.entries = _act_records(req.entries, params.entries)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "summarize_task", params, [])
         prompt = rendered_prompt.text
-        records = self._prompt_gateway.render_history("summarize_task", params)
         grounding_texts = [fact.text for fact in facts if fact.text and fact.text in prompt]
         for entry in req.entries:
             for frame in (entry.before, entry.after):
@@ -943,17 +838,7 @@ class TaskSummarizer:
         images, _snapshots = dedup_snapshots(list(req.entries))
 
         def attempt(nth: int, calls: list[ModelCall]) -> object:
-            return self._brain.summarize(
-                prompt=prompt,
-                goal=req.goal,
-                history=records,
-                success=req.success,
-                steps=req.steps_used,
-                max_steps=req.max_steps,
-                images=images,
-                grounding_texts=req.grounding_texts,
-                termination=req.termination.value,
-            )
+            return self._brain.summarize(prompt=prompt, images=images)
 
         result, calls = _attempt_loop(
             "summarize_task",
@@ -1026,7 +911,6 @@ class Selector:
             return self._brain.select_expansion(
                 prompt=rendered.text,
                 purpose=req.purpose,
-                situation=req.situation,
                 catalog=req.catalog,
                 expanded=req.expanded,
                 rounds_left=req.rounds_left,
@@ -1058,7 +942,6 @@ class BrainTool:
     chooser: Chooser
     judger: Judger
     reflector: Reflector
-    verifier: Verifier
     summarizer: Summarizer
     task_summarizer: TaskSummarizer
     run_summarizer: RunSummarizer
@@ -1088,7 +971,7 @@ class BrainTool:
         action_limits: ActionLimitsConfig,
         image_cap: int,
         prompt_registry: str | None = None,
-        vision_dump_dir: str | None = None,
+        image_dump_dir: str | None = None,
         deadline: Deadline | None = None,
     ) -> BrainTool:
         """按需装配：`links` 列出这一层要的链路，没列的位置 provider 为 `None`。
@@ -1143,7 +1026,7 @@ class BrainTool:
             plan=spec("plan"),
             retrieve=spec("retrieve"),
             json_mode=models.json_mode,
-            vision_dump_dir=vision_dump_dir,
+            image_dump_dir=image_dump_dir,
         )
 
         def build_brain(configuration: BrainLlmConfig) -> BrainPort:
@@ -1214,12 +1097,6 @@ class BrainTool:
                 prompt_gateway=prompt_gateway,
             ),
             reflector=Reflector(),
-            verifier=Verifier(
-                nodes.brain("verify", "summary"),
-                policy=policy("verify", "summary", models.summary.timeout_s),
-                deadline=deadline,
-                prompt_gateway=prompt_gateway,
-            ),
             summarizer=Summarizer(
                 nodes.brain("summarize", "summary"),
                 policy=policy("summarize", "summary", models.summary.timeout_s),

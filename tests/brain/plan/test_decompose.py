@@ -64,7 +64,7 @@ def chain_json(**overrides: object) -> str:
 def test_a_valid_decomposition_parses_into_an_ordered_task_chain() -> None:
     brain = Brain(plan_llm=ScriptedLLM(text_reply(chain_json())))
 
-    result = brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     chain = result.decomposition
     assert [t.goal for t in chain.tasks] == ["reach the gym", "beat the leader"]
@@ -76,7 +76,7 @@ def test_a_json_fence_around_the_chain_is_tolerated() -> None:
     reply = "```json\n" + chain_json() + "\n```"
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
-    result = brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert len(result.decomposition.tasks) == 2
 
@@ -87,7 +87,7 @@ def test_the_explanation_is_required() -> None:
     brain = Brain(plan_llm=ScriptedLLM(text_reply(json.dumps(data))))
 
     with pytest.raises(DecomposeAttemptFailed):
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
 
 @pytest.mark.parametrize(
@@ -121,7 +121,7 @@ def test_an_invalid_chain_fails_as_parse_failure_naming_the_field(reply: str, ke
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
     with pytest.raises(DecomposeAttemptFailed) as excinfo:
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.source == "decompose"
@@ -137,7 +137,7 @@ def test_non_json_or_non_object_output_fails_as_parse_failure_and_keeps_the_raw_
     brain = Brain(plan_llm=ScriptedLLM(text_reply(reply)))
 
     with pytest.raises(DecomposeAttemptFailed) as excinfo:
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.payload["raw"] == reply
@@ -152,7 +152,7 @@ def test_a_non_positive_max_tasks_trips_the_entry_assert_before_any_model_call(
     brain = Brain(plan_llm=provider)
 
     with pytest.raises(AssertionError, match="max_tasks"):
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=max_tasks)
+        brain.decompose(prompt=PROMPT, max_tasks=max_tasks)
 
     assert provider.requests == []
 
@@ -162,7 +162,7 @@ def test_decompose_uses_the_plan_provider() -> None:
     plan = ScriptedLLM(text_reply(chain_json()))
     brain = Brain(judge_llm=judge, plan_llm=plan)
 
-    result = brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert len(result.decomposition.tasks) == 2
     assert len(plan.requests) == 1
@@ -173,7 +173,7 @@ def test_decompose_falls_back_to_the_judge_provider_when_no_plan_provider_is_giv
     judge = ScriptedLLM(text_reply(chain_json()))
     brain = Brain(judge_llm=judge)
 
-    result = brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert len(result.decomposition.tasks) == 2
     assert len(judge.requests) == 1
@@ -189,9 +189,7 @@ def test_the_thinking_override_reaches_the_request_and_the_ledger(
     provider = ScriptedLLM(text_reply(chain_json()))
     brain = Brain(plan_llm=provider)
 
-    result = brain.decompose(
-        prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS, thinking=thinking
-    )
+    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS, thinking=thinking)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT, thinking=thinking)]
     assert result.calls[0].payload["thinking_override"] == override_str
@@ -200,7 +198,7 @@ def test_the_thinking_override_reaches_the_request_and_the_ledger(
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     brain = Brain(plan_llm=ScriptedLLM(text_reply(chain_json())))
 
-    result = brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     call = result.calls[0]
     assert len(result.calls) == 1
@@ -215,7 +213,7 @@ def test_the_prompt_reaches_the_provider_verbatim_whatever_the_materials_say() -
     provider = ScriptedLLM(text_reply(chain_json()))
     brain = Brain(plan_llm=provider)
 
-    brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+    brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
 
@@ -225,7 +223,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
     brain = Brain(plan_llm=ScriptedLLM(timeout))
 
     with pytest.raises(DecomposeAttemptFailed) as excinfo:
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert excinfo.value.call.error_kind == "ToolTimeout"
     assert excinfo.value.__cause__ is timeout
@@ -246,7 +244,7 @@ def test_decompose_never_retries_by_itself() -> None:
     brain = Brain(plan_llm=provider)
 
     with pytest.raises(DecomposeAttemptFailed):
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
 
     assert len(provider.requests) == 1
 
@@ -255,4 +253,4 @@ def test_calling_decompose_without_any_provider_trips_the_entry_assert() -> None
     brain = Brain()
 
     with pytest.raises(AssertionError, match="plan provider"):
-        brain.decompose(prompt=PROMPT, goal=GOAL, context=CONTEXT, max_tasks=MAX_TASKS)
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)

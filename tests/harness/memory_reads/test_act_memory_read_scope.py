@@ -15,7 +15,7 @@ from pokemon_agent.schemas.memory import ActMemory
 
 
 def test_act_memory_read_uses_task_scope_and_task_scoped_refs() -> None:
-    observation = ActMemory.Observation(facts={"overlay": "none"}, step=1)
+    observation = ActMemory.Observation(facts={"overlay": "none"}, step=1, scene="")
     memory = ActMemory(
         before=observation,
         after=observation,
@@ -26,6 +26,9 @@ def test_act_memory_read_uses_task_scope_and_task_scoped_refs() -> None:
         task_id="t1",
         observations=[],
         outcome=None,
+        task_goal_id="",
+        before_frame=None,
+        after_frame=None,
     )
 
     class Memory:

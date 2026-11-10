@@ -1,13 +1,9 @@
-"""`LocalTrace.read_events` 对坏文件的容忍：残文件、旧格式、`.tmp`、非 dict 的 `meta`、
-非 UTF-8、同名目录，以及**不容忍**的那一类（读不动就抛）。
+"""`LocalTrace.read_events` 对坏文件的边界：解析失败报错，`.tmp` 与同名目录不扫描。
 
-**为什么这个文件值钱**：落盘根是"人也会往里丢东西"的目录——进程被 kill 会留下半个
-json，改形之前的旧账还在，原子写的 `.tmp` 可能没 rename 掉。这些**都是预期内的
-运行期情况**：跳过、不报错、也不许混进查询结果。反过来，坏文件不能把好文件带下水
-——每一条的 Assert 都是"好账照常读得出 + 坏账没混进来"。
+**为什么这个文件值钱**：进程被 kill 可能留下半个 JSON；原子写的 `.tmp` 可能没 rename
+掉。这些情况都要避免被静默跳过：JSON 解析失败必须报错，`.tmp` 不进入扫描。
 
-**容忍的边界在"内容坏了"**：解码失败、校验失败算残文件；**读不动**（权限、IO）
-不算——契约写明"底层读取失败原样抛出"，静默少一条会让读端以为那一笔从来没发生
+**错误边界**：解析失败抛具名异常；**读不动**（权限、IO）原样抛出，静默少一条会让读端以为那一笔从来没发生
 （G8 是这条边界唯一被钉住的反例）。
 
 **离线**：坏文件都是手写的，落盘根一律 `tmp_path`；"无读权限"用替换
@@ -18,12 +14,13 @@ from __future__ import annotations
 
 import json
 import pathlib
+import re
 from typing import Any
 
 import pytest
 from _doubles.trace import signed_meta
 
-from pokemon_agent.trace import LocalTrace
+from pokemon_agent.trace import LocalTrace, TraceEventParseError
 
 
 def _good_event(root: pathlib.Path) -> str:
@@ -53,22 +50,24 @@ def _write(root: pathlib.Path, name: str, text: str) -> pathlib.Path:
     return path
 
 
-def test_a_truncated_json_file_is_skipped(tmp_path: pathlib.Path) -> None:
-    """进程被 kill 留下的半个 json：跳过，其余照常读出。"""
-    good = _good_event(tmp_path)
-    _write(tmp_path, "truncated.json", '{"uuid": "00000000-0000-7000-8000-000000000000", "seq": 9')
+def test_a_truncated_json_file_raises_a_pathful_parse_error(tmp_path: pathlib.Path) -> None:
+    """半截 JSON 不能被静默跳过，具名异常带上坏文件路径。"""
+    path = _write(
+        tmp_path, "truncated.json", '{"uuid": "00000000-0000-7000-8000-000000000000", "seq": 9'
+    )
 
-    assert [event.uuid for event in LocalTrace(root=tmp_path).read_events()] == [good]
+    with pytest.raises(TraceEventParseError, match=re.escape(str(path))):
+        LocalTrace(root=tmp_path).read_events()
 
 
-def test_a_file_in_the_pre_seq_format_is_skipped(tmp_path: pathlib.Path) -> None:
-    """合法 JSON 但缺 `seq` 的旧格式账：解析当场失败 → 跳过（不兼容旧账是拍板过的）。"""
-    good = _good_event(tmp_path)
+def test_a_file_missing_a_required_envelope_field_raises(tmp_path: pathlib.Path) -> None:
+    """缺少当前必填封套字段的记录立即报错。"""
     pre_seq = _record()
     del pre_seq["seq"]
-    _write(tmp_path, "pre-seq.json", json.dumps(pre_seq, ensure_ascii=False))
+    path = _write(tmp_path, "incomplete.json", json.dumps(pre_seq, ensure_ascii=False))
 
-    assert [event.uuid for event in LocalTrace(root=tmp_path).read_events()] == [good]
+    with pytest.raises(TraceEventParseError, match=re.escape(str(path))):
+        LocalTrace(root=tmp_path).read_events()
 
 
 def test_a_leftover_tmp_file_is_ignored(tmp_path: pathlib.Path) -> None:
@@ -80,15 +79,16 @@ def test_a_leftover_tmp_file_is_ignored(tmp_path: pathlib.Path) -> None:
     assert [event.uuid for event in LocalTrace(root=tmp_path).read_events()] == [good]
 
 
-def test_a_file_with_unknown_extra_fields_is_still_read(tmp_path: pathlib.Path) -> None:
-    """新记录多挂了字段（改形之后加的）：照常读出——`extra="allow"` 那一半契约。"""
-    good = _good_event(tmp_path)
-    extra = _record(uuid="00000000-0000-7000-8000-000000000002", extra_field="legacy")
-    _write(tmp_path, "extra.json", json.dumps(extra, ensure_ascii=False))
-
-    assert sorted(event.uuid for event in LocalTrace(root=tmp_path).read_events()) == sorted(
-        [good, "00000000-0000-7000-8000-000000000002"]
+def test_a_file_with_unknown_extra_fields_is_rejected(tmp_path: pathlib.Path) -> None:
+    """事件封套拒绝未声明字段。"""
+    path = _write(
+        tmp_path,
+        "extra.json",
+        json.dumps(_record(extra_field="unexpected"), ensure_ascii=False),
     )
+
+    with pytest.raises(TraceEventParseError, match=re.escape(str(path))):
+        LocalTrace(root=tmp_path).read_events()
 
 
 def test_a_file_whose_meta_is_not_an_object_matches_no_condition(tmp_path: pathlib.Path) -> None:
@@ -104,12 +104,13 @@ def test_a_file_whose_meta_is_not_an_object_matches_no_condition(tmp_path: pathl
     assert [event.uuid for event in store.read_events({"step": 9})] == []
 
 
-def test_a_file_with_invalid_utf8_is_skipped(tmp_path: pathlib.Path) -> None:
-    """不是合法 UTF-8 的文件：解码当场失败 → 跳过（内容坏了，属于预期内的残文件）。"""
-    good = _good_event(tmp_path)
-    (tmp_path / "latin1.json").write_bytes(b'{"uuid": "\xff\xfe", "seq": 1}')
+def test_a_file_with_invalid_utf8_raises_a_pathful_parse_error(tmp_path: pathlib.Path) -> None:
+    """无法解码的 JSON 文件也以带路径的具名异常失败。"""
+    path = tmp_path / "latin1.json"
+    path.write_bytes(b'{"uuid": "\xff\xfe", "seq": 1}')
 
-    assert [event.uuid for event in LocalTrace(root=tmp_path).read_events()] == [good]
+    with pytest.raises(TraceEventParseError, match=re.escape(str(path))):
+        LocalTrace(root=tmp_path).read_events()
 
 
 def test_a_directory_named_like_an_event_file_is_skipped(tmp_path: pathlib.Path) -> None:

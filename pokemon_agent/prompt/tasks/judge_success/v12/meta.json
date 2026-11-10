@@ -1,8 +1,0 @@
-{
-  "task": "judge_success",
-  "version": "v12",
-  "kind": "task",
-  "params": "JudgeParams",
-  "reason": "run 与 episode judge 只判本层目标，子计划不进入父层终止判断",
-  "hash": "af428000ac92691ade8773211b2bcbd543def16a4237c4ef98fa5feef3d611b8"
-}

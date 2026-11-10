@@ -23,7 +23,6 @@ MODEL_LINKS: dict[str, str] = {
     "plan_call": "plan_model",
     "decompose_call": "plan_model",
     "judge_call": "judge_model",
-    "verify_call": "summary_model",
     "summarize_episode_call": "summary_model",
     "summarize_task_call": "summary_model",
 }

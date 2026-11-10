@@ -1,4 +1,4 @@
-"""store 的 filter / delete_many / count：等值过滤、交集语义与删除计数。"""
+"""store 的 filter / count：等值过滤、交集语义与删除计数。"""
 
 from __future__ import annotations
 
@@ -67,38 +67,3 @@ def test_filter_matches_values_by_equality_only(tmp_path) -> None:
 
     # Assert
     assert found == []
-
-
-def test_delete_many_removes_records_and_returns_count(tmp_path) -> None:
-    """delete_many 返回实际删除条数，未知 uuid 不计入。"""
-
-    # Arrange
-    store = _store_with_three(tmp_path)
-    doomed = store.filter({"source": "b"})
-
-    # Act
-    deleted = store.delete_many([*doomed, "no-such-uuid"])
-
-    # Assert
-    assert deleted == 1
-    assert store.count() == 2
-    assert not (tmp_path / "step_memory" / f"{doomed[0]}.json").exists()
-
-
-def test_count_tracks_put_and_delete(tmp_path) -> None:
-    """count 跟着 put 涨、跟着 delete 落。"""
-
-    # Arrange
-    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "step_memory", tmp_path)
-    assert store.count() == 0
-
-    # Act
-    first = store.put({"source": "a"}, {"n": 1})
-    store.put({"source": "a"}, {"n": 2})
-    after_puts = store.count()
-    store.delete_many([first])
-    after_delete = store.count()
-
-    # Assert
-    assert after_puts == 2
-    assert after_delete == 1

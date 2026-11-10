@@ -21,6 +21,8 @@ def example(number: int) -> tuple[EvalSample, list[ParsedEvent]]:
     events = []
     for line in data.decode("utf-8").splitlines():
         value = json.loads(line)
+        if value["kind"] == "sense_frame":
+            value["content"].pop("status", None)
         model = CONTENT_MODELS.get(value["kind"], OtherContent)
         value["content"] = model.model_validate(value["content"])
         events.append(ParsedEvent.model_validate(value))
