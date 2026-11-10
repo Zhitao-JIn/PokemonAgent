@@ -7,7 +7,6 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from ...interfaces.assembly import Compose
-from ...ram_observation import RamObservationRecord
 from ...records import (
     ActRecord,
     EpisodeRecord,
@@ -47,29 +46,13 @@ def _record(entry: ActRecord | TaskRecord | EpisodeRecord | RunRecord, compose: 
     return _records([entry], "plain", compose)[0]
 
 
-def _ram_observations(entries: Sequence[RamObservationRecord]) -> str:
-    """只渲染真实记录及来源，不从摘要推断数值。"""
-    return "\n\n".join(
-        _LABELS["L013"].format(
-            i,
-            entry.observed_at,
-            entry.sequence,
-            entry.source,
-            entry.step,
-            entry.event_id,
-            entry.ram_json,
-        )
-        for i, entry in enumerate(entries, start=1)
-    )
-
-
 def _current(params: JudgeParams, compose: Compose) -> str:
-    """保留显式当前观测；RAM 窗口在观测之后，无读数则不产生子项。"""
+    """保留显式当前观测；当前 RAM 读数为空时不产生 RAM 子项。"""
     parts: list[str] = []
     if params.observation is not None:
         parts.append(compose("task_frame", TaskFrameParams(observation=params.observation)))
-    if params.ram_observations:
-        parts.append(_LABELS["ram_title"] + "\n\n" + _ram_observations(params.ram_observations))
+    if params.ram is not None:
+        parts.append(_LABELS["ram_title"] + "\n\n" + params.ram)
     return "\n\n".join(parts)
 
 

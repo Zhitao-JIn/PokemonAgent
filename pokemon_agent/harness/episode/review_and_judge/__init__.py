@@ -79,7 +79,7 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
         meta = {"source": _SOURCE, "episode_id": ep, "task_id": "", "step": step}
         req = FromHarnessToBrainToolJudgeReq(
             layer="episode",
-            ram_observations=[],
+            ram=None,
             goal=current_goal(state),
             latest_planning=state.latest_planning,
             planning_round=state.decompositions_used,

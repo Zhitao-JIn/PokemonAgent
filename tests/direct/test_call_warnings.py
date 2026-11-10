@@ -124,6 +124,7 @@ def test_image_cap_and_timeout_clamp_are_added_to_supported_call_ledgers() -> No
     ).judge(
         FromHarnessToBrainToolJudgeReq(
             layer="task",
+            ram=None,
             goal=Goal(goal="task goal", success_criteria="done"),
             task_memories=[task_memory],
         )

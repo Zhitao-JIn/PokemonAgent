@@ -64,10 +64,12 @@ class _Trace:
 def test_begin_task_takes_no_frame() -> None:
     """入口只落一条 `task_start`、装初值，**不取帧**——开局帧由图内 perceive 的 `sense` 取。"""
     trace = _Trace()
-    state = begin_task(SimpleNamespace(trace=trace, config=DEFAULT_APP_CONFIG), _input())
+    deps = SimpleNamespace(trace=trace, config=DEFAULT_APP_CONFIG, presses=8)
+    state = begin_task(deps, _input())
 
     assert state.task_ctx.observation is None
     assert state.after_observation is None and state.action is None
     assert state.step == 0 and state.total_acts == 7
     assert [r.kind for r in trace.appended] == [TraceKind.TASK_START]
     assert trace.appended[0].meta["task_id"] == "t1" and trace.appended[0].meta["step"] == 0
+    assert deps.presses == 0

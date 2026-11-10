@@ -55,7 +55,7 @@ def _judge_prompt_contract(goal_source: str, goal_table_source: str) -> dict[str
             "goal": goal_source,
             "goal_table": goal_table_source,
             "planning_round, trigger": "judge call/verdict metadata",
-            "observation, ram_observations": "sense_frame and action result records",
+            "observation, ram": "sense_frame records",
             "memory collections, knowledge": "read queries/refs only; payloads missing",
         },
         "not_recoverable": [

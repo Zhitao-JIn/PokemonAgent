@@ -24,7 +24,7 @@ def test_a_binary_label_does_not_supply_a_full_decision_label() -> None:
     case = JudgeCase(
         case_id="old",
         request=FromHarnessToBrainToolJudgeReq(
-            layer="task", goal=Goal(goal="g", success_criteria="c")
+            layer="task", goal=Goal(goal="g", success_criteria="c"), ram=None
         ),
         achieved=False,
     )
@@ -39,7 +39,7 @@ def test_full_decision_labels_cannot_conflict_with_success_projection() -> None:
         JudgeCase(
             case_id="invalid",
             request=FromHarnessToBrainToolJudgeReq(
-                layer="task", goal=Goal(goal="g", success_criteria="c")
+                layer="task", goal=Goal(goal="g", success_criteria="c"), ram=None
             ),
             achieved=True,
             expected_decision="blocked",

@@ -61,7 +61,7 @@ def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> N
     node = memory_node(memory)
     choose = _choose(script, [memory])
     judge = FromHarnessToBrainToolJudgeReq(
-        layer="task", goal=choose.goals[0], task_background=[node]
+        layer="task", goal=choose.goals[0], task_background=[node], ram=None
     )
 
     decision, verdict = decide_prompt(choose), render_verdict(judge)
@@ -71,7 +71,9 @@ def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> N
     assert "背景，不是本 task 完成的证据" in verdict
     empty = decide_prompt(_choose(script, []))
     assert "\n## 背景索引\n" not in empty
-    empty_judge = render_verdict(FromHarnessToBrainToolJudgeReq(layer="task", goal=choose.goals[0]))
+    empty_judge = render_verdict(
+        FromHarnessToBrainToolJudgeReq(layer="task", goal=choose.goals[0], ram=None)
+    )
     assert "## 本局内此前的 task（同一父级下此前的单元" not in empty_judge
     assert "（没有检索到相关知识）" not in empty_judge
     assert "\n## 检索知识\n" not in empty_judge

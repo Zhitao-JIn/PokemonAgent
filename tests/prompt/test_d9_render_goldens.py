@@ -14,11 +14,11 @@ SNAPSHOTS = {
     "decide_action": "f8d16b33a92c5168a658df451bc63da63cc0aa37d59b86638ec53fe052e64880",
     "judge_task": "6d7b25569bd46f9bdebe9d9ae54ad56b22b811f3858af65671dc31e585cb8d91",
     "judge_episode": "7e7e9c7f2c02d2b7af990f8c062e34a6b698f34612816e621403be4bbbbcfffa",
-    "judge_run": "02a2a4bffa93ad6e27560b254ec7ac8ff1d84cca95d8a945eae661385de7879b",
+    "judge_run": "b4cd46a374fc84fae24caad13830f37b0be5a4ad5362e5724629a1c225aa1776",
     # summarize_task v12 / summarize v10 / summarize_run v8：与同层判定共用规则与材料。
     "summarize_task": "174fbc7f6666df1be2bdc40967a896dfdfb2cbfd16d64d917016633493d461df",
     "summarize": "01ad11482c3e0ab9c24611e30e6cef49e7f347c18a1d7b445fce0f7e0d0628bc",
-    "summarize_run": "1b58ba3fa2884d1bd843e20e7afa507beb3e8a546e5f0bc6b9d9e7f05ce38165",
+    "summarize_run": "96ba691c9a1d3dc523745d7c48a27178dc39faf8d6dba683324fd2c1051dea6b",
 }
 
 

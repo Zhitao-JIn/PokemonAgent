@@ -172,9 +172,16 @@ def test_the_rule_sections_follow_the_layer_not_the_material(
 
     assert _rules(full) == _rules(empty)
     assert ("#### task 意外打断" in full) is interrupt
-    assert ("#### 最近 RAM 观测怎么读" in full) is ram
-    assert ("#### 最近 RAM 观测怎么读" in empty) is ram
-    assert "最近 RAM 观测（实际记录" not in empty
+    ram_rule = (
+        "#### 当前 RAM 读数怎么读\n"
+        "这是当前时刻的一份 RAM 读数，不含历史；它不保证覆盖相关存储范围。\n"
+        "读数只反映当前状态，不能证明早先发生过或没发生过某个变化。\n"
+        "只有存储范围与摘要所述对象对应时，读数才可支持或反驳摘要；不同存储范围不能互相替代。\n"
+        "不要求摘要中的所有结果都由当前读数再次证明。"
+    )
+    assert (ram_rule in full) is ram
+    assert (ram_rule in empty) is ram
+    assert "\n### 当前 RAM 读数\n\n" not in empty
 
 
 def test_the_shared_history_block_carries_every_layer_record_type() -> None:

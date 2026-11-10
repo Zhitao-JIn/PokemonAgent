@@ -10,18 +10,17 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from pokemon_agent.brain.interface import Decomposition, Goal, RunPlan
 from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
-from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
 from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
     MemoryTreeNode,
     TaskMemory,
 )
-from pokemon_agent.world import FrameObservation
+from pokemon_agent.world import FrameObservation, RamReadout
 
 
 class FromHarnessToBrainToolJudgeReq(BaseModel):
@@ -43,7 +42,7 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_background：本 episode 内更早 task 的部分展开树，不含本 task，只有 task 层填写。
     episode_background：本 run 内更早 episode 的部分展开树，不含本局。
     observation：episode / run 层当前画面；task 层留空。
-    ram_observations：仅 run 层填写，同执行线最近至多五次已落盘 RAM 读数；不补造历史。
+    ram：run 层填写本圈读数；episode/task 层没有该证据，明确传 `None`。
     knowledge：三层各自检索到的领域知识。
     allow_interrupt：只有 task 层置真——prompt 多一段「是不是被打断了」的判法，
         判定员多回答一个 `interrupted`。另两层不问，结果里 `interrupted` 恒为假。
@@ -70,7 +69,6 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     episode_background: Sequence[MemoryTreeNode] = ()
     run_background: Sequence[MemoryTreeNode] = ()
     observation: FrameObservation | None = None
+    ram: RamReadout | None
     knowledge: str = ""
     allow_interrupt: bool = False
-
-    ram_observations: list[RamObservation] = Field(default_factory=list, max_length=5)
