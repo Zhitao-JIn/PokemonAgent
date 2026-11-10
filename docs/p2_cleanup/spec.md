@@ -4,7 +4,7 @@
 
 ## 0. 通则
 
-- **D0 判据**：一段代码属于清理对象，当且仅当它满足其一：(a) 只服务非激活 prompt 版本；(b) 读取或容忍旧格式数据（字段缺失回退、额外键容忍、新旧判别、旧名映射、解析失败跳过）；(c) 全仓零调用（类型标注、构造、调用、注册均算调用；只在 import 行、`__all__`、docstring 出现不算）。
+- **D0 判据**：一段代码属于清理对象，当且仅当它满足其一：(a) 只服务非激活 prompt 版本；(b) 读取或容忍旧格式数据（字段缺失回退、额外键容忍、新旧判别、旧名映射、解析失败跳过）；(c) 全仓零调用（类型标注、构造、调用、注册均算调用；只在 import 行、`__all__`、docstring 出现不算）。**全仓 = `pokemon_agent/`、`scripts/`、`evals/`、`experiment/`、`tests/` 的全部 Python；`docs/` 不计。**（2026-11-10 更正：原只写 `pokemon_agent/`，漏掉了 scripts / evals / experiment 的调用方，导致 886 中 `evolve`、`first_sentence` 的判定需返工。）
 - **D1 不留墓碑**：删除即删除，不留"已删除"占位函数、占位字段、注释说明；删除理由只进 changelog。
 - **D2 空章例外**：`harness/episode/episode_done/leave_chapter.py::store_empty_chapter` 及 task / run 层同类空章写入所依赖的字段默认值保留；每保留一个默认值，执行方在汇报里写明是哪个空章写入点需要它。
 - **D3 激活版本不动**：`registry.json` 的激活选择与激活版本目录内容不改（CP3 删除 `verify` 单元除外）。
@@ -31,11 +31,11 @@
 - **D15 verify 链**：删除 `Brain.verify`、`_parse_verify`、`VerifyVerdict`（brain domain 及导出）、`direct/brain_tool.py::Verifier` 与 `_verify_images`、`BrainTool.verifier`、`FromHarnessToBrainToolVerifyReq/Resp`、`direct/interface/ports.py` 中对应端口方法、prompt `tasks/verify/` 整个单元与 `registry.json` 的 `verify` 条目、`TraceKind.VERIFY_CALL` / `VERIFY_VERDICT` 及渲染与解析、`harness/budget_nodes.py` 的映射、`settings/schema/models.py::ThinkingNode` 的 `episode.verify` / `task.verify`、`brain/errors.py` 中 `source="verify"` 默认值、`brain/providers.py::_executor_role` 的 `"verify"`、`scripts/token_usage_by_provider.py` 的 verify 行、`tests/prompt/test_gateway_verify.py`。
 - **D16 平行渲染**：删除 `PromptGateway.render_history`、各激活版本 `assemble.py` 中的 `history()` / `goals()` 与只被它们使用的辅助函数（如 `judge_success/v16::memory_blocks`），`registry.py` 中对 `history` / `goals` 的加载与校验，`direct/brain_tool.py` 中所有 `render_history` 调用；`Brain` 各方法删除只收不用的参数（`goal`、`history`、`goal_stack`、`max_push`、`context`、`success`、`steps`、`max_steps`、`situation`、`knowledge` 等以 AST 核出的未用参数为准），`BrainPort` 与测试替身同步。原先依赖 `history` 的非空断言移到 `direct/brain_tool.py` 调用前。改动激活版本 `assemble.py` 的同步重算 `meta.json` hash（D3 例外）。
 - **D17 旧 memory 接口**：删除 `schemas/harness/communication/` 下 16 个零引用信封（`FromHarnessToMemoryTool{QueryActMemories,QueryRecentActMemories,QueryTaskMemories,QueryEpisodeSummaries,QueryKnowledge,StoreActMemory,StoreTaskMemory,StoreEpisodeSummary,StoreKnowledge}{Req,Resp}` 中实际存在的文件）及出口里的 re-export；删除 `memory/recall.py::_memorize_knowledge` 与 `memorize` 对 `kind="knowledge"` 的接受（`_KIND_DIRS` 的 `knowledge` 仅保留给 recall 读取），memory server 文档同步；删除 `MemoryStorePort.delete_many` 与 `LocalMemoryStore.delete_many`。
-- **D18 world 死口**：删除 `FromHarnessToGameToolEvolveReq`、`FromHarnessToGameToolResetReq`、`direct/interface/ports.py` 的 `evolve`、`mcpclient/world_tool.py::evolve`、`world/pyboy_world.py::evolve`。
-- **D19 桩与空包**：删除 `schemas/harness/domain/goal_entry.py`、`task_entry.py`、`brain/interface/domain/task.py`、`schemas/memory/datastore/index_text.py`（`first_sentence` 零调用）、空目录 `pokemon_agent/agent_reviewer/`、`pokemon_agent/review_backend/`。
+- **D18 world 死口**（2026-11-10 更正）：删除 `FromHarnessToGameToolEvolveReq`、`FromHarnessToGameToolResetReq`、`direct/interface/ports.py` 的 `evolve`、`mcpclient/world_tool.py::evolve`。**`world/pyboy_world.py::evolve` 保留**：scripts、evals oracle、experiment 直接对 `PyBoyWorld` 调用它做空转推进，全仓并非零调用。
+- **D19 桩与空包**：删除 `schemas/harness/domain/goal_entry.py`、`task_entry.py`、`brain/interface/domain/task.py`、`schemas/memory/datastore/index_text.py`（2026-11-10 更正：`first_sentence` 仅被 `evals/common/legacy_requests/task_memory.py` 使用，先把实现原样内联到该 legacy 文件再删模块）、空目录 `pokemon_agent/agent_reviewer/`、`pokemon_agent/review_backend/`。
 - **D20 trace 墓碑**：删除 `direct/trace/render.py::plan_failed`、`human_note_injected`；`FromHarnessToTraceToolAppendReq` 中文档标为"已废 / 墓碑"的字段（如 `count`）；`TraceKind.BUDGET_CLAMPED` 及其渲染登记（零产出方）。
 - **D21 配置**：删除 `retry.perception_max_retries`（schema 与 `config.json`）；`debug.vision_dump_dir` 改名 `debug.image_dump_dir`（schema、`config.json`、`BrainLlmConfig`、`build_llm_providers`、`providers.py` 构造参数与属性名，文档去掉"视觉感知"前提，保留"把实际发给模型的图落盘"的语义）。
-- **D22 其它零调用**：执行方以 D0(c) 对 `pokemon_agent/` 全仓（reviewer 相关包除外）做一次零调用扫描，扫描结果与处置（删除 / 保留理由）列入汇报；本 spec 未点名的项只列不删，由设计侧裁决后再派。
+- **D22 其它零调用**：执行方以 D0(c) 对全仓 Python（范围见 D0；reviewer 相关包除外）做一次零调用扫描，扫描结果与处置（删除 / 保留理由）列入汇报；本 spec 未点名的项只列不删，由设计侧裁决后再派。
 
 ## 4. CP4 —— 旧运行产物（设计侧）
 
