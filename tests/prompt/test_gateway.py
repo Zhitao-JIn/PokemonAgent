@@ -25,10 +25,10 @@ def test_a_render_contains_text_task_version_and_the_source_hash(tmp_path: Path)
     )
 
 
-def test_the_bundled_registry_requires_the_real_task_contract() -> None:
+def test_the_bundled_registry_has_removed_verify_task() -> None:
     gateway = PromptGateway(None)
 
-    with pytest.raises(AssertionError, match="Wrong params type"):
+    with pytest.raises(AssertionError, match="not registered"):
         gateway.render("verify", ExampleParams(value="Red"))
 
 
@@ -105,7 +105,6 @@ def test_a_standalone_copy_uses_packaged_units_with_a_registry_stored_elsewhere(
         "TreeNodeRecord",
         "PromptRegistryError",
         "active_versions",
-        "VerifyParams",
         "SummarizeParams",
         "SummarizeTaskParams",
         "SummarizeRunParams",

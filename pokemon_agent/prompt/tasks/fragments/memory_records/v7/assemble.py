@@ -347,9 +347,7 @@ def _render_entries(params: MemoryParams) -> list[str]:
     if entries and isinstance(entries[0], ActRecord):
         acts = [entry for entry in entries if isinstance(entry, ActRecord)]
         records = (
-            [act_render(entry) for entry in acts]
-            if params.mode in ("verify_entries", "plain")
-            else act_sequence(acts)
+            [act_render(entry) for entry in acts] if params.mode == "plain" else act_sequence(acts)
         )
     else:
         records = []
@@ -365,9 +363,7 @@ def _render_entries(params: MemoryParams) -> list[str]:
 
 def _label_entries(params: MemoryParams, records: list[str]) -> list[str]:
     """按校验或蒸馏模式标注记录。"""
-    if params.mode == "verify" or (
-        params.mode in ("summarize", "summarize_task") and not params.verdicts
-    ):
+    if params.mode in ("summarize", "summarize_task") and not params.verdicts:
         records = [_LABELS["numbered"].format(i, text) for i, text in enumerate(records)]
     elif params.mode in ("summarize", "summarize_task"):
         by_index = {verdict.index: verdict for verdict in params.verdicts}

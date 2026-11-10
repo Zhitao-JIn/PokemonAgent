@@ -208,11 +208,6 @@ class PlanVerdictContent(_Content):
     human_note: str
 
 
-class VerifyVerdictContent(_Content):
-    checked: int
-    negative: int
-
-
 class ModelCallContent(BaseModel):
     """九条链路的调用账：用量字段是公共的，其余键随链路而变（`why` / `verdicts` / `images`…）。"""
 
@@ -323,7 +318,6 @@ __all__ = [
     "SummaryParseErrorContent",
     "TaskEndContent",
     "TaskStartContent",
-    "VerifyVerdictContent",
     "WarningContent",
 ]
 

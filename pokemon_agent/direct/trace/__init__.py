@@ -60,7 +60,6 @@ from .budget_render import budget_record
 from .parse import CONTENT_MODELS, MODEL_CALL_KINDS, ParsedEvent, parse
 
 _RENDERERS = {
-    TraceKind.BUDGET_CLAMPED: budget_record,
     TraceKind.BUDGET_SKIPPED: budget_record,
     TraceKind.RUN_START: render.run_start,
     TraceKind.RUN_END: render.run_end,
@@ -76,7 +75,6 @@ _RENDERERS = {
     TraceKind.PLAN_CALL: render.model_call,
     TraceKind.DECOMPOSE_CALL: render.model_call,
     TraceKind.JUDGE_CALL: render.judge_call,
-    TraceKind.VERIFY_CALL: render.verify_call,
     TraceKind.SUMMARIZE_EPISODE_CALL: render.model_call,
     TraceKind.SUMMARIZE_TASK_CALL: render.model_call,
     TraceKind.SUMMARIZE_RUN_CALL: render.model_call,
@@ -95,7 +93,6 @@ _RENDERERS = {
     TraceKind.CHECK_STALL: render.check_stall,
     TraceKind.GET_ACTION_SPACE: render.action_space,
     TraceKind.JUDGE_VERDICT: render.judge_verdict,
-    TraceKind.VERIFY_VERDICT: render.verify_verdict,
     # 五条读口共用 `retrieve_node` 一个渲染函数，账名由 `req.kind` 定。
     TraceKind.READ_ACT_MEMORY: render.retrieve_node,
     TraceKind.READ_EPISODE_MEMORY: render.retrieve_node,
@@ -259,10 +256,6 @@ class TraceTool:
         )
         assert str(req.meta["source"]).strip(), (
             f"{req.kind} 的 meta.source 是空的——每笔账都要说清是哪个位置发的"
-        )
-        assert req.count is None, (
-            f"{req.kind} 交了一份 count——那个槽 0914 跟进起已废："
-            "六条读口的命中条数恒等于 `refs` 的长度，而 `refs` 已经是数组了"
         )
         stamped_meta = _stamp_meta(dict(req.meta), self._run_id, self._branch)
         for rendered in render_request(req):

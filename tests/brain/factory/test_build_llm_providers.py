@@ -220,12 +220,12 @@ def test_thinking_is_a_per_position_switch() -> None:
     ]
 
 
-def test_the_vision_dump_dir_reaches_every_provider() -> None:
-    config = BrainLlmConfig(text=_spec(), judge=_spec(), vision_dump_dir="dump")
+def test_the_image_dump_dir_reaches_every_provider() -> None:
+    config = BrainLlmConfig(text=_spec(), judge=_spec(), image_dump_dir="dump")
 
     decide, judge, *_ = build_llm_providers(config)
 
-    assert decide._vision_dump_dir == judge._vision_dump_dir == "dump"
+    assert decide._image_dump_dir == judge._image_dump_dir == "dump"
 
 
 @pytest.mark.parametrize("field", ["text", "judge", "summary", "plan"])

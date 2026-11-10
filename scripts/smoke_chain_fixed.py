@@ -173,12 +173,10 @@ class ScriptedBrain:
         result.calls = [_model_call(prompt, result)]
         return result
 
-    def judge(
-        self, *, prompt: str, goal: str, history: Sequence[str], images: Sequence[str] = ()
-    ) -> Any:
+    def judge(self, *, prompt: str, images: Sequence[str] = ()) -> Any:
         from pokemon_agent.brain.interface import JudgeResult
 
-        layer = "task" if "task" in goal.lower() or "deliver" in goal.lower() else "outer"
+        layer = "task" if "task" in prompt.lower() or "deliver" in prompt.lower() else "outer"
         self.judgements[layer] += 1
         result = JudgeResult(
             decision="achieved" if self.route_done else "continue",
@@ -194,9 +192,6 @@ class ScriptedBrain:
         self,
         *,
         prompt: str,
-        goal_stack: Sequence[str],
-        history: Sequence[str],
-        max_push: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
     ) -> Any:
@@ -210,8 +205,6 @@ class ScriptedBrain:
         self,
         *,
         prompt: str,
-        goal: str,
-        context: Sequence[str],
         max_tasks: int,
         images: Sequence[str] = (),
         thinking: bool | None = None,
@@ -224,39 +217,11 @@ class ScriptedBrain:
         result.calls = [_model_call(prompt, result)]
         return result
 
-    def verify(
-        self,
-        *,
-        prompt: str,
-        entries: Sequence[str],
-        goal: str,
-        knowledge: str,
-        images: Sequence[str] = (),
-    ) -> Any:
-        from pokemon_agent.brain.interface import VerifyResult, VerifyVerdict
-
-        result = VerifyResult(
-            verdicts=[
-                VerifyVerdict(index=index, positive=True, why="scripted")
-                for index, _entry in enumerate(entries)
-            ],
-            calls=[],
-        )
-        result.calls = [_model_call(prompt, result)]
-        return result
-
     def summarize(
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str] | None = None,
-        termination: str = "",
     ) -> Any:
         from pokemon_agent.brain.interface import EpisodeSummary, SummarizeResult
 
@@ -275,14 +240,7 @@ class ScriptedBrain:
         self,
         *,
         prompt: str,
-        goal: str,
-        history: Sequence[str],
-        success: bool,
-        steps: int,
-        max_steps: int,
         images: Sequence[str] = (),
-        grounding_texts: Sequence[str] | None = None,
-        termination: str = "",
     ) -> Any:
         from pokemon_agent.brain.interface import RunSummary, SummarizeRunResult
 

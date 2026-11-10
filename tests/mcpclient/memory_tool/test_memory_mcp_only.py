@@ -14,6 +14,8 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolRecallReq,
 )
+from pokemon_agent.schemas.memory import KnowledgeRecord
+from tests._doubles.knowledge import seed_knowledge
 
 
 def test_build_requires_a_server_url() -> None:
@@ -55,10 +57,26 @@ def test_build_real_without_memory_url_fails_at_assembly(
 def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_path: Path) -> None:
     """记忆与召回均走 MCP，客户端不接触服务端本地路径。"""
     with memory_server_context(tmp_path / "server") as (capability, tool):
-        stored = tool.memorize(
-            FromHarnessToMemoryToolMemorizeReq(
-                records=[
-                    act(1),
+        seed_knowledge(
+            capability._store("knowledge"),
+            KnowledgeRecord(
+                topic="grass",
+                text="Wild Pokemon appear in grass.",
+                source="test",
+                run_id="r1",
+                episode_id="episode",
+            ),
+        )
+        stored = tool.memorize(FromHarnessToMemoryToolMemorizeReq(records=[act(1)]))
+        recalled = tool.recall(FromHarnessToMemoryToolRecallReq(query="grass"))
+
+        assert len(stored.stored) == 1
+        assert len(recalled.items) == 1
+        assert recalled.items[0].kind == "knowledge"
+        assert recalled.items[0].content == "Wild Pokemon appear in grass."
+        with pytest.raises(ValueError, match="unsupported kind"):
+            capability.memorize(
+                [
                     {
                         "kind": "knowledge",
                         "payload": {
@@ -68,16 +86,9 @@ def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_pat
                             "run_id": "r1",
                             "episode_id": "episode",
                         },
-                    },
+                    }
                 ]
             )
-        )
-        recalled = tool.recall(FromHarnessToMemoryToolRecallReq(query="grass"))
-
-        assert len(stored.stored) == 2
-        assert len(recalled.items) == 1
-        assert recalled.items[0].kind == "knowledge"
-        assert recalled.items[0].content == "Wild Pokemon appear in grass."
 
 
 def test_memory_tool_round_trips_index_and_expand_through_mcp(tmp_path: Path) -> None:

@@ -32,8 +32,6 @@ NODE_LINKS = {
     "run.judge": "judge",
     "episode.judge": "judge",
     "task.judge": "judge",
-    "episode.verify": "summary",
-    "task.verify": "summary",
     "run.summarize": "summary",
     "episode.summarize": "summary",
     "task.summarize": "summary",
@@ -72,10 +70,6 @@ def model_snapshot(sample: Path) -> dict[str, str]:
                 result = {}
                 for link in ("text", "judge", "summary", "plan"):
                     value = models.get(link if name == "run_config.json" else f"{link}_model")
-                    if link == "summary" and value is None:
-                        value = models.get(
-                            "verify" if name == "run_config.json" else "verify_model"
-                        )
                     value = value.get("model") if isinstance(value, dict) else value
                     if isinstance(value, str) and value:
                         result[link] = value

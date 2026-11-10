@@ -6,7 +6,6 @@ from pathlib import Path
 from ...budget import BudgetRecord, render_budgets
 from ...interfaces.assembly import Compose
 from ..fragments.goal_table.params import GoalTableParams
-from ..fragments.memory_records.params import MemoryParams
 from ..fragments.prompt_layout.params import Block, PromptLayoutParams
 from ..fragments.scope_material.params import ScopeMaterialParams
 from ..fragments.scope_rules.params import ScopeRulesParams
@@ -20,16 +19,6 @@ _TEXT, _WORDS = (
 )
 _ROLE = _TEXT.strip()
 _LABELS = json.loads(_WORDS)
-
-
-def history(params: SummarizeRunParams, compose: Compose) -> list[str]:
-    """BrainPort 仍接收逐条全文与相邻帧去重，编号由 memory_records 统一生成。"""
-    return json.loads(
-        compose(
-            "memory_records",
-            MemoryParams(mode="summarize", entries=params.episode_memories, serialized=True),
-        )
-    )
 
 
 def _feedback(params: SummarizeRunParams, compose: Compose) -> str:

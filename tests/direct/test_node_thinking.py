@@ -11,10 +11,8 @@ from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import BrainTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeReq,
-    FromHarnessToBrainToolSummarizeReq,
     FromHarnessToBrainToolSummarizeRunReq,
     FromHarnessToBrainToolSummarizeTaskReq,
-    FromHarnessToBrainToolVerifyReq,
 )
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, TaskMemory
 from pokemon_agent.settings import ModelsConfig, load_config
@@ -130,60 +128,6 @@ def test_node_switch_isolated_across_layers_and_providers(
     ]:
         assert result.calls[0].payload["thinking_node"] == node
         assert result.calls[0].payload["thinking_effective"] == value
-
-
-def test_verify_and_episode_summary_can_use_opposite_switches(isolated_http: FakeUrlopen) -> None:
-    tool = tools("deepseek-flash", "episode", {"episode.verify": True, "episode.summarize": False})
-    response(isolated_http, "deepseek-flash", '{"verdicts":[]}')
-    verified = tool.verifier.verify(FromHarnessToBrainToolVerifyReq(entries=[], goal="g"))
-    entry = TaskMemory(
-        run_id="r",
-        episode_id="e",
-        task_id="t",
-        goal="g",
-        steps_used=1,
-        total_acts=1,
-        summary="s",
-        quality_score=0.5,
-        quality_rationale="q",
-        facts=[],
-        pointers=[],
-        index={"headline": "", "keys": [], "evidence": []},
-        task_goal_id="",
-        termination="",
-        reason="",
-        summary_source="llm",
-    )
-    response(
-        isolated_http,
-        "deepseek-flash",
-        '{"summary":"s","reason":"r","quality_score":0.5,"quality_rationale":"q",'
-        '"reusable_patterns":[],"critical_decisions":[],"failure_points":[],'
-        '"applicable_scenes":[],"tags":[],"markdown":"m",'
-        '"index":{"headline":"观察","keys":[],"evidence":[]}}',
-    )
-
-    summary = tool.summarizer.summarize(
-        FromHarnessToBrainToolSummarizeReq(
-            entries=[entry],
-            verdicts=[],
-            episode_id="e",
-            run_id="r",
-            run_goal="g",
-            episode_goal_id="g",
-            goal="g",
-            success_criteria="",
-            knowledge="",
-            episode_background=[],
-            termination="goal_done",
-            steps=1,
-            max_steps=2,
-        )
-    )
-
-    assert [sent_thinking(x["json"]) for x in isolated_http.calls] == [True, False]
-    assert verified.calls[0].payload["thinking_node"] == "episode.verify"
-    assert summary.calls[0].payload["thinking_effective"] == "false"
 
 
 def test_unconfigured_node_inherits_its_link(isolated_http: FakeUrlopen) -> None:

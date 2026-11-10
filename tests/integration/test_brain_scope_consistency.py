@@ -142,7 +142,7 @@ def _record_brain(monkeypatch: pytest.MonkeyPatch, brain: object, recording: _Re
 
         return call
 
-    for name in ("plan", "decompose", "choose", "judge", "verify", "summarize", "summarize_run"):
+    for name in ("plan", "decompose", "choose", "judge", "summarize", "summarize_run"):
         monkeypatch.setattr(brain, name, wrap(getattr(brain, name), name))
 
 

@@ -36,7 +36,6 @@ from pokemon_agent.brain.interface import (
     Decomposition,
     Goal,
     RunPlan,
-    VerifyVerdict,
 )
 from pokemon_agent.schemas.harness.domain import TraceKind
 from pokemon_agent.schemas.harness.domain.episode_io import EpisodeOutput
@@ -122,7 +121,7 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     error: str | None = None
     link: str | None = None
     """**这条错误账属于哪条链**（`sense` / `choose` / `plan` / `decompose` /
-    `judge` / `verify` / `summarize` / `summarize_task`）——`CALL_FAILED` / `CALL_EXHAUSTED`
+    `judge` / `summarize` / `summarize_task`）——`CALL_FAILED` / `CALL_EXHAUSTED`
     两条错误账靠它分开"是哪条链出的错"。
 
     **为什么不并进 `kind`**：一个 kind 只答"这是什么账"。三条错误账
@@ -155,14 +154,12 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     names: list[str] | None = None
 
     # ---- 记忆 ----
-    count: int | None = None
     """**已废（0914 跟进）——留成墓碑，理由同 `meta`。**
 
     它做过"检索器承诺命中几条"的第二个来源，与 `refs` 组成"承诺 vs 清单"的
     交叉校验。但六条读口**交上来的永远是 `len(<同一个集合>)`**——`read_step` 数
-    `memories`、`read_episode_memory` 数 `episode_memories`、两条 knowledge 数 `contents`
-    （与 `sources` 成对产出、恒等长）、
-    `read_verify_step` 数 `entries`。两份来源其实是同一份，于是它成了纯粹派生。
+    `memories`、`read_episode_memory` 数 `episode_memories`、knowledge 数 `contents`
+    （与 `sources` 成对产出、恒等长）。两份来源其实是同一份，于是它成了纯粹派生。
     `refs` 改成数组之后，长度直接数得出来——`retrieve_node` 不再读本字段，
     判据侧（`node_io`）也不再核它。**留着槽**是为了让还按老路传 `count=` 的调用方
     当场炸，而不是被 Pydantic 静默丢掉。"""
@@ -197,9 +194,9 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
 
     | 读口 | 一条 `refs` 是什么 |
     |---|---|
-    | `read_step` / `read_verify_step` | `"(episode_id, step)"` 坐标 |
+    | `read_step` | `"(episode_id, step)"` 坐标 |
     | `read_episode_memory` | 跨局摘要的 `episode_id` |
-    | `read_knowledge` / `read_verify_knowledge` | 命中记录的 `source` 文件名 |
+    | `read_knowledge` | 命中记录的 `source` 文件名 |
 
     **它是数组，不是拼成一行的字符串**（0914 跟进）：`content` 已经是 JSON，
     把清单压成 `"a b c"` 只会把分词规则转嫁给每个读它的人——判据侧曾为此维护一张
@@ -230,9 +227,6 @@ class FromHarnessToTraceToolAppendReq(BaseModel):
     fallback_episode_count: int | None = None
 
     # ---- 判定 / 校验 / 规划结论 ----
-    verdicts: list[VerifyVerdict] | None = None
-    checked: int | None = None
-    negative: int | None = None
     pushed: list[str] | None = None
     termination: Termination | None = None
     """本层机械终止类别（`judge_verdict` 带；未判停为 None）。"""

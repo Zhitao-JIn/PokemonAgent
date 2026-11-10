@@ -65,7 +65,7 @@ def _build(spec: LinkSpec | None, config: BrainLlmConfig) -> _OpenAICompatibleBa
         timeout=spec.timeout_s,
         thinking=spec.thinking,
         cache_marker=spec.cache_marker,
-        vision_dump_dir=config.vision_dump_dir,
+        image_dump_dir=config.image_dump_dir,
     )
 
 

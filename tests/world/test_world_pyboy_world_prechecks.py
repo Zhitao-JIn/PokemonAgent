@@ -102,7 +102,7 @@ def test_step_rejects_a_closed_world_before_acting(
     world, fake = _world_with_fake_pyboy(tmp_path, monkeypatch)
     _reset_world(world, fake)
     fake.tick_result = False
-    world.evolve(1)
+    world.step([("a", 1)])
     fake.buttons.clear()
     fake.ticks.clear()
 

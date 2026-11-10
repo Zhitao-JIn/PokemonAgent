@@ -42,7 +42,7 @@ def test_done_true_is_a_success_verdict() -> None:
         judge_llm=ScriptedJudge(text_reply('{"why": "badge on screen", "decision": "achieved"}'))
     )
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    result = brain.judge(prompt=PROMPT)
 
     assert result.done is True
     assert result.interrupted is False
@@ -54,7 +54,7 @@ def test_done_false_is_a_not_yet_verdict() -> None:
         judge_llm=ScriptedJudge(text_reply('{"why": "still in town", "decision": "continue"}'))
     )
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    result = brain.judge(prompt=PROMPT)
 
     assert result.done is False
     assert result.interrupted is False
@@ -75,7 +75,7 @@ def test_interrupted_is_only_honoured_when_done_is_false(
 ) -> None:
     brain = Brain(judge_llm=ScriptedJudge(text_reply(reply)))
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    result = brain.judge(prompt=PROMPT)
 
     assert result.done is expected_done
     assert result.interrupted is expected_interrupted
@@ -93,7 +93,7 @@ def test_a_missing_or_empty_why_is_a_parse_failure(reply: str) -> None:
     brain = Brain(judge_llm=ScriptedJudge(text_reply(reply)))
 
     with pytest.raises(JudgeAttemptFailed):
-        brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+        brain.judge(prompt=PROMPT)
 
 
 def test_a_json_fence_around_the_verdict_is_tolerated() -> None:
@@ -101,7 +101,7 @@ def test_a_json_fence_around_the_verdict_is_tolerated() -> None:
         judge_llm=ScriptedJudge(text_reply('```json\n{"why": "no", "decision": "continue"}\n```'))
     )
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    result = brain.judge(prompt=PROMPT)
 
     assert result.done is False
     assert result.why == "no"
@@ -115,7 +115,7 @@ def test_a_missing_or_non_boolean_done_fails_as_parse_failure(reply: str) -> Non
     brain = Brain(judge_llm=ScriptedJudge(text_reply(reply)))
 
     with pytest.raises(JudgeAttemptFailed) as excinfo:
-        brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+        brain.judge(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.error
@@ -126,7 +126,7 @@ def test_non_json_output_fails_as_parse_failure_and_keeps_the_raw_text() -> None
     brain = Brain(judge_llm=ScriptedJudge(text_reply("nope")))
 
     with pytest.raises(JudgeAttemptFailed) as excinfo:
-        brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+        brain.judge(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.source == "judge"
@@ -140,7 +140,7 @@ def test_images_go_through_describe() -> None:
     provider = ScriptedJudge(vision_reply('{"decision": "achieved", "why": "observed evidence"}'))
     brain = Brain(judge_llm=provider)
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY, images=[IMAGE, IMAGE])
+    result = brain.judge(prompt=PROMPT, images=[IMAGE, IMAGE])
 
     assert provider.described == [VisionDescribeReq(images=[IMAGE, IMAGE], prompt=PROMPT)]
     assert provider.requests == []
@@ -151,7 +151,7 @@ def test_no_images_fall_back_to_plain_completion() -> None:
     provider = ScriptedJudge(text_reply('{"decision": "achieved", "why": "observed evidence"}'))
     brain = Brain(judge_llm=provider)
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    result = brain.judge(prompt=PROMPT)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
     assert provider.described == []
@@ -168,10 +168,8 @@ def test_the_two_response_shapes_land_in_the_same_ledger_keys() -> None:
         judge_llm=ScriptedJudge(text_reply('{"decision": "achieved", "why": "observed evidence"}'))
     )
 
-    vision_payload = (
-        vision.judge(prompt=PROMPT, goal=GOAL, history=HISTORY, images=[IMAGE]).calls[0].payload
-    )
-    text_payload = text.judge(prompt=PROMPT, goal=GOAL, history=HISTORY).calls[0].payload
+    vision_payload = vision.judge(prompt=PROMPT, images=[IMAGE]).calls[0].payload
+    text_payload = text.judge(prompt=PROMPT).calls[0].payload
 
     assert set(vision_payload) == LEDGER_KEYS
     assert set(text_payload) == LEDGER_KEYS
@@ -188,7 +186,7 @@ def test_the_two_response_shapes_land_in_the_same_ledger_keys() -> None:
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     brain = Brain(judge_llm=ScriptedJudge(text_reply('{"why": "ok", "decision": "achieved"}')))
 
-    result = brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    result = brain.judge(prompt=PROMPT)
 
     call = result.calls[0]
     assert len(result.calls) == 1
@@ -207,7 +205,7 @@ def test_the_prompt_reaches_the_provider_verbatim_whatever_goal_and_history_say(
     provider = ScriptedJudge(text_reply('{"decision": "achieved", "why": "observed evidence"}'))
     brain = Brain(judge_llm=provider)
 
-    brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+    brain.judge(prompt=PROMPT)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
 
@@ -217,7 +215,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
     brain = Brain(judge_llm=ScriptedJudge(timeout))
 
     with pytest.raises(JudgeAttemptFailed) as excinfo:
-        brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+        brain.judge(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ToolTimeout"
     assert "gateway down" in excinfo.value.call.error
@@ -239,7 +237,7 @@ def test_judge_never_retries_by_itself() -> None:
     brain = Brain(judge_llm=provider)
 
     with pytest.raises(JudgeAttemptFailed):
-        brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+        brain.judge(prompt=PROMPT)
 
     assert len(provider.requests) == 1
 
@@ -248,4 +246,4 @@ def test_calling_judge_without_a_judge_provider_trips_the_entry_assert() -> None
     brain = Brain()
 
     with pytest.raises(AssertionError, match="judge provider"):
-        brain.judge(prompt=PROMPT, goal=GOAL, history=HISTORY)
+        brain.judge(prompt=PROMPT)

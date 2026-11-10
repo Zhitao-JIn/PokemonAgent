@@ -1,9 +1,7 @@
 """记忆链蒸馏的解析产物：`EpisodeSummary`。
 
 只有响应协议：蒸馏是**单独一次调用**（`Brain.summarize()`，prompt 由
-`prompt` 模块内 summarize 版本模板 拼出）。它此前和校验
-合并成 `Brain.verify_and_summarize()` 的一次调用，拆开之后（CHANGELOG 第 39 条）
-就没有 `VerifyAndSummarizeReq/Resp` 这类合并信封了，这里只剩蒸馏侧的响应产物。
+`prompt` 模块内 summarize 版本模板拼出），这里是蒸馏侧的响应产物。
 
 `EpisodeSummary` 是蒸馏结果的直接产物，episode 与 task 两级共用：`Summarizer` 把它
 配上来源章搬进 `EpisodeMemory`，`TaskSummarizer` 搬进 `TaskMemory`。`reason` 是

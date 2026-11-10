@@ -29,16 +29,7 @@ def summary_payload() -> dict[str, object]:
 
 def summarize_output(output: str):
     brain = Brain(summary_llm=ScriptedJudge(text_reply(output)))
-    return brain.summarize(
-        prompt="summarize",
-        goal="reach the gym",
-        history=["walk north"],
-        success=True,
-        steps=1,
-        max_steps=3,
-        grounding_texts=[],
-        termination="goal_done",
-    )
+    return brain.summarize(prompt="summarize")
 
 
 def test_a_complete_summary_object_is_accepted() -> None:

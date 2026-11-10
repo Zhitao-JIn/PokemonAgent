@@ -16,11 +16,9 @@ ThinkingNode = Literal[
     "run.summarize",
     "episode.decompose",
     "episode.judge",
-    "episode.verify",
     "episode.summarize",
     "task.choose",
     "task.judge",
-    "task.verify",
     "task.summarize",
     "run.select_expansion",
 ]

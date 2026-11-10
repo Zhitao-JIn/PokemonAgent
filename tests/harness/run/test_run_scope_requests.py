@@ -4,7 +4,6 @@ from pathlib import Path
 
 from _harness_fixtures.harness import build_fake
 from _harness_fixtures.memory import memory_node
-from _harness_fixtures.prompt_text import index_text, observation_text
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal, RunPlan
@@ -146,15 +145,12 @@ def test_run_judge_request_carries_run_index_knowledge_and_observation(tmp_path:
     state = _state()
 
     plan, judge = _requests(state, tmp_path)
-    blocks, prompt = memory_blocks(judge), build_prompt(judge)
+    prompt = build_prompt(judge)
 
     assert plan.run_background == judge.run_background == state.plan_ctx.background
     assert judge.knowledge == "\n\n".join(plan.knowledge) == "知识甲\n\n知识乙"
     assert plan.observation is judge.observation is state.observation
-    assert blocks[-2].startswith("## 过往 run(背景,不是本 run 完成的证据)")
-    assert index_text(state.plan_ctx.background[0]) in blocks[-2]
     assert "背景第二句" not in prompt
-    assert blocks[-1] == "## 当前画面\n" + observation_text(state.observation)
     assert all(f"局{i}详情第二句" in prompt for i in range(3))
     assert judge.knowledge in prompt
 
@@ -176,8 +172,3 @@ def test_run_judge_keeps_the_existing_empty_details_case_without_plan_context(
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the judgement materials through the gateway."""
     return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
-
-
-def memory_blocks(req: FromHarnessToBrainToolJudgeReq) -> list[str]:
-    """Keep the independent judgement material blocks and their order."""
-    return PromptGateway(None).render_history("judge_success", judge_prompt_params(req))

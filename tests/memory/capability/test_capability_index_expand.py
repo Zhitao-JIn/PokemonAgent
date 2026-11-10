@@ -168,29 +168,9 @@ def test_run_and_episode_writes_keep_first_record_and_report_existing(tmp_path) 
             {"kind": "task", "payload": _task("t2")},
             {"kind": "act", "payload": _act()},
             {"kind": "act", "payload": _act()},
-            {
-                "kind": "knowledge",
-                "payload": {
-                    "topic": "x",
-                    "text": "known",
-                    "source": "test",
-                    "run_id": "r1",
-                    "episode_id": "e1",
-                },
-            },
-            {
-                "kind": "knowledge",
-                "payload": {
-                    "topic": "x",
-                    "text": "known",
-                    "source": "test",
-                    "run_id": "r1",
-                    "episode_id": "e1",
-                },
-            },
         ]
     )
-    assert [record["kind"] for record in duplicates] == ["task", "task", "act", "act", "knowledge"]
+    assert [record["kind"] for record in duplicates] == ["task", "task", "act", "act"]
     assert duplicates.existing == []
 
 

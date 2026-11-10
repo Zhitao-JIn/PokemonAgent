@@ -112,14 +112,3 @@ def material_blocks(params: DecomposeParams, compose: Compose) -> dict[Block, st
 def assemble(params: DecomposeParams, compose: Compose) -> str:
     """统一布局是模型文本的唯一标题与排序出口。"""
     return compose("prompt_layout", PromptLayoutParams(blocks=material_blocks(params, compose)))
-
-
-def history(params: DecomposeParams, compose: Compose) -> list[str]:
-    """只产出本层历史与背景索引，不渲染规则或地形图例。"""
-    records = _records(params.task_memories, "plain", compose)
-    indices = (
-        [compose("memory_tree", MemoryTreeParams(nodes=params.episode_background))]
-        if params.episode_background
-        else []
-    )
-    return records + indices

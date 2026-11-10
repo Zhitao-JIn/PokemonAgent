@@ -20,8 +20,8 @@ class EpisodeMemory(BaseModel):
     ## 它是派的，不是记的
 
     **正文**（`reason` 与 `summary` 起）由 LLM 从本局全部 TaskMemory 蒸馏而来；
-    每条 TaskMemory 都带 verify 的正/负标注一起送进去（负样本是 `failure_points`
-    的主要来源）。蒸馏点在 `harness/episode/episode_done/summarize_episode.py`。
+    蒸馏时由 LLM 结合目标判断各条 TaskMemory 的正负样本；负样本是
+    `failure_points` 的主要来源。调用点在 `harness/episode/episode_done/summarize_episode.py`。
 
     **来源章**（`episode_id` / `run_id` / `goal` / `success` / `steps` / `acts_used` /
     `termination`）是 harness 从 episode state 盖的，与正文无关。装配点

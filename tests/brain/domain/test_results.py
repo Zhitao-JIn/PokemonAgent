@@ -22,8 +22,6 @@ from pokemon_agent.brain.interface.domain import (
     PlanResult,
     RunPlan,
     SummarizeResult,
-    VerifyResult,
-    VerifyVerdict,
 )
 
 _RESULT_BUILDERS = {
@@ -42,7 +40,6 @@ _RESULT_BUILDERS = {
             ],
         )
     ),
-    "VerifyResult": lambda: VerifyResult(verdicts=[VerifyVerdict(index=0, positive=True, why="w")]),
     "SummarizeResult": lambda: SummarizeResult(
         summary=EpisodeSummary(summary="s", quality_score=0.5, quality_rationale="q")
     ),

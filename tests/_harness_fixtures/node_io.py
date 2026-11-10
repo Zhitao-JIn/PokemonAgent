@@ -754,11 +754,6 @@ _contract(
     "episode 级拆解结论（tasks 是数组）",
 )
 _contract(
-    ("llm_outcome", "verify_verdict"),
-    "checked negative",
-    "校验汇总（那次成功的请求与原文在调用账里，2026-09-27 字段适配起不再复制）",
-)
-_contract(
     ("llm_outcome", "plan_verdict"),
     "pushed_goals updates why human_note",
     "run 级规划结论（pushed_goals / updates 是数组；停机不归规划）",
@@ -826,7 +821,6 @@ MODEL_CALL_LINKS: tuple[str, ...] = (
     "plan",
     "decompose",
     "judge",
-    "verify",
     "summarize_episode",
     "summarize_task",
     "summarize_run",
@@ -861,7 +855,6 @@ MODEL_CALL_ON_SUCCESS: frozenset[str] = frozenset(
 
 EXTRA_PER_LINK: dict[str, frozenset[str]] = {
     "judge": frozenset({"why"}),
-    "verify": frozenset({"verdicts"}),
 }
 """某些链路在账单上多挂的字段（`judge_call` / `verify_call` 的渲染追加项）。
 

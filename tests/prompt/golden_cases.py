@@ -6,7 +6,6 @@ from typing import Literal
 
 from pydantic import BaseModel, JsonValue
 
-from evals.common.legacy_requests.registry import REQUESTS as LEGACY
 from pokemon_agent.prompt import (
     DecideActionParams,
     DecomposeParams,
@@ -15,7 +14,6 @@ from pokemon_agent.prompt import (
     SummarizeParams,
     SummarizeRunParams,
     SummarizeTaskParams,
-    VerifyParams,
 )
 from pokemon_agent.schemas import harness as h
 
@@ -27,7 +25,6 @@ CURRENT: dict[str, type[BaseModel]] = {
     "summarize": h.FromHarnessToBrainToolSummarizeReq,
     "summarize_task": h.FromHarnessToBrainToolSummarizeTaskReq,
     "summarize_run": h.FromHarnessToBrainToolSummarizeRunReq,
-    "verify": h.FromHarnessToBrainToolVerifyReq,
 }
 METHODS = {
     "decide_action": "choose",
@@ -37,14 +34,12 @@ METHODS = {
     "summarize": "summarize",
     "summarize_task": "summarize_task",
     "summarize_run": "summarize_run",
-    "verify": "verify",
 }
 CONTRACTS: dict[str, type[BaseModel]] = {
     "decide_action": DecideActionParams,
     "judge_success": JudgeParams,
     "decompose": DecomposeParams,
     "run_plan": RunPlanParams,
-    "verify": VerifyParams,
     "summarize": SummarizeParams,
     "summarize_task": SummarizeTaskParams,
     "summarize_run": SummarizeRunParams,
@@ -66,7 +61,7 @@ class GoldenCase(BaseModel):
 def parse_request(case: GoldenCase) -> BaseModel:
     """Validate the recorded current or frozen envelope without inventing fields."""
     method = METHODS[case.task]
-    cls = LEGACY[method] if case.request_kind == "legacy" else CURRENT[method]
+    cls = CURRENT[method]
     data = json.loads(json.dumps(case.request))
     if method == "judge" and data.get("layer") == "judge_success":
         data["act_memories"] = [

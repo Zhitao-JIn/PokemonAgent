@@ -38,12 +38,8 @@ def _call(
     brain: Brain, method: str, images: Sequence[str], thinking: bool | None = True
 ) -> PlanResult | DecomposeResult:
     if method == "plan":
-        return brain.plan(
-            prompt="p", goal_stack=[], history=[], max_push=1, images=images, thinking=thinking
-        )
-    return brain.decompose(
-        prompt="p", goal="g", context=[], max_tasks=1, images=images, thinking=thinking
-    )
+        return brain.plan(prompt="p", images=images, thinking=thinking)
+    return brain.decompose(prompt="p", max_tasks=1, images=images, thinking=thinking)
 
 
 def test_brain_plan_with_images_uses_describe_and_records_images_in_the_call() -> None:

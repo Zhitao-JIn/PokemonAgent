@@ -4,7 +4,6 @@ from pathlib import Path
 
 import pytest
 from _harness_fixtures.harness import build_fake
-from _harness_fixtures.prompt_text import observation_text
 from _harness_fixtures.world import _Game
 from langgraph.runtime import Runtime
 
@@ -26,7 +25,6 @@ from pokemon_agent.schemas.harness import (
     TraceKind,
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import (
     TERRAIN_MEANING,
     Facts,
@@ -130,21 +128,6 @@ def test_sense_uses_memory_observation_and_preserves_both_step_numbers(
     assert events[0].meta.step == 3
     assert events[0].content.scene is TaskScene.NAMING
     assert events[0].content.takeover == obs.takeover
-
-
-@pytest.mark.parametrize("snapshot", [False, True])
-def test_current_and_legacy_memory_render_without_blind_note(snapshot: bool) -> None:
-    obs = observation()
-    stored = ActMemory.Observation.model_validate(
-        {**obs.model_dump(mode="json"), "perceived": False}
-    )
-
-    text = observation_text(stored) if snapshot else observation_text(obs)
-
-    assert "没做视觉感知" not in text
-    assert "地图12 x=3 y=5" in text
-    assert "perceived" not in obs.model_dump()
-    assert text == observation_text(obs)
 
 
 def test_knowledge_is_searched_once_and_a_scene_change_does_not_refresh(

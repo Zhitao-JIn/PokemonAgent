@@ -1,7 +1,7 @@
 """brain/interface 包统一出口：大脑的港口（`BrainPort`）+ 它内嵌的数据形状
-（`Action`/`EpisodeSummary`/`Goal`/`RunPlan`/`VerifyVerdict`/
-`Task`，以及每个方法的结果袋 `ChooseResult`/`JudgeResult`/`PlanResult`/
-`SummarizeResult`/`VerifyResult`）+ 选型纯数据（`BrainLlmConfig`）。
+（`Action`/`EpisodeSummary`/`Goal`/`RunPlan`，以及每个方法的结果袋
+`ChooseResult`/`JudgeResult`/`PlanResult`/
+`SummarizeResult`）+ 选型纯数据（`BrainLlmConfig`）。
 
 `BrainPort` 原来放在顶层 `pokemon_agent/interfaces/brain/`；六个数据形状原来
 分别放在 `schemas/brain/domain/` 下——都跟着"协议物理挨着它自己的实现/数据
@@ -52,8 +52,6 @@ from .domain import (
     SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
-    VerifyResult,
-    VerifyVerdict,
 )
 from .llm_config import BrainLlmConfig, LinkSpec
 from .llm_provider import JudgeProvider, LLMProvider
@@ -84,11 +82,9 @@ __all__ = [
     "ModelCall",
     "PlanResult",
     "RunPlan",
-    "VerifyVerdict",
     "SummarizeResult",
     "SummarizeRunResult",
     "RunSummary",
-    "VerifyResult",
 ]
 
 

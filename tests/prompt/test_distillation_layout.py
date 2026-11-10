@@ -2,27 +2,11 @@
 
 import pytest
 
-from pokemon_agent.prompt import PromptGateway, RunPlanParams
+from pokemon_agent.prompt import PromptGateway
 
 from .distillation_examples import NEW_VERSIONS, examples
-from .layout_examples import run_example
 
 TASKS = tuple(NEW_VERSIONS)
-
-
-def test_run_final_goal_table_matches_run_plan_and_keeps_overturn_reason() -> None:
-    material = examples()["summarize_run"]
-    gateway = PromptGateway(None)
-    text = gateway.render("summarize_run", material).text
-    base = run_example().model_dump(mode="json")
-    plan = RunPlanParams.model_validate({**base, "plan": material.goals})
-    rows = gateway.render_history("run_plan", plan, part="goals")
-    feedback = text.split("\n## 状态与反馈\n", 1)[1].split("\n## 预算与进度\n", 1)[0]
-
-    assert rows and all(row in feedback for row in rows)
-    assert feedback.index(rows[0]) < feedback.index("### 最近判定")
-    assert "（人审推翻）" in feedback and "人审推翻的完整理由。" in feedback
-    assert "failed" in feedback and "成功" in text.split("\n## 本层历史\n", 1)[1]
 
 
 @pytest.mark.parametrize("task", TASKS)

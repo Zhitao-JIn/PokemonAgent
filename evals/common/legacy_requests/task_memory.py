@@ -26,7 +26,20 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.schemas.memory.datastore.index_text import first_sentence
+
+def _first_sentence(text: str) -> str:
+    sentence = text.strip()
+    for index, character in enumerate(sentence):
+        if character in "。！？.!?":
+            sentence = sentence[: index + 1]
+            break
+        if character in "\r\n":
+            sentence = sentence[:index]
+            break
+    sentence = sentence.strip()
+    if not sentence:
+        return "（无正文）"
+    return sentence[:80] + "…" if len(sentence) > 80 else sentence
 
 
 class TaskMemory(BaseModel):
@@ -79,7 +92,7 @@ class TaskMemory(BaseModel):
         """仅用来源章和正文首句生成一行索引。"""
         return (
             f"- {self.task_id}｜{self.goal}｜{'成功' if self.success else '未成功'}｜"
-            f"{self.termination or '-'}｜{self.steps_used} 键｜{first_sentence(self.summary)}"
+            f"{self.termination or '-'}｜{self.steps_used} 键｜{_first_sentence(self.summary)}"
         )
 
     def render(self) -> str:

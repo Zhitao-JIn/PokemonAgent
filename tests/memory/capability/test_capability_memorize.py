@@ -224,45 +224,16 @@ def test_memorize_episode_accepts_both_empty(tmp_path) -> None:
     assert [entry["kind"] for entry in stored] == ["episode"]
 
 
-def test_memorize_knowledge_skips_identical_topic_and_text(tmp_path) -> None:
-    """knowledge 判重：第二次同 topic+text → stored 为空（探针已确认）。"""
-
-    # Arrange
-    capability = _capability(tmp_path)
-    capability.memorize([{"kind": "knowledge", "payload": _knowledge()}])
-
-    # Act
-    stored = capability.memorize([{"kind": "knowledge", "payload": _knowledge()}])
-
-    # Assert
-    assert stored == []
-
-
-def test_memorize_knowledge_keeps_same_topic_with_different_text(tmp_path) -> None:
-    """同 topic 不同正文 → 两条都入库（判重按 topic+正文逐字）。"""
-
-    # Arrange
-    capability = _capability(tmp_path)
-    capability.memorize([{"kind": "knowledge", "payload": _knowledge()}])
-
-    # Act
-    stored = capability.memorize(
-        [{"kind": "knowledge", "payload": _knowledge(text="草丛里可能有稀有宝可梦。")}]
-    )
-
-    # Assert
-    assert len(stored) == 1
-
-
-def test_memorize_rejects_unknown_kind(tmp_path) -> None:
-    """未知 kind → 断言（五族之外没有落盘点）。"""
+@pytest.mark.parametrize("kind", ["bogus", "knowledge"])
+def test_memorize_rejects_unsupported_kind(tmp_path, kind: str) -> None:
+    """只允许 act/task/episode/run 落库，knowledge 仅供 recall。"""
 
     # Arrange
     capability = _capability(tmp_path)
 
     # Act / Assert
-    with pytest.raises(AssertionError):
-        capability.memorize([{"kind": "bogus", "payload": {}}])
+    with pytest.raises(ValueError, match="unsupported kind"):
+        capability.memorize([{"kind": kind, "payload": {}}])
 
 
 def test_memorize_returns_stored_entries_with_kind_and_uuid(tmp_path) -> None:
@@ -275,10 +246,9 @@ def test_memorize_returns_stored_entries_with_kind_and_uuid(tmp_path) -> None:
     stored = capability.memorize(
         [
             {"kind": "act", "payload": _act()},
-            {"kind": "knowledge", "payload": _knowledge()},
         ]
     )
 
     # Assert
-    assert [entry["kind"] for entry in stored] == ["act", "knowledge"]
+    assert [entry["kind"] for entry in stored] == ["act"]
     assert all(entry["uuid"] for entry in stored)

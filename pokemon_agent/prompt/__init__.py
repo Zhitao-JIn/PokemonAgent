@@ -20,7 +20,6 @@ from .tasks.select_expansion.params import SelectExpansionParams
 from .tasks.summarize.params import SummarizeParams
 from .tasks.summarize_run.params import SummarizeRunParams
 from .tasks.summarize_task.params import SummarizeTaskParams
-from .tasks.verify.params import VerifyParams
 
 __all__ = [
     "PromptGateway",
@@ -30,7 +29,6 @@ __all__ = [
     "TreeNodeRecord",
     "PromptRegistryError",
     "active_versions",
-    "VerifyParams",
     "SummarizeParams",
     "SummarizeTaskParams",
     "SummarizeRunParams",

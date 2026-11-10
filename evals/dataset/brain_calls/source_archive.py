@@ -18,7 +18,6 @@ SOURCE_KINDS: frozenset[str] = frozenset(
         TraceKind.JUDGE_CALL,
         TraceKind.PLAN_CALL,
         TraceKind.DECOMPOSE_CALL,
-        TraceKind.VERIFY_CALL,
         TraceKind.SUMMARIZE_EPISODE_CALL,
         TraceKind.SUMMARIZE_TASK_CALL,
         TraceKind.SUMMARIZE_RUN_CALL,

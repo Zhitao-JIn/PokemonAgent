@@ -14,7 +14,7 @@ from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.harness.task.task_entry import begin_task
 from pokemon_agent.prompt import PromptGateway
-from pokemon_agent.schemas.harness import FromHarnessToBrainToolDecomposeReq, TraceKind
+from pokemon_agent.schemas.harness import FromHarnessToBrainToolDecomposeReq
 from pokemon_agent.schemas.harness.domain import PlanEntry, TaskInput, Termination
 from pokemon_agent.world import FrameObservation, TaskScene
 
@@ -112,7 +112,6 @@ def test_task_preserves_parent_advice_without_clamping_the_input(tmp_path):
     state = begin_task(fake.run_rt.episode.task, task_input)
 
     assert task_input.goal.max_steps == 30 and state.goal.max_steps == 30
-    assert not [event for event in events(fake) if event.kind == TraceKind.BUDGET_CLAMPED]
 
 
 def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):

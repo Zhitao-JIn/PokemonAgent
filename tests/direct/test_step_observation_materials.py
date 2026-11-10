@@ -2,23 +2,13 @@
 
 import json
 
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
-from _harness_fixtures.brain import _Brain
-
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import (
-    Judger,
-    TaskSummarizer,
-    Verifier,
     decide_prompt_params,
 )
-from pokemon_agent.direct.call_policy import CallPolicy
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
-    FromHarnessToBrainToolJudgeReq,
-    FromHarnessToBrainToolSummarizeTaskReq,
-    FromHarnessToBrainToolVerifyReq,
 )
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
@@ -107,45 +97,6 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
     assert text.count('"visible_exits"') == 1
     assert "观察变化" in text and "BETA" in text
     assert text.count("ALPHA") >= 2
-
-
-def test_judge_verify_and_task_summary_receive_the_same_evidence() -> None:
-    entry = memory()
-    brain = _Brain(lambda _: False, lambda _: False, lambda _: False, 1)
-    policy = CallPolicy(retry=DEFAULT_APP_CONFIG.retry, request_timeout_s=30, image_cap=4)
-    gateway = PromptGateway(None)
-    judge = Judger(brain, policy=policy, prompt_gateway=gateway)
-    verify = Verifier(brain, policy=policy, prompt_gateway=gateway)
-    summary = TaskSummarizer(brain, policy=policy, prompt_gateway=gateway)
-
-    judged = judge.judge(
-        FromHarnessToBrainToolJudgeReq(
-            layer="task", goal=Goal(goal="g", success_criteria="c"), act_memories=[entry]
-        )
-    )
-    verified = verify.verify(FromHarnessToBrainToolVerifyReq(goal="g", entries=[entry]))
-    summarized = summary.summarize_task(
-        FromHarnessToBrainToolSummarizeTaskReq(
-            entries=[entry],
-            verdicts=[],
-            task_goal_id="e",
-            task_id="t",
-            episode_id="ep",
-            run_id="r",
-            goal="g",
-            success_criteria="c",
-            knowledge="",
-            task_background=[],
-            termination="goal_done",
-            steps_used=1,
-            max_steps=3,
-        )
-    )
-
-    for result in (judged, verified, summarized):
-        prompt = result.calls[0].payload["prompt"]
-        assert "ALPHA" in prompt and "BETA" in prompt and "visible_exits" in prompt
-    assert summarized.memory.task_goal_id == "e"
 
 
 def test_navigation_outcome_drops_per_key_observations_from_memory_material() -> None:

@@ -12,7 +12,7 @@ content  这笔账的正文（可 JSON 化的对象；`store` 负责序列化成
 `meta`（`run_id` / `source` / `episode_id` / `step`）**不由本文件拼**：前两个归
 落盘层与信封，后两个直接来自 `req` 的公共字段，`TraceTool.append()` 统一组装。
 
-会连带产生额外事件的几个（`model_call` / `judge_call` / `verify_call`——
+会连带产生额外事件的几个（`model_call` / `judge_call`——
 某次尝试失败时补错误账，或带 `warn_` 字段时补 warning 账）吐出三元组的 list，
 由 `TraceTool.append()` 展开逐条落盘。
 
@@ -259,7 +259,6 @@ _CALL_LINK: dict[str, str] = {
     TraceKind.PLAN_CALL: "plan",
     TraceKind.DECOMPOSE_CALL: "decompose",
     TraceKind.JUDGE_CALL: "judge",
-    TraceKind.VERIFY_CALL: "verify",
     TraceKind.SUMMARIZE_EPISODE_CALL: "summarize_episode",
     TraceKind.SUMMARIZE_TASK_CALL: "summarize_task",
     TraceKind.SUMMARIZE_RUN_CALL: "summarize_run",
@@ -378,25 +377,6 @@ def judge_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
     ]
 
 
-def verify_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
-    """校验器（`Brain.verify()`）的账单，多记一份结构化 `verdicts`。
-
-    `verdicts` **直接放对象**（`[{index, positive, why}, …]`）——0914 之前它是
-    `json.dumps` 出来的一串字符塞在正文里，而正文当时本身就是 JSON 串，等于
-    双重编码；现在正文就是 JSON，里面的结构化数据不必再自己 encode 一次。
-
-    前置条件：req.calls 非空；有校验结果时提供 req.verdicts，失败耗尽时可为 None。
-    后置条件：附加字段只进入模型调用账，连带错误账保持原有形状。
-    """
-    rendered = [v.model_dump() for v in req.verdicts] if req.verdicts is not None else None
-    return [
-        event._replace(content={**event.content, "verdicts": rendered})
-        if event.type == EventType.MODEL_CALL and rendered is not None
-        else event
-        for event in model_call(req)
-    ]
-
-
 def call_failed(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """**某条链的某一次尝试失败**（`model_call` 会为带 `error_kind` 的那次自动补）。
 
@@ -440,17 +420,6 @@ def call_exhausted(req: FromHarnessToTraceToolAppendReq) -> Rendered:
         EventType.ERROR,
         TraceKind.CALL_EXHAUSTED,
         {"link": req.link},
-    )
-
-
-def plan_failed(req: FromHarnessToTraceToolAppendReq) -> Rendered:
-    """**已废**（0914 控制台改造）。`plan` 位置没有"重试预算耗尽"这个事件了：
-    brain 规划链路的失败契约是抛异常（原样上抛，走 `RUN_ERROR`），人不满意由插话
-    循环处理且不设上限。这里留一个会炸的墓碑——万一还有调用方按老路发这笔账，
-    就地爆炸比静默渲染出一条假账好。
-    """
-    raise AssertionError(
-        "plan_failed 渲染器已删除：plan 位置没有重试预算耗尽这条账（见 TraceKind）"
     )
 
 
@@ -509,20 +478,6 @@ def action_sequence(action: Action) -> list[dict[str, Any]]:
     长度与次数和）——key 形那条上后两个还恒等于 1。
     """
     return [segment.model_dump() for segment in action.segments()]
-
-
-def human_note_injected(req: FromHarnessToTraceToolAppendReq) -> Rendered:
-    """**已删**（0914 控制台改造）——插话不再是一个独立事件。
-
-    新语义：插话是**那一次决策的输入的一部分**（人说了话 → 当场带着它重问
-    模型），所以它挂在 `THINK` 的 `human_note` 字段上，而不是另起一条事件。
-
-    本函数保留成一个**显式的墓碑**，避免有人按旧名字回头找渲染器时以为
-    只是注册漏了——真正想找的东西在 `choose_verdict()` 的正文里。
-    """
-    raise AssertionError(
-        "human_note_injected 渲染器已删——插话现在挂在 THINK 的 `human_note` 字段上"
-    )
 
 
 def choose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
@@ -855,7 +810,7 @@ def episode_summary_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 # 这批事件是零成本记账（无模型调用、正文轻量）。**它们的链路归属由
 # `(type, kind)` 自己带出来**：掩码/步进/图控制挂 ACT/LIFECYCLE 的
 # get_action_space/check_stall/advance_step，检索挂
-# MEMORY_IO 的 read_*，判定与校验挂 LLM_OUTCOME 的 judge_verdict/verify_verdict，
+# MEMORY_IO 的 read_*，判定挂 LLM_OUTCOME 的 judge_verdict，
 # 观察挂 VIEW 的 observe。**唯一的撞名是两条结论类**
 # （judge 与 plan 都产出 LLM_OUTCOME），所以 plan 那条的 kind 独立成
 # `plan_verdict`——见 `plan_verdict` 的说明。
@@ -1004,26 +959,6 @@ def advance_step(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     前置条件：req.next_step 非 None。
     """
     return Rendered(EventType.LIFECYCLE, TraceKind.ADVANCE_STEP, {"next_step": str(req.next_step)})
-
-
-def verify_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
-    """verify 链（task_done / episode_done）的校验结论摘要：共核几条、判负几条。
-
-    逐条 verdicts 仍在调用账的正文里（报表按它解析失效率）；
-    这里补轻量汇总当链上内容。
-
-    `input` / `output` 不在此账（同 `choose_verdict`：调用账原生自带，不复制）。
-
-    前置条件：req.checked、req.negative 非 None。
-    """
-    return Rendered(
-        EventType.LLM_OUTCOME,
-        TraceKind.VERIFY_VERDICT,
-        {
-            "checked": str(req.checked),
-            "negative": str(req.negative),
-        },
-    )
 
 
 def plan_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:

@@ -28,9 +28,7 @@ class _RecordingBrain(_Brain):
         self.prompt = ""
         self.calls = 0
 
-    def judge(
-        self, *, prompt: str, goal: str, history: Sequence[str], images: Sequence[str] = ()
-    ) -> JudgeResult:
+    def judge(self, *, prompt: str, images: Sequence[str] = ()) -> JudgeResult:
         """记录素材，返回可解析结论。"""
         self.prompt = prompt
         self.calls += 1

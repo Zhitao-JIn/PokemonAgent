@@ -7,8 +7,6 @@ server 实例，不起端口）+ `_FakeWorld`（不起真模拟器）。
 
 from __future__ import annotations
 
-import pytest
-
 from pokemon_agent.brain.interface import Action, ActionSegment, ScriptCall
 from pokemon_agent.mcp_servers import world_server
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
@@ -57,14 +55,6 @@ def test_get_action_space_revalidates_the_server_mask(tool: WorldMcpTool) -> Non
 def test_perceive_task_returns_the_memory_scene(tool: WorldMcpTool) -> None:
     """内存观测经过 MCP 后保留 TaskScene。"""
     assert tool.perceive_task().observation.scene == TaskScene.WALK
-
-
-def test_evolve_remains_explicitly_unsupported(tool: WorldMcpTool) -> None:
-    """无输入推进不在 MCP 能力面内。"""
-    from pokemon_agent.mcpclient.client import McpToolError
-
-    with pytest.raises(McpToolError, match="evolve"):
-        tool.evolve(None)
 
 
 def test_shop_quit_returns_its_report_over_real_mcp_transport(tool: WorldMcpTool) -> None:

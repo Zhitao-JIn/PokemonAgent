@@ -5,9 +5,6 @@
 base64 ↔ 文件——由门面负责。server 只做 `WorldPort` 的
 直译，一点领域判断都没有。
 
-**已知缺口**（刻意不在这里打补丁）：
-- **`evolve`**：无输入推进。当前全仓零调用方，
-  7 条原子里没有它，故 MCP 面不提供。
 """
 
 from __future__ import annotations
@@ -202,7 +199,3 @@ class WorldMcpTool:
                 "client_id": self._client_id,
             },
         )
-
-    def evolve(self, req: Any) -> None:  # noqa: ANN401
-        """无输入推进：MCP 面不提供（7 条原子里没有它，当前零调用方）。"""
-        raise McpToolError("MCP 模式下不提供 evolve（无输入推进）：当前全仓零调用方")

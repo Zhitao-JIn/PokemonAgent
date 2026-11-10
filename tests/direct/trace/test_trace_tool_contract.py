@@ -159,16 +159,6 @@ def test_a_caller_supplied_run_id_is_refused(tmp_path: pathlib.Path) -> None:
         tool.append(req)
 
 
-def test_a_caller_supplied_count_is_refused(tmp_path: pathlib.Path) -> None:
-    """`req.count` 同理已废——命中条数恒等于 `refs` 的长度，那个字段是纯派生。"""
-    tool = _tool(tmp_path)
-    req = _step_advance()
-    req.count = 3
-
-    with pytest.raises(AssertionError, match="交了一份 count"):
-        tool.append(req)
-
-
 def test_build_factory_forwards_the_trace_root(tmp_path: pathlib.Path) -> None:
     """`TraceTool.build(trace_root=…)` 是启动参数进来的那条正路。
 

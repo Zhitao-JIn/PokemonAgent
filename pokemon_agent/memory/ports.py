@@ -113,20 +113,6 @@ class MemoryStorePort(Protocol):
         """
         ...
 
-    def delete_many(self, uuids: Sequence[str]) -> int:
-        """把一批记录删掉（摘出索引 + unlink 记录文件）——**"让记录消失"的唯一路径**。
-
-        当前没有生产代码调用它（跨局摘要的容量淘汰已于 2026-10-16 删除）。
-        局正常收尾不删任何记录——step 记忆按 `episode_id` 查询天然隔离，
-        没有清场的必要。
-
-        **0916 起不再有"归档"**：原先这条叫 `archive_many`，把文件搬进
-        `voided-<ts>/<kind>/` 留档；淘汰本身应是干脆的。
-
-        后置条件：返回实际删掉的条数；不存在的 uuid 跳过。
-        """
-        ...
-
     def count(self) -> int:
         """当前在索引里的记录条数（不含已删的）。"""
         ...

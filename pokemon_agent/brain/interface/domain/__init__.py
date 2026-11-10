@@ -20,12 +20,10 @@ from .results import (
     PlanResult,
     SummarizeResult,
     SummarizeRunResult,
-    VerifyResult,
 )
 from .run_plan import RunPlan
 from .run_summary import RunSummary
 from .script_call import ScriptArg, ScriptCall, ScriptSignature
-from .verify_verdict import VerifyVerdict
 
 __all__ = [
     "Action",
@@ -45,9 +43,7 @@ __all__ = [
     "ModelCall",
     "PlanResult",
     "RunPlan",
-    "VerifyVerdict",
     "SummarizeResult",
     "SummarizeRunResult",
     "RunSummary",
-    "VerifyResult",
 ]

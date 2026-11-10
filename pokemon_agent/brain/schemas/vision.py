@@ -3,7 +3,7 @@
 **brain 的内部协议**（0913 深夜十一从 `schemas/providers/` 搬来）：
 描述"brain 调一次视觉模型，喂几张图 + 一个问题、拿回一段描述"。
 声明在 `brain/interface/llm_provider.py` 的 `JudgeProvider.describe()`
-（judge/verify 带得到图时走它），实现在 `brain/providers.py` 的
+（judge 带得到图时走它），实现在 `brain/providers.py` 的
 `_MultimodalMixin.describe()`。
 
 请求和响应由 brain 自己声明，调用方经 `JudgeProvider` 传入。
@@ -22,7 +22,7 @@ class VisionDescribeReq(BaseModel):
         裸 base64 已废；产出点唯一：`world/frame_encoding.png_data_uri`）。
         **按要出现在 prompt 里的顺序排列**，至少一张。`ActMemory`
         直接存 data URI（省掉“存文件名→用的时候再读盘+编码”这一趟），
-        `judge`/`verify_steps` 用的图片天然就是已经编好的字符串，
+        `judge` 用的图片天然就是已经编好的字符串，
         这里用 `str` 才不用来回编解码。
     prompt：要问这些图的问题。
     """
@@ -51,7 +51,7 @@ class VisionDescribeResp(BaseModel):
     最开头匹配前缀（见 `docs/ROADMAP.md`"缓存命中率怎么统计"一条）。
     """
     reasoning_tokens: int = 0
-    """同 `LlmCompleteResp.reasoning_tokens`——判定链路（judge/verify）
+    """同 `LlmCompleteResp.reasoning_tokens`——判定链路（judge）
     带图问思考模型时，输出的大头往往是思考 token 而不是结论本身。"""
     truncated: bool = False
     """输出是不是被 max_tokens 截断了——同 `LlmCompleteResp.truncated`

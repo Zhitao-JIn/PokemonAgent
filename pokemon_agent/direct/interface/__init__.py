@@ -49,7 +49,6 @@ from .ports import (
     SummarizePort,
     TaskSummarizePort,
     TraceToolPort,
-    VerifyPort,
 )
 
 __all__ = [
@@ -65,5 +64,4 @@ __all__ = [
     "SelectExpansionPort",
     "TaskSummarizePort",
     "TraceToolPort",
-    "VerifyPort",
 ]

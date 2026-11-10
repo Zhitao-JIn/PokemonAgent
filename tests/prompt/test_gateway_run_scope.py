@@ -1,7 +1,7 @@
 """run 规划完整详情、过往背景、知识与当前画面独立渲染，帧数据不进文本。"""
 
 from _harness_fixtures.memory import memory_node
-from _harness_fixtures.prompt_text import index_text, record_text
+from _harness_fixtures.prompt_text import index_text
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.judge_prompt_params import memory_tree_records
@@ -90,16 +90,6 @@ def test_run_plan_prompt_renders_all_details_run_index_knowledge_observation() -
     assert "局索引" not in prompt and "其中几局" not in prompt and "- e0:" not in prompt
     assert "data:image" not in prompt and "SECRET" not in prompt
     assert "## 附图的读法" in prompt
-
-
-def test_run_history_starts_with_all_details_then_past_run_background() -> None:
-    request = _request()
-
-    blocks = PromptGateway(None).render_history("run_plan", _params(request))
-
-    assert blocks[:3] == [record_text(memory) for memory in request.episode_memories]
-    assert blocks[3] == index_text(request.run_background[0])
-    assert len(blocks) == 4
 
 
 def test_an_empty_run_context_omits_optional_blocks_without_the_old_index_field() -> None:

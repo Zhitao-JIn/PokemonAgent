@@ -13,8 +13,8 @@ from pokemon_agent.brain.interface import DecomposeResult, PlanResult
 def invoke(brain: Brain, capability: str) -> PlanResult | DecomposeResult:
     """Call the public planning capability without changing its typed result contract."""
     if capability == "plan":
-        return brain.plan(prompt="p", goal_stack=["g"], history=[], max_push=2)
-    return brain.decompose(prompt="p", goal="g", context=[], max_tasks=2)
+        return brain.plan(prompt="p")
+    return brain.decompose(prompt="p", max_tasks=2)
 
 
 def reply(budget: object) -> str:

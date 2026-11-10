@@ -23,9 +23,7 @@ class _RecordingBrain(_Brain):
         )
         self.frames: list[str] = []
 
-    def judge(
-        self, *, prompt: str, goal: str, history: Sequence[str], images: Sequence[str] = ()
-    ) -> JudgeResult:
+    def judge(self, *, prompt: str, images: Sequence[str] = ()) -> JudgeResult:
         self.frames = list(images)
         return JudgeResult(
             decision=("achieved" if False else "continue"),

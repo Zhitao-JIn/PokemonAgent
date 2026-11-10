@@ -8,8 +8,7 @@
 
 - `recall(query, limit)`：knowledge 语义检索；
 - `memorize(records)`：统一记忆口。records 按 `kind` 判别落族
-  （act / task / episode / run / knowledge），metadata 拼装、knowledge 判重、
-  step 单调前置校验——全部沿用原 `MemoryTool` 的既有规则。
+  （act / task / episode / run），metadata 拼装与 step 单调前置校验。
 - `index(scope)`：按一个层级 id 返回直接子级目录行；`expand(ids)` 按 uuid 返回完整条目。
 
 **MemoryStorePort 的存储方法在本模块之后是内部接口**：能力面（recall/memorize/index/expand）
@@ -33,7 +32,6 @@ from pokemon_agent.schemas.memory import (
     ActStamp,
     EpisodeMemory,
     EpisodeStamp,
-    KnowledgeRecord,
     MemoryIndexRow,
     RunMemory,
     RunStamp,
@@ -363,7 +361,8 @@ class MemoryCapability:
         for record in records:
             kind = record.get("kind")
             payload = record.get("payload")
-            assert kind in _KIND_DIRS, f"memorize got unknown kind: {kind!r}"
+            if kind not in _KIND_DIRS.keys() - {"knowledge"}:
+                raise ValueError(f"memorize got unsupported kind: {kind!r}")
             assert payload is not None, "memorize record needs a payload"
             if kind in {"run", "episode", "task"}:
                 schema = {"run": RunMemory, "episode": EpisodeMemory, "task": TaskMemory}[kind]
@@ -383,10 +382,7 @@ class MemoryCapability:
                 uuid_ = self._memorize_episode(payload)
             elif kind == "run":
                 uuid_ = self._memorize_run(payload)
-            else:
-                uuid_ = self._memorize_knowledge(payload)
             if uuid_:
-                # 空 uuid = 被判重跳过（knowledge 同 topic+正文逐字相同）——不算落库
                 stored.append({"kind": kind, "uuid": uuid_})
         return MemoryWriteResult(stored, existing)
 
@@ -464,21 +460,4 @@ class MemoryCapability:
             },
             payload=memory.model_dump(exclude={"markdown"}),
             text=memory.markdown,
-        )
-
-    def _memorize_knowledge(self, payload: dict[str, Any]) -> str:
-        """落一条 knowledge（判重 topic+正文逐字；落盘形态与手工先验一致）。
-
-        已存在同条时返回空字符串——调用方据 `stored` 里没有它即知被跳过。
-        """
-        record = KnowledgeRecord(**payload)
-        store = self._store("knowledge")
-        store.refresh_changed()
-        known = {text for _u, _m, _p, text in store.get_many(store.filter({"topic": record.topic}))}
-        if record.text in known:
-            return ""
-        return store.put(
-            metadata={"source": record.source, "topic": record.topic},
-            payload={},
-            text=record.text,
         )

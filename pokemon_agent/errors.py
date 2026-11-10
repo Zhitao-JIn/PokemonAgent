@@ -81,7 +81,7 @@ class MaxRetriesExceeded(AgentError):
     由 `BrainTool._adopt()` 翻成这一份。**账上没有"第几次尝试"字段**：
     每条账各代表一次尝试，所以尝试次数就是 `len(calls)`。
 
-    `source`：哪条链路耗尽（`"choose"` / `"plan"` / `"judge"` / `"verify"` /
+    `source`：哪条链路耗尽（`"choose"` / `"plan"` / `"judge"` /
     `"decompose"` / `"summarize_episode"` / `"summarize_task"` / `"sense"`）。
     同一个异常类被各条链路共用，
     `source` 是调用方分辨"是谁完了"的依据——没有它就只能靠调用点位置倒推，

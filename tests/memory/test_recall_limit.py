@@ -52,17 +52,15 @@ def capability(tmp_path: Path) -> MemoryCapability:
             payload=episode.model_dump(exclude={"markdown"}),
             text=episode.markdown,
         )
-        records.append(
-            {
-                "kind": "knowledge",
-                "payload": {
-                    "topic": str(index),
-                    "text": "field",
-                    "source": "example",
-                    "run_id": "run",
-                    "episode_id": "episode",
-                },
-            }
+        payload = {
+            "topic": str(index),
+            "text": "field",
+            "source": "example",
+            "run_id": "run",
+            "episode_id": "episode",
+        }
+        memory._store("knowledge").put(
+            metadata={"source": payload["source"]}, payload=payload, text=payload["text"]
         )
     memory.memorize(records)
     return memory
@@ -138,21 +136,17 @@ def test_recall_request_keeps_default_and_accepts_none() -> None:
 
 def test_mcp_default_is_eight_and_null_keeps_all(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (capability, tool):
-        capability.memorize(
-            [
-                {
-                    "kind": "knowledge",
-                    "payload": {
-                        "topic": str(step),
-                        "text": "field",
-                        "source": str(step),
-                        "run_id": "r1",
-                        "episode_id": "episode",
-                    },
-                }
-                for step in range(10)
-            ]
-        )
+        for step in range(10):
+            payload = {
+                "topic": str(step),
+                "text": "field",
+                "source": str(step),
+                "run_id": "r1",
+                "episode_id": "episode",
+            }
+            capability._store("knowledge").put(
+                metadata={"source": payload["source"]}, payload=payload, text=payload["text"]
+            )
 
         default = tool.recall(FromHarnessToMemoryToolRecallReq(query="field"))
         unlimited = tool.recall(FromHarnessToMemoryToolRecallReq(query="field", limit=None))

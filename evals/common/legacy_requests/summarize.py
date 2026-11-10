@@ -9,10 +9,15 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field
 
-from pokemon_agent.brain.interface import VerifyVerdict
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
 
 from .task_memory import TaskMemory
+
+
+class _VerifyVerdict(BaseModel):
+    index: int = Field(ge=0, description="对应 entries 的下标")
+    positive: bool = Field(description="这条行为/总结是否符合 goal：符合=正样本")
+    why: str = Field(description="依据——判负样本时要说清不符合在哪")
 
 
 class FromHarnessToBrainToolSummarizeReq(Settled, BaseModel):
@@ -21,7 +26,7 @@ class FromHarnessToBrainToolSummarizeReq(Settled, BaseModel):
     entries: list[TaskMemory] = Field(
         min_length=1, description="本局全部 TaskMemory，按 total_acts 升序"
     )
-    verdicts: list[VerifyVerdict] = Field(description="与 entries 等长的正/负标注")
+    verdicts: list[_VerifyVerdict] = Field(description="与 entries 等长的正/负标注")
     episode_id: str = Field(description="来源章")
     run_id: str = Field(description="来源章")
     run_goal: str = Field(description="所属 run 的目标文本，来源章")

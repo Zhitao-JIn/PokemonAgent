@@ -42,6 +42,6 @@ class ServicesSection(Section):
 
 
 class DebugSection(Section):
-    """调试开关；`vision_dump_dir` 非空时把送进视觉模型的图写到该目录。"""
+    """调试开关；`image_dump_dir` 非空时把实际发给模型的图落到该目录。"""
 
-    vision_dump_dir: str | None = Field(min_length=1)
+    image_dump_dir: str | None = Field(min_length=1)

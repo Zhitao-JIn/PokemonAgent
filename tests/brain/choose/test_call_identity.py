@@ -14,22 +14,20 @@ LINKS = {
     "plan": "plan",
     "decompose": "plan",
     "judge": "judge",
-    "verify": "verify",
-    "summarize": "verify",
-    "summarize_run": "verify",
+    "summarize": "summary",
+    "summarize_run": "summary",
 }
 IDENTITIES = {
     "text": ("qwen", "qwen3.8-flash"),
     "plan": ("deepseek", "deepseek-flash"),
     "judge": ("ark", "doubao-test"),
-    "verify": ("claude", "claude-haiku-5-5"),
+    "summary": ("claude", "claude-haiku-5-5"),
 }
 REPLIES = {
     "choose": '{"action": "up"}',
     "plan": '{"new_items": [], "why": "no more goals"}',
     "decompose": '{"new_items": [], "why": "no more tasks"}',
     "judge": '{"decision": "continue", "why": "not yet"}',
-    "verify": '[{"index": 0, "positive": true, "why": "observed"}]',
     "summarize": json.dumps(
         {
             "summary": "s",
@@ -64,30 +62,14 @@ def invoke(brain: Brain, capability: str, images: list[str]) -> list[ModelCall]:
         case "choose":
             result = brain.choose(prompt="p", keys=["up"], scripts=[], images=images)
         case "plan":
-            result = brain.plan(
-                prompt="p", goal_stack=["g"], history=["h"], max_push=1, images=images
-            )
+            result = brain.plan(prompt="p", images=images)
         case "decompose":
-            result = brain.decompose(
-                prompt="p", goal="g", context=["h"], max_tasks=1, images=images
-            )
+            result = brain.decompose(prompt="p", max_tasks=1, images=images)
         case "judge":
-            result = brain.judge(prompt="p", goal="g", history=["h"], images=images)
-        case "verify":
-            result = brain.verify(prompt="p", entries=["e"], goal="g", knowledge="", images=images)
+            result = brain.judge(prompt="p", images=images)
         case _:
             method = brain.summarize_run if capability == "summarize_run" else brain.summarize
-            result = method(
-                prompt="p",
-                goal="g",
-                history=["h"],
-                success=False,
-                steps=1,
-                max_steps=2,
-                images=images,
-                grounding_texts=[],
-                termination="goal_done",
-            )
+            result = method(prompt="p", images=images)
     return result.calls
 
 
@@ -112,7 +94,7 @@ def test_each_call_keeps_the_actual_provider_identity_even_on_failure(
         decide_llm=providers["text"],
         judge_llm=providers["judge"],
         plan_llm=providers["plan"],
-        summary_llm=providers["verify"],
+        summary_llm=providers["summary"],
     )
     images = ["data:image/png;base64,AAAA"] if with_vision else []
 
@@ -133,9 +115,7 @@ def test_each_call_keeps_the_actual_provider_identity_even_on_failure(
     assert len(provider.described) == int(with_vision)
 
 
-@pytest.mark.parametrize(
-    "capability", ["plan", "decompose", "verify", "summarize", "summarize_run"]
-)
+@pytest.mark.parametrize("capability", ["plan", "decompose", "summarize", "summarize_run"])
 def test_fallback_handles_record_the_judge_provider_identity(capability: str) -> None:
     provider = IdentifiedJudge("ark", "fallback-model", text_reply(REPLIES[capability]))
     brain = Brain(judge_llm=provider)

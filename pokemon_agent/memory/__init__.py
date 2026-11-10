@@ -31,7 +31,7 @@
   挤进同一个名字里——"角色 + 本地性"由类名说，"具体后端是哪家"由模块名说
   （`fastembed_text.py` / `fastembed_reranker.py`）。
 
-**`MemoryStorePort` 完全不透明**：`put`/`get_many`/`filter`/`delete_many`
+**`MemoryStorePort` 完全不透明**：`put`/`get_many`/`filter`
 这一整套协议只认 `metadata: dict[str, str]` + `payload: dict` 两个裸字段，
 `store.py` 的实现同理，从来不 import、不需要知道 `ActMemory`/
 `EpisodeMemory` 等跨层数据模型具体长什么样。按"数据形状只有在

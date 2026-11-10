@@ -37,7 +37,6 @@ _CALL_KINDS = {
     "plan": TraceKind.PLAN_CALL,
     "decompose": TraceKind.DECOMPOSE_CALL,
     "judge": TraceKind.JUDGE_CALL,
-    "verify": TraceKind.VERIFY_CALL,
     "summarize_episode": TraceKind.SUMMARIZE_EPISODE_CALL,
     "summarize_task": TraceKind.SUMMARIZE_TASK_CALL,
 }

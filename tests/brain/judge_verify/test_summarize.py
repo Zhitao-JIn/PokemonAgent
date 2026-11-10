@@ -60,16 +60,7 @@ def summary_json(**overrides: object) -> str:
 def test_a_bare_summary_object_parses() -> None:
     brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json())))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     summary = result.summary
     assert summary.summary == "took the north road"
@@ -87,16 +78,7 @@ def test_a_bare_summary_object_parses() -> None:
 def test_a_summary_with_all_required_fields_parses() -> None:
     brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json())))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     summary = result.summary
     assert summary.summary == "took the north road"
@@ -114,16 +96,7 @@ def test_a_summary_with_all_required_fields_parses() -> None:
 def test_the_markdown_field_is_kept_on_the_summary() -> None:
     brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json(markdown="# a\n\nbody"))))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     assert result.summary.markdown == "# a\n\nbody"
 
@@ -131,16 +104,7 @@ def test_the_markdown_field_is_kept_on_the_summary() -> None:
 def test_a_filename_in_the_output_is_discarded() -> None:
     brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json(filename="x.md"))))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     assert "filename" not in result.summary.model_dump()
 
@@ -150,16 +114,7 @@ def test_a_missing_index_uses_summary_index_defaults() -> None:
     data["index"] = {}
     brain = Brain(summary_llm=ScriptedJudge(text_reply(json.dumps(data))))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     assert result.summary.index.headline == ""
     assert result.summary.index.keys == []
@@ -184,16 +139,7 @@ def test_empty_fields_are_kept_when_the_model_supplies_them() -> None:
     )
     brain = Brain(summary_llm=ScriptedJudge(text_reply(reply)))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     summary = result.summary
     assert summary.summary == "s"
@@ -210,16 +156,7 @@ def test_a_json_fence_around_the_summary_is_tolerated() -> None:
     reply = "```json\n" + summary_json() + "\n```"
     brain = Brain(summary_llm=ScriptedJudge(text_reply(reply)))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     assert result.summary.summary == "took the north road"
 
@@ -231,16 +168,7 @@ def test_missing_required_fields_fail_as_parse_failure(missing_key: str) -> None
     brain = Brain(summary_llm=ScriptedJudge(text_reply(json.dumps(data))))
 
     with pytest.raises(SummarizeAttemptFailed) as excinfo:
-        brain.summarize(
-            prompt=PROMPT,
-            goal=GOAL,
-            history=HISTORY,
-            success=True,
-            steps=3,
-            max_steps=10,
-            grounding_texts=["source"],
-            termination="goal_done",
-        )
+        brain.summarize(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.payload["ok"] == "false"
@@ -251,16 +179,7 @@ def test_a_quality_score_outside_zero_to_one_fails_as_parse_failure(score: float
     brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json(quality_score=score))))
 
     with pytest.raises(SummarizeAttemptFailed) as excinfo:
-        brain.summarize(
-            prompt=PROMPT,
-            goal=GOAL,
-            history=HISTORY,
-            success=True,
-            steps=3,
-            max_steps=10,
-            grounding_texts=["source"],
-            termination="goal_done",
-        )
+        brain.summarize(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.payload["ok"] == "false"
@@ -273,16 +192,7 @@ def test_non_json_or_non_object_output_fails_as_parse_failure_and_keeps_the_raw_
     brain = Brain(summary_llm=ScriptedJudge(text_reply(reply)))
 
     with pytest.raises(SummarizeAttemptFailed) as excinfo:
-        brain.summarize(
-            prompt=PROMPT,
-            goal=GOAL,
-            history=HISTORY,
-            success=True,
-            steps=3,
-            max_steps=10,
-            grounding_texts=["source"],
-            termination="goal_done",
-        )
+        brain.summarize(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.source == "summarize_episode"
@@ -294,16 +204,7 @@ def test_summarize_uses_the_verify_provider() -> None:
     verify = ScriptedJudge(text_reply(summary_json()))
     brain = Brain(summary_llm=verify)
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     assert result.summary
     assert verify.requests == [LlmCompleteReq(prompt=PROMPT)]
@@ -313,16 +214,7 @@ def test_summarize_falls_back_to_the_judge_provider_when_no_verify_provider_is_g
     judge = ScriptedJudge(text_reply(summary_json()))
     brain = Brain(judge_llm=judge)
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     assert result.summary
     assert len(judge.requests) == 1
@@ -332,27 +224,8 @@ def test_images_go_through_describe_and_no_images_fall_back_to_complete() -> Non
     with_image = ScriptedJudge(vision_reply(summary_json()))
     without_image = ScriptedJudge(text_reply(summary_json()))
 
-    Brain(summary_llm=with_image).summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        images=[IMAGE],
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
-    Brain(summary_llm=without_image).summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    Brain(summary_llm=with_image).summarize(prompt=PROMPT, images=[IMAGE])
+    Brain(summary_llm=without_image).summarize(prompt=PROMPT)
 
     assert with_image.described == [VisionDescribeReq(images=[IMAGE], prompt=PROMPT)]
     assert with_image.requests == []
@@ -363,16 +236,7 @@ def test_images_go_through_describe_and_no_images_fall_back_to_complete() -> Non
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     brain = Brain(summary_llm=ScriptedJudge(text_reply(summary_json())))
 
-    result = brain.summarize(
-        prompt=PROMPT,
-        goal=GOAL,
-        history=HISTORY,
-        success=True,
-        steps=3,
-        max_steps=10,
-        grounding_texts=["source"],
-        termination="goal_done",
-    )
+    result = brain.summarize(prompt=PROMPT)
 
     call = result.calls[0]
     assert len(result.calls) == 1
@@ -387,16 +251,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
     brain = Brain(summary_llm=ScriptedJudge(timeout))
 
     with pytest.raises(SummarizeAttemptFailed) as excinfo:
-        brain.summarize(
-            prompt=PROMPT,
-            goal=GOAL,
-            history=HISTORY,
-            success=True,
-            steps=3,
-            max_steps=10,
-            grounding_texts=["source"],
-            termination="goal_done",
-        )
+        brain.summarize(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ToolTimeout"
     assert excinfo.value.__cause__ is timeout
@@ -416,16 +271,7 @@ def test_summarize_never_retries_by_itself() -> None:
     brain = Brain(summary_llm=provider)
 
     with pytest.raises(SummarizeAttemptFailed):
-        brain.summarize(
-            prompt=PROMPT,
-            goal=GOAL,
-            history=HISTORY,
-            success=True,
-            steps=3,
-            max_steps=10,
-            grounding_texts=["source"],
-            termination="goal_done",
-        )
+        brain.summarize(prompt=PROMPT)
 
     assert len(provider.requests) == 1
 
@@ -433,14 +279,5 @@ def test_summarize_never_retries_by_itself() -> None:
 def test_calling_summarize_without_any_provider_trips_the_entry_assert() -> None:
     brain = Brain()
 
-    with pytest.raises(AssertionError, match="verify provider"):
-        brain.summarize(
-            prompt=PROMPT,
-            goal=GOAL,
-            history=HISTORY,
-            success=True,
-            steps=3,
-            max_steps=10,
-            grounding_texts=["source"],
-            termination="goal_done",
-        )
+    with pytest.raises(AssertionError, match="summary provider"):
+        brain.summarize(prompt=PROMPT)

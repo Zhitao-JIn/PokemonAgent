@@ -17,9 +17,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
 )
-from pokemon_agent.schemas.memory import MemoryIndexRow, RunMemory
+from pokemon_agent.schemas.memory import KnowledgeRecord, MemoryIndexRow, RunMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex, TaskMemory
 from pokemon_agent.schemas.reviewer import FrameQuery, RecallQuery
+from tests._doubles.knowledge import seed_knowledge
 
 BEFORE = "data:image/png;base64,YmVmb3Jl"
 AFTER = "data:image/png;base64,YWZ0ZXI="
@@ -206,19 +207,15 @@ def test_recall_may_refresh_derived_caches_but_never_changes_memory_record_text(
         capability,
         tool,
     ):
-        capability.memorize(
-            [
-                {
-                    "kind": "knowledge",
-                    "payload": {
-                        "topic": "probe",
-                        "text": "field original",
-                        "source": "probe",
-                        "run_id": "r",
-                        "episode_id": "e",
-                    },
-                }
-            ]
+        seed_knowledge(
+            capability._store("knowledge"),
+            KnowledgeRecord(
+                topic="probe",
+                text="field original",
+                source="probe",
+                run_id="r",
+                episode_id="e",
+            ),
         )
         root = tmp_path / "server" / "knowledge_memory"
         record = next(root.glob("*.md"))
