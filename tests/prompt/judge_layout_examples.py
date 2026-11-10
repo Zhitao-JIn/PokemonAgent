@@ -5,8 +5,8 @@ from _harness_fixtures.memory import memory_node
 from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.prompt import JudgeParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
-from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
+from pokemon_agent.world import RamReadout
 from tests.prompt.layout_examples import (
     details_data,
     examples,
@@ -15,27 +15,18 @@ from tests.prompt.layout_examples import (
 )
 
 
-def reading(sequence: int) -> RamObservation:
-    """完整读数及每条独立来源标识。"""
-    return RamObservation(
-        event_id=f"ram-event-{sequence}",
-        source="run.sense",
-        episode_id="e",
-        task_id="t",
-        step=sequence,
-        observed_at=100.0 + sequence,
-        sequence=sequence,
-        ram={
-            "in_battle": False,
-            "evaluation": None,
-            "covered": True,
-            "text_source": "decode",
-            "menu": {"current_item": 0, "max_item": 0, "top_x": 0},
-            "money": 100 + sequence,
-            "bag": [],
-            "party": [{"species": 1, "level": 7, "hp": 25, "max_hp": 25, "status": "ok"}],
-            "decoded": {"dialog_text": "", "options": [], "cursor": ""},
-        },
+def reading(sequence: int) -> RamReadout:
+    """完整的单帧 RAM 读数。"""
+    return RamReadout(
+        in_battle=False,
+        evaluation=None,
+        covered=True,
+        text_source="decode",
+        menu={"current_item": 0, "max_item": 0, "top_x": 0},
+        money=100 + sequence,
+        bag=[],
+        party=[{"species": 1, "level": 7, "hp": 25, "max_hp": 25, "status": "ok"}],
+        decoded={"dialog_text": "", "options": [], "cursor": ""},
     )
 
 
@@ -131,9 +122,9 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
 
 
 def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
-    """两层规划保留全部四组字段；三层均显式填写 RAM 窗口。"""
+    """三层请求均显式携带 RAM 字段；只有 run 层有当前读数。"""
     data["layer"] = name
-    data["ram_observations"] = []
+    data["ram"] = None
     if "criteria" in data["goal"]:
         data["goal"]["success_criteria"] = data["goal"].pop("criteria")
     if name == "task":
@@ -172,7 +163,7 @@ def _request(name: str, data: dict) -> FromHarnessToBrainToolJudgeReq:
             for entry in data["episode_memories"]
         ]
     if name == "run":
-        data["ram_observations"] = [reading(i).model_dump(mode="json") for i in range(1, 6)]
+        data["ram"] = reading(1).model_dump(mode="json")
     return FromHarnessToBrainToolJudgeReq.model_validate(data)
 
 

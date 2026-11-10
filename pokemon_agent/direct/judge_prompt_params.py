@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from pokemon_agent.prompt import JudgeParams, RamObservationRecord, TreeNodeRecord
+from pokemon_agent.prompt import JudgeParams, TreeNodeRecord
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
 from pokemon_agent.schemas.memory import MemoryTreeNode
 
@@ -33,17 +33,5 @@ def judge_prompt_params(request: FromHarnessToBrainToolJudgeReq) -> JudgeParams:
     data["layer"] = request.layer
     for name in ("task_background", "episode_background", "run_background"):
         data[name] = memory_tree_records(getattr(request, name))
-    data["ram_observations"] = [
-        RamObservationRecord(
-            event_id=entry.event_id,
-            source=entry.source,
-            episode_id=entry.episode_id,
-            task_id=entry.task_id,
-            step=entry.step,
-            observed_at=entry.observed_at,
-            sequence=entry.sequence,
-            ram_json=entry.ram.model_dump_json(),
-        )
-        for entry in request.ram_observations
-    ]
+    data["ram"] = request.ram.model_dump_json() if request.ram is not None else None
     return JudgeParams.model_validate(data)

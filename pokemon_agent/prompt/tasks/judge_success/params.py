@@ -5,7 +5,6 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 from ...observation import ObservationRecord
-from ...ram_observation import RamObservationRecord
 from ...records import (
     ActRecord,
     EpisodeRecord,
@@ -25,5 +24,5 @@ class JudgeParams(BaseModel):
     episode_background: list[TreeNodeRecord] = Field(default_factory=list)
     run_background: list[TreeNodeRecord] = Field(default_factory=list)
     observation: ObservationRecord | None = None
+    ram: str | None = None
     knowledge: str = ""
-    ram_observations: list[RamObservationRecord] = Field(default_factory=list, max_length=5)

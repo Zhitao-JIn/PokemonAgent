@@ -20,43 +20,36 @@ BLOCKS = (
 )
 
 
-def test_ram_metadata_and_full_json_follow_current_observation() -> None:
+def test_run_ram_is_current_json_without_trace_metadata() -> None:
     material = params()["run"]
     text = PromptGateway(None).render("judge_success", material).text
     frame = text.split("\n## 当前现场\n", 1)[1]
 
-    assert frame.index("- overlay: none") < frame.index("### 最近 RAM 观测")
-    for number, entry in enumerate(material.ram_observations, start=1):
-        line = (
-            f"观测 {number}｜time={entry.observed_at}｜seq={entry.sequence}｜source={entry.source}"
-            f"｜step={entry.step}｜trace={entry.event_id}\n{entry.ram_json}"
-        )
-        assert text.count(line) == 1
-    assert [frame.index(e.event_id) for e in material.ram_observations] == sorted(
-        frame.index(e.event_id) for e in material.ram_observations
+    assert frame.index("- overlay: none") < frame.index("### 当前 RAM 读数")
+    ram_block = frame.split("### 当前 RAM 读数\n\n", 1)[1].split("\n## ", 1)[0]
+    assert ram_block.strip() == material.ram
+    assert not any(
+        label in ram_block
+        for label in ('"uuid"', '"time"', '"seq"', '"source"', '"step"', '"trace"')
     )
 
 
-@pytest.mark.parametrize("explicit", [False, True])
-def test_omitted_and_empty_ram_have_the_same_contract_and_prompt(explicit: bool) -> None:
+def test_judge_request_requires_explicit_ram_field() -> None:
     data = {"layer": "task", "goal": {"goal": "目标", "success_criteria": "判据"}}
-    omitted = FromHarnessToBrainToolJudgeReq.model_validate(data)
-    request = FromHarnessToBrainToolJudgeReq.model_validate(
-        {**data, "ram_observations": []} if explicit else data
-    )
+    with pytest.raises(ValueError):
+        FromHarnessToBrainToolJudgeReq.model_validate(data)
+    request = FromHarnessToBrainToolJudgeReq.model_validate({**data, "ram": None})
     gateway = PromptGateway(None)
     text = gateway.render("judge_success", judge_params_for("task", request)).text
 
-    assert request.model_dump(mode="json") == omitted.model_dump(mode="json")
-    assert request.model_dump(mode="json")["ram_observations"] == []
+    assert request.model_dump(mode="json")["ram"] is None
     # spec C5（2026-11-06）：层是请求的必填字段，由发起的节点写死、不从素材推断——
     # 同层 judge 与 summarize 共用同一个 `layer` 拼规则块，缺了它就没有"同一层"这回事。
     # 原来的断言是"信封不含 layer"（那时判定员只有一层一种规则）；现在反过来钉住必填。
     assert "layer" in type(request).model_fields
     assert type(request).model_fields["layer"].is_required()
-    assert text == gateway.render("judge_success", judge_params_for("task", omitted)).text
-    assert "最近 RAM 观测（实际记录" not in text and "（没有检索到相关知识）" not in text
-    assert "#### 最近 RAM 观测怎么读" not in text and "#### task 意外打断" in text
+    assert "### 当前 RAM 读数" not in text and "（没有检索到相关知识）" not in text
+    assert "#### task 意外打断" in text
     headings = [line for line in text.splitlines() if line.startswith("## ")]
     assert headings == ["## 规则", "## 本次输入", "## 目标", "## 本次任务"]
 
@@ -98,9 +91,9 @@ def test_record_types_do_not_replace_or_drop_the_underlying_execution_material(k
         assert record.goal in history and record.summary in history
 
 
-def test_empty_run_ram_drops_reading_rules_without_losing_other_blocks() -> None:
-    material = params()["run"].model_copy(update={"ram_observations": []})
+def test_run_without_ram_has_no_ram_subblock_or_other_block_changes() -> None:
+    material = params()["run"].model_copy(update={"ram": None})
     text = PromptGateway(None).render("judge_success", material).text
 
-    assert "#### 最近 RAM 观测怎么读" in text and "最近 RAM 观测（实际记录" not in text
+    assert "\n### 当前 RAM 读数\n\n" not in text
     assert "\n## 当前现场\n" in text and "局全文包含完整招牌原文。" in text

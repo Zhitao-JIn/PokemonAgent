@@ -16,7 +16,6 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from langgraph.runtime import Runtime
@@ -25,7 +24,6 @@ from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToTraceToolAppendReq,
-    TraceEvent,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
@@ -41,38 +39,8 @@ from ...judging import (
 from ...reviewing import audit_judgement
 from ..run_state import RunState
 from ..runtime import RunRuntime
-from .recent_ram_observations import recent_ram_observations
 
 _SOURCE = "run.review_and_judge"
-
-
-def episode_trace_events(events: list[TraceEvent], episode_id: str) -> list[TraceEvent]:
-    """从全量事件流里挑出单个 episode 的完整 trace（`events` 已按 `(ts, uuid)`
-    升序，见 `TraceToolPort.read_events`，这里原序保留）。
-
-    **`episode_id` 住在 `meta` 里**（0914 封套改造后顶层不再有那个字段），
-    所以筛选要先把 `meta` 那串 JSON 解回来；解不动的事件跳过（残文件是预期内的）。
-
-    `read_events()` 自己就支持按签名筛选，但本节点要的是"**先把整 run 的 trace
-    装进请求**、再按局筛出来"这份语义（同一个 `req.episode_trace` 字段，将来若改
-    成带别局上下文时改这一处即可），所以筛选留在这里而不是传参给读口——
-    调用点传给读口的是 `{"run_id": …}`（落盘不按 run 分层，得自己把范围圈到本 run）。
-    """
-    return [ev for ev in events if _meta_episode_id(ev) == episode_id]
-
-
-def _meta_episode_id(event: TraceEvent) -> str:
-    """从事件的 `meta` JSON 里取 `episode_id`；读不动给空串。
-
-    与 `trace.store._meta_of` 同形但**不共用**：那个在 trace 内部（harness 不
-    import `pokemon_agent.trace` 的实现），各写各的。`meta` 里的键是 harness 自己
-    装进去的，所以由 harness 解回来是它分内的事。
-    """
-    try:
-        meta = json.loads(event.meta)
-    except (json.JSONDecodeError, TypeError):
-        return ""
-    return str(meta.get("episode_id", "")) if isinstance(meta, dict) else ""
 
 
 def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
@@ -132,11 +100,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
             run_background=ctx.background if ctx is not None else [],
             knowledge="\n\n".join(ctx.knowledge) if ctx is not None else "",
             observation=state.observation,
-            ram_observations=recent_ram_observations(
-                deps.trace.read_events(meta={"run_id": state.run_id, "branch": "main"}),
-                run_id=state.run_id,
-                branch="main",
-            ),
+            ram=state.ram,
         )
         req.episode_memories = details
         verdict = ask_judger(deps.judger, deps.trace, req, **meta)
@@ -272,4 +236,4 @@ def _stamp(entry: PlanEntry, success: bool, episode_id: str) -> PlanEntry:
     )
 
 
-__all__ = ["episode_trace_events", "review_and_judge"]
+__all__ = ["review_and_judge"]

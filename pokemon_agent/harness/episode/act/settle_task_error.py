@@ -15,19 +15,13 @@ def settle_task_error(
 ) -> TaskOutput:
     """记 `task_error`；`AgentError` 兜成 `ERROR` 结算，别的原样上抛。
 
-    `steps_used` 从账上数（这个 task 已落的 `act_call` 条数）：动作已经做出去了，
-    下一个 task 的键号基数得跟着往后挪，否则帧号会重。
+    `steps_used` 来自 task runtime 的按键计数器：动作已经做出去了，下一个 task 的
+    键号基数得跟着往后挪，否则帧号会重。
     source：接住异常的位置（`"episode.act"`），
         记进 `task_error` 的 `meta.source`。
     """
     task_id = task_input.task_id
-    presses = sum(
-        1
-        for ev in deps.trace.read_events(
-            {"run_id": task_input.run_id, "episode_id": task_input.episode_id, "task_id": task_id}
-        )
-        if ev.kind == TraceKind.ACT_CALL
-    )
+    presses = deps.task.presses
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.TASK_ERROR,

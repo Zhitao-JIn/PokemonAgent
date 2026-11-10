@@ -124,6 +124,7 @@ def _brain_input(kind: str) -> BrainInput:
         )
     return FromHarnessToBrainToolJudgeReq(
         layer="run" if kind == "judge_run" else "episode",
+        ram=None,
         goal=goal,
         observation=observation,
         episode_memories=episodes if kind == "judge_run" else [],
@@ -294,6 +295,7 @@ def test_reviewer_index_lines_are_byte_equal_to_the_memory_methods(
     ]
     req = FromHarnessToBrainToolJudgeReq(
         layer="task",
+        ram=None,
         goal=Goal(goal="当前目标", success_criteria="已到达"),
         episode_background=[memory_node(memories[0])],
         task_background=[memory_node(memories[1])],

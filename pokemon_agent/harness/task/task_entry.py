@@ -35,6 +35,7 @@ RECURSION_MARGIN = 20
 def begin_task(deps: TaskRuntime, task_input: TaskInput) -> TaskState:
     """写 `task_start`，把 `TaskInput` 装成进图初值。不取帧：开局帧由图内 perceive 取。"""
     assert task_input.goal.max_steps > 0, "task max_steps must be > 0"
+    deps.presses = 0
 
     # 步骤 1：开局账。账面步号 dispatch 落 0（0928 定稿：圈号语义，每圈取帧 +1）；
     # content.total_acts 保留局内累计键数快照（记忆 / 帧槽键控用，与账面步号解耦）。

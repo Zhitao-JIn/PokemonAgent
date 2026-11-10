@@ -1,4 +1,4 @@
-"""RAM 读数经真实 tool/prompt 传给 run 判定，并留在独立评分复用的文字材料中。"""
+"""Current run RAM is rendered as one typed reading without trace metadata."""
 
 import json
 from collections.abc import Sequence
@@ -15,7 +15,7 @@ from pokemon_agent.brain.interface import JudgeResult, ModelCall
 from pokemon_agent.direct.brain_tool import Judger
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq, TraceEvent
-from pokemon_agent.schemas.harness.domain.ram_observation import RamObservation
+from pokemon_agent.world import RamReadout
 
 
 class _RecordingBrain(_Brain):
@@ -39,56 +39,50 @@ class _RecordingBrain(_Brain):
         )
 
 
-def _reading() -> RamObservation:
-    """满血读数来自结构化 RAM，不来自画面文字或模型总结。"""
-    return RamObservation(
-        event_id="ram-event",
-        source="run.sense",
-        episode_id="e",
-        task_id="t",
-        step=4,
-        observed_at=100.0,
-        sequence=4,
-        ram={
-            "evaluation": {
-                "party": [],
-                "box_number": 3,
-                "box": [],
-                "pc_items": {},
-                "active_index": 0,
-                "enemy_signature": "",
-                "battle_kind": 0,
-                "pending_move": 0,
-                "learning_index": 0,
-            },
-            "in_battle": False,
-            "covered": True,
-            "text_source": "decode",
-            "menu": {"current_item": 0, "max_item": 0, "top_x": 0},
-            "money": 100,
-            "bag": [],
-            "party": [{"species": 1, "level": 7, "hp": 25, "max_hp": 25, "status": "ok"}],
-            "decoded": {"dialog_text": "", "options": [], "cursor": ""},
+def _reading() -> RamReadout:
+    """一帧的结构化 RAM 读数。"""
+    return RamReadout(
+        in_battle=False,
+        evaluation={
+            "party": [],
+            "box_number": 3,
+            "box": [],
+            "pc_items": {},
+            "active_index": 0,
+            "enemy_signature": "",
+            "battle_kind": 0,
+            "pending_move": 0,
+            "learning_index": 0,
         },
+        covered=True,
+        text_source="decode",
+        menu={"current_item": 0, "max_item": 0, "top_x": 0},
+        money=100,
+        bag=[],
+        party=[{"species": 1, "level": 7, "hp": 25, "max_hp": 25, "status": "ok"}],
+        decoded={"dialog_text": "", "options": [], "cursor": ""},
     )
 
 
-def test_run_judge_and_result_grader_receive_the_same_numeric_evidence() -> None:
+def test_run_judge_renders_current_ram_without_trace_metadata() -> None:
+    ram = _reading()
     request = FromHarnessToBrainToolJudgeReq(
         layer="run",
         goal=Goal(goal="核对状态", success_criteria="字段符合目标值"),
-        ram_observations=[_reading()],
+        ram=ram,
     )
     brain = _RecordingBrain()
 
     Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
 
     assert brain.calls == 1
-    assert '"hp":25,"max_hp":25' in brain.prompt
-    assert "trace=ram-event" in brain.prompt and "source=run.sense" in brain.prompt
-    assert brain.prompt.count("trace=ram-event") == 1
-    assert '"box_number":3' in brain.prompt
-    assert brain.prompt.index("## 最近 RAM 观测怎么读") < brain.prompt.index("## 本次输入")
+    assert "### 当前 RAM 读数\n\n" + ram.model_dump_json() in brain.prompt
+    ram_block = brain.prompt.split("### 当前 RAM 读数\n\n", 1)[1].split("\n## ", 1)[0]
+    assert ram_block.strip() == ram.model_dump_json()
+    assert not any(
+        label in ram_block
+        for label in ('"uuid"', '"time"', '"seq"', '"source"', '"step"', '"trace"')
+    )
     event = TraceEvent(
         uuid="judge-call",
         seq=5,
@@ -116,27 +110,27 @@ def test_run_judge_and_result_grader_receive_the_same_numeric_evidence() -> None
         ),
     )
     attempt = RunAttemptResult(time_index=1, run_id="r", trace_events=[event])
+
     assert final_evidence(attempt) == brain.prompt
 
 
-def test_legacy_request_does_not_invent_ram_material() -> None:
+def test_none_ram_produces_no_current_ram_subblock() -> None:
     request = FromHarnessToBrainToolJudgeReq(
-        layer="episode", goal=Goal(goal="目标", success_criteria="条件")
+        layer="episode",
+        goal=Goal(goal="目标", success_criteria="条件"),
+        ram=None,
     )
     brain = _RecordingBrain()
 
     Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
 
-    assert request.ram_observations == []
-    assert request.model_dump(mode="json")["ram_observations"] == []
-    assert "（本次未提供 RAM 观测）" not in brain.prompt
-    assert "最近 RAM 观测" not in brain.prompt
+    assert "### 当前 RAM 读数" not in brain.prompt
+    assert request.model_dump(mode="json")["ram"] is None
 
 
-def test_judge_request_rejects_more_than_five_ram_observations() -> None:
+def test_judge_request_requires_ram_field() -> None:
     with pytest.raises(ValidationError):
         FromHarnessToBrainToolJudgeReq(
             layer="run",
             goal=Goal(goal="目标", success_criteria="条件"),
-            ram_observations=[_reading()] * 6,
         )

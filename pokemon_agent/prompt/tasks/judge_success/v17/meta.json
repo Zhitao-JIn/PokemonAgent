@@ -1,8 +1,8 @@
 {
   "task": "judge_success",
-  "version": "v16",
+  "version": "v17",
   "kind": "task",
   "params": "JudgeParams",
   "reason": "规则与材料下沉共享片段，层由参数给定",
-  "hash": "1ac3b23c429dadb211c1f726c9661548939eb84d9a29c233b97cc94ab2151f41"
+  "hash": "77321207dbcde5f74ced1dd211db428898ca4002fea6b982b275d4a2ff739017"
 }

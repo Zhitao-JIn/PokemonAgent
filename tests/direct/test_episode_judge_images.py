@@ -78,7 +78,7 @@ def test_judger_sends_capped_task_frames_when_history_is_empty() -> None:
     tasks = [_task(i, frames[i], frames[i + 1]) for i in range(0, 24, 2)]
     tasks += [_task(24, None, frames[-1]), _task(25, None, None)]
     request = FromHarnessToBrainToolJudgeReq(
-        layer="task", goal=Goal(goal="局目标", success_criteria="c"), task_memories=tasks
+        layer="task", goal=Goal(goal="局目标", success_criteria="c"), task_memories=tasks, ram=None
     )
 
     Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
@@ -90,6 +90,7 @@ def test_judger_prefers_step_history_and_deduplicates_its_boundary_frames() -> N
     brain = _RecordingBrain()
     request = FromHarnessToBrainToolJudgeReq(
         layer="task",
+        ram=None,
         goal=Goal(goal="任务", success_criteria="c"),
         act_memories=[_act(0, "a", "b"), _act(1, "b", "c")],
         task_memories=[_task(0, "task-first", "task-last")],
@@ -105,7 +106,7 @@ def test_task_history_images_are_not_capped_even_when_there_are_more_than_twenty
     frames = [f"frame-{index}" for index in range(24)]
     history = [_act(i, frames[2 * i], frames[2 * i + 1]) for i in range(12)]
     request = FromHarnessToBrainToolJudgeReq(
-        layer="task", goal=Goal(goal="任务", success_criteria="c"), act_memories=history
+        layer="task", goal=Goal(goal="任务", success_criteria="c"), act_memories=history, ram=None
     )
 
     Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
@@ -143,7 +144,10 @@ def test_judger_sends_capped_episode_frames_when_history_is_empty() -> None:
     ]
     memories.append(memory.model_copy(update={"first_frame": None, "last_frame": None}))
     request = FromHarnessToBrainToolJudgeReq(
-        layer="task", goal=Goal(goal="总目标", success_criteria="c"), episode_memories=memories
+        layer="task",
+        goal=Goal(goal="总目标", success_criteria="c"),
+        episode_memories=memories,
+        ram=None,
     )
 
     Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)

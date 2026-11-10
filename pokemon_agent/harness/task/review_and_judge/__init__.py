@@ -85,7 +85,7 @@ def _request(state: TaskState) -> FromHarnessToBrainToolJudgeReq:
     """只装本 task 的目标、全部动作、背景与知识；绑定原始只读 history。"""
     req = FromHarnessToBrainToolJudgeReq(
         layer="task",
-        ram_observations=[],
+        ram=None,
         goal=Goal(goal=state.goal.goal, success_criteria=state.goal.success_criteria),
         act_memories=state.task_ctx.working_set,
         allow_interrupt=True,

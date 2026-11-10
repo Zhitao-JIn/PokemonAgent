@@ -112,7 +112,7 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
     }
     state = _state(Action(script=ScriptCall(name="advance_dialog", args={"max_presses": 2})))
     trace = _Trace()
-    runtime = Runtime(context=SimpleNamespace(game=_Game(report), trace=trace))
+    runtime = Runtime(context=SimpleNamespace(game=_Game(report), trace=trace, presses=0))
 
     update = act(state, runtime)
 
@@ -122,3 +122,15 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
     warning = trace.events[-1]
     assert warning.warning_code == "observation_unsettled"
     assert warning.warning_detail == "3"
+    assert runtime.context.presses == 1
+
+
+def test_key_action_increments_the_task_press_counter() -> None:
+    state = _state(Action(sequence=[ActionSegment(name="up", times=1)]))
+    trace = _Trace()
+    runtime = Runtime(context=SimpleNamespace(game=_Game({}), trace=trace, presses=0))
+
+    update = act(state, runtime)
+
+    assert update["step"] == 1
+    assert runtime.context.presses == 1

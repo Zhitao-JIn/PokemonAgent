@@ -40,6 +40,7 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
     resp = deps.game.execute(
         FromHarnessToGameToolExecuteReq(action=state.action, observation=before, settle=True)
     )
+    deps.presses += 1
 
     # 步骤 2：记 act_call（key/script 两形），决策数 +1。
     # 账面步号 = 圈号（state.step 尚未自增，+1 即本圈帧号，0928 定稿）。

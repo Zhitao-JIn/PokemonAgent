@@ -4,6 +4,6 @@
 （循环由本格起圈，第一圈还没有结算可审）。
 """
 
-from .review_and_judge import episode_trace_events, review_and_judge
+from .review_and_judge import review_and_judge
 
-__all__ = ["episode_trace_events", "review_and_judge"]
+__all__ = ["review_and_judge"]

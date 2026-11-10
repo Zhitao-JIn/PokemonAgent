@@ -46,7 +46,7 @@
       "active": "v1"
     },
     "judge_success": {
-      "active": "v16"
+        "active": "v17"
     },
     "decompose": {
       "active": "v17"

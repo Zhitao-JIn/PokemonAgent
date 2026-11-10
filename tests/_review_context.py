@@ -15,6 +15,7 @@ def review_context(run_id: str = "r1", episode_id: str = "r1-ep1") -> ReviewCont
         brain_input=FromHarnessToBrainToolJudgeReq(
             layer="run" if is_run else "episode",
             goal=Goal(goal="测试目标", success_criteria="达成"),
+            ram=None,
         ),
         goals=[] if is_run else None,
         tasks=None if is_run else [],

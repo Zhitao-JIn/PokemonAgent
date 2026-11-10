@@ -88,6 +88,9 @@ class TaskRuntime:
     写新帧时旧的 `after` 挪进 `before`（"为什么恰好两步"、跨局清空，都在
     `frames.remember_frame` 的 docstring 里）。唯一读者是 `after_frame`。"""
 
+    presses: int = 0
+    """本 task 已执行并记账的按键数；由 harness 自行计数，不读 trace。"""
+
     deadline: Deadline | None = None
     selector: SelectExpansionPort | None = None
 
