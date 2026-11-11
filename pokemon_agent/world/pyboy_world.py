@@ -6,6 +6,7 @@ import io
 import os
 import pathlib
 import tempfile
+from contextlib import suppress
 
 from pyboy import PyBoy
 
@@ -13,6 +14,7 @@ from .action_space import ALL_BUTTONS, compute_action_space
 from .interface import (
     OVERLAY_ACTIONS,
     ActionSpace,
+    StepOutcome,
     TaskPerceived,
 )
 from .ram import map_settled, read_terrain
@@ -75,17 +77,16 @@ class PyBoyWorld:
         """重置到初始状态，不感知；起点优先级为 start_state、state_path、开机。
 
         前置条件：start_state 非 None 时必须非空。
-        字节起点与文件起点读档后都推进一帧；不指定字节时保留原行为。
+        读档后不推进帧。
+        不指定起点时保留开机推进行为。
         """
         # 步骤 1。
         if start_state is not None:
             assert start_state, "reset() got empty start_state"
             self._pyboy.load_state(io.BytesIO(start_state))
-            self._tick(1)
         elif self._state_path:
             with open(self._state_path, "rb") as f:
                 self._pyboy.load_state(f)
-            self._tick(1)
         else:
             self._tick(BOOT_FRAMES)
 
@@ -103,7 +104,7 @@ class PyBoyWorld:
         return data
 
     def load_state(self, data: bytes) -> None:
-        """字节串 → 模拟器完整状态（`pyboy.load_state`）。**读档后不 tick**。"""
+        """字节串 → 模拟器完整状态；读档后不推进帧。"""
         assert data, "load_state() got empty bytes"
         self._pyboy.load_state(io.BytesIO(data))
 
@@ -116,7 +117,11 @@ class PyBoyWorld:
         temporary_path: str | None = None
         try:
             with tempfile.NamedTemporaryFile(
-                mode="w+b", dir=target.parent, prefix=f".{target.name}.", suffix=".tmp", delete=False
+                mode="w+b",
+                dir=target.parent,
+                prefix=f".{target.name}.",
+                suffix=".tmp",
+                delete=False,
             ) as stream:
                 temporary_path = stream.name
                 self._pyboy.save_state(stream)
@@ -129,10 +134,8 @@ class PyBoyWorld:
             return str(target), size
         finally:
             if temporary_path is not None:
-                try:
+                with suppress(FileNotFoundError):
                     os.unlink(temporary_path)
-                except FileNotFoundError:
-                    pass
 
     def get_action_space(self) -> ActionSpace:
         """按当前这一帧算能力掩码（纯函数委托，见 `world/action_space.py`）。"""
@@ -144,8 +147,12 @@ class PyBoyWorld:
         """全部动作名，与状态无关。掩码是 harness 的事，不在这里做。"""
         return list(ALL_BUTTONS)
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
-        """按动作段执行按键；等待由调用方统一处理。"""
+    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
+        """按动作段执行按键；可逐键等待画面稳定并汇总等待结果。"""
+        from .interface import TaskScene
+        from .scripts.console_adapter import WorldConsoleAdapter
+        from .scripts.screen_wait import wait_settled
+
         assert self._reset_done, "step() before reset()"
         assert not self._closed, "step() called after the window was closed"
 
@@ -153,11 +160,20 @@ class PyBoyWorld:
         for name, _times in segments:
             assert name in ALL_BUTTONS, f"unknown action {name!r}"
 
-        # 步骤 2：依次执行各动作段。
+        # 步骤 2：依次执行各动作段并按需等待。
+        settled = True
+        waited_frames = 0
+        console = WorldConsoleAdapter(self) if settle else None
         for name, times in segments:
             for _ in range(times):
+                before_scene = TaskScene(console.scene()) if console is not None else None
                 self._pyboy.button(name, delay=PRESS_FRAMES)
                 self._tick(PRESS_FRAMES)
+                if console is not None:
+                    outcome = wait_settled(console, before_scene=before_scene)
+                    settled = settled and outcome.settled
+                    waited_frames += outcome.waited_frames
+        return StepOutcome(settled=settled if settle else None, waited_frames=waited_frames)
 
     def perceive_task(self) -> TaskPerceived:
         """task 层的一帧：**不问模型**，只读内存与屏幕缓冲（`task_perception.observe_task`）。"""

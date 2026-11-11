@@ -48,7 +48,7 @@ def test_start_state_takes_priority_over_missing_state_path(world: Any, tmp_path
     _reset(world, start_state=b"\x00sample\xff")
 
     assert world._pyboy.loaded == [b"\x00sample\xff"]
-    assert world.ticks == [1]
+    assert world.ticks == []
     assert world._reset_done is True
     assert world._closed is False
 
@@ -61,7 +61,7 @@ def test_reset_without_start_state_reads_configured_file(world: Any, tmp_path: P
     _reset(world)
 
     assert world._pyboy.loaded == [b"configured"]
-    assert world.ticks == [1]
+    assert world.ticks == []
 
 
 def test_reset_without_any_state_boots(world: Any) -> None:
@@ -79,6 +79,40 @@ def test_reset_refuses_empty_start_state(world: Any) -> None:
 
     assert world._pyboy.loaded == []
     assert world.ticks == []
+
+
+def test_reset_and_load_state_preserve_identical_observation_and_frame() -> None:
+    root = Path(__file__).resolve().parents[2]
+    rom = root / "assets" / "rom"
+    if not rom.is_file():
+        rom = root.parent.parent / "assets" / "rom"
+    state_path = (
+        root
+        / "evals"
+        / "dataset"
+        / "frames"
+        / "sources"
+        / "states"
+        / "knowledge"
+        / "knowledge_movement_obstacle.state"
+    )
+    state = state_path.read_bytes()
+
+    from pokemon_agent.world.pyboy_world import PyBoyWorld
+
+    world = PyBoyWorld(str(rom), state_path=None)
+    try:
+        world.reset(start_state=state)
+        after_reset = world.perceive_task()
+
+        world.load_state(state)
+        after_load = world.perceive_task()
+    finally:
+        world.stop()
+
+    assert after_reset.observation == after_load.observation
+    assert after_reset.frame_png == after_load.frame_png
+    assert after_reset.frame_png
 
 
 def test_read_wram_returns_only_the_wram_slice_without_ticking(world: Any) -> None:

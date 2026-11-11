@@ -15,7 +15,14 @@ import pytest
 from starlette.testclient import TestClient
 
 from pokemon_agent.mcp_servers import world_server
-from pokemon_agent.world import ActionSpace, FrameObservation, PlaceInWorld, ScreenText, TaskScene
+from pokemon_agent.world import (
+    ActionSpace,
+    FrameObservation,
+    PlaceInWorld,
+    ScreenText,
+    StepOutcome,
+    TaskScene,
+)
 from pokemon_agent.world.action_space import compute_action_space
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
@@ -24,12 +31,13 @@ ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
 class _FakeWorld:
     """`WorldPort` 的最小实现：只记下被调用过什么，位置按脚本走。"""
 
-    def __init__(self, *, moves: bool = True) -> None:
+    def __init__(self, *, moves: bool = True, disabled: set[str] | None = None) -> None:
         self.reset_calls: list[dict[str, Any]] = []
         self.steps: list[tuple[list[tuple[str, int]], bool]] = []
         self.loaded: list[bytes] = []
         self._pos = (12, 13, 8)
         self._moves = moves
+        self.disabled = disabled or set()
 
     # ---- WorldPort ----
 
@@ -41,7 +49,15 @@ class _FakeWorld:
 
     def get_action_space(self) -> ActionSpace:
         observation = self.perceive_task().observation
-        return compute_action_space(observation, list(ALL_BUTTONS))
+        space = compute_action_space(observation, list(ALL_BUTTONS))
+        return space.model_copy(
+            update={
+                "mask": {
+                    name: enabled and name not in self.disabled
+                    for name, enabled in space.mask.items()
+                }
+            }
+        )
 
     def perceive_task(self) -> Any:
         observation = FrameObservation(
@@ -54,10 +70,11 @@ class _FakeWorld:
             "TaskPerceived", (), {"observation": observation, "frame_png": "", "ram": None}
         )()
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
+    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
         self.steps.append((list(segments), settle))
         if self._moves:
             self._pos = (self._pos[0], self._pos[1] + 1, self._pos[2])
+        return StepOutcome(settled=True if settle else None, waited_frames=12 if settle else 0)
 
     def read_wram(self) -> bytes:
         return bytes(range(256)) * 32
@@ -121,55 +138,54 @@ def server():  # noqa: ANN201
 # ---- 一、直译形状 ----
 
 
-def test_step_is_the_only_key_execution_gate_and_reports_moved(server: _FakeWorld) -> None:
+def test_step_reports_settled_and_moved(server: _FakeWorld) -> None:
     """`step` 是唯一按键口：段按序交给 world，`moved` 由位置变化机械判定。"""
-    body = world_server.step([["up", 1]], True, "c1")
+    body = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")
 
     assert body["ok"] is True
     assert server.steps == [([("up", 1)], True)], "MCP 的二元数组还原成 world 的键与 settle"
-    assert body["data"]["moved"] is True
-    assert set(body["data"]) == {"moved"}
+    assert body["data"] == {"moved": True, "settled": True}
 
 
-def test_step_preserves_settle_false_and_has_no_event_field() -> None:
+def test_step_preserves_settle_false_and_returns_null_settled() -> None:
     world = _FakeWorld(moves=False)
     world_server.start(world, rom="fake.rom")
     world_server._lease_owner = None
 
-    body = world_server.step([["a", 1]], False, "c1")
+    body = world_server.step([["a", 1]], settle=False, enforce_mask=False, client_id="c1")
 
-    assert body["data"] == {"moved": False}
+    assert body["data"] == {"moved": False, "settled": None}
     assert world.steps == [([("a", 1)], False)]
 
 
-def test_step_tool_waits_each_key_like_script_run() -> None:
-    from pokemon_agent.world.scripts.engine import ScriptRun
-
-    world = _FakeWorld(moves=False)
-    console = _FakeWorldConsole(world)
+def test_step_rejects_masked_key_when_enforcement_is_enabled() -> None:
+    world = _FakeWorld(moves=False, disabled={"up"})
     world_server.start(world, rom="fake.rom")
-    world_server.set_console_factory(lambda: console)
+    world_server._lease_owner = None
 
-    body = world_server.step([["a", 1]], True, "c1")
-    tool_ticks = list(console.ticks)
-    script_console = _FakeWorldConsole(world)
-    ScriptRun(
-        script_console,
-        budget=1,
-        start_map_id=12,
-        start_pos=script_console.pos(),
-    ).press("a")
+    body = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")
+
+    assert body["ok"] is False and body["code"] == "rejected"
+    assert world.steps == []
+
+
+def test_step_allows_masked_key_when_enforcement_is_disabled() -> None:
+    world = _FakeWorld(moves=False, disabled={"up"})
+    world_server.start(world, rom="fake.rom")
+    world_server._lease_owner = None
+
+    body = world_server.step([["up", 1]], settle=False, enforce_mask=False, client_id="c1")
 
     assert body["ok"] is True
-    assert tool_ticks == script_console.ticks == [4] * 6
+    assert world.steps == [([("up", 1)], False)]
 
 
 def test_step_reports_not_moved_when_the_world_did_not_move() -> None:
     """撞墙没动 → moved=False（blocked 的机械依据，不需要 world 额外报告）。"""
     world_server.start(_FakeWorld(moves=False), rom="fake.rom")
     world_server._lease_owner = None
-    body = world_server.step([["up", 1]], True, "c1")
-    assert body["data"] == {"moved": False}
+    body = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")
+    assert body["data"] == {"moved": False, "settled": True}
 
 
 def test_get_action_space_exposes_one_flat_namespace() -> None:
@@ -197,9 +213,11 @@ def test_perceive_task_returns_the_memory_scene() -> None:
 def test_first_client_takes_the_lease_and_the_second_is_rejected(server: _FakeWorld) -> None:
     """同一时刻只允许一个推进者——两个模拟器并存是这台机器的硬红线。"""
     assert world_server.reset(client_id="c1")["ok"] is True
-    assert world_server.step([["up", 1]], True, "c1")["ok"] is True
+    assert (
+        world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")["ok"] is True
+    )
 
-    denied = world_server.step([["up", 1]], True, "c2")
+    denied = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c2")
     assert denied["ok"] is False and denied["code"] == "rejected"
     assert "c1" in denied["error"]
 
@@ -209,7 +227,9 @@ def test_read_only_tools_do_not_take_the_lease(server: _FakeWorld) -> None:
     world_server.get_action_space()
     world_server.perceive_task()
     assert world_server._lease_owner is None
-    assert world_server.step([["up", 1]], True, "c2")["ok"] is True, "租约还没人拿"
+    assert (
+        world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c2")["ok"] is True
+    ), "租约还没人拿"
 
 
 def test_only_the_holder_can_release_the_lease(server: _FakeWorld) -> None:
@@ -217,7 +237,9 @@ def test_only_the_holder_can_release_the_lease(server: _FakeWorld) -> None:
     assert world_server.release_lease("c2")["ok"] is False
 
     assert world_server.release_lease("c1")["ok"] is True
-    assert world_server.step([["up", 1]], True, "c2")["ok"] is True, "还了就能换人"
+    assert (
+        world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c2")["ok"] is True
+    ), "还了就能换人"
 
 
 # ---- 三、health 与注册表 ----

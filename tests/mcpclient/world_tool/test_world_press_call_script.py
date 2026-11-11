@@ -36,7 +36,15 @@ def test_press_sends_step_with_client_id_and_settle_without_mask_lookup(
     tool.press([("up", 1)], settle=False)
 
     assert client.calls == [
-        ("step", {"segments": [["up", 1]], "settle": False, "client_id": "test-runner"})
+        (
+            "step",
+            {
+                "segments": [["up", 1]],
+                "settle": False,
+                "enforce_mask": False,
+                "client_id": "test-runner",
+            },
+        )
     ]
     assert world.calls[-1] == ("step", ([("up", 1)], False))
 
@@ -47,7 +55,12 @@ def test_press_sends_each_segment_with_its_times(tool: WorldMcpTool, client: Any
 
     assert client.calls[-1] == (
         "step",
-        {"segments": [["up", 2], ["left", 1]], "settle": True, "client_id": "test-runner"},
+        {
+            "segments": [["up", 2], ["left", 1]],
+            "settle": True,
+            "enforce_mask": False,
+            "client_id": "test-runner",
+        },
     )
 
 

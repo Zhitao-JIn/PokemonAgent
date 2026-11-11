@@ -9,7 +9,7 @@ import pytest
 
 from pokemon_agent.mcp_servers import world_server
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
-from pokemon_agent.world import FrameObservation, PlaceInWorld, ScreenText, TaskScene
+from pokemon_agent.world import FrameObservation, PlaceInWorld, ScreenText, StepOutcome, TaskScene
 
 ALL_BUTTONS = ["a", "b", "up", "down", "left", "right", "start", "select"]
 
@@ -47,9 +47,10 @@ class _FakeWorld:
             {"observation": self._observation(), "frame_png": "png", "ram": None},
         )()
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
+    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
         self.calls.append(("step", (segments, settle)))
         self._pos = (self._pos[0], self._pos[1] + 1, self._pos[2])
+        return StepOutcome(settled=True if settle else None, waited_frames=12 if settle else 0)
 
     def read_wram(self) -> bytes:
         return bytes(range(256)) * 32

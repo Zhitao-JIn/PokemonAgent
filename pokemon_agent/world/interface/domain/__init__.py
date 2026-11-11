@@ -15,6 +15,7 @@ __all__ = [
     "FacingObject",
     "RamState",
     "StepObservation",
+    "StepOutcome",
     "GRASS",
     "LEDGE_DOWN",
     "LEDGE_LEFT",
@@ -97,6 +98,7 @@ from .screen_model import (
 from .screen_text import ScreenText
 from .script_param import ScriptParam
 from .step_observation import FacingObject, RamState, StepObservation
+from .step_outcome import StepOutcome
 from .takeover_view import (
     BagEntry,
     BagView,
