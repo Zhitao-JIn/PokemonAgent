@@ -25,5 +25,5 @@
 | L5 | 已完成并合入 | 884–886，`docs/p2_cleanup/` |
 | L3 | 已完成并合入 | 887–888，`docs/trace_exit/`；`reviewing.py` 的 `read_events` 留给 Companion 线 |
 | L4 | 已完成（889 合入 2d1a7ce，890 合入 17e3a47） | `docs/world_mcp/`；总表 17 决定"不改，接受现状"，不并入；Windows 冒烟 A 待用户跑，B 因脚本自 754/802 起过时不跑 |
-| L10 | 立项中 | `docs/choose_single_key/`；审查前提已不成立（模型只能输出单键），范围由用户定为"连 Action 结构改成单键"；CP1 Action 单键与消费者，CP2 删 `action_limits` 配置链 |
+| L10 | 立项中 | `docs/choose_single_key/`；审查前提已不成立（模型只能输出单键），范围由用户定为"连 Action 结构改成单键"；CP1 Action 单键与消费者，CP2 world 按键协议收紧成单键，CP3 删 `action_limits` 配置链 |
 | L2 / L6–L9 | 未开始 | 见上表建议顺序 |
