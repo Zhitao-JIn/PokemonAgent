@@ -42,7 +42,7 @@ from .episode_io import EpisodeInput, EpisodeOutput
 from .judge_feedback import JudgeFeedback
 from .plan_entry import PlanEntry
 from .review_mark import ReviewMark
-from .run_io import EpisodeBound, LineCounts, LinkUse, RunResult, UsageSummary
+from .run_io import RunResult
 from .task_io import TaskInput, TaskOutput
 from .termination import Settled, Termination
 from .trace_event import TraceEvent
@@ -52,11 +52,7 @@ __all__ = [
     "AuditVerdict",
     "EpisodeInput",
     "EpisodeOutput",
-    "EpisodeBound",
-    "LineCounts",
-    "LinkUse",
     "RunResult",
-    "UsageSummary",
     "ReviewMark",
     "EntryStatus",
     "JudgeFeedback",
