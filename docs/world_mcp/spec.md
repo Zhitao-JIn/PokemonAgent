@@ -10,11 +10,12 @@
 
 **D3 server `step` 收口。** `mcp_servers/world_server.py::step` 删除自带的 `console.press` + `wait_settled` 循环与 `PyBoyWorld` 相关 import，统一 `outcome = _w().step(pairs, settle=settle)`；信封 `data` 为 `{"moved": …, "settled": outcome.settled}`（`settled` 为 `None` 时输出 JSON null）。`moved` 的计算保持：前后各读一次位置。
 
-**D4 server 校验键。** `step` 在执行前读 server 当前帧的 `_w().get_action_space()`，任一 `segments` 里的键名不在 `space.mask` 为 True 的集合内，返回 `fail("rejected", …)`（沿用现有 `fail` 与租约拒绝同一信封形态，不抛异常、不推进世界）。脚本 tool 不加此检查（脚本自己按当前帧校验并返回具名失败码，现有行为不变）。**评测直连口 `WorldMcpTool.press` 走同一个 `step`**：执行方须先全仓 grep `press(` 的调用点，确认开跑前按的键在各自场合下均为 mask 内；若发现被拒的真实用法，停下汇报，不放宽校验、不加旁路参数。
+**D4 server 校验键（2026-11-11 修订）。** server `step` 新增**必填**参数 `enforce_mask: bool`（无默认值）。`enforce_mask=True` 时，执行前读 server 当前帧的 `_w().get_action_space()`，任一 `segments` 键名在 `space.mask` 里不为 True → 返回 `fail("rejected", …)`（沿用现有 `fail` 与租约拒绝同形的信封，不抛异常，不推进世界）；`enforce_mask=False` 时只保留"键名属于 `all_actions()`"断言。脚本 tool 不加此检查（脚本自己按当前帧校验并返回具名失败码，现有行为不变）。
+修订原因：889 的前置扫描发现评测用例 `evals/world_script_execute/dataset/v1/cases.jsonl` 的 `naming_enter_name:name_after_typing` 在开跑前按 `select`，此时 mask 为 False——开跑前的按键是评测造场景（setup），不是 agent 决策，不应受 mask 约束。因此：agent 决策路径（`WorldMcpTool.execute`）传 `enforce_mask=True`，评测直连口（`WorldMcpTool.press`）传 `enforce_mask=False`；`press` 的 docstring 写明理由。889 与 890 都不得再引入其它旁路。两处客户端调用在 889 内一并改（见 plan CP1 允许清单扩展），保证每个检查点都自洽。
 
 **D5 读档帧口径：都不 tick。** `PyBoyWorld.reset` 的字节起点与文件起点两个分支，读档后删除 `self._tick(1)`；开机分支（`BOOT_FRAMES`）不变。`reset` 与 `load_state` 的 docstring 写成同一句口径："读档后不推进帧"。执行方须在测试里证明：对同一份 `.state`，`reset(start_state=…)` 与 `load_state(…)` 之后 `perceive_task()` 的观测（`observation` 与 `frame_png`）相同，且 `frame_png` 非空。若读档不 tick 时画面缓冲过期（`frame_png` 与读档后第一次 tick 的结果不同、并导致观测不同），停下汇报，不自行改回 tick。
 
-**D6 CP1 测试。** `tests/world/`、`tests/mcp_servers/`、`tests/mcpclient/`（因 server 契约改变而需调整假 server / 信封断言的既有文件）只做机械适配；新增：(a) `PyBoyWorld.step` 返回 `StepOutcome`（settle 开/关）；(b) server `step` 的 `data.settled`；(c) 键不在 mask 内被拒；(d) D5 的一致性证明。
+**D6 CP1 测试。** `tests/world/`、`tests/mcp_servers/`、`tests/mcpclient/`（因 server 契约改变而需调整假 server / 信封断言的既有文件）只做机械适配；新增：(a) `PyBoyWorld.step` 返回 `StepOutcome`（settle 开/关）；(b) server `step` 的 `data.settled`；(c) `enforce_mask=True` 时键不在 mask 内被拒、`enforce_mask=False` 时放行；(d) D5 的一致性证明。
 
 ## 二、客户端（CP2）
 
