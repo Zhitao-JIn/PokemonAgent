@@ -4,13 +4,15 @@
 的实现住这里，底层调用换成 MCP 转发；**不持账本坐标**（三章归 harness 判定层）。
 进程内模式（server_url 缺省）内部直连进程内实现——门面唯一，传输切换。
 
-对外三件：`McpClient`（会话与转发）、`MemoryMcpTool` / `WorldMcpTool`（门面）、
+对外能力：`McpClient`（长连接会话与转发）、`McpCallTimeout` / `McpTransportError` /
+`McpToolError`（失败词汇）、`MemoryMcpTool` / `WorldMcpTool`（门面）、
 `assert_mcp_server_ready`（build 前探活）。
 """
 
 from pokemon_agent.mcpclient.client import (
     HEALTH_PATH,
     MCP_PATH,
+    McpCallTimeout,
     McpClient,
     McpToolError,
     McpTransportError,
@@ -22,6 +24,7 @@ from pokemon_agent.mcpclient.client import (
 __all__ = [
     "HEALTH_PATH",
     "MCP_PATH",
+    "McpCallTimeout",
     "McpClient",
     "McpToolError",
     "McpTransportError",

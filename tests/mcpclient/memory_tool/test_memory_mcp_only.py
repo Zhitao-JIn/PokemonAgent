@@ -21,7 +21,7 @@ from tests._doubles.knowledge import seed_knowledge
 def test_build_requires_a_server_url() -> None:
     """空地址在启动客户端前报出部署变量名。"""
     with pytest.raises(ValueError, match="services.memory_server_url"):
-        MemoryTool.build(memory_server_url="")
+        MemoryTool.build(memory_server_url="", request_timeout=300.0)
 
 
 def test_build_real_without_memory_url_fails_at_assembly(

@@ -407,9 +407,18 @@ def run() -> dict[str, Any]:
             }
         )
         assert config.loop.memory_expansion.task.max_expanded == 3
-        game = WorldMcpTool.build(world_server_url=world_url, client_id="smoke721")
+        game = WorldMcpTool.build(
+            world_server_url=world_url,
+            request_timeout=config.services.mcp_request_timeout_s,
+            client_id="smoke721",
+        )
         game.use_start_state(STATE)
-        memory = AuditedMemory(MemoryTool.build(memory_server_url=memory_url))
+        memory = AuditedMemory(
+            MemoryTool.build(
+                memory_server_url=memory_url,
+                request_timeout=config.services.mcp_request_timeout_s,
+            )
+        )
         trace = TraceTool.build(run_id=RUN_ID, trace_root=temp_root / "trace")
         brain = ScriptedBrain()
         app = config
@@ -527,6 +536,7 @@ def run_situation_only() -> int:
     from pokemon_agent.harness.memory_reads import build_situation
     from pokemon_agent.mcpclient.world_tool import WorldMcpTool
     from pokemon_agent.schemas.harness import FromHarnessToBrainToolSelectExpansionReq
+    from pokemon_agent.settings import load_config
 
     urllib_module.urlopen = forbidden_model_request  # type: ignore[assignment]
     _OpenAICompatibleBase._post = forbidden_model_request  # type: ignore[method-assign]
@@ -556,7 +566,11 @@ def run_situation_only() -> int:
     game = None
     try:
         await_health(world_url, world_process)
-        game = WorldMcpTool.build(world_server_url=world_url, client_id="smoke721-situation")
+        game = WorldMcpTool.build(
+            world_server_url=world_url,
+            request_timeout=load_config().config.services.mcp_request_timeout_s,
+            client_id="smoke721-situation",
+        )
         game.use_start_state(STATE)
         game.reset()
         perceived = game.perceive_task()

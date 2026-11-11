@@ -39,11 +39,13 @@ def test_shared_service_isolates_writes_and_rejects_missing_identity(monkeypatch
         spaces = [stack.enter_context(eval_memory_space({})) for _ in range(3)]
         clients = [
             McpClient(
-                mcp_endpoint(url), headers={"x-eval-space": space["POKEMON_EVAL_MEMORY_SPACE"]}
+                mcp_endpoint(url),
+                request_timeout=300.0,
+                headers={"x-eval-space": space["POKEMON_EVAL_MEMORY_SPACE"]},
             )
             for space in spaces
         ]
-        unauthorized = McpClient(mcp_endpoint(url))
+        unauthorized = McpClient(mcp_endpoint(url), request_timeout=300.0)
         for client in [*clients, unauthorized]:
             client.start()
             stack.callback(client.stop)

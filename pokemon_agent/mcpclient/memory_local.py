@@ -48,6 +48,7 @@ class MemoryTool:
         cls,
         *,
         memory_server_url: str,
+        request_timeout: float,
     ) -> MemoryTool:
         """连接 memory server；空地址抛 ValueError，传输失败向上传递。
 
@@ -61,7 +62,9 @@ class MemoryTool:
 
         space = os.environ.get("POKEMON_EVAL_MEMORY_SPACE")
         headers = {"x-eval-space": space} if space else None
-        client = McpClient(mcp_endpoint(memory_server_url), headers=headers)
+        client = McpClient(
+            mcp_endpoint(memory_server_url), request_timeout=request_timeout, headers=headers
+        )
         client.start()
         return cls(MemoryMcpTool(client))
 

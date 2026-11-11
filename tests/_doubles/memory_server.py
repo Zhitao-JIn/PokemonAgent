@@ -2,11 +2,10 @@
 
 from __future__ import annotations
 
-import json
-from collections.abc import Iterator
-from contextlib import contextmanager
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from mcp.server.fastmcp import FastMCP
@@ -18,6 +17,9 @@ from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.memory import ActMemory
+
+if TYPE_CHECKING:
+    from mcp import ClientSession
 
 
 class Embedder:
@@ -33,18 +35,12 @@ class Reranker:
 class InMemoryClient(McpClient):
     """仅替换传输；同步门面、线程循环和 SDK tool 调用均用真实实现。"""
 
-    async def _call_remote_async(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
+    @asynccontextmanager
+    async def _session_context(self) -> AsyncIterator[ClientSession]:
         async with create_connected_server_and_client_session(
             memory_server.mcp._mcp_server
         ) as session:
-            await session.initialize()
-            if name == "__list_tools__":
-                return {"tools": [tool.name for tool in (await session.list_tools()).tools]}
-            result = await session.call_tool(name, arguments)
-            assert not result.isError
-            if result.structuredContent is not None:
-                return dict(result.structuredContent)
-            return json.loads(result.content[0].text)
+            yield session
 
 
 def act(step: int) -> dict[str, Any]:
@@ -82,7 +78,7 @@ def memory_server_context(
         patch.setattr(memory_server, "_capability", None)
         server = MemoryCapability(Embedder(), Reranker(), memory_root=memory_root)
         memory_server.start(server)
-        client = InMemoryClient("in-memory")
+        client = InMemoryClient("in-memory", request_timeout=300.0)
         try:
             client.start()
             yield server, MemoryTool(MemoryMcpTool(client))

@@ -186,7 +186,9 @@ def _memory(url: str | None) -> tuple[McpClient | None, MemoryTool | None]:
     """只用普通 MCP 查询能力；保留客户端句柄以便服务退出时停止线程。"""
     if not url:
         return None, None
-    client = McpClient(mcp_endpoint(url))
+    client = McpClient(
+        mcp_endpoint(url), request_timeout=load_config().config.services.mcp_request_timeout_s
+    )
     client.start()
     memory = MemoryTool(MemoryMcpTool(client))
     return client, memory

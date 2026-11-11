@@ -17,11 +17,19 @@ class _FakeWorld:
 
     def __init__(self) -> None:
         self.calls: list[tuple] = []
+        self.request_timeout: float | None = None
 
     @classmethod
-    def build(cls, *, world_server_url: str, client_id: str | None = None) -> _FakeWorld:
+    def build(
+        cls,
+        *,
+        world_server_url: str,
+        request_timeout: float,
+        client_id: str | None = None,
+    ) -> _FakeWorld:
         instance = cls()
         cls.built.append(instance)
+        instance.request_timeout = request_timeout
         instance.calls.append(("build", world_server_url, client_id))
         return instance
 
@@ -58,11 +66,13 @@ def test_start_world_binds_start_state_resets_and_presses_pre_keys(
     monkeypatch.setattr(world_case, "world_url", lambda: "http://fake")
     monkeypatch.setattr(world_case, "WorldMcpTool", _FakeWorld)
     _FakeWorld.built = []
+    expected_timeout = world_case.load_config().config.services.mcp_request_timeout_s
 
     world_case.start_world(state, ("up", "down"), case_id="c1")
 
     fake = _FakeWorld.built[0]
     assert fake.calls[0] == ("build", "http://fake", None)
+    assert fake.request_timeout == expected_timeout
     assert fake.calls[1] == ("use_start_state", data)
     reset_call = fake.calls[2]
     assert reset_call[0] == "reset"

@@ -67,7 +67,7 @@ class _Game:
         self._presses += 1
         if self._presses == self._fail_on_press:
             raise AgentError("假世界在这一键上坏了")
-        return FromHarnessToGameToolExecuteResp()
+        return FromHarnessToGameToolExecuteResp(settled=None if req.action.script else True)
 
     def reset(self) -> None:
         pass

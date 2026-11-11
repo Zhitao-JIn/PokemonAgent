@@ -35,10 +35,11 @@ class PathsSection(Section):
 
 
 class ServicesSection(Section):
-    """MCP 服务地址（base，不含 `/mcp`）；None 表示未配，装配时由 tool 层报错。"""
+    """MCP 服务地址与请求超时（base 不含 `/mcp`）；None 地址由 tool 层报错。"""
 
     memory_server_url: str | None = Field(min_length=1)
     world_server_url: str | None = Field(min_length=1)
+    mcp_request_timeout_s: float = Field(gt=0)
 
 
 class DebugSection(Section):
