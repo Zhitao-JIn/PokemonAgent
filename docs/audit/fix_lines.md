@@ -24,5 +24,5 @@
 | L1 | 已完成并合入 | 880–882 |
 | L5 | 已完成并合入 | 884–886，`docs/p2_cleanup/` |
 | L3 | 已完成并合入 | 887–888，`docs/trace_exit/`；`reviewing.py` 的 `read_events` 留给 Companion 线 |
-| L4 | 进行中 | `docs/world_mcp/`；总表 17 决定"不改，接受现状"，不并入 |
+| L4 | 已完成（889 合入 2d1a7ce，890 合入 17e3a47） | `docs/world_mcp/`；总表 17 决定"不改，接受现状"，不并入；Windows 冒烟 A 待用户跑，B 因脚本自 754/802 起过时不跑 |
 | L10 / L2 / L6–L9 | 未开始 | 见上表建议顺序 |
