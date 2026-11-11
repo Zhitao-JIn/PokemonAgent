@@ -298,8 +298,8 @@ def test_a_broken_step_advance_is_caught(events: list[dict]) -> None:
 
 
 def test_a_press_that_is_not_the_decided_key_is_caught(events: list[dict]) -> None:
-    _set_content(_find(events, "act_call"), "sequence", [{"name": "b", "times": 1}])
-    with pytest.raises(AssertionError, match="首键"):
+    _set_content(_find(events, "act_call"), "key", "b")
+    with pytest.raises(AssertionError, match="刚决策的键"):
         node_io.check_content_invariants(events, EP1)
 
 

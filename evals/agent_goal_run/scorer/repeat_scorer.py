@@ -39,7 +39,7 @@ def measure_repeats(stream: RunStream, sample: EvalSample) -> Measurement:
             continue
         eligible_actions += 1
         before, after = _state(pair.before), _state(pair.after)
-        signature = call.model_dump_json(include={"sequence", "script", "args"})
+        signature = call.model_dump_json(include={"key", "script", "args"})
         known_failure = call.script is None or call.code in {"blocked", "no_effect", "still"}
         no_effect = not exempt and known_failure and before == after
         if no_effect and previous == (signature, before):

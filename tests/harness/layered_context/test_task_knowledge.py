@@ -13,7 +13,7 @@ from types import SimpleNamespace
 
 from _harness_fixtures.harness import build_fake
 
-from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.harness.task.perceive.retrieve_task_knowledge import retrieve_task_knowledge
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState, task_prompt_knowledge
@@ -76,7 +76,7 @@ class _RecordingChooser:
     def choose(self, req) -> FromHarnessToBrainToolChooseOnceResp:
         self.requests.append(req)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]),
+            action=Action(key="up"),
             calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 

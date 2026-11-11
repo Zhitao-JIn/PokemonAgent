@@ -1,7 +1,7 @@
 """每种账的正文（`content`）读回来的类型化形状——`render.py` 的镜像，字段名以渲染函数为准。
 
 落盘时标量一律是字符串（`"15"` / `"true"`），这里按真实类型声明，读回时由 pydantic 宽松转换；
-本来就是结构化数据的（`facts` / `sequence` / `tasks` / `ram` …）直接是对象。
+本来就是结构化数据的（`facts` / `key` / `tasks` / `ram` …）直接是对象。
 除调用账（正文由 brain / world 各自拼，键随链路变）外，一律 `extra="forbid"`：
 渲染层多出或改名一个键，读侧当场报错，而不是静默漏读
 （`tests/direct/trace/test_trace_parse.py` 逐种账做"渲染 → 解析"回环）。
@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from pokemon_agent.world import (
     Facts,
@@ -128,15 +128,6 @@ class SenseFrameContent(_Content):
     ram: RamReadout | None = None
 
 
-class Segment(BaseModel):
-    """动作链的一段（`Action.segments()` 的 `model_dump()`）。"""
-
-    model_config = ConfigDict(extra="allow")
-
-    name: str
-    times: int = 1
-
-
 class ScriptCallContent(BaseModel):
     """脚本调用（`ScriptCall.model_dump()`）。"""
 
@@ -145,25 +136,39 @@ class ScriptCallContent(BaseModel):
 
 
 class ChooseVerdictContent(_Content):
-    sequence: list[Segment]
+    key: str | None = Field(default=None, min_length=1)
     script: ScriptCallContent | None = None
     human_note: str = ""
 
+    @model_validator(mode="after")
+    def _one_action_shape(self) -> ChooseVerdictContent:
+        """Require exactly one key or script action."""
+        if (self.key is not None) == (self.script is not None):
+            raise ValueError("choose_verdict must contain exactly one of key or script")
+        return self
+
 
 class ActCallContent(_Content):
-    """`act_call` 的正文——key / script 两形（P5）：
+    """`act_call` 的正文——key / script 两形：
 
-    key 形只有 `sequence`；script 形使用 `script`/`args`/`ok`/`code`，可带
+    key 形只有 `key`；script 形使用 `script`/`args`/`ok`/`code`，可带
     `data` 与 `observations`。两形恰好一个非空，由解析器按字段区分。
     """
 
-    sequence: list[Segment] = Field(default_factory=list)
+    key: str | None = Field(default=None, min_length=1)
     script: str | None = None
     args: dict[str, str | int] = Field(default_factory=dict)
     ok: str | None = None
     code: str | None = None
     data: dict[str, Any] | None = None
     observations: list[StepObservation] | None = None
+
+    @model_validator(mode="after")
+    def _one_action_shape(self) -> ActCallContent:
+        """Require exactly one key or script action."""
+        if (self.key is not None) == (self.script is not None):
+            raise ValueError("act_call must contain exactly one of key or script")
+        return self
 
 
 class CheckStallContent(_Content):
@@ -312,7 +317,6 @@ __all__ = [
     "ActCallContent",
     "RunEndContent",
     "RunStartContent",
-    "Segment",
     "SenseFrameContent",
     "SettleGoalContent",
     "SummaryParseErrorContent",

@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
-
 from evals.common.node_prelabel_choose import choose_c2_rule_hit, choose_rule_hit
 from evals.common.node_prelabel_judge import detect_judge_rules
 from evals.common.node_prelabel_judge_rules import judge_needs_human
@@ -12,7 +10,6 @@ from evals.common.node_trace import (
     NodeCallPair,
     RunTrace,
     ScriptAction,
-    SequenceAction,
     TraceContent,
     TraceEvent,
     TraceMeta,
@@ -33,7 +30,7 @@ def _event(
     source: str = "task.review_and_judge",
     script: str | None = None,
     args: dict[str, object] | None = None,
-    sequence: Sequence[SequenceAction] = (),
+    key: str | None = None,
     code: str | None = None,
     data: dict[str, object] | None = None,
     decision: str | None = None,
@@ -60,7 +57,7 @@ def _event(
         content=TraceContent(
             prompt=prompt or None,
             script=ScriptAction(name=script, args=args or {}) if script else None,
-            sequence=list(sequence),
+            key=key,
             code=code,
             data=data,
             decision=decision,
@@ -79,7 +76,7 @@ def _pair(
     layer: str = "task",
     script: str | None = "walk_to",
     args: dict[str, object] | None = None,
-    sequence: Sequence[SequenceAction] = (),
+    key: str | None = None,
     decision: str | None = None,
     prompt: str = "",
     stall_count: int | None = None,
@@ -101,7 +98,7 @@ def _pair(
         source=f"{layer}.review_and_judge",
         script=script,
         args=args,
-        sequence=sequence,
+        key=key,
         decision=decision,
     )
     stall = (
@@ -158,9 +155,8 @@ def test_choose_rules_c1_c3_and_c4_have_mechanical_hit_and_miss() -> None:
     changed = {**unchanged, ("task-1", 2): _state(2, ram_value=2)}
     assert "C3" not in choose_rule_hit(repeated, previous, {}, changed)
 
-    keys = [SequenceAction(name="a", times=1, args={})]
     repeated_keys = [
-        _pair(step, script=None, sequence=keys, stall_key="same-object") for step in range(3)
+        _pair(step, script=None, key="a", stall_key="same-object") for step in range(3)
     ]
     pairs = {("task-1", step): item for step, item in enumerate(repeated_keys)}
     key_states = {("task-1", step): _state(step) for step in range(3)}

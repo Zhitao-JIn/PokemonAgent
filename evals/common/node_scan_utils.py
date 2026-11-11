@@ -60,7 +60,7 @@ def _scene(events: list[TraceEvent], call: TraceEvent) -> str:
 
 
 def _script(event: TraceEvent | None) -> tuple[str, dict[str, object]] | None:
-    """Normalize a script or keyboard sequence from a choose verdict or act result."""
+    """Normalize a script or keyboard key from a choose verdict or act result."""
     if event is None:
         return None
     value = event.content.script
@@ -68,16 +68,8 @@ def _script(event: TraceEvent | None) -> tuple[str, dict[str, object]] | None:
         return value.name, value.args
     if isinstance(value, str):
         return value, event.content.args
-    if event.content.sequence:
-        actions = [item.model_dump(mode="json") for item in event.content.sequence]
-        try:
-            single_press = len(actions) == 1 and int(event.content.sequence[0].times) == 1
-        except (TypeError, ValueError):
-            single_press = False
-        if single_press:
-            action = event.content.sequence[0]
-            return action.name, action.args
-        return "sequence", {"actions": actions}
+    if event.content.key:
+        return "sequence", {"key": event.content.key}
     return None
 
 
@@ -128,13 +120,8 @@ def _bare(pair: NodeCallPair | None) -> str | None:
     """Return one unbatched keyboard key from the choose verdict."""
     if pair is None or pair.verdict is None or pair.verdict.content.script is not None:
         return None
-    sequence = pair.verdict.content.sequence
-    if len(sequence) != 1 or sequence[0].name not in BARE_KEYS or sequence[0].args:
-        return None
-    try:
-        return sequence[0].name if int(sequence[0].times) == 1 else None
-    except (TypeError, ValueError):
-        return None
+    key = pair.verdict.content.key
+    return key if key in BARE_KEYS else None
 
 
 def _make_candidate(

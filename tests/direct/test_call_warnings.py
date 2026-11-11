@@ -1,9 +1,9 @@
 """Tool 层图片裁剪与调用过程 warning 的外部行为。"""
 
 from _doubles.llm import ScriptedJudge, ScriptedLLM, text_reply, vision_reply
-from _harness_fixtures.app_config import ACTION_LIMITS, call_policy
+from _harness_fixtures.app_config import call_policy
 
-from pokemon_agent.brain import Action, ActionSegment, Brain, Goal
+from pokemon_agent.brain import Action, Brain, Goal
 from pokemon_agent.brain.errors import EmptyCompletion
 from pokemon_agent.brain.interface import ChooseResult
 from pokemon_agent.brain.interface import ModelCall as BrainModelCall
@@ -187,10 +187,13 @@ def test_retry_after_empty_completion_marks_thinking_forced_off() -> None:
     assert response.calls[1].payload["warn_request_timeout_clamped"] == "12.0"
 
 
-class _InteractBrain:
+class _SingleKeyBrain:
+    def __init__(self, action: Action) -> None:
+        self.action = action
+
     def choose(self, **_kwargs: object) -> ChooseResult:
         return ChooseResult(
-            action=Action(sequence=[ActionSegment(name="a", times=3)]),
+            action=self.action,
             calls=[
                 BrainModelCall(
                     payload={
@@ -205,11 +208,13 @@ class _InteractBrain:
         )
 
 
-def test_interact_times_clamp_is_written_on_the_final_call() -> None:
+def test_chooser_returns_the_brain_key_without_normalization_warning() -> None:
+    action = Action(key="a")
+    brain = _SingleKeyBrain(action)
+
     response = Chooser(
-        _InteractBrain(),
+        brain,
         policy=_capped_policy(),
-        action_limits=ACTION_LIMITS,
         prompt_gateway=PromptGateway(None),
     ).choose(
         FromHarnessToBrainToolChooseOnceReq(
@@ -221,5 +226,7 @@ def test_interact_times_clamp_is_written_on_the_final_call() -> None:
         )
     )
 
-    assert response.action.sequence[0].times == 1
-    assert response.calls[-1].payload["warn_interact_times_clamped"] == "3"
+    assert response.action == action
+    assert all(
+        not any(name.startswith("warn_") for name in call.payload) for call in response.calls
+    )

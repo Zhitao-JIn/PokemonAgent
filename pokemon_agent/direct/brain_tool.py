@@ -6,9 +6,7 @@
 
 1. **渲染**：把信封里的世界对象变成 brain 认得的文本
    （观测 → `before`/`after`、记忆 → `history`、动作空间 → prompt 里的按键说明）。
-2. **规范化的世界语义**：`a` 只按一次、多段链中间只能方向键——这些是
-   **这个世界**对动作的要求（换一个世界就不成立），不是大脑的规则。
-   `INTERACT_KEY` 因此定义在这一层。
+2. **动作翻译**：把 harness 的请求转换为 brain 所需的裸字段，并原样返回 brain 产出的动作。
 3. **盖章坐标**：`episode_id`/`step` 由 harness 给、在这里装进 `ActMemory`
    ——大脑不知道自己在哪一局、第几步；账上也不替它记尝试序号——"第几次"由账在链上的
    位置回答（0914 跟进删 `attempt`）。
@@ -57,8 +55,6 @@ from pydantic import BaseModel
 
 from pokemon_agent.backoff import backoff_seconds
 from pokemon_agent.brain import (
-    Action,
-    ActionSegment,
     BrainPort,
     EpisodeSummary,
     RunSummary,
@@ -68,7 +64,6 @@ from pokemon_agent.brain import (
 from pokemon_agent.brain.errors import (
     AttemptFailed,
     EmptyCompletion,
-    ParseFailure,
     ProviderRejected,
     ToolTimeout,
 )
@@ -120,10 +115,8 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
     TaskMemory,
 )
-from pokemon_agent.settings import ActionLimitsConfig, ModelsConfig, RetryConfig
+from pokemon_agent.settings import ModelsConfig, RetryConfig
 from pokemon_agent.world import (
-    DIRECTION_KEYS,
-    INTERACT_KEY,
     TERRAIN_MEANING,
     ActionEntry,
     FrameObservation,
@@ -397,20 +390,18 @@ class Chooser:
         brain: BrainPort,
         *,
         policy: CallPolicy,
-        action_limits: ActionLimitsConfig,
         deadline: Deadline | None = None,
         prompt_gateway: PromptGateway,
     ) -> None:
         self._brain = brain
         self._prompt_gateway = prompt_gateway
         self._policy = policy
-        self._limits = action_limits
         self._deadline = deadline
 
     def choose(
         self, req: FromHarnessToBrainToolChooseOnceReq
     ) -> FromHarnessToBrainToolChooseOnceResp:
-        """渲染决策并执行解析或传输重试；返回规范化动作及全部调用账。"""
+        """渲染决策并执行解析或传输重试；返回动作及全部调用账。"""
         params = decide_prompt_params(req)
         rendered_prompt = render_and_stamp(self._prompt_gateway, "decide_action", params, [])
         current_prompt = rendered_prompt
@@ -445,71 +436,10 @@ class Chooser:
             deadline=self._deadline,
             rendered_prompt=lambda: current_prompt,
         )
-        action, interact_times = self._normalize(result.action)
-        if interact_times is not None:
-            assert calls, "normalized interaction must have a model-call ledger"
-            calls[-1].payload["warn_interact_times_clamped"] = str(interact_times)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=action,
+            action=result.action,
             calls=calls,
         )
-
-    def _normalize(self, action: Action) -> tuple[Action, int | None]:
-        """施加**这个世界的**动作语义规则，返回规范化动作与被改写的 `a` 次数。
-
-        三条规则（都是从 brain 搬来的——它们是世界知识，不是决策知识）：
-
-        1. **`a` 只按一次**：链内按键只做纯 RAM 观测，而对话文字只有视觉模型
-           读得出来——连按三次推完整段对话，那几句一帧都没被看到，最后一次还会
-           把对话框关掉，判定器看到一个没有对话框的画面，**一局本该成功的
-           episode 被静默记成失败**。`a` 的收益全在中间帧上，连按对它从来没有意义。
-        2. **多段链的中间只能是方向键**：中间帧看不到，所以链体里只放"闭眼也不
-           丢信息"的移动键。
-        3. **链尾允许一个 `a`**：链尾那一帧本来就会被感知，`a` 打开的对话框正好
-           出现在这一帧，证据没有丢。所以"走过去再按一下"能一次决策做完。
-
-        上限（`action_limits.max_segments` / `max_times`）也在这里校验——
-        prompt 渲染与这里的校验读同一份配置，不会自相矛盾。
-
-        **被改写的次数随返回值交给 `choose()`，由最后一条调用账记录**；动作本身仍
-        按原规则规范化。
-
-        **校验失败抛 `ParseFailure`**（本层的内部信号）：它跟"模型幻觉了按键"
-        是同一类东西（外部输入不合法），所以由同一个重试循环接住再问一次。
-
-        脚本调用原样放行：参数的语义校验归 world 的执行器。
-        """
-        if action.script is not None:
-            return action, None
-        segments: list[ActionSegment] = []
-        interact_times: int | None = None
-        for index, segment in enumerate(action.sequence, start=1):
-            name, times = segment.name, segment.times
-
-            if times > self._limits.max_times:
-                raise _illegal(f"segment {index}: times {times} > {self._limits.max_times}")
-
-            if name == INTERACT_KEY and times != 1:
-                if interact_times is None:
-                    interact_times = times
-                times = 1
-
-            segments.append(ActionSegment(name=name, times=times))
-
-        if len(segments) > self._limits.max_segments:
-            raise _illegal(f"{len(segments)} segments > {self._limits.max_segments}")
-
-        if len(segments) > 1:
-            body_bad = [s.name for s in segments[:-1] if s.name not in DIRECTION_KEYS]
-            tail = segments[-1].name
-            tail_bad = tail not in DIRECTION_KEYS and tail != INTERACT_KEY
-            if body_bad or tail_bad:
-                raise _illegal(
-                    "multi-step sequence may contain only directional keys, "
-                    f"plus at most one trailing {INTERACT_KEY!r}"
-                )
-
-        return Action(sequence=segments), interact_times
 
 
 def _signature(entry: ActionEntry) -> ScriptSignature:
@@ -968,7 +898,6 @@ class BrainTool:
         layer: BrainLayer | None = None,
         models: ModelsConfig,
         retry: RetryConfig,
-        action_limits: ActionLimitsConfig,
         image_cap: int,
         prompt_registry: str | None = None,
         image_dump_dir: str | None = None,
@@ -986,8 +915,8 @@ class BrainTool:
         型号、温度、输出上限、超时、思考开关全部取自 `models`；重试预算与退避取自 `retry`；
         `prompt_registry` 为 None 时用随包空表，相对路径按仓库根解析；网关由九个能力对象共享。
         各链路的单请求时限统一取自对应的 `models.<link>.timeout_s`；
-        `action_limits` 同时约束决策 prompt 与动作校验。没配的链路被调用时，`Brain` 方法入口的
-        assert 当场拦下；容器造出来就是终态，中途改选型没有语义。
+        没配的链路被调用时，`Brain` 方法入口的 assert 当场拦下；容器造出来就是终态，
+        中途改选型没有语义。
 
         **签名收配置段而不是 `BrainLlmConfig`**：`build.py` 对 brain **零 import**，
         `BrainLlmConfig` 在本方法内部构造，"协议归属、实现归属、接线归属"三者对齐。
@@ -1086,7 +1015,6 @@ class BrainTool:
             chooser=Chooser(
                 nodes.brain("choose", "text"),
                 policy=policy("choose", "text", models.text.timeout_s),
-                action_limits=action_limits,
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),
@@ -1284,11 +1212,6 @@ def _adopt(call: object) -> ModelCall:
         error_kind=call.error_kind,
         error=call.error,
     )
-
-
-def _illegal(why: str) -> Exception:
-    """构造一次"世界语义校验失败"——走 `ParseFailure` 家族，可被重试。"""
-    return ParseFailure("", why)
 
 
 def _retry_prompt(

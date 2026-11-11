@@ -98,7 +98,7 @@ def test_frozen_pilot_sets_load_and_run_through_both_runners_with_a_stub() -> No
     judge = load_judge_cases(JUDGE_DIR / VERSION)
 
     def choose_stub(case: NodeCase, model: str, thinking: bool) -> NodeModelOutput:
-        return NodeModelOutput.model_validate({"action": {"sequence": [{"name": "b"}]}})
+        return NodeModelOutput.model_validate({"action": {"key": "b"}})
 
     def judge_stub(case: NodeCase, model: str, thinking: bool) -> NodeModelOutput:
         return NodeModelOutput(decision="continue")

@@ -57,7 +57,6 @@ from typing import TYPE_CHECKING
 
 from .interface import (
     Action,
-    ActionSegment,
     BrainLlmConfig,
     CatalogEntry,
     ChooseResult,
@@ -85,7 +84,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "Action",
-    "ActionSegment",
     "Brain",
     "BrainLlmConfig",
     "CatalogEntry",

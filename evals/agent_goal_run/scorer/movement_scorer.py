@@ -26,7 +26,7 @@ def measure_movement(stream: RunStream, sample: EvalSample) -> Measurement:
     for pair in action_observations(stream):
         call = pair.event.content
         assert isinstance(call, ActCallContent)
-        if call.script or sum(segment.times for segment in call.sequence) != 1:
+        if call.script:
             return Measurement(
                 unit="tiles",
                 explanation="Opaque script or multi-press internal path",

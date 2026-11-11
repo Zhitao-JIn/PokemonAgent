@@ -10,7 +10,7 @@ from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
-from pokemon_agent.brain import Action, ActionSegment, Goal, ScriptCall
+from pokemon_agent.brain import Action, Goal, ScriptCall
 from pokemon_agent.direct.brain_tool import Reflector
 from pokemon_agent.harness.task.perceive.close_step import close_step
 from pokemon_agent.harness.task.perceive.sense import sense
@@ -143,7 +143,7 @@ def test_script_call_carries_observations_and_outcome_into_memory() -> None:
 
 def test_key_action_memory_has_no_script_outcome_or_observations() -> None:
     memory, trace = _Memory(), _Trace()
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
 
     payload = _store(state, memory, trace)
 
@@ -152,7 +152,7 @@ def test_key_action_memory_has_no_script_outcome_or_observations() -> None:
 
 def test_stored_act_memory_keeps_identity_and_frame_values_from_the_reflect_request() -> None:
     memory, trace = _Memory(), _Trace()
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
     runtime = _runtime(memory, trace)
     runtime.frame_before = (state.episode_id, 0, "before-frame")
     runtime.frame_after = (state.episode_id, 1, "after-frame")
@@ -172,7 +172,7 @@ def test_stored_act_memory_keeps_identity_and_frame_values_from_the_reflect_requ
 
 def test_memory_without_observations_or_outcome_is_rejected() -> None:
     memory, trace = _Memory(), _Trace()
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
     payload = _store(state, memory, trace)
     payload.pop("observations")
     payload.pop("outcome")
@@ -212,7 +212,7 @@ class _SensingGame:
 @pytest.mark.parametrize("present", [True, False])
 def test_sense_and_close_keep_ram_with_its_observation(present: bool) -> None:
     trace = _Trace()
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
     state.action = None
     state.task_ctx = state.task_ctx.model_copy(update={"ram": _ram(9999)})
     expected = _ram(3000) if present else None
@@ -232,7 +232,7 @@ def test_sense_and_close_keep_ram_with_its_observation(present: bool) -> None:
 
 def test_memory_uses_state_ram_without_reading_trace() -> None:
     memory, trace = _Memory(), _Trace()
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
     before = state.task_ctx.observation
     before.facts.facing = "north"
     before.facts.landmarks = [Facts.Landmark(kind="人", map_id=12, x=13, y=7)]
@@ -260,7 +260,7 @@ def test_missing_ram_stays_empty_in_the_corresponding_snapshot(
     before_ram: RamReadout | None, after_ram: RamReadout | None
 ) -> None:
     memory, trace = _Memory(), _Trace()
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
     state.task_ctx = state.task_ctx.model_copy(update={"ram": before_ram})
     state.after_ram = after_ram
 
@@ -276,18 +276,18 @@ def test_consecutive_steps_keep_ram_aligned_when_a_later_readout_is_missing() ->
     game = _SensingGame(_ram(3000))
     deps.game = game
     runtime = Runtime(context=deps)
-    state = _state(Action(sequence=[ActionSegment(name="up")]), None)
+    state = _state(Action(key="up"), None)
     state.action = None
 
     state = state.model_copy(update=sense(state, runtime))
     state = state.model_copy(update=close_step(state, runtime))
-    state.action = Action(sequence=[ActionSegment(name="up")])
+    state.action = Action(key="up")
     state.step = 1
     game.ram = _ram(2800)
     state = state.model_copy(update=sense(state, runtime))
     store_step_episode_memory(state, runtime)
     state = state.model_copy(update=close_step(state, runtime))
-    state.action = Action(sequence=[ActionSegment(name="up")])
+    state.action = Action(key="up")
     state.step = 2
     game.ram = None
     state = state.model_copy(update=sense(state, runtime))

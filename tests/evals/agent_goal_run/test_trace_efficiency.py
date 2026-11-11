@@ -68,11 +68,10 @@ def test_script_movement_is_missing_instead_of_estimated_from_endpoints():
     assert "script" in result.explanation
 
 
-def test_multi_press_and_missing_after_frame_do_not_hide_unobserved_movement():
-    for events in ((frame(), action(times=3), frame(4)), (frame(), action())):
-        result = measure_movement(example_stream(*events), example_sample())
+def test_missing_after_frame_does_not_hide_unobserved_movement():
+    result = measure_movement(example_stream(frame(), action()), example_sample())
 
-        assert result.value is None
+    assert result.value is None
 
 
 def test_repeated_no_effect_actions_count_only_repeats_after_the_first_failure():

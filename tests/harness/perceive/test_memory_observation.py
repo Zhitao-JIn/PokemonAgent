@@ -7,7 +7,7 @@ from _harness_fixtures.harness import build_fake
 from _harness_fixtures.world import _Game
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.direct.trace import parse
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.perceive.retrieve_knowledge_semantic_memory import (
@@ -212,7 +212,7 @@ def test_frame_observation_is_written_as_memory_with_retrieval_fields_filtered(
     req = FromHarnessToBrainToolReflectReq(
         before=obs,
         after=obs,
-        action=Action(sequence=[ActionSegment(name="a")]),
+        action=Action(key="a"),
         episode_id="r1-ep1",
         step=1,
         run_id="r1",

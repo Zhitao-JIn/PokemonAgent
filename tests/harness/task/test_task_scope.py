@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from _harness_fixtures.app_config import app_config
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness.task.plan_task import plan_task
@@ -33,7 +33,7 @@ class _Chooser:
     ) -> FromHarnessToBrainToolChooseOnceResp:
         self.requests.append(req)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]),
+            action=Action(key="up"),
             calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 

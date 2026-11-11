@@ -44,7 +44,6 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
         layer="task",
         models=app.models,
         retry=app.retry,
-        action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     ).chooser
     trace = TraceTool.build(run_id="r1", trace_root=tmp_path)

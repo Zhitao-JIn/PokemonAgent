@@ -28,18 +28,18 @@ content  这笔账的正文（可 JSON 化的对象；`store` 负责序列化成
 同一份 content** 的，同样受这一条约束。核对侧由
 `tests/integration/test_harness_integrity.py` 一份扁平名单统一执行。
 
-**例外是"本身就是结构化数据"的那几处**（`facts` / `sequence` / `verdicts` /
+**例外是"本身就是结构化数据"的那几处**（`facts` / `key` / `verdicts` /
 `refs` / `names` / `dropped` / `goals` / `success_criteria` / `pushed_goals` /
 三本写账的正文）：它们**直接放对象/数组、不再自己 `json.dumps` 一次**——封套
 改造之后 `content` 本身就是 JSON，里面再嵌一个"装着 JSON 的字符串"是双重编码，
 读的人得多解一层。核对侧由 `node_io._check_structured_content` 与
-`_check_read_accounts` 守着（`facts` 得是对象、两条 `sequence` 得是数组、
+`_check_read_accounts` 守着（`facts` 得是对象、按键正文的 `key` 得是字符串、
 六条读口的 `refs` 得是字符串数组）。
 
 **还有一条 0914 跟进的总规矩：同笔账之内能从兄弟字段推出来的不写**——
 `goal_count`（= len(goals)）、`success_rate`（= succeeded/total）、
 `count`（= len(refs/names)）、`dropped_count`、`pushed_count`、
-`segment_count`/`press_count`（= sequence 的长度与次数和）、`sense_frame` 顶层的
+`sense_frame` 顶层的
 `scene`/`overlay`（= facts 里的同名字段）、`episode_error` 的恒定
 `success`/`steps`，全都因此退场；能推的那一维随兄弟字段一起**改成数组**，
 让"数出来"变成可靠操作而不是分词。
@@ -462,30 +462,16 @@ def sense_frame(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.VIEW, TraceKind.SENSE_FRAME, content)
 
 
-def action_sequence(action: Action) -> list[dict[str, Any]]:
-    """动作在正文里的形状：**只有结构化的 `sequence`**（`choose_verdict` 与 `act_call`
-    的 key 形共用这一个函数——两者的关系是 **1:N**，`choose_verdict` 一次决策一条、
-    记整条链；`act_call` key 形每按一个键一条、记那一个键，形状一致才比对得上）。
-
-    **结构化的 `sequence` 必须记，不能只记 `describe()` 那行渲染文本**：
-    "链平均多长、多少步用到了链"这类聚合要按段/按次统计，去解析渲染文本就得
-    反向分词，而分词一旦和措辞漂移，统计会**静默地**错。（0923 189 起段级 rationale
-    `sequence` 一起记（`model_dump()` 带它）：它没有第二个落点——`choose_verdict` 的
-    已随 JEV 不产出而删除；无记忆基线组不写记忆。）
-
-    **`action` / `segment_count` / `press_count` 不进正文**（0914 跟进）：三个
-    都能从 `sequence` 推出来（`describe()` 是它的渲染文本、两个计数是它的
-    长度与次数和）——key 形那条上后两个还恒等于 1。
-    """
-    return [segment.model_dump() for segment in action.segments()]
+def action_key(action: Action) -> str:
+    """返回按键动作的 trace 正文值。"""
+    assert action.key is not None, "key trace content requires a key action"
+    return action.key
 
 
 def choose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """把这一步选出的动作拼成事件（`LLM_OUTCOME`）。
 
-    **链原文在这里，一次决策一份**：`sequence` 记的就是整条链（每段自带
-    链的段），这条事件占用的 step 区间由后面 N 条 `PRESS_KEY` 的 step 号
-    标出——将来"按链读"要分组时，join 键是 `(episode_id, step)`。
+    按键动作在正文里写成一个 `key` 字符串；脚本动作保留 `script` 对象。
 
     **正文里没有顶层 `rationale`**（v3 起；0923 189 起段级也没有了）。
 
@@ -502,10 +488,11 @@ def choose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     前置条件：req.action 非 None。
     """
     action: Action = req.action
-    content: dict[str, Any] = {
-        "sequence": action_sequence(action),
-    }
-    if action.script is not None:
+    content: dict[str, Any] = {}
+    if action.key is not None:
+        content["key"] = action_key(action)
+    else:
+        assert action.script is not None, "choose_verdict requires a key or script action"
         content["script"] = action.script.model_dump()
     if req.human_note:
         content["human_note"] = req.human_note
@@ -515,13 +502,11 @@ def choose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 def act_call(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """把这一次动作执行拼成事件——**content 按 key / script 两形**（P5，341→342）。
 
-    - **key 形**（原 `press_key` 原样随迁）：`{sequence:[{name,times}]}`，每按一个键
-      记一条、记那一个键（单段、`times=1`）；
+    - **key 形**：`{key}`，每按一个键记一条；
     - **script 形**：`{script, args, ok, code, data?, observations?}`
       脚本终态报告的业务字段与逐键 observations 进正文。
 
-    和 `choose_verdict` 共用 `action_sequence`，但关系是 1:N：`choose_verdict` 落在
-    链首那一步、记整条链；这里每执行一个动作记一条。
+    按键正文与 `choose_verdict` 使用相同的 `key` 字段。
 
     **key 形不记"结果"。** 按完之后世界变成什么样，答案是下一条 `OBSERVE` 事件里
     那份完整观测。script 形自带终态报告（`ok`/`code` 就是结果——脚本一次调用占
@@ -546,7 +531,7 @@ def act_call(req: FromHarnessToTraceToolAppendReq) -> Rendered:
             content["observations"] = data["observations"]
         return Rendered(EventType.ACT, TraceKind.ACT_CALL, content)
     assert action is not None, "act_call 账要带动作（键形 action 或脚本 report）"
-    return Rendered(EventType.ACT, TraceKind.ACT_CALL, {"sequence": action_sequence(action)})
+    return Rendered(EventType.ACT, TraceKind.ACT_CALL, {"key": action_key(action)})
 
 
 # ---- 记忆写：四本账**一个形状**（content 就是记录正文）----

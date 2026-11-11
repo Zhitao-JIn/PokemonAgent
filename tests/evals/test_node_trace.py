@@ -57,7 +57,7 @@ def _write_synthetic_run(run: Path) -> None:
             "choose_verdict",
             3.0,
             "plan_task",
-            {"sequence": [{"name": "a", "times": 1}]},
+            {"key": "a"},
         ),
         ("c-act.json", 4, "act_call", 3.0, "act", {"script": "talk", "code": "ok"}),
         (
@@ -103,6 +103,7 @@ def test_node_calls_pair_with_verdicts_and_action_results(tmp_path: Path) -> Non
     assert paired.choose_missing_acts == 0
     assert paired.judge_missing_verdicts == 0
     assert paired.choose_calls[0].verdict.seq == 3
+    assert paired.choose_calls[0].verdict.content.key == "a"
     assert paired.choose_calls[0].act_events[0].seq == 4
     assert paired.judge_calls[0].layer == "task"
     assert paired.judge_calls[0].verdict.content.decision == "continue"

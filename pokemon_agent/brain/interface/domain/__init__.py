@@ -7,7 +7,7 @@ pydantic），可以放心立即加载。
 
 from __future__ import annotations
 
-from .action import Action, ActionSegment
+from .action import Action
 from .decomposition import Decomposition
 from .episode_summary import EpisodeSummary
 from .goal import Goal
@@ -27,7 +27,6 @@ from .script_call import ScriptArg, ScriptCall, ScriptSignature
 
 __all__ = [
     "Action",
-    "ActionSegment",
     "ChooseResult",
     "CatalogEntry",
     "DecomposeResult",

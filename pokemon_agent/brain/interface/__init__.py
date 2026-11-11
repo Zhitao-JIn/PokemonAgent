@@ -33,7 +33,6 @@ from typing import TYPE_CHECKING
 
 from .domain import (
     Action,
-    ActionSegment,
     CatalogEntry,
     ChooseResult,
     DecomposeResult,
@@ -61,7 +60,6 @@ if TYPE_CHECKING:
 
 __all__ = [
     "Action",
-    "ActionSegment",
     "BrainLlmConfig",
     "CatalogEntry",
     "BrainPort",

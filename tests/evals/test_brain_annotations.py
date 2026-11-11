@@ -94,19 +94,15 @@ def test_planning_review_respects_the_visible_goal_identity() -> None:
     )
 
 
-def test_repeated_keys_cannot_exploit_a_single_step_gold_label() -> None:
+def test_single_key_matches_when_frozen_repeat_limits_are_present() -> None:
     from evals.brain_choose.compare import matches
     from evals.dataset.brain_choose.schemas import ActionMatcher
     from pokemon_agent.brain.interface import Action
 
-    one = Action.model_validate({"sequence": [{"name": "a", "times": 1}]})
-    repeated = Action.model_validate(
-        {"sequence": [{"name": "a", "times": 1}, {"name": "a", "times": 1}]}
-    )
+    action = Action(key="a")
     label = [ActionMatcher(key="a", max_times=1, max_total_times=1)]
 
-    assert matches(one, label)
-    assert not matches(repeated, label)
+    assert matches(action, label)
 
 
 @pytest.mark.skip(reason="D33: 冻结旧格式数据，待新框架重新生成后取消跳过")

@@ -135,7 +135,6 @@ def build_real(
             models=app.models,
             prompt_registry=app.prompt.registry,
             retry=app.retry,
-            action_limits=app.action_limits,
             image_cap=app.memory.scope_image_cap,
             image_dump_dir=app.debug.image_dump_dir,
             deadline=deadline,

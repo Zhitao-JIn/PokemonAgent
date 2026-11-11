@@ -12,7 +12,7 @@ from _harness_fixtures.prompt_text import index_text
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
-from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness.task.plan_task import plan_task
@@ -82,7 +82,7 @@ class Chooser:
     ) -> FromHarnessToBrainToolChooseOnceResp:
         self.requests.append(req)
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]),
+            action=Action(key="up"),
             calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 

@@ -24,7 +24,6 @@ def single_link_brain(
         links=(link,),
         models=app.models.model_copy(update={link: chosen}),
         retry=app.retry,
-        action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     )
 

@@ -72,7 +72,7 @@ def test_choose_runner_loads_calls_scores_and_summarizes_repeats(tmp_path: Path)
                 error_type="ParseFailure", error="invalid response", parse_failure=True
             )
         return NodeModelOutput.model_validate(
-            {"action": {"script": {"name": "walk_to", "args": {"x": 3, "y": 4}}, "sequence": []}}
+            {"action": {"script": {"name": "walk_to", "args": {"x": 3, "y": 4}}}}
         )
 
     cases = load_choose_cases(dataset)

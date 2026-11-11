@@ -124,9 +124,9 @@ class ScriptedBrain:
         elif self.phase == 4 and "advance_dialog" in available:
             action = self._script("advance_dialog", {"max_presses": 1})
         elif self.phase == 4 and "a" in keys:
-            from pokemon_agent.brain import Action, ActionSegment
+            from pokemon_agent.brain import Action
 
-            action = Action(sequence=[ActionSegment(name="a")])
+            action = Action(key="a")
         elif self.phase == 4:
             raise RuntimeError(
                 f"no oracle route action available while crossing Route 1: {sorted(available)}"
@@ -439,9 +439,7 @@ def run() -> dict[str, Any]:
         task = TaskRuntime(
             config=app,
             game=game,
-            chooser=Chooser(
-                brain, policy=policy, action_limits=app.action_limits, prompt_gateway=gateway
-            ),
+            chooser=Chooser(brain, policy=policy, prompt_gateway=gateway),
             judger=Judger(brain, policy=policy, prompt_gateway=gateway),
             memory=memory,
             reflector=Reflector(),

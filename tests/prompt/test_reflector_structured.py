@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from pokemon_agent.brain import Action, ActionSegment, Brain, BrainPort
+from pokemon_agent.brain import Action, Brain, BrainPort
 from pokemon_agent.direct.brain_tool import Reflector
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolReflectReq
 from pokemon_agent.schemas.memory import SNAPSHOT_BLIND, ActMemory
@@ -22,7 +22,7 @@ def test_reflector_preserves_the_full_record_without_a_brain(path: Path) -> None
     req = FromHarnessToBrainToolReflectReq(
         before=observation,
         after=after,
-        action=Action(sequence=[ActionSegment(name="up")]),
+        action=Action(key="up"),
         episode_id="ep",
         step=7,
         run_id="run",

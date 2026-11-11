@@ -38,7 +38,7 @@ from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.settings import AppConfig
 
-from .app_config import ACTION_LIMITS, DEFAULT_APP_CONFIG, call_policy
+from .app_config import DEFAULT_APP_CONFIG, call_policy
 from .brain import _Brain
 from .memory import SelectorDouble, _Memory
 from .world import _Game
@@ -139,9 +139,7 @@ def assemble_runtime(
     task_rt = TaskRuntime(
         config=config,
         game=game,
-        chooser=Chooser(
-            brain, policy=call_policy(), action_limits=ACTION_LIMITS, prompt_gateway=prompt_gateway
-        ),
+        chooser=Chooser(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         judger=Judger(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         memory=memory,
         reflector=Reflector(),

@@ -9,16 +9,16 @@ from __future__ import annotations
 from _doubles.brain_choose import KEYS, PROMPT, SCRIPTS
 from _doubles.llm import ScriptedLLM, text_reply
 
-from pokemon_agent.brain import Action, ActionSegment, Brain, ScriptCall
+from pokemon_agent.brain import Action, Brain, ScriptCall
 
 
-def test_a_key_name_becomes_a_single_segment_with_times_one() -> None:
+def test_a_key_name_becomes_a_single_key_action() -> None:
     provider = ScriptedLLM(text_reply('{"action": "up"}'))
     brain = Brain(decide_llm=provider)
 
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert result.action == Action(sequence=[ActionSegment(name="up", times=1)])
+    assert result.action == Action(key="up")
     assert result.action.script is None
 
 
@@ -28,7 +28,7 @@ def test_a_json_fence_around_the_answer_is_tolerated() -> None:
 
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert result.action == Action(sequence=[ActionSegment(name="up", times=1)])
+    assert result.action == Action(key="up")
 
 
 def test_text_around_the_json_object_is_ignored() -> None:
@@ -37,7 +37,7 @@ def test_text_around_the_json_object_is_ignored() -> None:
 
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert result.action == Action(sequence=[ActionSegment(name="a", times=1)])
+    assert result.action == Action(key="a")
 
 
 def test_a_script_call_reads_args_from_the_nested_object() -> None:
@@ -47,7 +47,7 @@ def test_a_script_call_reads_args_from_the_nested_object() -> None:
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
     assert result.action.script == ScriptCall(name="walk_to", args={"x": 5, "y": 2})
-    assert result.action.sequence == []
+    assert result.action.key is None
 
 
 def test_a_script_call_also_reads_args_flattened_at_the_top_level() -> None:
@@ -57,7 +57,7 @@ def test_a_script_call_also_reads_args_flattened_at_the_top_level() -> None:
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
     assert result.action.script == ScriptCall(name="walk_to", args={"x": 5, "y": 2})
-    assert result.action.sequence == []
+    assert result.action.key is None
 
 
 def test_integer_arguments_accept_digit_strings() -> None:
@@ -94,4 +94,4 @@ def test_surrounding_whitespace_in_the_action_name_is_stripped() -> None:
 
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert result.action == Action(sequence=[ActionSegment(name="up", times=1)])
+    assert result.action == Action(key="up")

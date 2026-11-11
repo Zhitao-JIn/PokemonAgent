@@ -10,7 +10,9 @@ from __future__ import annotations
 
 import json
 
+import pytest
 from _fake_run import run_fake
+from pydantic import ValidationError
 
 from pokemon_agent.direct.trace import CONTENT_MODELS, TraceTool, parse
 from pokemon_agent.direct.trace.content import (
@@ -119,3 +121,19 @@ def test_a_sense_frame_with_a_ram_readout_round_trips(tmp_path) -> None:
     assert parsed.content.facts.options == ["FIGHT", "PKMN"]
     assert parsed.content.facts.model_extra == {"my_hp": "20/20"}
     assert parsed.content.done is False and parsed.meta.step == 3
+
+
+def test_choose_verdict_rejects_the_old_sequence_body() -> None:
+    event = TraceEvent(
+        uuid="old",
+        seq=1,
+        kind=TraceKind.CHOOSE_VERDICT,
+        type="llm_outcome",
+        started_at=1.0,
+        ended_at=1.0,
+        meta=json.dumps({"source": "plan_task", "episode_id": "ep", "task_id": "t", "step": 1}),
+        content=json.dumps({"sequence": [{"name": "up", "times": 1}]}),
+    )
+
+    with pytest.raises(ValidationError):
+        parse(event)

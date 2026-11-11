@@ -66,4 +66,4 @@ def test_parse_unknown_name_lists_scripts_in_illegal() -> None:
 
 def test_parse_still_prefers_keys_over_scripts() -> None:
     action = _brain()._parse('{"action": "up"}', ["a", "up"], _SCRIPT_SIGS)
-    assert action.sequence and action.script is None
+    assert action.key is not None and action.script is None

@@ -82,8 +82,6 @@ class CompositionConsole(OracleConsole):
 
     def manual(self, button: str) -> None:
         """记录单键动作及真实后帧；不套用脚本成功码。"""
-        from pokemon_agent.direct.trace.content import Segment
-
         key(self, button)
-        self.record("act_call", ActCallContent(sequence=[Segment(name=button)]))
+        self.record("act_call", ActCallContent(key=button))
         self.sense()
