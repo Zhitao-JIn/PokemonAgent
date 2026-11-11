@@ -181,33 +181,30 @@ def reset(
 def step(
     segments: list[list[Any]],
     settle: bool = True,
+    *,
+    enforce_mask: bool,
     client_id: str | None = None,
 ) -> dict[str, Any]:
-    """**唯一按键执行口**：按一段键推进世界并报告位置是否变化。
+    """**唯一按键执行口**：按一段键推进世界并报告结算与位置变化。
 
     `segments`：`[[按键名, 连按次数], ...]`（MCP 的 JSON 没有元组，用二元数组）。
+    `enforce_mask`：True 要求每个键在当前帧启用；False 只断言键名属于全量动作。
     """
     denied = _take_lease(client_id)
     if denied is not None:
         return denied
     pairs = [(str(name), int(times)) for name, times in segments]
+    space = _w().get_action_space() if enforce_mask else None
     for name, _times in pairs:
-        assert name in _w().all_actions(), f"unknown action {name!r}"
+        if enforce_mask:
+            if space.mask.get(name) is not True:
+                return fail("rejected", f"action {name!r} is disabled in the current action space")
+        else:
+            assert name in _w().all_actions(), f"unknown action {name!r}"
     before = _w().perceive_task().observation.place
-    if settle:
-        from pokemon_agent.world.interface import TaskScene
-        from pokemon_agent.world.scripts.screen_wait import wait_settled
-
-        console = _console()
-        for name, times in pairs:
-            for _ in range(times):
-                before_scene = TaskScene(console.scene())
-                console.press(name)
-                wait_settled(console, before_scene=before_scene)
-    else:
-        _w().step(pairs, settle=False)
+    outcome = _w().step(pairs, settle=settle)
     after = _w().perceive_task().observation.place
-    return envelope(data={"moved": before != after})
+    return envelope(data={"moved": before != after, "settled": outcome.settled})
 
 
 @mcp.tool()

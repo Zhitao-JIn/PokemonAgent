@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Protocol, runtime_checkable
 
-from .domain import ActionSpace, TaskPerceived
+from .domain import ActionSpace, StepOutcome, TaskPerceived
 
 
 @runtime_checkable
@@ -22,6 +22,7 @@ class WorldPort(Protocol):
 
         start_state 非 None 时用该字节起点重置，不读 state_path、不走开机；
         不给则保留原来的起点行为。
+        读档后不推进帧。
         前置条件：给了 start_state 则必须非空。
         """
         ...
@@ -31,9 +32,9 @@ class WorldPort(Protocol):
 
         **为什么这一条从 tool 层搬进 world**（2026-09-29）：掩码的依据是当前帧的
         overlay 与场合，而"当前帧"只有 world 有——MCP 化之后 world 住在独立
-        进程里，tool 层在另一个进程拿不到帧，算不出来。进程内模式下
-        `mcpclient/game_tools.py` 仍可（也应当）按调用方交出的那份观测算，
-        两边共用 `world/action_space.py::compute_action_space` 这一个纯函数。
+        进程里，tool 层在另一个进程拿不到帧，算不出来。
+        掩码由 world 按当前帧计算，用 `world/action_space.py::compute_action_space`
+        这一个纯函数。
 
         返回 `ActionSpace`：`mask`（名字 → 此刻是否可用，覆盖全部键 + 本场合
         可用的脚本）、`entries`（各条目的参数签名与说明）、`scene`。
@@ -51,7 +52,7 @@ class WorldPort(Protocol):
         """
         ...
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
+    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
         """执行动作，推进世界。**不感知**——之后那一帧由调用方另调
         `perceive_task()` 拿。
 
@@ -63,6 +64,8 @@ class WorldPort(Protocol):
             `False` = 按完即返回——链中间的键用这一档，后面还有键要按。
             **它不改变按键本身的效果**，只改变调用方什么时候拿到控制权；
             代价是 `False` 那一档可能抄到过场的中间帧。
+        settle=True 时逐键等待画面稳定并汇总结果；settle=False 时只推进按键帧。
+        返回 StepOutcome；关闭等待时 settled=None 且 waited_frames=0。
         前置条件：每一段的按键都在 all_actions() 中；当前 episode 未结束。
         失败：按键不在 all_actions() 是调用方 bug，assert 拦下。
         """
@@ -86,9 +89,8 @@ class WorldPort(Protocol):
         ...
 
     def load_state(self, data: bytes) -> None:
-        """用调用方提供的字节串把模拟器恢复到起点。**不推进世界**。
+        """用调用方提供的字节串把模拟器恢复到起点；读档后不推进帧。
 
-        不在读档后 tick：读档本身已恢复画面与内存，多推一帧会让恢复点偏离存档点。
         前置条件：`data` 是本世界兼容的非空状态。
         """
         ...

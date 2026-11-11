@@ -79,7 +79,8 @@ class WorldMcpTool:
     def press(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
         """按开跑前的键：直接调 server 的 step，带 client_id，不做掩码断言。
 
-        评测进程没有 observation，也不是 harness 的决策，不受 execute 的前置约束。
+        开跑前的按键是评测造场景，不是决策，可能按 mask 禁用的键
+        （例如 naming_enter_name 开跑前按 select）。
         服务端拒绝时抛 McpToolError。
         """
         self._call_checked(
@@ -87,6 +88,7 @@ class WorldMcpTool:
             {
                 "segments": [[name, times] for name, times in segments],
                 "settle": settle,
+                "enforce_mask": False,
                 "client_id": self._client_id,
             },
         )
@@ -175,6 +177,7 @@ class WorldMcpTool:
             {
                 "segments": [[segment.name, segment.times]],
                 "settle": req.settle,
+                "enforce_mask": True,
                 "client_id": self._client_id,
             },
         )
