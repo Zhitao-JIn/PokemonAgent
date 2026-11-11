@@ -738,9 +738,9 @@ for _kind, _body_keys in _WRITE_BODY_KEYS.items():
 # ---- 决策与判定 ----
 _contract(
     ("llm_outcome", "choose_verdict"),
-    "sequence",
-    "一次决策交出的整条链（`action`/两个计数能从 sequence"
-    "推出来、`attempt` 能从调用账的位置推出来，都不另记；那次成功的请求与原文"
+    "key",
+    "一次决策交出的按键（脚本形另记 script）"
+    "；`attempt` 能从调用账的位置推出来，不另记；那次成功的请求与原文"
     "在调用账里，2026-09-27 字段适配起不再复制）",
 )
 _contract(
@@ -760,12 +760,12 @@ _contract(
 )
 
 # ---- 动作域 ----
-# `act_call` 两形（P5）：key 形必填 `sequence`、script 形必填 `script/args/ok/code`
+# `act_call` 两形：key 形必填 `key`、script 形必填 `script/args/ok/code`
 # ——两形必填键不同，`check_payloads` 对这条特殊分支，此处登记的是 key 形（并保 vocabulary 完整）。
 _contract(
     ("act", "act_call"),
-    "sequence",
-    "一个键的执行（单段数组）；脚本形另带 script/args/ok/code（见 check_payloads 分支）",
+    "key",
+    "一个键的执行；脚本形另带 script/args/ok/code（见 check_payloads 分支）",
 )
 _contract(("act", "get_action_space"), "names", "这一步允许的动作名（掩码；数组）")
 _contract(("act", "check_stall"), "stall_key stall_count", "停摆快照")
@@ -910,11 +910,13 @@ def check_payloads(events: Sequence[Event]) -> None:
             _check_model_call_payload(content, key)
             continue
         required, why = _contract_for(key)
+        if key == ("llm_outcome", "choose_verdict"):
+            required = frozenset({"key"}) if "key" in content else frozenset({"script"})
         if key == ("act", "act_call"):
-            # 两形（P5）：key 形必有 sequence；script 形必有 script/args/ok/code。
+            # 两形：key 形必有 key；script 形必有 script/args/ok/code。
             required = (
-                frozenset({"sequence"})
-                if "sequence" in content
+                frozenset({"key"})
+                if "key" in content
                 else frozenset({"script", "args", "ok", "code"})
             )
         missing = sorted(required - set(content))
@@ -1045,23 +1047,11 @@ def _check_boolean_fields(events: Sequence[Event]) -> None:
             )
 
 
-def _keys_of(event: Event, field: str) -> list[str]:
-    """把 `sequence` 展开成一串按键名（`times` 按次数重复）。
-
-    展开是必须的：`choose_verdict` 记的是"段"（`up×4`），`act_call` key 形记的是"键"
-    （一次一个 `up`），
-    两者的对账只有在同一个粒度上才做得成——这正是执行层那一层摊平的逆运算。
-
-    `sequence` 是**对象数组**（`render.action_presses` 直接放 `model_dump()` 的结果，
-    0914 起不再 `json.dumps` 成字符串），所以这里直接迭代、不解 JSON；
-    "它必须是数组"这件事另由 `_check_structured_content` 守着。
-    """
-    segments = content_of(event).get(field, [])
-    assert isinstance(segments, list), f"{kind_of(event)} 的 {field} 应是数组"
-    keys: list[str] = []
-    for segment in segments:
-        keys.extend([str(segment.get("name", ""))] * int(segment.get("times", 1)))
-    return keys
+def _key_of(event: Event) -> str:
+    """读取按键账的正文键值。"""
+    key = content_of(event).get("key")
+    assert isinstance(key, str) and key, f"{kind_of(event)} 的 key 应是非空字符串"
+    return key
 
 
 def _check_read_accounts(events: Sequence[Event]) -> None:
@@ -1083,7 +1073,7 @@ def _check_read_accounts(events: Sequence[Event]) -> None:
     一张"哪条读口按什么数条数"的表——`read_knowledge` 的 5 个文件名一个括号
     都没有，把"一律数括号"那条判据当场打成假警。**把结构化数据落成字符串，
     代价就转嫁给每个读它的人**；`content` 已经是 JSON 之后，这份代价没有理由
-    再付（同 `facts` / `sequence` 去双重编码那一条）。
+    再付（同 `facts` / `key` 去双重编码那一条）。
     """
     for event in events:
         kind = kind_of(event)
@@ -1112,8 +1102,8 @@ def _check_read_accounts(events: Sequence[Event]) -> None:
 _STRUCTURED_CONTENT: dict[str, dict[str, type]] = {
     "sense_frame": {"facts": dict},
     "settle_task": {"abandoned": list},
-    "choose_verdict": {"sequence": list},
-    "act_call": {"sequence": list, "args": dict},
+    "choose_verdict": {"key": str},
+    "act_call": {"key": str, "args": dict},
 }
 """正文里那几处**结构化数据**的期望类型——「别再 `json.dumps` 一次」。
 
@@ -1129,8 +1119,8 @@ def _check_structured_content(events: Sequence[Event]) -> None:
         content = content_of(event)
         kind = kind_of(event)
         for field, expected in _STRUCTURED_CONTENT.get(kind, {}).items():
-            if kind == "act_call" and field not in content:
-                continue  # 两形：key 形没有 args/events，script 形没有 sequence
+            if kind in {"choose_verdict", "act_call"} and field not in content:
+                continue  # 两形：key 形没有 args/events，script 形没有 key
             value = content.get(field)
             assert isinstance(value, expected), (
                 f"{kind_of(event)} 的 {field} 应是 {expected.__name__}，"
@@ -1543,18 +1533,13 @@ def _check_task_keys(task_id: str, stream: Sequence[Event]) -> int:
             if isinstance(script, dict):
                 decided.append(f"script:{script.get('name')}")
                 continue
-            keys = _keys_of(event, "sequence")
-            assert keys, f"task {task_id} 的 think 没给出任何键"
-            decided.append(keys[0])
+            decided.append(_key_of(event))
         elif kind_of(event) == "act_call":
             content = content_of(event)
-            if "sequence" in content:
-                keys = _keys_of(event, "sequence")
-                assert len(keys) == 1, (
-                    f"act_call key 形只应记一个键，这条记了 {len(keys)} 个：{keys}"
-                )
-                assert decided and keys[0] == decided[-1], (
-                    f"task {task_id} 按的 {keys[0]!r} 不是刚决策的首键 {decided[-1:]!r}"
+            if "key" in content:
+                key = _key_of(event)
+                assert decided and key == decided[-1], (
+                    f"task {task_id} 按的 {key!r} 不是刚决策的键 {decided[-1:]!r}"
                 )
             else:
                 name = f"script:{content.get('script')}"

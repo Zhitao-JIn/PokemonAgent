@@ -6,7 +6,7 @@ import pytest
 from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake
 
-from pokemon_agent.brain import Action, ActionSegment, Goal, ScriptCall
+from pokemon_agent.brain import Action, Goal, ScriptCall
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_entry import run_task
 from pokemon_agent.schemas.harness import (
@@ -47,11 +47,7 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
         return original_summarize(req)
 
     runtime.task_summarizer.summarize_task = record_summary
-    action = (
-        Action(script=ScriptCall(name="advance_dialog"))
-        if script
-        else Action(sequence=[ActionSegment(name="up")])
-    )
+    action = Action(script=ScriptCall(name="advance_dialog")) if script else Action(key="up")
     runtime.chooser = _Chooser(action)
 
     def space(

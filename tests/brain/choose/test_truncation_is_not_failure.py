@@ -16,7 +16,7 @@ def test_a_truncated_but_parseable_action_is_returned_with_a_warning() -> None:
 
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert result.action.sequence[0].name == "up"
+    assert result.action.key == "up"
     assert result.calls[0].payload["warn_output_truncated"] == "7"
 
 

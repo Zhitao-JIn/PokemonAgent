@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 
-from pokemon_agent.brain.interface import Action, ActionSegment, Goal
+from pokemon_agent.brain.interface import Action, Goal
 from pokemon_agent.direct.brain_tool import decide_prompt_params
 from pokemon_agent.mcpclient.client import McpToolError
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
@@ -35,7 +35,7 @@ def test_execute_key_response_has_no_event_field(
 
     response = tool.execute(
         FromHarnessToGameToolExecuteReq(
-            action=Action(sequence=[ActionSegment(name="a", times=1)]),
+            action=Action(key="a"),
             observation=observation,
         )
     )
@@ -44,6 +44,7 @@ def test_execute_key_response_has_no_event_field(
     assert response.report is None
     assert "event" not in type(response).model_fields
     assert client.calls[0][0] == "step" and len(client.calls) == 1
+    assert client.calls[0][1]["segments"] == [["a", 1]]
     assert world.calls[-1][0] == "step"
 
 
@@ -116,7 +117,7 @@ def test_action_space_never_contains_prompt_text_in_any_frame(
 def test_execute_sends_a_key_to_the_server_mask_check(tool: WorldMcpTool, client: Any) -> None:
     """旧观测中的禁用键交给 server 当前帧校验，而不是客户端重算。"""
     request = FromHarnessToGameToolExecuteReq(
-        action=Action(sequence=[ActionSegment(name="select", times=1)]),
+        action=Action(key="select"),
         observation=_observation(TaskScene.WALK, Facts.Overlay.NONE),
     )
 
@@ -125,23 +126,6 @@ def test_execute_sends_a_key_to_the_server_mask_check(tool: WorldMcpTool, client
 
     assert client.calls[0][0] == "step"
     assert client.calls[0][1]["enforce_mask"] is True
-
-
-def test_execute_rejects_multiple_keys_before_calling_the_server(
-    tool: WorldMcpTool, client: Any
-) -> None:
-    """连按仍由 harness 展开，单键结构约束在 MCP 调用前检查。"""
-    request = FromHarnessToGameToolExecuteReq(
-        action=Action(
-            sequence=[ActionSegment(name="up", times=1), ActionSegment(name="down", times=1)]
-        ),
-        observation=_observation(TaskScene.WALK, Facts.Overlay.NONE),
-    )
-
-    with pytest.raises(AssertionError, match="只接受单键动作"):
-        tool.execute(request)
-
-    assert client.calls == []
 
 
 def test_structured_observation_fields_cross_the_real_mcp_serialization(

@@ -41,7 +41,7 @@ class TraceContent(BaseModel):
     prompt_version: str | None = None
     prompt_hash: str | None = None
     images: list[str] = Field(default_factory=list)
-    sequence: list[SequenceAction] = Field(default_factory=list)
+    key: str | None = None
     script: ScriptAction | str | None = None
     args: dict[str, object] = Field(default_factory=dict)
     code: str | int | None = None

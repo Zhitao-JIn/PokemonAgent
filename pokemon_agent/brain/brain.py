@@ -66,7 +66,6 @@ from pokemon_agent.brain.schemas import LlmCompleteReq, VisionDescribeReq
 
 from .interface import (
     Action,
-    ActionSegment,
     CatalogEntry,
     ChooseResult,
     DecomposeResult,
@@ -281,8 +280,8 @@ class Brain:
         多模态发送路，floor 丢图检测照过）；两者缺一 → 退化纯文本
         `complete()`。`LlmCompleteReq` 是纯文本信封，provider 不内部分叉。
 
-        后置条件：成功时返回的 `ChooseResult.action` 的每个 `name` 都在
-        `keys` 内；脚本名都在签名表内；`calls` 恰好这一次尝试的一条账
+        后置条件：成功时返回的按键形 `ChooseResult.action.key` 在 `keys` 内；
+        脚本名都在签名表内；`calls` 恰好这一次尝试的一条账
         （多次尝试的累积由调用方的重试循环做）；**动作里不含任何被调用方改写过的
         字段**——"这个键在当前世界里连按几次才有意义"是世界语义，不归大脑管。
         失败：模型调不通 / 解析不出来 / 选了不存在的键，都抛
@@ -361,11 +360,11 @@ class Brain:
             raise DecisionAttemptFailed(call)
 
         # 出口断言（postcondition）：大脑不会产出空动作或调用方没给的动作名。
-        # `_parse` 已逐段校验过，这里是运行时全覆盖的兜底证明。
-        assert parsed.sequence or parsed.script is not None, "choose() returned an empty action"
-        assert all(seg.name in keys for seg in parsed.sequence), (
-            f"brain chose key outside {list(keys)}"
+        # `_parse` 已解析动作形状；这里验证动作仍属于调用方给出的集合。
+        assert parsed.key is not None or parsed.script is not None, (
+            "choose() returned an empty action"
         )
+        assert parsed.key is None or parsed.key in keys, f"brain chose key outside {list(keys)}"
         assert parsed.script is None or any(m.name == parsed.script.name for m in scripts), (
             f"brain chose script outside {[m.name for m in scripts]}"
         )
@@ -991,13 +990,13 @@ class Brain:
         if not isinstance(raw, dict):
             raise ParseFailure(text, "top level is not an object")
 
-        # 步骤 2：取动作名，按键直接成段。
+        # 步骤 2：取动作名，按键直接成为单键动作。
         name = raw.get("action")
         if not isinstance(name, str) or not name.strip():
             raise ParseFailure(text, "'action' must be a non-empty string")
         name = name.strip()
         if name in keys:
-            return Action(sequence=[ActionSegment(name=name, times=1)]), extra_json_characters
+            return Action(key=name), extra_json_characters
 
         # 步骤 3：脚本名则按签名收参数。
         signature = next((m for m in scripts if m.name == name), None)

@@ -15,7 +15,7 @@ from typing import Any
 from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake, every
 
-from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_entry import begin_task, task_budget
@@ -35,7 +35,7 @@ class _Chooser:
 
     def choose(self, _req) -> FromHarnessToBrainToolChooseOnceResp:
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(sequence=[ActionSegment(name="up")]),
+            action=Action(key="up"),
             calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 

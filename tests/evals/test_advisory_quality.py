@@ -122,7 +122,7 @@ def test_missing_dimensions_are_unscored_instead_of_silently_ignored(
         advisory_quality.assess(
             grader_config(),
             case.reference,
-            Action.model_validate({"sequence": [{"name": "right", "times": 1}]}),
+            Action(key="right"),
             [ModelCall(payload={"prompt": "actual context", "started_at": 0.0, "ended_at": 0.0})],
         )
     )
@@ -138,7 +138,7 @@ def test_disabled_advisory_grader_returns_noanswer_without_a_model() -> None:
         advisory_quality.assess(
             None,
             case.reference,
-            Action.model_validate({"sequence": [{"name": "right", "times": 1}]}),
+            Action(key="right"),
             [],
         )
     )
@@ -157,7 +157,7 @@ def test_unlisted_recovery_action_gets_ai_score_without_leaking_reference_to_cho
         for row in choose("v4")
         if row.case_id == "knowledge_shop_interaction.task.choose.000046"
     )
-    action = Action.model_validate({"sequence": [{"name": "right", "times": 1}]})
+    action = Action(key="right")
     assert case.request.space.enabled("right")
     assert all(
         item.get("key") != "right" for item in case.reference.constraints["suggested_actions"]

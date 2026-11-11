@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 
 from evals.common.recorder import RecordingChooser
-from pokemon_agent.brain.interface import Action, ActionSegment, Goal
+from pokemon_agent.brain.interface import Action, Goal
 from pokemon_agent.direct.interface import ChoosePort
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
@@ -36,7 +36,7 @@ def request() -> FromHarnessToBrainToolChooseOnceReq:
 def response() -> FromHarnessToBrainToolChooseOnceResp:
     """返回有调用账的生产响应。"""
     return FromHarnessToBrainToolChooseOnceResp(
-        action=Action(sequence=[ActionSegment(name="up")]),
+        action=Action(key="up"),
         calls=[ModelCall(payload={"raw": "up", "started_at": 0.0, "ended_at": 0.0})],
     )
 

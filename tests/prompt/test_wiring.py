@@ -23,7 +23,6 @@ def build_tool(registry: str | None = None) -> BrainTool:
         links=(),
         models=app.models,
         retry=app.retry,
-        action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
         prompt_registry=registry,
     )
@@ -88,7 +87,6 @@ def test_brain_tool_builds_a_retrieve_provider_without_calling_it(
         links=(),
         models=app.models,
         retry=app.retry,
-        action_limits=app.action_limits,
         image_cap=app.memory.scope_image_cap,
     )
 

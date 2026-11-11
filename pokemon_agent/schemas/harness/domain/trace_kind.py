@@ -117,7 +117,7 @@ class TraceKind(StrEnum):
     ACT_CALL = "act_call"
     """**一个动作的执行**（`act` 节点），content 按 key / script 两形（P5，341→342）：
 
-    - key 形：`{sequence:[{name,times}]}`（原 `press_key` 的形状原样随迁）；
+    - key 形：`{key}`；
     - script 形：`{script, args, ok, code, data, events}`（脚本终态报告）。
 
     0914 改名史：`act` → `press_key`（补动词）；P5 再改 `act_call`——脚本动作

@@ -215,15 +215,6 @@ class NodeCase(BaseModel):
                 )
 
 
-class ActionSegment(BaseModel):
-    """One keyboard key and the number of consecutive presses."""
-
-    model_config = ConfigDict(extra="forbid", frozen=True)
-
-    name: StrictStr = Field(min_length=1)
-    times: StrictInt = Field(default=1, ge=1)
-
-
 class ScriptCall(BaseModel):
     """A script action and its scalar arguments."""
 
@@ -234,18 +225,18 @@ class ScriptCall(BaseModel):
 
 
 class NodeAction(BaseModel):
-    """Parsed choose output, containing exactly one script or keyboard sequence."""
+    """Parsed choose output, containing exactly one script or keyboard key."""
 
     model_config = ConfigDict(extra="forbid", frozen=True)
 
-    sequence: list[ActionSegment] = Field(default_factory=list)
+    key: StrictStr | None = Field(default=None, min_length=1)
     script: ScriptCall | None = None
 
     @model_validator(mode="after")
     def _one_action_shape(self) -> NodeAction:
         """Require exactly one non-empty action representation."""
-        if bool(self.sequence) == (self.script is not None):
-            raise ValueError("action must contain exactly one of sequence or script")
+        if (self.key is not None) == (self.script is not None):
+            raise ValueError("action must contain exactly one of key or script")
         return self
 
 
@@ -275,7 +266,6 @@ class NodeModelOutput(BaseModel):
 
 
 __all__ = [
-    "ActionSegment",
     "ArgumentConstraint",
     "CaseSource",
     "ChooseLabel",

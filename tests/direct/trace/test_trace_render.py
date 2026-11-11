@@ -20,7 +20,7 @@ import json
 
 from _harness_fixtures import node_io
 
-from pokemon_agent.brain import Action, ActionSegment, Goal
+from pokemon_agent.brain import Action, Goal
 from pokemon_agent.direct.trace import render
 from pokemon_agent.schemas.harness import (
     FromHarnessToTraceToolAppendReq,
@@ -380,12 +380,8 @@ def test_a_run_error_does_not_fabricate_the_settlement() -> None:
     assert content == {"error": "GraphRecursionError: Recursion limit of 25 reached"}
 
 
-def test_a_think_account_carries_only_the_sequence() -> None:
-    """`choose_verdict` 记结构化动作链；`input` / `output` 不在此账
-    （2026-09-27 字段适配：那次成功的请求与原文在 `choose_call` 账里，不复制）。
-
-    **没有 `attempt`**（0914 跟进删）："第几次"由调用账的位置回答。
-    """
+def test_a_think_account_carries_only_the_key() -> None:
+    """`choose_verdict` 只记 key；请求与原文保存在 `choose_call` 账里。"""
     content = render.choose_verdict(
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.CHOOSE_VERDICT,
@@ -394,8 +390,7 @@ def test_a_think_account_carries_only_the_sequence() -> None:
         )
     ).content
 
-    assert set(content) == {"sequence"}
-    assert content["sequence"][0]["name"] == "up"
+    assert content == {"key": "up"}
 
 
 def test_a_read_account_hands_the_manifest_through_as_a_list() -> None:
@@ -424,28 +419,28 @@ def test_a_read_account_hands_the_manifest_through_as_a_list() -> None:
 
 
 def test_structured_content_is_an_object_not_a_json_string() -> None:
-    """`facts` / `sequence` **直接放对象**——正文本身就是 JSON，里面别再 `json.dumps` 一次。
+    """`facts` 直接放对象，按键正文是字符串——正文本身就是 JSON。
 
     0914 之前它们是"装着 JSON 的字符串"塞在里面（而正文当时也是一串 JSON），
     读的人得多解一层。这条钉住那次去双重编码，回潮就在这儿炸。
     """
     assert isinstance(_observe()["facts"], dict)
 
-    segments = render.act_call(
+    key = render.act_call(
         FromHarnessToTraceToolAppendReq(
             kind=TraceKind.ACT_CALL,
             meta={"source": "act", "episode_id": EP, "task_id": EP, "step": 0},
             action=_action(),
         )
-    ).content["sequence"]
+    ).content["key"]
 
-    assert isinstance(segments, list) and isinstance(segments[0], dict)
-    assert json.dumps(segments, ensure_ascii=False)  # 落盘那一层序列化得动
+    assert key == "up"
+    assert json.dumps(key, ensure_ascii=False)
 
 
 def _action() -> Action:
-    """一个单段动作——`choose_verdict` 与 `act_call` 两个入口都走 `action_presses`。"""
-    return Action(sequence=[ActionSegment(name="up", times=1)])
+    """一个按键动作，供 `choose_verdict` 与 `act_call` 渲染。"""
+    return Action(key="up")
 
 
 def test_a_summary_parse_failure_is_its_own_error_not_a_call_failure() -> None:

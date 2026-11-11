@@ -147,7 +147,7 @@ class WorldMcpTool:
     def execute(self, req: FromHarnessToGameToolExecuteReq) -> FromHarnessToGameToolExecuteResp:
         """执行单键或脚本，键走 step、脚本走同名 tool。
 
-        前置条件：键动作必须为单键；传输错误向上传递。
+        前置条件：键动作带有 key；传输错误向上传递。
         后置条件：键响应保留本键裸事件（缺失或 null 为 None），脚本响应保留终态报告。
         所有公开脚本走同名 tool；内部 shop_buy/shop_sell 由买卖脚本组合调用。
         """
@@ -158,14 +158,11 @@ class WorldMcpTool:
                 {**action.script.args, "client_id": self._client_id},
             )
             return FromHarnessToGameToolExecuteResp(settled=None, report=body)
-        assert len(action.sequence) == 1, (
-            "execute() 只接受单键动作；连按应由 Harness 的循环展开成多步"
-        )
-        segment = action.sequence[0]
+        assert action.key is not None, "execute() 键动作必须带 key"
         body = self._call_checked(
             "step",
             {
-                "segments": [[segment.name, segment.times]],
+                "segments": [[action.key, 1]],
                 "settle": req.settle,
                 "enforce_mask": True,
                 "client_id": self._client_id,

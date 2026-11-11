@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import pytest
 from inspect_ai import eval
 
-from pokemon_agent.brain.interface import Action, ActionSegment, Decomposition, RunPlan
+from pokemon_agent.brain.interface import Action, Decomposition, RunPlan
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceResp,
     FromHarnessToBrainToolDecomposeResp,
@@ -29,7 +29,7 @@ CALLS = [
 def fake_port(family: str) -> SimpleNamespace:
     """各能力一个确定性假端口：只实现被测接口，不读取任何标签。"""
     if family == "choose":
-        action = Action(sequence=[ActionSegment(name="a")])
+        action = Action(key="a")
         return SimpleNamespace(
             chooser=SimpleNamespace(
                 choose=lambda request: FromHarnessToBrainToolChooseOnceResp(

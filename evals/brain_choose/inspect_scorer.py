@@ -19,11 +19,10 @@ def contract_checks(
     request: FromHarnessToBrainToolChooseOnceReq, answer: Action
 ) -> dict[str, bool]:
     """按本次能力掩码和单步约定检查；具体策略合理性由独立 AI 判断。"""
-    names = [answer.script.name] if answer.script else [segment.name for segment in answer.sequence]
+    names = [answer.script.name] if answer.script else [answer.key] if answer.key else []
     return {
         "enabled_action": all(request.space.enabled(name) for name in names),
-        "single_step": answer.script is not None
-        or sum(segment.times for segment in answer.sequence) == 1,
+        "single_step": answer.script is not None or answer.key is not None,
     }
 
 

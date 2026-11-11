@@ -8,7 +8,7 @@ from evals.common.node_case import NodeModelOutput
 
 def test_rule_pass_scores_actions_and_counts_parse_failures_separately() -> None:
     action_output = NodeModelOutput.model_validate(
-        {"action": {"script": {"name": "walk_to", "args": {"x": 2, "y": 3}}, "sequence": []}}
+        {"action": {"script": {"name": "walk_to", "args": {"x": 2, "y": 3}}}}
     )
     metric = RulePass()
     passing_case = LLMTestCase(

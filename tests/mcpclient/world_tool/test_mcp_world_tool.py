@@ -7,7 +7,7 @@ server 实例，不起端口）+ `_FakeWorld`（不起真模拟器）。
 
 from __future__ import annotations
 
-from pokemon_agent.brain.interface import Action, ActionSegment, ScriptCall
+from pokemon_agent.brain.interface import Action, ScriptCall
 from pokemon_agent.mcp_servers import world_server
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.schemas.harness import (
@@ -31,7 +31,7 @@ def test_execute_sends_one_key_and_reports_moved(tool: WorldMcpTool) -> None:
     """`step` 是唯一按键口：MCP 的二元数组过网络后被还原成 world 的元组。"""
     resp = tool.execute(
         FromHarnessToGameToolExecuteReq(
-            action=Action(sequence=[ActionSegment(name="up", times=1)]),
+            action=Action(key="up"),
             observation=_task_obs(),
             settle=True,
         )

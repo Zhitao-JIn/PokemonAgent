@@ -16,7 +16,7 @@ from collections.abc import Callable, Sequence
 
 from pydantic import BaseModel
 
-from pokemon_agent.brain import Action, ActionSegment, RunPlan
+from pokemon_agent.brain import Action, RunPlan
 from pokemon_agent.brain.interface import (
     ChooseResult,
     DecomposeResult,
@@ -98,7 +98,7 @@ class _Brain:
         images: Sequence[str] = (),
         scripts: Sequence[ScriptSignature] = (),
     ) -> ChooseResult:
-        result = ChooseResult(action=Action(sequence=[ActionSegment(name=keys[0])]), calls=[])
+        result = ChooseResult(action=Action(key=keys[0]), calls=[])
         return result.model_copy(update={"calls": _call(prompt, result)})
 
     def judge(self, *, prompt: str, images: Sequence[str] = ()) -> JudgeResult:

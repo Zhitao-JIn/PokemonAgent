@@ -1,10 +1,10 @@
-"""act_call 渲染两形：脚本形（script + args）与按键形（sequence）。"""
+"""act_call 渲染两形：脚本形（script + args）与按键形（key）。"""
 
 from __future__ import annotations
 
 from typing import Any
 
-from pokemon_agent.brain.interface import Action, ActionSegment
+from pokemon_agent.brain.interface import Action
 
 # ---- 5. act_call 渲染两形 ----
 
@@ -63,10 +63,10 @@ def test_act_call_script_form_carries_report() -> None:
     assert "events" not in rendered.content and "dialog" not in rendered.content
 
 
-def test_act_call_key_form_unchanged() -> None:
-    render, req = _trace_req(Action(sequence=[ActionSegment(name="up")]))
+def test_act_call_key_form_is_a_key_string() -> None:
+    render, req = _trace_req(Action(key="up"))
     rendered = render.act_call(req)
-    assert rendered.content["sequence"] == [{"name": "up", "times": 1}]
+    assert rendered.content == {"key": "up"}
     assert "script" not in rendered.content
 
 

@@ -13,7 +13,6 @@ from pokemon_agent.direct.trace.content import (
     EventMeta,
     RunEndContent,
     RunStartContent,
-    Segment,
     SenseFrameContent,
 )
 from pokemon_agent.schemas.harness import TraceEvent
@@ -76,12 +75,12 @@ def frame(x: int = 1, *, map_id: int = 1, text: str = "", facing: str = "north")
     )
 
 
-def action(name: str = "right", *, script: bool = False, times: int = 1) -> ParsedEvent:
+def action(name: str = "right", *, script: bool = False) -> ParsedEvent:
     """A recorded execution, independent of how often choose was retried."""
     content = (
         ActCallContent(script=name, args={}, ok="true", code="ok")
         if script
-        else (ActCallContent(sequence=[Segment(name=name, times=times)]))
+        else ActCallContent(key=name)
     )
     return event("act_call", content, source="act")
 

@@ -68,13 +68,13 @@ def frame_key(content: dict[str, object]) -> tuple[object, ...]:
 
 
 def action_of(content: dict[str, object]) -> tuple[str, bool]:
-    """返回 (动作名, 是否脚本动作)。按钮动作取 `sequence[0].name`。"""
+    """返回 (动作名, 是否脚本动作)。按键动作读取 `key`。"""
     script = content.get("script")
     if isinstance(script, str):
         return script, True
-    sequence = content.get("sequence") or []
-    if isinstance(sequence, list) and sequence and isinstance(sequence[0], dict):
-        return str(sequence[0].get("name", "")), False
+    key = content.get("key")
+    if isinstance(key, str):
+        return key, False
     return "", False
 
 

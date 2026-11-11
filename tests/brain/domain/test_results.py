@@ -12,7 +12,6 @@ from pydantic import ValidationError
 
 from pokemon_agent.brain.interface.domain import (
     Action,
-    ActionSegment,
     ChooseResult,
     DecomposeResult,
     Decomposition,
@@ -25,7 +24,7 @@ from pokemon_agent.brain.interface.domain import (
 )
 
 _RESULT_BUILDERS = {
-    "ChooseResult": lambda: ChooseResult(action=Action(sequence=[ActionSegment(name="up")])),
+    "ChooseResult": lambda: ChooseResult(action=Action(key="up")),
     "JudgeResult": lambda: JudgeResult(decision=("achieved" if False else "continue"), why="w"),
     "PlanResult": lambda: PlanResult(
         plan=RunPlan(

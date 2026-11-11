@@ -6,7 +6,7 @@ from typing import Any
 from _harness_fixtures.app_config import app_config
 from langgraph.runtime import Runtime
 
-from pokemon_agent.brain import Action, ActionSegment, Goal, ScriptCall
+from pokemon_agent.brain import Action, Goal, ScriptCall
 from pokemon_agent.harness.task.act.act import act
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
@@ -30,9 +30,7 @@ class _Trace:
 class _Chooser:
     def choose(self, _req: Any) -> FromHarnessToBrainToolChooseOnceResp:
         return FromHarnessToBrainToolChooseOnceResp(
-            action=Action(
-                sequence=[ActionSegment(name="up", times=2), ActionSegment(name="a", times=3)]
-            ),
+            action=Action(key="up"),
             calls=[
                 ModelCall(
                     payload={"ok": "true", "prompt": "choose", "started_at": 0.0, "ended_at": 0.0}
@@ -65,17 +63,18 @@ def _state(action: Action | None = None) -> TaskState:
     )
 
 
-def test_plan_task_records_truncated_sequence_and_keeps_first_key_behavior() -> None:
+def test_plan_task_preserves_the_key_and_writes_no_truncation_warning() -> None:
     state = _state()
     trace = _Trace()
     runtime = Runtime(context=SimpleNamespace(chooser=_Chooser(), trace=trace, config=app_config()))
 
     update = plan_task(state, runtime)
 
-    assert update["action"].sequence == [ActionSegment(name="up", times=1)]
-    warning = next(event for event in trace.events if event.kind == TraceKind.WARNING)
-    assert warning.warning_code == "choose_sequence_truncated"
-    assert warning.warning_detail == "segments=2 times=2"
+    assert update["action"] == Action(key="up")
+    assert [event.kind for event in trace.events] == [
+        TraceKind.CHOOSE_CALL,
+        TraceKind.CHOOSE_VERDICT,
+    ]
 
 
 def test_script_action_records_unsettled_observation_steps_and_preserves_state_update() -> None:
@@ -129,7 +128,7 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
 
 
 def test_key_action_increments_the_task_press_counter() -> None:
-    state = _state(Action(sequence=[ActionSegment(name="up", times=1)]))
+    state = _state(Action(key="up"))
     trace = _Trace()
     runtime = Runtime(context=SimpleNamespace(game=_Game({}, settled=True), trace=trace, presses=0))
 
@@ -140,7 +139,7 @@ def test_key_action_increments_the_task_press_counter() -> None:
 
 
 def test_unsettled_key_action_records_the_loop_step_warning() -> None:
-    state = _state(Action(sequence=[ActionSegment(name="up", times=1)]))
+    state = _state(Action(key="up"))
     state.step = 2
     trace = _Trace()
     runtime = Runtime(

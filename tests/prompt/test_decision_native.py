@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from _doubles.llm import ScriptedLLM, text_reply
-from _harness_fixtures.app_config import ACTION_LIMITS, call_policy
+from _harness_fixtures.app_config import call_policy
 
 from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.direct.brain_tool import Chooser, decide_prompt_params
@@ -189,7 +189,6 @@ def test_real_choose_attempts_are_stamped_before_success_or_exhaustion(exhausted
     chooser = Chooser(
         Brain(decide_llm=provider),
         policy=call_policy(max_attempts=2),
-        action_limits=ACTION_LIMITS,
         prompt_gateway=PromptGateway(None),
     )
 
@@ -220,7 +219,6 @@ def test_choose_retry_appendix_carries_the_action_space_note() -> None:
     chooser = Chooser(
         Brain(decide_llm=provider),
         policy=call_policy(max_attempts=2),
-        action_limits=ACTION_LIMITS,
         prompt_gateway=PromptGateway(None),
     )
 
@@ -320,7 +318,6 @@ def test_parse_timeout_success_preserves_input_and_attempt_specific_stamps(
     chooser = Chooser(
         Brain(decide_llm=provider),
         policy=call_policy(max_attempts=3),
-        action_limits=ACTION_LIMITS,
         prompt_gateway=gateway,
     )
     base = gateway.render("decide_action", decide_prompt_params(req))

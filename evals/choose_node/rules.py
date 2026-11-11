@@ -61,11 +61,7 @@ def action_matches_pattern(action: NodeAction, pattern: ChoosePattern) -> bool:
     if isinstance(pattern, ScriptPattern):
         return _script_matches(action, pattern)
     if isinstance(pattern, KeyPattern):
-        return (
-            action.script is None
-            and bool(action.sequence)
-            and all(segment.name == pattern.key for segment in action.sequence)
-        )
+        return action.script is None and action.key == pattern.key
     if isinstance(pattern, WalkToPattern):
         return _walk_to_matches(action, pattern)
     return False

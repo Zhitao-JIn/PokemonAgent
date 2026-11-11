@@ -14,7 +14,7 @@ from evals.brain_choose.scorer import Acceptable, AcceptableBy, Legal, Parsed, b
 from evals.brain_choose.solver import ChooseRun, ProviderUnreachable, choose_case
 from evals.dataset.brain_choose import ActionMatcher, ChooseCase
 from evals.dataset.errors import DatasetError
-from pokemon_agent.brain.interface import Action, ActionSegment, Goal
+from pokemon_agent.brain.interface import Action, Goal
 from pokemon_agent.brain.interface.domain.script_call import ScriptCall
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
@@ -25,8 +25,8 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.world import ActionSpace, FrameObservation
 
 
-def key(name="up", times=1):
-    return Action(sequence=[ActionSegment(name=name, times=times)])
+def key(name="up"):
+    return Action(key=name)
 
 
 def case(case_id="hit", **updates):
@@ -105,14 +105,9 @@ def test_case_rejects_empty_answers_or_unknown_scene(updates):
 @pytest.mark.parametrize(
     "action,matchers,expected",
     [
-        (key(times=2), [ActionMatcher(key="up", max_times=2)], True),
-        (key(times=3), [ActionMatcher(key="up", max_times=2)], False),
-        (
-            Action(sequence=[ActionSegment(name="up"), ActionSegment(name="down")]),
-            [ActionMatcher(key="up")],
-            False,
-        ),
-        (key(times=5), [ActionMatcher(key="up")], True),
+        (key(), [ActionMatcher(key="up", max_times=2)], True),
+        (key(), [ActionMatcher(key="up", max_total_times=1)], True),
+        (key("down"), [ActionMatcher(key="up")], False),
         (
             Action(script=ScriptCall(name="walk_to", args={"x": 2, "y": 3})),
             [ActionMatcher(script="walk_to", args={"x": 2})],
@@ -131,10 +126,9 @@ def test_case_rejects_empty_answers_or_unknown_scene(updates):
         ),
         (key(), [ActionMatcher(script="up")], False),
         (Action(script=ScriptCall(name="up")), [ActionMatcher(key="up")], False),
-        (Action.model_construct(sequence=[], script=None), [ActionMatcher(key="up")], False),
     ],
 )
-def test_matches_checks_every_segment_and_script_argument_subset(action, matchers, expected):
+def test_matches_checks_the_key_or_script_argument_subset(action, matchers, expected):
     assert matches(action, matchers) is expected
 
 

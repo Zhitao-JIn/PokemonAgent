@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 
-from pokemon_agent.brain.interface import Action, ActionSegment
+from pokemon_agent.brain.interface import Action
 from pokemon_agent.mcpclient.client import McpToolError
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.schemas.harness import (
@@ -34,7 +34,7 @@ def test_other_client_cannot_silently_succeed_while_world_is_leased(
         elif operation == "execute":
             other.execute(
                 FromHarnessToGameToolExecuteReq(
-                    action=Action(sequence=[ActionSegment(name="up", times=1)]),
+                    action=Action(key="up"),
                     observation=world.perceive_task().observation,
                 )
             )

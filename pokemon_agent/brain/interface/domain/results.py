@@ -44,8 +44,8 @@ class _ResultBase(BaseModel):
 class ChooseResult(_ResultBase):
     """**`choose()` 一次成功调用的产物**：动作 + 这次尝试的账。
 
-    `action` 的 postcondition：`action.sequence` 里每个 `name` 都在调用方给的
-    `keys` 里——大脑不会幻觉出不存在的按键。
+    `action` 的 postcondition：按键形状的 `action.key` 在调用方给的 `keys` 里——
+    大脑不会幻觉出不存在的按键。
     """
 
     action: Action = Field(description="这次尝试解析出的合法动作")

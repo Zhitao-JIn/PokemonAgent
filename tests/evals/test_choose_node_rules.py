@@ -5,9 +5,7 @@ from evals.common.node_case import ChooseLabel, NodeAction
 
 
 def test_forbid_passes_when_script_range_and_coordinate_patterns_do_not_match() -> None:
-    action = NodeAction.model_validate(
-        {"script": {"name": "walk_to", "args": {"x": 8, "y": 9}}, "sequence": []}
-    )
+    action = NodeAction.model_validate({"script": {"name": "walk_to", "args": {"x": 8, "y": 9}}})
     label = ChooseLabel.model_validate(
         {
             "rule": "forbid",
@@ -28,9 +26,7 @@ def test_forbid_passes_when_script_range_and_coordinate_patterns_do_not_match() 
 
 
 def test_forbid_fails_when_walk_to_matches_a_coordinate_in_the_set() -> None:
-    action = NodeAction.model_validate(
-        {"script": {"name": "walk_to", "args": {"x": 8, "y": 9}}, "sequence": []}
-    )
+    action = NodeAction.model_validate({"script": {"name": "walk_to", "args": {"x": 8, "y": 9}}})
     pattern = {"kind": "walk_to", "coordinates": [{"x": 8, "y": 9}]}
 
     label = ChooseLabel(rule="forbid", patterns=[pattern])
@@ -41,9 +37,7 @@ def test_forbid_fails_when_walk_to_matches_a_coordinate_in_the_set() -> None:
 
 
 def test_allow_only_passes_when_script_parameter_is_inside_the_range() -> None:
-    action = NodeAction.model_validate(
-        {"script": {"name": "exit_map", "args": {"target_warp": 2}}, "sequence": []}
-    )
+    action = NodeAction.model_validate({"script": {"name": "exit_map", "args": {"target_warp": 2}}})
     label = ChooseLabel.model_validate(
         {
             "rule": "allow_only",
@@ -63,9 +57,7 @@ def test_allow_only_passes_when_script_parameter_is_inside_the_range() -> None:
 
 
 def test_allow_only_fails_when_no_pattern_matches() -> None:
-    action = NodeAction.model_validate(
-        {"script": {"name": "exit_map", "args": {"target_warp": 7}}, "sequence": []}
-    )
+    action = NodeAction.model_validate({"script": {"name": "exit_map", "args": {"target_warp": 7}}})
     label = ChooseLabel.model_validate(
         {
             "rule": "allow_only",
@@ -85,9 +77,7 @@ def test_allow_only_fails_when_no_pattern_matches() -> None:
 
 
 def test_script_pattern_supports_exact_and_value_list_arguments() -> None:
-    action = NodeAction.model_validate(
-        {"script": {"name": "walk_to", "args": {"x": 8, "y": 9}}, "sequence": []}
-    )
+    action = NodeAction.model_validate({"script": {"name": "walk_to", "args": {"x": 8, "y": 9}}})
     label = ChooseLabel.model_validate(
         {
             "rule": "allow_only",
@@ -109,10 +99,8 @@ def test_script_pattern_supports_exact_and_value_list_arguments() -> None:
     assert passed is True
 
 
-def test_bare_key_pattern_matches_a_sequence_of_the_same_key() -> None:
-    action = NodeAction.model_validate(
-        {"sequence": [{"name": "a", "times": 2}, {"name": "a", "times": 1}], "script": None}
-    )
+def test_bare_key_pattern_matches_a_single_key() -> None:
+    action = NodeAction.model_validate({"key": "a"})
 
     passed, _ = evaluate_rule(
         action,

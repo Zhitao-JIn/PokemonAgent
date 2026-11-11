@@ -1,6 +1,6 @@
 """结构化脚本结局驱动停摆签名。"""
 
-from pokemon_agent.brain import Action, ActionSegment, ScriptCall
+from pokemon_agent.brain import Action, ScriptCall
 from pokemon_agent.harness.task.perceive.detect_stall import compute_stall
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import Facts, FrameObservation, TaskScene
@@ -54,7 +54,7 @@ def test_successful_scripts_with_different_summaries_have_different_signatures()
 
 
 def test_task_scene_changes_reset_the_stall_count() -> None:
-    action = Action(sequence=[ActionSegment(name="a")])
+    action = Action(key="a")
     walk = FrameObservation(step=0, scene=TaskScene.WALK, facts=Facts(overlay=Facts.Overlay.NONE))
     shop = FrameObservation(step=1, scene=TaskScene.SHOP, facts=Facts(overlay=Facts.Overlay.NONE))
 
