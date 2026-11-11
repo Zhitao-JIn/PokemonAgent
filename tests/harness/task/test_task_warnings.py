@@ -42,11 +42,12 @@ class _Chooser:
 
 
 class _Game:
-    def __init__(self, report: dict[str, Any]) -> None:
+    def __init__(self, report: dict[str, Any], settled: bool | None) -> None:
         self.report = report
+        self.settled = settled
 
     def execute(self, _req: Any) -> FromHarnessToGameToolExecuteResp:
-        return FromHarnessToGameToolExecuteResp(report=self.report)
+        return FromHarnessToGameToolExecuteResp(settled=self.settled, report=self.report)
 
 
 def _state(action: Action | None = None) -> TaskState:
@@ -112,7 +113,9 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
     }
     state = _state(Action(script=ScriptCall(name="advance_dialog", args={"max_presses": 2})))
     trace = _Trace()
-    runtime = Runtime(context=SimpleNamespace(game=_Game(report), trace=trace, presses=0))
+    runtime = Runtime(
+        context=SimpleNamespace(game=_Game(report, settled=None), trace=trace, presses=0)
+    )
 
     update = act(state, runtime)
 
@@ -128,9 +131,27 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
 def test_key_action_increments_the_task_press_counter() -> None:
     state = _state(Action(sequence=[ActionSegment(name="up", times=1)]))
     trace = _Trace()
-    runtime = Runtime(context=SimpleNamespace(game=_Game({}), trace=trace, presses=0))
+    runtime = Runtime(context=SimpleNamespace(game=_Game({}, settled=True), trace=trace, presses=0))
 
     update = act(state, runtime)
 
     assert update["step"] == 1
     assert runtime.context.presses == 1
+
+
+def test_unsettled_key_action_records_the_loop_step_warning() -> None:
+    state = _state(Action(sequence=[ActionSegment(name="up", times=1)]))
+    state.step = 2
+    trace = _Trace()
+    runtime = Runtime(
+        context=SimpleNamespace(game=_Game({}, settled=False), trace=trace, presses=0)
+    )
+
+    update = act(state, runtime)
+
+    assert update["step"] == 3
+    assert [event.kind for event in trace.events] == [TraceKind.ACT_CALL, TraceKind.WARNING]
+    warning = trace.events[-1]
+    assert warning.warning_code == "key_unsettled"
+    assert warning.warning_detail == "3"
+    assert warning.meta == trace.events[0].meta

@@ -65,6 +65,7 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
 
     def execute(req: FromHarnessToGameToolExecuteReq) -> FromHarnessToGameToolExecuteResp:
         return FromHarnessToGameToolExecuteResp(
+            settled=None if req.action.script else True,
             report={
                 "content": [{"type": "text", "text": "script complete"}],
                 "isError": False,
@@ -83,7 +84,7 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
                 },
             }
             if req.action.script
-            else None
+            else None,
         )
 
     runtime.game.get_action_space = space

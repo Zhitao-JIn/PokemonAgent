@@ -12,7 +12,7 @@ from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 def test_world_build_requires_a_server_url() -> None:
     """空地址在启动客户端前报出部署变量名。"""
     with pytest.raises(ValueError, match="services.world_server_url"):
-        WorldMcpTool.build(world_server_url="")
+        WorldMcpTool.build(world_server_url="", request_timeout=300.0)
 
 
 def test_build_real_without_world_url_fails_at_assembly(

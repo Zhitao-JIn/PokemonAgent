@@ -6,9 +6,9 @@ from typing import Any
 
 import pytest
 
-from pokemon_agent.brain.interface import Action, ActionSegment, Goal, ScriptCall
+from pokemon_agent.brain.interface import Action, ActionSegment, Goal
 from pokemon_agent.direct.brain_tool import decide_prompt_params
-from pokemon_agent.mcpclient.action_space import action_space_for
+from pokemon_agent.mcpclient.client import McpToolError
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
@@ -17,7 +17,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceReq,
 )
 from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, TaskScene
-from pokemon_agent.world.action_space import ALL_BUTTONS
+from pokemon_agent.world.action_space import ALL_BUTTONS, compute_action_space
 
 
 def _observation(scene: TaskScene, overlay: Facts.Overlay) -> FrameObservation:
@@ -40,6 +40,7 @@ def test_execute_key_response_has_no_event_field(
         )
     )
 
+    assert response.settled is True
     assert response.report is None
     assert "event" not in type(response).model_fields
     assert client.calls[0][0] == "step" and len(client.calls) == 1
@@ -68,10 +69,9 @@ def test_get_action_space_matches_the_local_raw_contract_and_gateway(
     request = FromHarnessToGameToolGetActionSpaceReq(observation=observation)
 
     remote = tool.get_action_space(request).action_space
-    local = action_space_for(observation, list(ALL_BUTTONS))
+    local = world.get_action_space()
 
     assert remote.model_dump() == local.model_dump()
-    assert remote.model_dump() == action_space_for(observation, list(ALL_BUTTONS)).model_dump()
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="走到目标", success_criteria="到达目标格")],
         obs=observation,
@@ -106,56 +106,41 @@ def test_action_space_never_contains_prompt_text_in_any_frame(
         }
     )
 
-    first = action_space_for(before, list(ALL_BUTTONS))
-    second = action_space_for(after, list(ALL_BUTTONS))
+    first = compute_action_space(before, list(ALL_BUTTONS))
+    second = compute_action_space(after, list(ALL_BUTTONS))
 
     assert set(first.model_dump()) == {"scene", "mask", "entries", "names"}
     assert set(second.model_dump()) == {"scene", "mask", "entries", "names"}
 
 
-@pytest.mark.parametrize("names", [["select"], ["up", "down"]])
-def test_execute_rejects_a_key_outside_the_mask(
-    tool: WorldMcpTool,
-    client: Any,
-    names: list[str],
-) -> None:
-    """非法键或未展开的多键在任何 MCP 调用前失败，错误文本符合原契约。"""
+def test_execute_sends_a_key_to_the_server_mask_check(tool: WorldMcpTool, client: Any) -> None:
+    """旧观测中的禁用键交给 server 当前帧校验，而不是客户端重算。"""
     request = FromHarnessToGameToolExecuteReq(
-        action=Action(sequence=[ActionSegment(name=name, times=1) for name in names]),
+        action=Action(sequence=[ActionSegment(name="select", times=1)]),
         observation=_observation(TaskScene.WALK, Facts.Overlay.NONE),
     )
 
-    with pytest.raises(AssertionError) as remote:
+    with pytest.raises(McpToolError, match="step: rejected"):
         tool.execute(request)
 
-    space = action_space_for(request.observation, list(ALL_BUTTONS))
-    expected = (
-        f"execute() got {names[0]!r} outside {space.names}"
-        if len(names) == 1
-        else "execute() 只接受单键动作；连按应由 Harness 的循环展开成多步"
-    )
-    assert str(remote.value) == expected
-    assert client.calls == []
+    assert client.calls[0][0] == "step"
+    assert client.calls[0][1]["enforce_mask"] is True
 
 
-@pytest.mark.parametrize("name", ["shop_quit", "invented_script"])
-def test_execute_rejects_a_script_outside_the_space(
-    tool: WorldMcpTool,
-    client: Any,
-    name: str,
+def test_execute_rejects_multiple_keys_before_calling_the_server(
+    tool: WorldMcpTool, client: Any
 ) -> None:
-    """其他场合的脚本与不存在的脚本都在本地拒绝，错误文本符合原契约。"""
+    """连按仍由 harness 展开，单键结构约束在 MCP 调用前检查。"""
     request = FromHarnessToGameToolExecuteReq(
-        action=Action(script=ScriptCall(name=name, args={})),
+        action=Action(
+            sequence=[ActionSegment(name="up", times=1), ActionSegment(name="down", times=1)]
+        ),
         observation=_observation(TaskScene.WALK, Facts.Overlay.NONE),
     )
 
-    with pytest.raises(AssertionError) as remote:
+    with pytest.raises(AssertionError, match="只接受单键动作"):
         tool.execute(request)
 
-    space = action_space_for(request.observation, list(ALL_BUTTONS))
-    script_names = [entry.name for entry in space.entries if entry.kind == "script"]
-    assert str(remote.value) == f"execute() got script {name!r} outside {script_names}"
     assert client.calls == []
 
 

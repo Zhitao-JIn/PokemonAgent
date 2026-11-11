@@ -5,8 +5,8 @@
 `asyncio.run_coroutine_threadsafe` 同步等待，调用方（MemoryTool / 图节点）
 看不到任何 async。
 
-**连接策略**：P1 试金石用"每次调用建连"（streamable HTTP 每次握手），简单且
-无状态；性能不够时再升级为持久 session（接口不变，只换内核）。
+**连接策略**：后台事件循环中的单一任务持有 streamable HTTP transport 与
+`ClientSession`；所有 MCP 调用复用会话。失败调用不重放，下次调用按需重建会话。
 
 **异常翻译**：JSON-RPC error（方法不存在、transport 断）→ `McpTransportError`；
 工具执行失败（isError=true）→ `McpToolError`（带工具返回的文本）——与进程内
@@ -26,7 +26,14 @@ from __future__ import annotations
 import asyncio
 import json
 import threading
-from typing import Any
+from collections.abc import AsyncIterator
+from concurrent.futures import TimeoutError as FutureTimeoutError
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from mcp import ClientSession
 
 MCP_PATH = "/mcp"
 """MCP Streamable HTTP 的挂载路径（server 侧由 FastMCP 默认，见 `mcp_servers/`）。"""
@@ -95,11 +102,29 @@ class McpToolError(RuntimeError):
     """工具执行失败（isError=true），或门面收到必须成功操作的失败信封。"""
 
 
+class McpCallTimeout(McpTransportError):
+    """本地等待 MCP tool 结果超时；当前会话已丢弃，原请求不会重放。"""
+
+
+@dataclass
+class _ToolCall:
+    """后台会话任务待执行的一次调用。"""
+
+    name: str
+    arguments: dict[str, Any]
+    preserve_result: bool
+    response: asyncio.Future[dict[str, Any]]
+
+
 class McpClient:
     """对一个 MCP server 的同步客户端外观。
 
+    一个后台任务持有长连接与 `ClientSession`，连续调用复用该会话。transport 断开或
+    请求超时后丢弃会话，下一次调用重建；失败的 tool 调用不自动重试。请求超时只取消
+    客户端等待并关闭本地会话，服务端已开始运行的脚本不会因此停止，返回后世界可能仍在变化。
+
     用法：
-        client = McpClient("http://127.0.0.1:8766/mcp")
+        client = McpClient("http://127.0.0.1:8766/mcp", request_timeout=300.0)
         client.start()
         result = client.call_tool_sync("recall", {"query": "...", "limit": 8})
         client.stop()
@@ -108,10 +133,11 @@ class McpClient:
     def __init__(
         self,
         server_url: str,
-        request_timeout: float = 120.0,
+        request_timeout: float,
         *,
         headers: dict[str, str] | None = None,
     ) -> None:
+        assert request_timeout > 0, "request_timeout must be positive"
         self._url = server_url
         self._timeout = request_timeout
         self._headers = dict(headers) if headers else None
@@ -119,6 +145,9 @@ class McpClient:
         self._ready = threading.Event()
         self._thread: threading.Thread | None = None
         self._registry: list[str] | None = None
+        self._requests: asyncio.Queue[_ToolCall | None] | None = None
+        self._session_task: asyncio.Task[None] | None = None
+        self._call_lock = threading.Lock()
 
     # ---- 生命周期 ----
 
@@ -126,21 +155,41 @@ class McpClient:
         """起后台事件循环线程（幂等）。"""
         if self._thread is not None and self._thread.is_alive():
             return
+        self._ready.clear()
         self._thread = threading.Thread(target=self._run_loop, daemon=True, name="mcpclient")
         self._thread.start()
-        self._ready.wait(timeout=10.0)
+        if not self._ready.wait(timeout=10.0):
+            raise McpTransportError("MCP client event loop did not start")
         assert self._loop is not None, "mcpclient event loop failed to start"
 
     def stop(self) -> None:
-        """停事件循环（幂等）。"""
-        if self._loop is not None and self._loop.is_running():
-            self._loop.call_soon_threadsafe(self._loop.stop)
+        """关闭长连接并停止事件循环（幂等）。"""
+        with self._call_lock:
+            loop = self._loop
+            if loop is None or not loop.is_running():
+                return
+            asyncio.run_coroutine_threadsafe(self._close_session(), loop).result()
+            loop.call_soon_threadsafe(loop.stop)
+            if self._thread is not None:
+                self._thread.join()
+            self._loop = None
+            self._thread = None
+            self._requests = None
+            self._session_task = None
 
     def _run_loop(self) -> None:
-        self._loop = asyncio.new_event_loop()
-        asyncio.set_event_loop(self._loop)
+        loop = asyncio.new_event_loop()
+        self._loop = loop
+        asyncio.set_event_loop(loop)
+        self._requests = asyncio.Queue()
         self._ready.set()
-        self._loop.run_forever()
+        loop.run_forever()
+        pending = asyncio.all_tasks(loop)
+        for task in pending:
+            task.cancel()
+        if pending:
+            loop.run_until_complete(asyncio.gather(*pending, return_exceptions=True))
+        loop.close()
 
     # ---- 注册表 ----
 
@@ -159,23 +208,100 @@ class McpClient:
 
         `__list_tools__` 是内部约定：返回注册表名清单而非信封。
         """
-        assert self._loop is not None, "call start() before call_tool_sync()"
-        future = asyncio.run_coroutine_threadsafe(
-            self._call_remote_async(name, arguments), self._loop
-        )
-        return future.result(timeout=self._timeout)
+        return self._call_sync(name, arguments, preserve_result=False)
 
     def call_tool_result_sync(self, name: str, arguments: dict[str, Any]) -> dict[str, Any]:
         """调用 tool 并保留标准 `CallToolResult` 外层，不解包内容或错误结果。"""
-        assert self._loop is not None, "call start() before call_tool_result_sync()"
-        future = asyncio.run_coroutine_threadsafe(
-            self._call_remote_async(name, arguments, preserve_result=True), self._loop
-        )
-        return future.result(timeout=self._timeout)
+        return self._call_sync(name, arguments, preserve_result=True)
 
-    async def _call_remote_async(
-        self, name: str, arguments: dict[str, Any], *, preserve_result: bool = False
+    def _call_sync(
+        self, name: str, arguments: dict[str, Any], *, preserve_result: bool
     ) -> dict[str, Any]:
+        """序列化同步调用，并在本地等待超时时取消请求、丢弃会话。"""
+        with self._call_lock:
+            loop = self._loop
+            assert loop is not None and loop.is_running(), "call start() before calling an MCP tool"
+            future = asyncio.run_coroutine_threadsafe(
+                self._submit_call(name, arguments, preserve_result=preserve_result), loop
+            )
+            try:
+                return future.result(timeout=self._timeout)
+            except FutureTimeoutError as error:
+                if future.done():
+                    return future.result()
+                future.cancel()
+                self._discard_session_sync(loop)
+                raise McpCallTimeout(
+                    f"MCP tool {name!r} exceeded request timeout {self._timeout:g}s"
+                ) from error
+
+    async def _submit_call(
+        self, name: str, arguments: dict[str, Any], *, preserve_result: bool
+    ) -> dict[str, Any]:
+        """交由唯一会话任务执行一次调用并等待它的结果。"""
+        requests = self._requests
+        assert requests is not None, "MCP client event loop has no request queue"
+        response = asyncio.get_running_loop().create_future()
+        request = _ToolCall(name, arguments, preserve_result, response)
+        await requests.put(request)
+        task = self._session_task
+        if task is None or task.done():
+            task = asyncio.create_task(self._session_worker(), name="mcpclient-session")
+            self._session_task = task
+        try:
+            return await response
+        except asyncio.CancelledError:
+            response.cancel()
+            raise
+        except McpTransportError:
+            await asyncio.gather(task, return_exceptions=True)
+            if self._session_task is task:
+                self._session_task = None
+            raise
+
+    async def _session_worker(self) -> None:
+        """持有 transport 与 session，依序处理请求直到关闭或传输失败。"""
+        requests = self._requests
+        assert requests is not None, "MCP client event loop has no request queue"
+        request = await requests.get()
+        if request is None:
+            return
+        try:
+            async with self._session_context() as session:
+                await session.initialize()
+                while request is not None:
+                    try:
+                        result = await self._call_session(
+                            session, request.name, request.arguments, request.preserve_result
+                        )
+                    except McpToolError as error:
+                        if not request.response.done():
+                            request.response.set_exception(error)
+                    else:
+                        if not request.response.done():
+                            request.response.set_result(result)
+                    request = await requests.get()
+        except asyncio.CancelledError:
+            if request is not None and not request.response.done():
+                request.response.set_exception(McpTransportError("MCP session was discarded"))
+            raise
+        except Exception as error:
+            tool_name = request.name if request is not None else "<session>"
+            transport_error = (
+                error
+                if isinstance(error, McpTransportError)
+                else McpTransportError(f"MCP tool {tool_name!r} transport failed: {error}")
+            )
+            if request is not None and not request.response.done():
+                request.response.set_exception(transport_error)
+            raise transport_error from error
+        finally:
+            if self._session_task is asyncio.current_task():
+                self._session_task = None
+
+    @asynccontextmanager
+    async def _session_context(self) -> AsyncIterator[ClientSession]:
+        """打开一个 MCP session；测试夹具可替换传输上下文。"""
         from mcp import ClientSession
         from mcp.client.streamable_http import streamablehttp_client
 
@@ -187,11 +313,20 @@ class McpClient:
             ),
             ClientSession(read, write) as session,
         ):
-            await session.initialize()
-            if name == "__list_tools__":
-                tools = await session.list_tools()
-                return {"tools": [t.name for t in tools.tools]}
-            result = await session.call_tool(name, arguments)
+            yield session
+
+    async def _call_session(
+        self,
+        session: ClientSession,
+        name: str,
+        arguments: dict[str, Any],
+        preserve_result: bool,
+    ) -> dict[str, Any]:
+        """调用持久 session，并保持两种公开返回形状。"""
+        if name == "__list_tools__":
+            tools = await session.list_tools()
+            return {"tools": [tool.name for tool in tools.tools]}
+        result = await session.call_tool(name, arguments)
         if preserve_result:
             return result.model_dump(mode="json", by_alias=True, exclude_none=True)
         if result.isError:
@@ -202,3 +337,29 @@ class McpClient:
         if result.content and result.content[0].text:
             return dict(json.loads(result.content[0].text))
         raise McpTransportError("tool returned empty content")
+
+    def _discard_session_sync(self, loop: asyncio.AbstractEventLoop) -> None:
+        """等待后台任务退出 transport context，确保超时会话不泄漏到后续调用。"""
+        asyncio.run_coroutine_threadsafe(self._discard_session(), loop).result()
+
+    async def _discard_session(self) -> None:
+        """取消当前会话任务并等待其关闭 transport 与 session。"""
+        task = self._session_task
+        if task is None:
+            return
+        self._session_task = None
+        if not task.done():
+            task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+
+    async def _close_session(self) -> None:
+        """正常关闭空闲会话任务。"""
+        task = self._session_task
+        requests = self._requests
+        if task is None:
+            return
+        if requests is not None and not task.done():
+            await requests.put(None)
+        await asyncio.gather(task, return_exceptions=True)
+        if self._session_task is task:
+            self._session_task = None

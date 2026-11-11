@@ -180,8 +180,9 @@ class GameToolPort(Protocol):
             连按已经在 Harness 的循环里展开成一步一步；或**一条脚本**，world 执行到底。
         req.observation：这个动作据以选出的那份观测。
         req.settle：按完要不要等世界把过场走完（链中间的键不等，见该字段说明）。
-        前置条件：动作的按键或脚本名属于 get_action_space(req.observation) 的结果（实现方 assert）。
-        后置条件：脚本动作时 `resp.report` 是标准 MCP `CallToolResult`，按键动作时为 None。
+        前置条件：键动作只有一个段；world 在执行时按当前帧校验能力掩码。
+        后置条件：键动作的 `resp.settled` 是 server 稳定性结果、`report` 为 None；脚本动作的
+            `settled` 为 None、`report` 是标准 MCP `CallToolResult`。
         失败：服务端拒绝按键时抛 McpToolError；脚本结果（含 MCP `isError`）由标准
         `CallToolResult` 表达。
         """

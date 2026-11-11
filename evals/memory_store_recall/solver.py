@@ -12,6 +12,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolRecallReq,
 )
+from pokemon_agent.settings import load_config
 
 from .dataset import MemoryDataset
 
@@ -71,5 +72,8 @@ def run_memory(dataset: MemoryDataset, k: int) -> MemoryRun:
                 "评测脚本会启动 memory server；若 MCP_MEMORY_SERVER_URL 已设置则复用该服务"
             )
         assert_mcp_server_ready(url, "memory")
-        tool = MemoryTool.build(memory_server_url=url)
+        tool = MemoryTool.build(
+            memory_server_url=url,
+            request_timeout=load_config().config.services.mcp_request_timeout_s,
+        )
         return evaluate_memory(dataset, tool, k)

@@ -95,7 +95,10 @@ def build_real(
     logger.info(
         "world MCP server 健康检查通过（%s lease_owner=%s）", world_url, health.get("lease_owner")
     )
-    game = WorldMcpTool.build(world_server_url=world_url)
+    game = WorldMcpTool.build(
+        world_server_url=world_url,
+        request_timeout=app.services.mcp_request_timeout_s,
+    )
 
     backend = app.trace.backend
     if backend == "langfuse":
@@ -119,7 +122,10 @@ def build_real(
         health.get("service"),
         health.get("root"),
     )
-    memory = MemoryTool.build(memory_server_url=memory_url)
+    memory = MemoryTool.build(
+        memory_server_url=memory_url,
+        request_timeout=app.services.mcp_request_timeout_s,
+    )
 
     # 步骤 3：按层各造一份 brain，只装本层要的链路；型号与超参全取自 `models`。
     def brain(layer: str, *links: str) -> BrainTool:

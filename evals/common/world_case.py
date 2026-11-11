@@ -10,6 +10,7 @@ from evals.paths import REPO_ROOT
 from pokemon_agent.env import env_str, load_env_file
 from pokemon_agent.mcpclient import McpTransportError, assert_mcp_server_ready
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
+from pokemon_agent.settings import load_config
 from pokemon_agent.world import FrameObservation, RamReadout
 
 ROM = REPO_ROOT / "assets" / "rom"
@@ -39,7 +40,10 @@ def start_world(state: Path, pre: Sequence[str], *, case_id: str) -> WorldMcpToo
     后置条件：返回的 world 已 reset，调用方用完负责 stop_world。
     """
     os.environ.setdefault("MCP_WORLD_CLIENT_ID", "eval")
-    world = WorldMcpTool.build(world_server_url=world_url())
+    world = WorldMcpTool.build(
+        world_server_url=world_url(),
+        request_timeout=load_config().config.services.mcp_request_timeout_s,
+    )
     world.use_start_state(state)
     world.reset()
     for key in pre:

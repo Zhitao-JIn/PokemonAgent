@@ -15,7 +15,6 @@ from pathlib import Path
 from typing import Any
 
 from pokemon_agent.env import env_str
-from pokemon_agent.mcpclient.action_space import action_space_for
 from pokemon_agent.mcpclient.client import McpClient, McpToolError
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
@@ -26,7 +25,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
 )
 from pokemon_agent.world import ActionSpace
-from pokemon_agent.world.action_space import ALL_BUTTONS
 
 
 class WorldMcpTool:
@@ -43,7 +41,13 @@ class WorldMcpTool:
         self._client_id = client_id or env_str("MCP_WORLD_CLIENT_ID") or f"harness-{os.getpid()}"
 
     @classmethod
-    def build(cls, *, world_server_url: str, client_id: str | None = None) -> WorldMcpTool:
+    def build(
+        cls,
+        *,
+        world_server_url: str,
+        request_timeout: float,
+        client_id: str | None = None,
+    ) -> WorldMcpTool:
         """连接 world server；空地址抛 ValueError，传输失败向上传递。
 
         调用方提供非空地址；启动客户端并保留租约身份，不探活。
@@ -54,7 +58,7 @@ class WorldMcpTool:
 
         from pokemon_agent.mcpclient.client import McpClient, mcp_endpoint
 
-        client = McpClient(mcp_endpoint(world_server_url))
+        client = McpClient(mcp_endpoint(world_server_url), request_timeout=request_timeout)
         client.start()
         return cls(client, client_id=client_id)
 
@@ -122,13 +126,7 @@ class WorldMcpTool:
     def get_action_space(
         self, req: FromHarnessToGameToolGetActionSpaceReq
     ) -> FromHarnessToGameToolGetActionSpaceResp:
-        """取能力掩码——**由 server 按它自己那一帧算**（tool 层在另一个进程，
-        没有帧）。
-
-        `req.observation` 是调用方据以决策的观测，也用于补充静态 prompt 文案。
-        两次调用之间没有 step（server 同步单 client），两边掩码一致；server 那份是真相。
-        返回值保留 server 掩码，只补按键说明、连按用法与地图规则。
-        """
+        """原样返回 server 的能力掩码；调用方观测只用于关联本次决策。"""
         assert req.observation is not None, "get_action_space() needs the observation in question"
         body = self._client.call_tool_sync("get_action_space", {})
         return FromHarnessToGameToolGetActionSpaceResp(
@@ -149,29 +147,21 @@ class WorldMcpTool:
     def execute(self, req: FromHarnessToGameToolExecuteReq) -> FromHarnessToGameToolExecuteResp:
         """执行单键或脚本，键走 step、脚本走同名 tool。
 
-        前置条件：动作在 req.observation 的空间内；键为单键，脚本条目 enabled。
-        违约在任何 MCP 调用前断言失败；传输错误向上传递。
+        前置条件：键动作必须为单键；传输错误向上传递。
         后置条件：键响应保留本键裸事件（缺失或 null 为 None），脚本响应保留终态报告。
         所有公开脚本走同名 tool；内部 shop_buy/shop_sell 由买卖脚本组合调用。
         """
         action = req.action
-        space = action_space_for(req.observation, list(ALL_BUTTONS))
         if action.script is not None:
-            script_names = [e.name for e in space.entries if e.kind == "script"]
-            entry = space.entry(action.script.name)
-            assert entry is not None and entry.kind == "script" and space.enabled(entry.name), (
-                f"execute() got script {action.script.name!r} outside {script_names}"
-            )
             body = self._client.call_tool_result_sync(
                 action.script.name,
                 {**action.script.args, "client_id": self._client_id},
             )
-            return FromHarnessToGameToolExecuteResp(report=body)
+            return FromHarnessToGameToolExecuteResp(settled=None, report=body)
         assert len(action.sequence) == 1, (
             "execute() 只接受单键动作；连按应由 Harness 的循环展开成多步"
         )
         segment = action.sequence[0]
-        assert space.contains(segment.name), f"execute() got {segment.name!r} outside {space.names}"
         body = self._call_checked(
             "step",
             {
@@ -181,7 +171,7 @@ class WorldMcpTool:
                 "client_id": self._client_id,
             },
         )
-        return FromHarnessToGameToolExecuteResp()
+        return FromHarnessToGameToolExecuteResp(settled=body["data"]["settled"])
 
     def read_wram(self) -> bytes:
         """经 MCP 读取数据集冻结所需的 WRAM，不推进世界。

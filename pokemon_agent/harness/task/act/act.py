@@ -55,6 +55,15 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
     deps.trace.append(
         FromHarnessToTraceToolAppendReq(kind=TraceKind.ACT_CALL, meta=meta, action=state.action)
     )
+    if resp.settled is False:
+        deps.trace.append(
+            FromHarnessToTraceToolAppendReq(
+                kind=TraceKind.WARNING,
+                meta=meta,
+                warning_code="key_unsettled",
+                warning_detail=str(state.step + 1),
+            )
+        )
     return {
         "step": state.step + 1,
         "last_report": None,

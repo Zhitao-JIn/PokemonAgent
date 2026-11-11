@@ -10,15 +10,46 @@ from _harness_fixtures.app_config import ACTION_LIMITS, call_policy
 from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.direct.brain_tool import Chooser, decide_prompt_params
 from pokemon_agent.errors import MaxRetriesExceeded
-from pokemon_agent.mcpclient.action_space import action_space_for
 from pokemon_agent.prompt import OutputRetryParams, PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
-from pokemon_agent.world import ActionSpace, Facts, FrameObservation, PlaceInWorld, TaskScene
+from pokemon_agent.world import (
+    ActionEntry,
+    ActionSpace,
+    Facts,
+    FrameObservation,
+    PlaceInWorld,
+    TaskScene,
+)
+from pokemon_agent.world.interface import BASIC_KEYS, OVERLAY_ACTIONS
 from pokemon_agent.world.interface.domain.takeover_view import NamingView
+from pokemon_agent.world.scripts.catalog import script_entries
 
 from .golden_cases import GoldenCase, active_version, parse_request
 
 GOLDEN = Path(__file__).parent / "golden"
+_NATIVE_ACTIONS = ("up", "down", "left", "right", "a", "b", "start")
+
+
+def _native_action_space(observation: FrameObservation) -> ActionSpace:
+    """构造此测试用例需要的原始动作空间，不调用 MCP 门面计算函数。"""
+    scene = str(observation.scene)
+    scripts = script_entries(scene)
+    if observation.covered_by_script:
+        names: list[str] = []
+    else:
+        overlay = observation.facts.overlay or Facts.Overlay.NONE
+        names = [name for name in OVERLAY_ACTIONS[overlay] if name in _NATIVE_ACTIONS]
+    names.extend(name for name in _NATIVE_ACTIONS if name in BASIC_KEYS and name not in names)
+    entries = [ActionEntry(kind="key", name=name) for name in names]
+    entries.extend(scripts)
+    universe = [*_NATIVE_ACTIONS, *(entry.name for entry in scripts)]
+    enabled = set(names) | {entry.name for entry in scripts}
+    return ActionSpace(
+        scene=scene,
+        names=names,
+        mask={name: name in enabled for name in universe},
+        entries=entries,
+    )
 
 
 def native_request(
@@ -42,7 +73,7 @@ def native_request(
             cursor="YES" if overlay == Facts.Overlay.CHOICE else None,
         ),
     )
-    space = action_space_for(observation, ["up", "down", "left", "right", "a", "b", "start"])
+    space = _native_action_space(observation)
     if script_only:
         space = space.model_copy(
             update={
