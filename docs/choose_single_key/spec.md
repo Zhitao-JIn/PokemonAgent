@@ -10,6 +10,12 @@
 - 模块 docstring 里"不带上限常量 / 连按段"的论述同步改写；类 docstring 去掉"按序按键链"。
 - `brain/__init__.py`、`brain/interface/__init__.py`、`brain/interface/domain/__init__.py` 去掉 `ActionSegment` 导出；`results.py` 里的相关文字同步。
 
+**D1b trace 正文跟着单键（用户确认，2026-11-11）。** `direct/trace/content.py` 与 `direct/trace/render.py`：
+- 按键形正文由 `{"sequence": [{"name": "up", "times": 1}]}` 改为 `{"key": "up"}`；脚本形不变。`choose_verdict` 与 `act_call` 的按键形共用同一个渲染函数（现 `action_sequence`），改名并返回单键形状，记 `key` 一个字符串，不再记 `times`。
+- `content.py`：删除 `Segment`（及其导出），`ChooseVerdictContent` 与 `ActCallContent` 的 `sequence: list[Segment]` 换成 `key: str | None`；"key / script 两形恰好一个非空"的说明与解析器的区分依据随之改成 `key` / `script`。`render.py` 里 `_check_read_accounts` 等对 `sequence` 的守卫、模块 docstring 里关于 `sequence` / `segment_count` / `press_count` 的论述同步改写。
+- `schemas/harness/domain/trace_kind.py` 的相关 docstring、`schemas/harness/communication/FromHarnessToGameToolExecuteReq.py` 里"`sequence` 恒为单段"的 docstring 同步（仅文字）。
+- 旧 trace（带 `sequence` 的事件）不再能被新模型解析，按 P-2 不留兼容；写进 changelog 影响面。
+
 **D2 解析产出单键。** `brain/brain.py` 解析 choose 输出：命中按键 → `Action(key=name)`；脚本分支不变。失败语义、重试、prompt、`keys` 校验均不变。
 
 **D3 删 `Chooser._normalize` 与限额。** `direct/brain_tool.py`：
@@ -25,13 +31,14 @@
 `evals/choose_node/rules.py`、`evals/brain_choose/compare.py`、`evals/brain_choose/inspect_scorer.py`、`evals/agent_goal_run/oracle/composition_console.py`、`evals/agent_goal_run/scorer/movement_scorer.py`、`evals/common/node_case.py`、`evals/common/node_scan_utils.py`。其中 `node_case.py` 自带一份 `ActionSegment` / `Action` 镜像，用来读**录制的 trace**：改成与新 `Action` 同形（`key` / `script`），因为 trace 里 `action` 字段的形状随 D1 变了。`ActionMatcher.max_times`（冻结数据格式）保留，`compare` 里"每段次数 ≤ max_times"的判断删除（次数恒为 1，且 `max_times ≥ 1` 恒成立）。
 `scripts/smoke_chain_fixed.py` 里 `ScriptedBrain` 构造 `Action(sequence=[ActionSegment(...)])` 的两处同步改为 `Action(key=...)`（该脚本 B 路径已过时，只保证 A 路径不被本线弄坏）。
 
-**D7 CP1 测试。** 既有测试按 D1–D6 机械适配：凡构造 `Action(sequence=[ActionSegment(...)])` 的改为 `Action(key=...)`；只测 `_normalize` 规则 / 截断警告 / `warn_interact_times_clamped` 的用例整体删除。新增：
+**D7 CP1 测试。** 既有测试按 D1–D6（含 D1b） 机械适配：凡构造 `Action(sequence=[ActionSegment(...)])` 的改为 `Action(key=...)`；只测 `_normalize` 规则 / 截断警告 / `warn_interact_times_clamped` 的用例整体删除。新增：
 - (a) `Action` 形状校验：`key` 与 `script` 恰好一个；两者皆空 / 皆有、`key` 为空串均抛 `ValidationError`；`describe()` 的键与脚本两种输出。
 - (b) `Brain.choose` 解析 `{"action":"up"}` 产出 `Action(key="up")`；脚本名产出脚本调用。
 - (c) `Chooser.choose` 原样返回 brain 的动作，调用账不含 `warn_interact_times_clamped`。
 - (d) `plan_task` 原样传递动作，不写 `choose_sequence_truncated`。
 - (e) `WorldMcpTool.execute` 键路径发往 server 的 `segments` 恰为 `[[key, 1]]`。
 - (f) `evals` 的 `node_case` 读新形 trace 的 `action`（`key` 与 `script` 两种）。
+- (g) trace：`choose_verdict` 与 `act_call` 按键形的正文恰为 `{"key": ...}`（无 `sequence`、无 `times`），脚本形不变；新形事件可被 `content.py` 的模型解析，旧形（带 `sequence`）被拒绝。
 
 ## 二、CP2：world 按键协议收紧成单键
 
