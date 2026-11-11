@@ -9,7 +9,7 @@
 - 不得用占位值满足必填字段。
 
 ## CP1（889）—— world 与 server（spec §一）
-修改：`pokemon_agent/world/interface/world_port.py`、`world/interface/__init__.py`、`world/interface/domain/`（新增 `StepOutcome` 文件与导出）、`world/pyboy_world.py`、`pokemon_agent/mcp_servers/world_server.py`；测试：`tests/world/`、`tests/mcp_servers/`、`tests/mcpclient/`（按 D6 机械适配与新增）。
+修改：`pokemon_agent/world/interface/world_port.py`、`world/interface/__init__.py`、`world/interface/domain/`（新增 `StepOutcome` 文件与导出）、`world/pyboy_world.py`、`pokemon_agent/mcp_servers/world_server.py`、`pokemon_agent/mcpclient/world_tool.py`（扩展放行，仅 `press` 与 `execute` 调 `step` 时传 `enforce_mask` 一个实参 + `press` docstring 理由，D4 修订）；测试：`tests/world/`、`tests/mcp_servers/`、`tests/mcpclient/`（按 D6 机械适配与新增）。
 验收：spec §三 + CP1 条（D1–D6）。
 
 ## CP2（890）—— 客户端（spec §二）
