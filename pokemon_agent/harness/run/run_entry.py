@@ -40,7 +40,6 @@ from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, RunResu
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID
 
 from .run_done import settle_run
-from .run_result import build as build_result
 from .run_state import RunState
 from .runtime import RunRuntime
 
@@ -104,8 +103,7 @@ def run_run(
 ) -> RunResult:
     """跑完一个 run：载入世界起点，然后目标表逐个解决（每条一个 episode），返回 `RunResult`。
 
-    返回结构化 `RunResult`（V8，plan2 R1）：结算 + usage（收尾侧过滤 `_call` 账）+
-    墙钟 + 逐局证据边界。trace 里那条 RUN_END 内嵌的 `RunResp` 由图内 `run_done` 组装。
+    返回结构化 `RunResult`。trace 里那条 RUN_END 内嵌的 `RunResp` 由图内 `run_done` 组装。
     `sample_id` 是 eval 侧的样本标识，原样带回（非 eval 调用缺省空串）。
 
     **世界起点载入（`game.reset`）在本函数内、进图之前**：每 run 恰好一次，失败
@@ -188,14 +186,10 @@ def record_run_error(deps: RunRuntime, run_id: str, exc: Exception, *, source: s
 def close(
     final: dict[str, Any], deps: RunRuntime, run_id: str, *, sample_id: str = ""
 ) -> RunResult:
-    """收尾：终态结算 + 本执行线账聚合 → `RunResult`（结算与 `run_end` 账已由图内组装）。
-
-    `deps.trace` 只在这里读一次（usage/墙钟/边界的聚合原料）。
-    """
+    """收尾：终态结算 → `RunResult`（结算与 `run_end` 账已由图内组装）。"""
     state = RunState.model_validate(final)
     result = settle_run(state)
-    raw = deps.trace.read_events({"run_id": run_id})
-    return build_result(
+    return RunResult(
         run_id=run_id,
         sample_id=sample_id,
         branch="main",
@@ -204,7 +198,6 @@ def close(
         total=result.total,
         succeeded=result.succeeded,
         success_rate=result.success_rate,
-        raw_events=raw,
     )
 
 
