@@ -16,3 +16,13 @@
 | L10 | choose 单键契约 | 4 | `harness/task/plan_task`、`Chooser._normalize`、decide_action prompt | 待你判断 `_normalize` 三条规则去留 |
 
 建议顺序：L1 → L5 → L3 → L4 → L10 → L2 → 其余。
+
+## 状态（设计侧维护）
+
+| 线 | 状态 | 备注 |
+|---|---|---|
+| L1 | 已完成并合入 | 880–882 |
+| L5 | 已完成并合入 | 884–886，`docs/p2_cleanup/` |
+| L3 | 已完成并合入 | 887–888，`docs/trace_exit/`；`reviewing.py` 的 `read_events` 留给 Companion 线 |
+| L4 | 进行中 | `docs/world_mcp/`；总表 17 决定"不改，接受现状"，不并入 |
+| L10 / L2 / L6–L9 | 未开始 | 见上表建议顺序 |
