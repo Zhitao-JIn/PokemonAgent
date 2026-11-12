@@ -40,7 +40,7 @@ from pokemon_agent.world.interface.domain.takeover_view import (
         ),
     ],
 )
-def test_each_dataset_returns_frozen_typed_samples(name, count):
+def test_each_dataset_loads_or_reports_a_removed_version(name, count):
     modules = {
         "memory_store_recall": "evals.memory_store_recall.dataset",
         "world_script_execute": "evals.world_script_execute.dataset",
@@ -48,6 +48,11 @@ def test_each_dataset_returns_frozen_typed_samples(name, count):
         "agent_goal_run": "evals.agent_goal_run.dataset",
     }
     dataset = importlib.import_module(modules.get(name, f"evals.dataset.{name}"))
+
+    if name == "memory_store_recall":
+        with pytest.raises(DatasetError):
+            dataset.load()
+        return
 
     rows = dataset.load("v20261021_retest5") if name == "agent_goal_run" else dataset.load()
 

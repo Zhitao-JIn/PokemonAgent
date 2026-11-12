@@ -5,6 +5,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 
 import pytest
+from _doubles.memory_server import act
 
 from evals.memory_store_recall import solver
 from evals.memory_store_recall.dataset import FrozenRecord, MemoryDataset, Query
@@ -17,11 +18,9 @@ def _dataset() -> MemoryDataset:
         records=[
             FrozenRecord(
                 record_id="r1",
-                record=FromHarnessToMemoryToolMemorizeRecord(
-                    kind="knowledge", payload={"topic": "t", "content": "c", "source": "s"}
-                ),
+                record=FromHarnessToMemoryToolMemorizeRecord.model_validate(act(1)),
                 query="q",
-                expected_content="c",
+                expected_content="up",
             )
         ],
         queries=[Query(query_id="q1", text="t", relevant=["r1"])],

@@ -70,7 +70,7 @@ class MemoryCapability:
     """memory server 的唯一能力实现。持有六族统一索引层实例（各占
     `<kind>/` 子文件夹），不持有任何记录状态——记录在盘上，索引随各自文件夹。
 
-    与原 `MemoryTool` 的关系：六族 store 的构造、metadata 拼装、knowledge 判重、
+    与原 `MemoryTool` 的关系：六族 store 的构造、metadata 拼装、
     step 单调前置——全部**随迁到这里**；`MemoryTool` 收敛为
     `MemoryToolPort` 委托本类执行 recall、memorize、index 与 expand。
     """

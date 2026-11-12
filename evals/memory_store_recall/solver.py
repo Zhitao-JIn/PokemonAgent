@@ -35,20 +35,12 @@ def evaluate_memory(dataset: MemoryDataset, tool: MemoryToolPort, k: int) -> Mem
             continue
         uuid = response.stored[0].uuid
         identities[uuid] = entry.record_id
-        if entry.record.kind == "knowledge":
-            recalled = tool.recall(
-                FromHarnessToMemoryToolRecallReq(query=entry.query, limit=len(dataset.records))
-            )
-            item = next((item for item in recalled.items if item.uuid == uuid), None)
-        else:
-            expanded = tool.expand(FromHarnessToMemoryToolExpandReq(ids=[uuid]))
-            item = expanded.items[0] if expanded.items else None
+        expanded = tool.expand(FromHarnessToMemoryToolExpandReq(ids=[uuid]))
+        item = expanded.items[0] if expanded.items else None
         if item is None or item.content != entry.expected_content:
             result.storage_problems.append(f"{entry.record_id}: 读回正文不符")
-        if (
-            item is not None
-            and entry.record.kind != "knowledge"
-            and any(item.payload.get(key) != value for key, value in entry.record.payload.items())
+        if item is not None and any(
+            item.payload.get(key) != value for key, value in entry.record.payload.items()
         ):
             result.storage_problems.append(f"{entry.record_id}: 读回结构不符")
     for query in dataset.queries:

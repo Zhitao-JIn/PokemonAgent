@@ -3,8 +3,7 @@
 **钉住的事**（MCP 化定案 2026-09-29）：
 
 1. 默认注册表暴露 `recall`、`memorize`、`index`、`run_exists`、`expand`；
-2. `memorize` 按 kind 判别落五族（act / task / episode / run / knowledge），
-   knowledge 判重（同 topic + 正文逐字）跳过；
+2. `memorize` 按 kind 判别落四族（act / task / episode / run），拒绝写入 knowledge；
 3. `recall` 分族规则：`conditions.episode_id` 圈本局（act step 升序 + task）、
    `conditions.run_id` 圈摘要、`query` 走 episode / knowledge 语义检索；
 4. **双路径对齐**：经 MCP 调 server 与进程内直调 `MemoryCapability.recall`，

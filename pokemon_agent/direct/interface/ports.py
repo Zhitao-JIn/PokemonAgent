@@ -247,8 +247,8 @@ class MemoryToolPort(Protocol):
 
         前置条件：每条 record 的 payload 通过对应 schema 校验；act / object 的
         step >= 该局已有最大 step（违反 = 调用方伪造时序）。
-        后置条件：`resp.stored` 是 `req.records` 的子序列（knowledge 判重跳过的
-        不在其中），顺序一致。
+        后置条件：`resp.stored` 是实际落库记录的子序列，顺序一致；判重命中列入
+        `resp.existing`。
         """
         ...
 
