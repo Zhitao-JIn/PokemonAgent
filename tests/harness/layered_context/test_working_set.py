@@ -85,6 +85,7 @@ def _row(uuid: str, task_id: str) -> MemoryIndexRow:
         id=uuid,
         kind="task",
         parent_id="e1",
+        run_id="r1",
         episode_id="e1",
         task_id=task_id,
         index={"headline": "", "keys": [], "evidence": []},
@@ -129,7 +130,11 @@ def test_read_child_memory_returns_none_without_a_match() -> None:
     """0 行：返回 None，且**不发 expand**（没命中就没有要展开的东西）。"""
     memory = _Memory([_row("t-2", "t2")])
 
-    hit = read_child_memory(memory, {"episode_id": "e1"}, match=lambda row: row.task_id == "t1")
+    hit = read_child_memory(
+        memory,
+        {"episode_id": "e1"},
+        match=lambda row: row.run_id == "r1" and row.task_id == "t1",
+    )
 
     assert hit is None
     assert len(memory.index_requests) == 1
@@ -141,7 +146,11 @@ def test_read_child_memory_returns_the_single_match() -> None:
     """1 行：按 id 展开一次，交回完整记录。"""
     memory = _Memory([_row("t-1", "t1"), _row("t-2", "t2")], items=[_item_for("t-1")])
 
-    hit = read_child_memory(memory, {"episode_id": "e1"}, match=lambda row: row.task_id == "t1")
+    hit = read_child_memory(
+        memory,
+        {"episode_id": "e1"},
+        match=lambda row: row.run_id == "r1" and row.task_id == "t1",
+    )
 
     assert hit is not None and hit.uuid == "t-1"
     assert [req.ids for req in memory.expand_requests] == [["t-1"]]
@@ -152,7 +161,11 @@ def test_read_child_memory_refuses_more_than_one_match() -> None:
     memory = _Memory([_row("t-1", "t1"), _row("t-3", "t1")])
 
     with pytest.raises(AssertionError, match="匹配到 2 条"):
-        read_child_memory(memory, {"episode_id": "e1"}, match=lambda row: row.task_id == "t1")
+        read_child_memory(
+            memory,
+            {"episode_id": "e1"},
+            match=lambda row: row.run_id == "r1" and row.task_id == "t1",
+        )
 
     assert memory.expand_requests == []
 
@@ -162,4 +175,8 @@ def test_read_child_memory_refuses_a_row_that_vanished_before_expand() -> None:
     memory = _Memory([_row("t-1", "t1")], missing=["t-1"])
 
     with pytest.raises(AssertionError, match="missing"):
-        read_child_memory(memory, {"episode_id": "e1"}, match=lambda row: row.task_id == "t1")
+        read_child_memory(
+            memory,
+            {"episode_id": "e1"},
+            match=lambda row: row.run_id == "r1" and row.task_id == "t1",
+        )

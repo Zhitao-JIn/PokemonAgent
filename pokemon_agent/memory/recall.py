@@ -103,7 +103,7 @@ class MemoryCapability:
             )
             for kind, dirname in _KIND_DIRS.items()
         }
-        self._step_max: dict[str, int] = {}
+        self._step_max: dict[tuple[str, str], int] = {}
 
     def run_exists(self, run_id: str) -> bool:
         """Return whether any persisted run-owned memory kind has this run id."""
@@ -161,7 +161,7 @@ class MemoryCapability:
                             episodes=memory.episodes,
                             succeeded=memory.succeeded,
                         ),
-                        child_count=self._child_count("run", memory.run_id),
+                        child_count=self._child_count("run", memory.run_id, run_id=memory.run_id),
                         has_detail=bool(memory.markdown.strip()),
                         created_order=0,
                     )
@@ -183,7 +183,9 @@ class MemoryCapability:
                             steps=memory.steps,
                             acts_used=memory.acts_used,
                         ),
-                        child_count=self._child_count("episode", memory.episode_id),
+                        child_count=self._child_count(
+                            "episode", memory.episode_id, run_id=memory.run_id
+                        ),
                         has_detail=bool(memory.markdown.strip()),
                         created_order=0,
                     )
@@ -286,38 +288,53 @@ class MemoryCapability:
     def _store(self, kind: str) -> LocalMemoryStore:
         return self._stores[kind]
 
-    def _child_count(self, kind: str, identity: str) -> int:
+    def _child_count(self, kind: str, identity: str, *, run_id: str) -> int:
         """Count stored direct children instead of trusting derived pointers."""
         child_kind, parent_key = {"run": ("episode", "run_id"), "episode": ("task", "episode_id")}[
             kind
         ]
         store = self._store(child_kind)
         store.refresh_changed()
-        return len(store.get_many(store.filter({parent_key: identity})))
+        return len(store.get_many(store.filter({"run_id": run_id, parent_key: identity})))
 
     def _check_step_monotonic(
-        self, episode_id: str, step: int, max_cache: dict[str, int], kind: str
+        self,
+        run_id: str,
+        episode_id: str,
+        step: int,
+        max_cache: dict[tuple[str, str], int],
+        kind: str,
     ) -> None:
         """append 单调前置：step ≥ 该局已有最大 step。缓存 miss 从索引现查填满。"""
-        if episode_id not in max_cache:
+        identity = (run_id, episode_id)
+        if identity not in max_cache:
             store = self._store(kind)
             existing = [
                 int(payload.get("step", 0))
-                for _u, _m, payload, _t in store.get_many(store.filter({"episode_id": episode_id}))
+                for _u, _m, payload, _t in store.get_many(
+                    store.filter({"run_id": run_id, "episode_id": episode_id})
+                )
             ]
-            max_cache[episode_id] = max(existing, default=0)
-        assert step >= max_cache[episode_id], (
-            f"memorize got a stale record: episode {episode_id} "
-            f"step {step} < max {max_cache[episode_id]}"
+            max_cache[identity] = max(existing, default=0)
+        assert step >= max_cache[identity], (
+            f"memorize got a stale record: run {run_id} episode {episode_id} "
+            f"step {step} < max {max_cache[identity]}"
         )
 
-    def _advance_step_cache(self, episode_id: str, step: int, max_cache: dict[str, int]) -> None:
+    def _advance_step_cache(
+        self,
+        run_id: str,
+        episode_id: str,
+        step: int,
+        max_cache: dict[tuple[str, str], int],
+    ) -> None:
         """put 成功后推进该局的 max 缓存——同实例后续写入的单调检查以它为准。
 
         调用时机在 put 之后：put 抛异常时缓存不推进（盘上没多出记录，缓存也不该动）。
-        此时 episode_id 必然已在缓存中（前面的 `_check_step_monotonic` 已填充）。
+        此时完整路径必然已在缓存中（前面的 `_check_step_monotonic` 已填充）。
         """
-        max_cache[episode_id] = max(max_cache[episode_id], step)
+        identity = (run_id, episode_id)
+        max_cache[identity] = max(max_cache[identity], step)
 
     # ---- recall：knowledge 语义检索 ----
 
@@ -377,10 +394,19 @@ class MemoryCapability:
             if kind in {"run", "episode", "task"}:
                 schema = {"run": RunMemory, "episode": EpisodeMemory, "task": TaskMemory}[kind]
                 memory = schema(**payload)
-                identity = getattr(memory, f"{kind}_id")
+                if kind == "run":
+                    conditions = {"run_id": memory.run_id}
+                elif kind == "episode":
+                    conditions = {"run_id": memory.run_id, "episode_id": memory.episode_id}
+                else:
+                    conditions = {
+                        "run_id": memory.run_id,
+                        "episode_id": memory.episode_id,
+                        "task_id": memory.task_id,
+                    }
                 store = self._store(kind)
                 store.refresh_changed()
-                prior = store.get_many(store.filter({f"{kind}_id": identity}))
+                prior = store.get_many(store.filter(conditions))
                 if prior:
                     existing.append({"kind": kind, "uuid": prior[0][0]})
                     continue
@@ -399,7 +425,9 @@ class MemoryCapability:
     def _memorize_act(self, payload: dict[str, Any]) -> str:
         """落一条 act 记忆（原 store_act_memory：metadata 拼装 + step 单调）。"""
         entry = ActMemory.model_validate(payload)
-        self._check_step_monotonic(entry.episode_id, entry.step, self._step_max, "act")
+        self._check_step_monotonic(
+            entry.run_id, entry.episode_id, entry.step, self._step_max, "act"
+        )
         map_id = entry.before.place.map_id if entry.before.place is not None else ""
         uuid_ = self._store("act").put(
             metadata={
@@ -413,7 +441,7 @@ class MemoryCapability:
             payload=entry.model_dump(),
             text="",
         )
-        self._advance_step_cache(entry.episode_id, entry.step, self._step_max)
+        self._advance_step_cache(entry.run_id, entry.episode_id, entry.step, self._step_max)
         return uuid_
 
     def _memorize_task(self, payload: dict[str, Any]) -> str:

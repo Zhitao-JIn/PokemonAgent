@@ -34,7 +34,7 @@ def test_act_memory_read_uses_task_scope_and_task_scoped_refs() -> None:
     class Memory:
         def index(self, req):
             assert req.scope == {"task_id": "t1"}
-            return SimpleNamespace(rows=[SimpleNamespace(id="act-1")])
+            return SimpleNamespace(rows=[SimpleNamespace(id="act-1", run_id="r1")])
 
         def expand(self, _req):
             return FromHarnessToMemoryToolExpandResp(

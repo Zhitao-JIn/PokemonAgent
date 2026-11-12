@@ -131,15 +131,15 @@ def test_carried_memories_equal_what_the_store_reads_back(tmp_path: Path) -> Non
 
         stored_acts = [
             ActMemory.model_validate(item.payload)
-            for item in read_working_set(memory, {"task_id": "t1"})
+            for item in read_working_set(memory, {"task_id": "t1"}, run_id="r1")
         ]
         stored_tasks = [
             TaskMemory.model_validate(item.payload)
-            for item in read_working_set(memory, {"episode_id": "e1"})
+            for item in read_working_set(memory, {"episode_id": "e1"}, run_id="r1")
         ]
         stored_episodes = [
             EpisodeMemory(**item.payload, markdown=item.content)
-            for item in read_working_set(memory, {"run_id": "r1"})
+            for item in read_working_set(memory, {"run_id": "r1"}, run_id="r1")
         ]
 
     assert [entry.step for entry in stored_acts] == [10, 11]

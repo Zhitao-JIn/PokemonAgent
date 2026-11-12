@@ -53,7 +53,7 @@ def store_empty_chapter(
     meta = {"source": source, "episode_id": episode_id, "task_id": "", "step": step}
     tasks = [
         TaskMemory.model_validate(item.payload)
-        for item in read_working_set(deps.memory, {"episode_id": episode_id})
+        for item in read_working_set(deps.memory, {"episode_id": episode_id}, run_id=run_id)
     ]
     chapter = EpisodeMemory(
         episode_id=episode_id,

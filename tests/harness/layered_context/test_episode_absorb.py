@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 
 import pytest
+from _doubles.memory_server import memory_server_context
 from _harness_fixtures.harness import build_fake, every
 from langgraph.runtime import Runtime
 
@@ -31,9 +32,14 @@ from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import TaskScene
 
 
-def _task_memory(task_id: str, total_acts: int, termination: str = "goal_done") -> TaskMemory:
+def _task_memory(
+    task_id: str,
+    total_acts: int,
+    termination: str = "goal_done",
+    run_id: str = "r1",
+) -> TaskMemory:
     return TaskMemory(
-        run_id="r1",
+        run_id=run_id,
         episode_id="r1-ep1",
         task_goal_id=f"g-{task_id}",
         task_id=task_id,
@@ -108,6 +114,21 @@ def test_carry_settlements_without_memory_fall_back_to_the_store_once(tmp_path: 
     # 同一次结算再调一次：pending 已清空 → 空增量，不重复记账。
     assert absorb_task(state.model_copy(update=first), Runtime(context=runtime)) == {}
     assert len(_absorbed_events(fake.trace)) == 1
+
+
+def test_catchup_reads_the_task_from_the_current_run(tmp_path: Path) -> None:
+    fake = build_fake(tmp_path)
+    current = _task_memory("t1", 3)
+    with memory_server_context(tmp_path / "server") as (_capability, memory):
+        _store(memory, _task_memory("t1", 2, run_id="r2"))
+        _store(memory, current)
+        fake.run_rt.episode.memory = memory
+        updates = absorb_task(
+            _state(_output("t1", None, Termination.GOAL_DONE)),
+            Runtime(context=fake.run_rt.episode),
+        )
+
+    assert [item.model_dump() for item in updates["ep_ctx"].working_set] == [current.model_dump()]
 
 
 def test_absorbing_the_same_task_twice_is_refused(tmp_path: Path) -> None:
@@ -187,6 +208,6 @@ def test_a_whole_episode_carries_every_normal_task_and_absorbs_each_once(tmp_pat
 
     stored = [
         TaskMemory.model_validate(item.payload)
-        for item in read_working_set(fake.memory, {"episode_id": "r1-ep1"})
+        for item in read_working_set(fake.memory, {"episode_id": "r1-ep1"}, run_id="r1")
     ]
     assert state.ep_ctx.working_set == stored

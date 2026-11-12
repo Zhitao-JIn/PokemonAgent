@@ -43,7 +43,9 @@ def read_run_working_set(state: RunState, runtime: Runtime[RunRuntime]) -> dict[
     started_at = time.time()
     working_set = [
         EpisodeMemory(**item.payload, markdown=item.content)
-        for item in read_working_set(runtime.context.memory, {"run_id": state.run_id})
+        for item in read_working_set(
+            runtime.context.memory, {"run_id": state.run_id}, run_id=state.run_id
+        )
     ]
     _record_read(
         state,

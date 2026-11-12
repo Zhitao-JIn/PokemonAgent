@@ -121,7 +121,7 @@ def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: 
         state = state.model_copy(update=perceive(state, session))
         reread = [
             EpisodeMemory(**item.payload, markdown=item.content)
-            for item in read_working_set(fake.memory, {"run_id": "r1"})
+            for item in read_working_set(fake.memory, {"run_id": "r1"}, run_id="r1")
         ]
         assert state.plan_ctx.working_set == reread, "工作集与全量重读不一致（同序同元素）"
         return state

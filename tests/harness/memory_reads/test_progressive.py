@@ -89,8 +89,8 @@ class _Memory:
             "root": [_row("r1", "run", run_id="r1"), _row("r2", "run", run_id="r2")],
             "r1": [_row("e1", "episode", parent_id="r1", run_id="r1", episode_id="e1")],
             "r2": [_row("e2", "episode", parent_id="r2", run_id="r2", episode_id="e2")],
-            "e1": [_row("t1", "task", parent_id="e1", episode_id="e1", task_id="t1")],
-            "e2": [_row("t2", "task", parent_id="e2", episode_id="e2", task_id="t2")],
+            "e1": [_row("t1", "task", parent_id="e1", run_id="r1", episode_id="e1", task_id="t1")],
+            "e2": [_row("t2", "task", parent_id="e2", run_id="r2", episode_id="e2", task_id="t2")],
         }
         self.expanded: list[list[str]] = []
         self.missing: set[str] = set()

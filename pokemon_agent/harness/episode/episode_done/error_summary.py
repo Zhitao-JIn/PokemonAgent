@@ -22,7 +22,7 @@ def settle_episode_error(
     exc: AgentError,
 ) -> EpisodeOutput:
     """Try an LLM error summary, mechanically fall back, and return an ERROR outcome."""
-    tasks = read_episode_tasks(deps, episode_input.episode_id)
+    tasks = read_episode_tasks(deps, episode_input.run_id, episode_input.episode_id)
     error_state = _error_state(state, tasks, exc)
     reason = f"异常退出：{type(exc).__name__}: {exc}"
     if tasks:

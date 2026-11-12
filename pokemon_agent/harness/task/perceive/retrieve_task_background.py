@@ -19,7 +19,7 @@ def read_task_background(state: TaskState, runtime: Runtime[TaskRuntime]) -> dic
         runtime.context.memory,
         runtime.context.selector,
         {"episode_id": state.episode_id},
-        keep=lambda row: row.task_id != state.task_id,
+        keep=lambda row: row.run_id == state.run_id and row.task_id != state.task_id,
         purpose="task.background",
         situation=build_situation(
             f"{state.goal.goal} (success criteria: {state.goal.success_criteria})",
@@ -37,7 +37,9 @@ def read_task_background(state: TaskState, runtime: Runtime[TaskRuntime]) -> dic
         },
     )
     assert all(
-        node.row.task_id != state.task_id and node.row.episode_id == state.episode_id
+        node.row.run_id == state.run_id
+        and node.row.task_id != state.task_id
+        and node.row.episode_id == state.episode_id
         for node in background
     ), "task background must contain only prior siblings from this episode"
     return {

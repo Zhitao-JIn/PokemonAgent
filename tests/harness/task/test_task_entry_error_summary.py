@@ -49,7 +49,7 @@ def _act() -> ActMemory:
         observations=[],
         outcome=None,
         task_goal_id="",
-        run_id="",
+        run_id="r1",
         before_frame=None,
         after_frame=None,
     )

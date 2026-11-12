@@ -45,7 +45,7 @@ def read_task_working_set(state: TaskState, runtime: Runtime[TaskRuntime]) -> di
     t0 = time.time()
     entries = [
         ActMemory.model_validate(item.payload)
-        for item in read_working_set(deps.memory, {"task_id": task_id})
+        for item in read_working_set(deps.memory, {"task_id": task_id}, run_id=state.run_id)
     ]
     t1 = time.time()
     deps.trace.append(

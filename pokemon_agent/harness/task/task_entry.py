@@ -109,7 +109,7 @@ def _settle_task_error(
 
     stop_reason = exc_snapshot(exc)
     try:
-        acts: list[ActMemory] = read_task_acts(deps, task_input.task_id)
+        acts: list[ActMemory] = read_task_acts(deps, task_input.run_id, task_input.task_id)
     except Exception as read_error:
         acts = []
         stop_reason += f"; reading task acts failed: {exc_snapshot(read_error)}"
