@@ -16,7 +16,7 @@ from .deployment import (
     ServicesSection,
     TraceSection,
 )
-from .loop import ActionLimitsConfig, BudgetConfig, LoopConfig
+from .loop import BudgetConfig, LoopConfig
 from .memory import MemoryConfig
 from .models import ModelsConfig
 from .prompt import PromptSection
@@ -31,7 +31,6 @@ class AppConfig(Section):
     models: ModelsConfig
     prompt: PromptSection
     retry: RetryConfig
-    action_limits: ActionLimitsConfig
     loop: LoopConfig
     budget: BudgetConfig
     memory: MemoryConfig

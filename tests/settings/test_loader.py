@@ -41,6 +41,15 @@ def test_overlay_changes_only_the_keys_it_names(tmp_path: Path) -> None:
     assert config.models == base.models
 
 
+def test_action_limits_overlay_is_rejected_as_unknown_configuration(tmp_path: Path) -> None:
+    path = write(tmp_path, "removed-action-limits.json", {"action_limits": {"max_segments": 4}})
+
+    with pytest.raises(ConfigValidationError) as caught:
+        load_config(path)
+
+    assert any(issue.startswith("action_limits") for issue in caught.value.issues)
+
+
 def test_the_plan_freezing_switches_default_to_off() -> None:
     """两个冻结开关是评测专用覆盖项：保底配置里必须关着，缺一个都算配置不完整。"""
     loop = load_config().config.loop

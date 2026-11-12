@@ -36,10 +36,6 @@ def call_policy(*, max_attempts: int | None = None, timeout_s: float = 60.0) -> 
     )
 
 
-ACTION_LIMITS = DEFAULT_APP_CONFIG.action_limits
-"""保底的动作输出上限（`Chooser` 必传）。"""
-
-
 def reconfigure(run_rt: Any, **sections: dict[str, Any]) -> AppConfig:
     """把三层 runtime 的生效配置同时换成"当前配置 + 段内字段覆盖"，返回新配置。
 

@@ -8,7 +8,6 @@ from .errors import ConfigFileError, ConfigValidationError, SettingsError
 from .loader import load_config
 from .paths import resolve_path, write_snapshot
 from .schema import (
-    ActionLimitsConfig,
     AppConfig,
     BudgetConfig,
     DebugSection,
@@ -27,7 +26,6 @@ from .schema import (
 )
 
 __all__ = [
-    "ActionLimitsConfig",
     "AppConfig",
     "BudgetConfig",
     "ConfigFileError",
