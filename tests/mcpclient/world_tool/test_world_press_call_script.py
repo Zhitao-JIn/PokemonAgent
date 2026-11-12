@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from typing import Any
 
 import pytest
@@ -75,12 +74,28 @@ def test_call_script_propagates_server_side_error() -> None:
         tool.call_script("shop_quit", {})
 
 
-def test_client_id_priority_param_then_env_then_pid(monkeypatch: pytest.MonkeyPatch) -> None:
-    """client_id 缺省优先级：构造参数 > MCP_WORLD_CLIENT_ID > harness-<pid>。"""
-    monkeypatch.delenv("MCP_WORLD_CLIENT_ID", raising=False)
-    monkeypatch.setenv("MCP_WORLD_CLIENT_ID", "from-env")
-    assert WorldMcpTool(_FakeClient()).client_id == "from-env"
-    assert WorldMcpTool(_FakeClient(), client_id="from-param").client_id == "from-param"
+def test_build_requires_client_id_and_ignores_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    """租约身份必须显式传入，旧环境变量不影响装配结果。"""
+    from pokemon_agent.mcpclient import client as mcp_client
 
-    monkeypatch.delenv("MCP_WORLD_CLIENT_ID")
-    assert WorldMcpTool(_FakeClient()).client_id == f"harness-{os.getpid()}"
+    class FakeClient:
+        def __init__(self, endpoint, *, request_timeout):
+            self.endpoint = endpoint
+
+        def start(self) -> None:
+            pass
+
+    monkeypatch.setenv("MCP_WORLD_CLIENT_ID", "stale-environment-value")
+    monkeypatch.setattr(mcp_client, "McpClient", FakeClient)
+    monkeypatch.setattr(mcp_client, "mcp_endpoint", lambda url: url)
+
+    with pytest.raises(TypeError, match="client_id"):
+        WorldMcpTool.build(world_server_url="http://world.fake", request_timeout=300.0)
+
+    tool = WorldMcpTool.build(
+        world_server_url="http://world.fake",
+        request_timeout=300.0,
+        client_id="configured-id",
+    )
+
+    assert tool.client_id == "configured-id"

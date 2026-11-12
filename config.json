@@ -124,6 +124,7 @@
   },
   "services": {
     "memory_server_url": "http://127.0.0.1:18766",
+    "memory_space": null,
     "world_server_url": "http://127.0.0.1:18767",
     "mcp_request_timeout_s": 300.0
   },

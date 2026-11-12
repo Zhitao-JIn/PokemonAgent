@@ -28,6 +28,7 @@ runtime 不再复制；brain 能力**按层各造一份**（185，见下面三�
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -93,6 +94,7 @@ def build_real(
     game = WorldMcpTool.build(
         world_server_url=world_url,
         request_timeout=app.services.mcp_request_timeout_s,
+        client_id=f"harness-{os.getpid()}",
     )
 
     backend = app.trace.backend
@@ -116,6 +118,7 @@ def build_real(
     memory = MemoryTool.build(
         memory_server_url=memory_url,
         request_timeout=app.services.mcp_request_timeout_s,
+        memory_space=app.services.memory_space,
     )
 
     # 步骤 3：按层各造一份 brain，只装本层要的链路；型号与超参全取自 `models`。

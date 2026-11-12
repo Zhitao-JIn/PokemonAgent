@@ -18,8 +18,6 @@
 
 from __future__ import annotations
 
-import os
-
 from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
@@ -51,10 +49,11 @@ class MemoryTool:
         *,
         memory_server_url: str,
         request_timeout: float,
+        memory_space: str | None,
     ) -> MemoryTool:
         """连接 memory server；空地址抛 ValueError，传输失败向上传递。
 
-        地址必须非空。
+        地址必须非空；`memory_space=None` 时不发送评测空间请求头。
         本方法启动客户端但不探活，装配点负责在 run 开始前检查 /health。
         """
         if not memory_server_url.strip():
@@ -62,8 +61,7 @@ class MemoryTool:
 
         from pokemon_agent.mcpclient.client import McpClient, mcp_endpoint
 
-        space = os.environ.get("POKEMON_EVAL_MEMORY_SPACE")
-        headers = {"x-eval-space": space} if space else None
+        headers = {"x-eval-space": memory_space} if memory_space is not None else None
         client = McpClient(
             mcp_endpoint(memory_server_url), request_timeout=request_timeout, headers=headers
         )

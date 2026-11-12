@@ -98,7 +98,7 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
     def fake_memory(_options):
         yield {
             "MCP_MEMORY_SERVER_URL": "http://memory.fake:41002",
-            "POKEMON_EVAL_MEMORY_SPACE": "test-space",
+            "memory_space": "test-space",
         }
 
     monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake:41002")
@@ -115,6 +115,7 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
         metadata={"sample_id": SAMPLE_ID, "dataset_version": "v20261021_retest5"},
     )
     path = str(tmp_path / "run_config.json")
+    Path(path).write_text("{}", encoding="utf-8")
     solve = run_one_solver(
         report_dir=str(tmp_path),
         run_config_path=path,
@@ -127,9 +128,15 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
     asyncio.run(solve(state, None))
 
     assert len(captured) == 2
-    assert captured[0].run_config_path == path
+    worker_config = Path(captured[0].run_config_path)
+    assert worker_config != Path(path)
+    assert json.loads(worker_config.read_text(encoding="utf-8")) == {
+        "services": {"memory_space": "test-space"}
+    }
     assert captured[1]["MCP_WORLD_SERVER_URL"] == "http://world.fake:41001"
     assert captured[1]["MCP_MEMORY_SERVER_URL"] == "http://memory.fake:41002"
+    assert "memory_space" not in captured[1]
+    assert "POKEMON_EVAL_MEMORY_SPACE" not in captured[1]
     assert service_events == [
         (
             "enter",

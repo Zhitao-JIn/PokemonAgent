@@ -21,7 +21,38 @@ from tests._doubles.knowledge import seed_knowledge
 def test_build_requires_a_server_url() -> None:
     """空地址在启动客户端前报出部署变量名。"""
     with pytest.raises(ValueError, match="services.memory_server_url"):
-        MemoryTool.build(memory_server_url="", request_timeout=300.0)
+        MemoryTool.build(memory_server_url="", request_timeout=300.0, memory_space=None)
+
+
+def test_build_uses_configured_memory_space_and_ignores_environment(monkeypatch) -> None:
+    """评测空间来自显式配置；None 不添加请求头，也不读取旧环境变量。"""
+    from pokemon_agent.mcpclient import client as mcp_client
+
+    observed: list[dict[str, str] | None] = []
+
+    class FakeClient:
+        def __init__(self, endpoint, *, request_timeout, headers=None):
+            observed.append(headers)
+
+        def start(self) -> None:
+            pass
+
+    monkeypatch.setenv("POKEMON_EVAL_MEMORY_SPACE", "stale-environment-value")
+    monkeypatch.setattr(mcp_client, "McpClient", FakeClient)
+    monkeypatch.setattr(mcp_client, "mcp_endpoint", lambda url: url)
+
+    MemoryTool.build(
+        memory_server_url="http://memory.fake",
+        request_timeout=300.0,
+        memory_space="configured-space",
+    )
+    MemoryTool.build(
+        memory_server_url="http://memory.fake",
+        request_timeout=300.0,
+        memory_space=None,
+    )
+
+    assert observed == [{"x-eval-space": "configured-space"}, None]
 
 
 def test_build_real_without_memory_url_fails_at_assembly(

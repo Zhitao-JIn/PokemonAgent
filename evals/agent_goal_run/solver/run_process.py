@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import os
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from evals.agent_goal_run.scorer.stream import RunStream
 from evals.agent_goal_run.solver.record import RunAttemptResult, RunOneRecord, RunOneRequest
 from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.common.eval_services import eval_services
+from evals.common.overlay import write_overlay
 from evals.common.shared_memory import SECRET_ENV, URL_ENV, eval_memory_space
 from evals.paths import REPO_ROOT
 
@@ -130,6 +132,8 @@ async def _run_worker(
     try:
         service_environment = await asyncio.shield(entering)
         entered = True
+        memory_space = service_environment.pop("memory_space")
+        worker_request = _request_with_memory_space(request, memory_space)
         worker_environment = {
             key: value for key, value in os.environ.items() if key not in {SECRET_ENV, URL_ENV}
         }
@@ -137,7 +141,7 @@ async def _run_worker(
             asyncio.to_thread(
                 subprocess.run,
                 [sys.executable, "-m", "evals.agent_goal_run.solver.worker"],
-                input=request.model_dump_json().encode(),
+                input=worker_request.model_dump_json().encode(),
                 cwd=str(REPO_ROOT),
                 timeout=timeout,
                 check=False,
@@ -152,7 +156,7 @@ async def _run_worker(
             raise
     except subprocess.TimeoutExpired:
         invalid = "timeout"
-    except (OSError, RuntimeError, TimeoutError) as exc:
+    except (OSError, RuntimeError, TimeoutError, ValueError) as exc:
         error = f"{type(exc).__name__}: {exc}"
     except asyncio.CancelledError:
         if not entered:
@@ -166,6 +170,27 @@ async def _run_worker(
         if entered:
             await asyncio.shield(asyncio.to_thread(stack.close))
     return invalid, error
+
+
+def _request_with_memory_space(request: RunOneRequest, memory_space: str) -> RunOneRequest:
+    """Write the created evaluation space into the worker's run configuration."""
+    work = Path(request.work_dir)
+    if not work.is_absolute():
+        work = REPO_ROOT / work
+    work.mkdir(parents=True, exist_ok=True)
+
+    run_config = Path(request.run_config_path)
+    if not run_config.is_absolute():
+        run_config = REPO_ROOT / run_config
+    overlay = json.loads(run_config.read_text(encoding="utf-8"))
+    if not isinstance(overlay, dict):
+        raise ValueError("run config overlay must be a JSON object")
+    services = overlay.setdefault("services", {})
+    if not isinstance(services, dict):
+        raise ValueError("run config services overlay must be a JSON object")
+    services["memory_space"] = memory_space
+    worker_config, _digest = write_overlay(work / "config-worker.json", overlay)
+    return request.model_copy(update={"run_config_path": str(worker_config)})
 
 
 @contextmanager

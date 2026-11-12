@@ -70,7 +70,7 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
 
     @contextmanager
     def fake_memory(_options):
-        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "POKEMON_EVAL_MEMORY_SPACE": "a"}
+        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "memory_space": "a"}
 
     monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
     monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
@@ -134,7 +134,7 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
 
     @contextmanager
     def fake_memory(_options):
-        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "POKEMON_EVAL_MEMORY_SPACE": "a"}
+        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "memory_space": "a"}
 
     monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
     monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
