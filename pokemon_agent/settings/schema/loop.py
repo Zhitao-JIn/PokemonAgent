@@ -1,15 +1,8 @@
-"""`action_limits`、`loop`、`budget` 三段：动作输出上限、循环控制、运行预算。"""
+"""`loop` 与 `budget` 配置段：循环控制与运行预算。"""
 
 from pydantic import Field
 
 from .base import Section
-
-
-class ActionLimitsConfig(Section):
-    """模型一次决策能写多大：最多几段、一段最多连按几次。prompt 渲染与 tool 校验同源。"""
-
-    max_segments: int = Field(gt=0)
-    max_times: int = Field(gt=0)
 
 
 class MemoryExpansionLimitConfig(Section):

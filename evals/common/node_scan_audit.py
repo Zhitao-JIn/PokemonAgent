@@ -42,7 +42,6 @@ def _choose_prompt_contract() -> dict[str, object]:
             "task_background",
             "budget_context",
             "human_note",
-            "max_segments",
             "terrain_meanings",
             "the exact typed params object",
         ],

@@ -44,10 +44,6 @@
     "backoff_s": 1.0,
     "timeout_backoff_s": 2.0
   },
-  "action_limits": {
-    "max_segments": 4,
-    "max_times": 8
-  },
   "loop": {
     "memory_expansion": {
       "task": {
