@@ -251,11 +251,13 @@ def test_blocked_request_hits_total_deadline(monkeypatch: pytest.MonkeyPatch) ->
 
 
 def test_provider_selection_and_unknown_prefix_message() -> None:
-    provider = provider_for("claude-haiku-5-5", temperature=0.0)
+    provider = provider_for(
+        "claude-haiku-5-5", temperature=0.0, max_tokens=25600, timeout=45, thinking=False
+    )
 
     assert isinstance(provider, ClaudeProvider)
     with pytest.raises(ValueError, match="claude-"):
-        provider_for("unknown-model", temperature=0.0)
+        provider_for("unknown-model", temperature=0.0, max_tokens=25600, timeout=45, thinking=False)
 
 
 def test_qwen_request_matches_existing_request_contract(

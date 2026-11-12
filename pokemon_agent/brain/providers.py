@@ -48,7 +48,6 @@ provider 的选择由 `build_llm_providers()` 完成。
 from __future__ import annotations
 
 import base64
-import inspect
 import io
 import json
 import math
@@ -976,169 +975,9 @@ class OpenAIProvider(_MultimodalMixin, _OpenAICompatibleBase):
         }
 
 
-# ---- 执行方桥 ----
-
-
-class ExecutorBridgeProvider:
-    """通过请求、回复文件让执行方会话实时提供模型输出。"""
-
-    PROVIDER_NAME: str = "executor"
-    multimodal: bool = True
-    model_name: str
-
-    def __init__(
-        self, model: str, *, temperature: float, timeout: float = 45, **kwargs: object
-    ) -> None:
-        del temperature, timeout
-        bridge_dir = os.environ.get("EXECUTOR_BRIDGE_DIR")
-        if not bridge_dir:
-            raise RuntimeError("EXECUTOR_BRIDGE_DIR 未设置，无法初始化执行方桥")
-        self._root = pathlib.Path(bridge_dir).expanduser().resolve()
-        self._timeout_s = float(os.environ.get("EXECUTOR_BRIDGE_TIMEOUT_S", "3600"))
-        self._model = model
-        self.model_name = model
-        self._thinking = bool(kwargs.get("thinking", False))
-
-    def complete(self, req: LlmCompleteReq, *, timeout_s: float | None = None) -> LlmCompleteResp:
-        del timeout_s
-        text = self._exchange(
-            "complete", req.prompt, self._thinking if req.thinking is None else req.thinking, []
-        )
-        return LlmCompleteResp(text=text, truncated=False, timeout_s=self._timeout_s)
-
-    def describe(
-        self, req: VisionDescribeReq, *, timeout_s: float | None = None
-    ) -> VisionDescribeResp:
-        del timeout_s  # 桥用自己的等待上限，忽略调用点为远程 API 设的短超时
-        for encoded in req.images:
-            header, separator, payload = encoded.partition(",")
-            if not separator or "base64" not in header:
-                raise ValueError("执行方桥只接受 PNG base64 data URI 图片")
-            if "image/png" not in header:
-                raise ValueError("执行方桥图片必须是 PNG data URI")
-        text = self._exchange("describe", req.prompt, self._thinking, req.images)
-        return VisionDescribeResp(
-            text=text, truncated=False, timeout_s=self._timeout_s, reasoning_content=""
-        )
-
-    def _exchange(
-        self, request_type: str, prompt: str, thinking: bool | None, encoded_images: list[str]
-    ) -> str:
-        """发出一条请求、等候配对回复并记下往返账。"""
-        requests = self._root / "requests"
-        requests.mkdir(parents=True, exist_ok=True)
-        existing_sequences = [
-            int(path.name.split("-", 1)[0])
-            for path in requests.glob("*.json")
-            if path.name.split("-", 1)[0].isdigit()
-        ]
-        sequence = max(existing_sequences, default=0) + 1
-        role = _executor_role()
-        started_at = time.time()
-        request = self._write_request(
-            sequence, role, request_type, started_at, prompt, thinking, encoded_images
-        )
-        response_path = self._wait_for_response(sequence)
-        response = json.loads(response_path.read_text(encoding="utf-8"))
-        if not isinstance(response, dict) or not isinstance(response.get("text"), str):
-            raise ValueError(f"执行方桥回复 {sequence} 必须是包含字符串 text 的 JSON 对象")
-        ended_at = time.time()
-        self._append_log(sequence, role, started_at, ended_at, request, response_path)
-        return response["text"]
-
-    def _write_request(
-        self,
-        sequence: int,
-        role: str,
-        request_type: str,
-        started_at: float,
-        prompt: str,
-        thinking: bool | None,
-        encoded_images: list[str],
-    ) -> dict[str, object]:
-        """落盘请求正文与图片文件，并返回日志所需的请求对象。"""
-        image_dir = self._root / "images"
-        image_dir.mkdir(parents=True, exist_ok=True)
-        image_names: list[str] = []
-        for index, data_uri in enumerate(encoded_images):
-            _, _, payload = data_uri.partition(",")
-            image_name = f"{sequence}-{index}.png"
-            (image_dir / image_name).write_bytes(base64.b64decode(payload))
-            image_names.append(image_name)
-        request = {
-            "sequence": sequence,
-            "timestamp": started_at,
-            "type": request_type,
-            "role": role,
-            "prompt": prompt,
-            "thinking": thinking,
-            "images": image_names,
-            "model": self._model,
-        }
-        (self._root / "requests" / f"{sequence}-{role}.json").write_text(
-            json.dumps(request, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        return request
-
-    def _wait_for_response(self, sequence: int) -> pathlib.Path:
-        """使用桥自身超时等待此序号的回复文件。"""
-        responses = self._root / "responses"
-        responses.mkdir(parents=True, exist_ok=True)
-        response_path = responses / f"{sequence}.json"
-        deadline = time.monotonic() + self._timeout_s
-        while not response_path.exists():
-            if time.monotonic() >= deadline:
-                raise ToolTimeout(f"执行方桥等待回复超时（序号 {sequence}，{self._timeout_s:g}s）")
-            time.sleep(min(0.05, max(0.001, deadline - time.monotonic())))
-
-        return response_path
-
-    def _append_log(
-        self,
-        sequence: int,
-        role: str,
-        started_at: float,
-        ended_at: float,
-        request: dict[str, object],
-        response_path: pathlib.Path,
-    ) -> None:
-        """追加这次往返的时间与字节数。"""
-        log_entry = {
-            "sequence": sequence,
-            "role": role,
-            "started_at": started_at,
-            "ended_at": ended_at,
-            "request_bytes": len(json.dumps(request, ensure_ascii=False).encode("utf-8")),
-            "response_bytes": response_path.stat().st_size,
-        }
-        with (self._root / "log.jsonl").open("a", encoding="utf-8") as stream:
-            stream.write(json.dumps(log_entry, ensure_ascii=False) + "\n")
-
-
-def _executor_role() -> str:
-    """由 Brain 的公开调用点方法名推断当前请求角色。"""
-    roles = {
-        "choose",
-        "plan",
-        "decompose",
-        "judge",
-        "summarize",
-        "summarize_run",
-        "select_expansion",
-    }
-    for frame in inspect.stack()[2:]:
-        if (
-            frame.function in roles
-            and frame.frame.f_globals.get("__name__") == "pokemon_agent.brain.brain"
-        ):
-            return frame.function
-    return "unknown"
-
-
 # ---- 选型表：型号名 → 厂商类（0914 起） ----
 #
 _PROVIDER_PREFIXES: tuple[tuple[str, type], ...] = (
-    ("executor", ExecutorBridgeProvider),
     ("deepseek", DeepSeekProvider),
     ("doubao", ArkProvider),
     ("qwen", QwenProvider),
@@ -1152,10 +991,10 @@ def provider_for(
     model: str,
     *,
     temperature: float,
-    max_tokens: int | None = None,
-    timeout: float = 45,
+    max_tokens: int,
+    timeout: float,
     json_mode: bool = False,
-    thinking: bool = False,
+    thinking: bool,
     image_dump_dir: str | None = None,
     cache_marker: str | None = None,
 ) -> _OpenAICompatibleBase:
@@ -1167,24 +1006,20 @@ def provider_for(
     brain 的四条链路，也能喂给 world 的感知——**返回类型只有基类，用途由调用方决定**
     （模块 docstring 第 1 条：一个供应商一个类，不按用途分）。
 
-    **`max_tokens=None` 时不传这个参数**，让各厂商类用自己的默认值——这一手是有意的：
-    三个类的默认值（都是 25600）各自带着实测依据（见 `QwenProvider.__init__` 那段
-    "1024/3072 均不够"），抄一份到这里就是第二处真源，改一处不改另一处不会报错。
+    `max_tokens`、`timeout` 与 `thinking` 由调用方显式提供。
 
     前置条件：`model` 非空，且其前缀在 `_PROVIDER_PREFIXES` 里。
     后置条件：返回实例的 `BASE_URL`/`API_KEY_ENVS` 来自命中那个类——**厂商名与
     接入点永远配套**，不存在"传了豆包的类、打的是 DashScope 的 URL"。
     `timeout`：单请求超时秒数（转发给 Provider 构造，最终是 `_post` 的 socket
-    超时与总时长硬闸的基准）。**视觉调用方给 20、文本链用缺省 45**——trace 实测
-    （PASS 局 `realcheck-0914-202735`）：视觉单次 max 1.16s、决策 max 8.24s，
-    两者差 7 倍，一个阈值套两头要么放文本的松、要么给视觉白等。
+    超时与总时长硬闸的基准）。
 
     `image_dump_dir`：非空时把实际送出的图落到该目录（排查用）。
 
     `cache_marker`：Claude/OpenAI 的可选静态前缀分界；其他厂商使用自身自动缓存。
 
     `json_mode` / `thinking`：转发给 Provider 构造的 JSON 输出开关与思考模式开关，
-    含义与前提见 `_OpenAICompatibleBase.__init__`；默认都是 `False`。
+    含义与前提见 `_OpenAICompatibleBase.__init__`。
 
     失败：型号名前缀不认识时抛 `ValueError`。**刻意不用 `assert`**：型号名来自
     装配点的配置，不是"调用方"，配置写错是预期内的运行时情况（AGENTS.md 第三节
@@ -1196,7 +1031,7 @@ def provider_for(
     head = model.strip().lower()
     for prefix, provider_cls in _PROVIDER_PREFIXES:
         if head.startswith(prefix):
-            kwargs: dict[str, object] = {} if max_tokens is None else {"max_tokens": max_tokens}
+            kwargs: dict[str, object] = {"max_tokens": max_tokens}
             kwargs["timeout"] = timeout
             kwargs["json_mode"] = json_mode
             kwargs["thinking"] = thinking

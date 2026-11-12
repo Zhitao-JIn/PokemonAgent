@@ -290,9 +290,14 @@ def test_factory_forwards_claude_cache_marker(monkeypatch: pytest.MonkeyPatch) -
     fake = FakeUrlopen(body={"content": [{"type": "text", "text": "ok"}]})
     monkeypatch.setattr("urllib.request.urlopen", fake)
 
-    provider_for("claude-haiku-5-5", temperature=0, cache_marker="<tail>").complete(
-        probe.LlmCompleteReq(prompt="rules<tail>dynamic")
-    )
+    provider_for(
+        "claude-haiku-5-5",
+        temperature=0,
+        cache_marker="<tail>",
+        max_tokens=25600,
+        timeout=45,
+        thinking=False,
+    ).complete(probe.LlmCompleteReq(prompt="rules<tail>dynamic"))
 
     assert fake.calls[0]["json"]["messages"][0]["content"] == [
         {"type": "text", "text": "rules", "cache_control": {"type": "ephemeral"}},

@@ -90,7 +90,14 @@ def test_provider_sends_json_object_when_json_mode_is_on(
 
 def test_provider_for_forwards_json_mode(sent_bodies: list[dict]) -> None:
     # Arrange
-    provider = provider_for("deepseek-flash", temperature=0.0, json_mode=True)
+    provider = provider_for(
+        "deepseek-flash",
+        temperature=0.0,
+        json_mode=True,
+        max_tokens=25600,
+        timeout=45,
+        thinking=False,
+    )
 
     # Act
     provider.complete(LlmCompleteReq(prompt='只输出 json：{"ok": true}'))

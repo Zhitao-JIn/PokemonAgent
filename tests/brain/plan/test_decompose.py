@@ -169,14 +169,13 @@ def test_decompose_uses_the_plan_provider() -> None:
     assert judge.requests == []
 
 
-def test_decompose_falls_back_to_the_judge_provider_when_no_plan_provider_is_given() -> None:
+def test_decompose_requires_an_explicit_plan_provider() -> None:
     judge = ScriptedLLM(text_reply(chain_json()))
     brain = Brain(judge_llm=judge)
 
-    result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
-
-    assert len(result.decomposition.tasks) == 2
-    assert len(judge.requests) == 1
+    with pytest.raises(AssertionError, match="plan provider"):
+        brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS)
+    assert judge.requests == []
 
 
 @pytest.mark.parametrize(

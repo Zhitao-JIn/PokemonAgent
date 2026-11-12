@@ -222,12 +222,10 @@ class Brain:
 
         `summary_llm`：蒸馏用的模型，单独一个参数——跟 `judge_llm` 同理，哪怕型号
         相同也不共用同一个 provider 实例，manifest 才看得出这条链路可以单独换型号/调参。
-        缺省（`None`）回退到 `judge_llm`。
+        未装配时调用摘要能力会触发前置条件。
 
         `plan_llm`：run 级规划（`plan`）用的模型，同样单独一个参数、
-        缺省回退到 `judge_llm`——跟 `summary_llm` 同理：规划和判定都不是"决策"，
-        分组更接近，装配处（`build.py`）实际也一直把这条链路的模型跟
-        judge 放在同一个供应商（火山方舟）下。类型是纯 `LLMProvider`
+        未装配时调用规划能力会触发前置条件。类型是纯 `LLMProvider`
         （不是 `JudgeProvider`）：plan / decompose 与 choose 一样检查 multimodal
         标志，有图且可用时走 describe()，否则走 complete()。
 
@@ -250,8 +248,8 @@ class Brain:
         """
         self._decide = decide_llm
         self._judge_llm = judge_llm
-        self._summary_llm = summary_llm or judge_llm
-        self._plan_llm = plan_llm or judge_llm
+        self._summary_llm = summary_llm
+        self._plan_llm = plan_llm
         self._retrieve_llm = retrieve_llm
         # `decide_action.md`/`judge_success.md`/`run_plan.md`
         # 完全不在这里——六个方法都只接收调用方已经拼好的 prompt
