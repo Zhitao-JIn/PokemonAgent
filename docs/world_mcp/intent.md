@@ -26,6 +26,6 @@
 
 ## 不做
 - 不碰 reviewer 本体（`reviewer/`、`reviewer_link/`、`direct/reviewer_tool.py`、`harness/review*.py`）；唯一例外见 spec D11（`reviewer/__main__.py` 一处构造调用，需主 session 裁决）。
-- 不做总表 17、租约旁路与 `MCP_WORLD_CLIENT_ID` 环境变量（L6）、脚本 MCP 签名两份真源、world 脚本商店重叠梳理、死代码（`PyBoyWorld.evolve` 保留，L5 已定）、`serialize_incremental` 旧数据兼容（L5/P-2）、`WorldPort` 协议泄漏（`assert isinstance(_world, PyBoyWorld)` 脚本路径）。
+- L4 不做总表 17、租约旁路、`MCP_WORLD_CLIENT_ID` 环境变量、脚本 MCP 签名两份真源、world 脚本商店重叠梳理、死代码、旧数据兼容及 `WorldPort` 协议泄漏。其后 L6 CP2（897）已移除 `MCP_WORLD_CLIENT_ID` 回落，租约身份由调用方显式提供。
 - 不改 `Chooser._normalize`（L10）。
 - 不改服务端按键判定之外的脚本自身校验。

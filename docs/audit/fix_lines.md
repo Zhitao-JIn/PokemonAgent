@@ -25,6 +25,7 @@
 | L5 | 已完成并合入 | 884–886，`docs/p2_cleanup/` |
 | L3 | 已完成并合入 | 887–888，`docs/trace_exit/`；`reviewing.py` 的 `read_events` 留给 Companion 线 |
 | L4 | 已完成（889 合入 2d1a7ce，890 合入 17e3a47） | `docs/world_mcp/`；总表 17 决定"不改，接受现状"，不并入；Windows 冒烟 A 待用户跑，B 因脚本自 754/802 起过时不跑 |
-| L10 | 已完成（891 合入 c78ad74，892 合入 dad52c9，893 合入 2411bd4） | `docs/choose_single_key/`；`Action` 单键、trace 动作正文 `{key}`、world `step`/`press` 单键、删 `action_limits` 配置链；旧 trace 与旧 baseline 响应不再可解析；docs 遗留（`docs/spec/world\|mcp\|tools/SPEC.md`、`docs/mcp/mcp-only-b3b-spec.md` 的 `segments`，`docs/spec/build/SPEC.md`、`docs/config_consolidation/description.md` 的 `action_limits`）待用户同意后更新；Windows 冒烟 A 待用户跑 |
+| L10 | 已完成（891 合入 c78ad74，892 合入 dad52c9，893 合入 2411bd4） | `docs/choose_single_key/`；`Action` 与 world `step`/`press` 单键，删 `action_limits`；当前接口文档已同步，历史派工文档已标注；Windows 冒烟 A 待用户跑 |
 | L2 | 已完成（894 合入 3af6bf4，895 合入 cad50be） | `docs/run_identity/`；run_id 重名守卫（`MemoryToolPort.run_exists`、`RunIdConflict`，`run_run` 入口）+ 记忆判重/单调性/读取点带完整路径；L8 里"判重键会变"这部分已由 L2 覆盖；合入后须重启本机记忆服务，旧库按约定清库；Windows 冒烟待用户跑 |
-| L6–L9 | 未开始 | 见上表建议顺序 |
+| L6 | 已完成（896–900，最终合入 da4e17f） | 配置显式化、移除运行期知识库写入及 ExecutorBridge；memory_store_recall 旧数据集按用户决定删除，后续重建 |
+| L7–L9 | 未开始 | 按 L7 → L9 → L8 推进；L8 判重键部分已由 L2 覆盖 |

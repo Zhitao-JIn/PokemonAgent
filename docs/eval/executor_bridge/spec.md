@@ -1,5 +1,7 @@
 # spec —— 707：执行方桥（让执行方会话担任 harness 的模型）
 
+> 历史设计：ExecutorBridge、其选型入口、环境变量与桥脚本已在 L6 CP4（899）删除，下文不再描述当前可用能力。
+
 > 目的：长期任务一需要一个比较强的模型在**真实 harness** 里探索，而我们没有可用的强模型 API，只有执行方会话。桥让 harness 把每次模型调用交给执行方，执行方亲自作答。**实时，不重放。**
 > 关联：`docs/eval/long_tasks/intent.md` 第三版；`docs/eval/long_dataset/spec.md`（`export_memory_to`、`initial_memory`）；`docs/eval/run_budget/spec.md`（预算）。
 
