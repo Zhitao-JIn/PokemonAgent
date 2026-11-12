@@ -53,7 +53,7 @@ def test_the_model_prefix_picks_the_vendor_case_insensitively_and_only_from_the_
     monkeypatch.setenv("ARK_API_KEY", "k")
     monkeypatch.setenv("DEEPSEEK_API_KEY", "k")
 
-    provider = provider_for(model, temperature=0.3)
+    provider = provider_for(model, temperature=0.3, max_tokens=25600, timeout=45, thinking=False)
 
     assert isinstance(provider, expected_cls)
 
@@ -67,36 +67,44 @@ def test_an_unknown_prefix_raises_value_error_naming_the_model(
     monkeypatch.setenv("DASHSCOPE_API_KEY", "k")
 
     with pytest.raises(ValueError, match=model):
-        provider_for(model, temperature=0.3)
+        provider_for(model, temperature=0.3, max_tokens=25600, timeout=45, thinking=False)
 
 
-def test_an_empty_model_name_and_a_missing_temperature_are_rejected(
+def test_an_empty_model_name_and_missing_required_parameters_are_rejected(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """空型号名抛 ValueError（配置值）；不给温度抛 TypeError。"""
+    """空型号名抛 ValueError，缺少各必填参数抛 TypeError。"""
 
     monkeypatch.setenv("DASHSCOPE_API_KEY", "k")
 
     with pytest.raises(ValueError, match="empty model name"):
-        provider_for("", temperature=0.3)
+        provider_for("", temperature=0.3, max_tokens=25600, timeout=45, thinking=False)
 
     with pytest.raises(TypeError):
-        provider_for("qwen3.8-max")
+        provider_for("qwen3.8-max", max_tokens=25600, timeout=45, thinking=False)
+    with pytest.raises(TypeError):
+        provider_for("qwen3.8-max", temperature=0.3, timeout=45, thinking=False)
+    with pytest.raises(TypeError):
+        provider_for("qwen3.8-max", temperature=0.3, max_tokens=25600, thinking=False)
+    with pytest.raises(TypeError):
+        provider_for("qwen3.8-max", temperature=0.3, max_tokens=25600, timeout=45)
 
 
 @pytest.mark.parametrize("vendor_model", ["qwen3.8-max", "doubao-seed", "deepseek-flash"])
-def test_max_tokens_defaults_to_25600_and_an_explicit_value_lands_verbatim(
+def test_explicit_max_tokens_land_verbatim(
     vendor_model: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """max_tokens 不给时用各家缺省 '25600'，给了就原样落到 config()。"""
+    """显式 max_tokens 原样落到 config()。"""
 
     for env in ("DASHSCOPE_API_KEY", "ARK_API_KEY", "DEEPSEEK_API_KEY"):
         monkeypatch.setenv(env, "k")
 
-    default = provider_for(vendor_model, temperature=0.3)
-    explicit = provider_for(vendor_model, temperature=0.3, max_tokens=5)
+    configured = provider_for(
+        vendor_model, temperature=0.3, max_tokens=25600, timeout=45, thinking=False
+    )
+    explicit = provider_for(vendor_model, temperature=0.3, max_tokens=5, timeout=45, thinking=False)
 
-    assert default.config()["max_tokens"] == "25600"
+    assert configured.config()["max_tokens"] == "25600"
     assert explicit.config()["max_tokens"] == "5"
 
 
@@ -107,8 +115,12 @@ def test_extra_kwargs_are_forwarded_and_each_call_builds_a_fresh_instance(
 
     monkeypatch.setenv("DASHSCOPE_API_KEY", "sk-q")
 
-    first = provider_for("qwen3.8-max", temperature=0.3, timeout=9, json_mode=True, thinking=True)
-    second = provider_for("qwen3.8-max", temperature=0.3, timeout=9, json_mode=True, thinking=True)
+    first = provider_for(
+        "qwen3.8-max", temperature=0.3, timeout=9, json_mode=True, thinking=True, max_tokens=25600
+    )
+    second = provider_for(
+        "qwen3.8-max", temperature=0.3, timeout=9, json_mode=True, thinking=True, max_tokens=25600
+    )
 
     assert first is not second
 

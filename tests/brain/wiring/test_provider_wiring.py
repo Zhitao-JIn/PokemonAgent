@@ -2,8 +2,7 @@
 
 `Brain.__init__` 的装配规则本身就是契约：`decide_llm` 只服务 `choose`，`judge_llm`
 只服务 `judge`，`summary_llm` 只服务 `summarize`，`plan_llm` 只服务
-`plan` + `decompose`；其中只有 `summary_llm` / `plan_llm` 缺省时回退 `judge_llm`，
-`decide_llm` / `judge_llm` 永不回退。各方法目录已钉住入口 assert 文案与单项回退，
+`plan` + `decompose`；各槽位缺省时均不回退。各方法目录已钉住入口 assert 文案，
 本文件不重复，只钉这张矩阵与「各走各的、不串线」。只经五个公开方法测，不读私有属性。
 """
 
@@ -58,9 +57,9 @@ MATRIX: dict[str, dict[str, bool]] = {
     "judge_llm": {
         "choose": False,
         "judge": True,
-        "summarize": True,
-        "plan": True,
-        "decompose": True,
+        "summarize": False,
+        "plan": False,
+        "decompose": False,
     },
     "summary_llm": {
         "choose": False,

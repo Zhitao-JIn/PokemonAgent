@@ -210,14 +210,13 @@ def test_summarize_uses_the_verify_provider() -> None:
     assert verify.requests == [LlmCompleteReq(prompt=PROMPT)]
 
 
-def test_summarize_falls_back_to_the_judge_provider_when_no_verify_provider_is_given() -> None:
+def test_summarize_requires_an_explicit_summary_provider() -> None:
     judge = ScriptedJudge(text_reply(summary_json()))
     brain = Brain(judge_llm=judge)
 
-    result = brain.summarize(prompt=PROMPT)
-
-    assert result.summary
-    assert len(judge.requests) == 1
+    with pytest.raises(AssertionError, match="summary provider"):
+        brain.summarize(prompt=PROMPT)
+    assert judge.requests == []
 
 
 def test_images_go_through_describe_and_no_images_fall_back_to_complete() -> None:

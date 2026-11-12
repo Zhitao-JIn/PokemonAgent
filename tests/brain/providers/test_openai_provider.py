@@ -222,6 +222,9 @@ def test_config_reports_cache_marker_with_empty_default(fake_urlopen: FakeUrlope
 
 
 def test_prefix_selects_openai_and_unknown_error_lists_it() -> None:
-    assert isinstance(provider_for("gpt-6-luna", temperature=0.0), OpenAIProvider)
+    assert isinstance(
+        provider_for("gpt-6-luna", temperature=0.0, max_tokens=25600, timeout=45, thinking=False),
+        OpenAIProvider,
+    )
     with pytest.raises(ValueError, match="gpt-"):
-        provider_for("unknown-model", temperature=0.0)
+        provider_for("unknown-model", temperature=0.0, max_tokens=25600, timeout=45, thinking=False)

@@ -32,14 +32,6 @@ class _Provider:
         return LlmCompleteResp(text=self.text, timeout_s=45)
 
 
-class _RoleProvider(_Provider):
-    def complete(self, req):
-        from pokemon_agent.brain.providers import _executor_role
-
-        self.role = _executor_role()
-        return super().complete(req)
-
-
 @pytest.mark.parametrize(
     "output",
     [
@@ -86,22 +78,6 @@ def test_progressive_brain_accepts_catalog_selection_and_returns_call() -> None:
     assert result.choice.expand == ["a"]
     assert len(result.calls) == 1
     assert len(provider.prompts) == 1
-
-
-def test_executor_bridge_role_identifies_select_expansion() -> None:
-    provider = _RoleProvider('{"expand":[],"reason":"enough information"}')
-    brain = Brain(retrieve_llm=provider)
-
-    brain.select_expansion(
-        prompt="generic prompt",
-        purpose="synthetic",
-        catalog=[],
-        expanded=[],
-        rounds_left=2,
-        max_ids=2,
-    )
-
-    assert provider.role == "select_expansion"
 
 
 def test_selector_retries_failed_attempt_and_returns_all_calls() -> None:

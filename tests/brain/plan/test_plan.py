@@ -224,14 +224,13 @@ def test_the_prompt_reaches_the_provider_verbatim_whatever_the_materials_say() -
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
 
 
-def test_plan_falls_back_to_the_judge_provider_when_no_plan_provider_is_given() -> None:
+def test_plan_requires_an_explicit_plan_provider() -> None:
     judge = ScriptedLLM(text_reply(plan_json()))
     brain = Brain(judge_llm=judge)
 
-    result = brain.plan(prompt=PROMPT)
-
-    assert result.plan.why == "gym first"
-    assert len(judge.requests) == 1
+    with pytest.raises(AssertionError, match="plan provider"):
+        brain.plan(prompt=PROMPT)
+    assert judge.requests == []
 
 
 def test_an_explicit_plan_provider_is_used_instead_of_the_judge_provider() -> None:

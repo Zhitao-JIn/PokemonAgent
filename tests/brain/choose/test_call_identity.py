@@ -116,10 +116,10 @@ def test_each_call_keeps_the_actual_provider_identity_even_on_failure(
 
 
 @pytest.mark.parametrize("capability", ["plan", "decompose", "summarize", "summarize_run"])
-def test_fallback_handles_record_the_judge_provider_identity(capability: str) -> None:
-    provider = IdentifiedJudge("ark", "fallback-model", text_reply(REPLIES[capability]))
-    brain = Brain(judge_llm=provider)
+def test_explicit_handles_record_the_provider_identity(capability: str) -> None:
+    provider = IdentifiedJudge("ark", "explicit-model", text_reply(REPLIES[capability]))
+    brain = Brain(judge_llm=provider, plan_llm=provider, summary_llm=provider)
 
     call = invoke(brain, capability, [])[0]
 
-    assert (call.payload["provider"], call.payload["model"]) == ("ark", "fallback-model")
+    assert (call.payload["provider"], call.payload["model"]) == ("ark", "explicit-model")
