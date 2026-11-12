@@ -23,8 +23,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendSettleGoalReq,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
@@ -176,7 +178,7 @@ def _settle(deps: RunRuntime, state: RunState, outcome: EpisodeOutput) -> dict[s
 
     # 步骤 2：记定案账。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendSettleGoalReq(
             kind=TraceKind.SETTLE_GOAL,
             meta={
                 "source": _SOURCE,

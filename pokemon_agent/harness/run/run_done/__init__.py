@@ -11,7 +11,13 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, RunResp, TraceKind
+from pokemon_agent.schemas.harness import (
+    RunResp,
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRunEndReq,
+)
 
 from ..run_state import RunState
 from ..runtime import RunRuntime
@@ -36,7 +42,7 @@ def run_done(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
     """记 `run_end`，不改状态。"""
     assert state.done and state.termination is not None, "run_done before the run finished"
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRunEndReq(
             kind=TraceKind.RUN_END,
             meta={
                 "source": "run_done",

@@ -11,8 +11,13 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolIndexReq,
     FromHarnessToMemoryToolRecallItem,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendReadExpansionReq,
+    FromHarnessToTraceToolAppendReadSelectionReq,
 )
 from pokemon_agent.schemas.memory import (
     EpisodeMemory,
@@ -316,7 +321,7 @@ def _record_selection_calls(
     if trace is None or not calls:
         return
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.SELECT_EXPANSION_CALL,
             meta=_meta(trace_meta),
             calls=list(calls),
@@ -329,7 +334,7 @@ def _record_call_exhausted(
 ) -> None:
     if trace is not None:
         trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallExhaustedReq(
                 kind=TraceKind.CALL_EXHAUSTED,
                 meta=_meta(trace_meta),
                 link="select_expansion",
@@ -350,7 +355,7 @@ def _record_selection(
 ) -> None:
     if trace is not None:
         trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendReadSelectionReq(
                 kind=TraceKind.READ_SELECTION,
                 meta=_meta(trace_meta),
                 purpose=purpose,
@@ -376,7 +381,7 @@ def _record_expansion(
 ) -> None:
     if trace is not None:
         trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendReadExpansionReq(
                 kind=TraceKind.READ_EXPANSION,
                 meta=_meta(trace_meta),
                 expanded_ids=ids,

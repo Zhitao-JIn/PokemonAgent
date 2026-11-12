@@ -8,7 +8,13 @@ from typing import TYPE_CHECKING, Any, NoReturn
 from langgraph.runtime import Runtime
 
 from pokemon_agent.errors import BudgetExhausted, MechanicalTermination
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendJudgeCallReq,
+)
 from pokemon_agent.schemas.harness.domain import Termination
 
 from .budget_record import budget_meta, record_budget
@@ -137,8 +143,13 @@ def guarded(
                 updates.update(node(current, runtime))
             except BudgetExhausted as exc:
                 if exc.calls:
+                    call_req = (
+                        FromHarnessToTraceToolAppendJudgeCallReq
+                        if exc.source == "judge"
+                        else FromHarnessToTraceToolAppendCallReq
+                    )
                     deps.trace.append(
-                        FromHarnessToTraceToolAppendReq(
+                        call_req(
                             kind=_CALL_KINDS[exc.source],
                             meta=budget_meta(current, layer, source),
                             calls=list(exc.calls),

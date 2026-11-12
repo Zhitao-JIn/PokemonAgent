@@ -51,7 +51,7 @@ def _CALL() -> ModelCall:
         payload={
             "prompt": "（规划 prompt）",
             "raw": "{}",
-            "ok": "true",
+            "ok": True,
             "started_at": 0.0,
             "ended_at": 0.0,
         }

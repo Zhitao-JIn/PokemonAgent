@@ -50,8 +50,8 @@ def test_brain_plan_with_images_uses_describe_and_records_images_in_the_call() -
     assert provider.described == [VisionDescribeReq(prompt="p", images=FRAMES)]
     assert provider.requests == []
     assert result.calls[0].payload["images"] == FRAMES
-    assert result.calls[0].payload["input_tokens"] == "21"
-    assert result.calls[0].payload["thinking_override"] == "true"
+    assert result.calls[0].payload["input_tokens"] == 21
+    assert result.calls[0].payload["thinking_override"] is True
     assert "thinking" not in type(provider.described[0]).model_fields
 
 
@@ -147,6 +147,6 @@ def test_visual_empty_reply_retry_records_false_without_a_thinking_field() -> No
 
     assert len(result.calls) == len(provider.described) == 2
     assert provider.requests == []
-    assert [call.payload["thinking_override"] for call in result.calls] == ["none", "false"]
+    assert [call.payload["thinking_override"] for call in result.calls] == [None, False]
     assert all("thinking" not in type(req).model_fields for req in provider.described)
     assert all(req.images == [FRAMES[0]] for req in provider.described)

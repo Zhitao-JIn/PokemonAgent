@@ -1,11 +1,11 @@
 """**全项目唯一的账名词表**：`TraceKind`。
 
-一种 kind = 一种账。harness 组装 `FromHarnessToTraceToolAppendReq` 时声明
+一种 kind = 一种账。harness 组装具体的 trace 请求时声明
 "这是哪笔账"，`TraceTool` 按 kind 分派到对应的渲染函数，**渲染出来的事件封套上
 `kind` 就落这个值**（0914 去掉翻译表之后 `req.kind` 与 `event.kind` 逐字同值）。
 
 **为什么归 harness**：`TraceKind` 的消费者是 harness——**21 + 6 个节点各自声明
-自己记什么账**，`schemas/harness/communication/` 的 `FromHarnessToTraceToolAppendReq`
+自己记什么账**，`schemas/harness/communication/` 的请求模型
 把它装进信封。所以它归 `schemas/harness/`，跟"harness 只认 schemas"这条边界一致。
 
 **两件事分得清**：`TraceKind`（有哪几种账要记）归 harness；

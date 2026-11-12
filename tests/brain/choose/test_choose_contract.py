@@ -24,7 +24,7 @@ def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     assert len(result.calls) == 1
 
 
-def test_the_ledger_carries_prompt_raw_and_token_counts_as_strings() -> None:
+def test_the_ledger_carries_prompt_raw_and_typed_token_counts() -> None:
     provider = ScriptedLLM(text_reply('{"action": "up"}'))
     brain = Brain(decide_llm=provider)
 
@@ -47,11 +47,11 @@ def test_the_ledger_carries_prompt_raw_and_token_counts_as_strings() -> None:
         "started_at",
         "ended_at",
     }
-    assert payload["input_tokens"] == "11"
-    assert payload["output_tokens"] == "7"
-    assert payload["cached_tokens"] == "3"
-    assert payload["reasoning_tokens"] == "2"
-    assert payload["ok"] == "true"
+    assert payload["input_tokens"] == 11
+    assert payload["output_tokens"] == 7
+    assert payload["cached_tokens"] == 3
+    assert payload["reasoning_tokens"] == 2
+    assert payload["ok"] is True
     assert payload["raw"] == '{"action": "up"}'
     assert payload["prompt"] == PROMPT
     assert payload["images"] == []

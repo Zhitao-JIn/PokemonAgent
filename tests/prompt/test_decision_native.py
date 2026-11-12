@@ -11,7 +11,12 @@ from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.direct.brain_tool import Chooser, decide_prompt_params
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.prompt import OutputRetryParams, PromptGateway
-from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
+from pokemon_agent.schemas.harness import (
+    FromHarnessToBrainToolChooseOnceReq,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallReq,
+)
 from pokemon_agent.world import (
     ActionEntry,
     ActionSpace,
@@ -354,7 +359,7 @@ def test_parse_timeout_success_preserves_input_and_attempt_specific_stamps(
     from _fake_langfuse import FakeLangfuseClient
 
     from pokemon_agent.direct.trace import TraceTool, parse
-    from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+    from pokemon_agent.schemas.harness import TraceKind
     from pokemon_agent.trace import LangfuseTrace
 
     if backend == "local":
@@ -365,7 +370,7 @@ def test_parse_timeout_success_preserves_input_and_attempt_specific_stamps(
             LangfuseTrace(trace_id=client.create_trace_id(seed="run"), client=client), run_id="run"
         )
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.CHOOSE_CALL,
             calls=calls,
             meta={"source": "choose", "episode_id": "ep", "task_id": "task", "step": 1},
@@ -375,7 +380,19 @@ def test_parse_timeout_success_preserves_input_and_attempt_specific_stamps(
     assert len(model_events) == len(calls)
     for call, event in zip(calls, model_events, strict=True):
         decoded = parse(event).content.model_dump()
-        assert json.loads(event.content) == call.payload
+        expected = {
+            key: (
+                "none"
+                if value is None
+                else str(value).lower()
+                if isinstance(value, bool)
+                else str(value)
+                if isinstance(value, (int, float)) and key not in {"started_at", "ended_at"}
+                else value
+            )
+            for key, value in call.payload.items()
+        }
+        assert json.loads(event.content) == expected
         assert all(
             decoded[key] == call.payload[key]
             for key in ("prompt_task", "prompt_version", "prompt_hash")

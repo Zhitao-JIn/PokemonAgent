@@ -9,7 +9,13 @@ from _fake_langfuse import FakeLangfuseClient
 from pokemon_agent.direct.brain_tool import render_and_stamp
 from pokemon_agent.direct.trace import TraceTool, parse
 from pokemon_agent.prompt import PromptGateway
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, ModelCall, TraceKind
+from pokemon_agent.schemas.harness import (
+    ModelCall,
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallReq,
+)
 from pokemon_agent.trace import LangfuseTrace
 
 from .unit_fixtures import ExampleParams, make_registry, make_unit
@@ -22,7 +28,7 @@ def test_every_attempt_keeps_its_prompt_stamp_through_trace(tmp_path: Path, back
     calls = [
         ModelCall(
             payload={
-                "ok": "false",
+                "ok": False,
                 "raw": "{broken",
                 "prompt": "Hello Red.\n",
                 "started_at": 0.0,
@@ -33,7 +39,7 @@ def test_every_attempt_keeps_its_prompt_stamp_through_trace(tmp_path: Path, back
         ),
         ModelCall(
             payload={
-                "ok": "true",
+                "ok": True,
                 "raw": "{}",
                 "prompt": "Hello Red.\n",
                 "started_at": 0.0,
@@ -52,7 +58,7 @@ def test_every_attempt_keeps_its_prompt_stamp_through_trace(tmp_path: Path, back
 
     rendered = render_and_stamp(gateway, "example", ExampleParams(value="Red"), calls)
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.CHOOSE_CALL,
             calls=calls,
             meta={"source": "choose", "episode_id": "ep-1", "task_id": "task-1", "step": 1},
@@ -70,7 +76,10 @@ def test_every_attempt_keeps_its_prompt_stamp_through_trace(tmp_path: Path, back
     model_events = [event for event in events if event.kind == TraceKind.CHOOSE_CALL]
     for call, event in zip(calls, model_events, strict=True):
         assert {key: call.payload[key] for key in stamp} == stamp
-        assert json.loads(event.content) == call.payload
+        assert json.loads(event.content) == {
+            **call.payload,
+            "ok": str(call.payload["ok"]).lower(),
+        }
         decoded = parse(event).content.model_dump()
         assert {key: decoded[key] for key in stamp} == stamp
         assert decoded["prompt"] == call.payload["prompt"]

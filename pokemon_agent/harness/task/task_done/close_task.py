@@ -10,7 +10,12 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendTaskEndReq,
+)
 from pokemon_agent.schemas.harness.domain import TaskOutput
 
 from ..task_runtime import TaskRuntime
@@ -30,7 +35,7 @@ def close_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
         memory=state.memory,
     )
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendTaskEndReq(
             kind=TraceKind.TASK_END,
             meta={
                 "source": "close_task",

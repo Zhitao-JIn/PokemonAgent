@@ -20,9 +20,12 @@ import pytest
 
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
     ModelCall,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendAdvanceStepReq,
+    FromHarnessToTraceToolAppendCallReq,
 )
 from pokemon_agent.trace import LocalTrace
 
@@ -38,9 +41,11 @@ def _tool(tmp_path: pathlib.Path, run_id: str = "test-run") -> TraceTool:
     return TraceTool(LocalTrace(root=tmp_path), run_id=run_id)
 
 
-def _step_advance(step: int = 0, *, episode_id: str = "ep-1") -> FromHarnessToTraceToolAppendReq:
+def _step_advance(
+    step: int = 0, *, episode_id: str = "ep-1"
+) -> FromHarnessToTraceToolAppendAdvanceStepReq:
     """一笔最小的账——`advance_step` 只有一个正文键，拿它当夹具最省。"""
-    return FromHarnessToTraceToolAppendReq(
+    return FromHarnessToTraceToolAppendAdvanceStepReq(
         kind=TraceKind.ADVANCE_STEP,
         meta={
             "source": "close_step",
@@ -62,21 +67,21 @@ def test_call_kind_is_the_account_name_and_a_failed_attempt_is_its_own_event(
     """
     tool = _tool(tmp_path)
     tool.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             meta={"source": "think_action", "episode_id": "ep-1", "task_id": "ep-1", "step": 1},
             kind=TraceKind.CHOOSE_CALL,
             calls=[
                 ModelCall(
                     payload={
                         "raw": "{}",
-                        "ok": "true",
+                        "ok": True,
                         "prompt": "…",
                         "started_at": 0.0,
                         "ended_at": 0.0,
                     }
                 ),
                 ModelCall(
-                    payload={"ok": "false", "prompt": "…", "started_at": 0.0, "ended_at": 0.0},
+                    payload={"ok": False, "prompt": "…", "started_at": 0.0, "ended_at": 0.0},
                     error_kind="ParseFailure",
                     error="Expecting ',' delimiter",
                 ),

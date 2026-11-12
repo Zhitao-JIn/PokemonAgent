@@ -16,8 +16,10 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendGetActionSpaceReq,
 )
 
 from ..task_runtime import TaskRuntime
@@ -32,7 +34,7 @@ def get_action_space(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[st
         FromHarnessToGameToolGetActionSpaceReq(observation=obs)
     ).action_space
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendGetActionSpaceReq(
             kind=TraceKind.GET_ACTION_SPACE,
             meta={
                 "source": "get_action_space",

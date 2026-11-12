@@ -15,8 +15,12 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeTaskReq,
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendWriteTaskReq,
 )
 
 from ..task_runtime import TaskRuntime
@@ -66,18 +70,18 @@ def summarize_task(
         distilled = deps.task_summarizer.summarize_task(req)
     except MaxRetriesExceeded as exc:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallReq(
                 kind=TraceKind.SUMMARIZE_TASK_CALL, meta=meta, calls=list(exc.calls)
             )
         )
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallExhaustedReq(
                 kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_task"
             )
         )
         raise
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.SUMMARIZE_TASK_CALL, meta=meta, calls=distilled.calls
         )
     )
@@ -93,7 +97,7 @@ def summarize_task(
         )
     )
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteTaskReq(
             kind=TraceKind.WRITE_TASK_MEMORY, meta=meta, memory=distilled.memory
         )
     )

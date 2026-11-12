@@ -119,7 +119,7 @@ def test_a_missing_or_non_boolean_done_fails_as_parse_failure(reply: str) -> Non
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_non_json_output_fails_as_parse_failure_and_keeps_the_raw_text() -> None:
@@ -131,9 +131,9 @@ def test_non_json_output_fails_as_parse_failure_and_keeps_the_raw_text() -> None
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.source == "judge"
     assert excinfo.value.call.payload["raw"] == "nope"
-    assert excinfo.value.call.payload["ok"] == "false"
-    assert excinfo.value.call.payload["input_tokens"] == "11"
-    assert excinfo.value.call.payload["output_tokens"] == "7"
+    assert excinfo.value.call.payload["ok"] is False
+    assert excinfo.value.call.payload["input_tokens"] == 11
+    assert excinfo.value.call.payload["output_tokens"] == 7
 
 
 def test_images_go_through_describe() -> None:
@@ -173,14 +173,14 @@ def test_the_two_response_shapes_land_in_the_same_ledger_keys() -> None:
 
     assert set(vision_payload) == LEDGER_KEYS
     assert set(text_payload) == LEDGER_KEYS
-    assert vision_payload["input_tokens"] == "21"
-    assert vision_payload["output_tokens"] == "9"
-    assert vision_payload["cached_tokens"] == "4"
-    assert vision_payload["reasoning_tokens"] == "5"
-    assert text_payload["input_tokens"] == "11"
-    assert text_payload["output_tokens"] == "7"
-    assert text_payload["cached_tokens"] == "3"
-    assert text_payload["reasoning_tokens"] == "2"
+    assert vision_payload["input_tokens"] == 21
+    assert vision_payload["output_tokens"] == 9
+    assert vision_payload["cached_tokens"] == 4
+    assert vision_payload["reasoning_tokens"] == 5
+    assert text_payload["input_tokens"] == 11
+    assert text_payload["output_tokens"] == 7
+    assert text_payload["cached_tokens"] == 3
+    assert text_payload["reasoning_tokens"] == 2
 
 
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
@@ -191,7 +191,7 @@ def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     call = result.calls[0]
     assert len(result.calls) == 1
     assert set(call.payload) == LEDGER_KEYS
-    assert call.payload["ok"] == "true"
+    assert call.payload["ok"] is True
     assert call.payload["raw"] == '{"why": "ok", "decision": "achieved"}'
     assert call.payload["prompt"] == PROMPT
     assert isinstance(call.payload["started_at"], float)
@@ -229,7 +229,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
         "started_at",
         "ended_at",
     }
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_judge_never_retries_by_itself() -> None:

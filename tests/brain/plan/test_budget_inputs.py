@@ -37,7 +37,7 @@ def test_scalar_budget_gets_its_fixed_unit_without_another_model_call(
     proposal = result.plan if isinstance(result, PlanResult) else result.decomposition
     assert proposal.new_items[0].budget.model_dump() == {"limit": amount, "unit": unit}
     assert result.calls[0].payload["raw"] == raw
-    assert result.calls[0].payload["ok"] == "true"
+    assert result.calls[0].payload["ok"] is True
     assert unit in result.calls[0].payload["normalizations"][0]
     assert len(provider.requests) == len(result.calls) == 1
 
@@ -63,7 +63,7 @@ def test_existing_explicit_budget_objects_still_work(capability: str, unit: str)
 
     result = invoke(Brain(plan_llm=provider), capability)
 
-    assert result.calls[0].payload["ok"] == "true"
+    assert result.calls[0].payload["ok"] is True
     assert "normalizations" not in result.calls[0].payload
 
 

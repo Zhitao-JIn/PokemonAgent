@@ -21,8 +21,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
 )
 
 from ..episode_runtime import EpisodeRuntime
@@ -58,7 +60,7 @@ def retrieve_knowledge_semantic_memory(
     # `refs` 列的是命中记录的 `source`（文件名）——与 task 层那条 `read_knowledge` 同口径。
     # `query` 记**送给 BM25 的那串原文**（不是等值条件，它本来就带空格）。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_KNOWLEDGE,
             meta={
                 "source": "retrieve_knowledge_semantic_memory",

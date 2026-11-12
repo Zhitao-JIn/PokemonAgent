@@ -20,8 +20,10 @@ from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendWriteEpisodeReq,
 )
 from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
@@ -82,7 +84,7 @@ def store_empty_chapter(
     if result.existing:
         return
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteEpisodeReq(
             kind=TraceKind.WRITE_EPISODE_MEMORY,
             meta=meta,
             memory=chapter,

@@ -59,13 +59,13 @@ def _call(prompt: str, result: BaseModel) -> list[ModelCall]:
     return [
         ModelCall(
             payload={
-                "ok": "true",
+                "ok": True,
                 "prompt": prompt,
                 "raw": result.model_dump_json(exclude={"calls"}),
-                "input_tokens": "1",
-                "output_tokens": "1",
-                "cached_tokens": "0",
-                "reasoning_tokens": "0",
+                "input_tokens": 1,
+                "output_tokens": 1,
+                "cached_tokens": 0,
+                "reasoning_tokens": 0,
                 "started_at": started,
                 "ended_at": time.time(),
             }

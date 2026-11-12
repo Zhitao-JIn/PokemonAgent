@@ -12,7 +12,13 @@ from typing import Any
 from langgraph.graph.state import CompiledStateGraph
 
 from pokemon_agent.errors import AgentError
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+    FromHarnessToTraceToolAppendTaskStartReq,
+)
 from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput, Termination
 from pokemon_agent.schemas.memory import ActMemory
 
@@ -40,7 +46,7 @@ def begin_task(deps: TaskRuntime, task_input: TaskInput) -> TaskState:
     # 步骤 1：开局账。账面步号 dispatch 落 0（0928 定稿：圈号语义，每圈取帧 +1）；
     # content.total_acts 保留局内累计键数快照（记忆 / 帧槽键控用，与账面步号解耦）。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendTaskStartReq(
             kind=TraceKind.TASK_START,
             meta={
                 "source": "task_entry.begin_task",
@@ -154,7 +160,7 @@ def _settle_task_error(
         )
 
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendLifecycleErrorReq(
             kind=TraceKind.TASK_ERROR,
             meta={
                 "source": "task_entry.settle_error",

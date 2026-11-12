@@ -28,7 +28,7 @@ def test_an_action_outside_the_space_fails_as_illegal_action() -> None:
     assert "start" in excinfo.value.call.error
     assert "up" in excinfo.value.call.error
     assert "walk_to" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_non_json_output_fails_as_parse_failure() -> None:
@@ -40,7 +40,7 @@ def test_non_json_output_fails_as_parse_failure() -> None:
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert "not valid json" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_a_top_level_array_fails_as_parse_failure() -> None:
@@ -52,7 +52,7 @@ def test_a_top_level_array_fails_as_parse_failure() -> None:
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert "top level is not an object" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 @pytest.mark.parametrize("reply", ['{"action": ""}', '{"action": "  "}', "{}", '{"action": 3}'])
@@ -65,7 +65,7 @@ def test_a_missing_or_empty_action_name_fails_as_parse_failure(reply: str) -> No
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert "non-empty string" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_a_script_missing_a_required_argument_fails_as_parse_failure() -> None:
@@ -77,7 +77,7 @@ def test_a_script_missing_a_required_argument_fails_as_parse_failure() -> None:
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert "missing argument 'y'" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 @pytest.mark.parametrize("x", ["five", 1.5, True, []])
@@ -91,7 +91,7 @@ def test_a_wrongly_typed_int_argument_fails_as_parse_failure(x: object) -> None:
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert "must be an integer" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_a_truncated_invalid_completion_fails_as_parse_failure_with_warning() -> None:
@@ -102,8 +102,8 @@ def test_a_truncated_invalid_completion_fails_as_parse_failure_with_warning() ->
         brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
-    assert excinfo.value.call.payload["warn_output_truncated"] == "7"
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["warn_output_truncated"] == 7
+    assert excinfo.value.call.payload["ok"] is False
 
 
 def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -> None:
@@ -116,7 +116,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
 
     assert excinfo.value.call.error_kind == "ToolTimeout"
     assert "gateway down" in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
     assert excinfo.value.__cause__ is timeout
     assert excinfo.value.source == "choose"
     assert set(excinfo.value.call.payload) == {
@@ -142,9 +142,9 @@ def test_a_failed_attempt_still_records_tokens_and_raw_text() -> None:
     payload = excinfo.value.call.payload
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert payload["raw"] == "nonsense"
-    assert payload["input_tokens"] == "11"
-    assert payload["output_tokens"] == "7"
-    assert payload["cached_tokens"] == "3"
-    assert payload["reasoning_tokens"] == "2"
+    assert payload["input_tokens"] == 11
+    assert payload["output_tokens"] == 7
+    assert payload["cached_tokens"] == 3
+    assert payload["reasoning_tokens"] == 2
     assert payload["prompt"] == PROMPT
-    assert payload["ok"] == "false"
+    assert payload["ok"] is False

@@ -19,8 +19,12 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
     FromHarnessToBrainToolDecomposeResp,
     FromHarnessToReviewerInjectReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendDecomposeVerdictReq,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, ReviewMark, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
@@ -107,7 +111,7 @@ def _adopt(
     entries = [PlanEntry(goal=goal, round=version) for goal in tasks]
     table, order = apply_planning(state.tasks, entries, proposal, state.execution_order)
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendDecomposeVerdictReq(
             kind=TraceKind.DECOMPOSE_VERDICT,
             meta=meta,
             tasks=tasks,
@@ -136,9 +140,7 @@ def _elicit(deps: EpisodeRuntime, state: EpisodeRunState, meta: dict[str, object
     def ask_reviewer(result: Elicited, rounds: ReviewRound) -> ReviewMark:
         return _review_version(deps, state, meta, result, rounds)
 
-    revision_budget = max(
-        0, deps.config.budget.episode_max_tasks - state.decompositions_used - 1
-    )
+    revision_budget = max(0, deps.config.budget.episode_max_tasks - state.decompositions_used - 1)
     result, note = elicit_with_review(
         ask_brain,
         ask_reviewer,
@@ -239,7 +241,7 @@ def _ask(
     except BudgetExhausted as exc:
         if exc.calls:
             deps.trace.append(
-                FromHarnessToTraceToolAppendReq(
+                FromHarnessToTraceToolAppendCallReq(
                     kind=TraceKind.DECOMPOSE_CALL,
                     meta=meta,
                     calls=list(exc.calls),
@@ -248,18 +250,20 @@ def _ask(
         raise
     except MaxRetriesExceeded as exc:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallReq(
                 kind=TraceKind.DECOMPOSE_CALL, meta=meta, calls=list(exc.calls)
             )
         )
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallExhaustedReq(
                 kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="decompose"
             )
         )
         raise
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(kind=TraceKind.DECOMPOSE_CALL, meta=meta, calls=resp.calls)
+        FromHarnessToTraceToolAppendCallReq(
+            kind=TraceKind.DECOMPOSE_CALL, meta=meta, calls=resp.calls
+        )
     )
     return resp
 

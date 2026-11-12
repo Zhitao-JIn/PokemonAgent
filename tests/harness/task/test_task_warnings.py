@@ -33,14 +33,14 @@ class _Chooser:
             action=Action(key="up"),
             calls=[
                 ModelCall(
-                    payload={"ok": "true", "prompt": "choose", "started_at": 0.0, "ended_at": 0.0}
+                    payload={"ok": True, "prompt": "choose", "started_at": 0.0, "ended_at": 0.0}
                 )
             ],
         )
 
 
 class _Game:
-    def __init__(self, report: dict[str, Any], settled: bool | None) -> None:
+    def __init__(self, report: dict[str, Any] | None, settled: bool | None) -> None:
         self.report = report
         self.settled = settled
 
@@ -130,7 +130,9 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
 def test_key_action_increments_the_task_press_counter() -> None:
     state = _state(Action(key="up"))
     trace = _Trace()
-    runtime = Runtime(context=SimpleNamespace(game=_Game({}, settled=True), trace=trace, presses=0))
+    runtime = Runtime(
+        context=SimpleNamespace(game=_Game(None, settled=True), trace=trace, presses=0)
+    )
 
     update = act(state, runtime)
 
@@ -143,7 +145,7 @@ def test_unsettled_key_action_records_the_loop_step_warning() -> None:
     state.step = 2
     trace = _Trace()
     runtime = Runtime(
-        context=SimpleNamespace(game=_Game({}, settled=False), trace=trace, presses=0)
+        context=SimpleNamespace(game=_Game(None, settled=False), trace=trace, presses=0)
     )
 
     update = act(state, runtime)

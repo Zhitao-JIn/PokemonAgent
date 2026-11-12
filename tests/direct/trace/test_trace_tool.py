@@ -20,13 +20,20 @@ import pytest
 from _fake_langfuse import FakeLangfuseClient
 
 from pokemon_agent.direct.trace import TraceTool
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendAdvanceStepReq,
+)
 from pokemon_agent.trace import LocalTrace, TracePort
 
 
-def _step_advance(step: int = 0, *, episode_id: str = "ep-1") -> FromHarnessToTraceToolAppendReq:
+def _step_advance(
+    step: int = 0, *, episode_id: str = "ep-1"
+) -> FromHarnessToTraceToolAppendAdvanceStepReq:
     """一笔最小的账——`advance_step` 只有一个正文键，拿它当夹具最省。"""
-    return FromHarnessToTraceToolAppendReq(
+    return FromHarnessToTraceToolAppendAdvanceStepReq(
         kind=TraceKind.ADVANCE_STEP,
         meta={
             "source": "close_step",

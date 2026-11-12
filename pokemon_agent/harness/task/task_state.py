@@ -22,11 +22,12 @@
 
 from __future__ import annotations
 
-from typing import Any
-
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Action, Goal
+from pokemon_agent.schemas.harness.communication.script import (
+    ScriptToolReport,
+)
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
 from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode, TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
@@ -108,7 +109,7 @@ class TaskState(Settled, BaseModel):
     action: Action | None = Field(
         default=None, description="本圈那一个键或一条脚本；perceive 消费后清为 None"
     )
-    last_report: dict[str, Any] | None = Field(
+    last_report: ScriptToolReport | None = Field(
         default=None,
         description="上个动作是脚本时的 MCP CallToolResult；其它动作时为 None（act 每次覆盖）",
     )

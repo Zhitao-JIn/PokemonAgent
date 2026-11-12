@@ -157,8 +157,8 @@ def test_image_cap_and_timeout_clamp_are_added_to_supported_call_ledgers() -> No
         judge_response.calls,
         run_summary_response.calls,
     ):
-        assert calls[-1].payload["warn_images_capped"] == "1"
-        assert calls[-1].payload["warn_request_timeout_clamped"] == "12.0"
+        assert calls[-1].payload["warn_images_capped"] == 1
+        assert calls[-1].payload["warn_request_timeout_clamped"] == 12.0
 
 
 def test_retry_after_empty_completion_marks_thinking_forced_off() -> None:
@@ -183,8 +183,8 @@ def test_retry_after_empty_completion_marks_thinking_forced_off() -> None:
     )
 
     assert "warn_thinking_forced_off" not in response.calls[0].payload
-    assert response.calls[1].payload["warn_thinking_forced_off"] == "true"
-    assert response.calls[1].payload["warn_request_timeout_clamped"] == "12.0"
+    assert response.calls[1].payload["warn_thinking_forced_off"] is True
+    assert response.calls[1].payload["warn_request_timeout_clamped"] == 12.0
 
 
 class _SingleKeyBrain:
@@ -197,9 +197,9 @@ class _SingleKeyBrain:
             calls=[
                 BrainModelCall(
                     payload={
-                        "ok": "true",
+                        "ok": True,
                         "prompt": "choose",
-                        "timeout_s": "60",
+                        "timeout_s": 60.0,
                         "started_at": 0.0,
                         "ended_at": 0.0,
                     }

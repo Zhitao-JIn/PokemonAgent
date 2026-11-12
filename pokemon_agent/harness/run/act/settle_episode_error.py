@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 from pokemon_agent.errors import AgentError
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+)
 from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, Termination
 
 from ...episode import episode_entry
@@ -36,7 +41,7 @@ def settle_episode_error(
         original_error=exc,
     )
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendLifecycleErrorReq(
             kind=TraceKind.EPISODE_ERROR,
             meta={"source": source, "episode_id": episode_id, "task_id": "", "step": 0},
             error=episode_entry.exc_snapshot(exc),

@@ -139,7 +139,7 @@ def test_an_invalid_plan_field_fails_as_parse_failure_naming_the_field(
     assert excinfo.value.source == "plan"
     assert "RunPlan" in excinfo.value.call.error
     assert keyword in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 @pytest.mark.parametrize("reply", ["nope", "[1]"])
@@ -153,8 +153,8 @@ def test_non_json_or_non_object_output_fails_as_parse_failure_and_keeps_the_raw_
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.payload["raw"] == reply
-    assert excinfo.value.call.payload["input_tokens"] == "11"
-    assert excinfo.value.call.payload["output_tokens"] == "7"
+    assert excinfo.value.call.payload["input_tokens"] == 11
+    assert excinfo.value.call.payload["output_tokens"] == 7
 
 
 @pytest.mark.parametrize(("reply", "raises"), [(plan_json(), False), ("nope", True)])
@@ -175,20 +175,15 @@ def test_plan_without_images_uses_text_and_records_an_empty_image_list(
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT)]
 
 
-@pytest.mark.parametrize(
-    ("thinking", "override_str"),
-    [(True, "true"), (False, "false"), (None, "none")],
-)
-def test_the_thinking_override_reaches_the_request_and_the_ledger(
-    thinking: bool | None, override_str: str
-) -> None:
+@pytest.mark.parametrize("thinking", [True, False, None])
+def test_the_thinking_override_reaches_the_request_and_the_ledger(thinking: bool | None) -> None:
     provider = ScriptedLLM(text_reply(plan_json()))
     brain = Brain(plan_llm=provider)
 
     result = brain.plan(prompt=PROMPT, thinking=thinking)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT, thinking=thinking)]
-    assert result.calls[0].payload["thinking_override"] == override_str
+    assert result.calls[0].payload["thinking_override"] is thinking
 
 
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
@@ -199,15 +194,15 @@ def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     call = result.calls[0]
     assert len(result.calls) == 1
     assert set(call.payload) == LEDGER_KEYS
-    assert call.payload["ok"] == "true"
-    assert call.payload["input_tokens"] == "11"
-    assert call.payload["output_tokens"] == "7"
-    assert call.payload["cached_tokens"] == "3"
-    assert call.payload["reasoning_tokens"] == "2"
+    assert call.payload["ok"] is True
+    assert call.payload["input_tokens"] == 11
+    assert call.payload["output_tokens"] == 7
+    assert call.payload["cached_tokens"] == 3
+    assert call.payload["reasoning_tokens"] == 2
     assert call.payload["raw"] == plan_json()
     assert call.payload["prompt"] == PROMPT
     assert call.payload["images"] == []
-    assert call.payload["thinking_override"] == "none"
+    assert call.payload["thinking_override"] is None
     assert isinstance(call.payload["started_at"], float)
     assert isinstance(call.payload["ended_at"], float)
     assert call.payload["started_at"] <= call.payload["ended_at"]
@@ -265,7 +260,7 @@ def test_a_provider_exception_becomes_an_attempt_failure_with_a_ledger_entry() -
         "started_at",
         "ended_at",
     }
-    assert excinfo.value.call.payload["thinking_override"] == "true"
+    assert excinfo.value.call.payload["thinking_override"] is True
 
 
 def test_plan_never_retries_by_itself() -> None:

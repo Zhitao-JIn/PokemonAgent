@@ -2,14 +2,19 @@
 
 from __future__ import annotations
 
-import json
 from typing import Any
 
 from pokemon_agent.direct.interface import TraceToolPort
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendBudgetReq,
+    TraceMeta,
+)
 
 
-def budget_meta(state: Any, layer: str, source: str) -> dict[str, object]:  # noqa: ANN401
+def budget_meta(state: Any, layer: str, source: str) -> TraceMeta:  # noqa: ANN401
     """按三层账面位置返回四个调用方标签。"""
     return {
         "source": f"{layer}.{source}",
@@ -21,15 +26,18 @@ def budget_meta(state: Any, layer: str, source: str) -> dict[str, object]:  # no
 
 def record_budget(
     trace: TraceToolPort,
-    meta: dict[str, object],
+    meta: TraceMeta,
     kind: TraceKind,
-    **content: object,  # noqa: ANN401
+    *,
+    reason: str,
+    node: str,
 ) -> None:
-    """预算策略变化显式记账；使用既有 text 信封字段。"""
+    """按预算原因和节点记录跳过事件。"""
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendBudgetReq(
             kind=kind,
             meta=meta,
-            text=json.dumps(content, ensure_ascii=False),
+            reason=reason,
+            node=node,
         )
     )

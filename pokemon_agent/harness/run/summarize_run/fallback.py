@@ -10,8 +10,11 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRunFallbackReq,
+    FromHarnessToTraceToolAppendWriteRunReq,
 )
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
@@ -81,7 +84,7 @@ def _trace_fallback(
     failure_type: str = "",
 ) -> None:
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRunFallbackReq(
             kind=TraceKind.RUN_SUMMARY_FALLBACK,
             meta={
                 "source": "run_summary_fallback",
@@ -162,7 +165,7 @@ def _memorize(deps: RunRuntime, memory: RunMemory) -> FromHarnessToMemoryToolMem
 def _record_write(deps: RunRuntime, state: RunState, memory: RunMemory, stored: bool) -> None:
     if stored:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWriteRunReq(
                 kind=TraceKind.WRITE_RUN_MEMORY,
                 meta={
                     "source": "run.summarize_run",

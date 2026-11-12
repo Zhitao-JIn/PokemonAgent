@@ -33,6 +33,34 @@ tool 层的 `ModelCall`（`schemas/harness/communication/ModelCall.py`）是
 from __future__ import annotations
 
 from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import TypedDict
+
+
+class ModelCallPayload(TypedDict, total=False):
+    """一次模型调用实际产生的账目字段。"""
+
+    __pydantic_config__ = ConfigDict(extra="forbid", strict=True)
+
+    provider: str
+    model: str
+    ok: bool
+    raw: str
+    prompt: str
+    images: list[str]
+    started_at: float
+    ended_at: float
+    input_tokens: int
+    output_tokens: int
+    cached_tokens: int
+    reasoning_tokens: int
+    timeout_s: float
+    reasoning_content: str
+    normalizations: list[str]
+    thinking_override: bool | None
+    warn_output_truncated: int
+    warn_json_extra_ignored: int
+    warn_images_not_sent: int
+    warn_summary_extra_fields: str
 
 
 class ModelCall(BaseModel):
@@ -44,7 +72,7 @@ class ModelCall(BaseModel):
 
     model_config = ConfigDict(frozen=True)
 
-    payload: dict[str, str | float | list[str]] = Field(
+    payload: ModelCallPayload = Field(
         default_factory=dict,
         description="token 四件套、`ok`（这次调用成没成）、原始输出（`raw`）、"
         "thinking 开启且供应商返回时的思考正文（`reasoning_content`）、"
@@ -54,9 +82,7 @@ class ModelCall(BaseModel):
         "随渲染进 trace 封套，成为排序与延迟统计的依据）。"
         "**失败的调用也要有**——它同样烧了钱，"
         "而 `raw`/`prompt` 让你改进解析器之后能离线重算，不必再花 token 重跑。"
-        '**`ok` 一律小写（`"true"`/`"false"`）**：这份 payload 是被 tool 层原样'
-        "摊平进 trace 的，而账本只有一套布尔字面量——生产者写大写会在核对处当场炸"
-        "（`tests/_harness_fixtures/node_io.py::BOOLEAN_FIELDS`）",
+        "布尔与数值以原生类型传递，由 trace 门面在落盘时转换为账本标量。",
     )
     error_kind: str = Field(
         default="",

@@ -14,8 +14,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
 )
 
 from ..run_state import RunState
@@ -43,7 +45,7 @@ def retrieve_run_knowledge(state: RunState, runtime: Runtime[RunRuntime]) -> dic
     items = [item for item in response.items if item.kind == "knowledge"]
     ended_at = time.time()
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_KNOWLEDGE,
             meta={
                 "source": "run.retrieve_knowledge",

@@ -1,6 +1,6 @@
 """把 req 里的领域对象渲染成 trace 事件的**封套 + 正文**——**纯函数，不碰 trace**。
 
-每个渲染函数对应一种 `TraceKind`，收 `FromHarnessToTraceToolAppendReq`，
+每个渲染函数对应一种 `TraceKind`，收对应的类型化请求，
 吐出 `(EventType, kind, content)` 三元组：
 
 ```
@@ -45,7 +45,7 @@ content  这笔账的正文（可 JSON 化的对象；`store` 负责序列化成
 让"数出来"变成可靠操作而不是分词。
 
 各 kind 必填的 req 字段用每个函数入口的 assert 表达（precondition），
-与 `FromHarnessToTraceToolAppendReq` 的 docstring 一一对应。
+与各记账请求的字段一一对应。
 
 **记忆写口只有一种形状**：`(MEMORY_IO, TraceKind.WRITE_*, <记录正文>)`
 ——三本账逐字相同，正文是**源记录去掉坐标与章**之后的那份（见 `_body` 与
@@ -69,9 +69,44 @@ from pokemon_agent.brain import (
     Goal,
 )
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
+    ModelCall,
     RunResp,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendActCallReq,
+    FromHarnessToTraceToolAppendAdvanceStepReq,
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendCheckStallReq,
+    FromHarnessToTraceToolAppendChooseVerdictReq,
+    FromHarnessToTraceToolAppendDecomposeVerdictReq,
+    FromHarnessToTraceToolAppendEpisodeEndReq,
+    FromHarnessToTraceToolAppendEpisodeFallbackReq,
+    FromHarnessToTraceToolAppendEpisodeStartReq,
+    FromHarnessToTraceToolAppendGetActionSpaceReq,
+    FromHarnessToTraceToolAppendJudgeCallReq,
+    FromHarnessToTraceToolAppendJudgeVerdictReq,
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+    FromHarnessToTraceToolAppendPlanVerdictReq,
+    FromHarnessToTraceToolAppendReadExpansionReq,
+    FromHarnessToTraceToolAppendReadSelectionReq,
+    FromHarnessToTraceToolAppendRetrieveReq,
+    FromHarnessToTraceToolAppendReviewReq,
+    FromHarnessToTraceToolAppendRunEndReq,
+    FromHarnessToTraceToolAppendRunFallbackReq,
+    FromHarnessToTraceToolAppendRunStartReq,
+    FromHarnessToTraceToolAppendSenseFrameReq,
+    FromHarnessToTraceToolAppendSettleGoalReq,
+    FromHarnessToTraceToolAppendSettleTaskReq,
+    FromHarnessToTraceToolAppendTaskEndReq,
+    FromHarnessToTraceToolAppendTaskFallbackReq,
+    FromHarnessToTraceToolAppendTaskStartReq,
+    FromHarnessToTraceToolAppendWarningReq,
+    FromHarnessToTraceToolAppendWriteActReq,
+    FromHarnessToTraceToolAppendWriteEpisodeReq,
+    FromHarnessToTraceToolAppendWriteRunReq,
+    FromHarnessToTraceToolAppendWriteTaskReq,
 )
 from pokemon_agent.schemas.memory import (
     ActMemory,
@@ -79,7 +114,7 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
 )
 from pokemon_agent.trace import EventType
-from pokemon_agent.world import FrameObservation, Observation
+from pokemon_agent.world import FrameObservation
 
 
 class Rendered(NamedTuple):
@@ -104,7 +139,7 @@ RenderedEvent = Rendered | list[Rendered]
 """渲染函数的返回值：一条，或（一拆多时）一串。"""
 
 
-def run_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def run_start(req: FromHarnessToTraceToolAppendRunStartReq) -> Rendered:
     """**run 的边界必须进事件流**，跟 `episode_start` 是同一个理由：没有它，
     replay/统计分不出一个 run 从哪开始，也看不出初始目标栈的目标文字和判据
     长什么样（`success_criteria` 只有当时的判据原文，判定逻辑不在这里）。
@@ -129,7 +164,7 @@ def run_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LIFECYCLE, TraceKind.RUN_START, content)
 
 
-def run_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def run_end(req: FromHarnessToTraceToolAppendRunEndReq) -> Rendered:
     """**run 的收尾必须进事件流。** 不记的话，光看 trace 分不出这个 run 是
     正常跑完（目标栈清空 / 人工喊停）还是半路死掉（撞
     `GraphRecursionError`、进程被杀……）。异常路径走 `run_error`，不是这里。
@@ -152,7 +187,7 @@ def run_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def run_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def run_error(req: FromHarnessToTraceToolAppendLifecycleErrorReq) -> Rendered:
     """异常逃出 `RunHarness.run()` 之前**补一条收尾事件**——跟 `episode_error`
     是同一个理由：不补的话这个 run 在事件流里永远"没有结束"，离线统计时
     既不在成功里也不在失败里，直接从分母上消失。
@@ -182,7 +217,7 @@ def run_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 # ---- episode 边界 ----
 
 
-def episode_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def episode_start(req: FromHarnessToTraceToolAppendEpisodeStartReq) -> Rendered:
     """**episode 的边界必须进事件流。** 没有它，光看日志分不出一次尝试从哪开始。
 
     任务本体快照进正文（`goal`/`success_criteria`/`max_steps`）；**`task_id`
@@ -207,7 +242,7 @@ def episode_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def episode_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def episode_end(req: FromHarnessToTraceToolAppendEpisodeEndReq) -> Rendered:
     """**成功与否必须落进事件流。** 不记的话，光看日志算不出成功率——
     而那是这个项目唯一的一组硬数字。
 
@@ -233,7 +268,7 @@ def episode_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LIFECYCLE, TraceKind.EPISODE_END, content)
 
 
-def episode_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def episode_error(req: FromHarnessToTraceToolAppendLifecycleErrorReq) -> Rendered:
     """**异常逃出去之前必须补一条收尾事件。** 不补的话这一局在事件流里
     永远"没有结束"：离线统计成功率时它既不在成功里也不在失败里，
     **直接从分母上消失**——而 `MaxRetriesExceeded` 恰恰是最该被记成失败的那类。
@@ -287,7 +322,45 @@ _SUMMARY_LINKS = frozenset({"summarize_episode", "summarize_task"})
 """两条蒸馏链：它们"答了但解析不了"单独记 `summary_parse_error`，不记 `call_failed`。"""
 
 
-def model_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
+_MODEL_SCALAR_FIELDS = frozenset(
+    {
+        "ok",
+        "input_tokens",
+        "output_tokens",
+        "cached_tokens",
+        "reasoning_tokens",
+        "timeout_s",
+        "thinking_override",
+        "thinking_configured",
+        "thinking_effective",
+        "warn_output_truncated",
+        "warn_json_extra_ignored",
+        "warn_images_not_sent",
+        "warn_images_capped",
+        "warn_thinking_forced_off",
+        "warn_request_timeout_clamped",
+    }
+)
+
+
+def _model_call_content(call: ModelCall) -> dict[str, Any]:
+    """按账本约定把模型调用的标量转换为可无损还原的字符串。"""
+    content: dict[str, Any] = {}
+    for key, value in call.payload.items():
+        if key not in _MODEL_SCALAR_FIELDS:
+            content[key] = value
+        elif value is None:
+            content[key] = "none"
+        elif isinstance(value, bool):
+            content[key] = str(value).lower()
+        else:
+            content[key] = str(value)
+    return content
+
+
+def model_call(
+    req: FromHarnessToTraceToolAppendCallReq | FromHarnessToTraceToolAppendJudgeCallReq,
+) -> list[Rendered]:
     """一笔账里的**每一条**模型调用 → 一条调用账，并按需补错误与 warning 账。
 
     错误账默认是 `call_failed`；两条蒸馏链（`summarize` / `summarize_task`）的
@@ -311,7 +384,7 @@ def model_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
             Rendered(
                 EventType.MODEL_CALL,
                 req.kind,
-                dict(call.payload),
+                _model_call_content(call),
                 started_at=float(call.payload["started_at"]),
                 ended_at=float(call.payload["ended_at"]),
             )
@@ -344,14 +417,16 @@ def model_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
                     {
                         "link": link,
                         "code": key.removeprefix("warn_"),
-                        "detail": str(call.payload[key]),
+                        "detail": str(call.payload[key]).lower()
+                        if isinstance(call.payload[key], bool)
+                        else str(call.payload[key]),
                     },
                 )
             )
     return events
 
 
-def warning(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def warning(req: FromHarnessToTraceToolAppendWarningReq) -> Rendered:
     """把 harness 直接报告的降级或数据修正记成 warning 事件。"""
     assert req.warning_code and req.warning_code.strip(), "warning needs a non-empty code"
     assert req.warning_detail and req.warning_detail.strip(), "warning needs a non-empty detail"
@@ -362,7 +437,7 @@ def warning(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def judge_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
+def judge_call(req: FromHarnessToTraceToolAppendJudgeCallReq) -> list[Rendered]:
     """判定的账单，比别的链路多一份**判定依据（`why`）**：成功率是要报的数字，
     每一个 True 都得说得出依据。依据跟着账单走，episode_end 不再重复存。
 
@@ -377,23 +452,7 @@ def judge_call(req: FromHarnessToTraceToolAppendReq) -> list[Rendered]:
     ]
 
 
-def call_failed(req: FromHarnessToTraceToolAppendReq) -> Rendered:
-    """**某条链的某一次尝试失败**（`model_call` 会为带 `error_kind` 的那次自动补）。
-
-    单独渲染一个函数是为了让 `_RENDERERS` 的表看着完整——`TraceTool.append`
-    直接收 `req.kind` 的那些账不会走它。
-
-    前置条件：req.link、req.error 非 None。
-    """
-    assert req.link, "call_failed 没报 link——这条错误账属于哪条链没写"
-    return Rendered(
-        EventType.ERROR,
-        TraceKind.CALL_FAILED,
-        {"link": req.link, "exception": "", "reason": req.error or ""},
-    )
-
-
-def call_exhausted(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def call_exhausted(req: FromHarnessToTraceToolAppendCallExhaustedReq) -> Rendered:
     """**某条链重试预算耗尽**——节点失败了、为什么。
 
     **只回答"这个节点完了、为什么"，不带账。**（0913 拍板）
@@ -426,7 +485,7 @@ def call_exhausted(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 # ---- 一步之内的各类事件 ----
 
 
-def sense_frame(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def sense_frame(req: FromHarnessToTraceToolAppendSenseFrameReq) -> Rendered:
     """三层 `sense` 取到的内存观测，按 `meta` 分层。
 
     **facts 必须进正文**——它才是观测的实质内容；视觉给的 `facts.scene` / `overlay`
@@ -444,17 +503,16 @@ def sense_frame(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 
     前置条件：req.obs 非 None。
     """
-    obs: Observation = req.obs
+    obs: FrameObservation = req.obs
     content: dict[str, Any] = {
         "facts": obs.facts.model_dump(),
         "done": str(obs.done).lower(),
     }
     if obs.place is not None:
         content["place"] = obs.place.model_dump()
-    if isinstance(obs, FrameObservation):
-        content["scene"] = obs.scene.value
-        if obs.takeover is not None:
-            content["takeover"] = obs.takeover.model_dump()
+    content["scene"] = obs.scene.value
+    if obs.takeover is not None:
+        content["takeover"] = obs.takeover.model_dump()
     if req.frame:
         content["frame"] = req.frame
     if req.ram is not None:
@@ -468,7 +526,7 @@ def action_key(action: Action) -> str:
     return action.key
 
 
-def choose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def choose_verdict(req: FromHarnessToTraceToolAppendChooseVerdictReq) -> Rendered:
     """把这一步选出的动作拼成事件（`LLM_OUTCOME`）。
 
     按键动作在正文里写成一个 `key` 字符串；脚本动作保留 `script` 对象。
@@ -499,7 +557,7 @@ def choose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LLM_OUTCOME, TraceKind.CHOOSE_VERDICT, content)
 
 
-def act_call(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def act_call(req: FromHarnessToTraceToolAppendActCallReq) -> Rendered:
     """把这一次动作执行拼成事件——**content 按 key / script 两形**（P5，341→342）。
 
     - **key 形**：`{key}`，每按一个键记一条；
@@ -516,18 +574,18 @@ def act_call(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     """
     action: Action | None = req.action
     if action is not None and action.script is not None:
-        report = dict(req.report or {})
-        structured = report.get("structuredContent") or {}
-        data = structured.get("data", {}) if isinstance(structured, dict) else {}
+        report = req.report
+        structured = report.get("structuredContent") if report is not None else None
+        data = structured["data"] if structured is not None else None
         content: dict[str, Any] = {
             "script": action.script.name,
             "args": dict(action.script.args),
-            "ok": str(data.get("ok", False)).lower(),
-            "code": data.get("code", ""),
+            "ok": str(data["ok"] if data is not None else False).lower(),
+            "code": data["code"] if data is not None else "",
         }
         if data:
             content["data"] = data
-        if "observations" in data:
+        if data is not None and "observations" in data:
             content["observations"] = data["observations"]
         return Rendered(EventType.ACT, TraceKind.ACT_CALL, content)
     assert action is not None, "act_call 账要带动作（键形 action 或脚本 report）"
@@ -627,7 +685,7 @@ _EPISODE_BODY_DROP = frozenset(
 空章也不必靠标记认：`content` 里的正文全空就是空章。"""
 
 
-def memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def memory_write(req: FromHarnessToTraceToolAppendWriteActReq) -> Rendered:
     """把新写入的那条单步情景记忆拼成事件。
 
     `meta` 由调用方在 `req.meta` 里一次交齐——这条记忆的坐标与 `meta` 上的
@@ -642,7 +700,7 @@ def memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def task_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def task_memory_write(req: FromHarnessToTraceToolAppendWriteTaskReq) -> Rendered:
     """把新写入的那条 task 记忆拼成事件：**正文 = 蒸馏各字段**（见 `_TASK_BODY_DROP`）。
 
     与 `write_episode_memory` 同一条规矩：坐标在 `meta` 上，章（成败、终止类别、键数）的真源是
@@ -657,7 +715,7 @@ def task_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def task_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def task_summary_fallback(req: FromHarnessToTraceToolAppendTaskFallbackReq) -> Rendered:
     assert req.meta.get("task_id") and req.fallback_act_count is not None
     assert req.fallback_summary_source and req.fallback_cause and req.fallback_write_result
     return Rendered(
@@ -674,7 +732,7 @@ def task_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def episode_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def episode_summary_fallback(req: FromHarnessToTraceToolAppendEpisodeFallbackReq) -> Rendered:
     assert req.fallback_episode_id and req.fallback_task_count is not None
     assert req.fallback_summary_source and req.fallback_cause and req.fallback_write_result
     return Rendered(
@@ -691,7 +749,7 @@ def episode_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def run_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def run_summary_fallback(req: FromHarnessToTraceToolAppendRunFallbackReq) -> Rendered:
     assert req.fallback_run_id and req.fallback_episode_count is not None
     assert req.fallback_summary_source and req.fallback_cause and req.fallback_write_result
     return Rendered(
@@ -708,7 +766,7 @@ def run_summary_fallback(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def check_stall(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def check_stall(req: FromHarnessToTraceToolAppendCheckStallReq) -> Rendered:
     """`detect_stall`（L2 护栏）每一步算出的停摆键/连续计数快照。
 
     这条把每一步停摆判定的构成过程记下来：哪一步开始连续不动、涨到第几次
@@ -723,7 +781,7 @@ def check_stall(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def episode_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def episode_memory_write(req: FromHarnessToTraceToolAppendWriteEpisodeReq) -> Rendered:
     """跨局摘要记忆写入（蒸馏成功）拼成事件。`memory` 层——这条链的
     token 花费和决策链分开记账；**账本身在 `*_call` 里**。
 
@@ -750,7 +808,7 @@ def episode_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def run_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def run_memory_write(req: FromHarnessToTraceToolAppendWriteRunReq) -> Rendered:
     """run 写账只装派生正文与 reason；来源章身份与统计不重复落入正文。"""
     assert isinstance(req.memory, RunMemory), "run write needs a RunMemory"
     return Rendered(
@@ -775,21 +833,6 @@ def run_memory_write(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def episode_summary_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
-    """蒸馏解析失败拼成事件。
-
-    **`link` 与另外两条错误账对齐**：错误族一律带 `link`——没有它的那条，
-    读账的人看不出"这是哪条链路的错误"。这一格属于 `summarize` 链路。
-
-    前置条件：req.reason 非空。
-    """
-    return Rendered(
-        EventType.ERROR,
-        TraceKind.SUMMARY_PARSE_ERROR,
-        {"link": req.link or "summarize_episode", "reason": req.reason},
-    )
-
-
 # ---- "节点活动"轻量事件：给链式观测台补全节点痕迹，都不经模型 ----
 #
 # 这批事件是零成本记账（无模型调用、正文轻量）。**它们的链路归属由
@@ -801,7 +844,7 @@ def episode_summary_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
 # `plan_verdict`——见 `plan_verdict` 的说明。
 
 
-def judge_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def judge_verdict(req: FromHarnessToTraceToolAppendJudgeVerdictReq) -> Rendered:
     """judge 的判定结论（非账单）。
 
     **不重复存模型 raw**：调用账归列后链上 judge 的可见内容靠这条。
@@ -836,7 +879,7 @@ def judge_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def action_space(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def action_space(req: FromHarnessToTraceToolAppendGetActionSpaceReq) -> Rendered:
     """get_action_space 的输出：这一步允许的动作名（掩码结果），**数组**。
 
     **不另记 `count`**（0914 跟进）：它是 `len(names)`，数组自己数得出来。
@@ -852,7 +895,7 @@ def action_space(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def retrieve_node(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def retrieve_node(req: FromHarnessToTraceToolAppendRetrieveReq) -> Rendered:
     """**每一次检索的唯一形状**：`{query, refs}`——问了什么、命中是谁。
 
     六条读口全走这一个渲染函数，形状**逐字相同**；**账名由 `req.kind` 定**
@@ -899,7 +942,7 @@ def retrieve_node(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def read_selection(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def read_selection(req: FromHarnessToTraceToolAppendReadSelectionReq) -> Rendered:
     """Render one progressive catalog choice as a strict audit record."""
     assert req.purpose is not None and req.selection_round is not None
     assert req.catalog_count is not None and req.selected_ids is not None
@@ -920,7 +963,7 @@ def read_selection(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def read_expansion(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def read_expansion(req: FromHarnessToTraceToolAppendReadExpansionReq) -> Rendered:
     """Render expansion counts for audit without applying a content budget."""
     assert req.expanded_ids is not None and req.returned_count is not None
     assert req.missing_count is not None and req.body_characters is not None
@@ -938,7 +981,7 @@ def read_expansion(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def advance_step(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def advance_step(req: FromHarnessToTraceToolAppendAdvanceStepReq) -> Rendered:
     """close_step 节点：步数推进的结果。`harness` 层——图控制的记账。
 
     前置条件：req.next_step 非 None。
@@ -946,7 +989,7 @@ def advance_step(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LIFECYCLE, TraceKind.ADVANCE_STEP, {"next_step": str(req.next_step)})
 
 
-def plan_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def plan_verdict(req: FromHarnessToTraceToolAppendPlanVerdictReq) -> Rendered:
     """run 级 `plan` 节点的决策结论（非账单）。
 
     `pushed_goals`：压入的新目标描述**数组**，按 `push_goals` 原始列表顺序
@@ -975,7 +1018,7 @@ def plan_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LLM_OUTCOME, TraceKind.PLAN_VERDICT, content)
 
 
-def task_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def task_start(req: FromHarnessToTraceToolAppendTaskStartReq) -> Rendered:
     """task 的边界：任务本体快照 + 局内累计键数基数（`task_id` 在 `meta` 上，正文不重复）。
 
     前置条件：req.task、req.total_acts 非 None。
@@ -994,7 +1037,7 @@ def task_start(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def task_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def task_end(req: FromHarnessToTraceToolAppendTaskEndReq) -> Rendered:
     """task 的收尾：结算 + 本 task **刚写进库的那条记忆**。
 
     记忆那一段与 `write_task_memory` **同一份形状**（同一个 `_TASK_BODY_DROP`、
@@ -1020,7 +1063,7 @@ def task_end(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LIFECYCLE, TraceKind.TASK_END, content)
 
 
-def task_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def task_error(req: FromHarnessToTraceToolAppendLifecycleErrorReq) -> Rendered:
     """task 抛错的收尾（episode 的 `act` 接住时记）：只带 `error`，与 `episode_error` 同口径。
 
     前置条件：req.error 非 None。
@@ -1028,7 +1071,7 @@ def task_error(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LIFECYCLE, TraceKind.TASK_ERROR, {"error": req.error})
 
 
-def decompose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def decompose_verdict(req: FromHarnessToTraceToolAppendDecomposeVerdictReq) -> Rendered:
     """episode 级拆解的结论：这一版任务链。前置条件：req.tasks、req.why 非 None。"""
     content: dict[str, Any] = {
         "tasks": [
@@ -1052,7 +1095,7 @@ def decompose_verdict(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     return Rendered(EventType.LLM_OUTCOME, TraceKind.DECOMPOSE_VERDICT, content)
 
 
-def settle_goal(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def settle_goal(req: FromHarnessToTraceToolAppendSettleGoalReq) -> Rendered:
     """run 级盖章：目标表那一行的新状态，audit 空串表示没问人。前置条件：req.goal 非 None。"""
     goal = req.goal
     return Rendered(
@@ -1071,7 +1114,7 @@ def settle_goal(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def review_inject(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def review_inject(req: FromHarnessToTraceToolAppendReviewReq) -> Rendered:
     """插话一次：表单种类、人的回话（空串 = 没意见）、是不是人真答的、等了多久。
 
     前置条件：req.review 带 `form_kind`。
@@ -1093,7 +1136,7 @@ def review_inject(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def review_audit(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def review_audit(req: FromHarnessToTraceToolAppendReviewReq) -> Rendered:
     """审一次：审的是什么、认 / 推翻与理由、是不是人真答的、等了多久。
 
     前置条件：req.review 带 `form_kind` 与 `verdict`。
@@ -1116,7 +1159,7 @@ def review_audit(req: FromHarnessToTraceToolAppendReq) -> Rendered:
     )
 
 
-def settle_task(req: FromHarnessToTraceToolAppendReq) -> Rendered:
+def settle_task(req: FromHarnessToTraceToolAppendSettleTaskReq) -> Rendered:
     """episode 级盖章：任务表那一行的定案 + 被放弃的剩余条目，audit 空串表示没问人。
 
     写在 episode 层（`meta.task_id` = 本局），所以被盖章的 task 在正文里点名（`task_id`）。

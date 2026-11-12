@@ -5,7 +5,12 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 from pokemon_agent.errors import AgentError
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+)
 from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import TaskMemory
 
@@ -90,7 +95,7 @@ def _record_error(
 ) -> None:
     """Record the episode exception after its summary path has settled."""
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendLifecycleErrorReq(
             kind=TraceKind.EPISODE_ERROR,
             meta={
                 "source": "episode_entry.settle_error",

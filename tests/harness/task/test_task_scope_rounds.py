@@ -71,8 +71,7 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
                     "data": {
                         "ok": True,
                         "code": "ok",
-                        "internal_presses": 5,
-                        "events": [],
+                        "presses": 5,
                         "calls": [],
                         "observations": [],
                     },

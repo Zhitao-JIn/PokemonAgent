@@ -12,7 +12,12 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendSenseFrameReq,
+)
 
 from ...sensing import perceive_task
 from ..frames import remember_frame
@@ -35,7 +40,7 @@ def sense(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
 
     # 步骤 2：记观察账、落帧槽（ActMemory 的两张图从帧槽取）。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendSenseFrameReq(
             kind=TraceKind.SENSE_FRAME,
             meta={
                 "source": _SOURCE,

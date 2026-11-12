@@ -157,7 +157,7 @@ def test_store_run_memory_writes_once_even_when_called_twice(tmp_path: Path) -> 
 def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure: str) -> None:
     calls = [
         ModelCall(
-            payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+            payload={"ok": False, "started_at": 0.0, "ended_at": 0.0},
             error_kind="ParseFailure",
             error="bad",
         )
@@ -272,7 +272,7 @@ def test_run_fallback_write_failure_preserves_summary_error_and_traces_failure(
 ) -> None:
     calls = [
         ModelCall(
-            payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+            payload={"ok": False, "started_at": 0.0, "ended_at": 0.0},
             error_kind="ParseFailure",
             error="bad",
         )

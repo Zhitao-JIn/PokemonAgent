@@ -85,7 +85,6 @@ __all__ = [
     "FromHarnessToReviewerAuditResp",
     "FromHarnessToReviewerInjectReq",
     "FromHarnessToReviewerInjectResp",
-    "FromHarnessToTraceToolAppendReq",
     "PlanEntry",
     "EntryStatus",
     "JudgeFeedback",
@@ -169,7 +168,6 @@ from .communication.FromHarnessToReviewerAuditResp import FromHarnessToReviewerA
 from .communication.FromHarnessToReviewerCancelMsg import FromHarnessToReviewerCancelMsg
 from .communication.FromHarnessToReviewerInjectReq import FromHarnessToReviewerInjectReq
 from .communication.FromHarnessToReviewerInjectResp import FromHarnessToReviewerInjectResp
-from .communication.FromHarnessToTraceToolAppendReq import FromHarnessToTraceToolAppendReq
 from .communication.ModelCall import ModelCall, ModelCallLog
 from .communication.RunResp import RunResp
 from .domain import AuditVerdict, EntryStatus, JudgeFeedback, PlanEntry, TraceEvent, TraceKind

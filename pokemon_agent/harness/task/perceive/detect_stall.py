@@ -12,7 +12,12 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Action
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCheckStallReq,
+)
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import FrameObservation
 
@@ -97,7 +102,7 @@ def detect_stall(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, A
         state.last_outcome,
     )
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCheckStallReq(
             kind=TraceKind.CHECK_STALL,
             meta={
                 "source": "detect_stall",

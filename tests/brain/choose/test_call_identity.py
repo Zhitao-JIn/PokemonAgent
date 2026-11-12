@@ -106,7 +106,7 @@ def test_each_call_keeps_the_actual_provider_identity_even_on_failure(
         with pytest.raises(AttemptFailed) as caught:
             invoke(brain, capability, images)
         call = caught.value.call
-        assert call.payload["ok"] == "false"
+        assert call.payload["ok"] is False
 
     expected = IDENTITIES[LINKS[capability]] if identified else ("", "")
     assert (call.payload["provider"], call.payload["model"]) == expected

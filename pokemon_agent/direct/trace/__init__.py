@@ -44,9 +44,11 @@ from pathlib import Path
 from typing import Any
 
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
     TraceEvent,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    TraceAppendReq,
 )
 from pokemon_agent.trace import Event, EventType, LangfuseTrace, LocalTrace, TracePort
 from pokemon_agent.trace.langfuse_support import (
@@ -79,13 +81,9 @@ _RENDERERS = {
     TraceKind.SUMMARIZE_TASK_CALL: render.model_call,
     TraceKind.SUMMARIZE_RUN_CALL: render.model_call,
     TraceKind.SELECT_EXPANSION_CALL: render.model_call,
-    # 三条错误账：`call_failed` 一般由 `model_call` 连带产出，登记一个渲染器
-    # 让表完整（也有调用方按老路直接发它）。
-    TraceKind.CALL_FAILED: render.call_failed,
     # `call_exhausted` 由五个失败点共用——链路名由调用方在 `req.link` 里自报
     # （0914 之前是五个派发键 + 五个写死链路名的渲染函数）。
     TraceKind.CALL_EXHAUSTED: render.call_exhausted,
-    TraceKind.SUMMARY_PARSE_ERROR: render.episode_summary_error,
     TraceKind.WARNING: render.warning,
     TraceKind.SENSE_FRAME: render.sense_frame,
     TraceKind.CHOOSE_VERDICT: render.choose_verdict,
@@ -142,7 +140,7 @@ def _to_trace_event(raw: Event) -> TraceEvent:
     return TraceEvent.model_validate(raw.model_dump())
 
 
-def render_request(req: FromHarnessToTraceToolAppendReq) -> list[render.Rendered]:
+def render_request(req: TraceAppendReq) -> list[render.Rendered]:
     """一笔账 → 要落盘的那几条（`type`、`kind`、正文对象）。`TraceTool.append` 与回放比对共用。
 
     后置条件：每条的 `kind` 就是 `req.kind`，**例外是账单连带补出来的错误账**（`type=error`）。
@@ -231,7 +229,7 @@ class TraceTool:
         """关闭后端资源；LocalTrace 把它当作空操作。"""
         self._trace.shutdown()
 
-    def append(self, req: FromHarnessToTraceToolAppendReq) -> None:
+    def append(self, req: TraceAppendReq) -> None:
         """记一笔账：按 `req.kind` 渲染正文，盖章后逐条交给所选后端。
 
         `meta` 由 harness 在 `req.meta` 里一次交齐（0914），本层在调用时盖上

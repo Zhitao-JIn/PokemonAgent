@@ -24,8 +24,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolReflectReq,
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendWriteActReq,
 )
 from pokemon_agent.schemas.memory import ActMemory
 
@@ -95,7 +97,7 @@ def _write_entry(deps: TaskRuntime, state: TaskState, entry: ActMemory) -> None:
         )
     )
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteActReq(
             kind=TraceKind.WRITE_ACT_MEMORY,
             meta={
                 "source": "store_step_episode_memory",

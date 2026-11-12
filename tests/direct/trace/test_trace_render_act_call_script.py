@@ -5,6 +5,9 @@ from __future__ import annotations
 from typing import Any
 
 from pokemon_agent.brain.interface import Action
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendActCallReq,
+)
 
 # ---- 5. act_call 渲染两形 ----
 
@@ -12,11 +15,10 @@ from pokemon_agent.brain.interface import Action
 def _trace_req(action: Action, report: dict[str, Any] | None = None):
     from pokemon_agent.direct.trace import render
     from pokemon_agent.schemas.harness import (
-        FromHarnessToTraceToolAppendReq,
         TraceKind,
     )
 
-    return render, FromHarnessToTraceToolAppendReq(
+    return render, FromHarnessToTraceToolAppendActCallReq(
         kind=TraceKind.ACT_CALL,
         meta={
             "run_id": "r",
@@ -45,10 +47,11 @@ def test_act_call_script_form_carries_report() -> None:
                 "data": {
                     "ok": True,
                     "code": "ok",
-                    "final_pos": {"x": 5, "y": 2},
+                    "final_pos": {"map_id": 1, "x": 5, "y": 2},
                     "calls": [],
                     "observations": [],
                 },
+                "error": None,
             },
         },
     )
@@ -58,7 +61,7 @@ def test_act_call_script_form_carries_report() -> None:
     assert rendered.content["args"] == {"x": 5, "y": 2}
     assert rendered.content["ok"] == "true"  # 账本布尔 = 小写字符串
     assert rendered.content["code"] == "ok"
-    assert rendered.content["data"]["final_pos"] == {"x": 5, "y": 2}
+    assert rendered.content["data"]["final_pos"] == {"map_id": 1, "x": 5, "y": 2}
     assert "sequence" not in rendered.content
     assert "events" not in rendered.content and "dialog" not in rendered.content
 
@@ -83,6 +86,7 @@ def test_act_call_script_form_omits_legacy_event_and_dialog_fields() -> None:
                 "ok": True,
                 "code": "ok",
                 "data": {"ok": True, "code": "ok", "presses": 3, "calls": []},
+                "error": None,
             },
         },
     )

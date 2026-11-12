@@ -17,7 +17,12 @@ from typing import Any
 from langgraph.graph.state import CompiledStateGraph
 
 from pokemon_agent.errors import AgentError
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendEpisodeStartReq,
+)
 from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, PlanEntry
 
 from .episode_done.error_summary import settle_episode_error
@@ -42,7 +47,7 @@ def begin_episode(deps: EpisodeRuntime, episode_input: EpisodeInput) -> EpisodeR
 
     # 步骤 1：开局账。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendEpisodeStartReq(
             kind=TraceKind.EPISODE_START,
             meta={
                 "source": "episode_entry.begin_episode",

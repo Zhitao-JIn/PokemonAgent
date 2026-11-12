@@ -17,8 +17,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToReviewerAuditReq,
     FromHarnessToReviewerInjectReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendReviewReq,
 )
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, ReviewMark
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
@@ -58,7 +60,7 @@ def ask_inject(
         round=req.round,
     )
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendReviewReq(
             kind=TraceKind.REVIEW_INJECT,
             meta=meta,
             review=mark,
@@ -96,7 +98,7 @@ def audit_judgement(
     asked_at = time.monotonic()
     resp = reviewer.audit(req)
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendReviewReq(
             kind=TraceKind.REVIEW_AUDIT,
             meta=meta,
             review=ReviewMark(

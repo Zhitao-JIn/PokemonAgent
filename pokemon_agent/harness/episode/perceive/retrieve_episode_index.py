@@ -9,8 +9,10 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.memory_reads import build_situation, read_prior_siblings
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
 )
 
 from ..episode_runtime import EpisodeRuntime
@@ -58,7 +60,7 @@ def read_episode_background(
         for node in background
     ), "memory recall violated the sibling episode scope"
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_EPISODE_MEMORY,
             meta={
                 "source": "retrieve_episode_index",

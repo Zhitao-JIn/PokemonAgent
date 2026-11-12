@@ -15,8 +15,12 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeReq,
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendWriteEpisodeReq,
 )
 
 from ..episode_runtime import EpisodeRuntime
@@ -68,12 +72,12 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
     except Exception as exc:
         if isinstance(exc, MaxRetriesExceeded):
             deps.trace.append(
-                FromHarnessToTraceToolAppendReq(
+                FromHarnessToTraceToolAppendCallReq(
                     kind=TraceKind.SUMMARIZE_EPISODE_CALL, meta=meta, calls=list(exc.calls)
                 )
             )
             deps.trace.append(
-                FromHarnessToTraceToolAppendReq(
+                FromHarnessToTraceToolAppendCallExhaustedReq(
                     kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_episode"
                 )
             )
@@ -93,7 +97,7 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
         exc._episode_summary_fallback_attempted = True
         raise
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.SUMMARIZE_EPISODE_CALL, meta=meta, calls=result.calls
         )
     )
@@ -110,7 +114,7 @@ def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) 
     )
     stored = result.episode_memory
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteEpisodeReq(
             kind=TraceKind.WRITE_EPISODE_MEMORY, meta=meta, memory=stored
         )
     )

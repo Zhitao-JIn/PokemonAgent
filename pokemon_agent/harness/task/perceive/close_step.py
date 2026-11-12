@@ -10,7 +10,12 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendAdvanceStepReq,
+)
 
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
@@ -25,7 +30,7 @@ def close_step(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any
         # 刚转正的新帧就是本圈的号，node_io 契约按"next_step == 自己的步号"核对。
         circle_step = state.step + 1
         runtime.context.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendAdvanceStepReq(
                 kind=TraceKind.ADVANCE_STEP,
                 meta={
                     "source": "close_step",

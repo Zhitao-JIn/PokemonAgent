@@ -127,7 +127,7 @@ def test_an_invalid_chain_fails_as_parse_failure_naming_the_field(reply: str, ke
     assert excinfo.value.source == "decompose"
     assert "Decomposition" in excinfo.value.call.error
     assert keyword in excinfo.value.call.error
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 @pytest.mark.parametrize("reply", ["nope", "[1]"])
@@ -141,7 +141,7 @@ def test_non_json_or_non_object_output_fails_as_parse_failure_and_keeps_the_raw_
 
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.call.payload["raw"] == reply
-    assert excinfo.value.call.payload["input_tokens"] == "11"
+    assert excinfo.value.call.payload["input_tokens"] == 11
 
 
 @pytest.mark.parametrize("max_tasks", [0, -1])
@@ -178,20 +178,15 @@ def test_decompose_requires_an_explicit_plan_provider() -> None:
     assert judge.requests == []
 
 
-@pytest.mark.parametrize(
-    ("thinking", "override_str"),
-    [(True, "true"), (False, "false"), (None, "none")],
-)
-def test_the_thinking_override_reaches_the_request_and_the_ledger(
-    thinking: bool | None, override_str: str
-) -> None:
+@pytest.mark.parametrize("thinking", [True, False, None])
+def test_the_thinking_override_reaches_the_request_and_the_ledger(thinking: bool | None) -> None:
     provider = ScriptedLLM(text_reply(chain_json()))
     brain = Brain(plan_llm=provider)
 
     result = brain.decompose(prompt=PROMPT, max_tasks=MAX_TASKS, thinking=thinking)
 
     assert provider.requests == [LlmCompleteReq(prompt=PROMPT, thinking=thinking)]
-    assert result.calls[0].payload["thinking_override"] == override_str
+    assert result.calls[0].payload["thinking_override"] is thinking
 
 
 def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
@@ -202,7 +197,7 @@ def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     call = result.calls[0]
     assert len(result.calls) == 1
     assert set(call.payload) == LEDGER_KEYS
-    assert call.payload["ok"] == "true"
+    assert call.payload["ok"] is True
     assert call.payload["images"] == []
     assert call.payload["prompt"] == PROMPT
     assert call.payload["raw"] == chain_json()

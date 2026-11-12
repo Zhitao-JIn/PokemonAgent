@@ -10,8 +10,11 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendEpisodeFallbackReq,
+    FromHarnessToTraceToolAppendWriteEpisodeReq,
 )
 from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
@@ -91,7 +94,7 @@ def _trace(
     failure_type: str = "",
 ) -> None:
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendEpisodeFallbackReq(
             kind=TraceKind.EPISODE_SUMMARY_FALLBACK,
             meta={"source": source_name, "episode_id": episode_id, "task_id": "", "step": step},
             fallback_episode_id=episode_id,
@@ -193,7 +196,7 @@ def _record_write(
 ) -> None:
     if stored:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWriteEpisodeReq(
                 kind=TraceKind.WRITE_EPISODE_MEMORY,
                 meta={
                     "source": source,

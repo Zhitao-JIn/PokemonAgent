@@ -8,7 +8,15 @@ from pokemon_agent.direct.trace.content import (
     ReadRunMemoryContent,
     WriteRunMemoryContent,
 )
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, ModelCall, TraceKind
+from pokemon_agent.schemas.harness import (
+    ModelCall,
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendRetrieveReq,
+    FromHarnessToTraceToolAppendWriteRunReq,
+)
 from pokemon_agent.schemas.memory import RunMemory
 
 
@@ -34,13 +42,13 @@ def test_run_memory_trace_round_trips_three_registered_kinds(tmp_path: Path) -> 
     )
 
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.SUMMARIZE_RUN_CALL,
             meta=meta,
             calls=[
                 ModelCall(
                     payload={
-                        "ok": "true",
+                        "ok": True,
                         "prompt": "复盘",
                         "raw": "{}",
                         "started_at": 0.0,
@@ -51,10 +59,12 @@ def test_run_memory_trace_round_trips_three_registered_kinds(tmp_path: Path) -> 
         )
     )
     trace.append(
-        FromHarnessToTraceToolAppendReq(kind=TraceKind.WRITE_RUN_MEMORY, meta=meta, memory=memory)
+        FromHarnessToTraceToolAppendWriteRunReq(
+            kind=TraceKind.WRITE_RUN_MEMORY, meta=meta, memory=memory
+        )
     )
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_RUN_MEMORY, meta=meta, query="runs=all", refs=["r1"]
         )
     )
