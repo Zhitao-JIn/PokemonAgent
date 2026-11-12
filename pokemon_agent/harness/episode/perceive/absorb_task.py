@@ -98,7 +98,7 @@ def _take_memory(
     item = read_child_memory(
         deps.memory,
         {"episode_id": state.episode_id},
-        match=lambda row: row.task_id == out.task_id,
+        match=lambda row: row.run_id == state.run_id and row.task_id == out.task_id,
     )
     if item is None:
         return "store_catchup", None

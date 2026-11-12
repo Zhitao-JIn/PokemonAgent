@@ -165,6 +165,6 @@ def test_a_whole_run_carries_every_normal_episode_and_absorbs_each_once(tmp_path
 
     stored = [
         EpisodeMemory(**item.payload, markdown=item.content)
-        for item in read_working_set(fake.memory, {"run_id": "r1"})
+        for item in read_working_set(fake.memory, {"run_id": "r1"}, run_id="r1")
     ]
     assert state.plan_ctx.working_set == stored

@@ -36,7 +36,7 @@ def read_episode_background(
         deps.memory,
         deps.selector,
         {"run_id": state.run_id},
-        keep=lambda row: row.episode_id != state.episode_id,
+        keep=lambda row: row.run_id == state.run_id and row.episode_id != state.episode_id,
         purpose="episode.background",
         situation=build_situation(
             f"{state.goal.goal} (success criteria: {state.goal.success_criteria})",

@@ -25,9 +25,18 @@ from pokemon_agent.world import FrameObservation, RamReadout
 
 
 def read_working_set(
-    memory: MemoryToolPort, scope: dict[str, str]
+    memory: MemoryToolPort, scope: dict[str, str], *, run_id: str
 ) -> list[FromHarnessToMemoryToolRecallItem]:
-    rows = memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
+    """Read and expand rows from one scope, limited to the requested run.
+
+    Caller guarantees a non-empty ``run_id``.
+    """
+    assert run_id, "read_working_set() needs a non-empty run_id"
+    rows = [
+        row
+        for row in memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
+        if row.run_id == run_id
+    ]
     ids = [row.id for row in rows]
     response = memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids))
     assert not response.missing, f"memory index rows missing during expand: {response.missing}"
@@ -293,7 +302,10 @@ def _direct_child_rows(memory: MemoryToolPort, row: MemoryIndexRow) -> list[Memo
         scope = {"episode_id": row.episode_id}
     else:
         return []
-    return memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
+    rows = memory.index(FromHarnessToMemoryToolIndexReq(scope=scope)).rows
+    if row.kind == "episode":
+        return [child for child in rows if child.run_id == row.run_id]
+    return rows
 
 
 def _record_selection_calls(

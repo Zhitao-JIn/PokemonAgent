@@ -143,7 +143,7 @@ def test_three_loaders_run_once_and_scene_or_failure_never_requeries(tmp_path: P
         state = state.model_copy(update=perceive(state, session))
         reread = [
             TaskMemory.model_validate(item.payload)
-            for item in read_working_set(fake.memory, {"episode_id": "e1"})
+            for item in read_working_set(fake.memory, {"episode_id": "e1"}, run_id="r1")
         ]
         assert state.ep_ctx.working_set == reread, "工作集与全量重读不一致（同序同元素）"
         return state

@@ -23,9 +23,9 @@ from ..task_runtime import TaskRuntime
 FallbackCause = Literal["summary_retries_exhausted", "graph_error"]
 
 
-def read_task_acts(deps: TaskRuntime, task_id: str) -> list[ActMemory]:
+def read_task_acts(deps: TaskRuntime, run_id: str, task_id: str) -> list[ActMemory]:
     rows = deps.memory.index(FromHarnessToMemoryToolIndexReq(scope={"task_id": task_id})).rows
-    ids = [row.id for row in rows if row.kind == "act"]
+    ids = [row.id for row in rows if row.run_id == run_id and row.kind == "act"]
     expanded = deps.memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids)).items
     acts = [ActMemory.model_validate(item.payload) for item in expanded if item.kind == "act"]
     return sorted(acts, key=lambda item: item.after.step)
@@ -127,7 +127,7 @@ def write_fallback_task_memory(
     """Read persisted acts, write a mechanical record, and preserve the original error."""
     acts: list[ActMemory] = []
     try:
-        acts = read_task_acts(deps, task_input.task_id)
+        acts = read_task_acts(deps, task_input.run_id, task_input.task_id)
         memory = _mechanical_memory(task_input, acts, stop_reason)
         deps.memory.memorize(
             FromHarnessToMemoryToolMemorizeReq(

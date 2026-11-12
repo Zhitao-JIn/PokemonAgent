@@ -106,7 +106,7 @@ def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path:
         # 此刻库里正好只有"这一圈为止"写过的 act，读回就是全量重读的答案。
         reread = [
             ActMemory.model_validate(item.payload)
-            for item in read_working_set(fake.memory, {"task_id": "t1"})
+            for item in read_working_set(fake.memory, {"task_id": "t1"}, run_id="r1")
         ]
         rounds.append((ctx, reread))
 

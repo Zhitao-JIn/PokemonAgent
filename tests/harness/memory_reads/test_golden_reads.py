@@ -117,10 +117,10 @@ def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
     port = MemoryPort()
     expected_by_kind = {record["kind"]: record["payload"] for record in records}
 
-    run_items = read_working_set(port, {"campaign_id": "c1"})
-    episode_items = read_working_set(port, {"run_id": "r1"})
-    task_items = read_working_set(port, {"episode_id": "e1"})
-    act_items = read_working_set(port, {"task_id": "t1"})
+    run_items = read_working_set(port, {"campaign_id": "c1"}, run_id="r1")
+    episode_items = read_working_set(port, {"run_id": "r1"}, run_id="r1")
+    task_items = read_working_set(port, {"episode_id": "e1"}, run_id="r1")
+    act_items = read_working_set(port, {"task_id": "t1"}, run_id="r1")
 
     assert [item.kind for item in run_items] == ["run"]
     assert run_items[0].uuid == stored[0]["uuid"]

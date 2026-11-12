@@ -144,7 +144,7 @@ class MemoryTree:
         r3 = _row("r3", "run", run_id="r3", created_order=3)
         e1 = _row("e1", "episode", parent_id="r1", run_id="r1", episode_id="e1")
         e2 = _row("e2", "episode", parent_id="r2", run_id="r2", episode_id="e2")
-        t1 = _row("t1", "task", parent_id="e1", episode_id="e1", task_id="t1")
+        t1 = _row("t1", "task", parent_id="e1", run_id="r1", episode_id="e1", task_id="t1")
         self.scopes: dict[tuple[str, str], list[MemoryIndexRow]] = {
             ("campaign_id", "campaign"): [r1, r2, r3],
             ("run_id", "r1"): [e1],

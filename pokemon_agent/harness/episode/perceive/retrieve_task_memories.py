@@ -42,7 +42,7 @@ def read_episode_working_set(
     t0 = time.time()
     memories = [
         TaskMemory.model_validate(item.payload)
-        for item in read_working_set(deps.memory, {"episode_id": ep})
+        for item in read_working_set(deps.memory, {"episode_id": ep}, run_id=state.run_id)
     ]
     t1 = time.time()
     deps.trace.append(
