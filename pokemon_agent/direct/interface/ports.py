@@ -69,6 +69,8 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
+    FromHarnessToMemoryToolRunExistsReq,
+    FromHarnessToMemoryToolRunExistsResp,
     FromHarnessToTraceToolAppendReq,
     TraceEvent,
 )
@@ -214,7 +216,7 @@ class GameToolPort(Protocol):
 
 @runtime_checkable
 class MemoryToolPort(Protocol):
-    """Harness 读写记忆的接口：recall、memorize、index 与 expand。
+    """Harness 读写记忆的接口：recall、memorize、index、run_exists 与 expand。
 
     **MCP 化定案（2026-09-29）**：查询侧与写侧各收敛为一个口——调用方**不显式
     指定记忆种类**，种类由产生方天然决定、由底层分族规则圈定（同 chooser 的
@@ -263,6 +265,16 @@ class MemoryToolPort(Protocol):
 
         Caller guarantees string ids. Found items use the recall item shape and are
         returned without truncation.
+        """
+        ...
+
+    def run_exists(
+        self, req: FromHarnessToMemoryToolRunExistsReq
+    ) -> FromHarnessToMemoryToolRunExistsResp:
+        """Check whether any run-owned memory record has the requested run id.
+
+        Missing records return ``exists=False``; storage or transport failures still propagate.
+        Caller guarantees a non-empty ``req.run_id``.
         """
         ...
 

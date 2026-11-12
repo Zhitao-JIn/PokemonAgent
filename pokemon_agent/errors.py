@@ -111,10 +111,20 @@ class NoGoalToDispatch(AgentError):
     """
 
 
+class RunIdConflict(AgentError):
+    """The memory store already contains run-owned records for this run id."""
+
+    def __init__(self, run_id: str) -> None:
+        """Retain the conflicting run id and explain how to recover."""
+        super().__init__(f"记忆库已存在同名 run（run_id={run_id!r}），请更换 run_id 或清空记忆库")
+        self.run_id = run_id
+
+
 __all__ = [
     "BudgetExhausted",
     "AgentError",
     "MaxRetriesExceeded",
     "MechanicalTermination",
     "NoGoalToDispatch",
+    "RunIdConflict",
 ]

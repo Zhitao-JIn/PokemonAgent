@@ -1,6 +1,6 @@
 """`MemoryToolPort` 的实现：Harness 和记忆库之间那层门面。**不碰世界。**
 
-本类通过 `MemoryMcpTool` 调用 `recall` / `memorize` / `index` / `expand` 四项能力，
+本类通过 `MemoryMcpTool` 调用 `recall` / `memorize` / `index` / `run_exists` / `expand` 五项能力，
 并负责 Port 信封与远程裸返回之间的转换。调用方**不显式指定
 记忆种类**，种类由产生方天然决定、由分族规则圈定（同 chooser 的统一动作掩码）。
 
@@ -32,6 +32,8 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
+    FromHarnessToMemoryToolRunExistsReq,
+    FromHarnessToMemoryToolRunExistsResp,
 )
 from pokemon_agent.schemas.memory import MemoryIndexRow
 
@@ -92,6 +94,11 @@ class MemoryTool:
     def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
         rows = self._client.index(req.scope)
         return FromHarnessToMemoryToolIndexResp(rows=[MemoryIndexRow(**row) for row in rows])
+
+    def run_exists(
+        self, req: FromHarnessToMemoryToolRunExistsReq
+    ) -> FromHarnessToMemoryToolRunExistsResp:
+        return FromHarnessToMemoryToolRunExistsResp(exists=self._client.run_exists(req.run_id))
 
     def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
         items, missing = self._client.expand(req.ids)

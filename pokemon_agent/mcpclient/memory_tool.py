@@ -46,6 +46,11 @@ class MemoryMcpTool:
         assert envelope["ok"], f"index failed: {envelope['code']} {envelope['error']}"
         return envelope["data"]["rows"]
 
+    def run_exists(self, run_id: str) -> bool:
+        envelope = self._client.call_tool_sync("run_exists", {"run_id": run_id})
+        assert envelope["ok"], f"run_exists failed: {envelope['code']} {envelope['error']}"
+        return envelope["data"]["exists"]
+
     def expand(self, ids: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
         envelope = self._client.call_tool_sync("expand", {"ids": ids})
         assert envelope["ok"], f"expand failed: {envelope['code']} {envelope['error']}"
