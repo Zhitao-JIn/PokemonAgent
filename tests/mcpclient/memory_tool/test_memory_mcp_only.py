@@ -5,11 +5,13 @@ from pathlib import Path
 
 import pytest
 from _doubles.memory_server import act, memory_server_context
+from pydantic import ValidationError
 
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolIndexReq,
+    FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolRecallReq,
 )
@@ -87,6 +89,9 @@ def test_build_real_without_memory_url_fails_at_assembly(
 
 def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_path: Path) -> None:
     """记忆与召回均走 MCP，客户端不接触服务端本地路径。"""
+    with pytest.raises(ValidationError):
+        FromHarnessToMemoryToolMemorizeRecord(kind="knowledge", payload={})
+
     with memory_server_context(tmp_path / "server") as (capability, tool):
         seed_knowledge(
             capability._store("knowledge"),
