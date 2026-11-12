@@ -11,6 +11,7 @@ from typing import Any
 from pokemon_agent.direct.call_policy import CallPolicy
 from pokemon_agent.settings import AppConfig, load_config
 from pokemon_agent.settings.loader import deep_merge
+from pokemon_agent.settings.paths import REPO_ROOT
 
 
 def app_config(**sections: dict[str, Any] | None) -> AppConfig:
@@ -22,6 +23,8 @@ def app_config(**sections: dict[str, Any] | None) -> AppConfig:
 
 DEFAULT_APP_CONFIG = app_config()
 """不带任何覆盖的生产保底配置。"""
+
+DEFAULT_PROMPT_REGISTRY = REPO_ROOT / DEFAULT_APP_CONFIG.prompt.registry
 
 
 def call_policy(*, max_attempts: int | None = None, timeout_s: float = 60.0) -> CallPolicy:

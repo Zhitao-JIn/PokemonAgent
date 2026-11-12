@@ -52,7 +52,14 @@ def test_local_memory_store_satisfies_memory_store_port(tmp_path) -> None:
     """`LocalMemoryStore` 满足 `MemoryStorePort`（本机探针确认该协议是 runtime_checkable）。"""
 
     # Arrange / Act
-    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "step_memory", tmp_path)
+    store = LocalMemoryStore(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "step_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
     # Assert
     assert isinstance(store, MemoryStorePort)

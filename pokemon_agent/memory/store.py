@@ -66,15 +66,6 @@ _KINDS = frozenset({"step_memory", "task_memory", *_MD_KINDS})
 """合法的 kind（= 子目录名 = collection 名，项目无关的概念）。"""
 
 
-def _default_root() -> pathlib.Path:
-    """缺省落盘根：**进程启动目录**下的 `memory/`（0916 起）。
-
-    memory 是独立第三方模块，"项目仓库根在哪"不是它该知道的事——曾经的
-    `Path(__file__)` 回溯仓库根已删，缺省改为启动时问一次 `cwd`。
-    """
-    return pathlib.Path.cwd() / "memory"
-
-
 def _atomic_write_text(path: pathlib.Path, text: str) -> None:
     """临时文件 + rename 的原子写。"""
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -96,14 +87,14 @@ class LocalMemoryStore:
         embedder: EmbeddingProviderPort,
         reranker: RerankerProviderPort,
         kind: str,
-        root: str | pathlib.Path | None = None,
+        root: str | pathlib.Path,
         *,
         rrf_k: int = RRF_K,
-        fuse_multiplier: int = 3,
-        fuse_floor: int = 10,
+        fuse_multiplier: int,
+        fuse_floor: int,
     ) -> None:
         """接好检索用的两个模型 provider（依赖注入，不在这里自己 new）、本实例
-        负责的 kind，以及 `memory/` 根目录（缺省为启动目录下的 `memory/`）。
+        负责的 kind，以及调用方提供的 `memory/` 根目录。
 
         构造时读 `index.json` 并对账——对账失败就地全量扫描重建（见模块
         docstring"索引是派生物"）。记录文件本身**不读**，按 uuid 惰性读取。
@@ -117,7 +108,7 @@ class LocalMemoryStore:
         self._reranker = reranker
         self._kind = kind
         self._is_md = kind in _MD_KINDS
-        base = pathlib.Path(root) if root is not None else _default_root()
+        base = pathlib.Path(root)
         self._dir = base / kind
         self._dir.mkdir(parents=True, exist_ok=True)
         self._index_file = self._dir / "index.json"

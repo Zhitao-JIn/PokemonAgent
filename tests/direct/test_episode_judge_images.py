@@ -2,7 +2,7 @@
 
 from collections.abc import Sequence
 
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 from _harness_fixtures.brain import _Brain
 
 from pokemon_agent.brain import Goal
@@ -81,7 +81,9 @@ def test_judger_sends_capped_task_frames_when_history_is_empty() -> None:
         layer="task", goal=Goal(goal="局目标", success_criteria="c"), task_memories=tasks, ram=None
     )
 
-    Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
+    Judger(
+        brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    ).judge(request)
 
     assert brain.frames == frames[-20:]
 
@@ -96,7 +98,9 @@ def test_judger_prefers_step_history_and_deduplicates_its_boundary_frames() -> N
         task_memories=[_task(0, "task-first", "task-last")],
     )
 
-    Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
+    Judger(
+        brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    ).judge(request)
 
     assert brain.frames == ["a", "b", "c"]
 
@@ -109,7 +113,9 @@ def test_task_history_images_are_not_capped_even_when_there_are_more_than_twenty
         layer="task", goal=Goal(goal="任务", success_criteria="c"), act_memories=history, ram=None
     )
 
-    Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
+    Judger(
+        brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    ).judge(request)
 
     assert brain.frames == frames
 
@@ -150,6 +156,8 @@ def test_judger_sends_capped_episode_frames_when_history_is_empty() -> None:
         ram=None,
     )
 
-    Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
+    Judger(
+        brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    ).judge(request)
 
     assert brain.frames == frames[-20:]

@@ -22,14 +22,9 @@ class RenderedPrompt(BaseModel):
 class PromptGateway:
     """Load once and render only registered tasks; initialization validates every unit."""
 
-    def __init__(self, registry_path: Path | None) -> None:
-        """None 使用随包注册表；配置不完整或版本不匹配时抛 PromptRegistryError。"""
-        path = (
-            registry_path
-            if registry_path is not None
-            else Path(__file__).with_name("registry.json")
-        )
-        self._units = load_registry(path.resolve())
+    def __init__(self, registry_path: Path) -> None:
+        """加载指定注册表；配置不完整或版本不匹配时抛 PromptRegistryError。"""
+        self._units = load_registry(registry_path.resolve())
 
     def render(self, task: str, params: BaseModel) -> RenderedPrompt:
         """Require a registered task and its exact params type; return text and valid metadata."""

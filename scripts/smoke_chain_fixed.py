@@ -426,7 +426,7 @@ def run() -> dict[str, Any]:
         policy = CallPolicy(
             retry=app.retry, request_timeout_s=45, image_cap=app.memory.scope_image_cap
         )
-        gateway = PromptGateway(None)
+        gateway = PromptGateway(ROOT / config.prompt.registry)
         captures: list[dict[str, str]] = []
         run_selector = SituationSelector(ExpandAllSelector(), "run", captures)
         episode_selector = SituationSelector(ExpandAllSelector(), "episode", captures)

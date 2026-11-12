@@ -18,7 +18,7 @@ from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
 @pytest.fixture
 def capability(tmp_path: Path) -> MemoryCapability:
     """两条 hint act、十条 episode、十条 knowledge，融合共 22 条。"""
-    memory = MemoryCapability(Embedder(), Reranker(), tmp_path)
+    memory = MemoryCapability(Embedder(), Reranker(), tmp_path, fuse_multiplier=3, fuse_floor=10)
     records = [act(1), act(2)]
     for index in range(10):
         episode = EpisodeMemory(
@@ -93,7 +93,9 @@ def test_integer_limit_cuts_after_fusion_and_preserves_hint_order(
 def test_index_and_expand_run_read_respects_caller_selected_count(
     tmp_path: Path, limit: int | None, expected: int
 ) -> None:
-    capability = MemoryCapability(Embedder(), Reranker(), tmp_path)
+    capability = MemoryCapability(
+        Embedder(), Reranker(), tmp_path, fuse_multiplier=3, fuse_floor=10
+    )
     records = [
         {
             "kind": "run",
@@ -134,7 +136,7 @@ def test_recall_request_keeps_default_and_accepts_none() -> None:
         FromHarnessToMemoryToolRecallReq(query="field", limit=0)
 
 
-def test_mcp_default_is_eight_and_null_keeps_all(tmp_path: Path) -> None:
+def test_mcp_requires_limit_and_null_keeps_all(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (capability, tool):
         for step in range(10):
             payload = {
@@ -150,19 +152,21 @@ def test_mcp_default_is_eight_and_null_keeps_all(tmp_path: Path) -> None:
 
         default = tool.recall(FromHarnessToMemoryToolRecallReq(query="field"))
         unlimited = tool.recall(FromHarnessToMemoryToolRecallReq(query="field", limit=None))
-        direct_default, direct_null = asyncio.run(_server_limits())
+        missing_limit, direct_default, direct_null = asyncio.run(_server_limits())
 
+        assert missing_limit
         assert len(default.items) == len(direct_default) == 8
         assert len(unlimited.items) == len(direct_null) == 10
 
 
-async def _server_limits() -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
-    """直接通过 MCP 省略 limit，避免客户端默认值掩盖服务端默认值。"""
+async def _server_limits() -> tuple[bool, list[dict[str, Any]], list[dict[str, Any]]]:
+    """通过 MCP 检查缺少 limit、显式上限和 null 三种调用。"""
     async with create_connected_server_and_client_session(memory_server.mcp._mcp_server) as session:
         await session.initialize()
+        missing = await session.call_tool("recall", {"query": "field"})
         results: list[list[dict[str, Any]]] = []
-        for arguments in ({}, {"limit": None}):
+        for arguments in ({"limit": 8}, {"limit": None}):
             response = await session.call_tool("recall", {"query": "field", **arguments})
             assert not response.isError
             results.append(json.loads(response.content[0].text)["data"]["items"])
-        return results[0], results[1]
+        return missing.isError, results[0], results[1]

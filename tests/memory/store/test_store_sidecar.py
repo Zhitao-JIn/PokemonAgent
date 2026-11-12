@@ -17,7 +17,12 @@ def test_search_returns_per_stage_timings(tmp_path) -> None:
 
     # Arrange
     store = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     store.put({"source": "r1/ep1"}, {}, text="战斗菜单是 2x2 网格")
     store.put({"source": "manual/priors.md"}, {}, text="a 确认 b 取消")
@@ -36,7 +41,9 @@ def test_refresh_changed_skips_rewrites_with_identical_content(tmp_path) -> None
 
     # Arrange
     embedder = DeterministicEmbedder()
-    store = LocalMemoryStore(embedder, OverlapReranker(), "knowledge_memory", tmp_path)
+    store = LocalMemoryStore(
+        embedder, OverlapReranker(), "knowledge_memory", tmp_path, fuse_multiplier=3, fuse_floor=10
+    )
     store.put({"source": "a.md"}, {}, text="a 确认 b 取消")
     store.put({"source": "b.md"}, {}, text="战斗菜单 2x2")
     before = embedder.calls
@@ -57,7 +64,12 @@ def test_bm25_corpus_persists_across_instances(tmp_path) -> None:
 
     # Arrange
     store = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     store.put({"source": "r1/ep1"}, {}, text="战斗菜单是 2x2 网格")
     first_hits, _ = store.search("战斗 菜单", limit=5)
@@ -67,7 +79,12 @@ def test_bm25_corpus_persists_across_instances(tmp_path) -> None:
 
     # Act
     fresh = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     second_hits, _ = fresh.search("战斗 菜单", limit=5)
 
@@ -81,7 +98,12 @@ def test_sidecar_auto_compacts_when_garbage_rows_dominate(tmp_path) -> None:
 
     # Arrange
     store = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     uids = [store.put({"source": f"a{i}.md"}, {}, text=f"知识{i}") for i in range(3)]
     vectors_file = tmp_path / "knowledge_memory" / "vectors.jsonl"
@@ -92,7 +114,12 @@ def test_sidecar_auto_compacts_when_garbage_rows_dominate(tmp_path) -> None:
 
     # Act
     fresh = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     fresh.search("知识", limit=3)  # 触发 _load_vectors → 压实检查
 

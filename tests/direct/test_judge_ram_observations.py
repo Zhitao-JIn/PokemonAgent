@@ -4,7 +4,7 @@ import json
 from collections.abc import Sequence
 
 import pytest
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 from _harness_fixtures.brain import _Brain
 from pydantic import ValidationError
 
@@ -73,7 +73,9 @@ def test_run_judge_renders_current_ram_without_trace_metadata() -> None:
     )
     brain = _RecordingBrain()
 
-    Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
+    Judger(
+        brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    ).judge(request)
 
     assert brain.calls == 1
     assert "### 当前 RAM 读数\n\n" + ram.model_dump_json() in brain.prompt
@@ -122,7 +124,9 @@ def test_none_ram_produces_no_current_ram_subblock() -> None:
     )
     brain = _RecordingBrain()
 
-    Judger(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).judge(request)
+    Judger(
+        brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    ).judge(request)
 
     assert "### 当前 RAM 读数" not in brain.prompt
     assert request.model_dump(mode="json")["ram"] is None

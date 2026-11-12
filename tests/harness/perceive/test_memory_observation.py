@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.harness import build_fake
 from _harness_fixtures.world import _Game
 from langgraph.runtime import Runtime
@@ -268,4 +269,4 @@ def build_prompt(req: FromHarnessToBrainToolDecomposeReq) -> str:
             "terrain_meanings": TERRAIN_MEANING,
         }
     )
-    return PromptGateway(None).render("decompose", params).text
+    return PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decompose", params).text

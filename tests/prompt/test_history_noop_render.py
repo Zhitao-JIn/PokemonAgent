@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import Any
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+
 from pokemon_agent.prompt import PromptGateway
 
 PC_MENU = [
@@ -73,7 +75,7 @@ def _act(action: str, before: dict[str, Any], after: dict[str, Any], step: int) 
 
 
 def _render(entries: list[dict[str, Any]], *, mode: str = "sequence") -> list[str]:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     fragment = gateway._units["memory_records"]
     params = fragment.params_type.model_validate(
         {"mode": mode, "entries": entries, "serialized": True}

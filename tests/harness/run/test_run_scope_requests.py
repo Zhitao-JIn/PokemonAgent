@@ -2,6 +2,7 @@
 
 from pathlib import Path
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.harness import build_fake
 from _harness_fixtures.memory import memory_node
 from langgraph.runtime import Runtime
@@ -171,4 +172,8 @@ def test_run_judge_keeps_the_existing_empty_details_case_without_plan_context(
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the judgement materials through the gateway."""
-    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
+    return (
+        PromptGateway(DEFAULT_PROMPT_REGISTRY)
+        .render("judge_success", judge_prompt_params(req))
+        .text
+    )

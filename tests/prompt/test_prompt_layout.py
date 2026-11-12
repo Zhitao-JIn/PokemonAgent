@@ -7,6 +7,7 @@ from os.path import commonprefix
 from pathlib import Path
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from pydantic import BaseModel
 
 from pokemon_agent.prompt import (
@@ -89,7 +90,7 @@ def test_knowledge_preserves_every_article_and_has_no_empty_heading(
 ) -> None:
     if not entries:
         params = examples()["run_plan"].model_copy(update={"knowledge": []})
-        text = PromptGateway(None).render("run_plan", params).text
+        text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("run_plan", params).text
         assert "## 检索知识\n" not in text
         return
     text = compose("knowledge", KnowledgeParams(entries=entries))
@@ -150,7 +151,7 @@ def test_all_plans_delegate_same_named_blocks_to_the_same_fragments(task: str) -
 
 @pytest.mark.parametrize("task", TASKS)
 def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: str) -> None:
-    text = PromptGateway(None).render(task, examples()[task]).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(task, examples()[task]).text
 
     titles = [line for line in text.splitlines() if line.startswith("## ")]
 
@@ -192,7 +193,7 @@ def test_three_plans_omit_all_empty_optional_blocks(task: str) -> None:
     else:
         empty.update(memories=[], task_background=[])
 
-    text = PromptGateway(None).render(task, params.model_copy(update=empty)).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(task, params.model_copy(update=empty)).text
 
     for block in ("检索知识", "背景索引", "本层历史", "人类插话"):
         assert f"\n## {block}\n" not in text

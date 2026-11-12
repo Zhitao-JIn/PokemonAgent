@@ -1,13 +1,4 @@
-"""`LocalTrace` 的落盘根：缺省位置、`str` 与 `Path` 同等对待、目录自动创建、跨实例可见。
-
-**为什么这个文件值钱**：`root` 是"数据落在哪"的唯一开关。缺省值曾经从 `__file__`
-回溯仓库根，改成"进程启动目录"之后**由启动方决定**（`--trace-root` → `build_real`
-→ `TraceTool.build` → `LocalTrace`）。这条链断在哪一环都会让账落到别处，而落错
-地方不会报错——只会让人以为"没记账"。另三条钉的是参数归一与目录创建：命令行进来
-的是 `str`，路径可以多级不存在。
-
-**不往仓库写 `tracelog/`**：缺省根那条用 `monkeypatch.chdir(tmp_path)` 模拟"从别处启动"。
-"""
+"""`LocalTrace` 的显式落盘根、路径归一、目录创建与跨实例读取。"""
 
 from __future__ import annotations
 
@@ -19,17 +10,10 @@ from _doubles.trace import signed_meta
 from pokemon_agent.trace import LocalTrace
 
 
-def test_default_root_is_tracelog_under_the_startup_directory(
-    tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """不传 `root`：落盘根 = **启动目录**下的 `tracelog/`，事件就平铺在里面。"""
-    monkeypatch.chdir(tmp_path)
-
-    store = LocalTrace()
-    store.append("lifecycle", "advance_step", signed_meta(), {})
-
-    assert (tmp_path / "tracelog").is_dir()
-    assert len(store.read_events()) == 1
+def test_root_is_required() -> None:
+    """调用方必须明确提供落盘根。"""
+    with pytest.raises(TypeError):
+        LocalTrace()
 
 
 def test_a_str_root_is_accepted(tmp_path: pathlib.Path) -> None:

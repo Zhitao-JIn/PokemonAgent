@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 from _doubles.llm import ScriptedJudge, ScriptedLLM, text_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Brain
 from pokemon_agent.direct.brain_tool import Decomposer, Judger, Planner
@@ -45,7 +45,7 @@ def test_planning_and_judging_stamp_all_failed_and_successful_attempts(
     )
     provider_type = ScriptedJudge if task == "judge_success" else ScriptedLLM
     provider = provider_type(text_reply("invalid"), text_reply("invalid" if exhausted else valid))
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     brain = Brain(judge_llm=provider) if task == "judge_success" else Brain(plan_llm=provider)
     capability_type = {"run_plan": Planner, "decompose": Decomposer, "judge_success": Judger}[task]
     capability = capability_type(brain, policy=call_policy(max_attempts=2), prompt_gateway=gateway)
@@ -93,7 +93,7 @@ def test_planning_retries_omit_the_action_space_note(task: str) -> None:
     capability = {"run_plan": Planner, "decompose": Decomposer}[task](
         Brain(plan_llm=provider),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     getattr(capability, {"run_plan": "plan", "decompose": "decompose"}[task])(req)

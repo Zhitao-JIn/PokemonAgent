@@ -2,7 +2,7 @@
 
 import pytest
 from _doubles.llm import ScriptedJudge, text_reply, vision_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Brain, Goal, RunSummary
 from pokemon_agent.brain.errors import SummarizeAttemptFailed
@@ -91,7 +91,9 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
     )
 
     result = RunSummarizer(
-        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(summary_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).summarize_run(req)
     prompt = provider.described[0].prompt
 

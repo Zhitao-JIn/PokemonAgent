@@ -17,7 +17,13 @@ _EP = "e1"
 
 
 def _capability(tmp_path) -> MemoryCapability:
-    return MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    return MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
 
 def _seed_knowledge(capability: MemoryCapability, payload: dict[str, str]) -> None:

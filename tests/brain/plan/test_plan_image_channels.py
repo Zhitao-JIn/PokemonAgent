@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 import pytest
 from _doubles.llm import ScriptedJudge, text_reply, vision_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.brain.errors import (
@@ -142,7 +142,7 @@ def test_visual_empty_reply_retry_records_false_without_a_thinking_field() -> No
     result = Planner(
         Brain(plan_llm=provider),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).plan(request)
 
     assert len(result.calls) == len(provider.described) == 2

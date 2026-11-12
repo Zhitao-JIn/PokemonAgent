@@ -10,7 +10,13 @@ from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, TaskMemory
 
 
 def _capability(root: Path) -> MemoryCapability:
-    return MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=root)
+    return MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=root,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
 
 def _episode(run_id: str) -> EpisodeMemory:

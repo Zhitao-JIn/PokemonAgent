@@ -1,4 +1,4 @@
-"""capability 的缺省根与显式根：四族共用一个记忆根（原 test_memory_store.py 104/119/238）。
+"""capability 的显式根：四族共用一个记忆根（原 test_memory_store.py 104/119/238）。
 
 原文件随 CP7 删除；这三条加 root 属性一条是能力层契约（经 `MemoryCapability` 公开
 方法，D1），store 层直调用例在 `tests/memory/store/`（CP6）。
@@ -17,7 +17,13 @@ _KINDS = ("step_memory", "task_memory", "episode_memory", "run_memory", "knowled
 
 
 def _capability(tmp_path) -> MemoryCapability:
-    return MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    return MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
 
 def _act(step: int = 1) -> dict:
@@ -110,38 +116,48 @@ def _run(summary: str) -> dict:
     ).model_dump()
 
 
-def test_root_property_reports_memory_under_cwd_by_default(tmp_path, monkeypatch) -> None:
-    """缺省根是启动目录下的 `memory/`——`root` 属性如实报告（monkeypatch.chdir 模拟换启动目录）。"""
-
-    # Arrange
-    monkeypatch.chdir(tmp_path)
-
-    # Act
-    capability = MemoryCapability(DeterministicEmbedder(), OverlapReranker())
+def test_root_property_reports_explicit_memory_root(tmp_path) -> None:
+    """root 属性如实报告调用方指定的记忆根。"""
+    capability = MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        tmp_path / "memory",
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
     # Assert
     assert capability.root == tmp_path / "memory"
 
 
-def test_tool_defaults_put_each_family_under_the_shared_root(tmp_path, monkeypatch) -> None:
+def test_tool_puts_each_family_under_the_shared_root(tmp_path) -> None:
     """四族共用一个记忆根，各占其下 `<kind>/`——只有一个开关管四族（原 104）。"""
 
-    # Arrange
-    monkeypatch.chdir(tmp_path)
-
     # Act
-    MemoryCapability(DeterministicEmbedder(), OverlapReranker())
+    MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        tmp_path / "memory",
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
     # Assert
     for kind in _KINDS:
         assert (tmp_path / "memory" / kind).is_dir(), kind
 
 
-def test_explicit_memory_root_wins_over_the_default(tmp_path) -> None:
-    """显式给 `memory_root` 时全部记忆族落在它下面（缺省不被用到）（原 119）。"""
+def test_explicit_memory_root_contains_each_family(tmp_path) -> None:
+    """显式给 `memory_root` 时全部记忆族落在它下面。"""
 
     # Act
-    MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
     # Assert
     for kind in _KINDS:

@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 from pydantic import ValidationError
 
 from pokemon_agent.direct.brain_tool import BrainTool
@@ -24,7 +25,7 @@ def build_tool(registry: str | None = None) -> BrainTool:
         models=app.models,
         retry=app.retry,
         image_cap=app.memory.scope_image_cap,
-        prompt_registry=registry,
+        prompt_registry=registry if registry is not None else app.prompt.registry,
     )
 
 
@@ -88,6 +89,7 @@ def test_brain_tool_builds_a_retrieve_provider_without_calling_it(
         models=app.models,
         retry=app.retry,
         image_cap=app.memory.scope_image_cap,
+        prompt_registry=DEFAULT_APP_CONFIG.prompt.registry,
     )
 
     assert tool.selector._policy is not None

@@ -75,7 +75,7 @@ def _call(operation: Callable[[MemoryCapability], T]) -> T:
 @mcp.tool()
 def recall(
     query: str,
-    limit: int | None = 8,
+    limit: int | None,
 ) -> dict[str, Any]:
     """通过 query 在 knowledge 中语义检索；limit 为 null 时不截断。"""
     assert limit is None or limit > 0, f"limit must be > 0 or None, got {limit}"

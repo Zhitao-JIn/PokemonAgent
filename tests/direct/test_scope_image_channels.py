@@ -3,7 +3,7 @@
 from collections.abc import Sequence
 
 import pytest
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 from _harness_fixtures.brain import _Brain
 
 from pokemon_agent.brain import Goal
@@ -113,7 +113,9 @@ def _invoke(
     brain: _RecordingBrain, method: str, episodes: list[EpisodeMemory], tasks: list[TaskMemory]
 ) -> None:
     if method == "plan":
-        Planner(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).plan(
+        Planner(
+            brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+        ).plan(
             FromHarnessToBrainToolPlanOnceReq(
                 run_goal=Goal(goal="测试父目标", success_criteria="测试父验收条件"),
                 run_id="r",
@@ -123,7 +125,9 @@ def _invoke(
             )
         )
     elif method == "decompose":
-        Decomposer(brain, policy=call_policy(), prompt_gateway=PromptGateway(None)).decompose(
+        Decomposer(
+            brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
+        ).decompose(
             FromHarnessToBrainToolDecomposeReq(
                 goal=Goal(goal="局目标", success_criteria="c"),
                 observation=FrameObservation(
@@ -136,7 +140,7 @@ def _invoke(
         )
     else:
         RunSummarizer(
-            brain, policy=call_policy(), prompt_gateway=PromptGateway(None)
+            brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY)
         ).summarize_run(
             FromHarnessToBrainToolSummarizeRunReq(
                 run_id="r",

@@ -4,7 +4,12 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, call_policy, reconfigure
+from _harness_fixtures.app_config import (
+    DEFAULT_APP_CONFIG,
+    DEFAULT_PROMPT_REGISTRY,
+    call_policy,
+    reconfigure,
+)
 from _harness_fixtures.brain import _Brain
 from _harness_fixtures.harness import GOAL, build_fake
 from _harness_fixtures.memory import _Memory
@@ -113,7 +118,7 @@ def _summarizer() -> RunSummarizer:
     return RunSummarizer(
         _Brain(lambda n: True, lambda n: True, lambda n: True, 1),
         policy=call_policy(),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
 

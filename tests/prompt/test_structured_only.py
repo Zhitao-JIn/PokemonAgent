@@ -1,5 +1,7 @@
 """实时输入仅带结构化字段。"""
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+
 from pokemon_agent.prompt import DecomposeParams, PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolDecomposeReq
 from pokemon_agent.schemas.memory import ActMemory
@@ -48,7 +50,7 @@ def test_real_decomposition_entry_accepts_observation_without_status() -> None:
 
     assert "status" not in req.observation.model_dump()
     assert "status" not in params.observation.model_dump()
-    text = PromptGateway(None).render("decompose", params).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decompose", params).text
     assert "- overlay: choice" in text
     assert "YES" in text and "NO" in text
     assert "全局坐标 地图12 x=3 y=4" not in text.split("## 当前现场", 1)[1]

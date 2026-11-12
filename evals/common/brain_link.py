@@ -23,6 +23,7 @@ def single_link_brain(
     return BrainTool.build(
         links=(link,),
         models=app.models.model_copy(update={link: chosen}),
+        prompt_registry=app.prompt.registry,
         retry=app.retry,
         image_cap=app.memory.scope_image_cap,
     )

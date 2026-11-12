@@ -2,7 +2,7 @@
 
 from types import SimpleNamespace
 
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 from _harness_fixtures.brain import _Brain
 from _harness_fixtures.memory import _Memory
 
@@ -44,7 +44,7 @@ def test_episode_chapter_carries_run_goal_and_first_last_frames() -> None:
     summarizer = Summarizer(
         _Brain(lambda n: True, lambda n: True, lambda n: True, 1),
         policy=call_policy(),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
     req = FromHarnessToBrainToolSummarizeReq(
         run_id="r1",

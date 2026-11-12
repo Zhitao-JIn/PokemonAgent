@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.brain.interface import Action, Goal
 from pokemon_agent.direct.brain_tool import decide_prompt_params
@@ -81,7 +82,7 @@ def test_get_action_space_matches_the_local_raw_contract_and_gateway(
         memories=[],
         budget_context=[],
     )
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     local_prompt = gateway.render("decide_action", decide_prompt_params(request)).text
     remote_prompt = gateway.render(
         "decide_action",

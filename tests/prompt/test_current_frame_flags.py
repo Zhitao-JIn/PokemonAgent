@@ -1,5 +1,7 @@
 """当前帧使用新契约始终给出的限制标志。"""
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+
 from pokemon_agent.prompt import DecideActionParams, PromptGateway
 
 
@@ -19,7 +21,7 @@ def render_frame() -> str:
             "terrain_meanings": {"#": "墙"},
         }
     )
-    return PromptGateway(None).render("decide_action", params).text
+    return PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
 
 def test_current_frame_keeps_limit_notes_from_the_required_flags_field() -> None:

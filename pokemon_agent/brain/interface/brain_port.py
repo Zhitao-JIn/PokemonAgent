@@ -264,7 +264,7 @@ class BrainPort(Protocol):
         catalog: Sequence[CatalogEntry],
         expanded: Sequence[str],
         rounds_left: int,
-        max_ids: int = 2,
+        max_ids: int,
     ) -> ExpansionChoice | SelectExpansionResult:
         """Select catalog ids to fetch without retrieving their details.
 

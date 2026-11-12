@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from _doubles.pc_modal_frames import frame_of
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from pydantic import BaseModel
 
 from pokemon_agent.prompt import PromptGateway, menu_under_dialog
@@ -12,7 +13,7 @@ from pokemon_agent.world.screen_text import overlay_of
 def _observation(facts: dict[str, object], *, scene: str = "pc") -> BaseModel:
     """用当前生效的 task_frame 契约造一帧观测（不直接 import 内部模型）。"""
     params = (
-        PromptGateway(None)
+        PromptGateway(DEFAULT_PROMPT_REGISTRY)
         ._units["task_frame"]
         .params_type.model_validate(
             {

@@ -1,4 +1,4 @@
-"""store 的构造与落盘根：kind 校验、显式 root、缺省根（启动目录）。"""
+"""store 的构造与显式落盘根。"""
 
 from __future__ import annotations
 
@@ -8,12 +8,19 @@ from _doubles.memory import DeterministicEmbedder, OverlapReranker
 from pokemon_agent.memory import LocalMemoryStore
 
 
-def test_store_rejects_unknown_kind() -> None:
+def test_store_rejects_unknown_kind(tmp_path) -> None:
     """未知 kind 在构造时即被断言拒绝（四族之外没有落盘点）。"""
 
     # Arrange / Act / Assert
     with pytest.raises(AssertionError):
-        LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "not_a_kind")
+        LocalMemoryStore(
+            DeterministicEmbedder(),
+            OverlapReranker(),
+            "not_a_kind",
+            tmp_path,
+            fuse_multiplier=3,
+            fuse_floor=10,
+        )
 
 
 def test_store_creates_kind_directory_under_given_root(tmp_path) -> None:
@@ -21,7 +28,12 @@ def test_store_creates_kind_directory_under_given_root(tmp_path) -> None:
 
     # Arrange
     store = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
 
     # Act / Assert
@@ -29,14 +41,18 @@ def test_store_creates_kind_directory_under_given_root(tmp_path) -> None:
     assert store.kind == "knowledge_memory"
 
 
-def test_store_default_root_is_memory_under_cwd(tmp_path, monkeypatch) -> None:
-    """缺省根落在启动目录下的 `memory/<kind>/`（monkeypatch.chdir 模拟从别处启动）。"""
-
-    # Arrange
-    monkeypatch.chdir(tmp_path)
+def test_store_uses_explicit_memory_root(tmp_path) -> None:
+    """显式根落在指定目录下。"""
 
     # Act
-    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "step_memory")
+    store = LocalMemoryStore(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "step_memory",
+        tmp_path / "memory",
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     store.put({"source": "a"}, {"n": 1})
 
     # Assert

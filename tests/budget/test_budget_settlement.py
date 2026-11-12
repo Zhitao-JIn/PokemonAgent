@@ -3,7 +3,7 @@
 import pytest
 from _doubles.llm import ScriptedLLM, text_reply
 from _fake_run import GOAL, build_fake, every, never
-from _harness_fixtures.app_config import call_policy, reconfigure
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy, reconfigure
 
 from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.deadline import Deadline
@@ -67,7 +67,7 @@ def test_slow_decomposition_leaves_time_for_mechanical_run_end(tmp_path):
         Brain(plan_llm=provider),
         policy=call_policy(),
         deadline=deadline,
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
     for deps in (fake.run_rt, fake.run_rt.episode, fake.run_rt.episode.task):
         deps.deadline = deadline
@@ -164,7 +164,9 @@ def test_missing_task_steps_still_use_the_existing_parse_retry():
     raw = '{"tasks":[{"goal":"g","success_criteria":"c"}]}'
     provider = ScriptedLLM(text_reply(raw), text_reply(raw))
     decomposer = Decomposer(
-        Brain(plan_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(plan_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
     req = FromHarnessToBrainToolDecomposeReq(
         goal=Goal(goal="g", success_criteria="c"),

@@ -15,7 +15,13 @@ from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, Ta
 
 
 def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
-    capability = MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    capability = MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     observation = ActMemory.Observation(facts={"overlay": "none"}, step=1, scene="")
     records = [
         {

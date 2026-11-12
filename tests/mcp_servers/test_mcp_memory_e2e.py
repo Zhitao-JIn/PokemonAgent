@@ -137,6 +137,8 @@ def _build_capability(tmp_path: Any) -> MemoryCapability:
         embedding_provider=_FakeEmbedder(),
         reranker_provider=_FakeReranker(),
         memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     memory_server.start(cap)
     return cap
@@ -351,7 +353,7 @@ def test_dual_path_alignment_capability_vs_server(tmp_path):
     async def flow(session: Any) -> list[dict[str, Any]]:
         body = await _call(session, "memorize", {"records": records})
         assert body["ok"] is True
-        body = await _call(session, "recall", {"query": "草丛"})
+        body = await _call(session, "recall", {"query": "草丛", "limit": 8})
         return body["data"]["items"]
 
     via_mcp = asyncio.run(_with_server(flow))

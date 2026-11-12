@@ -49,16 +49,6 @@ from .interface.event import Event
 from .seq import next_seq
 
 
-# 缺省落盘根：**进程启动目录**下的 `tracelog/`（0916 起，原名 `trace_data/`）。
-# 一条事件一个文件、**全平铺**在这个目录里——不按 run 分层（run_id 在 `meta`
-# 里，读侧靠 `read_events({"run_id": …})` 切片），与 `memory/` 同一条规矩。
-# trace 是独立第三方模块，"项目仓库根在哪"不是它该知道的事——曾经的
-# `Path(__file__)` 回溯三层已删，缺省改为启动时问一次 `cwd`。
-def _default_root() -> Path:
-    """缺省落盘根：启动目录下的 `tracelog/`（构造时取值，即进程启动那一刻）。"""
-    return Path.cwd() / "tracelog"
-
-
 def new_event_uuid() -> str:
     """造一个**时间递增**的 uuid（RFC 9562 的 v7 布局）当事件文件名。
 
@@ -111,12 +101,11 @@ def _matches(event_meta: dict[str, Any], wanted: dict[str, Any]) -> bool:
 
 
 class LocalTrace:
-    def __init__(self, root: Path | None = None) -> None:
+    def __init__(self, root: str | Path) -> None:
         """接好落盘目录（一个，不再有 run 层与 events 层）。
 
         `root`：**落盘根**——一条事件一个文件的那个目录，不是它下面的某一层。
-        缺省用启动目录下的 `_default_root()`（0916 起——不再从 `__file__` 推
-        仓库根）。做成形参是为了让调用方能换落盘位置：生产路径是配置
+        由调用方显式提供落盘位置：生产路径是配置
         `paths.trace` → `build_real(config=…)` → `TraceTool.build(trace_root=…)`
         逐级递进来，测试用 `tmp_path`，不往启动目录写。
 
@@ -130,9 +119,7 @@ class LocalTrace:
         `_last_default_end` 也删了（0928 325）：同刻决胜改由封套 `seq` 承担，
         本类不再自己推进时刻。
         """
-        # str 与 Path 都收（与 `LocalMemoryStore` 的 root 同一条归一规矩）——
-        # 覆盖链上游 `TraceTool.build(trace_root=…)` 的形参就是 `str | Path | None`。
-        self._dir = Path(root) if root is not None else _default_root()
+        self._dir = Path(root)
         self._dir.mkdir(parents=True, exist_ok=True)
 
     def append(

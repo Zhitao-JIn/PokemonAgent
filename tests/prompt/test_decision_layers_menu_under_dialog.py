@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 from _doubles.pc_modal_frames import frame_of
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import (
     DecideActionParams,
@@ -51,7 +52,7 @@ def _observation(name: str) -> dict[str, object]:
 
 def _three_renders(observation: dict[str, object]) -> dict[str, str]:
     """同一帧分别经执行器、拆解器、判官渲染。"""
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     examples_ = examples()
     payloads = {
         "decide_action": (DecideActionParams, examples_["decide_action"]),
@@ -67,7 +68,7 @@ def _three_renders(observation: dict[str, object]) -> dict[str, str]:
 
 
 def _frame_text(observation: dict[str, object]) -> str:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     params = gateway._units["task_frame"].params_type.model_validate({"observation": observation})
     return gateway._compose("task_frame", params)
 

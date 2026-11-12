@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import get_args
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import (
     DecideActionParams,
@@ -239,4 +240,4 @@ def test_memory_tree_rejects_act_and_folded_children(
 
 @pytest.fixture(scope="module")
 def gateways() -> PromptGateway:
-    return PromptGateway(None)
+    return PromptGateway(DEFAULT_PROMPT_REGISTRY)

@@ -65,7 +65,9 @@ def test_pc_knowledge_is_recalled_for_the_m13_pc_query(tmp_path: Path) -> None:
     for source in KNOWLEDGE_DIR.glob("*.md"):
         shutil.copy2(source, memory_root / "knowledge_memory" / source.name)
 
-    capability = MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root)
+    capability = MemoryCapability(
+        DeterministicEmbedder(), OverlapReranker(), memory_root, fuse_multiplier=3, fuse_floor=10
+    )
     items = capability.recall(QUERY, 5)
 
     assert "pc_menu.md" in [item["payload"]["source"] for item in items]

@@ -12,7 +12,13 @@ from pokemon_agent.memory.recall import MemoryCapability
 
 
 def test_index_raises_with_kind_and_uuid_for_an_invalid_record(tmp_path: Path) -> None:
-    capability = MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    capability = MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     record_id = capability._store("act").put(
         metadata={
             "run_id": "r1",

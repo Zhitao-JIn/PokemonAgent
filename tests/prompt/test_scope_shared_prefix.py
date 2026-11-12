@@ -1,6 +1,7 @@
 """同层判定与总结共享规则和材料：历史之前逐字节相同，差异只在角色块之后。"""
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from pydantic import BaseModel
 
 from pokemon_agent.prompt import (
@@ -129,7 +130,7 @@ def _rules(text: str) -> str:
 
 @pytest.mark.parametrize("layer", sorted(SUMMARIES))
 def test_same_layer_judge_and_summary_share_bytes_through_history(layer: str) -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     judge = gateway.render("judge_success", _judge(layer)).text
     summary = gateway.render(SUMMARIES[layer], _summary(layer)).text
 
@@ -147,7 +148,7 @@ def test_same_layer_judge_and_summary_share_bytes_through_history(layer: str) ->
 
 @pytest.mark.parametrize("layer", sorted(SUMMARIES))
 def test_scope_rules_render_the_same_bytes_for_the_same_layer(layer: str) -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     params = gateway._units["scope_rules"].params_type.model_validate({"layer": layer})
 
     first = gateway._compose("scope_rules", params)
@@ -164,7 +165,7 @@ def test_scope_rules_render_the_same_bytes_for_the_same_layer(layer: str) -> Non
 def test_the_rule_sections_follow_the_layer_not_the_material(
     layer: str, interrupt: bool, ram: bool
 ) -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     full = gateway.render("judge_success", _judge(layer)).text
     empty = gateway.render(
         "judge_success", JudgeParams.model_validate({"layer": layer, "goal": dict(GOAL)})
@@ -186,7 +187,7 @@ def test_the_rule_sections_follow_the_layer_not_the_material(
 
 def test_the_shared_history_block_carries_every_layer_record_type() -> None:
     """本层历史只按层取记录：task 是逐键、episode 是 task、run 是局。"""
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     text = gateway.render("judge_success", _judge("run")).text
     history = text.split("\n## 本层历史\n", 1)[1].split("\n## 本次任务\n", 1)[0]
 
@@ -195,7 +196,7 @@ def test_the_shared_history_block_carries_every_layer_record_type() -> None:
 
 
 def test_knowledge_block_stays_before_the_goal_and_history() -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     text = gateway.render("judge_success", _judge("task")).text
 
     assert text.index("\n## 检索知识\n") < text.index("\n## 目标\n") < text.index("\n## 本层历史\n")

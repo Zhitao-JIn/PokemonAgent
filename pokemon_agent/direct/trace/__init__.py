@@ -208,6 +208,8 @@ class TraceTool:
         `branch`：本执行线的分支名；未经恢复时用缺省。
         """
         if backend == "local":
+            if trace_root is None:
+                raise ValueError("trace_root is required for the local trace backend")
             store: TracePort = LocalTrace(root=trace_root)
         elif backend == "langfuse":
             if trace_root is not None:

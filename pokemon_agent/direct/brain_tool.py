@@ -116,6 +116,7 @@ from pokemon_agent.schemas.memory import (
     TaskMemory,
 )
 from pokemon_agent.settings import ModelsConfig, RetryConfig
+from pokemon_agent.settings.paths import REPO_ROOT
 from pokemon_agent.world import (
     TERRAIN_MEANING,
     ActionEntry,
@@ -878,13 +879,13 @@ class BrainTool:
     selector: Selector
 
     @staticmethod
-    def prompt_versions(prompt_registry: str | None) -> dict[str, dict[str, str]]:
+    def prompt_versions(prompt_registry: str) -> dict[str, dict[str, str]]:
         """Return validated active prompt identities as plain fields for run snapshots."""
         from pokemon_agent.prompt import active_versions
 
-        registry_path = Path(prompt_registry) if prompt_registry is not None else None
-        if registry_path is not None and not registry_path.is_absolute():
-            registry_path = Path(__file__).resolve().parents[2] / registry_path
+        registry_path = Path(prompt_registry)
+        if not registry_path.is_absolute():
+            registry_path = REPO_ROOT / registry_path
         return {
             name: {"version": version, "hash": prompt_hash}
             for name, (version, prompt_hash) in active_versions(registry_path).items()
@@ -899,7 +900,7 @@ class BrainTool:
         models: ModelsConfig,
         retry: RetryConfig,
         image_cap: int,
-        prompt_registry: str | None = None,
+        prompt_registry: str,
         image_dump_dir: str | None = None,
         deadline: Deadline | None = None,
     ) -> BrainTool:
@@ -913,7 +914,7 @@ class BrainTool:
         节点覆盖使用独立provider，不在请求之间更改共享实例；旧调用方无节点覆盖时可省略layer。
 
         型号、温度、输出上限、超时、思考开关全部取自 `models`；重试预算与退避取自 `retry`；
-        `prompt_registry` 为 None 时用随包空表，相对路径按仓库根解析；网关由九个能力对象共享。
+        `prompt_registry` 为必填，相对路径按仓库根解析；网关由九个能力对象共享。
         各链路的单请求时限统一取自对应的 `models.<link>.timeout_s`；
         没配的链路被调用时，`Brain` 方法入口的 assert 当场拦下；容器造出来就是终态，
         中途改选型没有语义。
@@ -930,9 +931,9 @@ class BrainTool:
             build_retrieve_provider,
         )
 
-        registry_path = Path(prompt_registry) if prompt_registry is not None else None
-        if registry_path is not None and not registry_path.is_absolute():
-            registry_path = Path(__file__).resolve().parents[2] / registry_path
+        registry_path = Path(prompt_registry)
+        if not registry_path.is_absolute():
+            registry_path = REPO_ROOT / registry_path
         prompt_gateway = PromptGateway(registry_path)
 
         def spec(link: BrainLink) -> LinkSpec | None:

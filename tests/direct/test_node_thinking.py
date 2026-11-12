@@ -6,6 +6,7 @@ from typing import Literal
 import pytest
 from _doubles.frames import solid_frame
 from _doubles.http import FakeUrlopen, ok_body
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import BrainTool
@@ -36,6 +37,7 @@ def tools(
         layer=layer,
         retry=app.retry,
         image_cap=app.memory.scope_image_cap,
+        prompt_registry=DEFAULT_APP_CONFIG.prompt.registry,
     )
 
 

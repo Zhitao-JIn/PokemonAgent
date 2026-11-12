@@ -9,7 +9,13 @@ from pokemon_agent.schemas.memory import ActMemory, TaskMemory
 
 
 def _capability(memory_root) -> MemoryCapability:
-    return MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=memory_root)
+    return MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=memory_root,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
 
 def _act(run_id: str) -> dict:

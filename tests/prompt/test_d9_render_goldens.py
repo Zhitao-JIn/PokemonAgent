@@ -2,6 +2,8 @@
 
 import hashlib
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+
 from pokemon_agent.prompt import PromptGateway
 
 from .distillation_examples import examples as distillation_examples
@@ -23,7 +25,7 @@ SNAPSHOTS = {
 
 
 def test_d9_parameter_renames_keep_rendered_prompt_snapshots() -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     examples = {
         **planning_examples(),
         **{f"judge_{layer}": value for layer, value in judge_examples().items()},

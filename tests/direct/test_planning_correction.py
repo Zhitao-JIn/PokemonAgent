@@ -4,7 +4,7 @@ import json
 
 import pytest
 from _doubles.llm import ScriptedLLM, text_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Brain
 from pokemon_agent.brain.errors import ToolTimeout
@@ -33,7 +33,7 @@ def test_retry_explains_missing_and_nonexistent_references_and_keeps_both_calls(
     response = Decomposer(
         Brain(plan_llm=model),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).decompose(case.request)
 
     assert response.decomposition.execution_order == ["existing:1", "existing:2"]
@@ -59,7 +59,7 @@ def test_plan_parse_retry_includes_the_same_correction_channel():
     response = Planner(
         Brain(plan_llm=model),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).plan(case.request)
 
     assert len(response.calls) == 2
@@ -77,7 +77,7 @@ def test_decompose_transport_retry_does_not_invent_a_parse_correction():
     response = Decomposer(
         Brain(plan_llm=model),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).decompose(case.request)
 
     assert len(response.calls) == 2
