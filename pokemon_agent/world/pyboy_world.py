@@ -147,33 +147,30 @@ class PyBoyWorld:
         """全部动作名，与状态无关。掩码是 harness 的事，不在这里做。"""
         return list(ALL_BUTTONS)
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
-        """按动作段执行按键；可逐键等待画面稳定并汇总等待结果。"""
-        from .interface import TaskScene
+    def step(self, key: str, *, settle: bool = True) -> StepOutcome:
+        """按一个键并按需等待画面稳定。"""
         from .scripts.console_adapter import WorldConsoleAdapter
         from .scripts.screen_wait import wait_settled
 
         assert self._reset_done, "step() before reset()"
         assert not self._closed, "step() called after the window was closed"
 
-        # 步骤 1。
-        for name, _times in segments:
-            assert name in ALL_BUTTONS, f"unknown action {name!r}"
-
-        # 步骤 2：依次执行各动作段并按需等待。
-        settled = True
-        waited_frames = 0
+        # 步骤 1：验证键名后推进按键帧。
+        assert key in ALL_BUTTONS, f"unknown action {key!r}"
         console = WorldConsoleAdapter(self) if settle else None
-        for name, times in segments:
-            for _ in range(times):
-                before_scene = TaskScene(console.scene()) if console is not None else None
-                self._pyboy.button(name, delay=PRESS_FRAMES)
-                self._tick(PRESS_FRAMES)
-                if console is not None:
-                    outcome = wait_settled(console, before_scene=before_scene)
-                    settled = settled and outcome.settled
-                    waited_frames += outcome.waited_frames
-        return StepOutcome(settled=settled if settle else None, waited_frames=waited_frames)
+        before_scene = None
+        if console is not None:
+            from .interface import TaskScene
+
+            before_scene = TaskScene(console.scene())
+        self._pyboy.button(key, delay=PRESS_FRAMES)
+        self._tick(PRESS_FRAMES)
+
+        # 步骤 2：按需等待本键对应的稳定状态。
+        if console is None:
+            return StepOutcome(settled=None, waited_frames=0)
+        outcome = wait_settled(console, before_scene=before_scene)
+        return StepOutcome(settled=outcome.settled, waited_frames=outcome.waited_frames)
 
     def perceive_task(self) -> TaskPerceived:
         """task 层的一帧：**不问模型**，只读内存与屏幕缓冲（`task_perception.observe_task`）。"""

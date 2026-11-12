@@ -39,8 +39,8 @@ class _FakeWorld:
     def reset(self) -> None:
         self.calls.append(("reset",))
 
-    def press(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
-        self.calls.append(("press", segments, settle))
+    def press(self, key: str, *, settle: bool = True) -> None:
+        self.calls.append(("press", key, settle))
 
     def release_lease(self) -> None:
         self.calls.append(("release_lease",))
@@ -78,8 +78,8 @@ def test_start_world_binds_start_state_resets_and_presses_pre_keys(
     assert reset_call[0] == "reset"
     assert reset_call == ("reset",)
     assert fake.calls[3:] == [
-        ("press", [("up", 1)], True),
-        ("press", [("down", 1)], True),
+        ("press", "up", True),
+        ("press", "down", True),
     ]
 
 
