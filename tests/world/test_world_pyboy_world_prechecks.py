@@ -87,7 +87,7 @@ def test_world_entries_require_reset_before_reading_or_acting(
 
     with pytest.raises(AssertionError, match=f"{entry}\\(\\) before reset"):
         if entry == "step":
-            world.step([("a", 1)])
+            world.step("a")
         else:
             getattr(world, entry)()
 
@@ -102,25 +102,25 @@ def test_step_rejects_a_closed_world_before_acting(
     world, fake = _world_with_fake_pyboy(tmp_path, monkeypatch)
     _reset_world(world, fake)
     fake.tick_result = False
-    world.step([("a", 1)], settle=False)
+    world.step("a", settle=False)
     fake.buttons.clear()
     fake.ticks.clear()
 
     with pytest.raises(AssertionError, match="window was closed"):
-        world.step([("a", 1)], settle=False)
+        world.step("a", settle=False)
 
     assert fake.buttons == []
     assert fake.ticks == []
 
 
-def test_step_validates_every_segment_before_any_button(
+def test_step_rejects_an_unknown_single_key_before_pressing(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     world, fake = _world_with_fake_pyboy(tmp_path, monkeypatch)
     _reset_world(world, fake)
 
     with pytest.raises(AssertionError, match="unknown action"):
-        world.step([("a", 1), ("nope", 1)])
+        world.step("nope")
 
     assert fake.buttons == []
     assert fake.ticks == []

@@ -1,4 +1,4 @@
-"""世界执行一个动作段后的结算结果。"""
+"""世界执行一个按键后的结算结果。"""
 
 from pydantic import BaseModel, ConfigDict
 

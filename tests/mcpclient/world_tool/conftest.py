@@ -47,8 +47,8 @@ class _FakeWorld:
             {"observation": self._observation(), "frame_png": "png", "ram": None},
         )()
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
-        self.calls.append(("step", (segments, settle)))
+    def step(self, key: str, *, settle: bool = True) -> StepOutcome:
+        self.calls.append(("step", (key, settle)))
         self._pos = (self._pos[0], self._pos[1] + 1, self._pos[2])
         return StepOutcome(settled=True if settle else None, waited_frames=12 if settle else 0)
 
@@ -72,7 +72,7 @@ class _FakeWorldConsole:
         self.rom = b""
 
     def press(self, key: str) -> None:
-        self.world.calls.append(("step", ([((key), 1)], True)))
+        self.world.calls.append(("step", (key, True)))
         self.world._pos = (self.world._pos[0], self.world._pos[1] + 1, self.world._pos[2])
 
     def tick(self, frames: int) -> None:  # noqa: ARG002

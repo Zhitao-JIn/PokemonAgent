@@ -33,7 +33,7 @@ class _FakeWorld:
 
     def __init__(self, *, moves: bool = True, disabled: set[str] | None = None) -> None:
         self.reset_calls: list[dict[str, Any]] = []
-        self.steps: list[tuple[list[tuple[str, int]], bool]] = []
+        self.steps: list[tuple[str, bool]] = []
         self.loaded: list[bytes] = []
         self._pos = (12, 13, 8)
         self._moves = moves
@@ -70,8 +70,8 @@ class _FakeWorld:
             "TaskPerceived", (), {"observation": observation, "frame_png": "", "ram": None}
         )()
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
-        self.steps.append((list(segments), settle))
+    def step(self, key: str, *, settle: bool = True) -> StepOutcome:
+        self.steps.append((key, settle))
         if self._moves:
             self._pos = (self._pos[0], self._pos[1] + 1, self._pos[2])
         return StepOutcome(settled=True if settle else None, waited_frames=12 if settle else 0)
@@ -97,7 +97,7 @@ class _FakeWorldConsole:
         self.ticks: list[int] = []
 
     def press(self, key: str) -> None:
-        self.world.steps.append(([(key, 1)], True))
+        self.world.steps.append((key, True))
         if self.world._moves:
             self.world._pos = (self.world._pos[0], self.world._pos[1] + 1, self.world._pos[2])
 
@@ -139,11 +139,11 @@ def server():  # noqa: ANN201
 
 
 def test_step_reports_settled_and_moved(server: _FakeWorld) -> None:
-    """`step` 是唯一按键口：段按序交给 world，`moved` 由位置变化机械判定。"""
-    body = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")
+    """`step` 按单键交给 world，`moved` 由位置变化机械判定。"""
+    body = world_server.step(key="up", settle=True, enforce_mask=True, client_id="c1")
 
     assert body["ok"] is True
-    assert server.steps == [([("up", 1)], True)], "MCP 的二元数组还原成 world 的键与 settle"
+    assert server.steps == [("up", True)]
     assert body["data"] == {"moved": True, "settled": True}
 
 
@@ -152,10 +152,10 @@ def test_step_preserves_settle_false_and_returns_null_settled() -> None:
     world_server.start(world, rom="fake.rom")
     world_server._lease_owner = None
 
-    body = world_server.step([["a", 1]], settle=False, enforce_mask=False, client_id="c1")
+    body = world_server.step(key="a", settle=False, enforce_mask=False, client_id="c1")
 
     assert body["data"] == {"moved": False, "settled": None}
-    assert world.steps == [([("a", 1)], False)]
+    assert world.steps == [("a", False)]
 
 
 def test_step_rejects_masked_key_when_enforcement_is_enabled() -> None:
@@ -163,7 +163,7 @@ def test_step_rejects_masked_key_when_enforcement_is_enabled() -> None:
     world_server.start(world, rom="fake.rom")
     world_server._lease_owner = None
 
-    body = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")
+    body = world_server.step(key="up", settle=True, enforce_mask=True, client_id="c1")
 
     assert body["ok"] is False and body["code"] == "rejected"
     assert world.steps == []
@@ -174,18 +174,41 @@ def test_step_allows_masked_key_when_enforcement_is_disabled() -> None:
     world_server.start(world, rom="fake.rom")
     world_server._lease_owner = None
 
-    body = world_server.step([["up", 1]], settle=False, enforce_mask=False, client_id="c1")
+    body = world_server.step(key="up", settle=False, enforce_mask=False, client_id="c1")
 
     assert body["ok"] is True
-    assert world.steps == [([("up", 1)], False)]
+    assert world.steps == [("up", False)]
 
 
 def test_step_reports_not_moved_when_the_world_did_not_move() -> None:
     """撞墙没动 → moved=False（blocked 的机械依据，不需要 world 额外报告）。"""
     world_server.start(_FakeWorld(moves=False), rom="fake.rom")
     world_server._lease_owner = None
-    body = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")
+    body = world_server.step(key="up", settle=True, enforce_mask=True, client_id="c1")
     assert body["data"] == {"moved": False, "settled": True}
+
+
+def test_single_key_step_rejects_masked_keys_and_non_owners() -> None:
+    masked_world = _FakeWorld(moves=False, disabled={"up"})
+    world_server.start(masked_world, rom="fake.rom")
+    world_server._lease_owner = None
+
+    masked = world_server.step(key="up", enforce_mask=True, client_id="masked-client")
+
+    assert masked["ok"] is False and masked["code"] == "rejected"
+    assert masked["error"] == "action 'up' is disabled in the current action space"
+    assert masked_world.steps == []
+
+    leased_world = _FakeWorld(moves=False)
+    world_server.start(leased_world, rom="fake.rom")
+    world_server._lease_owner = None
+    world_server.reset(client_id="owner")
+
+    denied = world_server.step(key="up", enforce_mask=True, client_id="other")
+
+    assert denied["ok"] is False and denied["code"] == "rejected"
+    assert "owner" in denied["error"]
+    assert leased_world.steps == []
 
 
 def test_get_action_space_exposes_one_flat_namespace() -> None:
@@ -213,11 +236,9 @@ def test_perceive_task_returns_the_memory_scene() -> None:
 def test_first_client_takes_the_lease_and_the_second_is_rejected(server: _FakeWorld) -> None:
     """同一时刻只允许一个推进者——两个模拟器并存是这台机器的硬红线。"""
     assert world_server.reset(client_id="c1")["ok"] is True
-    assert (
-        world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c1")["ok"] is True
-    )
+    assert world_server.step(key="up", settle=True, enforce_mask=True, client_id="c1")["ok"] is True
 
-    denied = world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c2")
+    denied = world_server.step(key="up", settle=True, enforce_mask=True, client_id="c2")
     assert denied["ok"] is False and denied["code"] == "rejected"
     assert "c1" in denied["error"]
 
@@ -228,7 +249,7 @@ def test_read_only_tools_do_not_take_the_lease(server: _FakeWorld) -> None:
     world_server.perceive_task()
     assert world_server._lease_owner is None
     assert (
-        world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c2")["ok"] is True
+        world_server.step(key="up", settle=True, enforce_mask=True, client_id="c2")["ok"] is True
     ), "租约还没人拿"
 
 
@@ -238,7 +259,7 @@ def test_only_the_holder_can_release_the_lease(server: _FakeWorld) -> None:
 
     assert world_server.release_lease("c1")["ok"] is True
     assert (
-        world_server.step([["up", 1]], settle=True, enforce_mask=True, client_id="c2")["ok"] is True
+        world_server.step(key="up", settle=True, enforce_mask=True, client_id="c2")["ok"] is True
     ), "还了就能换人"
 
 

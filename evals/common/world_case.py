@@ -47,7 +47,7 @@ def start_world(state: Path, pre: Sequence[str], *, case_id: str) -> WorldMcpToo
     world.use_start_state(state)
     world.reset()
     for key in pre:
-        world.press([(key, 1)], settle=True)
+        world.press(key, settle=True)
     return world
 
 

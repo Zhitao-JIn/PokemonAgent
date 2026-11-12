@@ -40,7 +40,7 @@ def _pause_and_refresh(world: PyBoyWorld, seconds: float, interval: float) -> No
 
 def _press_and_verify(world: PyBoyWorld, direction: str) -> bool:
     before = world._pyboy.frame_count
-    world.step([(direction, 1)], settle=False)
+    world.step(direction, settle=False)
     after = world._pyboy.frame_count
     if world._closed:
         print(f"窗口关闭事件中断 {direction}：帧 {before} -> {after}。", flush=True)

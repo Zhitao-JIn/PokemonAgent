@@ -44,7 +44,8 @@ def test_execute_key_response_has_no_event_field(
     assert response.report is None
     assert "event" not in type(response).model_fields
     assert client.calls[0][0] == "step" and len(client.calls) == 1
-    assert client.calls[0][1]["segments"] == [["a", 1]]
+    assert client.calls[0][1]["key"] == "a"
+    assert "segments" not in client.calls[0][1]
     assert world.calls[-1][0] == "step"
 
 
@@ -126,6 +127,37 @@ def test_execute_sends_a_key_to_the_server_mask_check(tool: WorldMcpTool, client
 
     assert client.calls[0][0] == "step"
     assert client.calls[0][1]["enforce_mask"] is True
+    assert client.calls[0][1]["key"] == "select"
+    assert "segments" not in client.calls[0][1]
+
+
+def test_execute_and_press_send_only_single_key_arguments(tool: WorldMcpTool, client: Any) -> None:
+    observation = _observation(TaskScene.WALK, Facts.Overlay.NONE)
+
+    tool.execute(FromHarnessToGameToolExecuteReq(action=Action(key="a"), observation=observation))
+    tool.press("up", settle=False)
+
+    assert client.calls == [
+        (
+            "step",
+            {
+                "key": "a",
+                "settle": True,
+                "enforce_mask": True,
+                "client_id": "test-runner",
+            },
+        ),
+        (
+            "step",
+            {
+                "key": "up",
+                "settle": False,
+                "enforce_mask": False,
+                "client_id": "test-runner",
+            },
+        ),
+    ]
+    assert all("segments" not in arguments for _, arguments in client.calls)
 
 
 def test_structured_observation_fields_cross_the_real_mcp_serialization(

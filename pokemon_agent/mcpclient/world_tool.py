@@ -80,7 +80,7 @@ class WorldMcpTool:
 
     # ---- 评测侧直连口（不做掩码断言） ----
 
-    def press(self, segments: list[tuple[str, int]], *, settle: bool = True) -> None:
+    def press(self, key: str, *, settle: bool = True) -> None:
         """按开跑前的键：直接调 server 的 step，带 client_id，不做掩码断言。
 
         开跑前的按键是评测造场景，不是决策，可能按 mask 禁用的键
@@ -90,7 +90,7 @@ class WorldMcpTool:
         self._call_checked(
             "step",
             {
-                "segments": [[name, times] for name, times in segments],
+                "key": key,
                 "settle": settle,
                 "enforce_mask": False,
                 "client_id": self._client_id,
@@ -162,7 +162,7 @@ class WorldMcpTool:
         body = self._call_checked(
             "step",
             {
-                "segments": [[action.key, 1]],
+                "key": action.key,
                 "settle": req.settle,
                 "enforce_mask": True,
                 "client_id": self._client_id,

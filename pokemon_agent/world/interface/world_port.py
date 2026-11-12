@@ -52,22 +52,13 @@ class WorldPort(Protocol):
         """
         ...
 
-    def step(self, segments: list[tuple[str, int]], *, settle: bool = True) -> StepOutcome:
-        """执行动作，推进世界。**不感知**——之后那一帧由调用方另调
-        `perceive_task()` 拿。
+    def step(self, key: str, *, settle: bool = True) -> StepOutcome:
+        """按一个键并推进世界；之后那一帧由调用方另调 `perceive_task()` 拿。
 
-        segments：按序执行的按键段，每段是 `(按键名, 连按次数)`——
-            `Action.key` 的裸字段。执行层恒传单键（一段、一次）。
-        settle：按完之后要不要给世界一段**无输入演化时间**再交回控制权。
-            `True` = 等（换图的淡入淡出、战斗开场动画、对话逐字打出、菜单弹出
-            这些"按下去之后自己会走完"的过程都在这一段里走完）；
-            `False` = 按完即返回——链中间的键用这一档，后面还有键要按。
-            **它不改变按键本身的效果**，只改变调用方什么时候拿到控制权；
-            代价是 `False` 那一档可能抄到过场的中间帧。
-        settle=True 时逐键等待画面稳定并汇总结果；settle=False 时只推进按键帧。
+        `settle` 决定按键后是否等待世界稳定；False 时立即在按键帧后返回。
         返回 StepOutcome；关闭等待时 settled=None 且 waited_frames=0。
-        前置条件：每一段的按键都在 all_actions() 中；当前 episode 未结束。
-        失败：按键不在 all_actions() 是调用方 bug，assert 拦下。
+        前置条件：`key` 在 `all_actions()` 中，当前 episode 未结束。
+        失败：未知按键是调用方 bug，assert 拦下。
         """
         ...
 

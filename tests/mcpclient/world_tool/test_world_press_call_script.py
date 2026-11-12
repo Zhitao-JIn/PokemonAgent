@@ -33,35 +33,20 @@ def test_press_sends_step_with_client_id_and_settle_without_mask_lookup(
     tool: WorldMcpTool, client: Any, world: Any
 ) -> None:
     """press 直接发 step、带 client_id 与 settle；不做掩码断言（无 get_action_space 调用）。"""
-    tool.press([("up", 1)], settle=False)
+    tool.press("up", settle=False)
 
     assert client.calls == [
         (
             "step",
             {
-                "segments": [["up", 1]],
+                "key": "up",
                 "settle": False,
                 "enforce_mask": False,
                 "client_id": "test-runner",
             },
         )
     ]
-    assert world.calls[-1] == ("step", ([("up", 1)], False))
-
-
-def test_press_sends_each_segment_with_its_times(tool: WorldMcpTool, client: Any) -> None:
-    """多段按键原样展开成二元数组。"""
-    tool.press([("up", 2), ("left", 1)])
-
-    assert client.calls[-1] == (
-        "step",
-        {
-            "segments": [["up", 2], ["left", 1]],
-            "settle": True,
-            "enforce_mask": False,
-            "client_id": "test-runner",
-        },
-    )
+    assert world.calls[-1] == ("step", ("up", False))
 
 
 def test_call_script_returns_full_envelope_without_raising_on_non_ok() -> None:

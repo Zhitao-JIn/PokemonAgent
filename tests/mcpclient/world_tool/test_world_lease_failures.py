@@ -30,7 +30,7 @@ def test_other_client_cannot_silently_succeed_while_world_is_leased(
         elif operation == "load_state":
             other.load_state(FromHarnessToGameToolLoadStateReq(path=str(path)))
         elif operation == "press":
-            other.press([("up", 1)])
+            other.press("up")
         elif operation == "execute":
             other.execute(
                 FromHarnessToGameToolExecuteReq(
