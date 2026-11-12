@@ -17,7 +17,13 @@
 `_check_step_monotonic` 的键由 `episode_id` 改为 `(run_id, episode_id)`；`_step_max` 缓存键同步。
 
 ## D5 补读与工作集读取
-`read_child_memory` 的 `match` 与 `read_working_set` 增加 `run_id` 约束：`absorb_task`、`absorb_episode` 的补读 `match` 额外要求 `row.run_id == state.run_id`；`read_working_set` 增加必传形参 `run_id`，过滤后再 `expand`。`index` 的单键契约不变。`read_prior_siblings` 用的是 `campaign_id` 背景读取，不动。
+`index` 的单键契约不变；凡以 `episode_id` 或 `task_id` 单键读 `index` 的读取点，读回后**在调用侧按 `run_id` 过滤**（`index` 行自带 `run_id`），不再把"id 全局唯一"当前提：
+- `read_working_set(memory, scope, *, run_id)`：`run_id` 必传形参，过滤后再 `expand`（`leave_chapter`、`retrieve_task_memories`、`retrieve_act_memories`、`read_plan_context` 同步传入）。
+- 补读：`absorb_task`、`absorb_episode` 的 `read_child_memory` 的 `match` 额外要求 `row.run_id == state.run_id`。
+- 兜底读：`episode_done/fallback.py`、`task_done/fallback.py` 读 `index` 后同样按 `run_id` 过滤（`summarize_run/fallback.py` 的 scope 本身就是 `run_id`，不动）。
+- 同层背景读：`retrieve_task_background`（scope `episode_id`）的 `keep` 加 `row.run_id == state.run_id`；`retrieve_episode_index`（scope `run_id`）与 `read_plan_context` 的 `campaign_id` 背景读取不动。
+- 服务端 `MemoryCapability`：`_child_count` 数 episode 的 task 子行时同样带 `run_id`（签名改为接收完整路径）。
+- `reviewer/view/readers.py` 属 reviewer，不在本线范围。
 
 ## D6 不兼容
 旧库不迁移；P-2：不加兼容回退。
