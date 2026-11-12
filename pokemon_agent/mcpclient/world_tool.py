@@ -13,6 +13,8 @@ import base64
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from pokemon_agent.mcpclient.client import McpClient, McpToolError
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
@@ -155,7 +157,10 @@ class WorldMcpTool:
                 action.script.name,
                 {**action.script.args, "client_id": self._client_id},
             )
-            return FromHarnessToGameToolExecuteResp(settled=None, report=body)
+            try:
+                return FromHarnessToGameToolExecuteResp(settled=None, report=body)
+            except ValidationError as exc:
+                raise McpToolError(f"invalid {action.script.name} result: {exc}") from exc
         assert action.key is not None, "execute() 键动作必须带 key"
         body = self._call_checked(
             "step",

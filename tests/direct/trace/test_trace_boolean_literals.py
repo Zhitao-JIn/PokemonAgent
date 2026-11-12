@@ -1,7 +1,6 @@
-"""payload 里的布尔字段：**生产者必须写小写**（`true`/`false`）——全项目一套字面量。
+"""落盘 payload 里的布尔字段使用小写 `true` / `false`。
 
-这个文件守的是**生产侧**：`render.py` / `brain/brain.py`
-两处直接往账 payload 里写布尔的地方。核对侧（`tests/_harness_fixtures/node_io.py`
+这个文件守的是 trace 渲染侧。核对侧（`tests/_harness_fixtures/node_io.py`
 的 `BOOLEAN_FIELDS`）也能发现同一种错，但那要**跑完真机**才报得出来——而那时
 PyBoy 启动费与一整局的模型钱已经付了。这里用 AST 在**离线**把同一件事拦住。
 
@@ -22,11 +21,8 @@ from _harness_fixtures import node_io
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 
-PRODUCERS: tuple[pathlib.Path, ...] = (
-    ROOT / "pokemon_agent" / "direct" / "trace" / "render.py",
-    ROOT / "pokemon_agent" / "brain" / "brain.py",
-)
-"""两个**直接往 payload 里写布尔**的文件。它们是这条规则的全体生产者。
+PRODUCERS: tuple[pathlib.Path, ...] = (ROOT / "pokemon_agent" / "direct" / "trace" / "render.py",)
+"""直接渲染 trace payload 的文件。
 
 其他生产者若将来出现（比如 `trace` 之外又有人自己拼账单），核对侧一样会拦——
 所以这里只列当下这两处，不假装穷举。
@@ -54,7 +50,7 @@ def _boolean_values(path: pathlib.Path) -> list[tuple[int, str]]:
 
 
 def test_every_boolean_payload_value_is_written_lowercase():
-    """两个生产者写的布尔值，只能是 `str(...).lower()` 或小写字面量。
+    """渲染器直接写入的布尔值只能是 `str(...).lower()` 或小写字面量。
 
     允许的两种写法：`str(x).lower()`（算出来的）与 `'true'`/`'false'`（写死的）。
     其余一律不行，尤其是**裸 `str(x)`**——它会写出 `True`，而那正是这个项目

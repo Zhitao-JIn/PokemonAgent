@@ -123,9 +123,9 @@ def test_node_switch_isolated_across_layers_and_providers(
 
     assert [sent_thinking(x["json"]) for x in isolated_http.calls] == [False, True, False]
     for result, node, value in [
-        (first, "run.judge", "false"),
-        (second, "task.judge", "true"),
-        (third, "run.judge", "false"),
+        (first, "run.judge", False),
+        (second, "task.judge", True),
+        (third, "run.judge", False),
     ]:
         assert result.calls[0].payload["thinking_node"] == node
         assert result.calls[0].payload["thinking_effective"] == value
@@ -260,5 +260,5 @@ def test_node_thinking_does_not_override_empty_completion_retry_fallback(
     result = tool.planner.plan(load("v20261020_1846")[0].request)
 
     assert [sent_thinking(x["json"]) for x in isolated_http.calls] == [True, False]
-    assert [x.payload["thinking_effective"] for x in result.calls] == ["true", "false"]
+    assert [x.payload["thinking_effective"] for x in result.calls] == [True, False]
     assert result.calls[0].error_kind == "EmptyCompletion"

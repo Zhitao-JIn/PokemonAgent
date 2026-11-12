@@ -3,7 +3,12 @@
 from __future__ import annotations
 
 from pokemon_agent.errors import AgentError
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+)
 from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput, Termination
 
 from ...task.task_entry import exc_snapshot
@@ -23,7 +28,7 @@ def settle_task_error(
     task_id = task_input.task_id
     presses = deps.task.presses
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendLifecycleErrorReq(
             kind=TraceKind.TASK_ERROR,
             meta={
                 "source": source,

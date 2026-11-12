@@ -10,8 +10,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolIndexReq,
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendTaskFallbackReq,
 )
 from pokemon_agent.schemas.harness.domain import TaskInput
 from pokemon_agent.schemas.memory import ActMemory, TaskMemory
@@ -99,7 +101,7 @@ def _fallback_trace(
     failure_type: str = "",
 ) -> None:
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendTaskFallbackReq(
             kind=TraceKind.TASK_SUMMARY_FALLBACK,
             meta={
                 "source": "task_summary_fallback",

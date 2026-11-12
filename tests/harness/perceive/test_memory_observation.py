@@ -22,8 +22,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
     FromHarnessToBrainToolReflectReq,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendSenseFrameReq,
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.world import (
@@ -183,25 +185,18 @@ def test_scene_and_takeover_survive_json_round_trip(carrier: str) -> None:
             value.model_dump_json()
         ).observation
     else:
-        value = FromHarnessToTraceToolAppendReq(
+        value = FromHarnessToTraceToolAppendSenseFrameReq(
             kind=TraceKind.SENSE_FRAME,
-            meta={},
+            meta={"source": "test", "episode_id": "episode", "task_id": "task", "step": 0},
             obs=obs,
         )
-        restored = FromHarnessToTraceToolAppendReq.model_validate_json(value.model_dump_json()).obs
+        restored = FromHarnessToTraceToolAppendSenseFrameReq.model_validate_json(
+            value.model_dump_json()
+        ).obs
 
     assert isinstance(restored, FrameObservation)
     assert restored.scene is obs.scene
     assert restored.takeover == obs.takeover
-
-
-def test_legacy_trace_observation_without_task_scene_still_loads() -> None:
-    req = FromHarnessToTraceToolAppendReq.model_validate(
-        {"kind": "sense_frame", "meta": {}, "obs": {"step": 0, "status": "旧帧"}}
-    )
-
-    assert isinstance(req.obs, Observation)
-    assert not isinstance(req.obs, FrameObservation)
 
 
 def test_frame_observation_is_written_as_memory_with_retrieval_fields_filtered(

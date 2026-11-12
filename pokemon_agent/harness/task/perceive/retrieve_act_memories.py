@@ -21,8 +21,10 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
 )
 from pokemon_agent.schemas.memory import ActMemory
 
@@ -49,7 +51,7 @@ def read_task_working_set(state: TaskState, runtime: Runtime[TaskRuntime]) -> di
     ]
     t1 = time.time()
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_ACT_MEMORY,
             meta={
                 "source": "retrieve_act_memories",

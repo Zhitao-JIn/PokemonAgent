@@ -18,8 +18,12 @@ from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolChooseOnceReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendChooseVerdictReq,
 )
 
 from ...planning_budgets import shared_budgets, task_budgets
@@ -43,7 +47,9 @@ def plan_task(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]
     }
     action = _choose(deps, _request(state, deps), meta)
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(kind=TraceKind.CHOOSE_VERDICT, meta=meta, action=action)
+        FromHarnessToTraceToolAppendChooseVerdictReq(
+            kind=TraceKind.CHOOSE_VERDICT, meta=meta, action=action
+        )
     )
     return {"action": action}
 
@@ -88,16 +94,20 @@ def _choose(
         response = deps.chooser.choose(req)
     except MaxRetriesExceeded as exc:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallReq(
                 kind=TraceKind.CHOOSE_CALL, meta=meta, calls=list(exc.calls)
             )
         )
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="choose")
+            FromHarnessToTraceToolAppendCallExhaustedReq(
+                kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="choose"
+            )
         )
         raise
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(kind=TraceKind.CHOOSE_CALL, meta=meta, calls=response.calls)
+        FromHarnessToTraceToolAppendCallReq(
+            kind=TraceKind.CHOOSE_CALL, meta=meta, calls=response.calls
+        )
     )
     return response.action
 

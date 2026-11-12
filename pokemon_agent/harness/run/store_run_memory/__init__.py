@@ -7,8 +7,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendWriteRunReq,
 )
 
 from ..run_state import RunState
@@ -31,7 +33,7 @@ def store_run_memory(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     if result.existing:
         return {}
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteRunReq(
             kind=TraceKind.WRITE_RUN_MEMORY,
             meta={
                 "source": "run.store_run_memory",

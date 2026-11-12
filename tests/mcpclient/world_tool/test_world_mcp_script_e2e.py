@@ -9,6 +9,9 @@ from typing import Any
 from _doubles.world_console import StubConsole
 
 from pokemon_agent.brain.interface import Action
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendActCallReq,
+)
 from pokemon_agent.world import FrameObservation, PlaceInWorld, TaskScene
 
 
@@ -142,7 +145,6 @@ def test_script_observations_survive_the_server_client_and_trace_round_trip() ->
     from pokemon_agent.mcpclient.world_tool import WorldMcpTool
     from pokemon_agent.schemas.harness import (
         FromHarnessToGameToolExecuteReq,
-        FromHarnessToTraceToolAppendReq,
         TraceKind,
     )
     from pokemon_agent.world import StepObservation
@@ -166,7 +168,7 @@ def test_script_observations_survive_the_server_client_and_trace_round_trip() ->
     with TemporaryDirectory() as directory:
         trace = TraceTool.build(run_id="r", trace_root=directory)
         trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendActCallReq(
                 kind=TraceKind.ACT_CALL,
                 meta={"source": "act", "episode_id": "ep", "task_id": "t", "step": 1},
                 action=action,

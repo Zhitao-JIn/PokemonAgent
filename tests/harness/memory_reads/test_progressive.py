@@ -154,7 +154,7 @@ def _read(memory, selector, *, rounds=4, expanded=6, trace=None):
         max_rounds=rounds,
         max_expanded=expanded,
         trace=trace,
-        trace_meta={"source": "test", "episode_id": "e", "step": 0},
+        trace_meta={"source": "test", "episode_id": "e", "task_id": "", "step": 0},
     )
 
 

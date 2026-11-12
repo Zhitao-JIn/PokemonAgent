@@ -16,8 +16,12 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceReq,
     FromHarnessToBrainToolPlanOnceResp,
     FromHarnessToReviewerInjectReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendPlanVerdictReq,
 )
 from pokemon_agent.schemas.harness.domain import (
     EntryStatus,
@@ -64,7 +68,7 @@ def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
     entries = _new_entries(state, proposal)
     table, order = apply_planning(state.goals, entries, proposal, state.execution_order)
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendPlanVerdictReq(
             kind=TraceKind.PLAN_VERDICT,
             meta=meta,
             pushed=[e.goal.goal for e in entries],
@@ -193,16 +197,20 @@ def _ask(
         response = deps.planner.plan(req)
     except MaxRetriesExceeded as exc:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallReq(
                 kind=TraceKind.PLAN_CALL, meta=meta, calls=list(exc.calls)
             )
         )
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="plan")
+            FromHarnessToTraceToolAppendCallExhaustedReq(
+                kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="plan"
+            )
         )
         raise
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(kind=TraceKind.PLAN_CALL, meta=meta, calls=response.calls)
+        FromHarnessToTraceToolAppendCallReq(
+            kind=TraceKind.PLAN_CALL, meta=meta, calls=response.calls
+        )
     )
     return response
 

@@ -6,8 +6,10 @@ from pokemon_agent.memory.facts import task_facts, task_step_range
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendWriteTaskReq,
 )
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
@@ -48,7 +50,7 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
         )
     )
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteTaskReq(
             kind=TraceKind.WRITE_TASK_MEMORY,
             meta={
                 "source": "mechanical_summary",

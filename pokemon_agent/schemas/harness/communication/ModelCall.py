@@ -10,7 +10,7 @@
 
 **为什么最终落在这里**——它跟 `ModelCallLog`（本文件下方，`list[ModelCall]`
 的别名）是同一批读者：`harness` 侧（`think_action`/`judge`/`summarize`）
-拿到账之后要**原样装进 `FromHarnessToTraceToolAppendReq.calls`**
+拿到账之后要**原样装进模型调用记账请求的 `calls`**
 交给 trace 渲染，而这个信封是 `schemas.harness` 的类型。**装得进去的前提是同一个类型**。
 
 试过放 `tools.interface`（它看起来更像"账的家"），立刻回环：
@@ -30,20 +30,57 @@ from partially initialized module`。
 由 Harness 翻译成事件。规则只有一句：**谁控制循环，谁记账。**
 判定器碰不到自己的账是所有大脑调用的共同处境。
 
-`payload` 直接就是 trace 里 `MODEL_CALL` 的内容。`error_kind` 非空时
+`payload` 是类型化调用账；trace 渲染时把标量转换成账本字段。`error_kind` 非空时
 Harness 会**另外补一条 `ERROR` 事件**——账单和失败模式是两件事：
 前者回答"花了多少钱"，后者回答"为什么没拿到东西"，混在一条里两个都统计不出来。
 """
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
+from typing_extensions import TypedDict
+
+
+class ModelCallPayload(TypedDict, total=False):
+    """模型调用账及编排层追加的版本和警告字段。"""
+
+    __pydantic_config__ = ConfigDict(extra="forbid", strict=True)
+
+    provider: str
+    model: str
+    ok: bool
+    raw: str
+    prompt: str
+    images: list[str]
+    started_at: float
+    ended_at: float
+    input_tokens: int
+    output_tokens: int
+    cached_tokens: int
+    reasoning_tokens: int
+    timeout_s: float
+    reasoning_content: str
+    normalizations: list[str]
+    thinking_override: bool | None
+    prompt_task: str
+    prompt_version: str
+    prompt_hash: str
+    thinking_node: str
+    thinking_configured: bool | None
+    thinking_effective: bool | None
+    warn_output_truncated: int
+    warn_json_extra_ignored: int
+    warn_images_not_sent: int
+    warn_summary_extra_fields: str
+    warn_images_capped: int
+    warn_thinking_forced_off: bool
+    warn_request_timeout_clamped: float
 
 
 class ModelCall(BaseModel):
     """一次模型调用留下的账，外加它成没成。"""
 
-    payload: dict[str, str | float | list[str]] = Field(
+    payload: ModelCallPayload = Field(
         default_factory=dict,
         description="token、起止时刻、原始输出（`raw`）、实际发给模型的文本输入"
         "（`prompt`，方便观测台/复盘直接看这次调用问了什么，不用去翻拼装代码）、"

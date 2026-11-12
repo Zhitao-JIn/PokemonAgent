@@ -12,60 +12,46 @@
 from __future__ import annotations
 
 import pathlib
-from typing import Any
 
 from test_evals_checks import sample
 
 from evals.agent_goal_run.scorer import RunStream, mechanical_scorer
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendEpisodeStartReq,
+    FromHarnessToTraceToolAppendSenseFrameReq,
+)
 from pokemon_agent.world import Facts, FrameObservation, TaskScene
-
-
-def _append(
-    tool: TraceTool,
-    kind: str,
-    *,
-    episode_id: str,
-    meta: dict[str, Any] | None = None,
-    **fields: Any,
-) -> None:
-    """记一笔带签名的最小账（`meta` 四件由这里补齐，`run_id` / `branch` 由 tool 盖）。"""
-    tool.append(
-        FromHarnessToTraceToolAppendReq(
-            kind=kind,
-            meta={
-                "source": "test",
-                "episode_id": episode_id,
-                "task_id": "",
-                "step": 0,
-                **(meta or {}),
-            },
-            **fields,
-        )
-    )
 
 
 def _write_run(root: pathlib.Path, run_id: str, *, branch: str = "main") -> None:
     """一个 run 的最小落盘账：一局开局账 + 一帧。"""
     tool = TraceTool.build(run_id=run_id, trace_root=root, branch=branch)
-    _append(
-        tool,
-        TraceKind.EPISODE_START,
-        episode_id=f"{run_id}-ep1",
-        task=Goal(
-            goal_id=f"{run_id}-g1",
-            goal="换一条路线",
-            success_criteria="进入建筑",
-            max_steps=3,
-        ),
+    meta = {"source": "test", "episode_id": f"{run_id}-ep1", "task_id": "", "step": 0}
+    tool.append(
+        FromHarnessToTraceToolAppendEpisodeStartReq(
+            kind=TraceKind.EPISODE_START,
+            meta=meta,
+            task=Goal(
+                goal_id=f"{run_id}-g1",
+                goal="换一条路线",
+                success_criteria="进入建筑",
+                max_steps=3,
+            ),
+        )
     )
-    _append(
-        tool,
-        TraceKind.SENSE_FRAME,
-        episode_id=f"{run_id}-ep1",
-        obs=FrameObservation(facts=Facts(overlay=Facts.Overlay.NONE), step=0, scene=TaskScene.WALK),
+    tool.append(
+        FromHarnessToTraceToolAppendSenseFrameReq(
+            kind=TraceKind.SENSE_FRAME,
+            meta=meta,
+            obs=FrameObservation(
+                facts=Facts(overlay=Facts.Overlay.NONE), step=0, scene=TaskScene.WALK
+            ),
+        )
     )
 
 

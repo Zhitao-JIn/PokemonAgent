@@ -1,9 +1,95 @@
 """harness 的 communication schema 文件目录。
 
-对外一律走上一级的 `harness/__init__.py` 出口。
+记账请求从本出口提供，脚本报告从 script 子包出口提供。
 """
 
 from .FromHarnessToBrainToolSummarizeRunReq import FromHarnessToBrainToolSummarizeRunReq
 from .FromHarnessToBrainToolSummarizeRunResp import FromHarnessToBrainToolSummarizeRunResp
 
-__all__ = ["FromHarnessToBrainToolSummarizeRunReq", "FromHarnessToBrainToolSummarizeRunResp"]
+__all__ = [
+    "FromHarnessToBrainToolSummarizeRunReq",
+    "FromHarnessToBrainToolSummarizeRunResp",
+    "TraceMeta",
+    "FromHarnessToTraceToolAppendActCallReq",
+    "FromHarnessToTraceToolAppendAdvanceStepReq",
+    "FromHarnessToTraceToolAppendBudgetReq",
+    "FromHarnessToTraceToolAppendCallExhaustedReq",
+    "FromHarnessToTraceToolAppendCallReq",
+    "FromHarnessToTraceToolAppendCheckStallReq",
+    "FromHarnessToTraceToolAppendChooseVerdictReq",
+    "FromHarnessToTraceToolAppendDecomposeVerdictReq",
+    "FromHarnessToTraceToolAppendEpisodeEndReq",
+    "FromHarnessToTraceToolAppendEpisodeFallbackReq",
+    "FromHarnessToTraceToolAppendEpisodeStartReq",
+    "FromHarnessToTraceToolAppendGetActionSpaceReq",
+    "FromHarnessToTraceToolAppendJudgeCallReq",
+    "FromHarnessToTraceToolAppendJudgeVerdictReq",
+    "FromHarnessToTraceToolAppendLifecycleErrorReq",
+    "FromHarnessToTraceToolAppendPlanVerdictReq",
+    "FromHarnessToTraceToolAppendReadExpansionReq",
+    "FromHarnessToTraceToolAppendReadSelectionReq",
+    "FromHarnessToTraceToolAppendRetrieveReq",
+    "FromHarnessToTraceToolAppendReviewReq",
+    "FromHarnessToTraceToolAppendRunEndReq",
+    "FromHarnessToTraceToolAppendRunFallbackReq",
+    "FromHarnessToTraceToolAppendRunStartReq",
+    "FromHarnessToTraceToolAppendSenseFrameReq",
+    "FromHarnessToTraceToolAppendSettleGoalReq",
+    "FromHarnessToTraceToolAppendSettleTaskReq",
+    "FromHarnessToTraceToolAppendTaskEndReq",
+    "FromHarnessToTraceToolAppendTaskFallbackReq",
+    "FromHarnessToTraceToolAppendTaskStartReq",
+    "FromHarnessToTraceToolAppendWarningReq",
+    "FromHarnessToTraceToolAppendWriteActReq",
+    "FromHarnessToTraceToolAppendWriteEpisodeReq",
+    "FromHarnessToTraceToolAppendWriteRunReq",
+    "FromHarnessToTraceToolAppendWriteTaskReq",
+    "TraceAppendReq",
+]
+
+from .FromHarnessToTraceToolAppendReq import TraceAppendReq
+from .trace_meta import TraceMeta
+from .TraceActionReq import (
+    FromHarnessToTraceToolAppendActCallReq,
+    FromHarnessToTraceToolAppendAdvanceStepReq,
+    FromHarnessToTraceToolAppendCheckStallReq,
+    FromHarnessToTraceToolAppendChooseVerdictReq,
+    FromHarnessToTraceToolAppendGetActionSpaceReq,
+    FromHarnessToTraceToolAppendSenseFrameReq,
+    FromHarnessToTraceToolAppendWarningReq,
+)
+from .TraceCallReq import (
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendJudgeCallReq,
+)
+from .TraceDecisionReq import (
+    FromHarnessToTraceToolAppendBudgetReq,
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendDecomposeVerdictReq,
+    FromHarnessToTraceToolAppendEpisodeFallbackReq,
+    FromHarnessToTraceToolAppendJudgeVerdictReq,
+    FromHarnessToTraceToolAppendPlanVerdictReq,
+    FromHarnessToTraceToolAppendReviewReq,
+    FromHarnessToTraceToolAppendRunFallbackReq,
+    FromHarnessToTraceToolAppendSettleGoalReq,
+    FromHarnessToTraceToolAppendSettleTaskReq,
+    FromHarnessToTraceToolAppendTaskFallbackReq,
+)
+from .TraceLifecycleReq import (
+    FromHarnessToTraceToolAppendEpisodeEndReq,
+    FromHarnessToTraceToolAppendEpisodeStartReq,
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+    FromHarnessToTraceToolAppendRunEndReq,
+    FromHarnessToTraceToolAppendRunStartReq,
+    FromHarnessToTraceToolAppendTaskEndReq,
+    FromHarnessToTraceToolAppendTaskStartReq,
+)
+from .TraceMemoryReq import (
+    FromHarnessToTraceToolAppendReadExpansionReq,
+    FromHarnessToTraceToolAppendReadSelectionReq,
+    FromHarnessToTraceToolAppendRetrieveReq,
+    FromHarnessToTraceToolAppendWriteActReq,
+    FromHarnessToTraceToolAppendWriteEpisodeReq,
+    FromHarnessToTraceToolAppendWriteRunReq,
+    FromHarnessToTraceToolAppendWriteTaskReq,
+)

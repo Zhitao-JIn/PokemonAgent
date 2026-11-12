@@ -142,9 +142,9 @@ def cap_images(frames: Sequence[str], cap: int) -> tuple[list[str], int]:
     return kept, len(frames) - len(kept)
 
 
-def _images_capped_warning(dropped: int) -> dict[str, str]:
+def _images_capped_warning(dropped: int) -> dict[str, int | bool]:
     """返回图片上限丢帧时要写进调用账的警告字段。"""
-    return {"warn_images_capped": str(dropped)} if dropped else {}
+    return {"warn_images_capped": dropped} if dropped else {}
 
 
 def collect_frames(memories: Sequence[EpisodeMemory | TaskMemory]) -> list[str]:
@@ -249,10 +249,10 @@ class Planner:
             )
             return validate_result(result, [e.status.value for e in req.plan])
 
-        def attempt_warnings(calls: list[ModelCall]) -> dict[str, str]:
+        def attempt_warnings(calls: list[ModelCall]) -> dict[str, int | bool]:
             warnings = _images_capped_warning(dropped_images)
             if _thinking_after(calls) is False:
-                warnings["warn_thinking_forced_off"] = "true"
+                warnings["warn_thinking_forced_off"] = True
             return warnings
 
         result, calls = _attempt_loop(
@@ -309,10 +309,10 @@ class Decomposer:
             )
             return validate_result(result, [e.status.value for e in req.task_table])
 
-        def attempt_warnings(calls: list[ModelCall]) -> dict[str, str]:
+        def attempt_warnings(calls: list[ModelCall]) -> dict[str, int | bool]:
             warnings = _images_capped_warning(dropped_images)
             if _thinking_after(calls) is False:
-                warnings["warn_thinking_forced_off"] = "true"
+                warnings["warn_thinking_forced_off"] = True
             return warnings
 
         result, calls = _attempt_loop(
@@ -543,7 +543,7 @@ class Judger:
                     update={
                         "error_kind": "ParseFailure",
                         "error": "本层不允许 interrupted",
-                        "payload": {**result.calls[-1].payload, "ok": "false"},
+                        "payload": {**result.calls[-1].payload, "ok": False},
                     }
                 )
                 raise AttemptFailed(call)
@@ -1088,15 +1088,15 @@ def _stamp_calls(
         if policy is not None and raw_timeout is not None:
             actual_timeout = float(raw_timeout)
             if actual_timeout < policy.request_timeout_s:
-                call.payload["warn_request_timeout_clamped"] = str(actual_timeout)
+                call.payload["warn_request_timeout_clamped"] = actual_timeout
         if policy is not None and policy.thinking_node is not None:
             call.payload["thinking_node"] = policy.thinking_node
-            call.payload["thinking_configured"] = str(policy.thinking).lower()
+            call.payload["thinking_configured"] = policy.thinking
             call.payload["thinking_effective"] = (
                 call.payload.get("thinking_override")
-                if call.payload.get("thinking_override") in ("true", "false")
+                if call.payload.get("thinking_override") is not None
                 and not call.payload.get("images")
-                else str(policy.thinking).lower()
+                else policy.thinking
             )
     assert all(all(call.payload[key] == value for key, value in stamp.items()) for call in calls)
 
@@ -1110,7 +1110,7 @@ def _attempt_loop(
     policy: CallPolicy,
     deadline: Deadline | None = None,
     rendered_prompt: RenderedPrompt | Callable[[], RenderedPrompt] | None = None,
-    attempt_warnings: Callable[[list[ModelCall]], dict[str, str]] | None = None,
+    attempt_warnings: Callable[[list[ModelCall]], dict[str, int | bool]] | None = None,
 ) -> tuple[_Result, list[ModelCall]]:
     """brain 各链路共用的重试循环：**成功带整条账返回 / 耗尽带整条账抛异常**。
 

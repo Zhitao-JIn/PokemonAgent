@@ -21,11 +21,18 @@ from pokemon_agent.direct.trace.content import (
     SenseFrameContent,
     TaskEndContent,
 )
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceEvent, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceEvent,
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendSenseFrameReq,
+)
 from pokemon_agent.world import (
     Facts,
-    Observation,
+    FrameObservation,
     RamReadout,
+    TaskScene,
 )
 from pokemon_agent.world.interface import (
     BagItem,
@@ -104,10 +111,10 @@ def test_a_sense_frame_with_a_ram_readout_round_trips(tmp_path) -> None:
     facts = Facts(overlay=Facts.Overlay.CHOICE, options=["FIGHT", "PKMN"], my_hp="20/20")
     trace = TraceTool.build(run_id="r1", trace_root=tmp_path)
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendSenseFrameReq(
             kind=TraceKind.SENSE_FRAME,
             meta={"source": "task.sense", "episode_id": "r1-ep1", "task_id": "t1", "step": 3},
-            obs=Observation(step=3, facts=facts),
+            obs=FrameObservation(step=3, facts=facts, scene=TaskScene.BATTLE),
             frame="data:image/png;base64,AAAA",
             ram=ram,
         )

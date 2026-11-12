@@ -17,7 +17,7 @@ def test_a_truncated_but_parseable_action_is_returned_with_a_warning() -> None:
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
     assert result.action.key == "up"
-    assert result.calls[0].payload["warn_output_truncated"] == "7"
+    assert result.calls[0].payload["warn_output_truncated"] == 7
 
 
 def test_a_truncated_invalid_action_is_a_parse_failure_with_a_warning() -> None:
@@ -27,7 +27,7 @@ def test_a_truncated_invalid_action_is_a_parse_failure_with_a_warning() -> None:
         brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
     assert caught.value.call.error_kind == "ParseFailure"
-    assert caught.value.call.payload["warn_output_truncated"] == "7"
+    assert caught.value.call.payload["warn_output_truncated"] == 7
 
 
 def test_vision_truncation_and_reasoning_content_are_kept_in_the_call() -> None:
@@ -46,13 +46,13 @@ def test_vision_truncation_and_reasoning_content_are_kept_in_the_call() -> None:
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS, images=[IMAGE])
 
     payload = result.calls[0].payload
-    assert payload["warn_output_truncated"] == "9"
-    assert payload["input_tokens"] == "21"
-    assert payload["output_tokens"] == "9"
-    assert payload["cached_tokens"] == "4"
-    assert payload["reasoning_tokens"] == "5"
+    assert payload["warn_output_truncated"] == 9
+    assert payload["input_tokens"] == 21
+    assert payload["output_tokens"] == 9
+    assert payload["cached_tokens"] == 4
+    assert payload["reasoning_tokens"] == 5
     assert payload["reasoning_content"] == "checked the screen"
-    assert payload["timeout_s"] == "12.0"
+    assert payload["timeout_s"] == 12.0
 
 
 def test_non_multimodal_image_input_is_counted_in_the_call_warning() -> None:
@@ -61,7 +61,7 @@ def test_non_multimodal_image_input_is_counted_in_the_call_warning() -> None:
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS, images=[IMAGE, IMAGE])
 
     assert result.calls[0].payload["images"] == []
-    assert result.calls[0].payload["warn_images_not_sent"] == "2"
+    assert result.calls[0].payload["warn_images_not_sent"] == 2
 
 
 def test_non_whitespace_text_outside_the_action_json_is_counted() -> None:
@@ -69,4 +69,4 @@ def test_non_whitespace_text_outside_the_action_json_is_counted() -> None:
 
     result = brain.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS)
 
-    assert result.calls[0].payload["warn_json_extra_ignored"] == "6"
+    assert result.calls[0].payload["warn_json_extra_ignored"] == 6

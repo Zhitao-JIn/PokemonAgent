@@ -56,11 +56,11 @@ def test_the_two_response_shapes_land_in_the_same_ledger_keys() -> None:
     text_payload = text.choose(prompt=PROMPT, keys=KEYS, scripts=SCRIPTS).calls[0].payload
 
     assert set(vision_payload) == set(text_payload)
-    assert vision_payload["input_tokens"] == "21"
-    assert vision_payload["output_tokens"] == "9"
-    assert vision_payload["cached_tokens"] == "4"
-    assert vision_payload["reasoning_tokens"] == "5"
-    assert text_payload["input_tokens"] == "11"
-    assert text_payload["output_tokens"] == "7"
-    assert text_payload["cached_tokens"] == "3"
-    assert text_payload["reasoning_tokens"] == "2"
+    assert vision_payload["input_tokens"] == 21
+    assert vision_payload["output_tokens"] == 9
+    assert vision_payload["cached_tokens"] == 4
+    assert vision_payload["reasoning_tokens"] == 5
+    assert text_payload["input_tokens"] == 11
+    assert text_payload["output_tokens"] == 7
+    assert text_payload["cached_tokens"] == 3
+    assert text_payload["reasoning_tokens"] == 2

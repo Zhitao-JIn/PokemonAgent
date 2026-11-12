@@ -23,9 +23,23 @@ from _harness_fixtures import node_io
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.direct.trace import render
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
     ModelCall,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendActCallReq,
+    FromHarnessToTraceToolAppendCallReq,
+    FromHarnessToTraceToolAppendChooseVerdictReq,
+    FromHarnessToTraceToolAppendJudgeCallReq,
+    FromHarnessToTraceToolAppendJudgeVerdictReq,
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
+    FromHarnessToTraceToolAppendRetrieveReq,
+    FromHarnessToTraceToolAppendRunStartReq,
+    FromHarnessToTraceToolAppendSenseFrameReq,
+    FromHarnessToTraceToolAppendWriteActReq,
+    FromHarnessToTraceToolAppendWriteEpisodeReq,
+    FromHarnessToTraceToolAppendWriteRunReq,
+    FromHarnessToTraceToolAppendWriteTaskReq,
 )
 from pokemon_agent.schemas.memory import (
     ActMemory,
@@ -33,13 +47,13 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
     TaskMemory,
 )
-from pokemon_agent.world import Observation
+from pokemon_agent.world import FrameObservation, TaskScene
 
 
 def _run_start(goals: list[str]) -> dict[str, object]:
     """run 边界：`run_goals` 是 run 的**初始目标表**（`list[Task]`）。"""
     return render.run_start(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRunStartReq(
             kind=TraceKind.RUN_START,
             meta={
                 "source": "run_entry.run_run",
@@ -58,11 +72,12 @@ def _run_start(goals: list[str]) -> dict[str, object]:
 def _observe(*, frame: str | None = None) -> dict[str, object]:
     """task 层 `sense` 取到的一帧（内存观测）。"""
     return render.sense_frame(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendSenseFrameReq(
             kind=TraceKind.SENSE_FRAME,
             meta={"source": "task.sense", "episode_id": "ep-1", "task_id": "t1", "step": 1},
-            obs=Observation(
+            obs=FrameObservation(
                 step=1,
+                scene=TaskScene.WALK,
                 facts={
                     "where": "1 号道路 (13,7)",
                     "facing": "up",
@@ -102,7 +117,7 @@ def test_judge_verdict_carries_no_depth() -> None:
     一局之内恒定（`episode_goals` 只在 `dispatch` 写一次），且跟层级无关。
     """
     content = render.judge_verdict(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendJudgeVerdictReq(
             kind=TraceKind.JUDGE_VERDICT,
             meta={"source": "judge", "episode_id": "ep-1", "task_id": "ep-1", "step": 1},
             judge_reason="没达成",
@@ -128,13 +143,11 @@ def test_judge_call_bill_keeps_only_the_reason() -> None:
     封套改造之后只在外面有一份）。
     """
     events = render.judge_call(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendJudgeCallReq(
             kind=TraceKind.JUDGE_CALL,
             meta={"source": "judge", "episode_id": "ep-1", "task_id": "ep-1", "step": 1},
             calls=[
-                ModelCall(
-                    payload={"ok": "false", "prompt": "…", "started_at": 0.0, "ended_at": 0.0}
-                )
+                ModelCall(payload={"ok": False, "prompt": "…", "started_at": 0.0, "ended_at": 0.0})
             ],
             why="没达成",
         )
@@ -152,7 +165,7 @@ def test_a_renderer_only_hands_back_type_kind_and_content() -> None:
     现在"哪本账"只由 `req.kind` 说一次，落到封套上不再有第二个来源。
     """
     rendered = render.memory_write(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendWriteActReq(
             kind=TraceKind.WRITE_ACT_MEMORY,
             meta={
                 "source": "store_step_episode_memory",
@@ -235,7 +248,7 @@ def _writes() -> dict[str, object]:
     )
     rendered = {
         "write_act_memory": render.memory_write(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWriteActReq(
                 kind=TraceKind.WRITE_ACT_MEMORY,
                 meta={
                     "source": "store_step_episode_memory",
@@ -247,7 +260,7 @@ def _writes() -> dict[str, object]:
             )
         ),
         "write_task_memory": render.task_memory_write(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWriteTaskReq(
                 kind=TraceKind.WRITE_TASK_MEMORY,
                 meta={"source": "task_done", "episode_id": EP, "task_id": EP, "step": 3},
                 memory=TaskMemory(
@@ -272,7 +285,7 @@ def _writes() -> dict[str, object]:
             )
         ),
         "write_run_memory": render.run_memory_write(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWriteRunReq(
                 kind=TraceKind.WRITE_RUN_MEMORY,
                 meta={
                     "source": "run.store_run_memory",
@@ -284,7 +297,7 @@ def _writes() -> dict[str, object]:
             )
         ),
         "write_episode_memory": render.episode_memory_write(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWriteEpisodeReq(
                 kind=TraceKind.WRITE_EPISODE_MEMORY,
                 meta={"source": "verify_and_summarize", "episode_id": EP, "task_id": EP, "step": 3},
                 memory=episode,
@@ -365,7 +378,7 @@ def test_a_run_error_does_not_fabricate_the_settlement() -> None:
     比缺字段更坏。两型共有字段的便利抵不过"报一个错的数"。
     """
     content = render.run_error(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendLifecycleErrorReq(
             kind=TraceKind.RUN_ERROR,
             meta={
                 "source": "run_entry.run_run",
@@ -383,7 +396,7 @@ def test_a_run_error_does_not_fabricate_the_settlement() -> None:
 def test_a_think_account_carries_only_the_key() -> None:
     """`choose_verdict` 只记 key；请求与原文保存在 `choose_call` 账里。"""
     content = render.choose_verdict(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendChooseVerdictReq(
             kind=TraceKind.CHOOSE_VERDICT,
             meta={"source": "think_action", "episode_id": EP, "task_id": EP, "step": 0},
             action=_action(),
@@ -399,10 +412,10 @@ def test_a_read_account_hands_the_manifest_through_as_a_list() -> None:
     它当年是拼成一行的字符串，于是判据侧得记住"哪条读口按什么数条数"（坐标里带
     空格、文件名不带）；清单压成字符串，代价就转嫁给每个读它的人。现在
     `content` 是 JSON，清单就交清单本身——命中条数就是它的长度，不必再单列一个
-    `count`（那个字段已废成墓碑，见 `FromHarnessToTraceToolAppendReq.count`）。
+    `count`（命中数直接由清单长度给出）。
     """
     content = render.retrieve_node(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_ACT_MEMORY,
             meta={
                 "source": "task.perceive",
@@ -427,7 +440,7 @@ def test_structured_content_is_an_object_not_a_json_string() -> None:
     assert isinstance(_observe()["facts"], dict)
 
     key = render.act_call(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendActCallReq(
             kind=TraceKind.ACT_CALL,
             meta={"source": "act", "episode_id": EP, "task_id": EP, "step": 0},
             action=_action(),
@@ -448,17 +461,17 @@ def test_a_summary_parse_failure_is_its_own_error_not_a_call_failure() -> None:
     别的失败（调不通）仍是 `call_failed`。"""
     meta = {"source": "summarize_task", "episode_id": "ep-1", "task_id": "t1", "step": 3}
     events = render.model_call(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.SUMMARIZE_TASK_CALL,
             meta=meta,
             calls=[
                 ModelCall(
-                    payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                    payload={"ok": False, "started_at": 0.0, "ended_at": 0.0},
                     error_kind="ParseFailure",
                     error="不是 JSON",
                 ),
                 ModelCall(
-                    payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                    payload={"ok": False, "started_at": 0.0, "ended_at": 0.0},
                     error_kind="ProviderRejected",
                     error="429",
                 ),
@@ -478,12 +491,12 @@ def test_a_summary_parse_failure_is_its_own_error_not_a_call_failure() -> None:
 def test_a_parse_failure_outside_the_summary_links_stays_a_call_failure() -> None:
     """解析失败只在两条蒸馏链上单列；决策链的解析失败仍记 `call_failed`。"""
     events = render.model_call(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.CHOOSE_CALL,
             meta={"source": "plan_task", "episode_id": "ep-1", "task_id": "t1", "step": 3},
             calls=[
                 ModelCall(
-                    payload={"ok": "false", "started_at": 0.0, "ended_at": 0.0},
+                    payload={"ok": False, "started_at": 0.0, "ended_at": 0.0},
                     error_kind="ParseFailure",
                     error="x",
                 )

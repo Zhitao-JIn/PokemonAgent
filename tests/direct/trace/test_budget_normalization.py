@@ -12,8 +12,10 @@ from pokemon_agent.direct.brain_tool import BrainTool
 from pokemon_agent.direct.trace import TraceTool, parse
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallReq,
 )
 
 
@@ -43,7 +45,7 @@ def test_scalar_budget_and_provider_identity_survive_real_assembly_and_disk(
         )
     )
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.PLAN_CALL,
             calls=response.calls,
             meta={"source": "plan_run", "episode_id": "r1", "task_id": "r1", "step": 1},

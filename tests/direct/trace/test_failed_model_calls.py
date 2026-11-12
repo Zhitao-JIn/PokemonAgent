@@ -3,7 +3,13 @@
 from pathlib import Path
 
 from pokemon_agent.direct.trace import TraceTool, parse
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, ModelCall, TraceKind
+from pokemon_agent.schemas.harness import (
+    ModelCall,
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendJudgeCallReq,
+)
 
 
 def test_rejected_judge_call_without_a_result_preserves_the_model_and_error_events(
@@ -12,7 +18,7 @@ def test_rejected_judge_call_without_a_result_preserves_the_model_and_error_even
     trace = TraceTool.build(run_id="probe", trace_root=tmp_path)
     call = ModelCall(
         payload={
-            "ok": "false",
+            "ok": False,
             "prompt": "judge this",
             "raw": "",
             "started_at": 0.0,
@@ -23,7 +29,7 @@ def test_rejected_judge_call_without_a_result_preserves_the_model_and_error_even
     )
 
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendJudgeCallReq(
             kind=TraceKind.JUDGE_CALL,
             calls=[call],
             meta={"source": "judge", "episode_id": "ep", "task_id": "task", "step": 1},

@@ -45,7 +45,7 @@ def validate_result(
         call = result.calls[-1]
         failed = call.model_copy(
             update={
-                "payload": {**call.payload, "ok": "false"},
+                "payload": {**call.payload, "ok": False},
                 "error_kind": "ParseFailure",
                 "error": str(exc),
             }

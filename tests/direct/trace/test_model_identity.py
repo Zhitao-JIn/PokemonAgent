@@ -14,8 +14,10 @@ from pokemon_agent.direct.trace.content import ModelCallContent
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallReq,
 )
 from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
 
@@ -63,7 +65,7 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
     else:
         calls = chooser.choose(request).calls
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.CHOOSE_CALL,
             calls=calls,
             meta={"source": "plan_task", "episode_id": "e1", "task_id": "t1", "step": 1},

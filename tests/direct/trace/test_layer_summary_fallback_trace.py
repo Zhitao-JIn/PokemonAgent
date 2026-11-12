@@ -7,14 +7,20 @@ from pokemon_agent.direct.trace.content import (
     EpisodeSummaryFallbackContent,
     RunSummaryFallbackContent,
 )
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendEpisodeFallbackReq,
+    FromHarnessToTraceToolAppendRunFallbackReq,
+)
 
 
 def test_episode_and_run_summary_fallback_events_parse_strictly(tmp_path: Path) -> None:
     trace = TraceTool.build(run_id="run-1", trace_root=tmp_path)
     common = {"source": "fallback_test", "episode_id": "episode-1", "task_id": "", "step": 1}
     requests = [
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendEpisodeFallbackReq(
             kind=TraceKind.EPISODE_SUMMARY_FALLBACK,
             meta=common,
             fallback_episode_id="episode-1",
@@ -23,7 +29,7 @@ def test_episode_and_run_summary_fallback_events_parse_strictly(tmp_path: Path) 
             fallback_cause="summary_retries_exhausted",
             fallback_write_result="success",
         ),
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRunFallbackReq(
             kind=TraceKind.RUN_SUMMARY_FALLBACK,
             meta={**common, "episode_id": "run-1", "task_id": "run-1"},
             fallback_run_id="run-1",
@@ -32,7 +38,7 @@ def test_episode_and_run_summary_fallback_events_parse_strictly(tmp_path: Path) 
             fallback_cause="no_material",
             fallback_write_result="existing",
         ),
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendEpisodeFallbackReq(
             kind=TraceKind.EPISODE_SUMMARY_FALLBACK,
             meta={**common, "source": "episode_error"},
             fallback_episode_id="episode-1",

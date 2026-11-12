@@ -29,8 +29,11 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeTaskResp,
     FromHarnessToMemoryToolMemorizedRecord,
     FromHarnessToMemoryToolMemorizeResp,
-    FromHarnessToTraceToolAppendReq,
     ModelCall,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendEpisodeEndReq,
+    FromHarnessToTraceToolAppendTaskEndReq,
 )
 from pokemon_agent.schemas.harness.domain import (
     EpisodeOutput,
@@ -166,7 +169,7 @@ class _TaskSummarizer:
         return FromHarnessToBrainToolSummarizeTaskResp(
             summary=_summary(),
             memory=self._memory,
-            calls=[ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0})],
+            calls=[ModelCall(payload={"ok": True, "started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -178,7 +181,7 @@ class _Summarizer:
         return FromHarnessToBrainToolSummarizeResp(
             summary=_summary(),
             episode_memory=self._memory,
-            calls=[ModelCall(payload={"ok": "true", "started_at": 0.0, "ended_at": 0.0})],
+            calls=[ModelCall(payload={"ok": True, "started_at": 0.0, "ended_at": 0.0})],
         )
 
 
@@ -280,7 +283,7 @@ def test_close_episode_carries_the_memory_into_the_settlement(tmp_path: Path) ->
 
 def _task_end(outcome: TaskOutput):
     return render.task_end(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendTaskEndReq(
             kind=TraceKind.TASK_END,
             meta={"source": "close_task", "episode_id": "e1", "task_id": "t1", "step": 2},
             outcome_task=outcome,
@@ -290,7 +293,7 @@ def _task_end(outcome: TaskOutput):
 
 def _episode_end(outcome: EpisodeOutput):
     return render.episode_end(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendEpisodeEndReq(
             kind=TraceKind.EPISODE_END,
             meta={"source": "close_episode", "episode_id": "e1", "task_id": "", "step": 2},
             outcome_episode=outcome,

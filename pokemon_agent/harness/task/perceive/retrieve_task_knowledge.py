@@ -20,8 +20,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
 )
 
 from ..task_runtime import TaskRuntime
@@ -53,7 +55,7 @@ def retrieve_task_knowledge(state: TaskState, runtime: Runtime[TaskRuntime]) -> 
     hits = [item for item in resp.items if item.kind == "knowledge"]
     t1 = time.time()
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_KNOWLEDGE,
             meta={
                 "source": "retrieve_task_knowledge",

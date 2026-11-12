@@ -171,7 +171,7 @@ def test_missing_required_fields_fail_as_parse_failure(missing_key: str) -> None
         brain.summarize(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 @pytest.mark.parametrize("score", [1.5, -0.1])
@@ -182,7 +182,7 @@ def test_a_quality_score_outside_zero_to_one_fails_as_parse_failure(score: float
         brain.summarize(prompt=PROMPT)
 
     assert excinfo.value.call.error_kind == "ParseFailure"
-    assert excinfo.value.call.payload["ok"] == "false"
+    assert excinfo.value.call.payload["ok"] is False
 
 
 @pytest.mark.parametrize("reply", ["nope", "[1]"])
@@ -197,7 +197,7 @@ def test_non_json_or_non_object_output_fails_as_parse_failure_and_keeps_the_raw_
     assert excinfo.value.call.error_kind == "ParseFailure"
     assert excinfo.value.source == "summarize_episode"
     assert excinfo.value.call.payload["raw"] == reply
-    assert excinfo.value.call.payload["input_tokens"] == "11"
+    assert excinfo.value.call.payload["input_tokens"] == 11
 
 
 def test_summarize_uses_the_verify_provider() -> None:
@@ -240,7 +240,7 @@ def test_a_successful_attempt_returns_exactly_one_ledger_entry() -> None:
     call = result.calls[0]
     assert len(result.calls) == 1
     assert set(call.payload) == LEDGER_KEYS
-    assert call.payload["ok"] == "true"
+    assert call.payload["ok"] is True
     assert call.payload["raw"] == summary_json()
     assert call.payload["prompt"] == PROMPT
 

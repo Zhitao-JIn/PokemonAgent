@@ -71,8 +71,10 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallResp,
     FromHarnessToMemoryToolRunExistsReq,
     FromHarnessToMemoryToolRunExistsResp,
-    FromHarnessToTraceToolAppendReq,
     TraceEvent,
+)
+from pokemon_agent.schemas.harness.communication import (
+    TraceAppendReq,
 )
 
 
@@ -303,12 +305,12 @@ class TraceToolPort(Protocol):
 
     **签名只用信封与契约层类型，不用任何模块的领域类型**：这是本文件所有
     端口共守的边界（见模块 docstring 与 `docs/spec/tools/SPEC.md`）。
-    调用账在签名里就是 `FromHarnessToTraceToolAppendReq`（`calls` 字段交
+    调用账在签名里是类型化 trace 请求（`calls` 字段交
     `list[ModelCall]`，裸类型只作为它出现在签名里）；返回的事件是
     `TraceEvent`（契约层），而不是 trace 自己的 `Event`。
     """
 
-    def append(self, req: FromHarnessToTraceToolAppendReq) -> None:
+    def append(self, req: TraceAppendReq) -> None:
         """记一笔账（一笔 req 可能展开成多条事件）。
 
         前置条件：`req.meta` 带 `source`/`episode_id`/`step` 三件（签名信息由

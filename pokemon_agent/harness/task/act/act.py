@@ -15,8 +15,15 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendActCallReq,
+    FromHarnessToTraceToolAppendWarningReq,
+    TraceMeta,
+)
+from pokemon_agent.schemas.harness.communication.script import (
+    ScriptToolReport,
 )
 from pokemon_agent.schemas.memory import ActMemory
 
@@ -44,20 +51,23 @@ def act(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
 
     # 步骤 2：记 act_call（key/script 两形），决策数 +1。
     # 账面步号 = 圈号（state.step 尚未自增，+1 即本圈帧号，0928 定稿）。
-    meta = {
+    meta: TraceMeta = {
         "source": "act",
         "episode_id": state.episode_id,
         "task_id": state.task_id,
         "step": state.step + 1,
     }
     if state.action.script is not None:
-        return _script_result(state, deps, resp.report or {}, meta)
+        assert resp.report is not None, "script execution must return a report"
+        return _script_result(state, deps, resp.report, meta)
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(kind=TraceKind.ACT_CALL, meta=meta, action=state.action)
+        FromHarnessToTraceToolAppendActCallReq(
+            kind=TraceKind.ACT_CALL, meta=meta, action=state.action
+        )
     )
     if resp.settled is False:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWarningReq(
                 kind=TraceKind.WARNING,
                 meta=meta,
                 warning_code="key_unsettled",
@@ -76,26 +86,27 @@ __all__ = ["act"]
 
 
 def _script_result(
-    state: TaskState, deps: TaskRuntime, report: dict[str, Any], meta: dict[str, str | int]
+    state: TaskState, deps: TaskRuntime, report: ScriptToolReport, meta: TraceMeta
 ) -> dict[str, Any]:
     """记完整报告与未稳定观测 warning，再将可见投影交给后续决策与记忆。"""
     assert state.action is not None
-    structured = report.get("structuredContent") or {}
-    data = structured.get("data", {}) if isinstance(structured, dict) else {}
+    structured = report.get("structuredContent")
+    data = structured["data"] if structured is not None else None
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendActCallReq(
             kind=TraceKind.ACT_CALL, meta=meta, action=state.action, report=report
         )
     )
     observations = [
-        ActMemory.Observation.StepObs.model_validate(item) for item in data.get("observations", [])
+        ActMemory.Observation.StepObs.model_validate(item)
+        for item in (data.get("observations", []) if data is not None else [])
     ]
     unsettled_steps = [
         str(observation.step) for observation in observations if not observation.settled
     ]
     if unsettled_steps:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendWarningReq(
                 kind=TraceKind.WARNING,
                 meta=meta,
                 warning_code="observation_unsettled",

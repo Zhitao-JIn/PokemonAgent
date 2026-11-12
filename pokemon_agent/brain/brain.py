@@ -122,14 +122,6 @@ def _load_json(text: str) -> tuple[object, int]:
     return value, extra_characters
 
 
-def _override(thinking: bool | None) -> str:
-    """思考开关覆盖的记账写法。
-
-    `None`（沿用 provider）→ `"none"`；布尔 → 小写 `"true"` / `"false"`。
-    """
-    return "none" if thinking is None else str(thinking).lower()
-
-
 def _json_extra_characters(text: str) -> int:
     try:
         _, extra_characters = _load_json(text)
@@ -180,22 +172,22 @@ def _answer_payload(
     *,
     extra_json_characters: int = 0,
     images_not_sent: int = 0,
-) -> dict[str, str]:
+) -> dict[str, str | int | float]:
     payload = {
-        "input_tokens": str(answer.input_tokens),
-        "output_tokens": str(answer.output_tokens),
-        "cached_tokens": str(answer.cached_tokens),
-        "reasoning_tokens": str(answer.reasoning_tokens),
-        "timeout_s": str(answer.timeout_s),
+        "input_tokens": answer.input_tokens,
+        "output_tokens": answer.output_tokens,
+        "cached_tokens": answer.cached_tokens,
+        "reasoning_tokens": answer.reasoning_tokens,
+        "timeout_s": answer.timeout_s,
     }
     if answer.reasoning_content:
         payload["reasoning_content"] = answer.reasoning_content
     if answer.truncated:
-        payload["warn_output_truncated"] = str(answer.output_tokens)
+        payload["warn_output_truncated"] = answer.output_tokens
     if extra_json_characters:
-        payload["warn_json_extra_ignored"] = str(extra_json_characters)
+        payload["warn_json_extra_ignored"] = extra_json_characters
     if images_not_sent:
-        payload["warn_images_not_sent"] = str(images_not_sent)
+        payload["warn_images_not_sent"] = images_not_sent
     return payload
 
 
@@ -305,7 +297,7 @@ class Brain:
             call = ModelCall(
                 payload={
                     **self._identity(self._decide),
-                    "ok": "false",
+                    "ok": False,
                     "prompt": prompt,
                     "images": sent_images,
                     "started_at": t0,
@@ -342,7 +334,7 @@ class Brain:
                     extra_json_characters=extra_json_characters,
                     images_not_sent=len(images) if images and not with_vision else 0,
                 ),
-                "ok": str(parsed is not None).lower(),
+                "ok": parsed is not None,
                 "raw": answer.text,
                 "prompt": prompt,
                 # 发给什么存什么：模型真收到图的账里才有图（转发表退化成
@@ -411,10 +403,10 @@ class Brain:
             call = ModelCall(
                 payload={
                     **self._identity(self._plan_llm),
-                    "ok": "false",
+                    "ok": False,
                     "prompt": prompt,
                     "images": sent_images,
-                    "thinking_override": _override(thinking),
+                    "thinking_override": thinking,
                     "started_at": t0,
                     "ended_at": time.time(),
                 },
@@ -443,8 +435,8 @@ class Brain:
                     extra_json_characters=extra_json_characters,
                     images_not_sent=len(images) if images and not with_vision else 0,
                 ),
-                "thinking_override": _override(thinking),
-                "ok": str(parsed is not None).lower(),
+                "thinking_override": thinking,
+                "ok": parsed is not None,
                 **({"normalizations": normalizations} if normalizations else {}),
                 "raw": answer.text,
                 "prompt": prompt,
@@ -497,10 +489,10 @@ class Brain:
             call = ModelCall(
                 payload={
                     **self._identity(self._plan_llm),
-                    "ok": "false",
+                    "ok": False,
                     "prompt": prompt,
                     "images": sent_images,
-                    "thinking_override": _override(thinking),
+                    "thinking_override": thinking,
                     "started_at": t0,
                     "ended_at": time.time(),
                 },
@@ -527,8 +519,8 @@ class Brain:
                     extra_json_characters=extra_json_characters,
                     images_not_sent=len(images) if images and not with_vision else 0,
                 ),
-                "thinking_override": _override(thinking),
-                "ok": str(parsed is not None).lower(),
+                "thinking_override": thinking,
+                "ok": parsed is not None,
                 **({"normalizations": normalizations} if normalizations else {}),
                 "raw": answer.text,
                 "prompt": prompt,
@@ -597,7 +589,7 @@ class Brain:
             call = ModelCall(
                 payload={
                     **self._identity(self._judge_llm),
-                    "ok": "false",
+                    "ok": False,
                     "prompt": prompt,
                     "images": list(images),
                     "started_at": t0,
@@ -616,7 +608,7 @@ class Brain:
                 **self._identity(self._judge_llm),
                 **_answer_payload(answer, extra_json_characters=extra_json_characters),
                 "raw": answer.text,
-                "ok": str(not kind).lower(),
+                "ok": not kind,
                 "prompt": prompt,
                 # 带没带图、带了哪几张，直接看 `images`——发给什么存什么，
                 # "这次判错是没带图还是带了图也判错"从此可分。
@@ -731,7 +723,7 @@ class Brain:
             call = ModelCall(
                 payload={
                     **self._identity(self._summary_llm),
-                    "ok": "false",
+                    "ok": False,
                     "prompt": prompt,
                     "images": list(images),
                     "started_at": t0,
@@ -760,7 +752,7 @@ class Brain:
                 **_answer_payload(answer, extra_json_characters=extra_json_characters),
                 **({"warn_summary_extra_fields": ",".join(extra_fields)} if extra_fields else {}),
                 "raw": answer.text,
-                "ok": str(summary is not None).lower(),
+                "ok": summary is not None,
                 "prompt": prompt,
                 "images": list(images),
                 "started_at": t0,
@@ -904,7 +896,7 @@ class Brain:
             call = ModelCall(
                 payload={
                     **self._identity(self._retrieve_llm),
-                    "ok": "false",
+                    "ok": False,
                     "prompt": prompt,
                     "started_at": started_at,
                     "ended_at": time.time(),
@@ -944,7 +936,7 @@ class Brain:
             payload={
                 **self._identity(self._retrieve_llm),
                 **_answer_payload(answer, extra_json_characters=extra_json_characters),
-                "ok": str(choice is not None).lower(),
+                "ok": choice is not None,
                 "raw": raw,
                 "prompt": prompt,
                 "started_at": started_at,

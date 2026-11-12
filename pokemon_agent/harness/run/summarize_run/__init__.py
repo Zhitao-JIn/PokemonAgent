@@ -7,8 +7,11 @@ from langgraph.runtime import Runtime
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeRunReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendCallReq,
 )
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
@@ -78,12 +81,12 @@ def _record_exhaustion(
     """保留此前调用账，并为耗尽写一条错误账。"""
     if exc.calls:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallReq(
                 kind=TraceKind.SUMMARIZE_RUN_CALL, meta=meta, calls=list(exc.calls)
             )
         )
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallExhaustedReq(
             kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_run"
         )
     )
@@ -106,7 +109,7 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
     has_material = any(memory.summary.strip() or memory.markdown.strip() for memory in memories)
     if not has_material:
         deps.trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendCallExhaustedReq(
                 kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_run"
             )
         )
@@ -124,7 +127,7 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
         write_fallback_run_memory(deps, state, cause=cause, original_error=exc)
         raise
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendCallReq(
             kind=TraceKind.SUMMARIZE_RUN_CALL, meta=meta, calls=result.calls
         )
     )

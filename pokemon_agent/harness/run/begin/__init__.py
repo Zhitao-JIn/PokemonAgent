@@ -14,7 +14,12 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRunStartReq,
+)
 from pokemon_agent.schemas.harness.domain import EntryStatus
 
 from ..run_state import RunState
@@ -29,7 +34,7 @@ def begin(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
 
     # 步骤 2：开局账（run 级账：meta 的 episode_id / task_id 位放 run_id）。
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRunStartReq(
             kind=TraceKind.RUN_START,
             meta={
                 "source": "run.begin",

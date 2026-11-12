@@ -13,8 +13,12 @@ from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendCallExhaustedReq,
+    FromHarnessToTraceToolAppendJudgeCallReq,
+    FromHarnessToTraceToolAppendJudgeVerdictReq,
 )
 from pokemon_agent.schemas.harness.domain import Termination
 
@@ -48,16 +52,18 @@ def ask_judger(
         verdict = judger.judge(req)
     except MaxRetriesExceeded as exc:
         trace.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendJudgeCallReq(
                 kind=TraceKind.JUDGE_CALL, meta=meta, calls=list(exc.calls)
             )
         )
         trace.append(
-            FromHarnessToTraceToolAppendReq(kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="judge")
+            FromHarnessToTraceToolAppendCallExhaustedReq(
+                kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="judge"
+            )
         )
         raise
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendJudgeCallReq(
             kind=TraceKind.JUDGE_CALL, meta=meta, calls=verdict.calls, why=verdict.why
         )
     )
@@ -112,7 +118,7 @@ def record_verdict(
     那次调用的请求与原文在同一步的 `judge_call` 账里，这里不再复制（2026-09-27）。
     """
     trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendJudgeVerdictReq(
             kind=TraceKind.JUDGE_VERDICT,
             meta={"source": source, "episode_id": episode_id, "task_id": task_id, "step": step},
             termination=termination,

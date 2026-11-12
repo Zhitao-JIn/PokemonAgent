@@ -10,7 +10,12 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendEpisodeEndReq,
+)
 from pokemon_agent.schemas.harness.domain import EpisodeOutput
 
 from ..episode_runtime import EpisodeRuntime
@@ -32,7 +37,7 @@ def close_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
         memory=state.memory,
     )
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendEpisodeEndReq(
             kind=TraceKind.EPISODE_END,
             meta={
                 "source": "close_episode",

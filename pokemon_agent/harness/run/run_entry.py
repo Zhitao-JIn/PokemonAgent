@@ -35,8 +35,10 @@ from pokemon_agent.brain import Goal
 from pokemon_agent.errors import RunIdConflict
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRunExistsReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendLifecycleErrorReq,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, RunResult, Termination
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID
@@ -180,7 +182,7 @@ def record_run_error(deps: RunRuntime, run_id: str, exc: Exception, *, source: s
     source：接住异常的位置（通常是 `"run_entry.run_run"`）。
     """
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendLifecycleErrorReq(
             kind=TraceKind.RUN_ERROR,
             meta={"source": source, "episode_id": run_id, "task_id": run_id, "step": 0},
             error=exc_snapshot(exc),

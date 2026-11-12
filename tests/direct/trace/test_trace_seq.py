@@ -7,7 +7,12 @@ import pytest
 from _fake_langfuse import FakeLangfuseClient
 
 from pokemon_agent.direct.trace import TraceTool
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
+)
 from pokemon_agent.trace import LangfuseTrace, LocalTrace
 
 
@@ -27,7 +32,7 @@ def test_two_trace_tools_break_equal_end_times_by_process_append_order(
 
     for step, tool in enumerate((first, second, first, second)):
         tool.append(
-            FromHarnessToTraceToolAppendReq(
+            FromHarnessToTraceToolAppendRetrieveReq(
                 kind=TraceKind.READ_ACT_MEMORY,
                 meta={"source": "test", "episode_id": "episode", "task_id": "task", "step": step},
                 query="episode_id=episode",

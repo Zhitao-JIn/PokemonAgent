@@ -108,7 +108,7 @@ def test_script_call_carries_observations_and_outcome_into_memory() -> None:
         "scene": "dialog",
         "overlay": "dialog",
         "dialog_text": "第二行",
-        "ram": {"in_battle": False, "money": 3000, "bag": [], "party": []},
+        "ram": {"in_battle": False, "evaluation": None, "money": 3000, "bag": [], "party": []},
     }
     state = _state(
         Action(script=ScriptCall(name="advance_dialog", args={"max_presses": 10})),

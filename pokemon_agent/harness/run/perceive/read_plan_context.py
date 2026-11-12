@@ -23,8 +23,10 @@ from pokemon_agent.harness.memory_reads import (
     read_working_set,
 )
 from pokemon_agent.schemas.harness import (
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
 )
 from pokemon_agent.schemas.memory import EpisodeMemory
 
@@ -107,7 +109,7 @@ def _record_read(
 ) -> None:
     """两本读账共用本格 meta，分别保留各自的查询、refs 与计时。"""
     runtime.context.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=kind,
             meta={
                 "source": "run.perceive",

@@ -26,7 +26,12 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.memory_reads import read_child_memory
 from pokemon_agent.harness.working_set import merge_memory
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendRetrieveReq,
+)
 from pokemon_agent.schemas.harness.domain import TaskOutput, Termination
 from pokemon_agent.schemas.memory import TaskMemory
 
@@ -72,7 +77,7 @@ def absorb_task(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dic
             }
         )
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.ABSORB_WORKING_SET,
             meta={
                 "source": "absorb_task",

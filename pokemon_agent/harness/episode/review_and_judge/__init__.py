@@ -23,8 +23,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
-    FromHarnessToTraceToolAppendReq,
     TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendSettleTaskReq,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, TaskOutput, Termination
 from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
@@ -171,7 +173,7 @@ def _settle(deps: EpisodeRuntime, state: EpisodeRunState, outcome: TaskOutput) -
 
     # 步骤 3：记盖章账。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendSettleTaskReq(
             kind=TraceKind.SETTLE_TASK,
             meta={
                 "source": _SOURCE,

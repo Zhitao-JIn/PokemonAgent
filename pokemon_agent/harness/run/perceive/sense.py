@@ -22,7 +22,12 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.schemas.harness import FromHarnessToTraceToolAppendReq, TraceKind
+from pokemon_agent.schemas.harness import (
+    TraceKind,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToTraceToolAppendSenseFrameReq,
+)
 
 from ...sensing import perceive_task
 from ..run_state import RunState
@@ -41,7 +46,7 @@ def sense(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
 
     # 步骤 2：记观察账（账面步号 = 圈号；run 级账的 episode_id / task_id 位都放 run_id）。
     deps.trace.append(
-        FromHarnessToTraceToolAppendReq(
+        FromHarnessToTraceToolAppendSenseFrameReq(
             kind=TraceKind.SENSE_FRAME,
             meta={
                 "source": _SOURCE,
