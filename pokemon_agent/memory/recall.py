@@ -105,6 +105,16 @@ class MemoryCapability:
         }
         self._step_max: dict[str, int] = {}
 
+    def run_exists(self, run_id: str) -> bool:
+        """Return whether any persisted run-owned memory kind has this run id."""
+        assert run_id, "run_exists() needs a non-empty run_id"
+        for kind in ("act", "task", "episode", "run"):
+            store = self._store(kind)
+            store.refresh_changed()
+            if store.filter({"run_id": run_id}):
+                return True
+        return False
+
     def index(self, scope: dict[str, str]) -> list[dict[str, Any]]:
         """Return direct children selected by one hierarchy key.
 

@@ -2,7 +2,7 @@
 
 **钉住的事**（MCP 化定案 2026-09-29）：
 
-1. 默认注册表暴露 `recall`、`memorize`、`index`、`expand`；
+1. 默认注册表暴露 `recall`、`memorize`、`index`、`run_exists`、`expand`；
 2. `memorize` 按 kind 判别落五族（act / task / episode / run / knowledge），
    knowledge 判重（同 topic + 正文逐字）跳过；
 3. `recall` 分族规则：`conditions.episode_id` 圈本局（act step 升序 + task）、
@@ -24,7 +24,13 @@ from typing import Any
 from mcp.shared.memory import create_connected_server_and_client_session
 
 from pokemon_agent.mcp_servers import memory_server
+from pokemon_agent.mcpclient.memory_local import MemoryTool
+from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.memory.recall import MemoryCapability
+from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolMemorizeReq,
+    FromHarnessToMemoryToolRunExistsReq,
+)
 from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
@@ -33,6 +39,7 @@ from pokemon_agent.schemas.memory import (
     TaskMemory,
 )
 from tests._doubles.knowledge import seed_knowledge
+from tests._doubles.memory_server import InMemoryClient
 
 
 class _FakeEmbedder:
@@ -153,15 +160,44 @@ async def _call(session: Any, name: str, arguments: dict[str, Any]) -> dict[str,
 # ---- 测试 ----
 
 
-def test_registry_exposes_exactly_four_memory_tools(tmp_path):
-    """默认注册表暴露回忆、写入、目录与展开四项能力。"""
+def test_registry_exposes_exactly_five_memory_tools(tmp_path):
+    """默认注册表暴露回忆、写入、目录、存在性探针与展开五项能力。"""
     _build_capability(tmp_path)
 
     async def flow(session: Any) -> list[str]:
         tools = await session.list_tools()
         return sorted(t.name for t in tools.tools)
 
-    assert asyncio.run(_with_server(flow)) == ["expand", "index", "memorize", "recall"]
+    assert asyncio.run(_with_server(flow)) == [
+        "expand",
+        "index",
+        "memorize",
+        "recall",
+        "run_exists",
+    ]
+
+
+def test_run_exists_round_trips_through_memory_tool_and_mcp(tmp_path):
+    """MCP 传输在写入前返回 false，写入 run 记录后返回 true。"""
+    capability = _build_capability(tmp_path)
+    client = InMemoryClient("in-memory", request_timeout=300.0)
+
+    try:
+        client.start()
+        tool = MemoryTool(MemoryMcpTool(client))
+        before = tool.run_exists(FromHarnessToMemoryToolRunExistsReq(run_id=RUN))
+        tool.memorize(
+            FromHarnessToMemoryToolMemorizeReq(records=[{"kind": "act", "payload": _act_payload()}])
+        )
+        after = tool.run_exists(FromHarnessToMemoryToolRunExistsReq(run_id=RUN))
+        alias = tool.run_exists(FromHarnessToMemoryToolRunExistsReq(run_id="alias"))
+
+        assert before.exists is False
+        assert after.exists is True
+        assert alias.exists is False
+        assert capability.run_exists(RUN) is True
+    finally:
+        client.stop()
 
 
 def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):

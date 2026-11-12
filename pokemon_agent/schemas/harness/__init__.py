@@ -70,6 +70,8 @@ __all__ = [
     "FromHarnessToMemoryToolMemorizeResp",
     "FromHarnessToMemoryToolIndexReq",
     "FromHarnessToMemoryToolIndexResp",
+    "FromHarnessToMemoryToolRunExistsReq",
+    "FromHarnessToMemoryToolRunExistsResp",
     "FromHarnessToMemoryToolExpandReq",
     "FromHarnessToMemoryToolExpandResp",
     "FromHarnessToMemoryToolMemorizedRecord",
@@ -154,6 +156,12 @@ from .communication.FromHarnessToMemoryToolRecallReq import (
 from .communication.FromHarnessToMemoryToolRecallResp import (
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallResp,
+)
+from .communication.FromHarnessToMemoryToolRunExistsReq import (
+    FromHarnessToMemoryToolRunExistsReq,
+)
+from .communication.FromHarnessToMemoryToolRunExistsResp import (
+    FromHarnessToMemoryToolRunExistsResp,
 )
 from .communication.FromHarnessToReviewerAskMsg import FromHarnessToReviewerAskMsg
 from .communication.FromHarnessToReviewerAuditReq import FromHarnessToReviewerAuditReq

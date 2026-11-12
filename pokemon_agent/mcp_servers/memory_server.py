@@ -1,4 +1,4 @@
-"""memory server：MCP 注册表暴露 `recall`、`memorize`、`index`、`expand` 四个工具。
+"""memory server：MCP 注册表暴露 `recall`、`memorize`、`index`、`run_exists`、`expand` 五个工具。
 
 tool 函数体是薄壳：信封组装（`common.envelope`）+ 委托 `memory.recall.MemoryCapability`
 （分族分流、融合排序、kind 判别落族的**唯一实现**，进程内模式与 server 模式共用）。
@@ -112,6 +112,16 @@ def index(scope: dict[str, str]) -> dict[str, Any]:
     except AssertionError as exc:
         return fail("rejected", str(exc))
     return envelope(data={"rows": rows})
+
+
+@mcp.tool()
+def run_exists(run_id: str) -> dict[str, Any]:
+    """Check whether any run-owned memory record has this run id."""
+    try:
+        exists = _call(lambda cap: cap.run_exists(run_id))
+    except AssertionError as exc:
+        return fail("rejected", str(exc))
+    return envelope(data={"exists": exists})
 
 
 @mcp.tool()

@@ -32,7 +32,9 @@ from typing import Any
 from langgraph.graph.state import CompiledStateGraph
 
 from pokemon_agent.brain import Goal
+from pokemon_agent.errors import RunIdConflict
 from pokemon_agent.schemas.harness import (
+    FromHarnessToMemoryToolRunExistsReq,
     FromHarnessToTraceToolAppendReq,
     TraceKind,
 )
@@ -128,7 +130,8 @@ def run_run(
     只有 `loop.eval_freeze_episode_plan` 打开时 episode 层才会用它。缺省 None = 每条都自己拆。
 
     后置条件：正常路径 trace 里恰好多一条 RUN_START（`begin`）和一条 RUN_END（`run_done`）；
-    异常路径补一条 RUN_ERROR 后原样抛出，不吞。
+    异常路径补一条 RUN_ERROR 后原样抛出，不吞。同名 run 已存在时抛出 `RunIdConflict`，
+    且不写记忆、不写 trace。
     """
     assert run_id, "run_run() got an empty run_id"
     assert goals or run_goal is not None, (
@@ -137,6 +140,8 @@ def run_run(
     assert not (deps.config.loop.eval_freeze_run_plan and not goals), (
         "run_run() needs an initial goal table while loop.eval_freeze_run_plan is on"
     )
+    if deps.memory.run_exists(FromHarnessToMemoryToolRunExistsReq(run_id=run_id)).exists:
+        raise RunIdConflict(run_id)
 
     goal = run_goal or default_run_goal(goals)
 

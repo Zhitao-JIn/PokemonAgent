@@ -28,6 +28,8 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
+    FromHarnessToMemoryToolRunExistsReq,
+    FromHarnessToMemoryToolRunExistsResp,
 )
 from pokemon_agent.schemas.memory import (
     ActMemory,
@@ -56,6 +58,11 @@ Policy = Callable[[int], bool]
 
 class MemoryToolPortDouble:
     """Default no-record implementations for narrow harness memory doubles."""
+
+    def run_exists(
+        self, _req: FromHarnessToMemoryToolRunExistsReq
+    ) -> FromHarnessToMemoryToolRunExistsResp:
+        return FromHarnessToMemoryToolRunExistsResp(exists=False)
 
     def index(self, _req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
         return FromHarnessToMemoryToolIndexResp(rows=[])
