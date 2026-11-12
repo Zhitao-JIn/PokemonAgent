@@ -1,4 +1,4 @@
-"""Progressive retrieval configuration inherits plan defaults and validates policy."""
+"""Retrieve and plan use independent required links; loop policy stays validated."""
 
 import pytest
 from pydantic import ValidationError
@@ -14,10 +14,11 @@ def _link(model: str, *, thinking: bool = False) -> dict[str, object]:
         "max_tokens": 1234,
         "timeout_s": 17,
         "thinking": thinking,
+        "cache_marker": None,
     }
 
 
-def test_missing_retrieve_model_inherits_the_complete_plan_link() -> None:
+def test_retrieve_link_is_configured_independently_of_plan() -> None:
     plan = _link("plan-model", thinking=True)
     models = ModelsConfig.model_validate(
         {
@@ -25,11 +26,13 @@ def test_missing_retrieve_model_inherits_the_complete_plan_link() -> None:
             "judge": _link("judge-model"),
             "summary": _link("summary-model"),
             "plan": plan,
+            "retrieve": _link("retrieve-model"),
             "json_mode": True,
         }
     )
 
-    assert models.retrieve.model_dump() == models.plan.model_dump()
+    assert models.retrieve.model == "retrieve-model"
+    assert models.plan.model == "plan-model"
 
 
 def test_loop_requires_per_layer_expansion_limits_and_rejects_the_old_string() -> None:

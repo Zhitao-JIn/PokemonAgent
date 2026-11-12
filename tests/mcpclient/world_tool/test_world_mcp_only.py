@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from pokemon_agent.mcpclient.client import McpTransportError
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
+from pokemon_agent.settings import ConfigValidationError
 
 
 def test_world_build_requires_a_server_url() -> None:
@@ -40,7 +40,7 @@ def test_build_real_without_world_url_fails_at_assembly(
     monkeypatch.setattr(assembly, "assert_mcp_server_ready", unexpected_probe)
     monkeypatch.setattr(assembly.MemoryTool, "build", unexpected_memory)
 
-    with pytest.raises(McpTransportError, match="services.world_server_url"):
+    with pytest.raises(ConfigValidationError, match="world_server_url"):
         assembly.build_real(overlay)
 
     assert calls == []

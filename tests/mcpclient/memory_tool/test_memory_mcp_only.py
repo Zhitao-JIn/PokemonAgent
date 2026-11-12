@@ -6,7 +6,6 @@ from pathlib import Path
 import pytest
 from _doubles.memory_server import act, memory_server_context
 
-from pokemon_agent.mcpclient.client import McpTransportError
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
@@ -15,6 +14,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallReq,
 )
 from pokemon_agent.schemas.memory import KnowledgeRecord
+from pokemon_agent.settings import ConfigValidationError
 from tests._doubles.knowledge import seed_knowledge
 
 
@@ -50,7 +50,7 @@ def test_build_real_without_memory_url_fails_at_assembly(
 
     monkeypatch.setattr(assembly, "assert_mcp_server_ready", world_probe)
 
-    with pytest.raises(McpTransportError, match="services.memory_server_url"):
+    with pytest.raises(ConfigValidationError, match="memory_server_url"):
         assembly.build_real(overlay)
 
 

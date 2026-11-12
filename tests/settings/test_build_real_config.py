@@ -9,8 +9,8 @@ import pytest
 
 from pokemon_agent import build as assembly
 from pokemon_agent.direct.brain_tool import BrainTool
-from pokemon_agent.mcpclient.client import McpTransportError
 from pokemon_agent.prompt import PromptRegistryError
+from pokemon_agent.settings import ConfigValidationError, load_config
 from tests.prompt.unit_fixtures import file_hash, make_registry, make_unit
 
 _TOOLS = (
@@ -108,12 +108,11 @@ def test_each_layer_builds_its_own_brain_from_the_configured_models(stubbed) -> 
     assert all(kwargs["retry"].brain_max_attempts == 2 for kwargs in stubbed.brains)
 
 
-def test_retrieve_model_is_assembled_with_the_inherited_plan_model(stubbed) -> None:
+def test_plan_model_override_does_not_rewrite_retrieve_model(stubbed) -> None:
+    retrieve_model = load_config().config.models.retrieve.model
     assembly.build_real(stubbed.overlay(models={"plan": {"model": "deepseek-progressive"}}))
 
-    assert all(
-        kwargs["models"].retrieve.model == "deepseek-progressive" for kwargs in stubbed.brains
-    )
+    assert all(kwargs["models"].retrieve.model == retrieve_model for kwargs in stubbed.brains)
 
 
 def test_trace_follows_the_configured_backend_and_run_identity(stubbed, tmp_path) -> None:
@@ -205,8 +204,8 @@ def test_a_missing_active_prompt_meta_file_fails(stubbed, tmp_path) -> None:
 
 
 @pytest.mark.parametrize("missing", ["world_server_url", "memory_server_url"])
-def test_a_missing_service_address_fails_at_assembly(stubbed, missing) -> None:
+def test_a_null_service_address_fails_during_configuration_validation(stubbed, missing) -> None:
     services = {"world_server_url": "http://w", "memory_server_url": "http://m", missing: None}
 
-    with pytest.raises(McpTransportError):
+    with pytest.raises(ConfigValidationError):
         assembly.build_real(stubbed.overlay(services=services))

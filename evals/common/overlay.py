@@ -53,6 +53,14 @@ def sample_overlay(
     config: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """一条样本的运行时事实：身份、落盘目录、服务地址（取自评测进程环境）。"""
+    service_urls = {
+        key: value
+        for key, variable in (
+            ("world_server_url", "MCP_WORLD_SERVER_URL"),
+            ("memory_server_url", "MCP_MEMORY_SERVER_URL"),
+        )
+        if (value := os.environ.get(variable)) is not None
+    }
     overlay: dict[str, Any] = {
         "run": {"run_id": run_id},
         "paths": {
@@ -61,10 +69,7 @@ def sample_overlay(
             "memory": "memory",
             "config_snapshot": "config_snapshots",
         },
-        "services": {
-            "world_server_url": os.environ.get("MCP_WORLD_SERVER_URL") or None,
-            "memory_server_url": os.environ.get("MCP_MEMORY_SERVER_URL") or None,
-        },
+        "services": service_urls,
     }
     if sample is not None and config is not None:
         budget = derive_sample_budget(sample, config)
