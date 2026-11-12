@@ -1,5 +1,7 @@
 # 配置单一来源（L6）intent
 
+> 状态：CP1–CP5（896–900）已合入；下文的问题描述与当时决定保留为历史背景。当前行为以实现及对应模块规格为准。
+
 来源：`docs/audit/2026-11-09_module_review.md` 总表 8、9、11，§1、§4、§5、§7、§11（规则 B2、B3、A4）；`docs/audit/fix_lines.md` L6。
 
 ## 问题
@@ -16,7 +18,7 @@
 
 ## 已决定（用户，2026-11-12）
 - `inherit_retrieve_from_plan` 删除；`config.json` 显式写 retrieve，**与现状等效**（当前实际是复制 plan 链路：deepseek-flash、thinking=on）。
-- `ExecutorBridge` **整条删除**（provider、`_executor_role` 回溯、环境变量、两个脚本、它的测试；`docs/eval/executor_bridge/spec.md` 不动，由用户另行决定）。
+- `ExecutorBridge` **整条删除**（provider、`_executor_role` 回溯、环境变量、两个脚本、它的测试）；原规格现已标为历史文档。
 - 评测专用面：**只把环境变量改成配置**（`POKEMON_EVAL_MEMORY_SPACE`、`MCP_WORLD_CLIENT_ID`）；`--eval-spaces`、`x-eval-space` 头、`POKEMON_EVAL_CONTROL_SECRET` 与主配置里的 `eval_*` 键整体搬出生产，**不在本线**，留给后续独立一条。
 - 运行期写知识库（审计 11）**放进本线删除**。
 

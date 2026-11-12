@@ -1,5 +1,7 @@
 # 配置单一来源（L6）spec
 
+> 状态：CP1–CP5（896–900）已合入。下文保留派工时的条款；`memory_store_recall` 的旧数据集按用户决定删除，待后续重建。
+
 修订：2026-11-12。依据 `intent.md`。以下条款中凡写"先 rg 判定"的，执行方按全仓扫描确认调用方；拿不到判定依据或需要超出清单改动即停。
 
 ## CP1：settings 清理
@@ -24,6 +26,6 @@
 - **D10**：删除 `MemoryCapability._memorize_knowledge`、`memorize` 对 `kind="knowledge"` 的分支与 knowledge 判重（`stored` 的 docstring 同步）、MCP `memorize` 工具对 knowledge 的接受、`StoreKnowledge*` 信封及出口、`FromHarnessToMemoryToolMemorizeReq` 中 knowledge 的判别分支。读侧（`recall` 对 knowledge 的语义检索与 `index` / `expand`）不动；知识库仍由人维护的 md 文件提供。测试里用 `memorize` 播种 knowledge 的地方（先 rg，典型 `tests/_doubles/knowledge.py` 的 `seed_knowledge`）改为直接写盘播种，只许机械适配；若无法改 → 停。
 
 ## 通则
-- **D11 不兼容**：不保留旧键别名；旧 `config.json` / 本地覆盖配置若还含被删键或缺新键，加载即报错（`Section` 为 `extra="forbid"`）。**用户本地覆盖配置须同步更新**（合入后提醒）。
+- **D11 不兼容**：不保留旧键别名；合并后的完整配置含被删键或缺必填键时加载报错（`Section` 为 `extra="forbid"`）。稀疏覆盖按深合并继承基础配置中未覆盖的键；用户替换完整配置时须补齐必填键。
 - **D12 hash**：prompt 与 `registry.json` 无改动。
 - **D13 验收口径**：每个检查点的完成判据由 plan 与派工消息逐条给出；每个检查点后 `load_config()` 用仓库 `config.json` 加载通过。

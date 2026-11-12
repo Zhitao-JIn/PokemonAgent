@@ -80,8 +80,8 @@ tests/mcp_servers/test_mcp_memory_e2e.py        端到端：in-memory transport�
 ```
 
 
-> **地址与探活（2026-09-29 补）**：env / 装配只给 **base**
-> （`.env::MCP_MEMORY_SERVER_URL=http://127.0.0.1:8766`）——端点 = base+`/mcp`、
+> **地址与探活**：主装配从 `services.memory_server_url` 读取 **base**；评测侧仍可通过
+> `MCP_MEMORY_SERVER_URL` 生成配置覆盖。端点 = base+`/mcp`、
 > 探活 = base+`/health`，两个路径是协议常量（两侧各一份字面量，测试钉住）。
 > 装配点（`build.py::build_real`）**装配置前先探活**：服务不在场或 `ready=false`
 > 就地抛错，与 Langfuse 同款先例——MCP 这条路上的失败是静默的。
@@ -180,8 +180,8 @@ RAM warp 表中的目标地图；目标为 `0xFF` 时读取游戏的 `wLastMap`�
 
 - act 账改名 **`act_call`**（与 brain 六链路 `*_call` 命名对齐），**不新增 kind**；
 - content 按动作类型扩展：
-  - key 动作：`{kind:"key", button, moved, event?}`（event = 本键裸事件或 null）；
-  - script 动作：`{kind:"script", name, args, ok, code, data 摘要, events[]}`——
+  - key 动作：`{key: str}`；
+  - script 动作：`{script, args, ok, code, data?, observations?}`——
     脚本内部 N 键**不逐键记账**（不在 harness 视野，账本坐标只算一步）；
 - 脚本终态报告保留 `calls[]` 载荷形状；world 的内存观测不产生模型调用账；
 - node_io：STEP 模板 / source 表随 `act_call` 改名同步；META_KEYS 三章不变。
@@ -247,10 +247,10 @@ class MemoryToolPort(Protocol):
 
 | # | tool | 入参 | data | 契约要点 |
 |---|---|---|---|---|
-| 1 | `reset` | task_id, goal, success_criteria, max_steps, initial_state_hint?, state_base64?, client_id? | null | 先检查租约；给了 state_base64 则解码为本次 reset 的 start_state，优先于默认起点；max_steps>0；不感知 |
+| 1 | `reset` | state_base64?, client_id? | null | 先检查租约；给了 state_base64 则解码为本次 reset 的 start_state，优先于默认起点；不感知 |
 | 2 | `get_action_space` | — | `{mask:{name:bool}, entries:[{kind,name,params?,desc?}], scene}` | **统一能力掩码**（用户定案）：原子键与脚本**等价**——同一 `name→enabled` 命名空间，LLM 同权选择；`entries` 带各条目载荷（脚本带 params/desc）。吸收并替代原 all_actions / 宏签名表（删） |
 | 3 | `perceive_task` | — | `{scene, screen, cells, place}` | 只读内存与屏幕缓冲；不失败不重试 |
-| 4 | `step` | segments:[[key,times],…], settle:bool | `{moved:bool, event:裸事件\|null}` | **唯一按键执行口**；每段键断言在动作空间；响应带本键裸事件——判定前移 server 的输出点 |
+| 4 | `step` | key:str, settle:bool, enforce_mask:bool, client_id? | `{moved:bool, settled:bool\|null}` | 单键执行；`enforce_mask=True` 时禁用键返回 rejected，否则断言键属于全量动作 |
 | 5 | `save_state` | — | state_base64 | 全量导出逐字节，不 tick |
 | 6 | `read_wram` | — | wram_base64 | 数据集冻结用的只读口，返回 `0xC000–0xDFFF` 共 8192 字节的 base64；不占租约、不推进世界 |
 | 7 | `load_state` | state_base64 | null | 原样恢复不 tick；清会话缓存 |
@@ -277,10 +277,9 @@ world server 注册表实测共 45 个 tool（原子 7 + release_lease + 脚本 
    恒定不变，写进 desc 省一次目录预查；item 名/价格的逐字真源是
    `shop_layouts.goods` 表，buy/sell 执行校验直查表（无目录 API）
 ③ chooser prompt（direct 层组装）：观测 + 全条目动作描述（直接读 entries.description）
-④ 模型输出一个动作名（+ 脚本时带 args）→ 断言：名字 ∈ 掩码且 enabled
-   → 非法 = ParseFailure → trace 错误账 → 重试（现有机制）
-⑤ execute：按名字归属分流——key → step（响应带 event）；
-   script → 脚本 API（报告+events+calls）
+④ 模型输出单键或脚本（脚本带 args）；
+⑤ execute：键 → step（server 校验掩码，响应带 settled）；
+   script → 同名脚本 API（返回 MCP 调用结果）
 ⑥ judge（判据只认达成）→ 下一决策圈
 ```
 
@@ -333,8 +332,7 @@ ScriptRun 持有：预算（steps/帧）；events[]；对话增量缓存（已�
 | PC 精灵 | `pc_withdraw_pokemon(pokemon)`、`pc_deposit_pokemon(pokemon)`、`pc_change_box(n)`、`pc_log_off()` |
 | 学招 | `learn_forget(move)`、`learn_skip()` |
 
-报告事件从 MCP 信封的 `events` 还原到 `report.events`；具名脚本失败码也在信封词表中，
-因此错误场合、找不到物品等预期失败仍可返回脚本报告，不会被信封契约断言截断。
+脚本路径保留标准 MCP `CallToolResult`；具名脚本失败码随结果传递。
 
 ### 7.1 商店类（多地图：按当前 map_id 查 tables，白名单外 → `unsupported_map`）
 
@@ -444,15 +442,16 @@ no_response`（确认无反应是合法结果）；其它场合（choice/battle 
   `memorize`，信封面，harness 消费不变）——薄转发至 server 对应 tool；
   分族/融合/判重逻辑仅由 server 调用 `memory/recall.py` 实现；
 - `mcpclient/world_tool.py`：实现 `GameToolPort`（信封面）——信封翻译与 MCP 转发（脚本动作入口也在此）；
-  get_action_space 原样验回 server 的掩码与能力条目，不补展示文案；execute 在发出 MCP 调用前按请求观测本地校验
-  单键掩码及脚本条目，错误文本符合执行前置契约，键响应保留 data.event（缺失或 null 为 None）；
+  get_action_space 原样验回 server 的掩码与能力条目；execute 键路径由 server 校验掩码并返回 settled，脚本路径保留 MCP 结果；
 - **不持账本坐标**：三章由 harness 判定层补——mcpclient 持有的是
   "信封↔裸面"翻译与转发，不是账本行为；
-- **memory 只经 MCP**：`memory_server_url` 必填，装配点可读取 `MCP_MEMORY_SERVER_URL`，缺地址抛 `McpTransportError`；有地址仍检查 `/health`。
-  world 同样只经 MCP，缺 MCP_WORLD_SERVER_URL 或显式地址时在 memory 检查前报错；
+- **memory 只经 MCP**：主装配读取必填 `services.memory_server_url`、`services.mcp_request_timeout_s` 与 `services.memory_space`，并检查 `/health`。
+  world 同样只经 MCP，主装配从配置读取地址并显式生成 `client_id`；
   --watch / --speed 由 world server 命令行提供，仅在 server 所在机器生效。
 
 ## 十、验证（全部 pytest，无测评体系）
+
+以下为当时的验证计划，历史中的 event、管理面和快照项目不代表当前接口。
 
 1. **端到端对比**（memory 先行）：起 server（in-memory transport）→ client 调
    `recall` / `memorize` → 与进程内实现（`memory/recall.py` 直调 store）同输入

@@ -8,7 +8,7 @@
 
 | 顶层键 | 内容 | 取代的旧文件 |
 | --- | --- | --- |
-| `run` / `models` / `retry` / `action_limits` / `loop` / `budget` / `memory` / `review` / `trace` / `paths` / `services` / `debug` | 全局运行策略 | `pokemon_agent/settings/default.json` |
+| `run` / `models` / `retry` / `loop` / `budget` / `memory` / `review` / `trace` / `paths` / `services` / `debug` | 全局运行策略；`action_limits` 已删除 | `pokemon_agent/settings/default.json` |
 | `prompt` | 只有 `registry`：prompt 注册表文件的路径 | 见第二节 |
 | `eval.default_profile`、`eval.profiles.{short,mid,long,mid_composition}` | 4 个 eval 档位，用 `--profile` 选择 | `evals/config.json`、`config_short.json`、`config_mid.json`、`config_long.json`、`config_mid_composition.json` |
 | `eval.experiments.{attic_exit,run1_seed}` | 实验入口各自的 `probe` 与 `app`（对全局配置的覆盖） | `experiment/attic_exit/config.json`、`experiment/run1_seed/seed_run1.json` |
@@ -18,7 +18,7 @@
 ## 二、prompt 由注册表控制，配置只指向注册表
 
 - 每个任务 / 片段当前生效哪个版本，**只由注册表文件决定**：`pokemon_agent/prompt/registry.json`（`{"tasks": {"<任务>": {"active": "<版本>"}}}`）。
-- `config.json` 的 `prompt.registry` 只是这份注册表的位置（相对仓库根），**不直接控制任何版本**。默认值为 `pokemon_agent/prompt/registry.json`。
+- `config.json` 的必填 `prompt.registry` 只是这份注册表的位置（相对仓库根），**不直接控制任何版本**。基础配置写 `pokemon_agent/prompt/registry.json`。
 - 不再有命名变体（原 `prompt.profiles`、`@combined` 之类的选择写法、`evals/agent_goal_run/prompt_registry/*.json` 四个变体文件已移除）。需要对比两个版本时，直接改注册表里的 `active`，用 git 记录差异。
 - 如确需让某次评测临时指向另一份注册表，可用运行时覆盖把 `prompt.registry` 改成别的路径（评测的 `--prompt-registry` 即走这条），这仍是"指向"，不是在配置里写版本。
 - 每次 run 的快照记录实际生效的任务版本与内容哈希（`BrainTool.prompt_versions`），归因看这里。

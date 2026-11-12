@@ -1,6 +1,6 @@
 # 配置单一来源（L6）plan
 
-编号：CP1–CP5 = 896–900（待取号确认）。严格串行；每个检查点独立全绿。
+编号：CP1–CP5 = 896–900。五个检查点均已合入；逐项验收相对基线无新增失败。旧 memory_store_recall 数据集已按用户决定删除，待后续重建。
 
 ## CP1（896）settings 清理
 允许清单（初稿，派工以最终为准）：`pokemon_agent/settings/schema/{models,deployment,loop,app_config,...}.py`（按 rg 判定）、`pokemon_agent/settings/__init__.py`、`pokemon_agent/build.py`、`config.json`、`evals/common/overlay.py`、`tests/_harness_fixtures/app_config.py` 与 `tests/settings/` 及其它因 `ModelLink` 缺省 / services URL / 死字段删除而需机械适配的测试与夹具（类别授权）。

@@ -77,32 +77,26 @@ pokemon_agent/mcpclient/             memory / world 半边（原 tools/ 的下�
 
 WorldMcpTool 验回 server 的掩码与能力条目后直接返回；按键说明、连按用法与地图规则由
 `prompt/` 的注册表版本渲染，客户端不再补文案。
-execute 在任何 MCP 调用前按请求观测校验单键掩码或脚本条目，断言执行前置契约；
-键动作把 server 的 `data.event` 原样带入 `resp.event`（缺失或 null 为 None），脚本事件仍在 report 中。
+execute 将单键及 `enforce_mask=True` 交给 server 按当前帧校验；脚本调用同名 tool。
+键响应传递 server 的 `settled`，脚本路径返回标准 MCP `CallToolResult`。
 
 | 方法 | 签名 | 信封文件 |
 |---|---|---|
 | `get_action_space` | `(req: …GetActionSpaceReq) -> …GetActionSpaceResp` | 开放按键的场合按 overlay 给键 + 按场合给脚本条目，所有场合开放方向键、a、b；脚本接管场合另给本场合脚本、关闭 start/select |
-| `execute` | `(req: …ExecuteReq) -> FromHarnessToGameToolExecuteResp` | 两形分流：键 → `world/object_events.observe_step`，`event` 带本键裸事件；脚本（统一调用）→ 掩码校验后跑脚本层，`report` 是终态报告（`{ok, code, data, events, calls}`）。MCP 门面调用同名工具并保留报告事件 |
+| `execute` | `(req: …ExecuteReq) -> FromHarnessToGameToolExecuteResp` | 键路径返回 `settled`；脚本路径 `settled=None`，`report` 保留 MCP 调用结果 |
 | `reset` | `(req: …ResetReq) -> None` | 只有 Req；绑定起点时额外传 state_base64，未绑定则不加该键 |
 | `use_start_state` | `(path: Path \| None) -> None` | WorldMcpTool 扩展入口：读取非空起点字节，每次 reset 持续生效；None 清除 |
 | `read_wram` | `() -> bytes` | WorldMcpTool 扩展入口：只读 WRAM，经 MCP 解码并断言长度 8192 |
-| `press` | `(segments: list[tuple[str, int]], *, settle=True) -> None` | WorldMcpTool 评测直连口：直接调 server 的 step、带 client_id，不做掩码断言 |
+| `press` | `(key: str, *, settle=True) -> None` | WorldMcpTool 评测直连口：直接调 server 的 step、带 client_id，`enforce_mask=False` |
 | `call_script` | `(name: str, args: dict) -> dict` | WorldMcpTool 评测直连口：直接调同名脚本 tool、带 client_id，返回完整信封；脚本失败码不抛、server 侧异常上抛 |
 | `perceive_task` | `() -> …PerceiveTaskResp` | run / episode / task 统一使用，不调模型、不失败 |
 | `evolve` | `(req: …EvolveReq) -> None` | 只有 Req（MCP 面不提供） |
 | `save_state` / `load_state` | Req（+Resp） | 路径由 harness 给，本层原子写文件 |
 
 **`MemoryToolPort`（MCP 信封适配层 `mcpclient/memory_local.py::MemoryTool`；
-远程委托 `mcpclient/memory_tool.py::MemoryMcpTool`）**——四个方法：
-`recall` / `memorize` / `snapshot_memory` / `restore_memory`，Port 信封不变。
-服务端默认只注册 recall / memorize，带 `--enable-admin` 才注册 snapshot_memory /
-restore_memory；`/health.admin` 报告开关，未开放时门面抛 MemoryAdminDisabled。
-管理面传 base64 zip 内容、sha256 与大小，原始 zip 上限 256 MiB；客户端 memory_root
-只管本地 snapshots，服务端根由 --memory-root 指定，不依赖共享路径。
-服务端 snapshot / restore / memorize 共用一把锁；共用的 MemoryCapability.restore
-在删除前拒绝不安全路径，库保持不变，无害杂散条目仍跳过。
-详见 `docs/mcp/memory-admin-spec.md` 与 `docs/spec/memory/API.md`。
+远程委托 `mcpclient/memory_tool.py::MemoryMcpTool`）**：
+`recall` / `memorize` / `index` / `run_exists` / `expand`。运行期 `memorize`
+只接受 act、task、episode、run；knowledge 由离线文件维护。旧 snapshot / restore 管理面已移除。
 
 **`TraceToolPort`（实现 `direct/trace/__init__.py::TraceTool`）**：
 `append(req: FromHarnessToTraceToolAppendReq) -> None`（写口唯一）+
@@ -117,7 +111,7 @@ restore_memory；`/health.admin` 报告开关，未开放时门面抛 MemoryAdmi
 | memory | 14 个 `FromHarnessToMemoryTool*Req.py`（清单见 memory/API.md） | 除三个纯写口外各有 `…Resp.py` |
 | trace | `FromHarnessToTraceToolAppendReq.py` | 无（返回 None） |
 
-`ExecuteResp` 带两个可空结果位：`report`（脚本终态报告）/ `event`（本键裸事件，P6）。
+`ExecuteResp` 带必填 `settled: bool | None` 与可空 `report`；脚本路径的 `settled` 为 None。
 `AppendReq` 相应带 `action` / `report` 素材位。
 
 ## 四、接线工厂
@@ -128,8 +122,8 @@ restore_memory；`/health.admin` 报告开关，未开放时门面抛 MemoryAdmi
 | 工厂 | 造什么 | 住哪 |
 |---|---|---|
 | `BrainTool.build(*, text=…, judge=…, verify=…, plan=…, max_tokens=…)` | `BrainLlmConfig` + providers + `Brain` | `direct/brain_tool.py` |
-| `WorldMcpTool.build(*, world_server_url, client_id=None)` | 连接 world server，地址必填；缺地址在装配期抛 `McpTransportError`；`client_id` 缺省优先级 = 参数 > `MCP_WORLD_CLIENT_ID` > `harness-<pid>` | `mcpclient/world_tool.py` |
-| `MemoryTool.build(*, memory_server_url, memory_root=None)` | 只经 MCP；地址必填（装配点可读 env `MCP_MEMORY_SERVER_URL`），缺地址即报错 | `mcpclient/memory_local.py` |
+| `WorldMcpTool.build(*, world_server_url, request_timeout, client_id)` | 地址、超时与租约身份均显式提供；harness 装配点生成 `harness-<pid>`，评测传 `eval` | `mcpclient/world_tool.py` |
+| `MemoryTool.build(*, memory_server_url, request_timeout, memory_space)` | 地址、超时与可空的评测空间均显式提供；空间为 None 时不发送 `x-eval-space` | `mcpclient/memory_local.py` |
 | `TraceTool.build(*, run_id, trace_root)` | `LocalTrace` | `direct/trace/__init__.py` |
 
 返回值直接进三个 runtime，大脑按层各造一份（`run_brain` / `episode_brain` /
@@ -151,10 +145,8 @@ restore_memory；`/health.admin` 报告开关，未开放时门面抛 MemoryAdmi
   `act_call` 按 key / script 两形分支（P5）。
 - **文字化**：统一由 `prompt/` 的 `PromptGateway` 按注册表版本渲染；`direct/brain_tool.py`
   只负责把原始对象转成各任务的入参字段，不拼措辞。
-- **object 事件（P6）**：判定唯一裁判是 `world/object_events.py::judge_press`；
-  逐键路径事件随 `step` 响应（`observe_step`）回 harness，脚本路径随终态报告
-  `events[]` 批量——两路在 `store_object_semantic_memory` 汇合，
-  `rules.stamp_events` 只补章，不再判定。
+- **动作结果**：按键的稳定性由 server 返回；脚本结果保留标准 MCP 信封，
+  由调用方处理其中的观测和失败信息。
 
 ## 六、prompts（`prompt/`）
 

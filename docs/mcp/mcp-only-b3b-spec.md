@@ -1,5 +1,7 @@
 # spec —— 批 ③b：评测脚本改走 MCP
 
+> 历史派工记录：下文保留当时决定，不代表现行接口。现行 `WorldMcpTool.press` 收单键，`client_id` 由调用方显式提供；memory 管理面已移除。当前契约见 `docs/spec/tools/SPEC.md` 与 `docs/spec/mcp/SPEC.md`。
+
 > 流程位置：批 ②b（`8ec5c13`）、批 ③a（`6b2310d`）已提交 → **批 ③b（本文，v1）** → ②b+③a+③b 一起合入主工作区。
 > 分支：`refactor/mcp-only`，基线 `6b2310d`，`state_schema_hash = 4f1cac6fcc7216d5`（本批不应改变它）。
 > 性质：**评测脚本迁移 + 删除已失效的旋钮**。评测真正运行需要用户在本机先起 server；本批验证只做到静态检查与单元测试（含 in-memory 传输），**不起模拟器、不连真实端口、不调模型**。

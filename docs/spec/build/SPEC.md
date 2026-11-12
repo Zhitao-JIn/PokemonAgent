@@ -103,7 +103,7 @@ reviewer 与 memory server 的命令行入口、评测入口、核对与手动�
 
 ## 五、当前状态与已知缺口
 
-- 可配置的策略值全在 `AppConfig` 里：`retry`（重试预算、退避）、`action_limits`（`MAX_SEGMENTS` / `MAX_TIMES` 一族）、
+- 可配置的策略值全在 `AppConfig` 里：`retry`（重试预算、退避）、
   `loop`（三层停判、图闸门、递归上限）、`budget`（分层运行预算）、`memory`（召回条数、RRF k、融合倍数与下限）、
   `review`、`trace`、`checkpoint`；`eval` 段对被测系统不透明，由评测线自己解释。
 - 图上没有存档格：存档由图外入口与 run 的 `act` 显式调用存档器（`docs/spec/checkpoint/SPEC.md`）；`build_real` 的 `branch` 只给恢复出来的执行线用（血缘由 trace 从账本推，不经装配点）。模块私有物理量故意不在 settings：`pyboy_world.PRESS_FRAMES`、
