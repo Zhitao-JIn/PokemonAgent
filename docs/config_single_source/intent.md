@@ -5,7 +5,7 @@
 ## 问题
 1. **隐式缺省与回退**（违反"值从哪来只看配置文件"）：`ModelsConfig.inherit_retrieve_from_plan` 在未写 `retrieve` 时静默复制 plan 链路；`ModelLink.thinking=False`、`cache_marker=None` 带默认值，与 `AppConfig` 的"零缺省"矛盾；`services.memory_server_url` / `world_server_url` 允许 None，基础 `config.json` 为 null，默认配置不可运行，build 时才报错；`Brain.__init__` 的 `summary_llm or judge_llm`、`plan_llm or judge_llm`，`provider_for` 的 `timeout=45`、`max_tokens=None`、`thinking=False`；各处 `root=None`、`registry=None`、`fuse_multiplier` 等构造默认值。
 2. **绕过 settings 的环境变量**（第三配置来源）：`POKEMON_EVAL_MEMORY_SPACE`（`mcpclient/memory_local.py`）、`MCP_WORLD_CLIENT_ID`（`mcpclient/world_tool.py`）、`EXECUTOR_BRIDGE_DIR` / `EXECUTOR_BRIDGE_TIMEOUT_S`（`brain/providers.py`）。
-3. **死字段**：`retry.perception_max_retries`（无读取方）、`debug.image_dump_dir`、`ThinkingNode` 中 `episode.verify` / `task.verify`。
+3. **死字段**（2026-11-12 复核：`retry.perception_max_retries`、`ThinkingNode` 的 `episode.verify` / `task.verify` 已不存在；`debug.image_dump_dir` 仍有读取方，保留）。
 4. **运行期可写知识库**：`memorize kind="knowledge"` 与 `StoreKnowledge*` 信封，全仓无调用方，与"知识库只由人维护"冲突。
 5. **评测辅助混在生产选型表里**：`ExecutorBridgeProvider`（707 号加的开发辅助），只被它自己的测试、两个脚本和 `docs/eval/executor_bridge/spec.md` 使用，配置与数据集都没引用。
 
