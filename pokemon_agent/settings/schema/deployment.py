@@ -35,10 +35,11 @@ class PathsSection(Section):
 
 
 class ServicesSection(Section):
-    """MCP 服务地址与请求超时（base 不含 `/mcp`）；None 地址由 tool 层报错。"""
+    """MCP 服务地址、评测空间与请求超时（base 不含 `/mcp`）；字段均须显式给出。"""
 
-    memory_server_url: str | None = Field(min_length=1)
-    world_server_url: str | None = Field(min_length=1)
+    memory_server_url: str = Field(min_length=1)
+    memory_space: str | None = Field(min_length=1)
+    world_server_url: str = Field(min_length=1)
     mcp_request_timeout_s: float = Field(gt=0)
 
 

@@ -170,7 +170,10 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
 
     @contextmanager
     def fake_memory(_options):
-        yield {"MCP_MEMORY_SERVER_URL": service_urls["MCP_MEMORY_SERVER_URL"]}
+        yield {
+            "MCP_MEMORY_SERVER_URL": service_urls["MCP_MEMORY_SERVER_URL"],
+            "memory_space": "test-space",
+        }
 
     @contextmanager
     def fake_shared_memory():
@@ -235,9 +238,11 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
             "times": 1,
         },
     )
+    run_config_path = tmp_path / "run_config.json"
+    run_config_path.write_text("{}", encoding="utf-8")
     solve = run_one_solver(
         report_dir=str(tmp_path),
-        run_config_path=str(tmp_path / "run_config.json"),
+        run_config_path=str(run_config_path),
         models={},
         timeout=1,
         transcript=mode != "disabled",

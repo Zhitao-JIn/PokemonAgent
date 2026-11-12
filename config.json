@@ -8,14 +8,16 @@
       "temperature": 0.3,
       "max_tokens": 25600,
       "timeout_s": 25,
-      "thinking": false
+      "thinking": false,
+      "cache_marker": null
     },
     "judge": {
       "model": "qwen3.8-flash",
       "temperature": 0.0,
       "max_tokens": 25600,
       "timeout_s": 60,
-      "thinking": false
+      "thinking": false,
+      "cache_marker": null
     },
     "summary": {
       "model": "claude-haiku-5-5",
@@ -30,7 +32,16 @@
       "temperature": 0.0,
       "max_tokens": 25600,
       "timeout_s": 90,
-      "thinking": true
+      "thinking": true,
+      "cache_marker": null
+    },
+    "retrieve": {
+      "model": "deepseek-flash",
+      "temperature": 0.0,
+      "max_tokens": 25600,
+      "timeout_s": 90,
+      "thinking": true,
+      "cache_marker": null
     },
     "node_thinking": {},
     "json_mode": true
@@ -112,8 +123,9 @@
     "config_snapshot": "config_snapshots"
   },
   "services": {
-    "memory_server_url": null,
-    "world_server_url": null,
+    "memory_server_url": "http://127.0.0.1:18766",
+    "memory_space": null,
+    "world_server_url": "http://127.0.0.1:18767",
     "mcp_request_timeout_s": 300.0
   },
   "debug": {
@@ -318,28 +330,40 @@
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
             },
             "judge": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
             },
             "summary": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
             },
             "plan": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
+            },
+            "retrieve": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true,
+              "cache_marker": null
             },
             "node_thinking": {},
             "json_mode": true
@@ -395,28 +419,40 @@
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
             },
             "judge": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
             },
             "summary": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
             },
             "plan": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,
               "timeout_s": 90,
-              "thinking": true
+              "thinking": true,
+              "cache_marker": null
+            },
+            "retrieve": {
+              "model": "deepseek-flash",
+              "temperature": 0.0,
+              "max_tokens": 25600,
+              "timeout_s": 90,
+              "thinking": true,
+              "cache_marker": null
             },
             "node_thinking": {},
             "json_mode": true

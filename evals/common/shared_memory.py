@@ -156,7 +156,7 @@ def eval_memory_space(options: dict[str, object]) -> Iterator[dict[str, str]]:
             response.raise_for_status()
             token = response.json()["token"]
             try:
-                yield {"MCP_MEMORY_SERVER_URL": url, "POKEMON_EVAL_MEMORY_SPACE": token}
+                yield {"MCP_MEMORY_SERVER_URL": url, "memory_space": token}
             finally:
                 response = client.request(
                     "DELETE", f"{url}/eval/spaces", headers={"x-eval-space": token}

@@ -132,7 +132,7 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
 
     @contextmanager
     def fake_memory(_options):
-        yield {}
+        yield {"memory_space": "test-space"}
 
     monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
     monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
@@ -163,6 +163,7 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
         transcript=False,
         budget_config=config,
     )
+    (tmp_path / "run_config.json").write_text("{}", encoding="utf-8")
 
     asyncio.run(solve(state, None))
 

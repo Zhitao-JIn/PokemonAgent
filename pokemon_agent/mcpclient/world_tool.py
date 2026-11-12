@@ -10,11 +10,9 @@ base64 ↔ 文件——由门面负责。server 只做 `WorldPort` 的
 from __future__ import annotations
 
 import base64
-import os
 from pathlib import Path
 from typing import Any
 
-from pokemon_agent.env import env_str
 from pokemon_agent.mcpclient.client import McpClient, McpToolError
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolExecuteReq,
@@ -31,14 +29,14 @@ class WorldMcpTool:
     """经 MCP 调 world server 的世界门面（`GameToolPort` 的远程实现）。
 
     `client_id`：单实例租约的身份。MCP 是无身份的（同一个端点谁都能连），
-    所以推进者必须自报是谁——**一个进程一个 id**（缺省 `harness-<pid>`），
+    所以推进者必须自报是谁——**一个进程一个 id**，
     同一时刻只允许一个推进者。
     """
 
-    def __init__(self, client: McpClient, client_id: str | None = None) -> None:
+    def __init__(self, client: McpClient, client_id: str) -> None:
         self._client = client
         self._start_state: bytes | None = None
-        self._client_id = client_id or env_str("MCP_WORLD_CLIENT_ID") or f"harness-{os.getpid()}"
+        self._client_id = client_id
 
     @classmethod
     def build(
@@ -46,7 +44,7 @@ class WorldMcpTool:
         *,
         world_server_url: str,
         request_timeout: float,
-        client_id: str | None = None,
+        client_id: str,
     ) -> WorldMcpTool:
         """连接 world server；空地址抛 ValueError，传输失败向上传递。
 

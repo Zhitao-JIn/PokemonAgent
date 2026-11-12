@@ -28,6 +28,7 @@ runtime 不再复制；brain 能力**按层各造一份**（185，见下面三�
 from __future__ import annotations
 
 import logging
+import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -41,7 +42,6 @@ from pokemon_agent.harness.episode import compile_episode_graph
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.mcpclient import assert_mcp_server_ready
-from pokemon_agent.mcpclient.client import McpTransportError
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.settings import load_config, resolve_path, write_snapshot
@@ -87,10 +87,6 @@ def build_real(
 
     # 步骤 2：世界、trace、记忆经各自 tool 工厂装配。
     world_url = app.services.world_server_url
-    if world_url is None:
-        raise McpTransportError(
-            "world 只经 MCP：在配置里设 services.world_server_url 并先起 world server"
-        )
     health = assert_mcp_server_ready(world_url, "world")
     logger.info(
         "world MCP server 健康检查通过（%s lease_owner=%s）", world_url, health.get("lease_owner")
@@ -98,6 +94,7 @@ def build_real(
     game = WorldMcpTool.build(
         world_server_url=world_url,
         request_timeout=app.services.mcp_request_timeout_s,
+        client_id=f"harness-{os.getpid()}",
     )
 
     backend = app.trace.backend
@@ -111,10 +108,6 @@ def build_real(
     )
 
     memory_url = app.services.memory_server_url
-    if memory_url is None:
-        raise McpTransportError(
-            "memory 只经 MCP：在配置里设 services.memory_server_url 并先起 memory server"
-        )
     health = assert_mcp_server_ready(memory_url, "memory")
     logger.info(
         "memory MCP server 健康检查通过（%s service=%s root=%s）",
@@ -125,6 +118,7 @@ def build_real(
     memory = MemoryTool.build(
         memory_server_url=memory_url,
         request_timeout=app.services.mcp_request_timeout_s,
+        memory_space=app.services.memory_space,
     )
 
     # 步骤 3：按层各造一份 brain，只装本层要的链路；型号与超参全取自 `models`。

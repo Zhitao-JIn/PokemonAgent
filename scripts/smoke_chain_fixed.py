@@ -417,6 +417,7 @@ def run() -> dict[str, Any]:
             MemoryTool.build(
                 memory_server_url=memory_url,
                 request_timeout=config.services.mcp_request_timeout_s,
+                memory_space=None,
             )
         )
         trace = TraceTool.build(run_id=RUN_ID, trace_root=temp_root / "trace")

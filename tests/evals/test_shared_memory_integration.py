@@ -41,7 +41,7 @@ def test_shared_service_isolates_writes_and_rejects_missing_identity(monkeypatch
             McpClient(
                 mcp_endpoint(url),
                 request_timeout=300.0,
-                headers={"x-eval-space": space["POKEMON_EVAL_MEMORY_SPACE"]},
+                headers={"x-eval-space": space["memory_space"]},
             )
             for space in spaces
         ]
@@ -75,7 +75,7 @@ def test_cancellation_waits_for_worker_before_releasing_its_space(monkeypatch, t
     @contextmanager
     def services(_options):
         try:
-            yield {}
+            yield {"memory_space": "test-space"}
         finally:
             closed.set()
 
@@ -86,9 +86,11 @@ def test_cancellation_waits_for_worker_before_releasing_its_space(monkeypatch, t
 
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process._worker_services", services)
     monkeypatch.setattr(subprocess, "run", run)
+    run_config_path = tmp_path / "config.json"
+    run_config_path.write_text("{}", encoding="utf-8")
     request = RunOneRequest(
         work_dir=str(tmp_path),
-        run_config_path="config",
+        run_config_path=str(run_config_path),
         sample_id="sample",
         models={},
         trace_backend="local",

@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 
 import pytest
+from pydantic import ValidationError
 
 from pokemon_agent.settings import (
     AppConfig,
@@ -28,6 +29,23 @@ def test_default_alone_is_a_complete_valid_configuration() -> None:
     assert json.loads(resolved.merged_json)["budget"]["max_episodes"] == 12
     assert resolved.config.models.text.model == "qwen3.8-flash"
     assert resolved.config.review.mode == "off"
+    assert resolved.config.services.memory_space is None
+
+
+def test_memory_space_is_required_in_service_configuration() -> None:
+    """服务配置必须显式声明 memory_space，即使值为 null。"""
+    config = load_config().config.model_dump()
+    del config["services"]["memory_space"]
+
+    with pytest.raises(ValidationError, match="memory_space"):
+        AppConfig.model_validate(config)
+
+
+def test_memory_space_rejects_an_empty_string(tmp_path: Path) -> None:
+    overlay = write(tmp_path, "empty-memory-space.json", {"services": {"memory_space": ""}})
+
+    with pytest.raises(ConfigValidationError, match="memory_space"):
+        load_config(overlay)
 
 
 def test_overlay_changes_only_the_keys_it_names(tmp_path: Path) -> None:

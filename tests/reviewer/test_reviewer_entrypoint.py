@@ -99,7 +99,7 @@ def overlay(
                 "review": {"mode": review_mode, "link_url": link_url},
                 "trace": {"backend": trace_backend},
                 "paths": {"runs_root": str(tmp_path)},
-                "services": {"memory_server_url": None},
+                "services": {"memory_server_url": "http://127.0.0.1:1"},
             }
         ),
         encoding="utf-8",

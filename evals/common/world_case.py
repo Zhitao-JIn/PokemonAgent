@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -39,10 +38,10 @@ def start_world(state: Path, pre: Sequence[str], *, case_id: str) -> WorldMcpToo
     sample error，不进分母）。
     后置条件：返回的 world 已 reset，调用方用完负责 stop_world。
     """
-    os.environ.setdefault("MCP_WORLD_CLIENT_ID", "eval")
     world = WorldMcpTool.build(
         world_server_url=world_url(),
         request_timeout=load_config().config.services.mcp_request_timeout_s,
+        client_id="eval",
     )
     world.use_start_state(state)
     world.reset()

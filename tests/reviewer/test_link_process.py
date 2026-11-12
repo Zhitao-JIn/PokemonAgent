@@ -36,7 +36,7 @@ def start_process(root: Path) -> subprocess.Popen:
             {
                 "review": {"mode": "human", "link_url": "ws://127.0.0.1:0"},
                 "paths": {"runs_root": str(root)},
-                "services": {"memory_server_url": None},
+                "services": {"memory_server_url": "http://127.0.0.1:1"},
             }
         ),
         encoding="utf-8",

@@ -75,5 +75,6 @@ def run_memory(dataset: MemoryDataset, k: int) -> MemoryRun:
         tool = MemoryTool.build(
             memory_server_url=url,
             request_timeout=load_config().config.services.mcp_request_timeout_s,
+            memory_space=None,
         )
         return evaluate_memory(dataset, tool, k)
