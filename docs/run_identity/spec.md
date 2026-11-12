@@ -3,11 +3,11 @@
 修订：2026-11-12。依据 `intent.md`。
 
 ## D1 存在性探针
-`MemoryToolPort` 新增 `run_exists(req: RunExistsReq) -> RunExistsResp`（`exists: bool`）。判据：库里**任意一条**记录（act / task / episode / run 任一 kind）的 `run_id` 等于请求值。不靠 `index`——`index({"run_id": x})` 只列 episode 行，run 中途崩溃只留下 act / task 行时探不到。
-实现：`MemoryCapability.run_exists` 用 `store.filter({"run_id": rid})` 取非空即真；MCP 记忆服务新增同名 tool；`memory_tool`（适配层）与本地直连实现同步。契约：run_id 非空（precondition，assert）。
+`MemoryToolPort` 新增 `run_exists(req: FromHarnessToMemoryToolRunExistsReq) -> FromHarnessToMemoryToolRunExistsResp`（`run_id: str`；`exists: bool`），信封文件放 `pokemon_agent/schemas/harness/communication/`，与 `FromHarnessToMemoryToolIndexReq` 同级、同出口。判据：库里**任意一条**记录（act / task / episode / run 任一 kind）的 `run_id` 等于请求值。不靠 `index`——`index({"run_id": x})` 只列 episode 行，run 中途崩溃只留下 act / task 行时探不到。
+实现：`MemoryCapability.run_exists` 用 `store.filter({"run_id": rid})` 取非空即真；MCP 记忆服务（`mcp_servers/memory_server.py`）新增同名 tool，信封形态同 `index`；`MemoryMcpTool`（`mcpclient/memory_tool.py`）与 `MemoryTool`（`mcpclient/memory_local.py`，构造签名不变）同步；实现 `MemoryToolPort` 的测试替身补同名方法（恒返回 False，除非用例要测守卫）。契约：run_id 非空（precondition，assert）。
 
 ## D2 具名错误与守卫
-`RunIdConflict(run_id)` 放 `pokemon_agent/errors.py` 的 `AgentError` 子类（编排层词汇）。守卫放在 run 入口（`harness/run/run_entry.py`），**在第一次写记忆、写 trace 之前**调用 `memory.run_exists`；为真则 raise。不吞、不重试、不回退。
+`RunIdConflict(run_id)` 放 `pokemon_agent/errors.py` 的 `AgentError` 子类（编排层词汇）。守卫放在 `harness/run/run_entry.py` 的 `run_run`：入口 assert 之后、`try` 与 `deps.game.reset()` 之前（避开 `except` 里的 fallback 记忆写入与 RUN_ERROR，保证守卫失败时库与 trace 都无新增），调用 `memory.run_exists`；为真则 raise。不吞、不重试、不回退。
 评测入口（`evals/agent_goal_run/solver/runner/one.py`、`evals/dataset/brain_choose/build/collect.py`）本来就传唯一 run_id，不改。
 
 ## D3 完整路径判重
