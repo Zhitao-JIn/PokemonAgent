@@ -1,7 +1,7 @@
 """Tool 层图片裁剪与调用过程 warning 的外部行为。"""
 
 from _doubles.llm import ScriptedJudge, ScriptedLLM, text_reply, vision_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Action, Brain, Goal
 from pokemon_agent.brain.errors import EmptyCompletion
@@ -85,7 +85,7 @@ def test_image_cap_and_timeout_clamp_are_added_to_supported_call_ledgers() -> No
     )
     plan_memory = _episode_memory()
     task_memory = _task_memory()
-    prompt_gateway = PromptGateway(None)
+    prompt_gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
 
     plan_response = Planner(
         Brain(plan_llm=ScriptedLLM(text_reply(plan_json, timeout_s=12))),
@@ -171,7 +171,7 @@ def test_retry_after_empty_completion_marks_thinking_forced_off() -> None:
     response = Planner(
         Brain(plan_llm=provider),
         policy=_capped_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).plan(
         FromHarnessToBrainToolPlanOnceReq(
             run_goal=Goal(goal="run goal", success_criteria="done"),
@@ -215,7 +215,7 @@ def test_chooser_returns_the_brain_key_without_normalization_warning() -> None:
     response = Chooser(
         brain,
         policy=_capped_policy(),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).choose(
         FromHarnessToBrainToolChooseOnceReq(
             goals=[Goal(goal="task goal", success_criteria="done")],

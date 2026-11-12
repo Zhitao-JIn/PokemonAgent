@@ -6,6 +6,7 @@ from typing import Any
 
 import pytest
 from _doubles.pc_modal_frames import frame_of
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.world.screen_text import overlay_of
@@ -43,7 +44,7 @@ def _render(gateway: PromptGateway, observation: dict[str, Any]) -> str:
 
 @pytest.mark.parametrize("name", TRUE_FRAMES)
 def test_active_task_frame_marks_key_ownership(name: str) -> None:
-    text = _render(PromptGateway(None), _observation(name))
+    text = _render(PromptGateway(DEFAULT_PROMPT_REGISTRY), _observation(name))
 
     assert OWNERSHIP in text
     assert INACTIVE_CURSOR in text

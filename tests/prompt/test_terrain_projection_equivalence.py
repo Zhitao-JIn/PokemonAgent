@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
 
@@ -20,7 +21,7 @@ def test_terrain_projection_matches_the_previous_visibility_rule(
     params.observation.facts.cells = ["##########"] * 9
     params.observation.facts.screen = screen
 
-    rendered = PromptGateway(None).render("decide_action", params).text
+    rendered = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
     expected_rows = [
         f"y={y: <2} {('####@#####' if y == 3 else '##########')}  (x=-2..7)" for y in range(-1, 8)

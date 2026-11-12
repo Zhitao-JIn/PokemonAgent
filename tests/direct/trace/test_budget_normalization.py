@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from _doubles.http import FakeUrlopen, ok_body
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, app_config
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.direct.brain_tool import BrainTool
@@ -33,6 +33,7 @@ def test_scalar_budget_and_provider_identity_survive_real_assembly_and_disk(
         models=app.models,
         retry=app.retry,
         image_cap=app.memory.scope_image_cap,
+        prompt_registry=DEFAULT_APP_CONFIG.prompt.registry,
     )
     trace = TraceTool.build(run_id="r1", trace_root=tmp_path)
 

@@ -20,7 +20,9 @@ class _FakeReranker:
 
 
 def _capability(root: Path) -> MemoryCapability:
-    return MemoryCapability(_FakeEmbedder(), _FakeReranker(), root)
+    return MemoryCapability(
+        _FakeEmbedder(), _FakeReranker(), root, fuse_multiplier=3, fuse_floor=10
+    )
 
 
 def _run(run_id: str = "r1") -> RunMemory:

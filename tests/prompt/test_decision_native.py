@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from _doubles.llm import ScriptedLLM, text_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Brain, Goal
 from pokemon_agent.direct.brain_tool import Chooser, decide_prompt_params
@@ -101,7 +101,9 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
 ) -> None:
     req = native_request(overlay, covered)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     assert {"descriptions", "note", "map_note"}.isdisjoint(req.space.model_dump())
     assert f"- covered_by_script: {str(covered).lower()}" in actual.text
@@ -122,7 +124,9 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
 def test_current_frame_renders_the_place_map_name() -> None:
     req = native_request(Facts.Overlay.NONE)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     assert "- map_name: VIRIDIAN_CITY" in actual.text
 
@@ -130,7 +134,9 @@ def test_current_frame_renders_the_place_map_name() -> None:
 def test_choose_action_space_explains_dynamic_exit_destination() -> None:
     req = native_request(Facts.Overlay.NONE)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     assert "exit_map" in actual.text
     assert "dynamic_return=true" in actual.text
@@ -143,7 +149,9 @@ def test_choose_action_space_explains_dynamic_exit_destination() -> None:
 def test_a_script_only_action_space_lists_scripts_without_basic_keys() -> None:
     req = native_request(Facts.Overlay.NONE, covered=True, script_only=True)
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     assert "YOUR NAME?" in actual.text
     assert "## 当前操作接口" in actual.text
@@ -173,7 +181,7 @@ def test_retry_template_keeps_the_captured_bytes(path: Path) -> None:
     case = GoldenCase.model_validate_json(path.read_bytes())
     params = OutputRetryParams.model_validate(case.request)
 
-    actual = PromptGateway(None).render("output_retry", params)
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("output_retry", params)
 
     expected = path.with_name(path.name.removesuffix(".req.json") + ".prompt.txt").read_bytes()
     assert actual.text.encode("utf-8") == expected
@@ -189,7 +197,7 @@ def test_real_choose_attempts_are_stamped_before_success_or_exhaustion(exhausted
     chooser = Chooser(
         Brain(decide_llm=provider),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     if exhausted:
@@ -219,7 +227,7 @@ def test_choose_retry_appendix_carries_the_action_space_note() -> None:
     chooser = Chooser(
         Brain(decide_llm=provider),
         policy=call_policy(max_attempts=2),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     chooser.choose(req)
@@ -255,7 +263,9 @@ def test_all_takeover_frames_render_their_business_view(path: Path) -> None:
     req = parse_request(case)
     req.obs.place = None
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     assert "- covered_by_script: true" in actual.text
     overlay = req.obs.facts.overlay.value if req.obs.facts.overlay else "none"
@@ -282,7 +292,9 @@ def test_frame_visibility_and_notes_keep_every_scene_overlay_branch(
     req.obs.menu_decode_complete = False
     req.obs.facts.screen = "  TEXT  \n\n  > YES  "
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     assert f"- covered_by_script: {str(req.obs.covered_by_script).lower()}" in actual.text
     assert f"- overlay: {overlay.value}" in actual.text
@@ -314,7 +326,7 @@ def test_parse_timeout_success_preserves_input_and_attempt_specific_stamps(
     provider = ScriptedLLM(
         text_reply("x" * 450), ToolTimeout("offline timeout"), text_reply('{"action":"up"}')
     )
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     chooser = Chooser(
         Brain(decide_llm=provider),
         policy=call_policy(max_attempts=3),
@@ -389,7 +401,9 @@ def test_script_signature_defaults_keep_the_old_repr(default: str | int | None) 
     ]
     req.space.mask = {"example": True}
 
-    actual = PromptGateway(None).render("decide_action", decide_prompt_params(req))
+    actual = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(
+        "decide_action", decide_prompt_params(req)
+    )
 
     parameter = "int" if isinstance(default, int) else "str"
     signature = f"- value: {parameter}"

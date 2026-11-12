@@ -3,7 +3,7 @@
 from pathlib import Path
 from types import SimpleNamespace
 
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Action, Goal
@@ -128,4 +128,8 @@ def test_judgement_carries_knowledge_for_the_task_layer(tmp_path: Path) -> None:
 
 def build_prompt(req: FromHarnessToBrainToolJudgeReq) -> str:
     """Render the judgement materials through the gateway."""
-    return PromptGateway(None).render("judge_success", judge_prompt_params(req)).text
+    return (
+        PromptGateway(DEFAULT_PROMPT_REGISTRY)
+        .render("judge_success", judge_prompt_params(req))
+        .text
+    )

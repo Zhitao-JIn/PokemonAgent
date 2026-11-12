@@ -1,6 +1,7 @@
 """蒸馏三层的编号全文、布局、状态与额度不丢失。"""
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
 
@@ -20,7 +21,7 @@ def test_empty_judge_reason_and_goal_table_have_no_placeholder(task: str) -> Non
     else:
         updates["task_background"] = []
     material = examples()[task].model_copy(update=updates)
-    text = PromptGateway(None).render(task, material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(task, material).text
     feedback = text.split("\n## 状态与反馈\n", 1)[1].split("\n## 预算与进度\n", 1)[0]
 
     assert "### 最近判定" in feedback and "终止类别：" in feedback
@@ -33,7 +34,7 @@ def test_empty_judge_reason_and_goal_table_have_no_placeholder(task: str) -> Non
 @pytest.mark.parametrize("task", ["summarize_task", "summarize"])
 def test_empty_history_omits_the_whole_block(task: str) -> None:
     material = examples()[task].model_copy(update={"entries": []})
-    text = PromptGateway(None).render(task, material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(task, material).text
 
     assert "\n## 本层历史\n" not in text and "## 第 0 条" not in text
 
@@ -41,7 +42,7 @@ def test_empty_history_omits_the_whole_block(task: str) -> None:
 @pytest.mark.parametrize("task", ["summarize_task", "summarize"])
 def test_unsuccessful_labels_stay_as_in_the_active_old_versions(task: str) -> None:
     material = examples()[task].model_copy(update={"termination": "stalled", "success": False})
-    text = PromptGateway(None).render(task, material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(task, material).text
 
     assert ("目标未达成" if task == "summarize_task" else "未能完成") in text
     assert "终止类别：stalled" in text

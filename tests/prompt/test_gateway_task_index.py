@@ -1,6 +1,7 @@
 """同一父级下此前 task 的折叠行在键与脚本决策、判定里使用同一视图。"""
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 
@@ -94,4 +95,8 @@ def render_verdict(req: FromHarnessToBrainToolJudgeReq) -> str:
 
     信封还没有 `layer`（CP3 才接线），这里按 task 层补上再渲染。
     """
-    return PromptGateway(None).render("judge_success", judge_params_for("task", req)).text
+    return (
+        PromptGateway(DEFAULT_PROMPT_REGISTRY)
+        .render("judge_success", judge_params_for("task", req))
+        .text
+    )

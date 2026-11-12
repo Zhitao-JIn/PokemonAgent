@@ -66,11 +66,6 @@ def _natural_key(value: str | None) -> tuple:
     return (0, *((0, int(p), "") if p.isdigit() else (1, 0, p) for p in parts if p))
 
 
-def _default_root() -> Path:
-    """缺省落盘根：进程启动目录下的 `memory/`（与 `memory/store.py` 同一条规矩）。"""
-    return Path.cwd() / "memory"
-
-
 class MemoryCapability:
     """memory server 的唯一能力实现。持有六族统一索引层实例（各占
     `<kind>/` 子文件夹），不持有任何记录状态——记录在盘上，索引随各自文件夹。
@@ -84,13 +79,13 @@ class MemoryCapability:
         self,
         embedding_provider: EmbeddingProviderPort,
         reranker_provider: RerankerProviderPort,
-        memory_root: str | Path | None = None,
+        memory_root: str | Path,
         *,
         rrf_k: int = RRF_K,
-        fuse_multiplier: int = 3,
-        fuse_floor: int = 10,
+        fuse_multiplier: int,
+        fuse_floor: int,
     ) -> None:
-        self._root = Path(memory_root) if memory_root is not None else _default_root()
+        self._root = Path(memory_root)
         self._stores: dict[str, LocalMemoryStore] = {
             kind: LocalMemoryStore(
                 embedding_provider,

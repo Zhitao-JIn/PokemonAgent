@@ -17,6 +17,7 @@ from pathlib import Path
 
 from langgraph.graph.state import CompiledStateGraph
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import (
     Chooser,
@@ -134,7 +135,7 @@ def assemble_runtime(
     episode_graph: CompiledStateGraph,
     config: AppConfig = DEFAULT_APP_CONFIG,
 ) -> RunRuntime:
-    prompt_gateway = PromptGateway(None)
+    prompt_gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     """共享同一套依赖装配三层 runtime；图与依赖由调用方注入。"""
     task_rt = TaskRuntime(
         config=config,

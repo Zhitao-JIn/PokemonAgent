@@ -1,5 +1,6 @@
 """run 规划完整详情、过往背景、知识与当前画面独立渲染，帧数据不进文本。"""
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 
@@ -79,7 +80,7 @@ def _params(request: FromHarnessToBrainToolPlanOnceReq) -> RunPlanParams:
 def test_run_plan_prompt_renders_all_details_run_index_knowledge_observation() -> None:
     request = _request()
 
-    prompt = PromptGateway(None).render("run_plan", _params(request)).text
+    prompt = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("run_plan", _params(request)).text
 
     assert all(f"局{i}正文第二句" in prompt for i in range(3))
     assert index_text(request.run_background[0]) in prompt and "背景第二句" not in prompt
@@ -101,7 +102,7 @@ def test_an_empty_run_context_omits_optional_blocks_without_the_old_index_field(
     )
 
     prompt = (
-        PromptGateway(None)
+        PromptGateway(DEFAULT_PROMPT_REGISTRY)
         .render("run_plan", RunPlanParams.model_validate(request.model_dump(mode="json")))
         .text
     )

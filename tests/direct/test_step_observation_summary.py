@@ -4,7 +4,7 @@ import json
 
 import pytest
 from _doubles.llm import ScriptedJudge, text_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 
 from pokemon_agent.brain import Brain
 from pokemon_agent.direct.brain_tool import RunSummarizer, Summarizer, TaskSummarizer
@@ -83,7 +83,9 @@ def test_task_summary_renders_map_id_and_name_from_act_observation() -> None:
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
     provider = ScriptedJudge(text_reply(reply("探索")))
     tool = TaskSummarizer(
-        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(summary_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     tool.summarize_task(request)
@@ -123,7 +125,7 @@ def test_summary_accepts_semantically_reworded_keywords_for_each_layer(layer: st
         kind, accepted = RunSummarizer, "走出房间"
     provider = ScriptedJudge(text_reply(reply(accepted)))
     brain = Brain(summary_llm=provider)
-    tool = kind(brain, policy=call_policy(), prompt_gateway=PromptGateway(None))
+    tool = kind(brain, policy=call_policy(), prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY))
 
     result = getattr(tool, layer)(request)
 
@@ -158,7 +160,9 @@ def test_non_string_index_key_uses_existing_retry() -> None:
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
     provider = ScriptedJudge(text_reply(reply([42])), text_reply(reply("合法改写")))
     tool = TaskSummarizer(
-        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(summary_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     result = tool.summarize_task(request)
@@ -181,7 +185,9 @@ def test_non_string_index_fields_use_existing_retry(bad: dict[str, object]) -> N
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
     provider = ScriptedJudge(text_reply(reply("标牌", **bad)), text_reply(reply("标牌")))
     tool = TaskSummarizer(
-        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(summary_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     result = tool.summarize_task(request)
@@ -211,7 +217,9 @@ def test_index_content_is_not_rejected_by_semantic_rules(
     request = FromHarnessToBrainToolSummarizeTaskReq.model_validate(data)
     provider = ScriptedJudge(text_reply(reply(key, headline=headline, evidence=evidence)))
     tool = TaskSummarizer(
-        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(summary_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     result = tool.summarize_task(request)
@@ -236,7 +244,9 @@ def test_missing_headline_defaults_without_retry() -> None:
     del response["index"]["headline"]
     provider = ScriptedJudge(text_reply(json.dumps(response, ensure_ascii=False)))
     result = TaskSummarizer(
-        Brain(summary_llm=provider), policy=call_policy(), prompt_gateway=PromptGateway(None)
+        Brain(summary_llm=provider),
+        policy=call_policy(),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     ).summarize_task(request)
 
     assert len(result.calls) == 1

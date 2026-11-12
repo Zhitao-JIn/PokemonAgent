@@ -64,7 +64,7 @@ def act(step: int) -> dict[str, Any]:
 
 @contextmanager
 def memory_server_context(
-    memory_root: Path | None,
+    memory_root: Path,
 ) -> Iterator[tuple[MemoryCapability, MemoryTool]]:
     """临时注入真能力与内存传输，退出时关闭客户端并恢复服务端全局；不可并行。"""
     with pytest.MonkeyPatch.context() as patch:
@@ -76,7 +76,9 @@ def memory_server_context(
         server_instance.custom_route("/health", methods=["GET"])(memory_server.health)
         patch.setattr(memory_server, "mcp", server_instance)
         patch.setattr(memory_server, "_capability", None)
-        server = MemoryCapability(Embedder(), Reranker(), memory_root=memory_root)
+        server = MemoryCapability(
+            Embedder(), Reranker(), memory_root=memory_root, fuse_multiplier=3, fuse_floor=10
+        )
         memory_server.start(server)
         client = InMemoryClient("in-memory", request_timeout=300.0)
         try:

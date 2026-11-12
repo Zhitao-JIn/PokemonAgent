@@ -8,7 +8,7 @@ from types import SimpleNamespace
 
 import pytest
 from _doubles.llm import ScriptedJudge, vision_reply
-from _harness_fixtures.app_config import call_policy
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 from inspect_ai import eval
 from inspect_ai.log import EvalLog
 from inspect_ai.model import ChatMessage, ContentImage
@@ -80,7 +80,7 @@ def test_all_summary_layers_use_production_prompts_and_independent_review(
         *[vision_reply(answer.model_dump_json()) for _ in range(81)], multimodal=True
     )
     brain = Brain(summary_llm=provider)
-    prompt_gateway = PromptGateway(None)
+    prompt_gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     tools = SimpleNamespace(
         summarizer=Summarizer(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         task_summarizer=TaskSummarizer(brain, policy=call_policy(), prompt_gateway=prompt_gateway),

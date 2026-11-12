@@ -47,6 +47,8 @@ def _build_capability(root: pathlib.Path):
         embedding_provider=_FakeEmbedder(),
         reranker_provider=_FakeReranker(),
         memory_root=root,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
 
 

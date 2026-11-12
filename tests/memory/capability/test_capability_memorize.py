@@ -19,7 +19,13 @@ _EP = "e1"
 
 
 def _capability(tmp_path) -> MemoryCapability:
-    return MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    return MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
 
 
 def _act(step: int = 1, episode_id: str = _EP) -> dict:
@@ -181,7 +187,14 @@ def test_memorize_task_persists_summary_source_in_metadata(tmp_path) -> None:
     payload = {**_task(), "summary_source": "mechanical"}
 
     stored = capability.memorize([{"kind": "task", "payload": payload}])
-    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "task_memory", tmp_path)
+    store = LocalMemoryStore(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "task_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     record = store.get(stored[0]["uuid"])
 
     assert record is not None

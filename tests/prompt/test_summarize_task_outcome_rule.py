@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
 
@@ -35,7 +36,7 @@ def _active_material(task: str):
 @pytest.mark.parametrize("task", sorted(VERSIONS))
 def test_active_render_includes_outcome_and_rule(task: str) -> None:
     material = _active_material(task)
-    text = PromptGateway(None).render(task, material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render(task, material).text
 
     assert OUTCOME_LINE in text, task
     assert REASON_LINE in text, task

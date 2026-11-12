@@ -1,6 +1,7 @@
 """Progressive selection validates provider JSON without touching memory."""
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.brain import (
     Brain,
@@ -132,7 +133,7 @@ def test_selector_retries_failed_attempt_and_returns_all_calls() -> None:
     selector = Selector(
         _RetryBrain(),
         policy=CallPolicy(retry=retry, request_timeout_s=30, image_cap=1),
-        prompt_gateway=PromptGateway(None),
+        prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
     )
 
     response = selector.select_expansion(
@@ -171,7 +172,7 @@ def test_select_expansion_preserves_directory_and_selection_state_with_shared_ru
         max_ids=2,
     )
 
-    rendered = PromptGateway(None).render("select_expansion", params)
+    rendered = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("select_expansion", params)
 
     rules, material = rendered.text.split("\n\n## Purpose\n", 1)
     assert "决策参考" in rules and "判定核实" in rules

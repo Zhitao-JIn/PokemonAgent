@@ -2,6 +2,8 @@
 
 import json
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+
 from pokemon_agent.prompt import PromptGateway
 
 from .layout_examples import examples
@@ -10,7 +12,7 @@ from .layout_examples import examples
 def test_decision_keeps_rules_generic_and_puts_knowledge_and_interface_before_history() -> None:
     params = examples()["decide_action"]
 
-    text = PromptGateway(None).render("decide_action", params).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
     headings = [line for line in text.splitlines() if line.startswith("## ")]
     assert headings == [
@@ -58,7 +60,7 @@ def test_latest_result_stays_in_history_without_duplication_or_material_mutation
     params.last_outcome = latest
     before = params.model_dump(mode="json")
 
-    text = PromptGateway(None).render("decide_action", params).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
     assert text.count('"visible_exits"') == 1
     history = text.split("## 本层历史\n", 1)[1].split("## 当前现场\n", 1)[0]
@@ -79,7 +81,7 @@ def test_a_distinct_last_result_does_not_remove_the_history_result() -> None:
         content=[{"type": "text", "text": "LATEST_EVIDENCE"}]
     )
 
-    text = PromptGateway(None).render("decide_action", params).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
     assert text.count("EARLIER_EVIDENCE") == text.count("LATEST_EVIDENCE") == 1
     assert "本次工具结果见" not in text
@@ -94,7 +96,7 @@ def test_adding_a_step_preserves_the_entire_previous_history_prefix() -> None:
     second = record.model_copy(update={"step": 2, "before": first.after, "outcome": second_result})
     earlier = params.model_copy(update={"memories": [first], "last_outcome": first_result})
     later = params.model_copy(update={"memories": [first, second], "last_outcome": second_result})
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
 
     first_text = gateway.render("decide_action", earlier).text
     second_text = gateway.render("decide_action", later).text
@@ -107,7 +109,7 @@ def test_changing_the_goal_preserves_the_knowledge_prefix() -> None:
     params = examples()["decide_action"]
     changed = params.model_copy(deep=True)
     changed.goals = [goal.model_copy(update={"goal": "另一个目标"}) for goal in params.goals]
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
 
     first_text = gateway.render("decide_action", params).text
     second_text = gateway.render("decide_action", changed).text

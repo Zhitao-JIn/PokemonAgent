@@ -1,6 +1,7 @@
 """三层判定共享布局，执行证据与规划主张完整且位置固定。"""
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
@@ -22,7 +23,7 @@ BLOCKS = (
 
 def test_run_ram_is_current_json_without_trace_metadata() -> None:
     material = params()["run"]
-    text = PromptGateway(None).render("judge_success", material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("judge_success", material).text
     frame = text.split("\n## 当前现场\n", 1)[1]
 
     assert frame.index("- overlay: none") < frame.index("### 当前 RAM 读数")
@@ -39,7 +40,7 @@ def test_judge_request_requires_explicit_ram_field() -> None:
     with pytest.raises(ValueError):
         FromHarnessToBrainToolJudgeReq.model_validate(data)
     request = FromHarnessToBrainToolJudgeReq.model_validate({**data, "ram": None})
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     text = gateway.render("judge_success", judge_params_for("task", request)).text
 
     assert request.model_dump(mode="json")["ram"] is None
@@ -56,14 +57,14 @@ def test_judge_request_requires_explicit_ram_field() -> None:
 
 def test_task_keeps_explicit_observation_but_uses_task_frame() -> None:
     material = params()["task"].model_copy(update={"observation": params()["episode"].observation})
-    text = PromptGateway(None).render("judge_success", material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("judge_success", material).text
 
     assert "\n## 当前现场\n" in text
     assert "- overlay: none" in text.split("\n## 当前现场\n", 1)[1]
 
 
 def test_common_rules_share_a_prefix_before_optional_endings() -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     text = {name: gateway.render("judge_success", p).text for name, p in params().items()}
     common = text["episode"].split("\n### 总结任务\n", 1)[0]
 
@@ -80,7 +81,7 @@ def test_common_rules_share_a_prefix_before_optional_endings() -> None:
 def test_record_types_do_not_replace_or_drop_the_underlying_execution_material(kind: str) -> None:
     material = params()[kind]
 
-    text = PromptGateway(None).render("judge_success", material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("judge_success", material).text
 
     history = text.split("\n## 本层历史\n", 1)[1].split("\n## 当前现场\n", 1)[0]
     assert ("记录类型：原始操作记录。" in history) == bool(material.act_memories)
@@ -93,7 +94,7 @@ def test_record_types_do_not_replace_or_drop_the_underlying_execution_material(k
 
 def test_run_without_ram_has_no_ram_subblock_or_other_block_changes() -> None:
     material = params()["run"].model_copy(update={"ram": None})
-    text = PromptGateway(None).render("judge_success", material).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("judge_success", material).text
 
     assert "\n### 当前 RAM 读数\n\n" not in text
     assert "\n## 当前现场\n" in text and "局全文包含完整招牌原文。" in text

@@ -2,6 +2,8 @@
 
 import json
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.brain_tool import (
     decide_prompt_params,
@@ -86,7 +88,7 @@ def test_chooser_receives_structured_outcome_and_all_changes_in_prompt() -> None
     )
 
     params = decide_prompt_params(request)
-    text = PromptGateway(None).render("decide_action", params).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
     assert [change.text for change in params.memories[0].changes] == ["ALPHA", "BETA", "ALPHA"]
     assert params.last_changes == params.memories[0].changes
@@ -132,7 +134,11 @@ def test_navigation_outcome_drops_per_key_observations_from_memory_material() ->
         budget_context=[],
     )
 
-    text = PromptGateway(None).render("decide_action", decide_prompt_params(request)).text
+    text = (
+        PromptGateway(DEFAULT_PROMPT_REGISTRY)
+        .render("decide_action", decide_prompt_params(request))
+        .text
+    )
 
     assert "exit_required" in text and "to_map_name" in text
     assert '"observations"' not in text
@@ -159,7 +165,7 @@ def test_long_script_observations_are_not_truncated_in_memory_material() -> None
     )
 
     params = decide_prompt_params(request)
-    text = PromptGateway(None).render("decide_action", params).text
+    text = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("decide_action", params).text
 
     assert len(params.memories[0].changes) == 200
     assert len(params.last_changes) == 200

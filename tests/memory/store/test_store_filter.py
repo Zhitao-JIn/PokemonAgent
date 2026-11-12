@@ -9,7 +9,14 @@ from pokemon_agent.memory import LocalMemoryStore
 
 def _store_with_three(tmp_path) -> LocalMemoryStore:
     """三条记录：两条同 source、其中一条还带 topic（供交集与单桶用例复用）。"""
-    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "step_memory", tmp_path)
+    store = LocalMemoryStore(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "step_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     store.put({"source": "a", "topic": "battle"}, {"n": 1})
     store.put({"source": "a", "topic": "dialog"}, {"n": 2})
     store.put({"source": "b"}, {"n": 3})
@@ -59,7 +66,14 @@ def test_filter_matches_values_by_equality_only(tmp_path) -> None:
     """只支持等值匹配：`"5"` 不匹配 `"6"`（大小比较不归这一层）。"""
 
     # Arrange
-    store = LocalMemoryStore(DeterministicEmbedder(), OverlapReranker(), "step_memory", tmp_path)
+    store = LocalMemoryStore(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "step_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     store.put({"step": "5"}, {"n": 1})
 
     # Act

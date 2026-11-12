@@ -889,7 +889,7 @@ class Brain:
         catalog: Sequence[CatalogEntry],
         expanded: Sequence[str],
         rounds_left: int,
-        max_ids: int = 2,
+        max_ids: int,
     ) -> ExpansionChoice | SelectExpansionResult:
         assert purpose
         assert rounds_left >= 0

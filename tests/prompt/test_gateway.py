@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from pydantic import BaseModel
 
 from pokemon_agent.prompt import PromptGateway, RenderedPrompt
@@ -26,7 +27,7 @@ def test_a_render_contains_text_task_version_and_the_source_hash(tmp_path: Path)
 
 
 def test_the_bundled_registry_has_removed_verify_task() -> None:
-    gateway = PromptGateway(None)
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
 
     with pytest.raises(AssertionError, match="not registered"):
         gateway.render("verify", ExampleParams(value="Red"))

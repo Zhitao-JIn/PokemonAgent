@@ -17,7 +17,9 @@ def test_refresh_changed_is_noop_for_json_kind(tmp_path) -> None:
 
     # Arrange
     embedder = DeterministicEmbedder()
-    store = LocalMemoryStore(embedder, OverlapReranker(), "step_memory", tmp_path)
+    store = LocalMemoryStore(
+        embedder, OverlapReranker(), "step_memory", tmp_path, fuse_multiplier=3, fuse_floor=10
+    )
     store.put({"source": "s"}, {"n": 0}, text="正文")
     before = embedder.calls
 
@@ -33,7 +35,9 @@ def test_refresh_changed_reembeds_only_the_edited_markdown_record(tmp_path) -> N
 
     # Arrange
     embedder = DeterministicEmbedder()
-    store = LocalMemoryStore(embedder, OverlapReranker(), "knowledge_memory", tmp_path)
+    store = LocalMemoryStore(
+        embedder, OverlapReranker(), "knowledge_memory", tmp_path, fuse_multiplier=3, fuse_floor=10
+    )
     store.put({"source": "a.md"}, {}, text="a 确认 b 取消")
     before = embedder.calls
 
@@ -59,13 +63,23 @@ def test_refresh_changed_does_not_reembed_after_restart_when_content_unchanged(
 
     # Arrange
     first = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     ids = [first.put({"source": "s"}, {"n": i}, text=f"第 {i} 段正文") for i in range(3)]
 
     restarted_embedder = DeterministicEmbedder()
     restarted = LocalMemoryStore(
-        restarted_embedder, OverlapReranker(), "knowledge_memory", tmp_path
+        restarted_embedder,
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     for record_id in ids:
         os.utime(tmp_path / "knowledge_memory" / f"{record_id}.md", (_TOUCHED, _TOUCHED))
@@ -82,7 +96,9 @@ def test_refresh_changed_same_instance_touch_does_not_reembed(tmp_path) -> None:
 
     # Arrange
     embedder = DeterministicEmbedder()
-    store = LocalMemoryStore(embedder, OverlapReranker(), "knowledge_memory", tmp_path)
+    store = LocalMemoryStore(
+        embedder, OverlapReranker(), "knowledge_memory", tmp_path, fuse_multiplier=3, fuse_floor=10
+    )
     record_id = store.put({"source": "s"}, {"n": 0}, text="正文")
     os.utime(tmp_path / "knowledge_memory" / f"{record_id}.md", (_TOUCHED, _TOUCHED))
     before = embedder.calls
@@ -99,13 +115,23 @@ def test_refresh_changed_reembeds_when_content_really_changes_after_restart(tmp_
 
     # Arrange
     first = LocalMemoryStore(
-        DeterministicEmbedder(), OverlapReranker(), "knowledge_memory", tmp_path
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     record_id = first.put({"source": "s"}, {"n": 0}, text="旧正文")
 
     restarted_embedder = DeterministicEmbedder()
     restarted = LocalMemoryStore(
-        restarted_embedder, OverlapReranker(), "knowledge_memory", tmp_path
+        restarted_embedder,
+        OverlapReranker(),
+        "knowledge_memory",
+        tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     path = tmp_path / "knowledge_memory" / f"{record_id}.md"
     path.write_text(path.read_text(encoding="utf-8") + "真的改了。\n", encoding="utf-8")

@@ -23,6 +23,7 @@ def test_expansion_requires_a_retrieve_provider() -> None:
             catalog=[_entry("a")],
             expanded=[],
             rounds_left=1,
+            max_ids=2,
         )
 
 

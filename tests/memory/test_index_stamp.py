@@ -12,7 +12,13 @@ from pokemon_agent.schemas.memory.datastore.index_row import MemoryIndexRow
 
 
 def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> None:
-    capability = MemoryCapability(DeterministicEmbedder(), OverlapReranker(), memory_root=tmp_path)
+    capability = MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     run = RunMemory(
         run_id="r1",
         campaign_id="camp",
