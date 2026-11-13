@@ -37,6 +37,7 @@ from pokemon_agent.direct.interface import (
     TaskSummarizePort,
     TraceToolPort,
 )
+from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
 from ..interface.reviewer import Reviewer
@@ -71,6 +72,7 @@ class TaskRuntime:
     """记账（与 `EpisodeRuntime.trace` 是**同一实例**）。"""
     reviewer: Reviewer
     """与上两层共享的复核席；仅启用 task 层时询问。"""
+    prompt_renderer: PromptRenderer
     config: AppConfig
     """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。预算、停摆上限、
     启用复核的层都从这里读：`config.budget` / `config.loop` / `config.review.layers`。"""

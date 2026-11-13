@@ -11,6 +11,7 @@ from typing import Any
 
 from ...interfaces.assembly import Compose
 from ...records import ActRecord, TaskRecord
+from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams
 from ..fragments.human_note.params import HumanNoteParams
 from ..fragments.knowledge.params import KnowledgeParams
@@ -152,16 +153,16 @@ def _outcome(params: DecideActionParams) -> str:
     return "\n".join(parts)
 
 
-def _budgets(params: DecideActionParams) -> str:
+def _budgets(params: DecideActionParams, compose: Compose) -> str:
     """仅投影各范围、单位和剩余额度，不推测缺失硬限。"""
     if not params.budget_context:
         return ""
-    lines = [_PARTS["budget_hint"]]
-    for entry in params.budget_context:
-        kind = "父级建议" if entry.kind == "advisory" else "配置硬限"
-        remaining = "不限" if entry.remaining is None else f"{entry.remaining:.2f}"
-        lines.append(f"{kind} | 范围={entry.scope} | 单位={entry.unit} | 剩余={remaining}")
-    return "\n".join(lines)
+    return "\n".join(
+        [
+            _PARTS["budget_hint"],
+            compose("budget", BudgetParams(entries=params.budget_context, style="compact")),
+        ]
+    )
 
 
 def assemble(params: DecideActionParams, compose: Compose) -> str:
@@ -181,7 +182,7 @@ def assemble(params: DecideActionParams, compose: Compose) -> str:
         Block.HISTORY: _history(params, compose),
         Block.FRAME: compose("task_frame", TaskFrameParams(observation=params.observation)),
         Block.OUTCOME: _outcome(params),
-        Block.BUDGET: _budgets(params),
+        Block.BUDGET: _budgets(params, compose),
         Block.HUMAN: compose("human_note", HumanNoteParams(note=params.human_note))
         if params.human_note.strip()
         else "",

@@ -2,6 +2,7 @@
 
 from types import SimpleNamespace
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 
@@ -9,6 +10,7 @@ from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.task_done.mechanical import mechanical_summary
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
 from pokemon_agent.memory.facts import task_facts, task_step_range
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import ActMemory
 
@@ -70,7 +72,11 @@ def _state(entries: list[ActMemory]) -> TaskState:
 def test_budget_task_summary_matches_the_llm_path_mechanical_material() -> None:
     entry = _entry()
     memory_tool, trace = _Memory(), _Trace()
-    runtime = Runtime(context=SimpleNamespace(memory=memory_tool, trace=trace))
+    runtime = Runtime(
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory_tool, trace=trace
+        )
+    )
 
     mechanical_summary(_state([entry]), runtime)
     memory = memory_tool.records[0].payload
@@ -86,7 +92,13 @@ def test_budget_task_summary_matches_the_llm_path_mechanical_material() -> None:
 
 def test_budget_task_summary_has_empty_evidence_when_no_act_memory_exists() -> None:
     memory_tool = _Memory()
-    runtime = Runtime(context=SimpleNamespace(memory=memory_tool, trace=_Trace()))
+    runtime = Runtime(
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            memory=memory_tool,
+            trace=_Trace(),
+        )
+    )
     mechanical_summary(_state([]), runtime)
 
     memory = memory_tool.records[0].payload

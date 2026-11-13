@@ -11,12 +11,14 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.harness import build_fake
 
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.harness.task.perceive.retrieve_task_knowledge import retrieve_task_knowledge
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState, task_prompt_knowledge
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceResp,
     FromHarnessToMemoryToolRecallItem,
@@ -95,8 +97,18 @@ def _state(*, knowledge: list[str] | None = None) -> TaskState:
 
 def _runtime(memory, trace) -> SimpleNamespace:
     """`Runtime` 的最小替身：单元只读 `runtime.context.{memory,trace,config}`。"""
-    config = SimpleNamespace(memory=SimpleNamespace(recall_limit=5))
-    return SimpleNamespace(context=SimpleNamespace(memory=memory, trace=trace, config=config))
+    config = SimpleNamespace(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+        memory=SimpleNamespace(recall_limit=5),
+    )
+    return SimpleNamespace(
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            memory=memory,
+            trace=trace,
+            config=config,
+        )
+    )
 
 
 def test_task_knowledge_query_carries_the_task_goal_and_the_frame() -> None:

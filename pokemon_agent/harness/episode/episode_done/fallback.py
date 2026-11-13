@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pokemon_agent.prompt import EpisodeFallbackInput, TaskFacts, render_text
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolIndexReq,
@@ -35,6 +36,7 @@ def read_episode_tasks(deps: EpisodeRuntime, run_id: str, episode_id: str) -> li
 
 def _build_memory(
     *,
+    deps: EpisodeRuntime,
     run_id: str,
     run_goal: str,
     episode_goal_id: str,
@@ -46,19 +48,19 @@ def _build_memory(
     source: Literal["mechanical", "fallback_empty"] = "mechanical" if tasks else "fallback_empty"
     task_count = len(tasks)
     act_count = sum(task.steps_used for task in tasks)
-    details = "; ".join(
-        f"{task.task_id}:停止类别={task.termination},步数={task.steps_used}" for task in tasks
+    text = render_text(
+        deps.prompt_renderer,
+        EpisodeFallbackInput(
+            kind="episode_fallback",
+            termination=termination.value,
+            act_count=act_count,
+            tasks=[
+                TaskFacts(task_id=t.task_id, termination=t.termination, steps=t.steps_used)
+                for t in tasks
+            ],
+        ),
     )
-    summary = (
-        f"摘要生成失败；本局停止类别：{termination.value}；"
-        f"task 数：{task_count}；动作数：{act_count}"
-    )
-    if details:
-        summary += f"；各 task：{details}"
-    keys = ["摘要失败", f"tasks{task_count}"[:12], f"acts{act_count}"[:12]]
-    if tasks:
-        terminal = tasks[-1].termination
-        keys.append(f"停止{terminal}"[:12])
+    summary = text.summary
     return EpisodeMemory(
         episode_id=episode_id,
         run_id=run_id,
@@ -73,11 +75,9 @@ def _build_memory(
         summary=summary,
         markdown=summary,
         quality_score=0,
-        quality_rationale="摘要生成失败；仅按已落盘 task 记录机械汇总。",
+        quality_rationale=text.quality_rationale,
         pointers=[task.task_id for task in tasks],
-        index=MemoryIndex(
-            headline=f"摘要生成失败：本局机械汇总 {task_count} 个 task", keys=keys[:5]
-        ),
+        index=MemoryIndex(headline=text.headline, keys=text.keys),
     )
 
 
@@ -126,6 +126,7 @@ def write_fallback_episode_memory(
     try:
         tasks = read_episode_tasks(deps, run_id, episode_id)
         memory = _build_memory(
+            deps=deps,
             run_id=run_id,
             run_goal=run_goal,
             episode_goal_id=episode_goal_id,
@@ -143,6 +144,7 @@ def write_fallback_episode_memory(
             f"fallback EpisodeMemory write failed: {type(fallback_error).__name__}"
         )
         return _build_memory(
+            deps=deps,
             run_id=run_id,
             run_goal=run_goal,
             episode_goal_id=episode_goal_id,

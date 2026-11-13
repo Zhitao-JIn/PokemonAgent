@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pokemon_agent.prompt import EpisodeFacts, RunFallbackInput, render_text
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolIndexReq,
@@ -37,21 +38,20 @@ def _read_episodes(deps: RunRuntime, run_id: str) -> list[EpisodeMemory]:
     return episodes
 
 
-def _build_memory(state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
+def _build_memory(deps: RunRuntime, state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
     assert state.termination is not None
     source: Literal["mechanical", "fallback_empty"] = "mechanical" if episodes else "fallback_empty"
-    details = "; ".join(
-        f"{episode.episode_id}:停止类别={episode.termination},task数={episode.steps}"
-        for episode in episodes
+    text = render_text(
+        deps.prompt_renderer,
+        RunFallbackInput(
+            kind="run_fallback",
+            episodes=[
+                EpisodeFacts(episode_id=e.episode_id, termination=e.termination, tasks=e.steps)
+                for e in episodes
+            ],
+        ),
     )
-    summary = f"摘要生成失败；episode 数：{len(episodes)}"
-    if details:
-        summary += f"；各 episode：{details}"
-    else:
-        summary += "；无可蒸素材"
-    keys = ["摘要失败", f"episodes{len(episodes)}"[:12]]
-    if episodes:
-        keys.append(f"停止{episodes[-1].termination}"[:12])
+    summary = text.summary
     return RunMemory(
         run_id=state.run_id,
         campaign_id=state.campaign_id,
@@ -65,11 +65,9 @@ def _build_memory(state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
         summary=summary,
         markdown=summary,
         quality_score=0,
-        quality_rationale="摘要生成失败；仅按已落盘 episode 记录机械汇总。",
+        quality_rationale=text.quality_rationale,
         pointers=[episode.episode_id for episode in episodes],
-        index=MemoryIndex(
-            headline=f"摘要生成失败：run 机械汇总 {len(episodes)} 个 episode", keys=keys[:5]
-        ),
+        index=MemoryIndex(headline=text.headline, keys=text.keys),
     )
 
 
@@ -113,7 +111,7 @@ def write_fallback_run_memory(
     episodes: list[EpisodeMemory] = []
     try:
         episodes = _read_episodes(deps, state.run_id)
-        memory = _build_memory(state, episodes)
+        memory = _build_memory(deps, state, episodes)
         result = _memorize(deps, memory)
     except Exception as fallback_error:
         _record_failure(deps, state, episodes, cause, fallback_error)
@@ -121,7 +119,7 @@ def write_fallback_run_memory(
             raise
         original_error._run_summary_fallback_attempted = True
         original_error.add_note(f"fallback RunMemory write failed: {type(fallback_error).__name__}")
-        return _build_memory(state, episodes)
+        return _build_memory(deps, state, episodes)
     trace_error: Exception | None = None
     try:
         _record_write(deps, state, memory, bool(result.stored))

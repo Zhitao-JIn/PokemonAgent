@@ -20,7 +20,7 @@ import pathlib
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal
@@ -30,6 +30,7 @@ from pokemon_agent.harness.episode import episode_entry
 from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.run_entry import initial_plan
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
@@ -101,6 +102,7 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
     trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
     deps = RunRuntime(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=app_config(
             loop={"eval_freeze_run_plan": True},
             budget={"max_episodes": 3, "max_planning_rounds": 2},
@@ -112,7 +114,9 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
         planner=_UnusedPlanner(),  # type: ignore[arg-type]
         judger=_Judger(done_on=1),  # type: ignore[arg-type]
         episode_graph=None,  # type: ignore[arg-type]
-        episode=SimpleNamespace(memory=memory, trace=trace),  # type: ignore[arg-type]
+        episode=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory, trace=trace
+        ),  # type: ignore[arg-type]
         game=_Game(),  # type: ignore[arg-type]
         selector=SelectorDouble(),
     )

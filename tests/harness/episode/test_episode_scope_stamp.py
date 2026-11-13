@@ -75,7 +75,11 @@ def test_episode_chapter_carries_run_goal_and_first_last_frames() -> None:
 
 
 def test_empty_chapter_carries_run_goal_and_no_frames() -> None:
-    deps = SimpleNamespace(memory=_Memory(), trace=SimpleNamespace(append=lambda req: None))
+    deps = SimpleNamespace(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+        memory=_Memory(),
+        trace=SimpleNamespace(append=lambda req: None),
+    )
 
     result = store_empty_chapter(
         deps,

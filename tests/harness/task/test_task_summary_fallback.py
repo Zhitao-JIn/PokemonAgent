@@ -75,7 +75,6 @@ def test_fallback_reads_persisted_acts_and_writes_mechanical_memory(tmp_path: Pa
     write_fallback_task_memory(
         fake.run_rt.episode.task,
         _input(),
-        stop_reason="summary retries exhausted",
         cause="summary_retries_exhausted",
         original_error=error,
     )
@@ -106,7 +105,6 @@ def test_fallback_without_acts_writes_empty_source_and_no_pointers(tmp_path: Pat
     write_fallback_task_memory(
         fake.run_rt.episode.task,
         _input(),
-        stop_reason="task graph error",
         cause="graph_error",
         original_error=error,
     )
@@ -135,7 +133,6 @@ def test_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
     write_fallback_task_memory(
         fake.run_rt.episode.task,
         _input(),
-        stop_reason="test stop",
         cause="graph_error",
         original_error=RuntimeError("graph error"),
     )
@@ -157,7 +154,6 @@ def test_fallback_write_failure_preserves_original_exception_and_traces_failure(
     write_fallback_task_memory(
         fake.run_rt.episode.task,
         _input(),
-        stop_reason="task graph error",
         cause="graph_error",
         original_error=original,
     )
@@ -198,7 +194,7 @@ def test_normal_summary_failure_uses_error_summary_then_mechanical_fallback(tmp_
     assert len(requests) == 2
     assert requests[0].termination is Termination.GOAL_DONE
     assert requests[1].termination is Termination.ERROR
-    assert "MaxRetriesExceeded" in requests[1].judge_reason
+    assert "MaxRetriesExceeded" not in requests[1].judge_reason
     assert fake.memory.tasks[0].summary_source == "mechanical"
     events = fake.trace.read_events({})
     assert sum(event.kind == TraceKind.SUMMARIZE_TASK_CALL for event in events) == 2
@@ -218,7 +214,7 @@ def test_early_agent_error_writes_empty_fallback_and_returns_error_output(
     output = run_task(fake.run_rt.episode.task, _BrokenGraph(), task_input=_input())
 
     assert output.termination is Termination.ERROR
-    assert "BudgetExhausted" in output.judge_reason
+    assert "BudgetExhausted" not in output.judge_reason
     assert fake.memory.tasks[0].summary_source == "fallback_empty"
     events = fake.trace.read_events({})
     fallback_events = [event for event in events if event.kind == TraceKind.TASK_SUMMARY_FALLBACK]

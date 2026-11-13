@@ -99,6 +99,16 @@ def test_a_standalone_copy_uses_packaged_units_with_a_registry_stored_elsewhere(
 
     assert rendered.text == "Hello Red.\n"
     assert module.__all__ == [
+        "EpisodeFacts",
+        "EpisodeFallbackInput",
+        "ErrorReasonInput",
+        "JudgeReasonInput",
+        "RunFallbackInput",
+        "TaskFacts",
+        "TaskFallbackInput",
+        "TaskMechanicalInput",
+        "render_text",
+        "PromptRenderer",
         "PromptGateway",
         "RenderedPrompt",
         "menu_under_dialog",

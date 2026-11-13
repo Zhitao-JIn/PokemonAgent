@@ -2,6 +2,18 @@
 
 from .errors import PromptRegistryError
 from .gateway import PromptGateway, RenderedPrompt
+from .harness_text import (
+    EpisodeFacts,
+    EpisodeFallbackInput,
+    ErrorReasonInput,
+    JudgeReasonInput,
+    RunFallbackInput,
+    TaskFacts,
+    TaskFallbackInput,
+    TaskMechanicalInput,
+    render_text,
+)
+from .interfaces import PromptRenderer
 from .menu_under_dialog import menu_under_dialog
 from .records import TreeNodeRecord
 from .registry import active_versions
@@ -21,6 +33,16 @@ from .tasks.summarize_run.params import SummarizeRunParams
 from .tasks.summarize_task.params import SummarizeTaskParams
 
 __all__ = [
+    "EpisodeFacts",
+    "EpisodeFallbackInput",
+    "ErrorReasonInput",
+    "JudgeReasonInput",
+    "RunFallbackInput",
+    "TaskFacts",
+    "TaskFallbackInput",
+    "TaskMechanicalInput",
+    "render_text",
+    "PromptRenderer",
     "PromptGateway",
     "RenderedPrompt",
     "menu_under_dialog",

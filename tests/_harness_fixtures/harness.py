@@ -138,6 +138,7 @@ def assemble_runtime(
     prompt_gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
     """共享同一套依赖装配三层 runtime；图与依赖由调用方注入。"""
     task_rt = TaskRuntime(
+        prompt_renderer=prompt_gateway,
         config=config,
         game=game,
         chooser=Chooser(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
@@ -150,6 +151,7 @@ def assemble_runtime(
         selector=SelectorDouble(),
     )
     episode_rt = EpisodeRuntime(
+        prompt_renderer=prompt_gateway,
         config=config,
         game=game,
         memory=memory,
@@ -163,6 +165,7 @@ def assemble_runtime(
         selector=SelectorDouble(),
     )
     return RunRuntime(
+        prompt_renderer=prompt_gateway,
         config=config,
         trace=trace,
         memory=memory,

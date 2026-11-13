@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 from _fake_run import GOAL, build_fake, every
-from _harness_fixtures.app_config import app_config, reconfigure
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config, reconfigure
 from _harness_fixtures.memory import memory_node
 from _harness_fixtures.prompt_text import index_text
 from langgraph.runtime import Runtime
@@ -18,6 +18,7 @@ from pokemon_agent.errors import BudgetExhausted
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.review_and_judge import review_and_judge
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.reviewer.hub.context import context_sections, context_text
 from pokemon_agent.schemas.harness import (
     AuditVerdict,
@@ -148,6 +149,7 @@ def _state() -> TaskState:
 def _runtime(root: Path, reviewer: Reviewer, judger: Judger) -> Runtime:
     return Runtime(
         context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             trace=TraceTool.build(run_id="r1", trace_root=root),
             reviewer=reviewer,
             judger=judger,

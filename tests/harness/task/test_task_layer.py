@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task import compile_task_graph
@@ -19,6 +19,7 @@ from pokemon_agent.harness.task.task_entry import (
     begin_task,
     task_budget,
 )
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import TraceKind
 from pokemon_agent.schemas.harness.domain import TaskInput
 
@@ -64,7 +65,12 @@ class _Trace:
 def test_begin_task_takes_no_frame() -> None:
     """入口只落一条 `task_start`、装初值，**不取帧**——开局帧由图内 perceive 的 `sense` 取。"""
     trace = _Trace()
-    deps = SimpleNamespace(trace=trace, config=DEFAULT_APP_CONFIG, presses=8)
+    deps = SimpleNamespace(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+        trace=trace,
+        config=DEFAULT_APP_CONFIG,
+        presses=8,
+    )
     state = begin_task(deps, _input())
 
     assert state.task_ctx.observation is None

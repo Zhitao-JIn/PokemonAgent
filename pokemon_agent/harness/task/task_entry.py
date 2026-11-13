@@ -6,6 +6,7 @@
 
 from __future__ import annotations
 
+import logging
 from types import SimpleNamespace
 from typing import Any
 
@@ -110,18 +111,21 @@ def _settle_task_error(
     deps: TaskRuntime, task_input: TaskInput, exc: Exception, failed_state: TaskState
 ) -> TaskOutput:
     """Summarize persisted acts as an error task, using mechanical memory only as fallback."""
+    from pokemon_agent.prompt import ErrorReasonInput, render_text
+
     from .task_done.fallback import read_task_acts, write_fallback_task_memory
     from .task_done.summarize_task import summarize_task
 
-    stop_reason = exc_snapshot(exc)
     try:
         acts: list[ActMemory] = read_task_acts(deps, task_input.run_id, task_input.task_id)
-    except Exception as read_error:
+    except Exception:
         acts = []
-        stop_reason += f"; reading task acts failed: {exc_snapshot(read_error)}"
+        logging.getLogger(__name__).exception("reading task acts failed")
 
-    error_reason = f"异常退出：{exc_snapshot(exc)}"
-    reason = error_reason
+    safe_reason = render_text(
+        deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="task")
+    ).reason
+    reason = safe_reason
     error_state = TaskState(
         run_id=task_input.run_id,
         episode_id=task_input.episode_id,
@@ -132,7 +136,7 @@ def _settle_task_error(
         step=len(acts),
         task_ctx=failed_state.task_ctx.model_copy(update={"working_set": acts}),
         termination=Termination.ERROR,
-        judge_reason=error_reason,
+        judge_reason=safe_reason,
     )
     if acts:
         try:
@@ -141,20 +145,20 @@ def _settle_task_error(
             )
             reason = str(summary["reason"])
         except Exception as summary_error:
-            stop_reason += f"; error summary failed: {exc_snapshot(summary_error)}"
+            logging.getLogger(__name__).exception("error task summary failed")
             write_fallback_task_memory(
                 deps,
                 task_input,
-                stop_reason=stop_reason,
                 cause="summary_retries_exhausted",
                 original_error=summary_error,
             )
-            reason = f"异常摘要失败，已尝试机械兜底：{stop_reason}"
+            reason = render_text(
+                deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="summary")
+            ).reason
     else:
         write_fallback_task_memory(
             deps,
             task_input,
-            stop_reason=stop_reason,
             cause="graph_error",
             original_error=exc,
         )
@@ -168,7 +172,7 @@ def _settle_task_error(
                 "task_id": task_input.task_id,
                 "step": len(acts) + 1,
             },
-            error=error_reason,
+            error=f"异常退出：{exc_snapshot(exc)}",
         )
     )
     from .task_done.close_task import close_task

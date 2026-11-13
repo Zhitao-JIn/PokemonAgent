@@ -108,7 +108,8 @@ def _finish(
     reason = judge_reason(
         termination,
         verdict,
-        not_asked="第 0 键不问模型",
+        renderer=deps.prompt_renderer,
+        layer="task",
         overturn_note=feedback.note if overturned else None,
     )
     record_verdict(

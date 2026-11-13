@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+import logging
 from types import SimpleNamespace
 
 from pokemon_agent.errors import AgentError
+from pokemon_agent.prompt import ErrorReasonInput, render_text
 from pokemon_agent.schemas.harness import (
     TraceKind,
 )
@@ -28,15 +30,18 @@ def settle_episode_error(
 ) -> EpisodeOutput:
     """Try an LLM error summary, mechanically fall back, and return an ERROR outcome."""
     tasks = read_episode_tasks(deps, episode_input.run_id, episode_input.episode_id)
-    error_state = _error_state(state, tasks, exc)
-    reason = f"异常退出：{type(exc).__name__}: {exc}"
+    reason = render_text(
+        deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="episode")
+    ).reason
+    error_state = _error_state(state, tasks, reason)
     if tasks:
         try:
             reason = str(summarize_episode(error_state, SimpleNamespace(context=deps))["reason"])
         except Exception as summary_error:
-            reason = (
-                f"异常摘要失败，已尝试机械兜底：{type(summary_error).__name__}: {summary_error}"
-            )
+            logging.getLogger(__name__).exception("error episode summary failed")
+            reason = render_text(
+                deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="summary")
+            ).reason
             if not getattr(summary_error, "_episode_summary_fallback_attempted", False):
                 _write_fallback(deps, episode_input, error_state, summary_error)
     else:
@@ -46,16 +51,14 @@ def settle_episode_error(
         episode_id=episode_input.episode_id,
         episode_goal_id=episode_input.goal.goal_id,
         termination=Termination.ERROR,
-        judge_reason=f"这一局抛错，未经判定：{type(exc).__name__}",
+        judge_reason=error_state.judge_reason,
         reason=reason,
         tasks_used=len(tasks),
         acts_used=sum(task.steps_used for task in tasks),
     )
 
 
-def _error_state(
-    state: EpisodeRunState, tasks: list[TaskMemory], exc: AgentError
-) -> EpisodeRunState:
+def _error_state(state: EpisodeRunState, tasks: list[TaskMemory], reason: str) -> EpisodeRunState:
     """Rebuild the abnormal-summary input from persisted TaskMemory records."""
     return state.model_copy(
         update={
@@ -63,7 +66,7 @@ def _error_state(
             "total_acts": sum(task.steps_used for task in tasks),
             "ep_ctx": state.ep_ctx.model_copy(update={"working_set": tasks}),
             "termination": Termination.ERROR,
-            "judge_reason": f"异常退出：{type(exc).__name__}: {exc}",
+            "judge_reason": reason,
         }
     )
 

@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import MemoryToolPortDouble
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
@@ -19,6 +19,7 @@ from pokemon_agent.harness.task.perceive.store_step_episode_memory import (
 )
 from pokemon_agent.harness.task.task_runtime import TaskRuntime
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToGameToolPerceiveTaskResp, TraceKind
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, RamReadout, TaskScene
@@ -50,6 +51,7 @@ class _Trace:
 def _runtime(memory: _Memory, trace: _Trace) -> TaskRuntime:
     """只用到反射 / 记忆 / 记账三口的 runtime；其余 Port 传 None（dataclass 不校验）。"""
     return TaskRuntime(  # type: ignore[arg-type]
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         game=None,
         chooser=None,

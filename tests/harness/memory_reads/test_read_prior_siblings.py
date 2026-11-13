@@ -2,12 +2,14 @@
 
 from types import SimpleNamespace
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import SelectorDouble, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.perceive.retrieve_task_background import read_task_background
 from pokemon_agent.harness.task.task_state import TaskState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.memory import TaskMemory
 
 
@@ -52,6 +54,7 @@ def _state() -> TaskState:
 def _runtime(memory: _Memory) -> Runtime:
     return Runtime(
         context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             memory=memory,
             selector=SelectorDouble(),
             trace=None,

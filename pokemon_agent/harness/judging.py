@@ -5,10 +5,11 @@
 
 from __future__ import annotations
 
-from typing import NoReturn
+from typing import Literal, NoReturn
 
 from pokemon_agent.direct.interface import JudgePort, TraceToolPort
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded, MechanicalTermination
+from pokemon_agent.prompt import JudgeReasonInput, PromptRenderer, render_text
 from pokemon_agent.schemas.harness import (
     AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
@@ -74,26 +75,21 @@ def judge_reason(
     termination: Termination | None,
     verdict: FromHarnessToBrainToolJudgeResp | None,
     *,
-    not_asked: str,
+    renderer: PromptRenderer,
+    layer: Literal["task", "episode", "run"],
     overturn_note: str | None = None,
 ) -> str:
-    """本层这一圈的**判定依据**（`judge_reason`）——与 `*_done` 里 LLM 写的结论 `reason` 分开。
-
-    判成（`goal_done`）或判被打断（`interrupted`）时就是判定员给的理由；机械判停时先写机械类别，再附判定员的话
-    （没问模型时附 `not_asked`）；还没停时就是判定员说"没成"的理由。
-    overturn_note：人推翻了判定员的「已达成」时给的理由（None = 没推翻）；推翻时依据写成
-    「被人推翻：理由；判定员原话」。
-    """
-    if (
-        termination in (Termination.GOAL_DONE, Termination.INTERRUPTED, Termination.BLOCKED)
-        and verdict is not None
-    ):
-        return verdict.why
-    said = verdict.why if verdict is not None else not_asked
-    if overturn_note is not None and verdict is not None:
-        note = overturn_note or "（未给理由）"
-        said = f"判定员语义结论被人推翻：{note}；判定员原话：{verdict.why}"
-    return f"机械判停：{termination.value}；{said}" if termination is not None else said
+    """渲染判定理由，保留判定结论和人为推翻结果。"""
+    return render_text(
+        renderer,
+        JudgeReasonInput(
+            kind="judge_reason",
+            layer=layer,
+            termination=termination.value if termination is not None else None,
+            verdict_reason=verdict.why if verdict is not None else None,
+            overturn_note=overturn_note,
+        ),
+    ).reason
 
 
 def record_verdict(

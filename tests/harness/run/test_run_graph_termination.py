@@ -19,7 +19,7 @@ import time
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
@@ -31,6 +31,7 @@ from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.run_entry import initial_plan
 from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
@@ -139,6 +140,7 @@ def _run(
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
     trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
     deps = RunRuntime(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=app_config(budget={"max_episodes": max_episodes}),
         trace=trace,
         memory=memory,  # type: ignore[arg-type]
@@ -148,7 +150,9 @@ def _run(
         judger=judger,  # type: ignore[arg-type]
         episode_graph=None,  # type: ignore[arg-type]
         # episode 图被桩掉；`act` 接住整局异常时只用到它的记忆与记账两个口。
-        episode=SimpleNamespace(memory=memory, trace=trace),  # type: ignore[arg-type]
+        episode=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory, trace=trace
+        ),  # type: ignore[arg-type]
         # run 层每圈取帧（`perceive` 的 `sense`）；桩一个恒定画面（done=False，不触发判停）。
         game=SimpleNamespace(  # type: ignore[arg-type]
             perceive_task=lambda: FromHarnessToGameToolPerceiveTaskResp(

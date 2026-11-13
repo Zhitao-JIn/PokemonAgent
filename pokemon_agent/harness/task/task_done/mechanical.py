@@ -3,6 +3,7 @@
 from langgraph.runtime import Runtime
 
 from pokemon_agent.memory.facts import task_facts, task_step_range
+from pokemon_agent.prompt import TaskMechanicalInput, render_text
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
@@ -21,7 +22,16 @@ from ..task_state import TaskState
 def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, object]:
     """动作数与机械终止类别来自状态；质量零分表示没有模型评价。"""
     assert state.termination is not None
-    reason = f"{state.goal.goal}；{state.termination.value}；动作 {state.step}"
+    text = render_text(
+        runtime.context.prompt_renderer,
+        TaskMechanicalInput(
+            kind="task_mechanical",
+            goal=state.goal.goal,
+            termination=state.termination.value,
+            steps=state.step,
+        ),
+    )
+    reason = text.reason
     memory = TaskMemory(
         run_id=state.run_id,
         episode_id=state.episode_id,
@@ -35,7 +45,7 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
         summary_source="mechanical",
         summary=reason,
         quality_score=0,
-        quality_rationale="预算停止，未调用模型评价",
+        quality_rationale=text.quality_rationale,
         facts=task_facts(state.task_ctx.working_set, state.task_id, state.episode_id),
         pointers=task_step_range(state.task_ctx.working_set),
         index=MemoryIndex(),

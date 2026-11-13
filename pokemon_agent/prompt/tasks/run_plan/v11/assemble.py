@@ -6,7 +6,6 @@ import json
 from collections.abc import Sequence
 from pathlib import Path
 
-from ...budget import render_budgets
 from ...interfaces.assembly import Compose
 from ...records import (
     ActRecord,
@@ -17,6 +16,7 @@ from ...records import (
     TaskRecord,
     TreeNodeRecord,
 )
+from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams
 from ..fragments.goal_table.params import GoalTableParams
 from ..fragments.human_note.params import HumanNoteParams
@@ -29,7 +29,13 @@ from ..fragments.task_frame.params import TaskFrameParams
 from ..fragments.terrain_legend.params import TerrainLegendParams
 from .params import RunPlanParams
 
-_TEXT = Path(__file__).with_name("prompt.md").read_text(encoding="utf-8")
+_TEXT, _WORDS = (
+    Path(__file__)
+    .with_name("prompt.md")
+    .read_text(encoding="utf-8")
+    .split("\n<!-- labels -->\n", 1)
+)
+_LABELS = json.loads(_WORDS)
 
 
 def _records(
@@ -72,18 +78,20 @@ def run_index_lines(memories: Sequence[TreeNodeRecord], compose: Compose) -> lis
     return [compose("memory_tree", MemoryTreeParams(nodes=list(memories)))] if memories else []
 
 
-def _budgets(params: RunPlanParams) -> str:
+def _budgets(params: RunPlanParams, compose: Compose) -> str:
     """保留额度、规划轮数、派发顺序与新增建议上限。"""
     remaining = (
         str(params.remaining_planning_rounds)
         if params.remaining_planning_rounds is not None
-        else "未提供"
+        else _LABELS["unavailable"]
     )
     return "\n".join(
         (
-            render_budgets(params.budget_context) if params.budget_context else "",
-            f"剩余规划轮数：{remaining}；本次新增建议上限：{params.max_push}",
-            f"当前派发顺序：{params.execution_order}",
+            compose("budget", BudgetParams(entries=params.budget_context, style="full"))
+            if params.budget_context
+            else "",
+            _LABELS["rounds"].format(remaining, params.max_push),
+            _LABELS["order"].format(params.execution_order),
         )
     ).strip()
 
@@ -111,7 +119,7 @@ def assemble(params: RunPlanParams, compose: Compose) -> str:
         Block.FRAME: compose("task_frame", TaskFrameParams(observation=params.observation))
         if params.observation is not None
         else "",
-        Block.BUDGET: _budgets(params),
+        Block.BUDGET: _budgets(params, compose),
         Block.HUMAN: compose("human_note", HumanNoteParams(note=params.human_note))
         if params.human_note.strip()
         else "",

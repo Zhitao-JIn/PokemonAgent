@@ -106,6 +106,7 @@ def _runtime(tmp_path: Path, summarizer: object, *, with_memory: bool = True) ->
         memory.episodes.extend(_episode_memories())
     return Runtime(
         context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             run_summarizer=summarizer,
             config=DEFAULT_APP_CONFIG,
             memory=memory,

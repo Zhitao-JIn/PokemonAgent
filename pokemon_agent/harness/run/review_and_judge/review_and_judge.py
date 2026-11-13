@@ -132,7 +132,8 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     reason_for_judge = judge_reason(
         termination,
         verdict,
-        not_asked="还没跑过局，不问模型",
+        renderer=deps.prompt_renderer,
+        layer="run",
         overturn_note=feedback.note if overturned else None,
     )
     record_verdict(

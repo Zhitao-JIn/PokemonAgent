@@ -7,7 +7,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from string import Template
 
-from ...budget import render_budgets
 from ...interfaces.assembly import Compose
 from ...records import (
     ActRecord,
@@ -17,6 +16,7 @@ from ...records import (
     TaskRecord,
     TaskTableRecord,
 )
+from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams
 from ..fragments.human_note.params import HumanNoteParams
 from ..fragments.knowledge.params import KnowledgeParams
@@ -29,7 +29,14 @@ from ..fragments.task_table.params import TaskTableParams
 from ..fragments.terrain_legend.params import TerrainLegendParams
 from .params import DecomposeParams
 
-_TEMPLATE = Template(Path(__file__).with_name("prompt.md").read_text(encoding="utf-8"))
+_TEXT, _WORDS = (
+    Path(__file__)
+    .with_name("prompt.md")
+    .read_text(encoding="utf-8")
+    .split("\n<!-- labels -->\n", 1)
+)
+_TEMPLATE = Template(_TEXT)
+_LABELS = json.loads(_WORDS)
 
 
 def _records(
@@ -62,18 +69,20 @@ def _last_judge(feedback: JudgeFeedbackRecord, compose: Compose) -> list[str]:
     return json.loads(compose("last_judge", LastJudgeParams(feedback=feedback, serialized=True)))
 
 
-def _budgets(params: DecomposeParams) -> str:
+def _budgets(params: DecomposeParams, compose: Compose) -> str:
     """保留额度、规划轮数、派发顺序与新增建议上限。"""
     remaining = (
         str(params.remaining_planning_rounds)
         if params.remaining_planning_rounds is not None
-        else "未提供"
+        else _LABELS["unavailable"]
     )
     return "\n".join(
         (
-            render_budgets(params.budget_context) if params.budget_context else "",
-            f"剩余拆解轮数：{remaining}；本次新增建议上限：{params.max_tasks}",
-            f"派发顺序：{params.execution_order}",
+            compose("budget", BudgetParams(entries=params.budget_context, style="full"))
+            if params.budget_context
+            else "",
+            _LABELS["rounds"].format(remaining, params.max_tasks),
+            _LABELS["order"].format(params.execution_order),
         )
     ).strip()
 
@@ -101,7 +110,7 @@ def material_blocks(params: DecomposeParams, compose: Compose) -> dict[Block, st
             + (_last_judge(params.last_judge, compose) if params.last_judge is not None else [])
         ),
         Block.FRAME: compose("task_frame", TaskFrameParams(observation=params.observation)),
-        Block.BUDGET: _budgets(params),
+        Block.BUDGET: _budgets(params, compose),
         Block.HUMAN: compose("human_note", HumanNoteParams(note=params.human_note))
         if params.human_note.strip()
         else "",
