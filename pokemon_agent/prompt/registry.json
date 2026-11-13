@@ -1,5 +1,11 @@
 {
   "tasks": {
+    "budget": {
+      "active": "v1"
+    },
+    "harness_text": {
+      "active": "v1"
+    },
     "memory_records": {
       "active": "v7"
     },

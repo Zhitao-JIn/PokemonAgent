@@ -23,7 +23,7 @@ from types import SimpleNamespace
 
 import pytest
 from _doubles.memory_server import memory_server_context
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.prompt_text import record_text
 from langgraph.runtime import Runtime
 
@@ -36,6 +36,7 @@ from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run.review_and_judge import review_and_judge
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.mcpclient.memory_local import MemoryTool
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToMemoryToolExpandReq,
@@ -91,6 +92,7 @@ def memory(tmp_path: Path) -> Iterator[MemoryTool]:
 def _deps(memory: MemoryTool) -> SimpleNamespace:
     """`review_and_judge` 读的四样：记忆、记账、人审、判定。"""
     return SimpleNamespace(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         memory=memory,
         trace=_Trace(),
@@ -289,7 +291,15 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
         req for req in deps.trace.appended if req.kind is TraceKind.EPISODE_SUMMARY_FALLBACK
     )
     if fail_write:
-        assert _stored(SimpleNamespace(memory=memory), "r1-ep1") == []
+        assert (
+            _stored(
+                SimpleNamespace(
+                    prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory
+                ),
+                "r1-ep1",
+            )
+            == []
+        )
         assert fallback_trace.fallback_write_result == "failure"
         assert fallback_trace.fallback_failure_type == "OSError"
         return

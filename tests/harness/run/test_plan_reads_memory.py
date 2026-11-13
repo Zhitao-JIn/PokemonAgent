@@ -23,7 +23,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
@@ -31,6 +31,7 @@ from pokemon_agent.harness import RunRuntime
 from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.plan_run import plan_run
 from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToMemoryToolExpandReq,
@@ -208,6 +209,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
     （测试直接调 `perceive` 格，`sense` 每圈取帧）。
     """
     return RunRuntime(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         trace=_Trace(),  # type: ignore[arg-type]
         memory=memory,  # type: ignore[arg-type]

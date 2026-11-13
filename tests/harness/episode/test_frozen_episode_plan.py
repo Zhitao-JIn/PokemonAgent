@@ -20,7 +20,7 @@ import pathlib
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
 from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 import pokemon_agent.harness.episode.act as episode_act
@@ -32,6 +32,7 @@ from pokemon_agent.harness.episode import compile_episode_graph, episode_entry
 from pokemon_agent.harness.episode.episode_runtime import EpisodeRuntime
 from pokemon_agent.harness.episode.episode_state import EpisodeRunState
 from pokemon_agent.harness.null_reviewer import NullReviewer
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
     FromHarnessToBrainToolDecomposeResp,
@@ -115,6 +116,7 @@ def _runtime(
     tmp_path: pathlib.Path, *, freeze: bool, decomposer: _Decomposer, judger: _Judger
 ) -> EpisodeRuntime:
     return EpisodeRuntime(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         game=_Game(),  # type: ignore[arg-type]
         memory=_Memory(),  # type: ignore[arg-type]
         decomposer=decomposer,  # type: ignore[arg-type]

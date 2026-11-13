@@ -49,6 +49,7 @@ from pokemon_agent.direct.interface import (
     SelectExpansionPort,
     TraceToolPort,
 )
+from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
 from ..episode.episode_runtime import EpisodeRuntime
@@ -90,6 +91,7 @@ class RunRuntime:
     """run 层判定口：`review_and_judge` 问"run_goal 达成没有"（素材是局摘要）。"""
     episode_graph: CompiledStateGraph
     """episode 子图（`build.py` 编译的那一份）——`act` 格派局时经它 `invoke`。"""
+    prompt_renderer: PromptRenderer
     config: AppConfig
     """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。"""
     episode: EpisodeRuntime

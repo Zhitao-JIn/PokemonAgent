@@ -438,6 +438,7 @@ def run() -> dict[str, Any]:
             compile_run_graph(),
         )
         task = TaskRuntime(
+            prompt_renderer=gateway,
             config=app,
             game=game,
             chooser=Chooser(brain, policy=policy, prompt_gateway=gateway),
@@ -450,6 +451,7 @@ def run() -> dict[str, Any]:
             selector=task_selector,
         )
         episode = EpisodeRuntime(
+            prompt_renderer=gateway,
             config=app,
             game=game,
             memory=memory,
@@ -463,6 +465,7 @@ def run() -> dict[str, Any]:
             selector=episode_selector,
         )
         runtime = RunRuntime(
+            prompt_renderer=gateway,
             config=app,
             trace=trace,
             memory=memory,

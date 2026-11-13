@@ -1,0 +1,8 @@
+{
+  "task": "budget",
+  "version": "v1",
+  "kind": "fragment",
+  "params": "BudgetParams",
+  "reason": "将预算展示措辞置于版本化模板并保持原有输出",
+  "hash": "8e9607d6454e223996ccce4a42a1d9c979fe6b44dbd9052d122f45f94711a5df"
+}

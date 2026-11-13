@@ -3,13 +3,14 @@
 from types import SimpleNamespace
 from typing import Any
 
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Action, Goal, ScriptCall
 from pokemon_agent.harness.task.act.act import act
 from pokemon_agent.harness.task.plan_task import plan_task
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceResp,
     FromHarnessToGameToolExecuteResp,
@@ -66,7 +67,14 @@ def _state(action: Action | None = None) -> TaskState:
 def test_plan_task_preserves_the_key_and_writes_no_truncation_warning() -> None:
     state = _state()
     trace = _Trace()
-    runtime = Runtime(context=SimpleNamespace(chooser=_Chooser(), trace=trace, config=app_config()))
+    runtime = Runtime(
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            chooser=_Chooser(),
+            trace=trace,
+            config=app_config(),
+        )
+    )
 
     update = plan_task(state, runtime)
 
@@ -113,7 +121,12 @@ def test_script_action_records_unsettled_observation_steps_and_preserves_state_u
     state = _state(Action(script=ScriptCall(name="advance_dialog", args={"max_presses": 2})))
     trace = _Trace()
     runtime = Runtime(
-        context=SimpleNamespace(game=_Game(report, settled=None), trace=trace, presses=0)
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            game=_Game(report, settled=None),
+            trace=trace,
+            presses=0,
+        )
     )
 
     update = act(state, runtime)
@@ -131,7 +144,12 @@ def test_key_action_increments_the_task_press_counter() -> None:
     state = _state(Action(key="up"))
     trace = _Trace()
     runtime = Runtime(
-        context=SimpleNamespace(game=_Game(None, settled=True), trace=trace, presses=0)
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            game=_Game(None, settled=True),
+            trace=trace,
+            presses=0,
+        )
     )
 
     update = act(state, runtime)
@@ -145,7 +163,12 @@ def test_unsettled_key_action_records_the_loop_step_warning() -> None:
     state.step = 2
     trace = _Trace()
     runtime = Runtime(
-        context=SimpleNamespace(game=_Game(None, settled=False), trace=trace, presses=0)
+        context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            game=_Game(None, settled=False),
+            trace=trace,
+            presses=0,
+        )
     )
 
     update = act(state, runtime)

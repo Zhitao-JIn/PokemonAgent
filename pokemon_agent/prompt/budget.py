@@ -20,16 +20,3 @@ class BudgetRecord(BaseModel):
     def remaining(self) -> float | None:
         """未设上限返回None，耗尽返回0；超出建议仍保留真实used。"""
         return None if self.limit is None else max(0, self.limit - self.used)
-
-
-def render_budgets(entries: list[BudgetRecord]) -> str:
-    """按原始额度逐行渲染；缺素材不补造配置上限。"""
-    if not entries:
-        return "（未提供预算素材，不推测硬上限）"
-    return "\n".join(
-        f"{'父级建议' if entry.kind == 'advisory' else '配置硬限'} | "
-        f"范围={entry.scope} | 单位={entry.unit} | 来源={entry.source} | "
-        f"额度={entry.limit if entry.limit is not None else '不限'} | "
-        f"已用={entry.used} | 剩余={entry.remaining if entry.remaining is not None else '不限'}"
-        for entry in entries
-    )

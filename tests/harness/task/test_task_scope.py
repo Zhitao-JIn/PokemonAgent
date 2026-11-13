@@ -91,6 +91,7 @@ def _requests(
     chooser, judger = _Chooser(), _Judger()
     runtime = Runtime(
         context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             chooser=chooser,
             judger=judger,
             trace=TraceTool.build(run_id="r1", trace_root=tmp_path),

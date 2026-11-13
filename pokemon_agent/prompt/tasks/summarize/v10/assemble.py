@@ -3,8 +3,9 @@
 import json
 from pathlib import Path
 
-from ...budget import BudgetRecord, render_budgets
+from ...budget import BudgetRecord
 from ...interfaces.assembly import Compose
+from ..fragments.budget.params import BudgetParams
 from ..fragments.prompt_layout.params import Block, PromptLayoutParams
 from ..fragments.scope_material.params import ScopeMaterialParams
 from ..fragments.scope_rules.params import ScopeRulesParams
@@ -45,17 +46,21 @@ def assemble(params: SummarizeParams, compose: Compose) -> str:
             ),
         )
     )
-    budget = render_budgets(
-        [
-            BudgetRecord(
-                kind="hard",
-                scope="episode",
-                unit="tasks",
-                source="max_steps",
-                used=params.steps,
-                limit=params.max_steps,
-            )
-        ]
+    budget = compose(
+        "budget",
+        BudgetParams(
+            entries=[
+                BudgetRecord(
+                    kind="hard",
+                    scope="episode",
+                    unit="tasks",
+                    source="max_steps",
+                    used=params.steps,
+                    limit=params.max_steps,
+                )
+            ],
+            style="full",
+        ),
     )
     return compose(
         "prompt_layout",

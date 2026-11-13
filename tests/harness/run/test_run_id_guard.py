@@ -5,7 +5,7 @@ from __future__ import annotations
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import app_config
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
 from _harness_fixtures.memory import MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal
@@ -14,6 +14,7 @@ from pokemon_agent.errors import RunIdConflict
 from pokemon_agent.harness.null_reviewer import NullReviewer
 from pokemon_agent.harness.run.run_entry import run_run
 from pokemon_agent.harness.run.runtime import RunRuntime
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolRunExistsReq,
@@ -48,8 +49,14 @@ def test_run_id_conflict_writes_nothing_and_does_not_reset_game(tmp_path) -> Non
     game = _Game()
     trace = TraceTool(LocalTrace(root=tmp_path))
     config = app_config()
-    episode = SimpleNamespace(memory=memory, trace=trace, config=config)
+    episode = SimpleNamespace(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+        memory=memory,
+        trace=trace,
+        config=config,
+    )
     deps = RunRuntime(
+        prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=config,
         trace=trace,
         memory=memory,

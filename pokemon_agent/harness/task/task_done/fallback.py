@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Literal
 
 from pokemon_agent.memory.facts import task_step_range
+from pokemon_agent.prompt import TaskFallbackInput, render_text
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolIndexReq,
@@ -34,14 +35,16 @@ def read_task_acts(deps: TaskRuntime, run_id: str, task_id: str) -> list[ActMemo
 
 
 def _mechanical_memory(
-    task_input: TaskInput, acts: list[ActMemory], stop_reason: str
+    deps: TaskRuntime, task_input: TaskInput, acts: list[ActMemory], cause: FallbackCause
 ) -> TaskMemory:
     source: Literal["mechanical", "fallback_empty"] = "mechanical" if acts else "fallback_empty"
     scene = acts[-1].after.scene if acts else ""
     count = len(acts)
-    summary = f"摘要生成失败；已落盘动作数：{count}；停止原因：{stop_reason}"
-    if scene:
-        summary += f"；最后可见场景：{scene}"
+    text = render_text(
+        deps.prompt_renderer,
+        TaskFallbackInput(kind="task_fallback", act_count=count, cause=cause, scene=scene),
+    )
+    summary = text.summary
     facts = [
         Fact(
             step=acts[-1].after.step if acts else task_input.total_acts,
@@ -49,7 +52,7 @@ def _mechanical_memory(
             kind="mechanical_summary_failure",
             place=None,
             object=None,
-            text=f"摘要生成失败；已落盘动作数：{count}；停止原因：{stop_reason}",
+            text=text.fact_text,
             task_id=task_input.task_id,
             episode_id=task_input.episode_id,
         )
@@ -67,9 +70,6 @@ def _mechanical_memory(
                 episode_id=task_input.episode_id,
             )
         )
-    keys = ["摘要失败", f"动作数{count}"]
-    if scene:
-        keys.append("末场景")
     return TaskMemory(
         run_id=task_input.run_id,
         episode_id=task_input.episode_id,
@@ -83,10 +83,10 @@ def _mechanical_memory(
         total_acts=acts[0].before.step if acts else task_input.total_acts,
         summary=summary,
         quality_score=0,
-        quality_rationale="摘要生成失败；未进行模型评价。",
+        quality_rationale=text.quality_rationale,
         facts=facts,
         pointers=task_step_range(acts),
-        index=MemoryIndex(headline="摘要生成失败", keys=keys, evidence=[]),
+        index=MemoryIndex(headline=text.headline, keys=text.keys, evidence=[]),
     )
 
 
@@ -122,7 +122,6 @@ def write_fallback_task_memory(
     deps: TaskRuntime,
     task_input: TaskInput,
     *,
-    stop_reason: str,
     cause: FallbackCause,
     original_error: Exception,
 ) -> None:
@@ -130,7 +129,7 @@ def write_fallback_task_memory(
     acts: list[ActMemory] = []
     try:
         acts = read_task_acts(deps, task_input.run_id, task_input.task_id)
-        memory = _mechanical_memory(task_input, acts, stop_reason)
+        memory = _mechanical_memory(deps, task_input, acts, cause)
         deps.memory.memorize(
             FromHarnessToMemoryToolMemorizeReq(
                 records=[

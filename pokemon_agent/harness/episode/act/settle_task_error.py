@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pokemon_agent.errors import AgentError
+from pokemon_agent.prompt import ErrorReasonInput, render_text
 from pokemon_agent.schemas.harness import (
     TraceKind,
 )
@@ -41,12 +42,15 @@ def settle_task_error(
     )
     if not isinstance(exc, AgentError):
         raise exc
+    reason = render_text(
+        deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="task")
+    ).reason
     return TaskOutput(
         task_goal_id=task_input.goal.goal_id,
         task_id=task_id,
         termination=Termination.ERROR,
-        judge_reason="这个 task 抛错，未经判定",
-        reason=f"error: {type(exc).__name__}",
+        judge_reason=reason,
+        reason=reason,
         steps_used=presses,
     )
 

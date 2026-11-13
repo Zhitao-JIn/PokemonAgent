@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pokemon_agent.errors import AgentError
+from pokemon_agent.prompt import ErrorReasonInput, render_text
 from pokemon_agent.schemas.harness import (
     TraceKind,
 )
@@ -26,7 +27,9 @@ def settle_episode_error(
         记进空章与 `episode_error` 的 `source`。
     """
     episode_id = episode_input.episode_id
-    reason = f"error: {type(exc).__name__}"
+    reason = render_text(
+        deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="episode")
+    ).reason
     write_fallback_episode_memory(
         deps,
         run_id=run_id,
@@ -53,7 +56,7 @@ def settle_episode_error(
         episode_id=episode_id,
         episode_goal_id=episode_input.goal.goal_id,
         termination=Termination.ERROR,
-        judge_reason="这一局抛错，未经判定",
+        judge_reason=reason,
         reason=reason,
         tasks_used=0,
         acts_used=0,

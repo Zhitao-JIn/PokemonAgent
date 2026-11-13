@@ -120,7 +120,8 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
     reason_for_judge = judge_reason(
         termination,
         verdict,
-        not_asked="还没派过 task，不问模型",
+        renderer=deps.prompt_renderer,
+        layer="episode",
         overturn_note=feedback.note if overturned else None,
     )
     record_verdict(

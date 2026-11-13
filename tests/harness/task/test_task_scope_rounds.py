@@ -109,4 +109,9 @@ def test_one_round_produces_one_act_memory_even_for_scripts(tmp_path: Path, scri
     assert output.steps_used == 1
     assert len(summary_requests) == 1
     assert summary_requests[0].termination is Termination.ERROR
-    assert "BudgetExhausted" in summary_requests[0].judge_reason
+    assert "BudgetExhausted" not in summary_requests[0].judge_reason
+    assert any(
+        "BudgetExhausted" in event.content
+        for event in fake.trace.read_events({})
+        if event.kind == "task_error"
+    )

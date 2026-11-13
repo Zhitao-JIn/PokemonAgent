@@ -4,7 +4,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import SelectorDouble, _Memory
 from langgraph.runtime import Runtime
 
@@ -21,6 +21,7 @@ from pokemon_agent.harness.run.perceive.read_plan_context import (
 )
 from pokemon_agent.harness.run.perceive.retrieve_run_knowledge import retrieve_run_knowledge
 from pokemon_agent.harness.run.run_state import PlanContext, RunState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToMemoryToolRecallItem,
@@ -115,6 +116,7 @@ def _state() -> RunState:
 def _runtime(root: Path, memory: _RecordingMemory) -> Runtime:
     return Runtime(
         context=SimpleNamespace(
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             config=DEFAULT_APP_CONFIG,
             memory=memory,
             trace=TraceTool.build(run_id="r1", trace_root=root),

@@ -57,6 +57,7 @@ from pokemon_agent.direct.interface import (
     SummarizePort,
     TraceToolPort,
 )
+from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
 from ..interface.reviewer import Reviewer
@@ -96,6 +97,7 @@ class EpisodeRuntime:
 
     # ---- 嵌套：task 层的 context 由 episode 持有、将来经分流格递下去 ----
 
+    prompt_renderer: PromptRenderer
     config: AppConfig
     """生效配置（与 `RunRuntime.config`、`TaskRuntime.config` 是**同一实例**）。"""
     task: TaskRuntime

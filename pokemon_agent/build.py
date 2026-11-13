@@ -34,6 +34,7 @@ from pathlib import Path
 
 from pokemon_agent.deadline import Deadline
 from pokemon_agent.direct.brain_tool import BrainTool
+from pokemon_agent.direct.prompt_tool import build_prompt_renderer
 from pokemon_agent.direct.reviewer_tool import ReviewerTool
 from pokemon_agent.direct.trace import TraceTool, assert_server_ready
 from pokemon_agent.env import load_env_file
@@ -139,6 +140,7 @@ def build_real(
     task_brain = brain("task", "text", "judge", "summary")
 
     reviewer = ReviewerTool.build(app.review, flush=trace_tool.flush)
+    prompt_renderer = build_prompt_renderer(app.prompt.registry)
 
     # 步骤 4：编译三张图。
     task_graph = compile_task_graph()
@@ -147,6 +149,7 @@ def build_real(
 
     # 步骤 5：三层 runtime 嵌套成一份 context；trace / memory / reviewer / game 三层同一实例。
     task_rt = TaskRuntime(
+        prompt_renderer=prompt_renderer,
         config=app,
         deadline=deadline,
         game=game,
@@ -160,6 +163,7 @@ def build_real(
         selector=run_brain.selector,
     )
     episode_rt = EpisodeRuntime(
+        prompt_renderer=prompt_renderer,
         config=app,
         deadline=deadline,
         game=game,
@@ -174,6 +178,7 @@ def build_real(
         task=task_rt,
     )
     run_rt = RunRuntime(
+        prompt_renderer=prompt_renderer,
         config=app,
         deadline=deadline,
         trace=trace_tool,

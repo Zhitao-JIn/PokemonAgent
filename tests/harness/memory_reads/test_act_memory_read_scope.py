@@ -2,11 +2,13 @@
 
 from types import SimpleNamespace
 
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.perceive.retrieve_act_memories import read_task_working_set
 from pokemon_agent.harness.task.task_state import TaskState
+from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandResp,
     FromHarnessToMemoryToolRecallItem,
@@ -66,7 +68,12 @@ def test_act_memory_read_uses_task_scope_and_task_scoped_refs() -> None:
     )
 
     result = read_task_working_set(
-        state, Runtime(context=SimpleNamespace(memory=Memory(), trace=trace))
+        state,
+        Runtime(
+            context=SimpleNamespace(
+                prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=Memory(), trace=trace
+            )
+        ),
     )
 
     assert result["task_ctx"].working_set == [memory]
