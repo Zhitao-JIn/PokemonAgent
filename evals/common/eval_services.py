@@ -251,7 +251,11 @@ def _export_memory(source: Path, destination: Path) -> None:
     target.mkdir(parents=True)
     for item in source.rglob("*"):
         relative = item.relative_to(source)
-        if "knowledge_memory" in relative.parts or item.name in {"index.json", "vectors.jsonl"}:
+        if "knowledge_memory" in relative.parts or item.name in {
+            "index.json",
+            "index.jsonl",
+            "vectors.jsonl",
+        }:
             continue
         output = target / relative
         if item.is_dir():

@@ -295,12 +295,14 @@ def test_eval_services_exports_memory_without_derived_files(monkeypatch, tmp_pat
         records.mkdir()
         (records / "record.json").write_text("record", encoding="utf-8")
         (records / "index.json").write_text("index", encoding="utf-8")
+        (records / "index.jsonl").write_text("journal", encoding="utf-8")
         knowledge = source / "knowledge_memory"
         knowledge.mkdir(exist_ok=True)
         (knowledge / "lesson.md").write_text("lesson", encoding="utf-8")
 
     assert (destination / "run_memory" / "record.json").is_file()
     assert not (destination / "run_memory" / "index.json").exists()
+    assert not (destination / "run_memory" / "index.jsonl").exists()
     assert not (destination / "knowledge_memory").exists()
 
 

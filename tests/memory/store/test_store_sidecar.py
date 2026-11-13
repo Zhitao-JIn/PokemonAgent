@@ -60,7 +60,7 @@ def test_refresh_changed_skips_rewrites_with_identical_content(tmp_path) -> None
 
 
 def test_bm25_corpus_persists_across_instances(tmp_path) -> None:
-    """BM25 的分词语料随 index.json 持久化：新实例（= 重启）不吃进程内状态也能检索。"""
+    """BM25 的分词语料随索引增量持久化：新实例（= 重启）不吃进程内状态也能检索。"""
 
     # Arrange
     store = LocalMemoryStore(
@@ -74,8 +74,8 @@ def test_bm25_corpus_persists_across_instances(tmp_path) -> None:
     store.put({"source": "r1/ep1"}, {}, text="战斗菜单是 2x2 网格")
     first_hits, _ = store.search("战斗 菜单", limit=5)
 
-    index = json.loads((tmp_path / "knowledge_memory" / "index.json").read_text(encoding="utf-8"))
-    assert index["corpus"], "语料应随 index.json 落盘"
+    journal = (tmp_path / "knowledge_memory" / "index.jsonl").read_text(encoding="utf-8")
+    assert json.loads(journal.splitlines()[0])["tokens"], "语料应随索引增量落盘"
 
     # Act
     fresh = LocalMemoryStore(

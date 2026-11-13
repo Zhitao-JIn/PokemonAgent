@@ -132,6 +132,29 @@ class MemoryCapability:
         store.refresh_changed()
         rows: list[tuple[tuple, str, dict[str, Any], str]] = []
         for uuid_ in store.filter({key: value}):
+            indexed = store.get_metadata(uuid_) if kind == "act" else None
+            if indexed is not None and indexed.verified:
+                try:
+                    metadata = indexed.values
+                    step = int(metadata["step"])
+                    row = MemoryIndexRow(
+                        id=uuid_,
+                        kind="act",
+                        parent_id=metadata["task_id"],
+                        run_id=metadata["run_id"],
+                        episode_id=metadata["episode_id"],
+                        task_id=metadata["task_id"],
+                        task_goal_id=metadata["task_goal_id"],
+                        index=MemoryIndex(),
+                        stamp=ActStamp(step=step),
+                        child_count=0,
+                        has_detail=True,
+                        created_order=0,
+                    )
+                except (KeyError, TypeError, ValueError, ValidationError) as exc:
+                    raise MemoryRecordParseError(kind, uuid_, str(exc)) from exc
+                rows.append(((step,), uuid_, row.model_dump(), ""))
+                continue
             try:
                 record = store.get(uuid_)
             except (json.JSONDecodeError, UnicodeDecodeError, TypeError, AssertionError) as exc:
@@ -210,6 +233,17 @@ class MemoryCapability:
                     order = (memory.total_acts,)
                 else:
                     memory = ActMemory.model_validate(payload)
+                    expected = {
+                        "run_id": memory.run_id,
+                        "episode_id": memory.episode_id,
+                        "task_id": memory.task_id,
+                        "task_goal_id": memory.task_goal_id,
+                        "step": str(memory.step),
+                    }
+                    if indexed is not None and all(
+                        indexed.values.get(field) == value for field, value in expected.items()
+                    ):
+                        store.mark_verified(uuid_)
                     row = MemoryIndexRow(
                         id=uuid_,
                         kind=kind,
@@ -242,11 +276,14 @@ class MemoryCapability:
         """
         items: list[dict[str, Any]] = []
         missing: list[str] = []
+        refreshed: set[str] = set()
         for requested_id in ids:
             found = None
             for kind in ("act", "task", "episode", "run"):
                 store = self._store(kind)
-                store.refresh_changed()
+                if kind not in refreshed:
+                    store.refresh_changed()
+                    refreshed.add(kind)
                 got = store.get(requested_id)
                 if got is not None:
                     _metadata, payload, text = got
@@ -290,7 +327,7 @@ class MemoryCapability:
         ]
         store = self._store(child_kind)
         store.refresh_changed()
-        return len(store.get_many(store.filter({"run_id": run_id, parent_key: identity})))
+        return len(store.filter({"run_id": run_id, parent_key: identity}))
 
     def _check_step_monotonic(
         self,
@@ -437,6 +474,7 @@ class MemoryCapability:
             text="",
         )
         self._advance_step_cache(entry.run_id, entry.episode_id, entry.step, self._step_max)
+        self._store("act").mark_verified(uuid_)
         return uuid_
 
     def _memorize_task(self, payload: dict[str, Any]) -> str:

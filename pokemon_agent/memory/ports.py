@@ -22,7 +22,7 @@ memory 子系统要能被整体拷到别的项目里用，所以它的契约不�
 provider"返回带 usage"的先例），不需要也不能干预排序过程。
 
 **实现方约定（`memory/store.py`）**：一个实例绑定一个 kind（=
-`memory/` 下的一个子文件夹）；每文件夹一份倒排索引 `index.json` 随记录写穿，
+`memory/` 下的一个子文件夹）；索引快照与追加增量随记录写穿，
 真相永远是记录文件（一条记录一个 `<uuid>.json/.md`），索引是可自愈重建的
 派生物。
 """
@@ -31,6 +31,8 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
+
+from .index_metadata import IndexMetadata
 
 
 @runtime_checkable
@@ -60,6 +62,21 @@ class MemoryStorePort(Protocol):
 
     def get(self, uuid: str) -> tuple[dict[str, str], dict, str] | None:
         """按 uuid 点查一条记录，返回 (metadata, payload, text)；不存在返回 None。"""
+        ...
+
+    def get_metadata(self, uuid: str) -> IndexMetadata | None:
+        """按 UUID 读取索引字段；记录不存在或文件已变化时返回 None，不读取正文。
+
+        前置条件：UUID 非空；后置条件：返回字段与索引中过滤字段一致。
+        """
+        ...
+
+    def mark_verified(self, uuid: str) -> bool:
+        """持久化索引校验结果；调用方须先验证正文并核对索引字段。
+
+        记录不存在、已变化或校验结果落盘失败时返回 False，落盘失败记录警告。
+        返回 True 表示校验记录已持久化。
+        """
         ...
 
     def get_many(self, uuids: Sequence[str]) -> list[tuple[str, dict[str, str], dict, str]]:
