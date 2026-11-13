@@ -239,6 +239,7 @@ def test_recall_may_refresh_derived_caches_but_never_changes_memory_record_text(
         assert after[record.name] == before[record.name]
         assert {name for name in after if after[name] != before.get(name)} == {
             "index.json",
+            "index.jsonl",
             "vectors.jsonl",
         }
 

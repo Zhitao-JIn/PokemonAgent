@@ -13,32 +13,25 @@
     │   │                  #   {"uuid", "metadata", "payload", "text"}
     │   ├── <uuid>.md      # md 类记录（episode_memory / knowledge_memory）：
     │   │                  #   JSON frontmatter（uuid/metadata/payload）+ 正文（text）
-    │   ├── index.json     # 本文件夹的倒排索引（派生物、写穿、可自愈重建）
+    │   ├── index.json     # 本文件夹的倒排索引快照（可自愈重建）
+    │   ├── index.jsonl    # 快照之后的索引增量
     │   └── vectors.jsonl  # 语义检索向量缓存 sidecar（有 text 的文件夹才有意义）
     ├── episode_memory/    # 同上
     ├── knowledge_memory/  # 同上
 
 ## 索引是派生物，不是第二真相
 
-真相永远是记录文件。`index.json` 在 put / 删除时随记录**写穿**（先写记录
-文件、再原子重写索引）；启动时读索引后做一次**廉价对账**（文件集合 vs 索引
-uuid 集合），不一致（崩溃窗口、手工动过目录、索引损坏）就地全量扫描该文件夹
-重建并重写索引——自愈，不需要 WAL。
+记录文件是唯一真相。新增记录写入后追加索引增量；外部编辑后的索引维护快照。
+启动时将快照与增量合并，并与记录文件集合对账；不一致或增量损坏时从记录重建。
+经过校验且文件未变化的动作记录可直接从索引读取目录字段。
 
-**全量重写而非增量**：json 无法原地改，而索引的更新单位是"字段桶"——一个
-`(field, value)` 桶 put 时会加、删除时会删，append-only 表达不了收紧；单
-文件夹千级记录、索引几百 KB，重写成本可忽略，且全量重写幂等。与 0910 之前
-那套"整文件重写"的取舍一致，只是触发频率从"删除时"变成了"每次写"。
-
-**启动不读记录文件**（对账通过时）：filter 直接走 `index.json`，记录文件按 uuid
-惰性读取——索引落盘换来的收益就是 filter 查询零扫描。只有语义检索召回候选时
-才读文件取 text。
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import os
 import pathlib
 import time
@@ -46,6 +39,10 @@ import uuid as uuid_module
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
+from pydantic import ValidationError
+
+from pokemon_agent.memory.index_journal import IndexDelta, IndexSnapshot, append_delta, read_deltas
+from pokemon_agent.memory.index_metadata import IndexMetadata
 from pokemon_agent.memory.retrieval import (
     RRF_K,
     Timings,
@@ -96,7 +93,7 @@ class LocalMemoryStore:
         """接好检索用的两个模型 provider（依赖注入，不在这里自己 new）、本实例
         负责的 kind，以及调用方提供的 `memory/` 根目录。
 
-        构造时读 `index.json` 并对账——对账失败就地全量扫描重建（见模块
+        构造时读取索引快照与增量并对账——对账失败就地全量扫描重建（见模块
         docstring"索引是派生物"）。记录文件本身**不读**，按 uuid 惰性读取。
         """
         assert kind in _KINDS, f"unknown kind {kind!r}, expected one of {sorted(_KINDS)}"
@@ -113,6 +110,9 @@ class LocalMemoryStore:
         self._dir.mkdir(parents=True, exist_ok=True)
         self._index_file = self._dir / "index.json"
         self._vectors_file = self._dir / "vectors.jsonl"
+        self._journal_file = self._dir / "index.jsonl"
+        self._metadata: dict[str, dict[str, str]] = {}
+        self._verified: set[str] = set()
 
         # 内存态：倒排索引 field → value → uuid 集合 + 全量 uuid 集。
         # 记录正文不进内存，按 uuid 惰性读文件（见模块 docstring）。
@@ -121,19 +121,19 @@ class LocalMemoryStore:
         self._vectors: dict[str, list[float]] | None = None
         """向量缓存，**惰性加载**——只有语义检索真的用到时才读 vectors.jsonl。"""
         self._mtimes: dict[str, float] = {}
-        """uuid → 记录文件 mtime（md 类的 `refresh_changed()` 用；随 index.json 持久化）。
+        """uuid → 记录文件 mtime（md 类的 `refresh_changed()` 用；随索引持久化）。
         mtime 只配当**免读文件的第一道预筛**——它说不了"内容变没变"（git checkout /
         pull 重写工作区文件时 mtime 变、内容一字不变），真伪由 `_hashes` 复核。"""
         self._hashes: dict[str, str] = {}
         """uuid → 记录文件内容的 sha256（md 类的 `refresh_changed()` 判据；随
-        index.json 持久化）。以内容为准：动了但内容没变 → 只刷新 mtime 基线，
+        索引持久化）。以内容为准：动了但内容没变 → 只刷新 mtime 基线，
         不重算向量（0928 326，治 git 重写文件触发的整库白算）。"""
         self._bm25_cache: tuple[tuple[str, ...], Any] | None = None
         """BM25 索引缓存：`(排序后的候选文本元组, BM25Okapi)`——集合内容没变就
         复用，put / delete / refresh_changed 改了任何 text，指纹自然失配、下次
         查询重建（0928 326：消灭每次查询的全库重分词）。"""
         self._corpus: dict[str, list[str]] = {}
-        """uuid → 分好词的语料（0928 326：**随 index.json 持久化**）——跨进程也
+        """uuid → 分好词的语料（0928 326：**随索引持久化**）——跨进程也
         免全库重分词，BM25 索引从它秒建。text 变了（put / 真编辑）就地重算；
         缺失（旧索引）惰性补算并写穿。只收 text 非空的记录（语义检索看不见
         空文本，给它存 token 是纯浪费）。"""
@@ -150,7 +150,7 @@ class LocalMemoryStore:
 
     def put(self, metadata: dict[str, str], payload: dict, text: str = "") -> str:
         """写入一条记录：生成 uuid → 写记录文件（真相先落）→ 进内存索引 →
-        重写本文件夹 index.json。
+        将索引增量追加到本文件夹索引日志。
 
         后置条件：记录文件与索引同时可查；返回的 uuid 全局唯一、不带任何语义。
         """
@@ -165,7 +165,17 @@ class LocalMemoryStore:
             self._corpus[record_id] = tokenize(text)
         if self._is_md:
             self._hashes[record_id] = self._hash_of_file(record_id)
-        self._save_index()
+        append_delta(
+            self._journal_file,
+            IndexDelta(
+                record_id=record_id,
+                metadata=metadata,
+                mtime=self._mtimes[record_id],
+                tokens=self._corpus.get(record_id, []),
+                digest=self._hashes.get(record_id),
+                verified=False,
+            ),
+        )
         if text and self._is_md:
             self._put_vector(record_id, text)
         return record_id
@@ -226,6 +236,42 @@ class LocalMemoryStore:
             return None
         text, metadata, payload = self._read_record(uuid)
         return metadata, payload, text
+
+    def get_metadata(self, uuid: str) -> IndexMetadata | None:
+        """读取未变化记录的索引字段；UUID 非空，不可用时返回 None。"""
+        assert uuid, "get_metadata() needs a non-empty uuid"
+        metadata = self._metadata.get(uuid)
+        path = self._record_path(uuid)
+        if metadata is None or not path.is_file() or path.stat().st_mtime != self._mtimes.get(uuid):
+            return None
+        return IndexMetadata(values=dict(metadata), verified=uuid in self._verified)
+
+    def mark_verified(self, uuid: str) -> bool:
+        """持久化已由调用方校验的记录身份；文件已变化时返回 False。"""
+        indexed = self.get_metadata(uuid)
+        if indexed is None:
+            return False
+        if indexed.verified:
+            return True
+        try:
+            append_delta(
+                self._journal_file,
+                IndexDelta(
+                    record_id=uuid,
+                    metadata=dict(indexed.values),
+                    mtime=self._mtimes[uuid],
+                    tokens=self._corpus.get(uuid, []),
+                    digest=self._hashes.get(uuid),
+                    verified=True,
+                ),
+            )
+        except OSError:
+            logging.getLogger(__name__).warning(
+                "memory index verification could not be persisted: %s", uuid, exc_info=True
+            )
+            return False
+        self._verified.add(uuid)
+        return True
 
     def get_many(self, uuids: Sequence[str]) -> list[tuple[str, dict[str, str], dict, str]]:
         """批量点查，返回 [(uuid, metadata, payload, text), ...]；不存在的 uuid 跳过。"""
@@ -312,7 +358,7 @@ class LocalMemoryStore:
                 self._put_vector(record_id, text)
             document_vectors.append(vec)
 
-        # BM25 语料：优先吃持久化的分词结果（_corpus，随 index.json 走），
+        # BM25 语料：优先吃持久化的分词结果（_corpus，随索引走），
         # 缺失就地补算并写穿；索引本体再按语料指纹缓存复用（0928 326）。
         corpus_tokens: list[list[str]] = []
         corpus_dirty = False
@@ -406,6 +452,7 @@ class LocalMemoryStore:
     # ---- 索引维护 ----
 
     def _index_record(self, record_id: str, metadata: dict[str, str]) -> None:
+        self._metadata[record_id] = dict(metadata)
         for field, value in metadata.items():
             self._inverted.setdefault(field, {}).setdefault(value, set()).add(record_id)
         self._uuids.add(record_id)
@@ -422,6 +469,8 @@ class LocalMemoryStore:
             }
             if not self._inverted[field]:
                 del self._inverted[field]
+        self._metadata.pop(record_id, None)
+        self._verified.discard(record_id)
         self._uuids.discard(record_id)
         self._mtimes.pop(record_id, None)
         self._corpus.pop(record_id, None)
@@ -433,6 +482,7 @@ class LocalMemoryStore:
         doc = {
             "kind": self._kind,
             "count": len(self._uuids),
+            "verified": sorted(self._verified & self._uuids),
             "inverted": {
                 field: {value: sorted(ids) for value, ids in sorted(buckets.items())}
                 for field, buckets in sorted(self._inverted.items())
@@ -442,26 +492,56 @@ class LocalMemoryStore:
             "hashes": {k: self._hashes[k] for k in sorted(self._hashes) if k in self._uuids},
         }
         _atomic_write_text(self._index_file, json.dumps(doc, ensure_ascii=False, indent=2))
+        self._journal_file.write_text("", encoding="utf-8")
 
     def _load_or_rebuild(self) -> None:
-        """启动：读 index.json → 廉价对账（文件集合 vs 索引 uuid 集合）→
-        不一致就地全量扫描重建。对账通过时不读任何记录文件。"""
+        """读取快照与增量，对账失败时从记录文件重建。"""
         doc = self._load_index_file()
         ext = "md" if self._is_md else "json"
         files = {p.stem for p in self._dir.glob(f"*.{ext}") if p.stem != "index"}
-        indexed = self._uuids_from_doc(doc)
-        if files == indexed:
+        indexed = self._uuids_from_doc(doc) if doc else set()
+        try:
+            deltas = read_deltas(self._journal_file) if doc else []
+        except (ValidationError, UnicodeError):
+            logging.getLogger(__name__).warning(
+                "memory index journal is invalid; rebuilding: %s", self._journal_file
+            )
+            deltas = []
+            doc = {}
+        delta_ids = {delta.record_id for delta in deltas}
+        if doc and files == indexed | delta_ids:
             self._inverted = {
                 field: {value: set(ids) for value, ids in buckets.items()}
-                for field, buckets in doc.get("inverted", {}).items()
+                for field, buckets in doc["inverted"].items()
             }
             self._uuids = indexed
-            self._mtimes = dict(doc.get("mtimes", {}))
-            self._corpus = dict(doc.get("corpus", {}))
-            self._hashes = dict(doc.get("hashes", {}))
+            self._verified = set(doc["verified"]) & indexed
+            self._metadata = {record_id: {} for record_id in indexed}
+            for field, buckets in self._inverted.items():
+                for value, ids in buckets.items():
+                    for record_id in ids:
+                        self._metadata[record_id][field] = value
+            self._mtimes = dict(doc["mtimes"])
+            self._corpus = dict(doc["corpus"])
+            self._hashes = dict(doc["hashes"])
+            for delta in deltas:
+                if delta.record_id in self._uuids:
+                    if delta.verified:
+                        self._verified.add(delta.record_id)
+                    continue
+                self._index_record(delta.record_id, delta.metadata)
+                self._mtimes[delta.record_id] = delta.mtime
+                if delta.tokens:
+                    self._corpus[delta.record_id] = delta.tokens
+                if delta.digest is not None:
+                    self._hashes[delta.record_id] = delta.digest
+                if delta.verified:
+                    self._verified.add(delta.record_id)
             return
         # 对账失败：全量扫描重建（真相是记录文件，索引只是派生物）。
         self._inverted = {}
+        self._metadata = {}
+        self._verified = set()
         self._uuids = set()
         self._mtimes = {}
         self._corpus = {}
@@ -480,13 +560,21 @@ class LocalMemoryStore:
         if not self._index_file.is_file():
             return {}
         try:
-            return json.loads(self._index_file.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            return {}  # 索引损坏 = 派生物受损，走全量重建，不崩
+            snapshot = IndexSnapshot.model_validate_json(
+                self._index_file.read_text(encoding="utf-8")
+            )
+            if snapshot.kind != self._kind:
+                raise ValueError("memory index kind does not match its store")
+            return snapshot.model_dump()
+        except (ValidationError, UnicodeError, ValueError):
+            logging.getLogger(__name__).warning(
+                "memory index snapshot is invalid; rebuilding: %s", self._index_file
+            )
+            return {}
 
     def _uuids_from_doc(self, doc: dict[str, Any]) -> set[str]:
         out: set[str] = set()
-        for buckets in doc.get("inverted", {}).values():
+        for buckets in doc["inverted"].values():
             for ids in buckets.values():
                 out.update(ids)
         return out

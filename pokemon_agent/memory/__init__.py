@@ -4,7 +4,7 @@
   语义检索 / 删除。**与实现同住一包**：拷走 `memory/` 就同时拿到契约、
   实现与算法，不需要回头翻本项目的 `interfaces/`（0910 拍板，见 ROADMAP 第 24 条）。
 - `store.py`：统一记录存储（`LocalMemoryStore`）——一条记录一个 `<uuid>.json/.md`
-  文件 + 每文件夹倒排索引（`index.json`，派生物、写穿、可自愈重建）+ 向量
+  文件 + 每文件夹倒排索引（`index.json` 快照和 `index.jsonl` 增量，派生物、可重建）+ 向量
   sidecar。五类记忆（step_memory / task_memory / episode_memory /
   run_memory / knowledge_memory）**共用一个 `memory/` 根、各占一个子文件夹、各一个实例**；
   全项目不按 run 分层，`run_id` 是 metadata 里的普通过滤字段（0910 重构）。
@@ -51,6 +51,7 @@ __init__.py` 的说明。
 __all__ = [
     "EmbeddingProviderPort",
     "LocalEmbeddingProvider",
+    "IndexMetadata",
     "LocalMemoryStore",
     "LocalRerankerProvider",
     "MemoryRecordParseError",
@@ -61,6 +62,7 @@ from .embedding_provider import EmbeddingProviderPort
 from .errors import MemoryRecordParseError
 from .fastembed_reranker import LocalRerankerProvider
 from .fastembed_text import LocalEmbeddingProvider
+from .index_metadata import IndexMetadata
 from .ports import MemoryStorePort
 from .reranker_provider import RerankerProviderPort
 from .store import LocalMemoryStore
