@@ -4,7 +4,7 @@
 
     choose     看着当前画面和可用动作，问一次模型选下一步  decide_llm
     judge      看着当前画面和目标，判达成没达成（三层共用）  judge_llm
-    summarize  从下级记忆蒸馏成一条上级记忆              summary_llm（缺省同 judge_llm）
+    summarize  从下级记忆蒸馏成一条上级记忆              summary_llm（装配点必须显式提供；缺失时断言失败）
     plan       看 run 级历史 + 目标表，问一次模型该推什么目标 / 改哪行  plan_llm
     decompose  把 episode 目标拆成只靠观测 + 固定动作空间可完成的 task 链  plan_llm
     select_expansion  从候选目标变更中选择一项             plan_llm
