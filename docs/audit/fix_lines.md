@@ -28,6 +28,6 @@
 | L10 | 已完成（891 合入 c78ad74，892 合入 dad52c9，893 合入 2411bd4） | `docs/choose_single_key/`；`Action` 与 world `step`/`press` 单键，删 `action_limits`；当前接口文档已同步，历史派工文档已标注；Windows 冒烟 A 待用户跑 |
 | L2 | 已完成（894 合入 3af6bf4，895 合入 cad50be） | `docs/run_identity/`；run_id 重名守卫（`MemoryToolPort.run_exists`、`RunIdConflict`，`run_run` 入口）+ 记忆判重/单调性/读取点带完整路径；L8 里"判重键会变"这部分已由 L2 覆盖；合入后须重启本机记忆服务，旧库按约定清库；Windows 冒烟待用户跑 |
 | L6 | 已完成（896–900，最终合入 da4e17f） | 配置显式化、移除运行期知识库写入及 ExecutorBridge；memory_store_recall 旧数据集按用户决定删除，后续重建 |
-| L7 | 已完成（901，合入 d11a0b1） | 脚本结果、模型调用账和 trace 请求类型化；trace 事件格式保持不变 |
-| L9 | 已完成（902，合入 70eac4d） | 模型输入文案归位；异常原始详情留在错误账和日志，不再送入摘要素材 |
-| L8 | 已完成（903，合入 2115a07） | 索引增量、目录轻量读取和批量刷新；判重键部分已由 L2 覆盖 |
+| L7 | 已完成（901，合入 d11a0b1） | 脚本结果、模型调用账和 trace 请求类型化；trace 事件格式保持不变；`docs/typed_contracts/`（事后补写） |
+| L9 | 已完成（902，合入 70eac4d） | 模型输入文案归位；异常原始详情留在错误账和日志，不再送入摘要素材；`docs/prompt_boundaries/`（事后补写） |
+| L8 | 已完成（903，合入 2115a07） | 索引增量、目录轻量读取和批量刷新；判重键部分已由 L2 覆盖；`docs/memory_cost/`（事后补写） |
