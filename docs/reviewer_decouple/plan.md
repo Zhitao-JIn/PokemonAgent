@@ -9,14 +9,14 @@
 
 ## 一、概览
 
-| 序 | 拟号 | 检查点 | 分支 · worktree（拟） | 性质 |
+| 序 | 号 | 检查点 | 分支 · worktree（拟） | 性质 |
 |---|---|---|---|---|
 | 1 | 905 | P1 移出 | `feat/reviewer-decouple-905` · `.worktrees/reviewer-decouple-905` | 纯删除，用例数下降 |
 | 2 | 906 | P2 删审 | `feat/reviewer-decouple-906` · `.worktrees/reviewer-decouple-906` | 改渲染、状态结构、trace 字段 |
 | 3 | 907 | P3 阻塞改非阻塞 | `feat/reviewer-decouple-907` · `.worktrees/reviewer-decouple-907` | 删阻塞链，新增 note 读口 |
 
 - **串行：** 每个检查点验收 → 主 session 放行合入 → 设计 session 合并 → 下一个检查点从新的 main 开 worktree 并派工。
-- **号：** 905–907 为拟定，由主 session 取号确认。号写进本 plan 并提交后才派工。
+- **号：** 主 session 已于 2026-11-16 取号确认：P1 = 905，P2 = 906，P3 = 907；下一个号 908。判定：905 可立即派，906 排在 905 合入之后，907 排在 906 合入之后。主 session 裁决放行 905 整体移出 `pokemon_agent/reviewer/` 及其测试与夹具，范围以本 plan 第二节为准；906、907 涉及的 `reviewer_link/`、`direct/reviewer_tool.py`、`schemas/reviewer/` 以各自 plan 节为准。
 - **存档 tag（设计 session 在各检查点派工前打）：** `before-reviewer-decouple-905-<日期>`，906、907 同理；执行方不做任何 git 写操作。
 - **基线：** 代码基线 main，JUnit 3340 / 2 / 0 / 77（失败 2 个为既有的 `tests/direct/trace/test_model_identity.py` 两个参数化用例）。P1 开始时执行方在 worktree 内先跑一次全量取得"同口径基线"；P2、P3 的基线取上一检查点合入后设计 session 给出的数字。
 - **环境：** 项目根 venv（`D:/Users/GummiGu/PycharmProjects/Pokemon_Agent/.venv`），开工先确认 `pokemon_agent` 的导入路径指向 worktree；Git Bash 命令；临时产物放 worktree 根下的 `.pytest_tmp_<号>/`；不调用真实模型。
