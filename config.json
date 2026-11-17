@@ -106,12 +106,7 @@
       "run",
       "episode"
     ],
-    "ai_inject_max_rounds": 3,
-    "ai_countdown_s": 30,
-    "agent_max_tool_calls": 6,
-    "agent_turn_budget_s": 90,
-    "agent_model": "deepseek-flash",
-    "agent_base_url": "https://api.deepseek.com"
+    "ai_inject_max_rounds": 3
   },
   "trace": {
     "backend": "local"

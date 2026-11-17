@@ -19,11 +19,6 @@ class ReviewConfig(Section):
     link_lost_timeout_s: float | None = Field(gt=0, allow_inf_nan=False)
     layers: tuple[Literal["run", "episode", "task"], ...]
     ai_inject_max_rounds: int = Field(gt=0)
-    ai_countdown_s: float = Field(gt=0, allow_inf_nan=False)
-    agent_max_tool_calls: int = Field(gt=0)
-    agent_turn_budget_s: float = Field(gt=0, allow_inf_nan=False)
-    agent_model: str = Field(min_length=1)
-    agent_base_url: str = Field(min_length=1)
 
     @model_validator(mode="after")
     def validate_mode(self) -> "ReviewConfig":

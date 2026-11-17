@@ -48,6 +48,6 @@ jobs:
           path: ${{ env.FASTEMBED_CACHE_PATH }}
           key: ${{ runner.os }}-fastembed-${{ hashFiles('uv.lock') }}
       - name: Install test dependencies
-        run: uv sync --frozen --python 3.11 --extra dev --extra reviewer --group dev
+        run: uv sync --frozen --python 3.11 --extra dev --group dev
       - name: pytest
         run: uv run --frozen pytest
