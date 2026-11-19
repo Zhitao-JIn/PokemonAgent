@@ -21,4 +21,3 @@ class RecordedReviewer:
     def inject(self, request: FromHarnessToReviewerInjectReq) -> FromHarnessToReviewerInjectResp:
         """记录插话等待，包括失败或未完成。"""
         return self._inject(request)
-

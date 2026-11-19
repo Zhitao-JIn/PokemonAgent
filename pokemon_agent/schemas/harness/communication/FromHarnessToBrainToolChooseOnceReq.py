@@ -52,4 +52,3 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
         description="本 episode 内此前 task 的部分展开树，不含本 task，正文无帧",
     )
     budget_context: list[BudgetAllowance] = Field(default_factory=list)
-
