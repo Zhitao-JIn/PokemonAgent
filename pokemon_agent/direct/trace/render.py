@@ -533,8 +533,6 @@ def choose_verdict(req: FromHarnessToTraceToolAppendChooseVerdictReq) -> Rendere
 
     **正文里没有顶层 `rationale`**（v3 起；0923 189 起段级也没有了）。
 
-    **`human_note` 只在非空时进正文**。
-
     **不带 `input` / `output`**（2026-09-27 字段适配定案）：那次成功的请求与原文
     在同一步的 `choose_call` 账里（Langfuse 上 generation 的 input/output 原生就是
     它们），这里不再复制一份。
@@ -552,8 +550,6 @@ def choose_verdict(req: FromHarnessToTraceToolAppendChooseVerdictReq) -> Rendere
     else:
         assert action.script is not None, "choose_verdict requires a key or script action"
         content["script"] = action.script.model_dump()
-    if req.human_note:
-        content["human_note"] = req.human_note
     return Rendered(EventType.LLM_OUTCOME, TraceKind.CHOOSE_VERDICT, content)
 
 
@@ -858,9 +854,6 @@ def judge_verdict(req: FromHarnessToTraceToolAppendJudgeVerdictReq) -> Rendered:
     `judge_reason` 是本层这一圈的判定依据（判定员的理由 / 机械判停类别），与 `*_done` 里
     LLM 写的结论 `reason` 是两件事，名字分开。
 
-    `audit` 是人对这次裁决的表态（`accept` / `overturn`；空串 = 没问人——判没成、task 层、
-    还没问模型）；推翻时 `human_note` 是人的理由。
-
     前置条件：req.judge_reason 非 None；`termination` 未判停时为空串（停没停、成没成都由它推出）。
     """
     return Rendered(
@@ -873,8 +866,6 @@ def judge_verdict(req: FromHarnessToTraceToolAppendJudgeVerdictReq) -> Rendered:
             "planning_round": str(req.planning_round) if req.planning_round is not None else "",
             "fail_streak": str(req.fail_streak) if req.fail_streak is not None else "",
             "judge_reason": req.judge_reason,
-            "audit": req.audit or "",
-            "human_note": req.human_note,
         },
     )
 
@@ -1096,7 +1087,7 @@ def decompose_verdict(req: FromHarnessToTraceToolAppendDecomposeVerdictReq) -> R
 
 
 def settle_goal(req: FromHarnessToTraceToolAppendSettleGoalReq) -> Rendered:
-    """run 级盖章：目标表那一行的新状态，audit 空串表示没问人。前置条件：req.goal 非 None。"""
+    """run 级盖章：目标表那一行的新状态。前置条件：req.goal 非 None。"""
     goal = req.goal
     return Rendered(
         EventType.LIFECYCLE,
@@ -1106,9 +1097,7 @@ def settle_goal(req: FromHarnessToTraceToolAppendSettleGoalReq) -> Rendered:
             "status": goal.status.value,
             "episode_id": goal.last_child_id or "",
             "attempts": str(goal.attempts),
-            "audit": req.audit or "",
             "note": goal.note,
-            "overturned": str(goal.overturned).lower(),
             "fail_streak": str(req.fail_streak) if req.fail_streak is not None else "",
         },
     )
@@ -1160,7 +1149,7 @@ def review_audit(req: FromHarnessToTraceToolAppendReviewReq) -> Rendered:
 
 
 def settle_task(req: FromHarnessToTraceToolAppendSettleTaskReq) -> Rendered:
-    """episode 级盖章：任务表那一行的定案 + 被放弃的剩余条目，audit 空串表示没问人。
+    """episode 级盖章：任务表那一行的定案 + 被放弃的剩余条目。
 
     写在 episode 层（`meta.task_id` = 本局），所以被盖章的 task 在正文里点名（`task_id`）。
     前置条件：req.task_entry 非 None。
@@ -1175,9 +1164,7 @@ def settle_task(req: FromHarnessToTraceToolAppendSettleTaskReq) -> Rendered:
             "attempts": str(entry.attempts),
             "status": entry.status.value,
             "round": str(entry.round),
-            "audit": req.audit or "",
             "note": entry.note,
-            "overturned": str(entry.overturned).lower(),
             "abandoned": list(req.abandoned or []),
             "fail_streak": str(req.fail_streak) if req.fail_streak is not None else "",
         },

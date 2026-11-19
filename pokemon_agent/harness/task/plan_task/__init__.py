@@ -16,7 +16,6 @@ from langgraph.runtime import Runtime
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
     FromHarnessToBrainToolChooseOnceReq,
     TraceKind,
 )
@@ -76,11 +75,6 @@ def _request(state: TaskState, deps: TaskRuntime) -> FromHarnessToBrainToolChoos
         task_background=state.task_ctx.background,
         last_outcome=state.last_outcome,
         knowledge="\n\n".join(task_prompt_knowledge(state)),
-        human_note=(
-            state.last_judge.note
-            if state.last_judge is not None and state.last_judge.audit is AuditVerdict.OVERTURN
-            else ""
-        ),
     )
     req.memories = history
     return req

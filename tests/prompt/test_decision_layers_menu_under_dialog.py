@@ -84,7 +84,7 @@ def test_three_roles_render_the_same_frame_verbatim(name: str) -> None:
 
 
 def test_decompose_keeps_the_single_action_rule_under_plain_dialog_only() -> None:
-    text = _prompt("decompose", "v17")
+    text = _prompt("decompose", "v18")
 
     assert "它能按的键由屏幕上盖着什么决定：" not in text
     assert text.count("只有 `a`（推进一句）") == 1

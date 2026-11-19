@@ -1,24 +1,23 @@
-"""run_plan v11：过往 run 背景改用部分展开的记忆树。"""
+"""episode 拆解提示词装配：组合当前任务表与判定反馈片段。"""
 
 from __future__ import annotations
 
 import json
 from collections.abc import Sequence
 from pathlib import Path
+from string import Template
 
 from ...interfaces.assembly import Compose
 from ...records import (
     ActRecord,
     EpisodeRecord,
-    GoalRecord,
     JudgeFeedbackRecord,
     RunRecord,
     TaskRecord,
-    TreeNodeRecord,
+    TaskTableRecord,
 )
 from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams
-from ..fragments.goal_table.params import GoalTableParams
 from ..fragments.human_note.params import HumanNoteParams
 from ..fragments.knowledge.params import KnowledgeParams
 from ..fragments.last_judge.params import LastJudgeParams
@@ -26,8 +25,9 @@ from ..fragments.memory_records.params import MemoryParams
 from ..fragments.memory_tree.params import MemoryTreeParams
 from ..fragments.prompt_layout.params import Block, PromptLayoutParams
 from ..fragments.task_frame.params import TaskFrameParams
+from ..fragments.task_table.params import TaskTableParams
 from ..fragments.terrain_legend.params import TerrainLegendParams
-from .params import RunPlanParams
+from .params import DecomposeParams
 
 _TEXT, _WORDS = (
     Path(__file__)
@@ -35,6 +35,7 @@ _TEXT, _WORDS = (
     .read_text(encoding="utf-8")
     .split("\n<!-- labels -->\n", 1)
 )
+_TEMPLATE = Template(_TEXT)
 _LABELS = json.loads(_WORDS)
 
 
@@ -54,12 +55,12 @@ def _record(entry: ActRecord | TaskRecord | EpisodeRecord | RunRecord, compose: 
     return _records([entry], "plain", compose)[0]
 
 
-def _goal_table(entries: Sequence[GoalRecord], compose: Compose) -> list[str]:
+def _task_table(entries: Sequence[TaskTableRecord], compose: Compose) -> list[str]:
     """空表不组合片段，非空表保留逐条边界。"""
     if not entries:
         return []
     return json.loads(
-        compose("goal_table", GoalTableParams(entries=list(entries), serialized=True))
+        compose("task_table", TaskTableParams(entries=list(entries), serialized=True))
     )
 
 
@@ -68,17 +69,7 @@ def _last_judge(feedback: JudgeFeedbackRecord, compose: Compose) -> list[str]:
     return json.loads(compose("last_judge", LastJudgeParams(feedback=feedback, serialized=True)))
 
 
-def detail_blocks(details: Sequence[EpisodeRecord], compose: Compose) -> list[str]:
-    """消费独立原料，保留旧措辞、条件与顺序。"""
-    return [_record(memory, compose) for memory in details]
-
-
-def run_index_lines(memories: Sequence[TreeNodeRecord], compose: Compose) -> list[str]:
-    """背景树作为一个 history 块；空树不产生素材。"""
-    return [compose("memory_tree", MemoryTreeParams(nodes=list(memories)))] if memories else []
-
-
-def _budgets(params: RunPlanParams, compose: Compose) -> str:
+def _budgets(params: DecomposeParams, compose: Compose) -> str:
     """保留额度、规划轮数、派发顺序与新增建议上限。"""
     remaining = (
         str(params.remaining_planning_rounds)
@@ -90,38 +81,43 @@ def _budgets(params: RunPlanParams, compose: Compose) -> str:
             compose("budget", BudgetParams(entries=params.budget_context, style="full"))
             if params.budget_context
             else "",
-            _LABELS["rounds"].format(remaining, params.max_push),
+            _LABELS["rounds"].format(remaining, params.max_tasks),
             _LABELS["order"].format(params.execution_order),
         )
     ).strip()
 
 
-def assemble(params: RunPlanParams, compose: Compose) -> str:
+def material_blocks(params: DecomposeParams, compose: Compose) -> dict[Block, str]:
     """备齐各块正文，将标题与顺序交给共享布局。"""
-    rules = _TEXT.strip()
-    if params.terrain_meanings:
-        rules += "\n\n" + compose(
+    rules = _TEMPLATE.substitute(
+        terrain_legend=compose(
             "terrain_legend", TerrainLegendParams(meanings=params.terrain_meanings)
         )
+    )
     blocks: dict[Block, str] = {
         Block.RULES: rules,
-        Block.GOAL: compose("goal", GoalParams(entries=[params.run_goal])),
+        Block.GOAL: compose("goal", GoalParams(entries=[params.goal])),
         Block.KNOWLEDGE: compose("knowledge", KnowledgeParams(entries=params.knowledge))
         if params.knowledge
         else "",
-        Block.INDEX: "\n".join(run_index_lines(params.run_background, compose)),
+        Block.INDEX: compose("memory_tree", MemoryTreeParams(nodes=params.episode_background))
+        if params.episode_background
+        else "",
         Block.OBJECTS: "",
-        Block.HISTORY: "\n\n".join(detail_blocks(params.episode_memories, compose)),
+        Block.HISTORY: "\n\n".join(_record(entry, compose) for entry in params.task_memories),
         Block.FEEDBACK: "\n".join(
-            _goal_table(params.plan, compose)
+            _task_table(params.task_table, compose)
             + (_last_judge(params.last_judge, compose) if params.last_judge is not None else [])
         ),
-        Block.FRAME: compose("task_frame", TaskFrameParams(observation=params.observation))
-        if params.observation is not None
-        else "",
+        Block.FRAME: compose("task_frame", TaskFrameParams(observation=params.observation)),
         Block.BUDGET: _budgets(params, compose),
         Block.HUMAN: compose("human_note", HumanNoteParams(note=params.human_note))
         if params.human_note.strip()
         else "",
     }
-    return compose("prompt_layout", PromptLayoutParams(blocks=blocks))
+    return blocks
+
+
+def assemble(params: DecomposeParams, compose: Compose) -> str:
+    """统一布局是模型文本的唯一标题与排序出口。"""
+    return compose("prompt_layout", PromptLayoutParams(blocks=material_blocks(params, compose)))

@@ -1,0 +1,8 @@
+{
+  "task": "last_judge",
+  "version": "v2",
+  "kind": "fragment",
+  "params": "LastJudgeParams",
+  "reason": "只携带判定员的模型裁决与理由",
+  "hash": "c93ec38600cf63a1897441fc29c9211f1fdcaf5d75e03757b9992f918b0a6d74"
+}

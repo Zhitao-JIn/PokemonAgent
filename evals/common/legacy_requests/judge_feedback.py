@@ -7,9 +7,9 @@ plan 只读 state 与记忆。
 
 from __future__ import annotations
 
-from pydantic import BaseModel, Field
+from typing import Literal
 
-from pokemon_agent.schemas.harness.domain.audit_verdict import AuditVerdict
+from pydantic import BaseModel, Field
 
 
 class JudgeFeedback(BaseModel):
@@ -22,9 +22,7 @@ class JudgeFeedback(BaseModel):
 
     done: bool = Field(description="模型是否判本层目标已达成")
     why: str = Field(description="模型给的理由")
-    audit: AuditVerdict | None = Field(
-        default=None, description="人的表态；模型判没成时不问人，为 None"
-    )
+    audit: Literal["accept", "overturn"] | None = Field(default=None)
     note: str = Field(default="", description="人推翻时的理由")
 
 

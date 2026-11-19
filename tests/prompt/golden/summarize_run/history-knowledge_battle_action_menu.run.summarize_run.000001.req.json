@@ -17,8 +17,7 @@
         "status": "completed",
         "attempts": 2,
         "last_episode_id": "eval-knowledge_battle_action_menu-ep3",
-        "note": "budget_exhausted",
-        "overturned": false
+        "note": "budget_exhausted"
       },
       {
         "goal": {
@@ -30,8 +29,7 @@
         "status": "completed",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_battle_action_menu-ep2",
-        "note": "",
-        "overturned": false
+        "note": ""
       },
       {
         "goal": {
@@ -43,8 +41,7 @@
         "status": "pending",
         "attempts": 0,
         "last_episode_id": null,
-        "note": "",
-        "overturned": false
+        "note": ""
       }
     ],
     "episode_memories": [

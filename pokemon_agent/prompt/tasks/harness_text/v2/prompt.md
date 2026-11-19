@@ -29,8 +29,6 @@
   "not_asked_task": "第 0 键不问模型",
   "not_asked_episode": "还没派过 task，不问模型",
   "not_asked_run": "还没跑过局，不问模型",
-  "no_overturn_reason": "（未给理由）",
-  "overturned": "判定员语义结论被人推翻：{note}；判定员原话：{verdict}",
   "mechanical_judge": "机械判停：{termination}；{said}",
   "task_error": "执行异常；详细信息已记录",
   "episode_error": "本局执行异常；详细信息已记录",

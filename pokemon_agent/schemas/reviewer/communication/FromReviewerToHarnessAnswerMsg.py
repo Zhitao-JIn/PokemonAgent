@@ -5,7 +5,6 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from pokemon_agent.schemas.harness import (
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectResp,
 )
 
@@ -16,4 +15,4 @@ class FromReviewerToHarnessAnswerMsg(BaseModel):
     model_config = ConfigDict(extra="forbid")
     msg: Literal["answer"] = "answer"
     qid: str = Field(min_length=1, max_length=128)
-    resp: FromHarnessToReviewerInjectResp | FromHarnessToReviewerAuditResp
+    resp: FromHarnessToReviewerInjectResp

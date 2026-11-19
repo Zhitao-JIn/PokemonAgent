@@ -15,8 +15,7 @@
         "status": "pending",
         "attempts": 0,
         "last_episode_id": null,
-        "note": "",
-        "overturned": false
+        "note": ""
       }
     ],
     "latest_planning": null,

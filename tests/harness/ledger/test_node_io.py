@@ -106,46 +106,6 @@ def test_a_failed_task_is_followed_by_a_fresh_decomposition(tmp_path: Path) -> N
     assert all(s["status"] == "failed" and not s["abandoned"] for s in stamps)
 
 
-class _OverturnFirstJudgement:
-    """首次审 episode 的达成裁决时推翻，其余认账。"""
-
-    def __init__(self) -> None:
-        self.audited: list[str] = []
-
-    def inject(self, req):  # noqa: ANN001
-        from pokemon_agent.schemas.harness import FromHarnessToReviewerInjectResp
-
-        return FromHarnessToReviewerInjectResp(text="", answered=True, by="human")
-
-    def audit(self, req):  # noqa: ANN001
-        from pokemon_agent.schemas.harness import AuditVerdict, FromHarnessToReviewerAuditResp
-
-        self.audited.append(req.episode_id)
-        if req.episode_id == EP1 and self.audited.count(EP1) == 1:
-            return FromHarnessToReviewerAuditResp(
-                verdict=AuditVerdict.OVERTURN, note="其实没到", answered=True, by="human"
-            )
-        return FromHarnessToReviewerAuditResp(
-            verdict=AuditVerdict.ACCEPT, answered=True, by="human"
-        )
-
-
-def test_a_judge_overturn_leaves_task_settlements_mechanical(tmp_path: Path) -> None:
-    """推翻 episode 的达成裁决后，task 的机械结算和来源账仍一致。"""
-    reviewer = _OverturnFirstJudgement()
-
-    events = run_fake(tmp_path, episode=every(2), run=every(1), reviewer=reviewer)
-
-    _check_all(events)
-    stamps = [_content(e) for e in events if e["kind"] == "settle_task"]
-    assert stamps and all(s["status"] == "completed" for s in stamps)
-    assert all(s["overturned"] == "false" and s["audit"] == "" for s in stamps)
-    assert all(not s["abandoned"] for s in stamps)
-    assert reviewer.audited == [EP1, EP1, "r1"]
-    end = next(_content(e) for e in events if e["kind"] == "task_end")
-    assert end["termination"] == "goal_done"
-
-
 def test_a_task_that_breaks_mid_way_fails_and_the_episode_goes_on(tmp_path: Path) -> None:
     """第二键上世界抛错：episode 的 `act` 接住。
 

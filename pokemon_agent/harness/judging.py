@@ -11,7 +11,6 @@ from pokemon_agent.direct.interface import JudgePort, TraceToolPort
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded, MechanicalTermination
 from pokemon_agent.prompt import JudgeReasonInput, PromptRenderer, render_text
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
     TraceKind,
@@ -77,9 +76,8 @@ def judge_reason(
     *,
     renderer: PromptRenderer,
     layer: Literal["task", "episode", "run"],
-    overturn_note: str | None = None,
 ) -> str:
-    """渲染判定理由，保留判定结论和人为推翻结果。"""
+    """渲染模型判定理由。"""
     return render_text(
         renderer,
         JudgeReasonInput(
@@ -87,7 +85,6 @@ def judge_reason(
             layer=layer,
             termination=termination.value if termination is not None else None,
             verdict_reason=verdict.why if verdict is not None else None,
-            overturn_note=overturn_note,
         ),
     ).reason
 
@@ -102,15 +99,12 @@ def record_verdict(
     termination: Termination | None,
     judge_reason: str,
     fail_streak: int | None = None,
-    audit: AuditVerdict | None = None,
-    human_note: str = "",
     decision: str | None = None,
     trigger: str = "normal",
     planning_round: int | None = None,
 ) -> None:
     """记一条 `judge_verdict`。
 
-    audit：人对这次裁决的表态（None = 没问人）；human_note：人推翻时的理由。
     那次调用的请求与原文在同一步的 `judge_call` 账里，这里不再复制（2026-09-27）。
     """
     trace.append(
@@ -123,8 +117,6 @@ def record_verdict(
             planning_round=planning_round,
             fail_streak=fail_streak,
             judge_reason=judge_reason,
-            audit=audit.value if audit is not None else None,
-            human_note=human_note,
         )
     )
 

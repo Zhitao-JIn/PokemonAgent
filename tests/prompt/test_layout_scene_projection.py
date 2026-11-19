@@ -17,20 +17,20 @@ def test_live_feedback_and_budget_changes_do_not_change_the_static_prefix(task: 
     original = gateway.render(task, params).text
     obs = params.observation
     assert obs is not None
-    changed = params.model_copy(
-        update={
-            "observation": obs.model_copy(
-                update={
-                    "step": 3,
-                    "facts": obs.facts.model_copy(
-                        update={"overlay": "dialog", "dialog_text": "新对话"}
-                    ),
-                }
-            ),
-            "human_note": "新插话",
-            "budget_context": [],
-        }
-    )
+    updates = {
+        "observation": obs.model_copy(
+            update={
+                "step": 3,
+                "facts": obs.facts.model_copy(
+                    update={"overlay": "dialog", "dialog_text": "新对话"}
+                ),
+            }
+        ),
+        "budget_context": [],
+    }
+    if task != "decide_action":
+        updates["human_note"] = "新插话"
+    changed = params.model_copy(update=updates)
 
     actual = gateway.render(task, changed).text
 

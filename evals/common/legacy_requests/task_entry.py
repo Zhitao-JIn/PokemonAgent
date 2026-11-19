@@ -4,7 +4,7 @@
 harness 转为执行标识，与 TaskOutput 和 TaskMemory 对齐。多一列 `round`：第几版拆解，
 让 decomposer 看得出"第 1 版剩下的条目是因为哪个失败被弃的"。
 
-**表为准**：`status` 是最终定案（含人审推翻），TaskMemory 的章保留机器判定。
+**表为准**：`status` 是最终定案，TaskMemory 的章保留机器判定。
 """
 
 from __future__ import annotations
@@ -23,10 +23,7 @@ class PlanEntry(BaseModel):
         default=EntryStatus.PENDING,
         description="本局内的状态。**至多一条 `RUNNING`**（episode.act 盖、review_and_judge 定案）",
     )
-    note: str = Field(default="", description="放弃或人审推翻的理由")
-    overturned: bool = Field(
-        default=False, description="这条定案是人审推翻来的（与 TaskMemory 里的机器判定相反）"
-    )
+    note: str = Field(default="", description="放弃理由")
     round: int = Field(ge=1, description="第几版拆解产出的（从 1 起）")
 
 

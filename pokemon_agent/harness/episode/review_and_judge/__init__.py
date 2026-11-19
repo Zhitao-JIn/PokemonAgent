@@ -21,15 +21,18 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendSettleTaskReq,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, TaskOutput, Termination
-from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
+from pokemon_agent.schemas.harness.domain import (
+    EntryStatus,
+    JudgeFeedback,
+    TaskOutput,
+    Termination,
+)
 
 from ...judging import (
     ask_judger,
@@ -38,7 +41,6 @@ from ...judging import (
     raise_mechanical_termination,
     record_verdict,
 )
-from ...reviewing import audit_judgement
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState, current_goal, current_knowledge
 
@@ -74,7 +76,7 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
             termination=termination,
         )
     verdict = None
-    feedback = None
+    feedback: JudgeFeedback | None = None
 
     # 步骤 2：问模型；判成时亮给人审，认账才覆盖机械结论。
     if state.step > 0 or state.judge_trigger == "no_pending":
@@ -94,35 +96,18 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
         )
         req.task_memories = state.ep_ctx.working_set
         verdict = ask_judger(deps.judger, deps.trace, req, **meta)
-        feedback = audit_judgement(
-            deps.reviewer,
-            deps.trace,
-            verdict,
-            run_id=state.run_id,
-            meta=meta,
-            context=ReviewContext(
-                layer="episode",
-                run_id=state.run_id,
-                episode_id=ep,
-                brain_input=req,
-                tasks=updates.get("tasks", state.tasks),
-                step=step,
-                fail_streak=fail_streak,
-            ),
-        )
-        if feedback.audit is AuditVerdict.ACCEPT:
+        feedback = JudgeFeedback(decision=verdict.decision, why=verdict.why)
+        if verdict.done or verdict.blocked:
             termination = Termination.BLOCKED if verdict.blocked else Termination.GOAL_DONE
         else:
             updates["last_judge"] = feedback
 
     # 步骤 3：记结论。
-    overturned = feedback is not None and feedback.audit is AuditVerdict.OVERTURN
     reason_for_judge = judge_reason(
         termination,
         verdict,
         renderer=deps.prompt_renderer,
         layer="episode",
-        overturn_note=feedback.note if overturned else None,
     )
     record_verdict(
         deps.trace,
@@ -136,8 +121,6 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
         planning_round=state.decompositions_used,
         judge_reason=reason_for_judge,
         fail_streak=state.fail_streak,
-        audit=feedback.audit if feedback is not None else None,
-        human_note=feedback.note if overturned else "",
     )
     return {
         **updates,
@@ -166,7 +149,7 @@ def _settle(deps: EpisodeRuntime, state: EpisodeRunState, outcome: TaskOutput) -
     fail_streak = state.fail_streak
     interrupted = outcome.termination is Termination.INTERRUPTED
     note = f"被打断：{outcome.judge_reason}" if interrupted else entry.note
-    stamped = entry.model_copy(update={"status": status, "overturned": False, "note": note})
+    stamped = entry.model_copy(update={"status": status, "note": note})
 
     # 步骤 2：保留其他条目，是否放弃由下一次拆解决定。
     tasks = [*state.tasks[:index], stamped, *state.tasks[index + 1 :]]
@@ -183,7 +166,6 @@ def _settle(deps: EpisodeRuntime, state: EpisodeRunState, outcome: TaskOutput) -
                 "step": state.step + 1,
             },
             task_entry=stamped,
-            audit=None,
             abandoned=abandoned,
             fail_streak=fail_streak,
         )

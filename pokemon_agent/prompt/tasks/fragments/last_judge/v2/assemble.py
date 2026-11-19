@@ -19,11 +19,7 @@ _LABELS = json.loads(
 
 def last_judge_lines(feedback: JudgeFeedbackRecord) -> list[str]:
     """按原条件和顺序渲染独立原料。"""
-    said = feedback.decision
-    lines = [_LABELS["L000"].format(said, feedback.why)]
-    if feedback.audit == "overturn":
-        lines.append(_LABELS["L002"].format(feedback.note or _LABELS["L001"]))
-    return lines
+    return [_LABELS["L000"].format(feedback.decision, feedback.why)]
 
 
 def assemble(params: LastJudgeParams, compose: Compose) -> str:

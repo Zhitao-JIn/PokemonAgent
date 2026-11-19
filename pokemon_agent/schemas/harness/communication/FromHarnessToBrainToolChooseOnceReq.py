@@ -26,13 +26,8 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     memories：本局内情景记忆（`ActMemory`）。
     last_result：上一步脚本的结果一句话（调用 → 结局码：摘要或原因），渲染在观测之后；
         上一步不是脚本时为空。
-    knowledge/task_background/human_note：分开放，各自在 prompt 里有独立
-        占位符与可信度说明（混在一起模型没法区分对待）。
-
-    `human_note` 由 `build_prompt()` 拼在**整个 prompt 的最末尾**（0914 控制台
-    改造：它是覆盖指令，不是又一节背景说明——理由见
-    `prompt` 模块的 human_note 片段）。**模板里没有它的占位符**
-    ——它是"渲染完之后再追加"，所以不在 `decide_action.md` 的那些 `$` 变量里。
+    knowledge/task_background：分开放，各自在 prompt 里有独立占位符与可信度说明
+    （混在一起模型没法区分对待）。
 
     **`prompt` 不是本模型的字段**（0913 删）：`BrainTool.choose()` 入口处调
     `PromptGateway.render()` 拼它，只活在那一次调用的局部
@@ -57,5 +52,3 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
         description="本 episode 内此前 task 的部分展开树，不含本 task，正文无帧",
     )
     budget_context: list[BudgetAllowance] = Field(default_factory=list)
-
-    human_note: str = ""

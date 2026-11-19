@@ -94,7 +94,6 @@ def native_request(
         obs=observation,
         space=space,
         memories=[],
-        human_note="先核对",
         budget_context=[],
     )
 
@@ -113,7 +112,7 @@ def test_native_action_space_renders_overlay_help_without_display_fields(
     assert {"descriptions", "note", "map_note"}.isdisjoint(req.space.model_dump())
     assert f"- covered_by_script: {str(covered).lower()}" in actual.text
     assert f"- overlay: {overlay.value}" in actual.text
-    assert "先核对" in actual.text
+    assert "## 人类插话" not in actual.text
     interface = actual.text.split("\n## 当前操作接口\n", 1)[1]
     assert "up" in interface and "基础按键：" in interface
     assert "移动光标" in interface

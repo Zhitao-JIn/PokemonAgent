@@ -244,8 +244,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "",
-    "task_background": [],
-    "human_note": ""
+    "task_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/choose/inputs.jsonl#knowledge_battle_move_select.task.choose.000001"

@@ -27,7 +27,7 @@ class FromHarnessToBrainToolDecomposeReq(BaseModel):
     )
     task_table: list[PlanEntry] = Field(
         default_factory=list,
-        description="本局任务表：已定案的成败（以表为准，含人审推翻）、被放弃的条目与版次",
+        description="本局任务表：已定案的成败、被放弃的条目与版次",
     )
     episode_background: list[MemoryTreeNode] = Field(
         default_factory=list,

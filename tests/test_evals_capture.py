@@ -28,7 +28,6 @@ def request() -> FromHarnessToBrainToolChooseOnceReq:
         memories=[],
         last_result="上一动作失败",
         knowledge="向上可走",
-        human_note="先向上",
         budget_context=[],
     )
 

@@ -52,7 +52,6 @@ class JudgeReasonInput(_Contract):
     layer: Literal["task", "episode", "run"]
     termination: str | None
     verdict_reason: str | None
-    overturn_note: str | None
 
 
 class ErrorReasonInput(_Contract):

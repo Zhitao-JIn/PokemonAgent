@@ -7,8 +7,7 @@
 - `PlanEntry` —— episode 任务表的一行（`EpisodeRunState.tasks` 的元素）；
 - `Termination` —— 三层同构的机械终止类别；
 - `TaskInput`/`TaskOutput`、`EpisodeInput`/`EpisodeOutput` —— 父子图交界契约；
-- `AuditVerdict` —— 人对一条结论的表态（认 / 推翻）；
-- `JudgeFeedback` —— 本层上一次判定的反馈，回到下一次 plan。
+- `JudgeFeedback` —— 本层上一次模型判定的结论与理由，回到下一次 plan。
 
 `TraceEvent` 是 0913 下午从 `pokemon_agent/trace/datastore/` 搬来的：它出现在
 信封里，按"契约层不许反向依赖实现包"必须住这边。判据见 `AGENTS.md` 铁律 2。
@@ -36,7 +35,6 @@
 
 from __future__ import annotations
 
-from .audit_verdict import AuditVerdict
 from .entry_status import EntryStatus
 from .episode_io import EpisodeInput, EpisodeOutput
 from .judge_feedback import JudgeFeedback
@@ -49,7 +47,6 @@ from .trace_event import TraceEvent
 from .trace_kind import TraceKind
 
 __all__ = [
-    "AuditVerdict",
     "EpisodeInput",
     "EpisodeOutput",
     "RunResult",

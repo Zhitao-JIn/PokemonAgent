@@ -93,7 +93,7 @@ def run_example() -> RunPlanParams:
             "human_note": "先确认字面内容",
             "budget_context": budget_context_data(),
             "knowledge": ["知识甲全文", "知识乙全文"],
-            "last_judge": {"decision": "continue", "why": "继续核对", "note": "反馈全文"},
+            "last_judge": {"decision": "continue", "why": "继续核对"},
             "max_push": 2,
             "remaining_planning_rounds": 3,
             "execution_order": ["existing:0"],

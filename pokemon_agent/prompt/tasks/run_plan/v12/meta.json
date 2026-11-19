@@ -1,0 +1,8 @@
+{
+  "task": "run_plan",
+  "version": "v12",
+  "kind": "task",
+  "params": "RunPlanParams",
+  "reason": "组合更新后的 goal_table 与 last_judge 片段",
+  "hash": "dc53cdd0bd492beeee86ed51c29a8b2c2c4ad1c5b834b63867b713b73f46bc04"
+}

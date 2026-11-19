@@ -138,7 +138,6 @@ class ScriptCallContent(BaseModel):
 class ChooseVerdictContent(_Content):
     key: str | None = Field(default=None, min_length=1)
     script: ScriptCallContent | None = None
-    human_note: str = ""
 
     @model_validator(mode="after")
     def _one_action_shape(self) -> ChooseVerdictContent:
@@ -183,8 +182,6 @@ class JudgeVerdictContent(_Content):
     termination: str
     fail_streak: str
     judge_reason: str
-    audit: str
-    human_note: str
 
 
 class DecomposedTask(_Content):
@@ -271,9 +268,7 @@ class SettleGoalContent(_Content):
     status: str
     episode_id: str
     attempts: int
-    audit: str
     note: str
-    overturned: bool
     fail_streak: str
 
 

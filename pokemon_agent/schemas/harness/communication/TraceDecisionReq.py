@@ -32,8 +32,6 @@ class FromHarnessToTraceToolAppendJudgeVerdictReq(_DecisionReq):
     judge_trigger: str | None = None
     planning_round: int | None = None
     fail_streak: int | None = None
-    audit: str | None = None
-    human_note: str = ""
 
 
 class FromHarnessToTraceToolAppendPlanVerdictReq(_DecisionReq):
@@ -60,14 +58,12 @@ class FromHarnessToTraceToolAppendDecomposeVerdictReq(_DecisionReq):
 class FromHarnessToTraceToolAppendSettleGoalReq(_DecisionReq):
     kind: Literal[TraceKind.SETTLE_GOAL]
     goal: PlanEntry
-    audit: str | None
     fail_streak: int | None
 
 
 class FromHarnessToTraceToolAppendSettleTaskReq(_DecisionReq):
     kind: Literal[TraceKind.SETTLE_TASK]
     task_entry: PlanEntry
-    audit: str | None
     abandoned: list[str]
     fail_streak: int | None
 

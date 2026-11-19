@@ -131,8 +131,6 @@ def test_judge_verdict_carries_no_depth() -> None:
         "planning_round",
         "fail_streak",
         "judge_reason",
-        "audit",
-        "human_note",
     }
 
 

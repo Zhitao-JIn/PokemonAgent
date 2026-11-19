@@ -102,10 +102,6 @@
     "mode": "off",
     "link_url": "ws://127.0.0.1:8765",
     "link_lost_timeout_s": 120.0,
-    "layers": [
-      "run",
-      "episode"
-    ],
     "ai_inject_max_rounds": 3
   },
   "trace": {

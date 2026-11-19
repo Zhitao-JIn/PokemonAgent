@@ -15,8 +15,6 @@ from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed
 
 from pokemon_agent.schemas.harness import (
-    FromHarnessToReviewerAuditReq,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectReq,
     FromHarnessToReviewerInjectResp,
 )
@@ -76,12 +74,6 @@ class RemoteReviewer:
         """提问前同步 flush；人或未知模式断线时持续等待，明确关闭才返回默认值。"""
         response = self._exchange(req, "inject")
         assert isinstance(response, FromHarnessToReviewerInjectResp)
-        return response
-
-    def audit(self, req: FromHarnessToReviewerAuditReq) -> FromHarnessToReviewerAuditResp:
-        """提问前 flush，审问与插话共享同一条后台连接及席位模式。"""
-        response = self._exchange(req, "audit")
-        assert isinstance(response, FromHarnessToReviewerAuditResp)
         return response
 
     def _exchange(self, req: ReviewRequest, op: str) -> ReviewResponse:

@@ -17,13 +17,13 @@ def test_m12_rerender_captures_current_prompt_without_a_network_call(tmp_path: P
 
     rendered = render_m12(case_path)
     version_dir = (
-        Path(__file__).resolve().parents[2] / "pokemon_agent/prompt/tasks/decide_action/v19"
+        Path(__file__).resolve().parents[2] / "pokemon_agent/prompt/tasks/decide_action/v20"
     )
     meta = json.loads((version_dir / "meta.json").read_text(encoding="utf-8"))
     version_hash = import_module("pokemon_agent.prompt.meta").version_hash
 
     assert rendered.task == "decide_action"
-    assert rendered.version == "v19"
+    assert rendered.version == "v20"
     assert rendered.hash == meta["hash"] == version_hash(version_dir)
     assert "visible_grass" in rendered.text
     assert rendered.raw == '{"action":"a"}'

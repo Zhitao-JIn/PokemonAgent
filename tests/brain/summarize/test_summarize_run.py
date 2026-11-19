@@ -44,9 +44,7 @@ def test_run_summary_parse_failure_is_one_failed_attempt_without_internal_retry(
     assert caught.value.call.error_kind == "ParseFailure"
 
 
-def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_without_frames() -> (
-    None
-):
+def test_run_summary_prompt_keeps_machine_judgement_and_complete_episode_text_without_frames() -> None:
     summary = RunSummary(
         summary="复盘",
         quality_score=0.5,
@@ -80,7 +78,7 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
         success_criteria="",
         knowledge="",
         run_background=[],
-        goals=[PlanEntry(goal=task, status=EntryStatus.FAILED, note="人工判失败", overturned=True)],
+        goals=[PlanEntry(goal=task, status=EntryStatus.FAILED, note="判定失败")],
         episode_memories=[memory],
         termination=Termination.STALLED,
         judge_reason="停摆",
@@ -97,7 +95,8 @@ def test_run_summary_prompt_keeps_final_overturns_and_complete_episode_text_with
     ).summarize_run(req)
     prompt = provider.described[0].prompt
 
-    assert "总目标" in prompt and "人工判失败" in prompt and "（人审推翻）" in prompt
+    assert "总目标" in prompt and "判定失败" in prompt
+    assert "（人审推翻）" not in prompt
     assert "第二句完整保留" in prompt
     assert "data:image" not in prompt and "SECRET" not in prompt
     assert not result.run_memory.success

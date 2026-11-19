@@ -1,16 +1,10 @@
-"""`Reviewer`：人与图之间的那扇门——**插话**与**审**两种机制。
+"""`Reviewer`：人与图之间的那扇门，负责对规划表单插话。
 
 **判据只有一条**（`docs/reviewer/spec.md`）：人不满意的那个东西，
 是**多字段结构体**（→ 插话）还是**单一结论**（→ 审）。
 
-| | 插话 `inject` | 审 `audit` |
-|---|---|---|
-| 人不满意的是 | LLM 返回的多字段结构体 | 一个已给的单一结论 |
-| 人做什么 | 说一句"不对"（可不说） | 表态：认 / 推翻 |
-| 谁出最终结果 | **LLM 带着这句重填** | **人自己** |
-| 落点 | **只在 plan 格**（`plan_run` / `plan_episode`） | **`review_and_judge` 格** |
-
-审支持 run / episode 与可选 task 层。
+人只对 LLM 返回的多字段结构体说一句"不对"（可不说），由 LLM 带着这句重填。
+落点只在 plan 格（`plan_run` / `plan_episode`）。
 
 **"接管（人自己按键）"不存在**：`act` 要处理的 `Action` 字段多，人填不了，
 所以它也是插话——人**从不手填任何字段**。
@@ -27,8 +21,6 @@ from __future__ import annotations
 from typing import Protocol, runtime_checkable
 
 from pokemon_agent.schemas.harness import (
-    FromHarnessToReviewerAuditReq,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectReq,
     FromHarnessToReviewerInjectResp,
 )
@@ -36,7 +28,7 @@ from pokemon_agent.schemas.harness import (
 
 @runtime_checkable
 class Reviewer(Protocol):
-    """人在环里的两个动作：插话（对表单提意见）与审（对结论表态）。"""
+    """人在环里的插话动作：对规划表单给出一句反馈。"""
 
     def inject(self, req: FromHarnessToReviewerInjectReq) -> FromHarnessToReviewerInjectResp:
         """**插话**：把一张表单亮给人，收一句反馈。
@@ -48,16 +40,5 @@ class Reviewer(Protocol):
         不抛异常：超时阈值由实现自己定。
         """
         ...
-
-    def audit(self, req: FromHarnessToReviewerAuditReq) -> FromHarnessToReviewerAuditResp:
-        """**审**：把一条结论亮给人，收一个表态。
-
-        req：这一局的机械结算 + 该局完整 trace。
-        后置条件：永远返回一个表态（认 / 推翻）。没人答时按**认账**处理、`answered=False`。
-        推翻时 `resp.note` 是理由：审结果时 harness 把它写进表里那一行，
-            审裁决时写进本层 `last_judge`——下一次 plan 都看得见。
-        """
-        ...
-
 
 __all__ = ["Reviewer"]

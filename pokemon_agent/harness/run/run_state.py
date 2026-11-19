@@ -1,7 +1,7 @@
 """run 图的唯一状态载体：`RunState`（一局一圈）。
 
     身份    run_id / run_goal / goals              run 写；goals 另由 plan_run/review 改
-    计数    step（已派局数）/ fail_streak          act 写 / perceive 写（人审推翻时 review 修正）
+    计数    step（已派局数）/ fail_streak          act 写 / perceive 写
             total_acts（跨局累计键数）              perceive 的 absorb 累加
     感知    observation（本圈取的一帧）            perceive 的 sense 写
             plan_ctx（全部局详情 + 过往 run 背景 + 知识）    perceive 写

@@ -22,8 +22,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeResp,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
-    FromHarnessToReviewerAuditReq,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectReq,
     FromHarnessToReviewerInjectResp,
     ModelCall,
@@ -71,10 +69,6 @@ class _RevisingReviewer:
     def inject(self, req: FromHarnessToReviewerInjectReq) -> FromHarnessToReviewerInjectResp:
         self.requests.append(req)
         return FromHarnessToReviewerInjectResp(text=self.replies.pop(0), by="agent", answered=True)
-
-    def audit(self, _req: FromHarnessToReviewerAuditReq) -> FromHarnessToReviewerAuditResp:
-        raise AssertionError("plan_episode does not audit judgement")
-
 
 def _prior_episode() -> EpisodeMemory:
     return EpisodeMemory(

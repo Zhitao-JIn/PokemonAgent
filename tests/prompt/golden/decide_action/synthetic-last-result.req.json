@@ -260,8 +260,7 @@
     "memories": [],
     "last_result": "walk_to → completed：到门口",
     "knowledge": "",
-    "task_background": [],
-    "human_note": ""
+    "task_background": []
   },
   "max_segments": 3,
   "source_ref": ""

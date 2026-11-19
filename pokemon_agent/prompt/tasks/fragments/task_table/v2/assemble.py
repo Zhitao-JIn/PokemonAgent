@@ -22,7 +22,6 @@ def task_table_lines(table: Sequence[TaskTableRecord]) -> list[str]:
     """按原条件和顺序渲染独立原料。"""
     lines: list[str] = []
     for index, entry in enumerate(table):
-        overturned = _LABELS["L000"] if entry.overturned else ""
         note = _LABELS["L001"].format(entry.note) if entry.note else ""
         lines.append(
             _LABELS["L003"].format(
@@ -30,7 +29,6 @@ def task_table_lines(table: Sequence[TaskTableRecord]) -> list[str]:
                 entry.goal.goal_id,
                 entry.round,
                 entry.status,
-                overturned,
                 entry.goal.goal,
                 entry.goal.success_criteria,
                 entry.goal.max_steps,

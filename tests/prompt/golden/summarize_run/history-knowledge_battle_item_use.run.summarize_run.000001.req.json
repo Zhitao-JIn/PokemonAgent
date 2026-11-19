@@ -17,8 +17,7 @@
         "status": "completed",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_battle_item_use-ep1",
-        "note": "",
-        "overturned": false
+        "note": ""
       }
     ],
     "episode_memories": [

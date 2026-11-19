@@ -109,8 +109,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "",
-    "task_background": [],
-    "human_note": ""
+    "task_background": []
   },
   "max_segments": 3,
   "source_ref": ""

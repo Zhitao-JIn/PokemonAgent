@@ -19,13 +19,13 @@ class FromHarnessToBrainToolPlanOnceReq(BaseModel):
 
     run_id：这次 run 的标识（trace 记账用，大脑不需要）。
     plan：当前**目标表**，表序 = 先后顺序（第一条待做的最先被派发）。
-        每一行带自己的 `status`/`attempts`/`note`/`overturned`——模型据此看见
+        每一行带自己的 `status`/`attempts`/`note`——模型据此看见
         "哪些做过了、成没成、为什么没成"。
     details：本 run 全部局，按执行顺序，与 judge·L0 共用同一份详情。
     run_index：过往 run 的一行背景，不含本 run，不限定 run_goal。
     knowledge：本圈检索到的领域知识全文。
     observation：本圈 RAM 当前画面；尚未取得时为 None。
-    last_judge：判定员上一次对 run 目标的看法，及人是否推翻、推翻理由；还没判过为 None。
+    last_judge：判定员上一次对 run 目标的结论与理由；还没判过为 None。
     max_push：这一次最多新增几个目标。**提示模型的建议上限，不是截断**——
         `plan` 节点不再替模型裁剪（裁掉就是静默丢目标）。
 

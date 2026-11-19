@@ -103,10 +103,6 @@ def _judge(value: JudgeReasonInput) -> ReasonText:
         if value.verdict_reason is not None
         else _LABELS[f"not_asked_{value.layer}"]
     )
-    if value.overturn_note is not None and value.verdict_reason is not None:
-        said = _LABELS["overturned"].format(
-            note=value.overturn_note or _LABELS["no_overturn_reason"], verdict=value.verdict_reason
-        )
     if value.termination is not None:
         said = _LABELS["mechanical_judge"].format(termination=value.termination, said=said)
     return ReasonText(kind=value.kind, reason=said)

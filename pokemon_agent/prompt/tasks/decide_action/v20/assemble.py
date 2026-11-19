@@ -13,7 +13,6 @@ from ...interfaces.assembly import Compose
 from ...records import ActRecord, TaskRecord
 from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams
-from ..fragments.human_note.params import HumanNoteParams
 from ..fragments.knowledge.params import KnowledgeParams
 from ..fragments.memory_records.params import MemoryParams
 from ..fragments.memory_tree.params import MemoryTreeParams
@@ -183,9 +182,7 @@ def assemble(params: DecideActionParams, compose: Compose) -> str:
         Block.FRAME: compose("task_frame", TaskFrameParams(observation=params.observation)),
         Block.OUTCOME: _outcome(params),
         Block.BUDGET: _budgets(params, compose),
-        Block.HUMAN: compose("human_note", HumanNoteParams(note=params.human_note))
-        if params.human_note.strip()
-        else "",
+        Block.HUMAN: "",
         Block.ACTIONS: _actions(params, compose),
     }
     return compose("prompt_layout", PromptLayoutParams(blocks=blocks))

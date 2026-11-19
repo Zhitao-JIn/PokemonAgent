@@ -17,8 +17,7 @@
         "status": "completed",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_dialogue_advance-ep1",
-        "note": "",
-        "overturned": false
+        "note": ""
       },
       {
         "goal": {
@@ -30,8 +29,7 @@
         "status": "pending",
         "attempts": 0,
         "last_episode_id": null,
-        "note": "",
-        "overturned": false
+        "note": ""
       }
     ],
     "episode_memories": [

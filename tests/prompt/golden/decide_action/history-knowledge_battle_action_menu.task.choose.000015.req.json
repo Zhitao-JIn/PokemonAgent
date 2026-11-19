@@ -295,8 +295,7 @@
     ],
     "last_result": "script:wait_until_scene(scene=battle, timeout_s=10) → ok",
     "knowledge": "",
-    "task_background": [],
-    "human_note": ""
+    "task_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/choose/inputs.jsonl#knowledge_battle_action_menu.task.choose.000015"

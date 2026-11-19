@@ -3,7 +3,7 @@
 累计 1 局，其中 1 局成功，使用 5 键；局数预算 3。
 
 目标表最终定案：
-- knowledge_wild_encounter｜在草丛里一直走，直到撞上一只野生宝可梦｜completed｜note=｜overturned=false
+- knowledge_wild_encounter｜在草丛里一直走，直到撞上一只野生宝可梦｜completed｜note=
 
 各局记忆全文（来源章是当时的机器判定，目标表是最终定案）：
 (eval-knowledge_wild_encounter-ep1) 目标：在草丛里一直走，直到撞上一只野生宝可梦（成功，goal_done，5 个 task / 5 键）
@@ -16,7 +16,7 @@
   标签  tall_grass、wild_encounter、navigation、coordinate_step、script_action、budget_efficiency
 
 请从「下次再接到同一个总目标，应该先做什么、避开什么」的视角总结。
-成败以目标表最终定案为准，保留 note 和是否被人审推翻的含义，不得自行改写成败。
+成败以目标表最终定案为准，保留 note 的含义，不得自行改写成败。
 不得复述帧数据或 base64。仅输出 JSON 对象，字段如下：
 {"summary":"整体简明总结", "reason":"结论说明", "reusable_patterns":[],
  "critical_decisions":[], "failure_points":[], "quality_score":0.5,

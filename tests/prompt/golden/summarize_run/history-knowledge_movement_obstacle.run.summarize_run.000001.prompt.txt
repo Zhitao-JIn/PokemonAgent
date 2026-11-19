@@ -3,8 +3,8 @@
 累计 1 局，其中 1 局成功，使用 1 键；局数预算 3。
 
 目标表最终定案：
-- knowledge_movement_obstacle｜你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方｜completed｜note=｜overturned=false
-- plan-eval-knowledge_movement_obstacle-1｜从当前位置绕过 y=13 的障碍行，走到 y=14 或更南的位置｜pending｜note=｜overturned=false
+- knowledge_movement_obstacle｜你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方｜completed｜note=
+- plan-eval-knowledge_movement_obstacle-1｜从当前位置绕过 y=13 的障碍行，走到 y=14 或更南的位置｜pending｜note=
 
 各局记忆全文（来源章是当时的机器判定，目标表是最终定案）：
 (eval-knowledge_movement_obstacle-ep1) 目标：你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方（成功，goal_done，1 个 task / 1 键）
@@ -17,7 +17,7 @@
   标签  obstacle、step、movement、south、map12
 
 请从「下次再接到同一个总目标，应该先做什么、避开什么」的视角总结。
-成败以目标表最终定案为准，保留 note 和是否被人审推翻的含义，不得自行改写成败。
+成败以目标表最终定案为准，保留 note 的含义，不得自行改写成败。
 不得复述帧数据或 base64。仅输出 JSON 对象，字段如下：
 {"summary":"整体简明总结", "reason":"结论说明", "reusable_patterns":[],
  "critical_decisions":[], "failure_points":[], "quality_score":0.5,

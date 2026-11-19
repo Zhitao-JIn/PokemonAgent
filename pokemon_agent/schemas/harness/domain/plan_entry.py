@@ -17,7 +17,6 @@ class PlanEntry(BaseModel):
     attempts: int = Field(default=0, ge=0)
     last_child_id: str | None = None
     note: str = ""
-    overturned: bool = False
     round: int = Field(default=1, ge=1)
     eval_frozen_subgoals: list[Goal] = Field(default_factory=list)
 
