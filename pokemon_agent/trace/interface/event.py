@@ -8,7 +8,7 @@ trace_event.py::TraceEvent`）与 trace 自己的 `_Event` 都是**结构化满�
     Event           一条事件记什么——`store.py` 真的读/真的算的那八样。
 
 **为什么要有 `Event` 协议**：`TraceEvent` 是**跨层数据形状**（它出现在
-`FromHarnessToReviewerAuditReq` 等信封里），按"契约层不能被实现层反向依赖"
+reviewer 信封里），按"契约层不能被实现层反向依赖"
 它必须住在 `schemas/`。但 `store.py` 真的要在内部构造/解析事件——两种诉求的
 交点就是这个协议：trace 说"给我一个长这样的东西"，项目交来它的 `TraceEvent`。
 

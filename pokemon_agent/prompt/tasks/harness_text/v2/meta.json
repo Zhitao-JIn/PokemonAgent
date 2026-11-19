@@ -1,0 +1,8 @@
+{
+  "task": "harness_text",
+  "version": "v2",
+  "kind": "task",
+  "params": "HarnessTextParams",
+  "reason": "移除 judge_reason 中的人审推翻措辞",
+  "hash": "93ed3557ba6ed573bd5f4fdf2ec5e8b95e095b04fa3adacd4c9bfaf7cd0a5e11"
+}

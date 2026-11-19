@@ -4,7 +4,7 @@
       "active": "v1"
     },
     "harness_text": {
-      "active": "v1"
+      "active": "v2"
     },
     "memory_records": {
       "active": "v7"
@@ -25,13 +25,13 @@
       "active": "v2"
     },
     "goal_table": {
-      "active": "v1"
+      "active": "v2"
     },
     "task_table": {
-      "active": "v1"
+      "active": "v2"
     },
     "last_judge": {
-      "active": "v1"
+      "active": "v2"
     },
     "read_screen": {
       "active": "v1"
@@ -55,13 +55,13 @@
         "active": "v17"
     },
     "decompose": {
-      "active": "v17"
+      "active": "v18"
     },
     "run_plan": {
-      "active": "v11"
+      "active": "v12"
     },
     "decide_action": {
-      "active": "v19"
+      "active": "v20"
     },
     "output_retry": {
       "active": "v1"
@@ -88,7 +88,7 @@
       "active": "v1"
     },
     "scope_rules": {
-      "active": "v1"
+      "active": "v2"
     },
     "scope_material": {
       "active": "v1"

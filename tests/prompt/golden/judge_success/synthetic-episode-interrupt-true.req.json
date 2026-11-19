@@ -62,7 +62,6 @@
         },
         "status": "pending",
         "note": "",
-        "overturned": false,
         "round": 1,
         "last_child_id": null
       }

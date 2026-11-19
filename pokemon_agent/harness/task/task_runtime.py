@@ -75,7 +75,7 @@ class TaskRuntime:
     prompt_renderer: PromptRenderer
     config: AppConfig
     """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。预算、停摆上限、
-    启用复核的层都从这里读：`config.budget` / `config.loop` / `config.review.layers`。"""
+    启用复核的层都从这里读：`config.budget` / `config.loop`。"""
 
     # ---- 账：跨 task 要活着的可变账 ----
 

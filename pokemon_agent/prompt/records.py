@@ -231,7 +231,6 @@ class GoalRecord(BaseModel):
     attempts: int = 0
     last_child_id: str | None = None
     note: str = ""
-    overturned: bool = False
     round: int = 1
 
 
@@ -246,12 +245,9 @@ class TaskTableRecord(BaseModel):
     goal: TaskSpecRecord
     status: str = "pending"
     note: str = ""
-    overturned: bool = False
     round: int = 1
 
 
 class JudgeFeedbackRecord(BaseModel):
     decision: str
     why: str
-    audit: str | None = None
-    note: str = ""

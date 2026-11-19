@@ -33,15 +33,13 @@ Frontend 发起的信封已在 0914 控制台改造中**整个删除**（`schema
 回答——那是"发送位置"，与"链路"不是一回事。
 
 **`HumanDecision` 已删**（0914 控制台改造）：三值（continue/stop/retry）随槽机制
-一起下线。人的表态现在是两处：**插话**（`Reviewer.inject()` 收一句自然语言，
-回车即收）与**审**（`AuditVerdict`——认 / 推翻，住 `domain/`，三跳共用）。
+一起下线。人的意见通过 **插话**（`Reviewer.inject()` 收一句自然语言，回车即收）进入规划。
 
 "继续/停止"不再是人的选项，由 run 的 `review_and_judge` 判（机械三类 + 问模型）；"重试"改成
 `EntryStatus` 上的一次状态迁移（`plan_run` 把 `FAILED`/`ABANDONED` 重开成 `PENDING`）。
 """
 
 __all__ = [
-    "AuditVerdict",
     "FromHarnessToBrainToolChooseOnceReq",
     "FromHarnessToBrainToolChooseOnceResp",
     "FromHarnessToBrainToolDecomposeReq",
@@ -79,10 +77,8 @@ __all__ = [
     "FromHarnessToMemoryToolMemorizeRecord",
     "FromHarnessToMemoryToolRecallReq",
     "FromHarnessToMemoryToolRecallResp",
-    "FromHarnessToReviewerAuditReq",
     "FromHarnessToReviewerAskMsg",
     "FromHarnessToReviewerCancelMsg",
-    "FromHarnessToReviewerAuditResp",
     "FromHarnessToReviewerInjectReq",
     "FromHarnessToReviewerInjectResp",
     "PlanEntry",
@@ -163,11 +159,9 @@ from .communication.FromHarnessToMemoryToolRunExistsResp import (
     FromHarnessToMemoryToolRunExistsResp,
 )
 from .communication.FromHarnessToReviewerAskMsg import FromHarnessToReviewerAskMsg
-from .communication.FromHarnessToReviewerAuditReq import FromHarnessToReviewerAuditReq
-from .communication.FromHarnessToReviewerAuditResp import FromHarnessToReviewerAuditResp
 from .communication.FromHarnessToReviewerCancelMsg import FromHarnessToReviewerCancelMsg
 from .communication.FromHarnessToReviewerInjectReq import FromHarnessToReviewerInjectReq
 from .communication.FromHarnessToReviewerInjectResp import FromHarnessToReviewerInjectResp
 from .communication.ModelCall import ModelCall, ModelCallLog
 from .communication.RunResp import RunResp
-from .domain import AuditVerdict, EntryStatus, JudgeFeedback, PlanEntry, TraceEvent, TraceKind
+from .domain import EntryStatus, JudgeFeedback, PlanEntry, TraceEvent, TraceKind

@@ -17,8 +17,7 @@
         "status": "abandoned",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_pokemon_center_heal-ep1",
-        "note": "上一局只反复与路人对话，未找到护士台；改为新目标从室内导航到护士处",
-        "overturned": false
+        "note": "上一局只反复与路人对话，未找到护士台；改为新目标从室内导航到护士处"
       },
       {
         "goal": {
@@ -30,8 +29,7 @@
         "status": "abandoned",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_pokemon_center_heal-ep2",
-        "note": "上一局在室内反复撞门/对话路人，未找到护士台；改为先定位护士再治疗",
-        "overturned": false
+        "note": "上一局在室内反复撞门/对话路人，未找到护士台；改为先定位护士再治疗"
       },
       {
         "goal": {
@@ -43,8 +41,7 @@
         "status": "failed",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_pokemon_center_heal-ep3",
-        "note": "stalled",
-        "overturned": false
+        "note": "stalled"
       },
       {
         "goal": {
@@ -56,8 +53,7 @@
         "status": "pending",
         "attempts": 0,
         "last_episode_id": null,
-        "note": "",
-        "overturned": false
+        "note": ""
       }
     ],
     "episode_memories": [

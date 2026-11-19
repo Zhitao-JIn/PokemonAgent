@@ -8,9 +8,6 @@ from _fake_run import GOAL, build_fake, every
 from _harness_fixtures.app_config import reconfigure
 
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
-    FromHarnessToReviewerAuditReq,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectReq,
     FromHarnessToReviewerInjectResp,
 )
@@ -29,12 +26,6 @@ class AgentReviewer:
         return FromHarnessToReviewerInjectResp(
             text=f"A{len(self.requests)}", answered=True, by="agent"
         )
-
-    def audit(self, req: FromHarnessToReviewerAuditReq) -> FromHarnessToReviewerAuditResp:
-        return FromHarnessToReviewerAuditResp(
-            verdict=AuditVerdict.ACCEPT, answered=False, by="none"
-        )
-
 
 @pytest.mark.parametrize(
     "layer, verdict_kind", [("run", "plan_verdict"), ("episode", "decompose_verdict")]
@@ -63,3 +54,4 @@ def test_both_planning_graphs_apply_three_agent_replies_and_keep_the_fourth_on_t
     assert marks[-1]["reply"] == "A4"
     verdicts = [json.loads(event.content) for event in events if event.kind == verdict_kind]
     assert len(verdicts) == 1 and verdicts[0]["human_note"] == "A3"
+    assert not any(event.kind == "review_audit" for event in events)

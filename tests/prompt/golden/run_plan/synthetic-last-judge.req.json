@@ -19,9 +19,7 @@
     "objects": [],
     "last_judge": {
       "decision": "continue",
-      "why": "尚未进门",
-      "audit": null,
-      "note": ""
+      "why": "尚未进门"
     },
     "max_push": 2,
     "human_note": ""

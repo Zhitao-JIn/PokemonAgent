@@ -260,8 +260,7 @@
     "memories": [],
     "last_result": "",
     "knowledge": "门可通往室内",
-    "task_background": [],
-    "human_note": ""
+    "task_background": []
   },
   "max_segments": 3,
   "source_ref": ""

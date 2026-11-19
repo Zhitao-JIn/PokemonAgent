@@ -1,8 +1,0 @@
-{
-  "task": "harness_text",
-  "version": "v1",
-  "kind": "task",
-  "params": "HarnessTextParams",
-  "reason": "集中管理 harness 机械结算与判定文案",
-  "hash": "7b0e4ac812b20a8aacb28d21311dd22d3c6acd34800a1be8e73cea92d5adb0d2"
-}

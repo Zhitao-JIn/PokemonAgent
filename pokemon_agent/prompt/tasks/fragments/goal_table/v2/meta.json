@@ -1,0 +1,8 @@
+{
+  "task": "goal_table",
+  "version": "v2",
+  "kind": "fragment",
+  "params": "GoalTableParams",
+  "reason": "移除目标表的人审推翻列",
+  "hash": "acf7da8524b14afa5f697536942579436b6783fde65041bdc106d2f6f528679a"
+}

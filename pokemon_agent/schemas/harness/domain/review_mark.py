@@ -16,7 +16,7 @@ class ReviewMark(BaseModel):
         description="亮给人的是什么：插话是表单种类；审是被审对象（`JudgeVerdict`）",
     )
     reply: str = Field(default="", description="插话：人说的话；空串 = 没意见")
-    verdict: str = Field(default="", description="审：认 / 推翻（`AuditVerdict` 的值）")
+    verdict: str = Field(default="", description="复核结论字符串")
     note: str = Field(default="", description="审：推翻时的理由")
     answered: bool = Field(description="是否有人或 AI 作答；False = 默认回话")
     by: str = Field(default="", description="回话来源：human / agent / none；空串表示未填写")

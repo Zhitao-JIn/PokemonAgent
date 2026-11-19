@@ -161,7 +161,8 @@ def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: s
         *[
             f"## {b}"
             for b in BLOCK_NAMES
-            if b != "规则" and not (task == "decide_action" and b == "状态与反馈")
+            if b != "规则"
+            and not (task == "decide_action" and b in ("状态与反馈", "人类插话"))
         ],
     ]
     if task == "decide_action":
@@ -176,14 +177,19 @@ def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: s
     else:
         assert "可走" in prefix
     assert "example-episode" not in dynamic
-    assert text.rfind("## 人类插话") > text.rfind("## 预算与进度")
+    if task == "decide_action":
+        assert "## 人类插话" not in text
+    else:
+        assert text.rfind("## 人类插话") > text.rfind("## 预算与进度")
     assert "FRAME_FIRST" not in text and "FRAME_LAST" not in text
 
 
 @pytest.mark.parametrize("task", TASKS)
 def test_three_plans_omit_all_empty_optional_blocks(task: str) -> None:
     params = examples()[task]
-    empty = dict(human_note="", knowledge="" if task == "decide_action" else [])
+    empty = dict(knowledge="" if task == "decide_action" else [])
+    if task != "decide_action":
+        empty["human_note"] = ""
     if task == "run_plan":
         empty.update(
             episode_memories=[], run_background=[], last_judge=None, plan=[], observation=None

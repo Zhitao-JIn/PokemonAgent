@@ -1,8 +1,8 @@
 {
   "task": "scope_rules",
-  "version": "v1",
+  "version": "v2",
   "kind": "fragment",
   "params": "ScopeRulesParams",
   "reason": "同层判定与总结共用的两段规则，按层固定出现",
-  "hash": "b9afe108582be3979795efc6947ed50712b94bea0910bc41b5a83f3aa84bb9bd"
+  "hash": "f7b78f642250dfe336ab344c1386c48660b3c60858678a6eddbafab549a384b3"
 }

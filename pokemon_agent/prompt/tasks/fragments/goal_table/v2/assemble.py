@@ -22,14 +22,12 @@ def goals_lines(plan: Sequence[GoalRecord]) -> list[str]:
     """按原条件和顺序渲染独立原料。"""
     lines: list[str] = []
     for i, entry in enumerate(plan):
-        overturned = _LABELS["L000"] if entry.overturned else ""
         tried = _LABELS["L001"].format(entry.attempts) if entry.attempts else ""
         note = _LABELS["L002"].format(entry.note) if entry.note else ""
         lines.append(
             _LABELS["L004"].format(
                 i,
                 format(entry.status, "<9"),
-                overturned,
                 entry.goal.goal,
                 entry.goal.success_criteria,
                 entry.goal.max_steps,

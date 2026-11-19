@@ -1,0 +1,8 @@
+{
+  "task": "task_table",
+  "version": "v2",
+  "kind": "fragment",
+  "params": "TaskTableParams",
+  "reason": "移除任务表的人审推翻列",
+  "hash": "3a52cde5893d5485329367229c5151ff1ac20726e74cb5c087c0f37deaa6a11c"
+}

@@ -4,10 +4,7 @@ from _review_context import review_context
 
 from _doubles.memory_server import act
 from pokemon_agent.schemas.harness import (
-    FromHarnessToBrainToolJudgeResp,
-    FromHarnessToReviewerAuditReq,
     FromHarnessToReviewerInjectReq,
-    ModelCall,
 )
 from pokemon_agent.schemas.memory import ActMemory
 
@@ -28,15 +25,3 @@ def inject_request(*, frames: bool = False) -> FromHarnessToReviewerInjectReq:
             ActMemory.model_validate(second),
         ]
     return FromHarnessToReviewerInjectReq(context=ctx, prompt="请看提案", form={"goal": "next"})
-
-
-def audit_request() -> FromHarnessToReviewerAuditReq:
-    """已达成结论的审问。"""
-    return FromHarnessToReviewerAuditReq(
-        context=review_context(),
-        run_id="r1",
-        episode_id="r1-ep1",
-        outcome=FromHarnessToBrainToolJudgeResp(
-            decision=("achieved" if True else "continue"), why="达成", calls=[ModelCall()]
-        ),
-    )

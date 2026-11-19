@@ -4,7 +4,6 @@ import ast
 from pathlib import Path
 
 ALLOWED_READ_EVENTS = {
-    "pokemon_agent/harness/reviewing.py": "Companion line owns this reviewer trace reader.",
     "pokemon_agent/harness/run/harness.py": (
         "Public Harness.read_events delegates to TraceToolPort."
     ),

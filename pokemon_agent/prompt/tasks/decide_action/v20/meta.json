@@ -1,0 +1,8 @@
+{
+  "task": "decide_action",
+  "version": "v20",
+  "kind": "task",
+  "params": "DecideActionParams",
+  "reason": "删除 task 决策中的 human_note 参数块",
+  "hash": "0ec17663d64d00090d550c569579b9cc8691b8572f5c0b689fe952d3fa9c444e"
+}

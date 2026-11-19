@@ -17,8 +17,7 @@
         "status": "abandoned",
         "attempts": 1,
         "last_episode_id": "eval-knowledge_shop_interaction-ep1",
-        "note": "上次在 x=3 y=4 反复按 a 只触发卖光药水的对话，未出现菜单；改为从柜台正前方重新定位店员再对话",
-        "overturned": false
+        "note": "上次在 x=3 y=4 反复按 a 只触发卖光药水的对话，未出现菜单；改为从柜台正前方重新定位店员再对话"
       },
       {
         "goal": {
@@ -30,8 +29,7 @@
         "status": "failed",
         "attempts": 2,
         "last_episode_id": "eval-knowledge_shop_interaction-ep3",
-        "note": "actions_exhausted",
-        "overturned": false
+        "note": "actions_exhausted"
       },
       {
         "goal": {
@@ -43,8 +41,7 @@
         "status": "pending",
         "attempts": 0,
         "last_episode_id": null,
-        "note": "",
-        "overturned": false
+        "note": ""
       },
       {
         "goal": {
@@ -56,8 +53,7 @@
         "status": "pending",
         "attempts": 0,
         "last_episode_id": null,
-        "note": "",
-        "overturned": false
+        "note": ""
       }
     ],
     "episode_memories": [

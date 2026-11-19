@@ -79,7 +79,7 @@ REQUEST_FIELDS: dict[str, frozenset[str]] = {
 BOOLEAN_LOWER: frozenset[str] = frozenset({"true", "false"})
 """布尔字面量的**唯一**合法集合。"""
 
-BOOLEAN_FIELDS: frozenset[str] = frozenset({"done", "ok", "perceived", "overturned"})
+BOOLEAN_FIELDS: frozenset[str] = frozenset({"done", "ok", "perceived"})
 """正文里所有布尔字段的**名字**——一套小写字面量通吃，不按账分大小写。
 
 生产者侧由 `tests/test_trace_boolean_literals.py` 的 AST 守卫离线拦；这里是落盘后的复核。"""
@@ -611,13 +611,13 @@ _contract(
 )
 _contract(
     ("lifecycle", "settle_goal"),
-    "episode_goal_id status episode_id attempts audit note overturned fail_streak",
-    "run 级目标表盖章 + 人审表态",
+    "episode_goal_id status episode_id attempts note fail_streak",
+    "run 级目标表盖章",
 )
 _contract(
     ("lifecycle", "settle_task"),
-    "task_id status round audit note overturned abandoned fail_streak",
-    "episode 级任务表盖章 + 人审表态 + 被放弃的剩余条目（abandoned 是数组）",
+    "task_id status round note abandoned fail_streak",
+    "episode 级任务表盖章 + 被放弃的剩余条目（abandoned 是数组）",
 )
 _contract(
     ("lifecycle", "episode_error"),
@@ -745,8 +745,8 @@ _contract(
 )
 _contract(
     ("llm_outcome", "judge_verdict"),
-    "termination fail_streak judge_reason audit human_note",
-    "本层的终止裁决（三层共用；audit = 人对「已达成」的表态，没问人为空）",
+    "decision judge_trigger planning_round termination fail_streak judge_reason",
+    "本层的最终终止裁决（三层共用）",
 )
 _contract(
     ("llm_outcome", "decompose_verdict"),

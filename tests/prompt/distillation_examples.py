@@ -94,7 +94,7 @@ def episode_example() -> SummarizeParams:
 
 
 def run_example() -> SummarizeRunParams:
-    """机器成功与人审最终推翻同时出现，不能丢失两者的差异。"""
+    """机械目标状态与模型判定反馈同时出现，不能混淆两种来源。"""
     first = {**details_data()[0], "termination": "goal_done", "first_frame": "A", "last_frame": "B"}
     second = {
         **first,
@@ -107,7 +107,7 @@ def run_example() -> SummarizeRunParams:
         "failure_points": ["局完整教训"],
     }
     goals = plan_data()
-    goals[0].update(status="failed", note="人审推翻的完整理由。", overturned=True)
+    goals[0].update(status="failed", note="完整失败理由。")
     return SummarizeRunParams.model_validate(
         {
             "run_goal": dict(GOAL),

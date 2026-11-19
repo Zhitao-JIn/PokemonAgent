@@ -2,7 +2,7 @@
 
 **为什么住在这里**（0913 下午从 `pokemon_agent/trace/datastore/` 搬来）：
 `TraceEvent` 是**跨层数据形状**——它出现在信封的字段注解里
-（`FromHarnessToReviewerAuditReq.episode_trace`）。契约层不能反向依赖实现包
+（reviewer 请求中的 `episode_trace`）。契约层不能反向依赖实现包
 （`CHANGELOG.md` 深夜七第 5 条），所以它归 `schemas/harness/domain/`。
 
 **与 `trace.interface.Event` 的关系是"结构化满足"，不是继承**：本模块

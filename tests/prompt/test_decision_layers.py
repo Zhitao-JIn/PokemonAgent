@@ -25,7 +25,6 @@ def test_decision_keeps_rules_generic_and_puts_knowledge_and_interface_before_hi
         "## 本层历史",
         "## 当前现场",
         "## 预算与进度",
-        "## 人类插话",
     ]
     prefix = text.split("## 本次输入", 1)[0]
     assert "当前帧只读 RAM" not in text

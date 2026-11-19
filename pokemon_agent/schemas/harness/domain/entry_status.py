@@ -6,11 +6,10 @@
 |---|---|---|
 | `PENDING → RUNNING` | `run.act` 派发 | `episode.act` 派发 |
 | `RUNNING → COMPLETED / FAILED` | `run.review_and_judge` 盖章 | `episode.review_and_judge` 盖章 |
-| 人审推翻 | 盖反面、`overturned=True` | 同左 |
 | `FAILED / BLOCKED / ABANDONED → PENDING` | plan 显式重开 | decompose 显式重开，产生新执行 |
 | `PENDING → ABANDONED` | planner 主观放弃 | decomposer 主观放弃，失败不自动清空剩余条目 |
 
-`COMPLETED` / `FAILED` **只能由 harness 盖章**（机械事实 + 人审表态），LLM 不直接写。
+`COMPLETED` / `FAILED` **只能由 harness 盖章**（机械事实），LLM 不直接写。
 """
 
 from __future__ import annotations
@@ -27,7 +26,7 @@ class EntryStatus(StrEnum):
     RUNNING = "running"
     """正在跑：已派发、还没定案。**全表至多一条**。"""
     COMPLETED = "completed"
-    """定案为达成（harness 盖章；可能是人审推翻来的，见 `overturned`）。"""
+    """定案为达成（harness 盖章）。"""
     FAILED = "failed"
     """定案为没成（harness 盖章；不自动重派）。"""
     ABANDONED = "abandoned"

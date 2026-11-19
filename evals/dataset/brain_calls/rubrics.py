@@ -72,7 +72,7 @@ SPECS: dict[str, tuple[tuple[str, str, tuple[str, ...]], ...]] = {
         (
             "use_history",
             "若有历史或反馈，避免已证伪的重复尝试并正确使用。",
-            ("memories", "last_result", "task_background", "human_note"),
+            ("memories", "last_result", "task_background"),
         ),
     ),
     "summary": (

@@ -3,9 +3,9 @@
 累计 3 局，其中 2 局成功，使用 26 键；局数预算 3。
 
 目标表最终定案：
-- knowledge_battle_action_menu｜在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标｜completed｜note=budget_exhausted｜overturned=false
-- plan-eval-knowledge_battle_action_menu-1｜在野外草丛区域走动直到触发一场野生宝可梦战斗，进入战斗行动菜单｜completed｜note=｜overturned=false
-- plan-eval-knowledge_battle_action_menu-2｜在当前战斗行动菜单中仅用方向键把光标从 FIGHT 移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单｜pending｜note=｜overturned=false
+- knowledge_battle_action_menu｜在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标｜completed｜note=budget_exhausted
+- plan-eval-knowledge_battle_action_menu-1｜在野外草丛区域走动直到触发一场野生宝可梦战斗，进入战斗行动菜单｜completed｜note=
+- plan-eval-knowledge_battle_action_menu-2｜在当前战斗行动菜单中仅用方向键把光标从 FIGHT 移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单｜pending｜note=
 
 各局记忆全文（来源章是当时的机器判定，目标表是最终定案）：
 (eval-knowledge_battle_action_menu-ep1) 目标：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标（未成功，decompositions_exhausted，2 个 task / 9 键）
@@ -31,7 +31,7 @@
   标签  battle、action_menu、cursor_navigation、2x2_grid、boundary
 
 请从「下次再接到同一个总目标，应该先做什么、避开什么」的视角总结。
-成败以目标表最终定案为准，保留 note 和是否被人审推翻的含义，不得自行改写成败。
+成败以目标表最终定案为准，保留 note 的含义，不得自行改写成败。
 不得复述帧数据或 base64。仅输出 JSON 对象，字段如下：
 {"summary":"整体简明总结", "reason":"结论说明", "reusable_patterns":[],
  "critical_decisions":[], "failure_points":[], "quality_score":0.5,

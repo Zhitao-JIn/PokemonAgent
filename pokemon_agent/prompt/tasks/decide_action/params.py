@@ -23,5 +23,4 @@ class DecideActionParams(BaseModel):
     last_outcome: ActRecord.Outcome | None = None
     last_changes: list[ChangeRecord] = Field(default_factory=list)
     budget_context: list[BudgetRecord] = Field(default_factory=list)
-    human_note: str = ""
     terrain_meanings: dict[str, str]

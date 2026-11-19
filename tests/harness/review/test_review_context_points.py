@@ -1,4 +1,4 @@
-"""真实四个审点传递当次请求原对象，重问带上上一轮意见，计数对齐 trace。"""
+"""真实 run 与 episode 规划插话点携带当次请求原对象并对齐 trace。"""
 
 import json
 from collections.abc import Callable
@@ -10,24 +10,20 @@ from pydantic import BaseModel
 
 from pokemon_agent.direct.brain_tool import Decomposer, Judger, Planner
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
     FromHarnessToBrainToolDecomposeReq,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolPlanOnceReq,
-    FromHarnessToReviewerAuditReq,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectReq,
     FromHarnessToReviewerInjectResp,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus
 from pokemon_agent.schemas.harness.domain.review_context import BrainInput
 
 
 class CapturingReviewer:
-    """每层首次规划给一句意见，随后接受；判成一律认账。"""
+    """每层首次规划给一句意见，随后不再修改。"""
 
     def __init__(self) -> None:
-        self.requests: list[FromHarnessToReviewerInjectReq | FromHarnessToReviewerAuditReq] = []
+        self.requests: list[FromHarnessToReviewerInjectReq] = []
 
     def inject(self, req: FromHarnessToReviewerInjectReq) -> FromHarnessToReviewerInjectResp:
         prior = [
@@ -41,13 +37,6 @@ class CapturingReviewer:
             text="重看路线" if not prior else "", answered=True, by="human"
         )
 
-    def audit(self, req: FromHarnessToReviewerAuditReq) -> FromHarnessToReviewerAuditResp:
-        self.requests.append(req)
-        return FromHarnessToReviewerAuditResp(
-            verdict=AuditVerdict.ACCEPT, answered=True, by="human"
-        )
-
-
 def _capture(
     original: Callable[..., BaseModel], inputs: list[BrainInput]
 ) -> Callable[..., BaseModel]:
@@ -58,7 +47,7 @@ def _capture(
     return call
 
 
-def test_four_review_points_carry_context(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_planning_review_points_carry_context(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     reviewer = CapturingReviewer()
     inputs: list[BrainInput] = []
     for port, method in ((Planner, "plan"), (Decomposer, "decompose"), (Judger, "judge")):
@@ -70,7 +59,7 @@ def test_four_review_points_carry_context(tmp_path: Path, monkeypatch: pytest.Mo
     events = [
         e
         for e in fake.trace.read_events({"run_id": "r1"})
-        if e.kind in {"review_inject", "review_audit"}
+        if e.kind == "review_inject"
     ]
     assert len(events) == len(reviewer.requests)
     points: set[tuple[str, type]] = set()
@@ -80,15 +69,9 @@ def test_four_review_points_carry_context(tmp_path: Path, monkeypatch: pytest.Mo
         assert ctx.run_id == "r1" and ctx.episode_id == meta["episode_id"]
         assert ctx.step == meta["step"] and ctx.fail_streak == 0
         points.add((ctx.layer, type(ctx.brain_input)))
-        if isinstance(request, FromHarnessToReviewerAuditReq):
-            table = ctx.goals if ctx.layer == "run" else ctx.tasks
-            assert any(e.status is EntryStatus.COMPLETED for e in table)
-            assert all(e.status is not EntryStatus.RUNNING for e in table)
     assert points == {
         ("run", FromHarnessToBrainToolPlanOnceReq),
-        ("run", FromHarnessToBrainToolJudgeReq),
         ("episode", FromHarnessToBrainToolDecomposeReq),
-        ("episode", FromHarnessToBrainToolJudgeReq),
     }
     for layer in ("run", "episode"):
         planning = [

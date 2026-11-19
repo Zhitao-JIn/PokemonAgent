@@ -5,15 +5,12 @@ from typing import Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
-    FromHarnessToReviewerAuditReq,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectReq,
     FromHarnessToReviewerInjectResp,
 )
 
-ReviewRequest = FromHarnessToReviewerInjectReq | FromHarnessToReviewerAuditReq
-ReviewResponse = FromHarnessToReviewerInjectResp | FromHarnessToReviewerAuditResp
+ReviewRequest = FromHarnessToReviewerInjectReq
+ReviewResponse = FromHarnessToReviewerInjectResp
 
 
 class ReviewSeats(BaseModel):
@@ -37,26 +34,11 @@ class InjectAnswer(BaseModel):
     text: str = ""
 
 
-class AuditAnswer(BaseModel):
-    """对既有结论表态；推翻必须给非空理由。"""
-
-    model_config = ConfigDict(extra="forbid")
-    verdict: AuditVerdict = AuditVerdict.ACCEPT
-    note: str = ""
-
-    @model_validator(mode="after")
-    def require_overturn_reason(self) -> Self:
-        """空白理由不能成为推翻依据。"""
-        if self.verdict == AuditVerdict.OVERTURN and not self.note.strip():
-            raise ValueError("推翻必须给理由")
-        return self
-
-
 class ReviewProposal(BaseModel):
     """AI 席产出的候选答复；hub 会按当前问种类再次核对。"""
 
     model_config = ConfigDict(extra="forbid")
-    answer: InjectAnswer | AuditAnswer
+    answer: InjectAnswer
 
 
 class Ask(BaseModel):
@@ -66,9 +48,9 @@ class Ask(BaseModel):
     request: ReviewRequest
 
     @property
-    def kind(self) -> Literal["inject", "audit"]:
-        """问的种类由请求类型推导，不维护第二份可变标签。"""
-        return "inject" if isinstance(self.request, FromHarnessToReviewerInjectReq) else "audit"
+    def kind(self) -> Literal["inject"]:
+        """当前问种类固定为插话。"""
+        return "inject"
 
 
 class SubmitAck(BaseModel):
@@ -98,7 +80,7 @@ class HistoryEntry(BaseModel):
     """有限历史只存问的摘要与结果，不保留整份带图上下文。"""
 
     seq: int
-    kind: Literal["inject", "audit"]
+    kind: Literal["inject"]
     run_id: str
     prompt: str
     settle: Settle

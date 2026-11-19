@@ -6,12 +6,10 @@ from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
 )
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Termination
-from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
 from ...judging import (
     ask_judger,
@@ -20,7 +18,6 @@ from ...judging import (
     raise_mechanical_termination,
     record_verdict,
 )
-from ...reviewing import audit_judgement
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState, task_prompt_knowledge
 
@@ -55,26 +52,8 @@ def review_and_judge(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[st
     if state.step > 0:
         req = _request(state)
         verdict = ask_judger(deps.judger, deps.trace, req, **meta)
-        if "task" in deps.config.review.layers:
-            feedback = audit_judgement(
-                deps.reviewer,
-                deps.trace,
-                verdict,
-                run_id=state.run_id,
-                meta=meta,
-                context=ReviewContext(
-                    layer="task",
-                    run_id=state.run_id,
-                    episode_id=state.episode_id,
-                    task_id=state.task_id,
-                    brain_input=req,
-                    step=meta["step"],
-                    fail_streak=state.stall_count,
-                ),
-            )
-        if (verdict.done or verdict.blocked) and (
-            feedback is None or feedback.audit is AuditVerdict.ACCEPT
-        ):
+        feedback = JudgeFeedback(decision=verdict.decision, why=verdict.why)
+        if verdict.done or verdict.blocked:
             termination = Termination.BLOCKED if verdict.blocked else Termination.GOAL_DONE
         elif not verdict.done and verdict.interrupted:
             termination = Termination.INTERRUPTED
@@ -103,14 +82,12 @@ def _finish(
     verdict: FromHarnessToBrainToolJudgeResp | None,
     feedback: JudgeFeedback | None,
 ) -> dict[str, Any]:
-    """记录原有结论账和可选复核结果；关闭审点时不写反馈状态。"""
-    overturned = feedback is not None and feedback.audit is AuditVerdict.OVERTURN
+    """记录模型结论账与本次判定反馈。"""
     reason = judge_reason(
         termination,
         verdict,
         renderer=deps.prompt_renderer,
         layer="task",
-        overturn_note=feedback.note if overturned else None,
     )
     record_verdict(
         deps.trace,
@@ -121,8 +98,6 @@ def _finish(
         termination=termination,
         decision=verdict.decision if verdict is not None else None,
         judge_reason=reason,
-        audit=feedback.audit if feedback is not None else None,
-        human_note=feedback.note if overturned else "",
     )
     updates: dict[str, Any] = {"termination": termination, "judge_reason": reason}
     if feedback is not None:

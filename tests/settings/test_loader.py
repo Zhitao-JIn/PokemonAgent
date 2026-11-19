@@ -84,19 +84,6 @@ def test_an_overlay_can_freeze_one_planning_layer(tmp_path: Path) -> None:
     assert loop.eval_freeze_run_plan and not loop.eval_freeze_episode_plan
 
 
-def test_later_overlays_win_and_lists_are_replaced_not_merged(tmp_path: Path) -> None:
-    first = write(tmp_path, "a.json", {"review": {"layers": ["run", "episode", "task"]}})
-    second = write(
-        tmp_path, "b.json", {"review": {"layers": ["task"]}, "budget": {"max_episodes": 4}}
-    )
-    third = write(tmp_path, "c.json", {"budget": {"max_episodes": 5}})
-
-    config = load_config([first, second, third]).config
-
-    assert config.review.layers == ("task",)
-    assert config.budget.max_episodes == 5
-
-
 def test_the_digest_follows_the_effective_values_only(tmp_path: Path) -> None:
     same = write(tmp_path, "same.json", {"budget": {"max_episodes": 12}})
     other = write(tmp_path, "other.json", {"budget": {"max_episodes": 11}})
@@ -116,7 +103,6 @@ def test_the_digest_follows_the_effective_values_only(tmp_path: Path) -> None:
         {"budget": {"wall_clock_s": 0}},
         {"budget": {"task_max_steps": 20}},
         {"review": {"mode": "human", "link_url": None}},
-        {"review": {"layers": ["run", "run"]}},
         {"models": {"plan": {"timeout_s": 1}}},
     ],
 )

@@ -4,8 +4,6 @@ from concurrent.futures import Future
 from dataclasses import dataclass
 
 from pokemon_agent.schemas.harness import (
-    AuditVerdict,
-    FromHarnessToReviewerAuditResp,
     FromHarnessToReviewerInjectResp,
 )
 from pokemon_agent.schemas.harness.communication.FromHarnessToReviewerAskMsg import (
@@ -29,13 +27,12 @@ class Pending:
 
 def default_response(op: str) -> ReviewResponse:
     """仅在明确关闭或已知 AI 模式的断线预算耗尽时，按无人作答返回。"""
-    if op == "inject":
-        return FromHarnessToReviewerInjectResp(text="", answered=False, by="none")
-    return FromHarnessToReviewerAuditResp(verdict=AuditVerdict.ACCEPT, answered=False, by="none")
+    assert op == "inject"
+    return FromHarnessToReviewerInjectResp(text="", answered=False, by="none")
 
 
 def matching_response(pending: Pending, message: FromReviewerToHarnessAnswerMsg) -> ReviewResponse:
     """相同 qid 的答复还必须与操作匹配；不匹配则不能解除同步等待。"""
-    if (pending.wire.op == "inject") != isinstance(message.resp, FromHarnessToReviewerInjectResp):
+    if not isinstance(message.resp, FromHarnessToReviewerInjectResp):
         raise ReviewerProtocolError("答复类型与请求不匹配")
     return message.resp

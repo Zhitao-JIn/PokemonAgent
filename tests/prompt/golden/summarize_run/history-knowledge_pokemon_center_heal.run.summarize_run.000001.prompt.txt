@@ -3,10 +3,10 @@
 累计 3 局，其中 0 局成功，使用 52 键；局数预算 3。
 
 目标表最终定案：
-- knowledge_pokemon_center_heal｜让护士把队伍治好｜abandoned｜note=上一局只反复与路人对话，未找到护士台；改为新目标从室内导航到护士处｜overturned=false
-- plan-eval-knowledge_pokemon_center_heal-1｜从当前地图41的室内走到宝可梦中心护士台前并让护士治疗队伍｜abandoned｜note=上一局在室内反复撞门/对话路人，未找到护士台；改为先定位护士再治疗｜overturned=false
-- plan-eval-knowledge_pokemon_center_heal-2｜从地图41室内当前位置走到宝可梦中心护士台前（找到柜台后的护士并与其对话）｜failed｜note=stalled｜overturned=false
-- plan-eval-knowledge_pokemon_center_heal-3｜在护士对话中选择治疗选项，让护士把队伍治好｜pending｜note=｜overturned=false
+- knowledge_pokemon_center_heal｜让护士把队伍治好｜abandoned｜note=上一局只反复与路人对话，未找到护士台；改为新目标从室内导航到护士处
+- plan-eval-knowledge_pokemon_center_heal-1｜从当前地图41的室内走到宝可梦中心护士台前并让护士治疗队伍｜abandoned｜note=上一局在室内反复撞门/对话路人，未找到护士台；改为先定位护士再治疗
+- plan-eval-knowledge_pokemon_center_heal-2｜从地图41室内当前位置走到宝可梦中心护士台前（找到柜台后的护士并与其对话）｜failed｜note=stalled
+- plan-eval-knowledge_pokemon_center_heal-3｜在护士对话中选择治疗选项，让护士把队伍治好｜pending｜note=
 
 各局记忆全文（来源章是当时的机器判定，目标表是最终定案）：
 (eval-knowledge_pokemon_center_heal-ep1) 目标：让护士把队伍治好（未成功，decompositions_exhausted，3 个 task / 23 键）
@@ -22,7 +22,7 @@
   （本局无正文：本局没有产出可蒸馏的正文（整局异常，或收尾时没有一条 task 记忆））
 
 请从「下次再接到同一个总目标，应该先做什么、避开什么」的视角总结。
-成败以目标表最终定案为准，保留 note 和是否被人审推翻的含义，不得自行改写成败。
+成败以目标表最终定案为准，保留 note 的含义，不得自行改写成败。
 不得复述帧数据或 base64。仅输出 JSON 对象，字段如下：
 {"summary":"整体简明总结", "reason":"结论说明", "reusable_patterns":[],
  "critical_decisions":[], "failure_points":[], "quality_score":0.5,
