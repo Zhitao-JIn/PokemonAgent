@@ -2,6 +2,8 @@
 
 状态：设计（2026-11-20），来源：908 验收时登记的观察（changelog 看板"未做"一行）。
 
+编号：909（一个检查点）。分支 `feat/test-import-fix-909`，worktree `.worktrees/test-import-fix-909`，起点 tag `before-test-import-fix-909-20261120`（c10a930）。
+
 ## 一、意图
 
 单独运行 `tests/mcpclient/` 时，`tests/mcpclient/world_tool/test_mcp_world_tool.py` 的两个用例（`test_shop_quit_returns_its_report_over_real_mcp_transport`、`test_shop_quit_rejects_wrong_scene_with_a_named_report`）报 `ModuleNotFoundError: No module named 'test_script_run'`；全量运行时通过。
