@@ -73,7 +73,7 @@
 - RD3.6 **文件实现的文件格式（Companion 写入端遵守，不属于接口契约）：** `<mailbox_path>/note.json`，UTF-8 JSON 对象，字段与 `ExternalNote` 一一对应，`expires_at` 为带时区的 ISO-8601 字符串，`extra` 字段禁止；写入方先写 `note.json.tmp` 再改名为 `note.json`；`.tmp` 永不读取；读口不加锁。
 - RD3.7 **可见性与过期（`NoteView`，与具体实现无关）：** `layer == "run"` 时，仅 `scope == "run"` 且 `run_id` 相等；`layer == "episode"` 时，`scope == "run"` 且 `run_id` 相等，或 `scope == "episode"` 且 `run_id` 与 `episode_id` 都相等；`expires_at` 不晚于 `now()` 视为过期；不可见或过期返回 `None`，不写日志。
 - RD3.8 **文件实现的失败即空：** 文件读失败、JSON 非法、字段缺失或多余、`expires_at` 无时区，都返回 `None` 并写一条 `WARNING` 日志（不含 note 正文）；文件不存在是常态，返回 `None` 且不写日志。
-- RD3.9 **装配：** `mailbox_path` 为 `None` 时 `NullNoteSource`，否则 `NoteTool`；`build.py` 是唯一 new 处，用它们加系统时钟构造 `NoteView`，三层 runtime 只持有 `NoteView`；harness 内不直接读系统时间。
+- RD3.9 **装配：** `mailbox_path` 为 `None` 时 `NullNoteSource`，否则 `NoteTool`；`build.py` 是唯一 new 处，用它们加系统时钟构造 `NoteView`，`RunRuntime` 与 `EpisodeRuntime` 两层只持有 `NoteView`（task 层不读，不持有；与 RD3.10 一致；2026-11-20 勘误）；harness 内不直接读系统时间。
 
 ### 4.3 harness 接线
 

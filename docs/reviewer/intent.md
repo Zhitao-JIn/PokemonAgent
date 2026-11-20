@@ -1,6 +1,7 @@
 # intent —— Reviewer：全链路只读透明的最终裁决席（人与 AI 同权）
 
 > 流程位置：**intent.md** → spec → plan → 落码
+> 状态：**已被 companion 取代**（2026-11-20）：reviewer 在本仓库内的实现已于 905–907 移出并删除，外部提示改由 note 读口（`docs/reviewer_decouple/spec.md`）承接；本文仅保留为历史意图。
 > 关联：`docs/reviewer/spec.md`（落地设计）、`pokemon_agent/harness/interface/reviewer.py`、
 > `pokemon_agent/harness/reviewing.py`、`docs/workflow.md`
 > 本文只写最终意图；信封、线上协议、数值与实施顺序归 spec。

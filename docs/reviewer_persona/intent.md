@@ -1,7 +1,7 @@
 # intent —— Reviewer 终端对话化：臭橡皮人格 + 自然语言答复
 
 > 流程位置：**intent.md** → spec → plan → 落码
-> 状态：**已确认**（2026-10-26）
+> 状态：**已确认**（2026-10-26）；**已被 companion 取代**（2026-11-20）：reviewer 在本仓库内的实现已于 905–907 移出并删除，本文仅保留为历史意图
 > 关联：`docs/reviewer/intent.md`（reviewer 总意图）、`docs/reviewer/spec.md`、
 > `pokemon_agent/reviewer/seats/human.py`、`pokemon_agent/reviewer/hub/commands.py`、`pokemon_agent/reviewer/hub/context.py`、`pokemon_agent/reviewer/seats/ai/seat.py`
 > 本文只写最终意图；信封、字段、数值与实施顺序归 spec。
