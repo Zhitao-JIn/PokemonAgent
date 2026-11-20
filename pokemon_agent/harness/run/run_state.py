@@ -122,7 +122,7 @@ class RunState(Settled, BaseModel):
     )
     last_judge: JudgeFeedback | None = Field(
         default=None,
-        description="本 run 上一次判定及人的表态——run 继续跑时由 review_and_judge 写，"
+        description="本 run 上一次判定——run 继续跑时由 review_and_judge 写，"
         "下一次 plan_run 放进规划请求",
     )
 

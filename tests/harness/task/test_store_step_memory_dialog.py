@@ -60,7 +60,6 @@ def _runtime(memory: _Memory, trace: _Trace) -> TaskRuntime:
         reflector=Reflector(),
         task_summarizer=None,
         trace=trace,
-        reviewer=None,
     )
 
 

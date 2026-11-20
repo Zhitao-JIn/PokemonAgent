@@ -1,0 +1,8 @@
+{
+  "task": "decompose",
+  "version": "v19",
+  "kind": "task",
+  "params": "DecomposeParams",
+  "reason": "外部提示仅作为规划参考",
+  "hash": "8e8518a63fb51e264ab74ad0e656d125c552d44f755333356d3dafcabdb21627"
+}

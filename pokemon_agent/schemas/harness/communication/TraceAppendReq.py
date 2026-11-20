@@ -1,5 +1,8 @@
 """trace 门面接收的请求类型。"""
 
+from .FromHarnessToTraceToolAppendNoteReadReq import (
+    FromHarnessToTraceToolAppendNoteReadReq,
+)
 from .TraceActionReq import (
     FromHarnessToTraceToolAppendActCallReq,
     FromHarnessToTraceToolAppendAdvanceStepReq,
@@ -20,7 +23,6 @@ from .TraceDecisionReq import (
     FromHarnessToTraceToolAppendEpisodeFallbackReq,
     FromHarnessToTraceToolAppendJudgeVerdictReq,
     FromHarnessToTraceToolAppendPlanVerdictReq,
-    FromHarnessToTraceToolAppendReviewReq,
     FromHarnessToTraceToolAppendRunFallbackReq,
     FromHarnessToTraceToolAppendSettleGoalReq,
     FromHarnessToTraceToolAppendSettleTaskReq,
@@ -76,7 +78,7 @@ TraceRequestVariants = (
     | FromHarnessToTraceToolAppendDecomposeVerdictReq
     | FromHarnessToTraceToolAppendSettleGoalReq
     | FromHarnessToTraceToolAppendSettleTaskReq
-    | FromHarnessToTraceToolAppendReviewReq
+    | FromHarnessToTraceToolAppendNoteReadReq
     | FromHarnessToTraceToolAppendTaskFallbackReq
     | FromHarnessToTraceToolAppendEpisodeFallbackReq
     | FromHarnessToTraceToolAppendRunFallbackReq

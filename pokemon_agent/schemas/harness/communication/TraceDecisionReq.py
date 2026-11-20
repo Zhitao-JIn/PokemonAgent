@@ -1,4 +1,4 @@
-"""规划、判定、人审及降级事件的记账请求。"""
+"""规划、判定及降级事件的记账请求。"""
 
 from typing import Literal
 
@@ -7,7 +7,6 @@ from pydantic import BaseModel, ConfigDict
 from pokemon_agent.brain.interface import Decomposition, Goal, RunPlan
 from pokemon_agent.schemas.harness.domain import TraceKind
 from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
-from pokemon_agent.schemas.harness.domain.review_mark import ReviewMark
 from pokemon_agent.schemas.harness.domain.termination import Termination
 
 from .trace_meta import TraceMeta
@@ -66,11 +65,6 @@ class FromHarnessToTraceToolAppendSettleTaskReq(_DecisionReq):
     task_entry: PlanEntry
     abandoned: list[str]
     fail_streak: int | None
-
-
-class FromHarnessToTraceToolAppendReviewReq(_DecisionReq):
-    kind: Literal[TraceKind.REVIEW_INJECT, TraceKind.REVIEW_AUDIT]
-    review: ReviewMark
 
 
 class _FallbackReq(_DecisionReq):

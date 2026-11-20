@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import pathlib
 import time
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -27,7 +28,8 @@ from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.errors import AgentError, BudgetExhausted, MechanicalTermination
 from pokemon_agent.harness import RunRuntime
 from pokemon_agent.harness.episode import episode_entry
-from pokemon_agent.harness.null_reviewer import NullReviewer
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.run_entry import initial_plan
 from pokemon_agent.harness.run.run_state import RunState
@@ -144,7 +146,7 @@ def _run(
         config=app_config(budget={"max_episodes": max_episodes}),
         trace=trace,
         memory=memory,  # type: ignore[arg-type]
-        reviewer=NullReviewer(),
+        note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]
         judger=judger,  # type: ignore[arg-type]

@@ -136,15 +136,12 @@ class TraceKind(StrEnum):
     """episode 级拆解的结论：这一版任务链（`plan_verdict` 在 episode 层的对应物）。"""
 
     SETTLE_GOAL = "settle_goal"
-    """run 级给目标表盖章（COMPLETED / FAILED）连同人审表态——目标表状态变更的留痕。"""
+    """run 级给目标表盖章（COMPLETED / FAILED）——目标表状态变更的留痕。"""
     SETTLE_TASK = "settle_task"
-    """episode 级给任务表盖章（COMPLETED / FAILED）连同人审表态与被放弃的剩余条目。"""
+    """episode 级给任务表盖章（COMPLETED / FAILED）与被放弃的剩余条目。"""
 
-    # ---- 问人（`harness/reviewing.py`，每问一次记一笔）----
-    REVIEW_INJECT = "review_inject"
-    """插话：亮了哪种表单、人说了什么（空串 = 没意见）。"""
-    REVIEW_AUDIT = "review_audit"
-    """审：认 / 推翻，推翻时的理由。"""
+    NOTE_READ = "note_read"
+    """规划带入了外部提示，正文仅记录身份与范围。"""
 
     # ---- 记忆读：**五条读口一个形状**（`content = {query, refs}`）----
     #

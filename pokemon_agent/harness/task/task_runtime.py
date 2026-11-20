@@ -40,8 +40,6 @@ from pokemon_agent.direct.interface import (
 from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
-from ..interface.reviewer import Reviewer
-
 
 @dataclass
 class TaskRuntime:
@@ -70,12 +68,9 @@ class TaskRuntime:
     """task 蒸馏口（`task_done` 产 TaskMemory 用）。"""
     trace: TraceToolPort
     """记账（与 `EpisodeRuntime.trace` 是**同一实例**）。"""
-    reviewer: Reviewer
-    """与上两层共享的复核席；仅启用 task 层时询问。"""
     prompt_renderer: PromptRenderer
     config: AppConfig
-    """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。预算、停摆上限、
-    启用复核的层都从这里读：`config.budget` / `config.loop`。"""
+    """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。预算与停摆上限都从这里读：`config.budget` / `config.loop`。"""
 
     # ---- 账：跨 task 要活着的可变账 ----
 

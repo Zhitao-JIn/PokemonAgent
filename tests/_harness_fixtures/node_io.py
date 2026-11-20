@@ -790,20 +790,8 @@ _contract(
 )
 _contract(("error", "warning"), "link code detail", "可统计的降级或数据修正记录")
 
-# ---- 问人两本账（`harness/reviewing.py`）：**不进流**，条数随人插话几轮浮动 ----
-_contract(
-    ("lifecycle", "review_inject"),
-    "form_kind reply answered by wait_s capped round",
-    "插话一次：表单种类、人的回话、是否真答、等了多久",
-)
-_contract(
-    ("lifecycle", "review_audit"),
-    "form_kind verdict note answered by wait_s capped round",
-    "审一次：审的是什么、认 / 推翻与理由、是否真答、等了多久",
-)
-
-REVIEW_KINDS: frozenset[str] = frozenset({"review_inject", "review_audit"})
-"""问人两本账：同一格可问多轮（带着回话重问），条数与模型调用账一样浮动，所以不进流。"""
+_contract(("lifecycle", "note_read"), "note_id scope layer", "规划带入的外部提示身份与范围")
+OPTIONAL_NOTE_KINDS: frozenset[str] = frozenset({"note_read"})
 
 ERROR_KINDS: frozenset[str] = frozenset(
     {"call_failed", "call_exhausted", "summary_parse_error", "warning"}
@@ -1220,7 +1208,7 @@ def _is_activity(event: Event) -> bool:
         and str(event.get("kind", "")) not in {"budget_skipped", "task_error"}
         and str(event.get("kind", ""))
         not in {"task_summary_fallback", "episode_summary_fallback", "run_summary_fallback"}
-        and str(event.get("kind", "")) not in REVIEW_KINDS
+        and str(event.get("kind", "")) not in OPTIONAL_NOTE_KINDS
     )
 
 

@@ -40,7 +40,7 @@
       "active": "v1"
     },
     "human_note": {
-      "active": "v1"
+      "active": "v2"
     },
     "terrain_legend": {
       "active": "v1"
@@ -55,10 +55,10 @@
         "active": "v17"
     },
     "decompose": {
-      "active": "v18"
+      "active": "v19"
     },
     "run_plan": {
-      "active": "v12"
+      "active": "v13"
     },
     "decide_action": {
       "active": "v20"

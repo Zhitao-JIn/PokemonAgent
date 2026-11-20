@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path
 
 from langgraph.graph.state import CompiledStateGraph
@@ -32,8 +33,8 @@ from pokemon_agent.direct.brain_tool import (
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.harness import EpisodeRuntime, RunHarness, RunRuntime, TaskRuntime
 from pokemon_agent.harness.episode import compile_episode_graph
-from pokemon_agent.harness.interface.reviewer import Reviewer
-from pokemon_agent.harness.null_reviewer import NullReviewer
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.prompt import PromptGateway
@@ -99,7 +100,7 @@ def build_fake(
     tasks_per_plan: int = 2,
     fail_on_press: int | None = None,
     fail_on_decompose: int | None = None,
-    reviewer: Reviewer | None = None,
+    note_view: NoteView | None = None,
     branch: str = "main",
     backend: str = "local",
     config: AppConfig = DEFAULT_APP_CONFIG,
@@ -116,11 +117,11 @@ def build_fake(
         branch=branch,
         backend=backend,
     )
-    reviewer = reviewer or NullReviewer()
+    note_view = note_view or NoteView(NullNoteSource(), lambda: datetime.now(UTC))
     task_graph, episode_graph = compile_task_graph(), compile_episode_graph()
     run_graph = compile_run_graph()
     run_rt = assemble_runtime(
-        brain, game, memory, trace, reviewer, task_graph, episode_graph, config
+        brain, game, memory, trace, note_view, task_graph, episode_graph, config
     )
     return FakeRun(RunHarness(run_rt, run_graph), run_rt, trace, game, memory)
 
@@ -130,7 +131,7 @@ def assemble_runtime(
     game: _Game,
     memory: _Memory,
     trace: TraceTool,
-    reviewer: Reviewer,
+    note_view: NoteView,
     task_graph: CompiledStateGraph,
     episode_graph: CompiledStateGraph,
     config: AppConfig = DEFAULT_APP_CONFIG,
@@ -147,7 +148,6 @@ def assemble_runtime(
         reflector=Reflector(),
         task_summarizer=TaskSummarizer(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         trace=trace,
-        reviewer=reviewer,
         selector=SelectorDouble(),
     )
     episode_rt = EpisodeRuntime(
@@ -159,7 +159,7 @@ def assemble_runtime(
         judger=Judger(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         summarizer=Summarizer(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         trace=trace,
-        reviewer=reviewer,
+        note_view=note_view,
         task_graph=task_graph,
         task=task_rt,
         selector=SelectorDouble(),
@@ -170,7 +170,7 @@ def assemble_runtime(
         trace=trace,
         memory=memory,
         game=game,
-        reviewer=reviewer,
+        note_view=note_view,
         planner=Planner(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         run_summarizer=RunSummarizer(brain, policy=call_policy(), prompt_gateway=prompt_gateway),
         judger=Judger(brain, policy=call_policy(), prompt_gateway=prompt_gateway),

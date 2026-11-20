@@ -29,7 +29,7 @@ __all__ = [
     "FromHarnessToTraceToolAppendReadExpansionReq",
     "FromHarnessToTraceToolAppendReadSelectionReq",
     "FromHarnessToTraceToolAppendRetrieveReq",
-    "FromHarnessToTraceToolAppendReviewReq",
+    "FromHarnessToTraceToolAppendNoteReadReq",
     "FromHarnessToTraceToolAppendRunEndReq",
     "FromHarnessToTraceToolAppendRunFallbackReq",
     "FromHarnessToTraceToolAppendRunStartReq",
@@ -49,6 +49,9 @@ __all__ = [
 
 from .FromHarnessToTraceToolAppendReq import TraceAppendReq
 from .trace_meta import TraceMeta
+from .FromHarnessToTraceToolAppendNoteReadReq import (
+    FromHarnessToTraceToolAppendNoteReadReq,
+)
 from .TraceActionReq import (
     FromHarnessToTraceToolAppendActCallReq,
     FromHarnessToTraceToolAppendAdvanceStepReq,
@@ -69,7 +72,6 @@ from .TraceDecisionReq import (
     FromHarnessToTraceToolAppendEpisodeFallbackReq,
     FromHarnessToTraceToolAppendJudgeVerdictReq,
     FromHarnessToTraceToolAppendPlanVerdictReq,
-    FromHarnessToTraceToolAppendReviewReq,
     FromHarnessToTraceToolAppendRunFallbackReq,
     FromHarnessToTraceToolAppendSettleGoalReq,
     FromHarnessToTraceToolAppendSettleTaskReq,

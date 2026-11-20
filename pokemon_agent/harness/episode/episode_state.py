@@ -98,7 +98,7 @@ class EpisodeRunState(Settled, BaseModel):
     decompositions_used: int = Field(
         default=0,
         ge=0,
-        description="本局已启动拆解轮数（含人审要求重拆，不含同轮内部的模型重试）",
+        description="本局已启动拆解轮数（不含同轮内部的模型重试）",
     )
     actions_budget: int | None = Field(
         default=None, ge=0, description="开局时剩余的跨局动作额度；None 不限"
@@ -133,7 +133,7 @@ class EpisodeRunState(Settled, BaseModel):
     )
     last_judge: JudgeFeedback | None = Field(
         default=None,
-        description="本局上一次判定及人的表态——本局继续跑时由 review_and_judge 写，"
+        description="本局上一次判定——本局继续跑时由 review_and_judge 写，"
         "下一次 plan_episode 放进拆解请求",
     )
 

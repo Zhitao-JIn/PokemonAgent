@@ -1,4 +1,4 @@
-"""task 判停：机械边界抛异常，模型裁决与可选复核负责正常终止。"""
+"""task 判停：机械边界抛异常，模型裁决负责正常终止。"""
 
 from typing import Any
 
@@ -25,7 +25,7 @@ _SOURCE = "task.review_and_judge"
 
 
 def review_and_judge(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
-    """机械终止抛异常；其余状态询问模型并按配置复核。"""
+    """机械终止抛异常；其余状态询问模型。"""
     deps = runtime.context
     meta = {
         "source": _SOURCE,

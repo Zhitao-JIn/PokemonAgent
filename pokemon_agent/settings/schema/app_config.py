@@ -19,9 +19,9 @@ from .deployment import (
 from .loop import BudgetConfig, LoopConfig
 from .memory import MemoryConfig
 from .models import ModelsConfig
+from .note import NoteConfig
 from .prompt import PromptSection
 from .retry import RetryConfig
-from .review import ReviewConfig
 
 
 class AppConfig(Section):
@@ -34,7 +34,7 @@ class AppConfig(Section):
     loop: LoopConfig
     budget: BudgetConfig
     memory: MemoryConfig
-    review: ReviewConfig
+    note: NoteConfig | None
     trace: TraceSection
     paths: PathsSection
     services: ServicesSection

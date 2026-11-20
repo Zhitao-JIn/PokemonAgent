@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import pathlib
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -31,7 +32,8 @@ from pokemon_agent.errors import BudgetExhausted, MechanicalTermination
 from pokemon_agent.harness.episode import compile_episode_graph, episode_entry
 from pokemon_agent.harness.episode.episode_runtime import EpisodeRuntime
 from pokemon_agent.harness.episode.episode_state import EpisodeRunState
-from pokemon_agent.harness.null_reviewer import NullReviewer
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
@@ -124,7 +126,7 @@ def _runtime(
         summarizer=None,  # type: ignore[arg-type]
         # 假 task 入口不产 TaskMemory，收尾走 leave_chapter（补空章不调蒸馏）。
         trace=TraceTool(LocalTrace(root=tmp_path)),
-        reviewer=NullReviewer(),
+        note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         task_graph=None,  # type: ignore[arg-type]
         config=app_config(
             loop={"eval_freeze_episode_plan": freeze}, budget={"episode_max_tasks": 6}

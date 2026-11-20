@@ -2796,7 +2796,6 @@ dependencies = [
     { name = "pyboy" },
     { name = "pydantic" },
     { name = "rank-bm25" },
-    { name = "websockets" },
 ]
 
 [package.optional-dependencies]
@@ -2825,7 +2824,6 @@ requires-dist = [
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "rank-bm25", specifier = ">=0.2" },
     { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.6" },
-    { name = "websockets", specifier = ">=16.0" },
 ]
 provides-extras = ["dev"]
 
