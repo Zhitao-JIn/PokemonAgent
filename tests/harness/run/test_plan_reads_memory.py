@@ -20,6 +20,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -28,6 +29,8 @@ from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.harness import RunRuntime
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.plan_run import plan_run
 from pokemon_agent.harness.run.run_state import RunState
@@ -135,13 +138,6 @@ class _Trace:
         return len(self.reqs)
 
 
-class _Reviewer:
-    def inject(self, req):
-        from pokemon_agent.schemas.harness import FromHarnessToReviewerInjectResp
-
-        return FromHarnessToReviewerInjectResp(text="", answered=False, by="none")
-
-
 class _BrainTool:
     """假大脑：记下收到的信封，按预设回一份 `RunPlan`。"""
 
@@ -204,7 +200,7 @@ def _entry(task_id: str, status: EntryStatus = EntryStatus.PENDING, note: str = 
 
 
 def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
-    """plan 只读 run 侧的 `trace` / `memory` / `reviewer` / `planner`——`episode` 字段
+    """plan 只读 run 侧的 `trace` / `memory` / `note_view` / `planner`——`episode` 字段
     必须给（`RunRuntime` 必传），但本测试用不到它，造个空壳；`game` 给个恒定画面桩
     （测试直接调 `perceive` 格，`sense` 每圈取帧）。
     """
@@ -221,7 +217,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
                 frame_png="F",
             )
         ),
-        reviewer=_Reviewer(),  # type: ignore[arg-type]
+        note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         selector=SelectorDouble(),
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]

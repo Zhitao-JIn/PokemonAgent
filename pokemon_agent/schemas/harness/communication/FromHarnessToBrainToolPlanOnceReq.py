@@ -47,7 +47,7 @@ class FromHarnessToBrainToolPlanOnceReq(BaseModel):
     knowledge: list[str] = Field(default_factory=list)
     observation: FrameObservation | None = None
     last_judge: JudgeFeedback | None = Field(
-        default=None, description="上一次 run 判定及人的表态；还没判过为 None"
+        default=None, description="上一次 run 判定；还没判过为 None"
     )
     max_push: int
     budget_context: list[BudgetAllowance] = Field(default_factory=list)

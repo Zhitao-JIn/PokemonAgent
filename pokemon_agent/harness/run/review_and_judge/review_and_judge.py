@@ -63,7 +63,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     fail_streak = updates.get("fail_streak", state.fail_streak)
     last = state.episode_outputs[-1] if state.episode_outputs else None
 
-    # 步骤 2：机械终止直接抛异常，不让模型或人审覆盖。
+    # 步骤 2：机械终止直接抛异常，不让模型覆盖。
     # world_ended 读本圈 perceive 刚取的帧（世界层自己的信号）——旧口径读上一局
     # 结算带回的画面（首圈还是 None），run 层自己取帧后这里看的是当前画面。
     termination = mechanical_termination(
@@ -83,7 +83,7 @@ def review_and_judge(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
     verdict = None
     feedback: JudgeFeedback | None = None
 
-    # 步骤 3：问模型"run_goal 达成没有"（素材是本 run 的局摘要）；判成时亮给人审。
+    # 步骤 3：问模型"run_goal 达成没有"（素材是本 run 的局摘要）。
     if last is not None or state.judge_trigger == "no_pending":
         ctx = state.plan_ctx
         details = ctx.working_set if ctx is not None else []
@@ -206,8 +206,7 @@ def _stamp(entry: PlanEntry, success: bool, episode_id: str) -> PlanEntry:
       `PENDING`（`EntryStatus` 上唯一的"重开"迁移），`plan` 出口才会再派一局。
 
     也就是说 `FAILED` **不是"放弃"**（放弃是 `ABANDONED`），它只是"这一局没过、
-    停在终态、等下一轮 plan 表态"。（`docs/PLAN_console_reviewer.md` §4.3 的
-    权限表把它写成"人审时表态放弃"，这里是实现口径的收口：失败默认落 `FAILED`，
+    停在终态、等下一轮 plan 表态"。失败默认落 `FAILED`，
     重开由 plan 做；两者一致——都是"失败不再自动重试"。）
 
     `last_episode_id` 两种情况都写——它是"这个状态从哪看来的"的追溯键，

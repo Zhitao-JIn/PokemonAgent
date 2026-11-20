@@ -1,0 +1,8 @@
+{
+  "task": "human_note",
+  "version": "v2",
+  "kind": "fragment",
+  "params": "HumanNoteParams",
+  "reason": "外部提示仅作为规划参考",
+  "hash": "0679fa781692441da86b892d5816d140799df56701a414ac77962febd8b5525b"
+}

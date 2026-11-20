@@ -37,9 +37,9 @@ from __future__ import annotations
 
 from .entry_status import EntryStatus
 from .episode_io import EpisodeInput, EpisodeOutput
+from .external_note import ExternalNote
 from .judge_feedback import JudgeFeedback
 from .plan_entry import PlanEntry
-from .review_mark import ReviewMark
 from .run_io import RunResult
 from .task_io import TaskInput, TaskOutput
 from .termination import Settled, Termination
@@ -50,7 +50,7 @@ __all__ = [
     "EpisodeInput",
     "EpisodeOutput",
     "RunResult",
-    "ReviewMark",
+    "ExternalNote",
     "EntryStatus",
     "JudgeFeedback",
     "PlanEntry",

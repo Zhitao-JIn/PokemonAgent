@@ -9,7 +9,6 @@ from pydantic import BaseModel
 
 from evals.common.brain_capture import record_brain_calls
 from evals.common.invocation import RecordingInvocation
-from pokemon_agent.harness.null_reviewer import NullReviewer
 
 
 class Envelope(BaseModel):
@@ -82,21 +81,18 @@ def test_all_runtime_ports_are_recorded_in_separate_layer_directories(tmp_path: 
         summarize_run=invoke,
     )
     task = SimpleNamespace(
-        reviewer=NullReviewer(),
         chooser=original,
         judger=original,
         reflector=original,
         task_summarizer=original,
     )
     episode = SimpleNamespace(
-        reviewer=NullReviewer(),
         task=task,
         decomposer=original,
         judger=original,
         summarizer=original,
     )
     runtime = SimpleNamespace(
-        reviewer=NullReviewer(),
         episode=episode,
         planner=original,
         judger=original,

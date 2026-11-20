@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
@@ -11,7 +12,8 @@ from _harness_fixtures.memory import MemoryToolPortDouble
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.errors import RunIdConflict
-from pokemon_agent.harness.null_reviewer import NullReviewer
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.run_entry import run_run
 from pokemon_agent.harness.run.runtime import RunRuntime
 from pokemon_agent.prompt import PromptGateway
@@ -61,7 +63,7 @@ def test_run_id_conflict_writes_nothing_and_does_not_reset_game(tmp_path) -> Non
         trace=trace,
         memory=memory,
         game=game,
-        reviewer=NullReviewer(),
+        note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         run_summarizer=None,
         planner=None,
         judger=None,

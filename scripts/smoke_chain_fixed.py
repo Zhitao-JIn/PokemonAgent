@@ -353,6 +353,7 @@ def _start_servers(
 
 def run() -> dict[str, Any]:
     import urllib.request as urllib_module
+    from datetime import UTC, datetime
 
     import pokemon_agent
     from pokemon_agent.brain import Goal
@@ -371,8 +372,8 @@ def run() -> dict[str, Any]:
     from pokemon_agent.direct.trace import TraceTool, parse
     from pokemon_agent.harness import EpisodeRuntime, RunHarness, RunRuntime, TaskRuntime
     from pokemon_agent.harness.episode import compile_episode_graph
-    from pokemon_agent.harness.interface.reviewer import Reviewer
-    from pokemon_agent.harness.null_reviewer import NullReviewer
+    from pokemon_agent.harness.note_view import NoteView
+    from pokemon_agent.harness.null_note_source import NullNoteSource
     from pokemon_agent.harness.run import compile_run_graph
     from pokemon_agent.harness.task import compile_task_graph
     from pokemon_agent.mcpclient.memory_local import MemoryTool
@@ -431,7 +432,7 @@ def run() -> dict[str, Any]:
         run_selector = SituationSelector(ExpandAllSelector(), "run", captures)
         episode_selector = SituationSelector(ExpandAllSelector(), "episode", captures)
         task_selector = SituationSelector(ExpandAllSelector(), "task", captures)
-        reviewer: Reviewer = NullReviewer()
+        note_view = NoteView(NullNoteSource(), lambda: datetime.now(UTC))
         task_graph, episode_graph, run_graph = (
             compile_task_graph(),
             compile_episode_graph(),
@@ -447,7 +448,6 @@ def run() -> dict[str, Any]:
             reflector=Reflector(),
             task_summarizer=TaskSummarizer(brain, policy=policy, prompt_gateway=gateway),
             trace=trace,
-            reviewer=reviewer,
             selector=task_selector,
         )
         episode = EpisodeRuntime(
@@ -459,7 +459,7 @@ def run() -> dict[str, Any]:
             judger=Judger(brain, policy=policy, prompt_gateway=gateway),
             summarizer=Summarizer(brain, policy=policy, prompt_gateway=gateway),
             trace=trace,
-            reviewer=reviewer,
+            note_view=note_view,
             task_graph=task_graph,
             task=task,
             selector=episode_selector,
@@ -470,7 +470,7 @@ def run() -> dict[str, Any]:
             trace=trace,
             memory=memory,
             game=game,
-            reviewer=reviewer,
+            note_view=note_view,
             planner=Planner(brain, policy=policy, prompt_gateway=gateway),
             run_summarizer=RunSummarizer(brain, policy=policy, prompt_gateway=gateway),
             judger=Judger(brain, policy=policy, prompt_gateway=gateway),

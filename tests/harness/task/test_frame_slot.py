@@ -53,7 +53,6 @@ def _deps() -> TaskRuntime:
         reflector=None,
         task_summarizer=None,
         trace=_NoTrace(),
-        reviewer=None,
     )
 
 

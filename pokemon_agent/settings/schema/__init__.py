@@ -12,10 +12,10 @@ from .deployment import (
 from .loop import BudgetConfig, LoopConfig
 from .memory import MemoryConfig
 from .models import ModelLink, ModelsConfig
+from .note import NoteConfig
 from .prompt import PromptSection
 from .resolved_config import ResolvedConfig
 from .retry import RetryConfig
-from .review import ReviewConfig
 
 __all__ = [
     "AppConfig",
@@ -29,7 +29,7 @@ __all__ = [
     "PromptSection",
     "ResolvedConfig",
     "RetryConfig",
-    "ReviewConfig",
+    "NoteConfig",
     "RunSection",
     "Section",
     "ServicesSection",

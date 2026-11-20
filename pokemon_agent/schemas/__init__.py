@@ -5,7 +5,7 @@
 正在动的只有 `harness/` 与 `memory/` 两个子包：
 
 - `harness/`：编排层产出——harness 发起的全部第一跳信封（brain_tool / game_tool /
-  memory_tool / reviewer / trace_tool 五个门面，外加 run → episode），
+  memory_tool / trace_tool 四个门面，外加 run → episode），
   外加 `domain/` 里三个实体：`PlanEntry` / `TraceEvent` / `TraceKind`
 - `memory/`：记忆层产出的**契约形状**（`datastore/` 下四个记录模型）。它们**不在**
   `pokemon_agent/memory/` 里，理由见 `schemas/memory/__init__.py`

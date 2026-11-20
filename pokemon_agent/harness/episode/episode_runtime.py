@@ -60,7 +60,7 @@ from pokemon_agent.direct.interface import (
 from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
-from ..interface.reviewer import Reviewer
+from ..note_view import NoteView
 from ..task.task_runtime import TaskRuntime
 
 
@@ -89,9 +89,8 @@ class EpisodeRuntime:
     trace: TraceToolPort
     """记账 req 由 harness 组装，payload 渲染与落盘都在 tool 层（与 `RunRuntime.trace`
     是**同一实例**）。"""
-    reviewer: Reviewer
-    """人与图之间的门（插话 + 审）——episode 侧只有 plan_episode / review_and_judge 读它
-    （与 `RunRuntime.reviewer` 是**同一实例**）。没接控制台时是 `NullReviewer`。"""
+    note_view: NoteView
+    """Visible external notes for the planning node."""
     task_graph: CompiledStateGraph
     """task 子图（`build.py` 编译的那一份）——`act` 格派 task 时经它 `invoke`。"""
 

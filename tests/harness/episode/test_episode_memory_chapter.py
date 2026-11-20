@@ -18,6 +18,7 @@ run 的 `review_and_judge` 不再写任何记忆。
 from __future__ import annotations
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -32,7 +33,8 @@ from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.harness.episode.episode_done.leave_chapter import store_empty_chapter
 from pokemon_agent.harness.episode.episode_done.summarize_episode import summarize_episode
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
-from pokemon_agent.harness.null_reviewer import NullReviewer
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.review_and_judge import review_and_judge
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.mcpclient.memory_local import MemoryTool
@@ -96,7 +98,7 @@ def _deps(memory: MemoryTool) -> SimpleNamespace:
         config=DEFAULT_APP_CONFIG,
         memory=memory,
         trace=_Trace(),
-        reviewer=NullReviewer(),
+        note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         judger=_Judger(),
     )
 

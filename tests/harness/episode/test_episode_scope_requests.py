@@ -22,8 +22,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeResp,
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
-    FromHarnessToReviewerInjectReq,
-    FromHarnessToReviewerInjectResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import Termination
@@ -60,15 +58,6 @@ class _Judger:
             calls=[ModelCall(payload={"started_at": 0.0, "ended_at": 0.0})],
         )
 
-
-class _RevisingReviewer:
-    def __init__(self) -> None:
-        self.requests: list[FromHarnessToReviewerInjectReq] = []
-        self.replies = ["第一次修改", "第二次修改"]
-
-    def inject(self, req: FromHarnessToReviewerInjectReq) -> FromHarnessToReviewerInjectResp:
-        self.requests.append(req)
-        return FromHarnessToReviewerInjectResp(text=self.replies.pop(0), by="agent", answered=True)
 
 def _prior_episode() -> EpisodeMemory:
     return EpisodeMemory(
@@ -145,21 +134,18 @@ def _requests(
     return decomposer.requests[0], judger.requests[0]
 
 
-def test_agent_revisions_respect_remaining_decomposition_budget(tmp_path: Path) -> None:
+def test_decomposition_uses_one_round(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
-    decomposer, reviewer = _Decomposer(), _RevisingReviewer()
     deps = fake.run_rt.episode
+    decomposer = _Decomposer()
     deps.decomposer = decomposer
-    deps.reviewer = reviewer
     reconfigure(fake.run_rt, budget={"episode_max_tasks": 2})
 
     updates = plan_episode(_state(), Runtime(context=deps))
 
-    assert len(decomposer.requests) == 2
-    assert [request.human_note for request in decomposer.requests] == ["", "第一次修改"]
-    assert [request.max_agent_rounds for request in reviewer.requests] == [1, 1]
+    assert [request.human_note for request in decomposer.requests] == [""]
     assert len(updates["tasks"]) == 1
-    assert updates["decompositions_used"] == 2
+    assert updates["decompositions_used"] == 1
 
 
 def test_plan_and_judge_at_episode_level_read_the_same_task_memories(tmp_path: Path) -> None:

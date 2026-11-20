@@ -15,7 +15,7 @@ episode 图的 `context=…` 由 `episode_entry._invoke` 显式传（形态 B）
 
 **brain 能力按层注入**（185）：run 侧注入 `planner`（plan 链路）与 `run_summarizer`（收尾蒸馏），
 episode 侧
-注入其余六个能力对象。`trace` / `memory` / `reviewer` 两边是**同一实例**（装配时
+注入其余六个能力对象。`trace` / `memory` / `note_view` 两边是**同一实例**（装配时
 复制引用）——隔离的是类型可见性，不是运行期实例。**id 一律归 state**（186）：
 `run_id` 住在 `RunState` 上，runtime 不再复制（trace 的归属章由
 `TraceTool.build(run_id=…)` 构造期持有）。
@@ -53,7 +53,7 @@ from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
 from ..episode.episode_runtime import EpisodeRuntime
-from ..interface.reviewer import Reviewer
+from ..note_view import NoteView
 
 
 @dataclass
@@ -74,9 +74,8 @@ class RunRuntime:
     """世界（模拟器）端口：run 层每圈取帧（`perceive` 的 `sense`）与 `run` 载世界起点
     走它。与 `EpisodeRuntime.game` 是**同一实例**（装配时复制引用）——0928 起 run 层
     自己取帧，不再经 `episode` 穿透。"""
-    reviewer: Reviewer
-    """人与图之间的门：plan 位置的插话 + review 的审（与 `EpisodeRuntime.reviewer`
-    是**同一实例**——"人对 plan 说的那句话"要能传到审那一格，必须同对象）。"""
+    note_view: NoteView
+    """Visible external notes for the planning node."""
     run_summarizer: RunSummarizePort
     """run 正常收尾的蒸馏口；summarize_run 格使用，自带预算耗尽降级。"""
 
