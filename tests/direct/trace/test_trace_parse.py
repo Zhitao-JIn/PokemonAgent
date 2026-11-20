@@ -144,3 +144,31 @@ def test_choose_verdict_rejects_the_old_sequence_body() -> None:
 
     with pytest.raises(ValidationError):
         parse(event)
+
+
+def test_verdict_reader_discards_only_retired_keys() -> None:
+    for kind, body in (
+        (TraceKind.JUDGE_VERDICT, {"termination": "", "fail_streak": "", "judge_reason": "ok"}),
+        (TraceKind.CHOOSE_VERDICT, {"key": "up"}),
+    ):
+        event = TraceEvent(
+            uuid="legacy",
+            seq=1,
+            kind=kind,
+            type="llm_outcome",
+            started_at=1.0,
+            ended_at=1.0,
+            meta=json.dumps(
+                {"source": "plan_task", "episode_id": "ep", "task_id": "t", "step": 1, "run_id": "r"}
+            ),
+            content=json.dumps({**body, "audit": "accept", "human_note": "old"}),
+        )
+
+        parsed = parse(event)
+
+        dumped = parsed.content.model_dump()
+        assert {key: dumped[key] for key in body} == body
+        assert "audit" not in dumped and "human_note" not in dumped
+        event.content = json.dumps({**body, "audit": "accept", "unexpected": True})
+        with pytest.raises(ValidationError, match="unexpected"):
+            parse(event)

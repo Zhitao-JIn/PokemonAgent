@@ -28,7 +28,7 @@ def test_default_alone_is_a_complete_valid_configuration() -> None:
     assert len(resolved.sources) == 1 and resolved.sources[0].endswith("config.json")
     assert json.loads(resolved.merged_json)["budget"]["max_episodes"] == 12
     assert resolved.config.models.text.model == "qwen3.8-flash"
-    assert resolved.config.review.mode == "off"
+    assert resolved.config.note is None
     assert resolved.config.services.memory_space is None
 
 
@@ -102,7 +102,7 @@ def test_the_digest_follows_the_effective_values_only(tmp_path: Path) -> None:
         {"budget": {"task_max_steps": 0}},
         {"budget": {"wall_clock_s": 0}},
         {"budget": {"task_max_steps": 20}},
-        {"review": {"mode": "human", "link_url": None}},
+        {"note": {"mailbox_path": ""}},
         {"models": {"plan": {"timeout_s": 1}}},
     ],
 )

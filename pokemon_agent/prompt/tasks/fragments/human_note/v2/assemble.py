@@ -1,4 +1,4 @@
-"""人类插话片段 v1。"""
+"""外部提示片段 v2。"""
 
 from pathlib import Path
 from string import Template

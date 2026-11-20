@@ -37,7 +37,7 @@ class FromHarnessToBrainToolDecomposeReq(BaseModel):
         default_factory=list, description="episode 层检索到的领域知识全文，一篇一条（不筛）"
     )
     last_judge: JudgeFeedback | None = Field(
-        default=None, description="本局上一次判定及人的表态；还没判过为 None"
+        default=None, description="本局上一次判定；还没判过为 None"
     )
     max_tasks: int = Field(gt=0, description="这一版最多几个 task（给模型的建议上限）")
     budget_context: list[BudgetAllowance] = Field(default_factory=list)

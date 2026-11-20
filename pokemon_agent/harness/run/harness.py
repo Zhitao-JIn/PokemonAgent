@@ -18,15 +18,10 @@
    （0913 晚起唯一真相；本层仍然不认识 `pokemon_agent.trace`，只认识
    tool 层的 `TraceToolPort`）；
 
-**0914 控制台改造删掉了六个对 `interaction` 的薄委托**
-（`latest_goals` / `submit_human_note` / `submit_edit` / `pending_review` /
-`review_deadline` / `submit_review_response`）：那套是"前端在另一个线程里
-异步读写槽"的形状，控制台里人就在图的调用栈上，这些入口没有对应物了。
-人怎么表态，看 `harness/console_reviewer.py`；目标怎么来，看
-`run/plan_run/plan_run.py`（`planner.plan` + 插话循环）。
+外部提示由规划节点读取；目标表由 `run/plan_run/plan_run.py` 采纳。
 
 **依赖只有一个入口：`runtime`**（步 4 收口；180 起是 `RunRuntime`）：原先构造参数里那些
-`trace` / `planner` / `judger` / `reviewer`，全都已经是 runtime 的字段
+`trace` / `planner` / `judger` / `note_view`，全都已经是 runtime 的字段
 ——再收一遍就有两份真源，而"两边指的不是同一个对象"这类错**不报错**。
 """
 
@@ -55,14 +50,10 @@ class RunHarness:
     def __init__(self, deps: RunRuntime, graph: CompiledStateGraph) -> None:
         """前置条件：`deps` 非空（装配点在 `build.py`，那里也是唯一的 new 处）。
 
-        `deps.reviewer` / `deps.planner` / `deps.judger` **必须由装配处给全**（`build.py` 的缺省
-        是 `NullReviewer` / `BrainTool.build(...)`）——本类不再兜底新建：那些对象要
-        **跨节点共享同一份策略**（`plan` 与 `review` 都得是同一个 `reviewer`），
-        本类兜底建出来的那个不会是节点手里那份，两边就断开了，而表现只是
-        "人看不到东西、图却照跑"。缺了就在构造时就炸，别等跑到一半。
+        依赖由装配处提供；构造时校验必要端口。
         """
         assert deps is not None, "RunHarness needs the shared RunRuntime"
-        assert deps.reviewer is not None, "RunRuntime.reviewer 必须由装配处给全"
+        assert deps.note_view is not None, "RunRuntime.note_view 必须由装配处给全"
         assert deps.planner is not None, "RunRuntime.planner 必须由装配处给全"
         assert deps.judger is not None, "RunRuntime.judger 必须由装配处给全"
         self.deps = deps

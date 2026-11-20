@@ -1,8 +1,0 @@
-{
-  "task": "decompose",
-  "version": "v18",
-  "kind": "task",
-  "params": "DecomposeParams",
-  "reason": "组合更新后的 task_table 与 last_judge 片段",
-  "hash": "e595db1107157b85614bced946366694b16042db89386d2a16f0ed248a8b6843"
-}

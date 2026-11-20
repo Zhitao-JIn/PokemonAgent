@@ -1,6 +1,6 @@
 """L1 原子采纳任务表规划；已有待办仍可修订，无待办交 judge。
 
-`loop.eval_freeze_episode_plan` 打开时整段拆解退场（`_frozen`）：不调 decomposer、不问人审、
+`loop.eval_freeze_episode_plan` 打开时整段拆解退场（`_frozen`）：不调 decomposer、
 不写拆解账、不占拆解轮数，只按 `begin_episode` 装好的表逐条派发；任一条判负抛出
 `EVAL_FROZEN_ITEM_FAILED`，表跑光则以 `DECOMPOSITIONS_EXHAUSTED` 异常结束。
 """
@@ -18,7 +18,6 @@ from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
     FromHarnessToBrainToolDecomposeResp,
-    FromHarnessToReviewerInjectReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -26,13 +25,14 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendCallReq,
     FromHarnessToTraceToolAppendDecomposeVerdictReq,
 )
-from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, ReviewMark, Termination
-from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
+from pokemon_agent.schemas.harness.communication.FromHarnessToTraceToolAppendNoteReadReq import (
+    FromHarnessToTraceToolAppendNoteReadReq,
+)
+from pokemon_agent.schemas.harness.domain import EntryStatus, PlanEntry, Termination
 
 from ...budget_nodes import stopped_updates
 from ...planning import apply_planning
 from ...planning_budgets import episode_budgets, shared_budgets
-from ...reviewing import ReviewRound, ask_inject, elicit_with_review
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState, current_goal, current_knowledge
 
@@ -41,7 +41,6 @@ class Elicited(BaseModel):
     """一次逻辑拆解的结果与已用轮数；内部模型重试不增加轮数。"""
 
     response: FromHarnessToBrainToolDecomposeResp | None = None
-    request: FromHarnessToBrainToolDecomposeReq | None = None
     note: str
     used: int
     termination: Termination | None = None
@@ -59,7 +58,7 @@ def plan_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> di
         "step": state.step + 1,  # 账面步号 = 圈号（0928 定稿）
     }
 
-    # 步骤 1：要一版（含插话循环）；请求失败沿异常路径交给上层收尾。
+    # 步骤 1：要一版；请求失败沿异常路径交给上层收尾。
     result = _elicit(deps, state, meta)
     if result.termination is not None:
         return {
@@ -73,7 +72,7 @@ def plan_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> di
 
 
 def _frozen(state: EpisodeRunState, deps: EpisodeRuntime) -> dict[str, Any]:
-    """冻结的任务表：只按表序派发，不调 decomposer、不问人审、不写拆解账、不占拆解轮数。
+    """冻结的任务表：只按表序派发，不调 decomposer、不写拆解账、不占拆解轮数。
 
     前置条件：任务表非空（`begin_episode` 在开关打开时已断言）。
     后置条件：只可能是两种结果之一——任一条判负时抛机械终止异常，或"有 PENDING，交给 `act`"；
@@ -131,70 +130,31 @@ def _adopt(
     }
 
 
+def _read_note(deps: EpisodeRuntime, state: EpisodeRunState, meta: dict[str, object]) -> str:
+    """Read once and record a visible note before it enters the request."""
+    note = deps.note_view.read("episode", state.run_id, state.episode_id)
+    if note is None:
+        return ""
+    deps.trace.append(
+        FromHarnessToTraceToolAppendNoteReadReq(
+            kind=TraceKind.NOTE_READ,
+            meta=meta,
+            note_id=note.note_id,
+            scope=note.scope,
+            layer="episode",
+        )
+    )
+    return note.text
+
+
 def _elicit(deps: EpisodeRuntime, state: EpisodeRunState, meta: dict[str, object]) -> Elicited:
-    """重问由共享图调度；AI 重写次数不超过剩余拆解预算。"""
-
-    def ask_brain(note: str, number: int) -> Elicited:
-        return _ask_version(deps, state, meta, note, number)
-
-    def ask_reviewer(result: Elicited, rounds: ReviewRound) -> ReviewMark:
-        return _review_version(deps, state, meta, result, rounds)
-
-    revision_budget = max(0, deps.config.budget.episode_max_tasks - state.decompositions_used - 1)
-    result, note = elicit_with_review(
-        ask_brain,
-        ask_reviewer,
-        max_agent_rounds=min(deps.config.review.ai_inject_max_rounds, revision_budget),
-    )
-    return result.model_copy(update={"note": note})
-
-
-def _ask_version(
-    deps: EpisodeRuntime, state: EpisodeRunState, meta: dict[str, object], note: str, number: int
-) -> Elicited:
-    """一次逻辑拆解只占一轮；预算耗尽时不再问脑或询问 reviewer。"""
-    used = state.decompositions_used + number
+    """Ask for one decomposition if there is a planning round left."""
+    used = state.decompositions_used + 1
     if used > deps.config.budget.episode_max_tasks:
-        return Elicited(note=note, used=used - 1, termination=Termination.DECOMPOSITIONS_EXHAUSTED)
-    req = _request(deps, state.model_copy(update={"decompositions_used": used - 1}), note)
-    resp = _ask(deps, meta, req)
-    return Elicited(response=resp, request=req, note=note, used=used)
-
-
-def _review_version(
-    deps: EpisodeRuntime,
-    state: EpisodeRunState,
-    meta: dict[str, object],
-    result: Elicited,
-    rounds: ReviewRound,
-) -> ReviewMark:
-    """仅实际拆出提案后亮表；机械终止返回内部结束标记，不额外产出询问账。"""
-    if result.response is None:
-        assert result.termination is not None
-        return ReviewMark(answered=False, by="none", wait_s=0, round=rounds.number)
-    assert result.request is not None
-    return ask_inject(
-        deps.reviewer,
-        deps.trace,
-        FromHarnessToReviewerInjectReq(
-            prompt=f"本局目标拆成 {len(result.response.decomposition.tasks)} 个 task，看对不对",
-            form=result.response.decomposition,
-            form_kind="Decomposition",
-            round=rounds.number,
-            max_agent_rounds=rounds.max_agent_rounds,
-            context=ReviewContext(
-                layer="episode",
-                run_id=state.run_id,
-                episode_id=state.episode_id,
-                brain_input=result.request,
-                tasks=state.tasks,
-                step=meta["step"],
-                fail_streak=state.fail_streak,
-            ),
-        ),
-        meta=meta,
-        rounds=rounds,
-    )
+        return Elicited(note="", used=used - 1, termination=Termination.DECOMPOSITIONS_EXHAUSTED)
+    note = _read_note(deps, state, meta)
+    req = _request(deps, state, note)
+    return Elicited(response=_ask(deps, meta, req), note=note, used=used)
 
 
 def _request(

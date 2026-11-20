@@ -11,8 +11,8 @@ from .judge_layout_examples import params as judge_examples
 from .layout_examples import examples as planning_examples
 
 SNAPSHOTS = {
-    "run_plan": "23911df104ef7383c21f6ad6a36b09278a74ac6dc9892939eaa7ab01d642ca1f",
-    "decompose": "f8ecc508f9fa592d574a2059c1b9eac9ba0cb0f125f78825337e5e827ddaa0ce",
+    "run_plan": "084880986c347e2a4cffe5de4be08bbf3e59ee7a3d6415129bb0f2693e3d3ea5",
+    "decompose": "e5b94c1ca4daadeb436fc7dc41504bda0c63daf8112587799c7da80d53a88968",
     "decide_action": "e412803142e935250b9bdf1e510070fd49c0e7a57a5cbd88f44ee72df47eaf10",
     "judge_task": "6d7b25569bd46f9bdebe9d9ae54ad56b22b811f3858af65671dc31e585cb8d91",
     "judge_episode": "7e7e9c7f2c02d2b7af990f8c062e34a6b698f34612816e621403be4bbbbcfffa",

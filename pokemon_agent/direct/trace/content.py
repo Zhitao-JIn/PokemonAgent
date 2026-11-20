@@ -135,9 +135,22 @@ class ScriptCallContent(BaseModel):
     args: dict[str, str | int] = {}
 
 
+class NoteReadContent(_Content):
+    note_id: str
+    scope: Literal["run", "episode"]
+    layer: Literal["run", "episode"]
+
+
 class ChooseVerdictContent(_Content):
     key: str | None = Field(default=None, min_length=1)
     script: ScriptCallContent | None = None
+
+    @model_validator(mode="before")
+    @classmethod
+    def _discard_legacy_keys(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {key: item for key, item in value.items() if key not in {"audit", "human_note"}}
+        return value
 
     @model_validator(mode="after")
     def _one_action_shape(self) -> ChooseVerdictContent:
@@ -182,6 +195,13 @@ class JudgeVerdictContent(_Content):
     termination: str
     fail_streak: str
     judge_reason: str
+
+    @model_validator(mode="before")
+    @classmethod
+    def _discard_legacy_keys(cls, value: Any) -> Any:
+        if isinstance(value, dict):
+            return {key: item for key, item in value.items() if key not in {"audit", "human_note"}}
+        return value
 
 
 class DecomposedTask(_Content):

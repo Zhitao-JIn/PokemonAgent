@@ -1,6 +1,6 @@
 """L0 原子采纳规划，保存表与派发顺序；无待办交 judge 复判。
 
-`loop.eval_freeze_run_plan` 打开时整段规划退场（`_frozen`）：不调 planner、不问人审、不写规划账、
+`loop.eval_freeze_run_plan` 打开时整段规划退场（`_frozen`）：不调 planner、不写规划账、
 不占规划轮数，只按调用方给的表逐条派发；任一条判负抛出 `EVAL_FROZEN_ITEM_FAILED`。
 """
 
@@ -15,7 +15,6 @@ from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceReq,
     FromHarnessToBrainToolPlanOnceResp,
-    FromHarnessToReviewerInjectReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -23,18 +22,18 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendCallReq,
     FromHarnessToTraceToolAppendPlanVerdictReq,
 )
+from pokemon_agent.schemas.harness.communication.FromHarnessToTraceToolAppendNoteReadReq import (
+    FromHarnessToTraceToolAppendNoteReadReq,
+)
 from pokemon_agent.schemas.harness.domain import (
     EntryStatus,
     PlanEntry,
-    ReviewMark,
     Termination,
 )
-from pokemon_agent.schemas.harness.domain.review_context import ReviewContext
 
 from ...budget_nodes import stopped_updates
 from ...planning import apply_planning
 from ...planning_budgets import run_budgets, time_budget
-from ...reviewing import ReviewRound, ask_inject, elicit_with_review
 from ..run_state import RunState
 from ..runtime import RunRuntime
 
@@ -42,9 +41,9 @@ from ..runtime import RunRuntime
 class PlanDraft(BaseModel):
     """一轮实际请求、提案或预算停止；不提前分配正式身份。"""
 
-    request: FromHarnessToBrainToolPlanOnceReq | None = None
     proposal: RunPlan | None = None
     used: int
+    note: str = ""
 
 
 def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
@@ -58,7 +57,8 @@ def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
         "task_id": state.run_id,
         "step": state.step,
     }
-    draft, note = _elicit(deps, state, meta)
+    draft = _elicit(deps, state, meta)
+    note = draft.note
     if draft.proposal is None:
         return {
             **stopped_updates(state, deps, "run", "plan_run", Termination.PLANNING_EXHAUSTED),
@@ -93,7 +93,7 @@ def plan_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
 
 
 def _frozen(state: RunState, deps: RunRuntime) -> dict[str, Any]:
-    """冻结的目标表：只按表序派发，不调 planner、不问人审、不写规划账、不占规划轮数。
+    """冻结的目标表：只按表序派发，不调 planner、不写规划账、不占规划轮数。
 
     前置条件：目标表非空（`run_entry.run_run` 在开关打开时已断言）。
     后置条件：只可能是两种结果之一——任一条判负时抛机械终止异常，或"有 PENDING，交给 `act`"；
@@ -143,50 +143,28 @@ def _request(
     return req
 
 
-def _elicit(deps: RunRuntime, state: RunState, meta: dict[str, object]) -> tuple[PlanDraft, str]:
-    """review 重写占规划轮数；达到上限后不再问模型或 reviewer。"""
-
-    def ask_brain(note: str, number: int) -> PlanDraft:
-        used = state.planning_rounds_used + number
-        if used > deps.config.budget.max_planning_rounds:
-            return PlanDraft(used=used - 1)
-        req = _request(deps, state, note, deps.config.budget.max_planning_rounds - used + 1)
-        return PlanDraft(request=req, proposal=_ask(deps, meta, req).plan, used=used)
-
-    def ask_reviewer(draft: PlanDraft, rounds: ReviewRound) -> ReviewMark:
-        if draft.proposal is None:
-            return ReviewMark(answered=False, by="none", wait_s=0, round=rounds.number)
-        return ask_inject(
-            deps.reviewer,
-            deps.trace,
-            FromHarnessToReviewerInjectReq(
-                prompt="审阅本轮目标表新增、修订和派发顺序",
-                form=draft.proposal,
-                form_kind="RunPlan",
-                round=rounds.number,
-                max_agent_rounds=rounds.max_agent_rounds,
-                context=ReviewContext(
-                    layer="run",
-                    run_id=state.run_id,
-                    episode_id=state.run_id,
-                    brain_input=draft.request,
-                    goals=state.goals,
-                    step=state.step,
-                    fail_streak=state.fail_streak,
-                ),
-            ),
-            meta=meta,
-            rounds=rounds,
+def _read_note(deps: RunRuntime, state: RunState, meta: dict[str, object]) -> str:
+    """Read once and record a visible note before it enters the request."""
+    note = deps.note_view.read("run", state.run_id, None)
+    if note is None:
+        return ""
+    deps.trace.append(
+        FromHarnessToTraceToolAppendNoteReadReq(
+            kind=TraceKind.NOTE_READ, meta=meta, note_id=note.note_id, scope=note.scope, layer="run"
         )
-
-    return elicit_with_review(
-        ask_brain,
-        ask_reviewer,
-        max_agent_rounds=min(
-            deps.config.review.ai_inject_max_rounds,
-            max(0, deps.config.budget.max_planning_rounds - state.planning_rounds_used - 1),
-        ),
     )
+    return note.text
+
+
+def _elicit(deps: RunRuntime, state: RunState, meta: dict[str, object]) -> PlanDraft:
+    """Ask for one proposal if there is a planning round left."""
+    used = state.planning_rounds_used + 1
+    remaining = deps.config.budget.max_planning_rounds - used + 1
+    if remaining <= 0:
+        return PlanDraft(used=used - 1)
+    note = _read_note(deps, state, meta)
+    req = _request(deps, state, note, remaining)
+    return PlanDraft(proposal=_ask(deps, meta, req).plan, used=used, note=note)
 
 
 def _ask(

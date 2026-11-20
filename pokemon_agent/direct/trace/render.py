@@ -92,7 +92,6 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendReadExpansionReq,
     FromHarnessToTraceToolAppendReadSelectionReq,
     FromHarnessToTraceToolAppendRetrieveReq,
-    FromHarnessToTraceToolAppendReviewReq,
     FromHarnessToTraceToolAppendRunEndReq,
     FromHarnessToTraceToolAppendRunFallbackReq,
     FromHarnessToTraceToolAppendRunStartReq,
@@ -107,6 +106,9 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendWriteEpisodeReq,
     FromHarnessToTraceToolAppendWriteRunReq,
     FromHarnessToTraceToolAppendWriteTaskReq,
+)
+from pokemon_agent.schemas.harness.communication.FromHarnessToTraceToolAppendNoteReadReq import (
+    FromHarnessToTraceToolAppendNoteReadReq,
 )
 from pokemon_agent.schemas.memory import (
     ActMemory,
@@ -1103,48 +1105,12 @@ def settle_goal(req: FromHarnessToTraceToolAppendSettleGoalReq) -> Rendered:
     )
 
 
-def review_inject(req: FromHarnessToTraceToolAppendReviewReq) -> Rendered:
-    """插话一次：表单种类、人的回话（空串 = 没意见）、是不是人真答的、等了多久。
-
-    前置条件：req.review 带 `form_kind`。
-    """
-    mark = req.review
-    assert mark is not None and mark.form_kind
+def note_read(req: FromHarnessToTraceToolAppendNoteReadReq) -> Rendered:
+    """Record only the note identity and visibility coordinates."""
     return Rendered(
         EventType.LIFECYCLE,
-        TraceKind.REVIEW_INJECT,
-        {
-            "form_kind": mark.form_kind,
-            "reply": mark.reply,
-            "answered": str(mark.answered).lower(),
-            "by": mark.by,
-            "wait_s": f"{mark.wait_s:.3f}",
-            "capped": str(mark.capped).lower(),
-            "round": str(mark.round),
-        },
-    )
-
-
-def review_audit(req: FromHarnessToTraceToolAppendReviewReq) -> Rendered:
-    """审一次：审的是什么、认 / 推翻与理由、是不是人真答的、等了多久。
-
-    前置条件：req.review 带 `form_kind` 与 `verdict`。
-    """
-    mark = req.review
-    assert mark is not None and mark.form_kind and mark.verdict
-    return Rendered(
-        EventType.LIFECYCLE,
-        TraceKind.REVIEW_AUDIT,
-        {
-            "form_kind": mark.form_kind,
-            "verdict": mark.verdict,
-            "note": mark.note,
-            "answered": str(mark.answered).lower(),
-            "by": mark.by,
-            "wait_s": f"{mark.wait_s:.3f}",
-            "capped": str(mark.capped).lower(),
-            "round": str(mark.round),
-        },
+        TraceKind.NOTE_READ,
+        {"note_id": req.note_id, "scope": req.scope, "layer": req.layer},
     )
 
 

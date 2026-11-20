@@ -1,0 +1,8 @@
+{
+  "task": "run_plan",
+  "version": "v13",
+  "kind": "task",
+  "params": "RunPlanParams",
+  "reason": "外部提示仅作为规划参考",
+  "hash": "255532a6a028c87d03fd8478e618ee87fa4501477f1dbf6be11aabb1c79c5e53"
+}

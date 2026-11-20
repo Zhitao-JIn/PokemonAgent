@@ -78,7 +78,7 @@ def review_and_judge(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -
     verdict = None
     feedback: JudgeFeedback | None = None
 
-    # 步骤 2：问模型；判成时亮给人审，认账才覆盖机械结论。
+    # 步骤 2：问模型。
     if state.step > 0 or state.judge_trigger == "no_pending":
         meta = {"source": _SOURCE, "episode_id": ep, "task_id": "", "step": step}
         req = FromHarnessToBrainToolJudgeReq(

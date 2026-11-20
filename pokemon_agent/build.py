@@ -20,7 +20,7 @@ task 图挂 `EpisodeRuntime.task_graph`，由上一层的 `act` 格取用。
 → `EpisodeRuntime`（`decomposer` / `judger` / `summarizer`，嵌套持有
 `task`）→ `RunRuntime`（`planner` / `judger`，嵌套持有 `episode`）——
 `RunHarness(run_rt, run_graph)` 只收它与 run 图，不再逐个把同样的东西再递一遍（那会有两份真源，而
-"两边不是同一个对象"不报错）。`trace` / `memory` / `reviewer` / `game` 三层是
+"两边不是同一个对象"不报错）。`trace` / `memory` / `game` 三层是
 **同一实例**（复制引用）。**id 一律归 state**（186）：`run_id` 住 `RunState`，
 runtime 不再复制；brain 能力**按层各造一份**（185，见下面三个 `BrainTool.build`）。
 """
@@ -30,16 +30,19 @@ from __future__ import annotations
 import logging
 import os
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 from pokemon_agent.deadline import Deadline
 from pokemon_agent.direct.brain_tool import BrainTool
+from pokemon_agent.direct.note_tool import NoteTool
 from pokemon_agent.direct.prompt_tool import build_prompt_renderer
-from pokemon_agent.direct.reviewer_tool import ReviewerTool
 from pokemon_agent.direct.trace import TraceTool, assert_server_ready
 from pokemon_agent.env import load_env_file
 from pokemon_agent.harness import EpisodeRuntime, RunHarness, RunRuntime, TaskRuntime
 from pokemon_agent.harness.episode import compile_episode_graph
+from pokemon_agent.harness.note_view import NoteView
+from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.mcpclient import assert_mcp_server_ready
@@ -56,13 +59,12 @@ def build_real(
     """装配真实链路；返回 `(harness, game)`。
 
     `config`：覆盖文件路径（单个或按顺序多个，后者胜）；`None` 使用根目录 `config.json`。
-    这是唯一的入参——型号、路径、服务地址、预算、复核模式全部来自配置文件。
+    这是唯一的入参——型号、路径、服务地址、预算、外部提示信箱全部来自配置文件。
 
     - world / memory 只经 MCP：`services.world_server_url` / `services.memory_server_url`
       缺省为 `null`，装配期抛 `McpTransportError`；有地址先探 `/health`。
     - `trace.backend = "langfuse"` 时先探 Langfuse 健康检查，服务没起当场报错不进 run。
-    - `review.mode` 为 `off` 时无头（`NullReviewer`），其余经 `ReviewerTool.build` 接独立
-      reviewer 进程；reviewer 进程另行启动、读同一份配置。
+    - `note.mailbox_path` 配置外部提示信箱；缺省时使用空读口。
     - 生效配置（含来源与 sha256）落一份快照到 `paths.config_snapshot`，供事后核对"这次 run
       到底用了什么值"。
 
@@ -139,7 +141,9 @@ def build_real(
     episode_brain = brain("episode", "plan", "judge", "summary")
     task_brain = brain("task", "text", "judge", "summary")
 
-    reviewer = ReviewerTool.build(app.review, flush=trace_tool.flush)
+    mailbox = app.note.mailbox_path if app.note is not None else None
+    note_source = NullNoteSource() if mailbox is None else NoteTool(mailbox)
+    note_view = NoteView(note_source, lambda: datetime.now(UTC))
     prompt_renderer = build_prompt_renderer(app.prompt.registry)
 
     # 步骤 4：编译三张图。
@@ -147,7 +151,7 @@ def build_real(
     episode_graph = compile_episode_graph()
     run_graph = compile_run_graph()
 
-    # 步骤 5：三层 runtime 嵌套成一份 context；trace / memory / reviewer / game 三层同一实例。
+    # 步骤 5：三层 runtime 嵌套成一份 context；trace / memory / game 三层同一实例。
     task_rt = TaskRuntime(
         prompt_renderer=prompt_renderer,
         config=app,
@@ -159,7 +163,6 @@ def build_real(
         reflector=task_brain.reflector,
         task_summarizer=task_brain.task_summarizer,
         trace=trace_tool,
-        reviewer=reviewer,
         selector=run_brain.selector,
     )
     episode_rt = EpisodeRuntime(
@@ -172,7 +175,7 @@ def build_real(
         judger=episode_brain.judger,
         summarizer=episode_brain.summarizer,
         trace=trace_tool,
-        reviewer=reviewer,
+        note_view=note_view,
         selector=run_brain.selector,
         task_graph=task_graph,
         task=task_rt,
@@ -184,7 +187,7 @@ def build_real(
         trace=trace_tool,
         memory=memory,
         game=game,
-        reviewer=reviewer,
+        note_view=note_view,
         selector=run_brain.selector,
         planner=run_brain.planner,
         run_summarizer=episode_brain.run_summarizer,

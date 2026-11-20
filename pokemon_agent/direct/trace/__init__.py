@@ -59,6 +59,7 @@ from pokemon_agent.trace.langfuse_support import (
 
 from . import render
 from .budget_render import budget_record
+from .content import NoteReadContent
 from .parse import CONTENT_MODELS, MODEL_CALL_KINDS, ParsedEvent, parse
 
 _RENDERERS = {
@@ -113,8 +114,7 @@ _RENDERERS = {
     TraceKind.DECOMPOSE_VERDICT: render.decompose_verdict,
     TraceKind.SETTLE_GOAL: render.settle_goal,
     TraceKind.SETTLE_TASK: render.settle_task,
-    TraceKind.REVIEW_INJECT: render.review_inject,
-    TraceKind.REVIEW_AUDIT: render.review_audit,
+    TraceKind.NOTE_READ: render.note_read,
 }
 """账名 → 渲染函数。**没有翻译表**（0914）：渲染函数不再给账换名字，
 落盘的 `kind` 就是 `req.kind`。"""
@@ -293,6 +293,7 @@ def _as_list(rendered: render.RenderedEvent) -> Iterable[render.Rendered]:
 
 __all__ = [
     "CONTENT_MODELS",
+    "NoteReadContent",
     "MODEL_CALL_KINDS",
     "ParsedEvent",
     "TraceTool",
