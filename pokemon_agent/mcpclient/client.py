@@ -259,11 +259,22 @@ class McpClient:
                 self._session_task = None
             raise
 
+    async def _next_pending_call(
+        self, requests: asyncio.Queue[_ToolCall | None]
+    ) -> _ToolCall | None:
+        """取下一条待执行的请求：跳过 response 已完成的，遇关闭哨兵返回 None。"""
+        while True:
+            request = await requests.get()
+            if request is None:
+                return None
+            if not request.response.done():
+                return request
+
     async def _session_worker(self) -> None:
         """持有 transport 与 session，依序处理请求直到关闭或传输失败。"""
         requests = self._requests
         assert requests is not None, "MCP client event loop has no request queue"
-        request = await requests.get()
+        request = await self._next_pending_call(requests)
         if request is None:
             return
         try:
@@ -280,7 +291,7 @@ class McpClient:
                     else:
                         if not request.response.done():
                             request.response.set_result(result)
-                    request = await requests.get()
+                    request = await self._next_pending_call(requests)
         except asyncio.CancelledError:
             if request is not None and not request.response.done():
                 request.response.set_exception(McpTransportError("MCP session was discarded"))
@@ -343,14 +354,22 @@ class McpClient:
         asyncio.run_coroutine_threadsafe(self._discard_session(), loop).result()
 
     async def _discard_session(self) -> None:
-        """取消当前会话任务并等待其关闭 transport 与 session。"""
+        """取消当前会话任务并等待其退出，再清空队列里残留的请求。"""
         task = self._session_task
-        if task is None:
-            return
-        self._session_task = None
-        if not task.done():
-            task.cancel()
-        await asyncio.gather(task, return_exceptions=True)
+        if task is not None:
+            self._session_task = None
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        requests = self._requests
+        assert requests is not None, "MCP client event loop has no request queue"
+        while True:
+            try:
+                request = requests.get_nowait()
+            except asyncio.QueueEmpty:
+                break
+            if request is not None and not request.response.done():
+                request.response.set_exception(McpTransportError("MCP session was discarded"))
 
     async def _close_session(self) -> None:
         """正常关闭空闲会话任务。"""
