@@ -15,6 +15,7 @@ from mcp.server.fastmcp import FastMCP
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from pokemon_agent.mcpclient import McpCallTimeout, McpClient, McpTransportError, mcp_endpoint
+from pokemon_agent.mcpclient.client import _ToolCall
 
 
 class _RequestProbe:
@@ -215,5 +216,39 @@ def test_transport_failure_reconnects_without_replaying_the_failed_call(
         assert local_mcp_server.probe.initialize_count == 2
         assert local_mcp_server.probe.tool_requests == ["echo", "echo", "echo"]
         assert local_mcp_server.tool_calls == [("echo", "before"), ("echo", "after")]
+    finally:
+        client.stop()
+
+
+def test_cancelled_request_is_not_executed_by_the_next_session(
+    local_mcp_server: _LocalMcpServer,
+) -> None:
+    """复现「取消发生在请求被取走之前」：队列里残留的已取消请求不得被新会话执行。"""
+    client = McpClient(mcp_endpoint(local_mcp_server.url), request_timeout=5.0)
+    client.start()
+    try:
+
+        async def inject_cancelled_call() -> None:
+            response = asyncio.get_running_loop().create_future()
+            response.cancel()
+            requests = client._requests
+            assert requests is not None
+            requests.put_nowait(
+                _ToolCall(
+                    name="cancelled_probe",
+                    arguments={"value": "discarded"},
+                    preserve_result=False,
+                    response=response,
+                )
+            )
+
+        loop = client._loop
+        assert loop is not None
+        asyncio.run_coroutine_threadsafe(inject_cancelled_call(), loop).result()
+
+        assert client.call_tool_sync("echo", {"value": "kept"}) == {"value": "kept"}
+        assert "cancelled_probe" not in local_mcp_server.probe.tool_requests
+        assert local_mcp_server.probe.tool_requests == ["echo"]
+        assert local_mcp_server.tool_calls == [("echo", "kept")]
     finally:
         client.stop()
