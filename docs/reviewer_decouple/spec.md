@@ -101,6 +101,7 @@
 ```
 
 - RD3.16 引用该片段且渲染随之变化的 `decompose`、`run_plan` 按 registry 规则升版本，`registry.json` 同步；渲染快照重生成，diff 只允许是该段文字与版本号的变化。
+- RD3.17 旧账读侧兼容（906 遗留，2026-11-20 与用户确认放进 907）：`direct/trace/content.py` 的 `JudgeVerdictContent`、`ChooseVerdictContent` 加读时预处理（`model_validator(mode="before")`），丢弃 906 之前落盘遗留的 `audit`、`human_note` 键后再校验；落盘格式与其余键的 `extra="forbid"` 不变；`tests/direct/trace/test_trace_parse.py` 加一条用例：带旧键的 `judge_verdict` / `choose_verdict` 读得进来，其它多余键仍被拒绝。该兼容只管读侧，不恢复任何已删字段；`tests/direct/trace/test_trace_parse.py` 因此进 907 允许清单。
 
 ## 五、验证策略
 

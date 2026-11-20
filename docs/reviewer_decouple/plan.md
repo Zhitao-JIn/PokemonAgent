@@ -110,7 +110,7 @@ tests：
 
 ## 四、P3（907）阻塞改非阻塞
 
-**范围：** spec RD3.1–RD3.16。
+**范围：** spec RD3.1–RD3.17（RD3.17 = 906 遗留的旧账读侧兼容）。
 
 **前置核对：**
 1. 基线 HEAD 与 P2 合入后的全量数字（由派工消息给出）核对一致。
@@ -150,7 +150,7 @@ tests：
 - `evals/brain_summary/grading.py`、`evals/common/capture_review.py`、`evals/common/node_prelabel_bundle.py`
 - `scripts/smoke_chain_fixed.py`
 - `pyproject.toml`、`uv.lock`（仅 `websockets` 及其独占依赖，且仅当核实无其他读方）
-- tests：`tests/_harness_fixtures/harness.py`、`tests/settings/test_loader.py`、`tests/evals/test_brain_capture.py`、`tests/harness/episode/test_episode_memory_chapter.py`、`tests/harness/episode/test_frozen_episode_plan.py`、`tests/harness/run/test_frozen_run_plan.py`、`tests/harness/run/test_frozen_tasks_entry.py`、`tests/harness/run/test_run_goal_split.py`、`tests/harness/run/test_run_graph_termination.py`、`tests/harness/run/test_run_id_guard.py`、`tests/harness/ledger/test_node_io.py`、`tests/_harness_fixtures/node_io.py`
+- tests：`tests/_harness_fixtures/harness.py`、`tests/settings/test_loader.py`、`tests/evals/test_brain_capture.py`、`tests/harness/episode/test_episode_memory_chapter.py`、`tests/harness/episode/test_frozen_episode_plan.py`、`tests/harness/run/test_frozen_run_plan.py`、`tests/harness/run/test_frozen_tasks_entry.py`、`tests/harness/run/test_run_goal_split.py`、`tests/harness/run/test_run_graph_termination.py`、`tests/harness/run/test_run_id_guard.py`、`tests/harness/ledger/test_node_io.py`、`tests/_harness_fixtures/node_io.py`、`tests/direct/trace/test_trace_parse.py`（RD3.17：旧键读侧兼容用例）
 - `tests/prompt/golden/**`（只允许重生成；diff 限定见下）
 
 超出即停。
