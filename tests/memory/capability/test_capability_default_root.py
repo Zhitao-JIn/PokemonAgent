@@ -10,10 +10,11 @@ from _doubles.memory import DeterministicEmbedder, OverlapReranker
 
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 _RUN = "r1"
 _EP = "e1"
-_KINDS = ("step_memory", "task_memory", "episode_memory", "run_memory", "knowledge_memory")
+_KINDS = ("step_memory", "task_memory", "episode_memory", "run_memory")
 
 
 def _capability(tmp_path) -> MemoryCapability:
@@ -21,6 +22,7 @@ def _capability(tmp_path) -> MemoryCapability:
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )
@@ -122,6 +124,7 @@ def test_root_property_reports_explicit_memory_root(tmp_path) -> None:
         DeterministicEmbedder(),
         OverlapReranker(),
         tmp_path / "memory",
+        knowledge_store=fake_knowledge_store(tmp_path / "memory"),
         fuse_multiplier=3,
         fuse_floor=10,
     )
@@ -138,6 +141,7 @@ def test_tool_puts_each_family_under_the_shared_root(tmp_path) -> None:
         DeterministicEmbedder(),
         OverlapReranker(),
         tmp_path / "memory",
+        knowledge_store=fake_knowledge_store(tmp_path / "memory"),
         fuse_multiplier=3,
         fuse_floor=10,
     )
@@ -148,13 +152,14 @@ def test_tool_puts_each_family_under_the_shared_root(tmp_path) -> None:
 
 
 def test_explicit_memory_root_contains_each_family(tmp_path) -> None:
-    """显式给 `memory_root` 时全部记忆族落在它下面。"""
+    """显式给 `memory_root` 时，四个动态记忆目录由 capability 创建。"""
 
     # Act
     MemoryCapability(
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )
@@ -162,3 +167,4 @@ def test_explicit_memory_root_contains_each_family(tmp_path) -> None:
     # Assert
     for kind in _KINDS:
         assert (tmp_path / kind).is_dir(), kind
+    assert not (tmp_path / "knowledge_memory").exists()

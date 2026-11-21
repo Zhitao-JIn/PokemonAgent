@@ -13,6 +13,7 @@ from _doubles.memory import DeterministicEmbedder, OverlapReranker
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.memory.store import LocalMemoryStore
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, TaskMemory
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 _RUN = "r1"
 _EP = "e1"
@@ -23,6 +24,7 @@ def _capability(tmp_path) -> MemoryCapability:
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )

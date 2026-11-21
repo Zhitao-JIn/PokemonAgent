@@ -1,12 +1,15 @@
-"""记忆层：对外契约 + 统一记录存储 + 混合检索。
+"""记忆层：动态记录存储与 Meilisearch 静态知识检索。
+
+- `KnowledgeStorePort` 提供带分数的静态知识搜索和源记录读取。
+- `MeilisearchKnowledgeStore` 首次搜索时同步索引，正文始终读取本地 Markdown。
 
 - `ports.py`：本层的对外契约（`MemoryStorePort`）——写入 / 等值过滤检索 /
   语义检索 / 删除。**与实现同住一包**：拷走 `memory/` 就同时拿到契约、
   实现与算法，不需要回头翻本项目的 `interfaces/`（0910 拍板，见 ROADMAP 第 24 条）。
 - `store.py`：统一记录存储（`LocalMemoryStore`）——一条记录一个 `<uuid>.json/.md`
   文件 + 每文件夹倒排索引（`index.json` 快照和 `index.jsonl` 增量，派生物、可重建）+ 向量
-  sidecar。五类记忆（step_memory / task_memory / episode_memory /
-  run_memory / knowledge_memory）**共用一个 `memory/` 根、各占一个子文件夹、各一个实例**；
+  sidecar。四类动态记忆（step_memory / task_memory / episode_memory / run_memory）
+  共用一个 `memory/` 根，各占一个子文件夹；
   全项目不按 run 分层，`run_id` 是 metadata 里的普通过滤字段（0910 重构）。
 - `retrieval.py`：语义检索用的混合检索纯函数（BM25 bigram + embedding
   余弦 + RRF + reranker 精排），只认字符串，不认任何记忆类型。**这五个函数不在
@@ -52,17 +55,37 @@ __all__ = [
     "EmbeddingProviderPort",
     "LocalEmbeddingProvider",
     "IndexMetadata",
+    "HuggingFaceEmbedder",
+    "KnowledgeBackendUnavailable",
+    "KnowledgeDocument",
+    "KnowledgeHit",
+    "KnowledgeIndexSettings",
+    "KnowledgeSourceRecord",
+    "KnowledgeStorePort",
     "LocalMemoryStore",
     "LocalRerankerProvider",
+    "MeilisearchClient",
+    "MeilisearchKnowledgeStore",
     "MemoryRecordParseError",
     "MemoryStorePort",
     "RerankerProviderPort",
+    "knowledge_index_uid",
+    "load_knowledge_document",
 ]
 from .embedding_provider import EmbeddingProviderPort
-from .errors import MemoryRecordParseError
+from .errors import KnowledgeBackendUnavailable, MemoryRecordParseError
 from .fastembed_reranker import LocalRerankerProvider
 from .fastembed_text import LocalEmbeddingProvider
 from .index_metadata import IndexMetadata
-from .ports import MemoryStorePort
+from .meilisearch_client import MeilisearchClient
+from .meilisearch_documents import (
+    HuggingFaceEmbedder,
+    KnowledgeDocument,
+    KnowledgeIndexSettings,
+    knowledge_index_uid,
+    load_knowledge_document,
+)
+from .meilisearch_store import MeilisearchKnowledgeStore
+from .ports import KnowledgeHit, KnowledgeSourceRecord, KnowledgeStorePort, MemoryStorePort
 from .reranker_provider import RerankerProviderPort
 from .store import LocalMemoryStore

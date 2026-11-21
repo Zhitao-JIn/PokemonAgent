@@ -1,9 +1,13 @@
 """合成 memory capability 数据的 index/expand 金标读取。"""
 
+from pathlib import Path
+
 from _doubles.memory import DeterministicEmbedder, OverlapReranker
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.memory.recall import MemoryCapability
+from pokemon_agent.prompt import PromptGateway, RunPlanParams
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
     FromHarnessToMemoryToolExpandResp,
@@ -12,6 +16,33 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallItem,
 )
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
+from tests._doubles.meilisearch_server import fake_knowledge_store
+
+
+def test_empty_knowledge_recall_omits_the_knowledge_block(tmp_path: Path) -> None:
+    capability = MemoryCapability(
+        DeterministicEmbedder(),
+        OverlapReranker(),
+        memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
+    renderer = PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    items = capability.recall("reach the next town", limit=5)
+    params = RunPlanParams.model_validate(
+        {
+            "run_goal": {"goal": "Reach the next town", "success_criteria": "Arrive downtown"},
+            "max_push": 2,
+            "knowledge": [item["content"] for item in items],
+        }
+    )
+
+    prompt = renderer.render("run_plan", params).text
+
+    assert items == []
+    assert "Reach the next town" in prompt
+    assert "## 检索知识\n" not in prompt
 
 
 def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
@@ -19,6 +50,7 @@ def test_working_sets_match_the_expected_hierarchy_records(tmp_path) -> None:
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )

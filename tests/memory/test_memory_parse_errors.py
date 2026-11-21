@@ -9,6 +9,7 @@ from _doubles.memory import DeterministicEmbedder, OverlapReranker
 
 from pokemon_agent.memory import MemoryRecordParseError
 from pokemon_agent.memory.recall import MemoryCapability
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 
 def test_index_raises_with_kind_and_uuid_for_an_invalid_record(tmp_path: Path) -> None:
@@ -16,6 +17,7 @@ def test_index_raises_with_kind_and_uuid_for_an_invalid_record(tmp_path: Path) -
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )

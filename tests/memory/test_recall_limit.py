@@ -12,13 +12,22 @@ from mcp.shared.memory import create_connected_server_and_client_session
 from pokemon_agent.mcp_servers import memory_server
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.harness import FromHarnessToMemoryToolRecallReq
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, KnowledgeRecord, RunMemory
+from tests._doubles.knowledge import seed_knowledge
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 
 @pytest.fixture
 def capability(tmp_path: Path) -> MemoryCapability:
-    """两条 hint act、十条 episode、十条 knowledge，融合共 22 条。"""
-    memory = MemoryCapability(Embedder(), Reranker(), tmp_path, fuse_multiplier=3, fuse_floor=10)
+    """两条 act、十条 episode 与十条可召回的静态知识。"""
+    memory = MemoryCapability(
+        Embedder(),
+        Reranker(),
+        tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
+        fuse_multiplier=3,
+        fuse_floor=10,
+    )
     records = [act(1), act(2)]
     for index in range(10):
         episode = EpisodeMemory(
@@ -52,15 +61,11 @@ def capability(tmp_path: Path) -> MemoryCapability:
             payload=episode.model_dump(exclude={"markdown"}),
             text=episode.markdown,
         )
-        payload = {
-            "topic": str(index),
-            "text": "field",
-            "source": "example",
-            "run_id": "run",
-            "episode_id": "episode",
-        }
-        memory._store("knowledge").put(
-            metadata={"source": payload["source"]}, payload=payload, text=payload["text"]
+        seed_knowledge(
+            tmp_path,
+            KnowledgeRecord(
+                topic=str(index), text="field", source="example", run_id="run", episode_id="episode"
+            ),
         )
     memory.memorize(records)
     return memory
@@ -78,7 +83,7 @@ def test_unlimited_recall_keeps_every_knowledge_item(
     assert [item["kind"] for item in items] == ["knowledge"] * 10
 
 
-def test_integer_limit_cuts_after_fusion_and_preserves_hint_order(
+def test_integer_limit_preserves_knowledge_ranking(
     capability: MemoryCapability,
 ) -> None:
     all_items = capability.recall("field", limit=None)
@@ -94,7 +99,12 @@ def test_index_and_expand_run_read_respects_caller_selected_count(
     tmp_path: Path, limit: int | None, expected: int
 ) -> None:
     capability = MemoryCapability(
-        Embedder(), Reranker(), tmp_path, fuse_multiplier=3, fuse_floor=10
+        Embedder(),
+        Reranker(),
+        tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
     records = [
         {
@@ -139,15 +149,15 @@ def test_recall_request_keeps_default_and_accepts_none() -> None:
 def test_mcp_requires_limit_and_null_keeps_all(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (capability, tool):
         for step in range(10):
-            payload = {
-                "topic": str(step),
-                "text": "field",
-                "source": str(step),
-                "run_id": "r1",
-                "episode_id": "episode",
-            }
-            capability._store("knowledge").put(
-                metadata={"source": payload["source"]}, payload=payload, text=payload["text"]
+            seed_knowledge(
+                capability.root,
+                KnowledgeRecord(
+                    topic=str(step),
+                    text="field",
+                    source=str(step),
+                    run_id="r1",
+                    episode_id="episode",
+                ),
             )
 
         default = tool.recall(FromHarnessToMemoryToolRecallReq(query="field"))

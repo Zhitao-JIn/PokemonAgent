@@ -38,6 +38,7 @@ from pokemon_agent.schemas.memory import (
     TaskMemory,
 )
 from tests._doubles.knowledge import seed_knowledge
+from tests._doubles.meilisearch_server import fake_knowledge_store
 from tests._doubles.memory_server import InMemoryClient
 
 
@@ -136,6 +137,7 @@ def _build_capability(tmp_path: Any) -> MemoryCapability:
         embedding_provider=_FakeEmbedder(),
         reranker_provider=_FakeReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )
@@ -281,10 +283,10 @@ def test_index_expand_envelopes_rejections_and_existing_records(tmp_path):
 
 
 def test_memorize_dispatches_kinds_and_recall_filters_by_hint(tmp_path):
-    """四种可写 kind 经 MCP 落库，knowledge 由 store 预置后仍可召回。"""
+    """四种可写 kind 经 MCP 落库，预置的 Markdown 知识仍可召回。"""
     capability = _build_capability(tmp_path)
     seed_knowledge(
-        capability._store("knowledge"),
+        capability.root,
         KnowledgeRecord(
             topic="草丛",
             text="草丛里会遇到野生宝可梦。",
@@ -335,7 +337,7 @@ def test_dual_path_alignment_capability_vs_server(tmp_path):
     """双路径对齐：进程内直调 MemoryCapability 与经 MCP 调 server 逐字段一致。"""
     capability = _build_capability(tmp_path)
     seed_knowledge(
-        capability._store("knowledge"),
+        capability.root,
         KnowledgeRecord(
             topic="草丛",
             text="草丛里会遇到野生宝可梦。",

@@ -1,15 +1,26 @@
-"""Knowledge records seeded through the memory store contract for read-path tests."""
+"""Write source Markdown knowledge fixtures for read-path tests."""
 
 from __future__ import annotations
 
-from pokemon_agent.memory import MemoryStorePort
+import json
+from pathlib import Path
+from uuid import uuid4
+
 from pokemon_agent.schemas.memory import KnowledgeRecord
 
 
-def seed_knowledge(store: MemoryStorePort, record: KnowledgeRecord) -> str:
-    """Write a typed knowledge record into the same store used by recall."""
-    return store.put(
-        metadata={"source": record.source, "topic": record.topic},
-        payload={},
-        text=record.text,
+def seed_knowledge(root: Path, record: KnowledgeRecord) -> str:
+    """Write a K1 source record under the supplied memory root and return its UUID."""
+    directory = root / "knowledge_memory"
+    directory.mkdir(parents=True, exist_ok=True)
+    record_id = uuid4().hex
+    frontmatter = {
+        "uuid": record_id,
+        "metadata": {"source": record.source, "topic": record.topic},
+        "payload": {},
+    }
+    serialized = json.dumps(frontmatter, ensure_ascii=False, indent=2)
+    (directory / f"{record_id}.md").write_text(
+        f"---\n{serialized}\n---\n{record.text}\n", encoding="utf-8"
     )
+    return record_id

@@ -17,6 +17,7 @@ from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.memory import ActMemory
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 if TYPE_CHECKING:
     from mcp import ClientSession
@@ -77,7 +78,12 @@ def memory_server_context(
         patch.setattr(memory_server, "mcp", server_instance)
         patch.setattr(memory_server, "_capability", None)
         server = MemoryCapability(
-            Embedder(), Reranker(), memory_root=memory_root, fuse_multiplier=3, fuse_floor=10
+            Embedder(),
+            Reranker(),
+            memory_root=memory_root,
+            knowledge_store=fake_knowledge_store(memory_root),
+            fuse_multiplier=3,
+            fuse_floor=10,
         )
         memory_server.start(server)
         client = InMemoryClient("in-memory", request_timeout=300.0)

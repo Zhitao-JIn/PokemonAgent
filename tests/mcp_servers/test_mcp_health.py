@@ -26,6 +26,7 @@ from pokemon_agent.mcpclient import (
     health_url,
     mcp_endpoint,
 )
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 
 class _FakeEmbedder:
@@ -47,6 +48,7 @@ def _build_capability(root: pathlib.Path):
         embedding_provider=_FakeEmbedder(),
         reranker_provider=_FakeReranker(),
         memory_root=root,
+        knowledge_store=fake_knowledge_store(root),
         fuse_multiplier=3,
         fuse_floor=10,
     )
