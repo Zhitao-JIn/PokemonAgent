@@ -94,7 +94,7 @@ def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_pat
 
     with memory_server_context(tmp_path / "server") as (capability, tool):
         seed_knowledge(
-            capability._store("knowledge"),
+            capability.root,
             KnowledgeRecord(
                 topic="grass",
                 text="Wild Pokemon appear in grass.",

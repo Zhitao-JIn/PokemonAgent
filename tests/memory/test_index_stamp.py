@@ -9,6 +9,7 @@ from pydantic import ValidationError
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
 from pokemon_agent.schemas.memory.datastore.index_row import MemoryIndexRow
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 
 def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> None:
@@ -16,6 +17,7 @@ def test_index_stamps_and_child_counts_come_from_stored_records(tmp_path) -> Non
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )

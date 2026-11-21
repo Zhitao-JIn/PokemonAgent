@@ -7,6 +7,7 @@ from pydantic import ValidationError
 
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 
 class _FakeEmbedder:
@@ -21,7 +22,12 @@ class _FakeReranker:
 
 def _capability(root: Path) -> MemoryCapability:
     return MemoryCapability(
-        _FakeEmbedder(), _FakeReranker(), root, fuse_multiplier=3, fuse_floor=10
+        _FakeEmbedder(),
+        _FakeReranker(),
+        root,
+        knowledge_store=fake_knowledge_store(root),
+        fuse_multiplier=3,
+        fuse_floor=10,
     )
 
 

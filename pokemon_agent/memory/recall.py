@@ -24,7 +24,12 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from pokemon_agent.memory import EmbeddingProviderPort, LocalMemoryStore, RerankerProviderPort
+from pokemon_agent.memory import (
+    EmbeddingProviderPort,
+    KnowledgeStorePort,
+    LocalMemoryStore,
+    RerankerProviderPort,
+)
 from pokemon_agent.memory.errors import MemoryRecordParseError
 from pokemon_agent.memory.retrieval import RRF_K
 from pokemon_agent.schemas.memory import (
@@ -46,7 +51,6 @@ _KIND_DIRS: dict[str, str] = {
     "task": "task_memory",
     "episode": "episode_memory",
     "run": "run_memory",
-    "knowledge": "knowledge_memory",
 }
 
 
@@ -67,13 +71,7 @@ def _natural_key(value: str | None) -> tuple:
 
 
 class MemoryCapability:
-    """memory server 的唯一能力实现。持有六族统一索引层实例（各占
-    `<kind>/` 子文件夹），不持有任何记录状态——记录在盘上，索引随各自文件夹。
-
-    与原 `MemoryTool` 的关系：六族 store 的构造、metadata 拼装、
-    step 单调前置——全部**随迁到这里**；`MemoryTool` 收敛为
-    `MemoryToolPort` 委托本类执行 recall、memorize、index 与 expand。
-    """
+    """统一编排动态记忆读写与独立注入的静态知识检索。"""
 
     def __init__(
         self,
@@ -81,11 +79,13 @@ class MemoryCapability:
         reranker_provider: RerankerProviderPort,
         memory_root: str | Path,
         *,
+        knowledge_store: KnowledgeStorePort,
         rrf_k: int = RRF_K,
         fuse_multiplier: int,
         fuse_floor: int,
     ) -> None:
         self._root = Path(memory_root)
+        self._knowledge_store = knowledge_store
         self._stores: dict[str, LocalMemoryStore] = {
             kind: LocalMemoryStore(
                 embedding_provider,
@@ -271,7 +271,7 @@ class MemoryCapability:
     def expand(self, ids: list[str]) -> tuple[list[dict[str, Any]], list[str]]:
         """Expand UUIDs in request order into complete recall-shaped records.
 
-        UUIDs not found in the act, task, episode, or run stores are returned in
+        UUIDs absent from the dynamic stores and static knowledge are returned in
         `missing`; found records are complete and are not truncated.
         """
         items: list[dict[str, Any]] = []
@@ -290,7 +290,11 @@ class MemoryCapability:
                     found = (kind, payload, text)
                     break
             if found is None:
-                missing.append(requested_id)
+                knowledge = self._knowledge_item(requested_id, None) if requested_id else None
+                if knowledge is None:
+                    missing.append(requested_id)
+                else:
+                    items.append(knowledge)
                 continue
             kind, payload, text = found
             if kind == "act":
@@ -385,27 +389,26 @@ class MemoryCapability:
         return self._recall_knowledge(query, retrieval_limit)
 
     def _recall_knowledge(self, query: str, limit: int) -> list[dict[str, Any]]:
-        """knowledge 语义检索（查前 mtime 增量刷新）。score 恒为 None：本路不回填相关
-        性分，字段保留以与其他 kind 同形。"""
-        store = self._store("knowledge")
-        store.refresh_changed()
-        hits, _timings = store.search(query, limit)
+        """按知识后端的顺序和分数返回仍有 Markdown 源文件的命中。"""
         items: list[dict[str, Any]] = []
-        for uuid_ in hits:
-            got = store.get(uuid_)
-            if got is None:
-                continue
-            metadata, _payload, text = got
-            items.append(
-                {
-                    "kind": "knowledge",
-                    "uuid": uuid_,
-                    "score": None,
-                    "content": text,
-                    "payload": {"source": metadata.get("source", ""), "text": text},
-                }
-            )
+        for hit in self._knowledge_store.search(query, limit):
+            item = self._knowledge_item(hit.uuid, hit.score)
+            if item is not None:
+                items.append(item)
         return items
+
+    def _knowledge_item(self, uuid_: str, score: float | None) -> dict[str, Any] | None:
+        """把静态知识来源转成 recall / expand 共用的返回形状。"""
+        source = self._knowledge_store.get(uuid_)
+        if source is None:
+            return None
+        return {
+            "kind": "knowledge",
+            "uuid": uuid_,
+            "score": score,
+            "content": source.text,
+            "payload": {"source": source.metadata.get("source", ""), "text": source.text},
+        }
 
     # ---- memorize：按 kind 判别落族 ----
 
@@ -420,7 +423,7 @@ class MemoryCapability:
         for record in records:
             kind = record.get("kind")
             payload = record.get("payload")
-            if kind not in _KIND_DIRS.keys() - {"knowledge"}:
+            if kind not in _KIND_DIRS:
                 raise ValueError(f"memorize got unsupported kind: {kind!r}")
             assert payload is not None, "memorize record needs a payload"
             if kind in {"run", "episode", "task"}:

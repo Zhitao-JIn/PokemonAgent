@@ -13,10 +13,15 @@ from evals.agent_goal_run.solver.record import RunOneRequest
 from evals.agent_goal_run.solver.run_process import _run_worker
 from evals.common.shared_memory import SECRET_ENV, URL_ENV, eval_memory_space, shared_memory_service
 from pokemon_agent.mcpclient.client import McpClient, McpToolError, mcp_endpoint
+from pokemon_agent.settings import load_config
 
 
-def test_shared_service_isolates_writes_and_rejects_missing_identity(monkeypatch) -> None:
+def test_shared_service_isolates_writes_and_rejects_missing_identity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     monkeypatch.delenv("MCP_MEMORY_SERVER_URL", raising=False)
+    key_env = load_config().config.memory.meilisearch.api_key_env
+    monkeypatch.setenv(key_env, "test-only-placeholder")
     payload = {
         "run_id": "same-run",
         "campaign_id": "default",

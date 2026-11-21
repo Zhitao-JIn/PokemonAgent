@@ -30,9 +30,43 @@ provider"返回带 usage"的先例），不需要也不能干预排序过程。
 from __future__ import annotations
 
 from collections.abc import Sequence
-from typing import Protocol, runtime_checkable
+from typing import Any, NamedTuple, Protocol, runtime_checkable
 
 from .index_metadata import IndexMetadata
+
+
+class KnowledgeHit(NamedTuple):
+    """A ranked knowledge UUID and its backend relevance score."""
+
+    uuid: str
+    score: float
+
+
+class KnowledgeSourceRecord(NamedTuple):
+    """The metadata, payload, and text of one source Markdown record."""
+
+    metadata: dict[str, Any]
+    payload: dict[str, Any]
+    text: str
+
+
+class KnowledgeStorePort(Protocol):
+    """Read-only search and source lookup for static knowledge."""
+
+    def search(self, query: str, limit: int) -> list[KnowledgeHit]:
+        """Return up to limit hits in rank order.
+
+        Require a nonblank query and positive limit. Backend failures raise
+        KnowledgeBackendUnavailable and malformed source raises MemoryRecordParseError.
+        """
+        ...
+
+    def get(self, uuid: str) -> KnowledgeSourceRecord | None:
+        """Read a source record by UUID, or return None if absent.
+
+        Require a nonempty UUID. Malformed source raises MemoryRecordParseError.
+        """
+        ...
 
 
 @runtime_checkable

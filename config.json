@@ -96,7 +96,21 @@
     "fuse_multiplier": 3,
     "fuse_floor": 10,
     "embedding_model": "BAAI/bge-small-zh-v1.5",
-    "reranker_model": "BAAI/bge-reranker-base"
+    "reranker_model": "BAAI/bge-reranker-base",
+    "meilisearch": {
+      "url": "http://127.0.0.1:7700",
+      "api_key_env": "MEILI_MASTER_KEY",
+      "index_prefix": "pokemon-knowledge",
+      "request_timeout_s": 30,
+      "sync_timeout_s": 600
+    },
+    "embedder": {
+      "model": "BAAI/bge-base-zh-v1.5",
+      "revision": "main",
+      "pooling": "useModel"
+    },
+    "semantic_ratio": 0.5,
+    "ranking_score_threshold": 0.5
   },
   "note": null,
   "trace": {

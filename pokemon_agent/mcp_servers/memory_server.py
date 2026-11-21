@@ -7,8 +7,9 @@ tool 函数体是薄壳：信封组装（`common.envelope`）+ 委托 `memory.re
 
     python -m pokemon_agent.mcp_servers.memory_server [--config 覆盖文件.json ...]
 
-落盘根、embedding / reranker 型号、融合参数与监听地址全部来自配置（`paths.memory`、
-`memory.*`、`services.memory_server_url`）；命令行只接受覆盖文件与监听地址。
+动态记忆使用本地存储；静态知识由 Meilisearch 检索并从 Markdown 读取正文。
+落盘根、检索配置与监听地址来自 `paths.memory`、`memory.*` 和
+`services.memory_server_url`，Meilisearch 密钥来自配置指定的环境变量。
 """
 
 from __future__ import annotations
@@ -36,6 +37,12 @@ from pokemon_agent.mcp_servers.common import (
 )
 from pokemon_agent.mcp_servers.eval_memory import EvalMemoryControl, SharedEmbedding, SharedReranker
 from pokemon_agent.mcp_servers.eval_spaces import EvalSpaces
+from pokemon_agent.memory import (
+    HuggingFaceEmbedder,
+    KnowledgeIndexSettings,
+    MeilisearchClient,
+    MeilisearchKnowledgeStore,
+)
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.settings import load_config, resolve_path
 
@@ -77,7 +84,7 @@ def recall(
     query: str,
     limit: int | None,
 ) -> dict[str, Any]:
-    """通过 query 在 knowledge 中语义检索；limit 为 null 时不截断。"""
+    """通过 Meilisearch 混合检索静态知识并返回相关性分数；limit 为 null 时不截断。"""
     assert limit is None or limit > 0, f"limit must be > 0 or None, got {limit}"
     try:
         items = _call(lambda cap: cap.recall(query=query, limit=limit))
@@ -197,10 +204,27 @@ def main() -> None:
     reranker = SharedReranker(LocalRerankerProvider(app.memory.reranker_model))
 
     def make_capability(root: Path) -> MemoryCapability:
+        memory = app.memory
+        backend = memory.meilisearch
+        api_key = os.environ.get(backend.api_key_env, "").strip()
+        if not api_key:
+            raise ValueError(f"Meilisearch requires environment variable {backend.api_key_env}")
+        knowledge_store = MeilisearchKnowledgeStore(
+            root / "knowledge_memory",
+            MeilisearchClient(backend.url, api_key, backend.request_timeout_s),
+            KnowledgeIndexSettings(
+                embedders={"default": HuggingFaceEmbedder(**memory.embedder.model_dump())}
+            ),
+            index_prefix=backend.index_prefix,
+            sync_timeout_s=backend.sync_timeout_s,
+            semantic_ratio=memory.semantic_ratio,
+            ranking_score_threshold=memory.ranking_score_threshold,
+        )
         return MemoryCapability(
             embedding_provider=embedding,
             reranker_provider=reranker,
             memory_root=root,
+            knowledge_store=knowledge_store,
             rrf_k=app.memory.rrf_k,
             fuse_multiplier=app.memory.fuse_multiplier,
             fuse_floor=app.memory.fuse_floor,

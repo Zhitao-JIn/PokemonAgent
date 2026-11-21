@@ -10,7 +10,9 @@ import pytest
 from _doubles.memory import DeterministicEmbedder, OverlapReranker
 
 from pokemon_agent.memory.recall import MemoryCapability
-from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, TaskMemory
+from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, KnowledgeRecord, TaskMemory
+from tests._doubles.knowledge import seed_knowledge
+from tests._doubles.meilisearch_server import fake_knowledge_store
 
 _RUN = "r1"
 _EP = "e1"
@@ -21,14 +23,16 @@ def _capability(tmp_path) -> MemoryCapability:
         DeterministicEmbedder(),
         OverlapReranker(),
         memory_root=tmp_path,
+        knowledge_store=fake_knowledge_store(tmp_path),
         fuse_multiplier=3,
         fuse_floor=10,
     )
 
 
 def _seed_knowledge(capability: MemoryCapability, payload: dict[str, str]) -> None:
-    capability._store("knowledge").put(
-        metadata={"source": payload["source"]}, payload=payload, text=payload["text"]
+    seed_knowledge(
+        capability.root,
+        KnowledgeRecord.model_validate(payload),
     )
 
 
@@ -162,8 +166,8 @@ def test_recall_by_run_id_returns_episode_summaries_in_natural_order(tmp_path) -
     assert missing == []
 
 
-def test_recall_with_query_returns_knowledge_with_score_none(tmp_path) -> None:
-    """D4（O4 之后的行为）：knowledge 条目 score 恒为 None——本路不回填相关性分。"""
+def test_recall_with_query_returns_knowledge_with_backend_score(tmp_path) -> None:
+    """静态知识召回保留后端分数与本地来源。"""
 
     # Arrange
     capability = _capability(tmp_path)
@@ -183,7 +187,11 @@ def test_recall_with_query_returns_knowledge_with_score_none(tmp_path) -> None:
 
     # Assert
     assert items, "应命中刚写入的知识"
-    assert all(item["score"] is None for item in items)
+    assert items[0]["score"] == 1.0
+    assert items[0]["payload"]["source"] == f"{_RUN}/{_EP}"
+    expanded, missing = capability.expand([items[0]["uuid"]])
+    assert expanded == [{**items[0], "score": None}]
+    assert missing == []
 
 
 def test_recall_rejects_an_empty_knowledge_query(tmp_path) -> None:
@@ -194,7 +202,7 @@ def test_recall_rejects_an_empty_knowledge_query(tmp_path) -> None:
 
 
 def test_recall_truncates_to_limit(tmp_path) -> None:
-    """多族合并后截断到 limit（hint 族在前，语义族随后）。"""
+    """静态知识的结果数最多为 limit。"""
 
     # Arrange
     capability = _capability(tmp_path)
@@ -232,12 +240,7 @@ def test_recall_with_episode_query_and_zero_limit_raises_assertion(tmp_path) -> 
 
 
 def test_recall_with_knowledge_query_and_zero_limit_raises_assertion(tmp_path) -> None:
-    """D5：knowledge query + limit=0 → AssertionError。
-
-    **经 episode 分支触发**（K1）：knowledge 分支自己不查 limit，断言来自
-    `_recall_episode_summaries` 里 `store.rank(uuids, query, limit)` 的
-    `fuse_top_k > 0` 前置——两层都会 AssertionError（store spec CP3 之后）。
-    """
+    """召回入口拒绝静态知识查询的零上限。"""
 
     # Arrange
     capability = _capability(tmp_path)
