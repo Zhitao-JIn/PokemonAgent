@@ -60,7 +60,7 @@ def test_perceive_task_returns_the_memory_scene(tool: WorldMcpTool) -> None:
 def test_shop_quit_returns_its_report_over_real_mcp_transport(tool: WorldMcpTool) -> None:
     from collections import defaultdict
 
-    from test_script_run import FakeConsole
+    from _doubles.world_console import FakeConsole
 
     from pokemon_agent.world import ScreenText
 
@@ -96,7 +96,7 @@ def test_shop_quit_returns_its_report_over_real_mcp_transport(tool: WorldMcpTool
 
 
 def test_shop_quit_rejects_wrong_scene_with_a_named_report(tool: WorldMcpTool) -> None:
-    from test_script_run import FakeConsole
+    from _doubles.world_console import FakeConsole
 
     from pokemon_agent.world import ScreenText
 
