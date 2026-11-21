@@ -21,7 +21,7 @@
 - 错误：memory 模块自有 `KnowledgeBackendUnavailable`；服务不可达即快速失败并留痕，不静默回退。
 - 空结果：`limit` 是最大条数，可返回 0/1/多条。三层 `retrieve_*` 已按列表处理；须验证知识块为空时 layered_context 渲染正常。
 - 配置（`settings/schema/memory.py`、`config.json` 的 `memory` 段，并入 eval 指纹，字段全部必填）：`meilisearch.{url, api_key_env, index_prefix, request_timeout_s}`、`embedder.{model, revision, pooling}`、`semantic_ratio`、`ranking_score_threshold`。删除知识检索专用的旧字段若有。
-- 删除：`LocalMemoryStore` 上的 knowledge 检索路径、`index.jsonl` 读写与相关测试；动态记忆路径保持不动。
+- 删除范围：`MemoryCapability` 不再为 knowledge 构造 `LocalMemoryStore`、不再走其检索与 `index.jsonl`；`LocalMemoryStore` 本身保持通用 md kind 能力不动（含 `knowledge_memory` 这个 kind 名，现有 store 测试依赖）；动态记忆路径不动。
 
 ## M3 文档字段
 `id`、`source`、`topic`、`title`（首个 `##`）、`body`、`tags_text`（scene/overlay/action/evidence，911 迁移后有）、`verified`、`content_hash`。
@@ -31,7 +31,7 @@
 - 查询只取 `id`、`source`；正文从 Markdown 读（源文件为唯一真相）。
 
 ## M4 索引构建与更新
-- 启动：扫知识目录 → 解析 frontmatter → `addDocuments` → 等任务 succeeded 才放行 `recall`。
+- 同步：Store 构造时不联网；首次 `search`/`refresh_changed` 时连接、扫知识目录 → 解析 frontmatter → `addDocuments` → 等任务 succeeded，之后放行。连接或同步失败即抛 `KnowledgeBackendUnavailable`（每次调用都重试连接）。依据：不起服务时所有测试与不涉及 recall 的进程启动照常通过。
 - 不做热更新：改知识后重启 memory 服务。
 - 索引 uid = `<index_prefix>-<设置指纹>-<语料哈希>`；embedder 或检索设置变更即新索引（整库重嵌入）。旧索引由清理脚本按前缀删除，用户执行。
 - 评测：`eval_services(knowledge_source, knowledge_exclude_topics)` 生成的各临时语料各自一个索引，相同语料复用。
