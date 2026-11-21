@@ -16,7 +16,7 @@
 
 ## M2 接入点
 - 替换点：`MemoryCapability._recall_knowledge`（`pokemon_agent/memory/recall.py`），现调 `LocalMemoryStore.search`，`score` 恒为 None。改后 `score` 填 `_rankingScore`（契约允许 float|None；harness、mcpclient、直连均不读，910 求解器不用）。
-- 新增 `MeilisearchKnowledgeStore`（`pokemon_agent/memory/` 下）：实现 `MemoryStorePort` 只读子集 `search/get/filter/count/refresh_changed`；`put/rank` 抛具名错误。
+- 新增 `MeilisearchKnowledgeStore`（`pokemon_agent/memory/meilisearch_{client,documents,store}.py`）：实现新增的窄端口 `KnowledgeStorePort`（`ports.py`，只含 capability 对静态知识的读取：`search` 返回带 `_rankingScore` 的命中、`get` 读 Markdown 原文、`count`、`refresh_changed`），只读。不扩展 `MemoryStorePort` 的原因：其 `search` 只返回 uuid、无处携带分数，且扩展会牵动所有动态记忆实现，范围远大于静态知识。
 - 注入：`MemoryCapability` 的 `knowledge_store` 为必填构造参数；装配只在 memory server 的 `main`（`mcp_servers/memory_server.py`）。所有现有 `MemoryCapability(` 构造点（16 个测试文件与 `tests/_doubles/memory_server.py`）同步传入。
 - 错误：memory 模块自有 `KnowledgeBackendUnavailable`；服务不可达即快速失败并留痕，不静默回退。
 - 空结果：`limit` 是最大条数，可返回 0/1/多条。三层 `retrieve_*` 已按列表处理；须验证知识块为空时 layered_context 渲染正常。
