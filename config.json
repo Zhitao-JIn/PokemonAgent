@@ -105,8 +105,8 @@
       "sync_timeout_s": 600
     },
     "embedder": {
-      "model": "BAAI/bge-base-zh-v1.5",
-      "revision": "main",
+      "model": "BAAI/bge-small-zh-v1.5",
+      "revision": "7999e1d3359715c523056ef9478215996d62a620",
       "pooling": "useModel"
     },
     "semantic_ratio": 0.5,
