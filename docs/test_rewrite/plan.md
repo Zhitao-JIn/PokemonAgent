@@ -1,0 +1,76 @@
+# 测试重写 / 修复线（intent + spec + plan 合一）
+
+状态：设计（2026-11-22），第一批 918–920 已取号。后续批次每个模块另发立项申请。
+先例：docs/test_import_fix/plan.md（909）。
+
+## 一、意图
+
+让全量 pytest 在用户本机（无代理变量终端、项目根 venv）稳定全绿，并清理已登记的测试债务。这是一条减负与修稳的线，不是重建；以后按模块重做测试的规则不变：小模块先，每个模块先问用户测试范围（单元 / 集成），再写 spec。
+
+范围（用户 2026-11-22 确认，全部纳入，一步一步来）：
+1. 环境敏感用例 test_timeout_discards_the_session_before_the_next_call。
+2. tests/evals/agent_goal_run/ 下 6 个文件互相 import test_evals_checks，共用函数搬进 tests/_doubles/。
+3. 依赖环境的用例：test_model_identity 缺 DEEPSEEK_API_KEY；test_eval_service_wiring 3 条被 safe-delete 护栏拦截。
+4. 测试瘦身：随模块审查进行，只清“又慢又低价值”的，不设总耗时目标。
+5. 评测类测试物理搬迁到 evals 旁，独立入口；默认 pytest 不含也不 import evals。
+
+## 二、规则 v1
+
+- R1 环境无关：默认 pytest 在任何干净检出里结果一致。用例自己设置或清除所需环境变量；不连网、不依赖外部服务（含 Meilisearch、MEILI_MASTER_KEY）；缺外部数据就 skip 并写明原因，不能红。
+- R2 测试文件之间不互相 import，共用替身放 tests/_doubles/，同目录也不例外。
+- R3 快的单元 / 契约测试保留；整图重复覆盖、恒跳过、测已删之物、只验证 fake 自己的可删；既慢又保护关键不变量的灰区保留并标 slow（默认跳过，沿用 494 对 checkpoint 的做法）；对账型和依赖外部数据的移出。
+- R4 默认 pytest 只测 pokemon_agent；评测测试物理搬迁、独立入口，一刀切不逐个裁量。
+- R5 只动测试，不动生产代码；如需改，另立检查点并先经用户同意。
+- R6 不为旧数据格式留测试（AGENTS.md 铁律 7）。
+- R7 删除、搬移、改写都要：消费者检查、收集总数与用例数前后对照；改写做破坏验证（改坏被测行为，新测试应失败，恢复后逐字节相等）。
+
+## 三、规格
+
+### 918（CP-1）环境敏感用例对代理变量不敏感
+
+现象：进程继承 HTTP_PROXY / HTTPS_PROXY / ALL_PROXY 时，HTTPX 预建 SSL 上下文，首次 echo 约 840ms，超过用例 request_timeout=0.5 的预算。结论已定：不改 trust_env，不为 loopback 改生产代码。
+
+- T1 tests/mcpclient/test_client.py::test_timeout_discards_the_session_before_the_next_call 在创建 McpClient 之前，用 monkeypatch.delenv(name, raising=False) 清掉六个变量名：HTTP_PROXY、HTTPS_PROXY、ALL_PROXY 与对应小写 http_proxy、https_proxy、all_proxy。
+- T2 保留 request_timeout=0.5 与全部断言；不改同文件其它用例；不新增 fixture 或 conftest。
+- T3 注释只放文件头与函数头；变更原因不进代码，进 changelog。
+
+### 919（CP-2）依赖环境的用例不再依赖外部环境
+
+- T4 tests/direct/trace/test_model_identity.py::test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip 的 [False] / [True] 两个参数在缺 DEEPSEEK_API_KEY 时失败（用例内已设 DASHSCOPE_API_KEY 占位，没设 DEEPSEEK_API_KEY；config.json 里多个模型链路的 api_key_env 为 DEEPSEEK_API_KEY，brain/providers.py 的 DeepSeekProvider 读它）。先 grep 读取点，再在用例内 monkeypatch.setenv 设置占位值；占位值不得是真实密钥。
+- T5 tests/evals/test_eval_service_wiring.py 的 3 条用例（test_short_goal_closes_services_after_worker_error_or_timeout、test_concurrent_short_goal_samples_receive_distinct_service_environments、test_world_case_caller_closes_world_service_after_each_worker_outcome）在执行方沙箱被 safe-delete 护栏拦截。先查它们依赖的删除路径（subprocess、tmp_path、被测 evals 代码里的目录清理等）：测试内可修则修；属于沙箱护栏或需改生产代码 / evals 代码的，不改，只在汇报里写证据。
+- T6 用例数不变。
+
+### 920（CP-3）全量逐文件耗时探针（只读）
+
+- T7 在 worktree 里跑全量 pytest，-o junit_family=xunit1 --junitxml 加 --durations=60，聚合成逐文件表（文件、用例数、秒数、占比、失败、跳过）和最慢 60 个用例；脚本与产物只放 worktree 根下 .pytest_tmp/probe/，不入库、不暂存。
+- T8 耗时表以用户本机无代理终端的一次运行为准；执行方沙箱数字只作草稿。报告写明代理变量、DEEPSEEK_API_KEY 与 MEILI_MASTER_KEY 状态、pokemon_agent 导入路径。
+
+## 四、计划
+
+基线：执行方开工时的最新 main（立项时为 590a077，代码与 917 合入的 5d1e819 相同；开工前与统筹对一次）。全量基线 3203 / 0 / 0 / 77（用户本机口径）。
+
+| 号 | 检查点 | 分支 · worktree | 允许清单（新增 / 修改 / 删除分开） |
+|---|---|---|---|
+| 918 | CP-1 | feat/test-fix-proxy-918 · .worktrees/test-fix-proxy-918 | 修改：tests/mcpclient/test_client.py；新增 0；删除 0 |
+| 919 | CP-2 | feat/test-fix-env-919 · .worktrees/test-fix-env-919 | 修改：tests/direct/trace/test_model_identity.py；tests/evals/test_eval_service_wiring.py 仅当调查结论为测试内可修才改，否则不改只写证据；新增 0；删除 0 |
+| 920 | CP-3 | 不开分支 · .worktrees/test-probe-920 | 无；产物只放 .pytest_tmp/probe/ |
+
+三个检查点互不依赖、文件不重叠，可并行；各用独立 worktree，不共用。
+
+验收：
+- 918：用户本机无代理终端全量绿；破坏验证（改坏预算或被测行为，用例应失败，恢复后逐字节相等）；用例数不变；设计侧另在有代理变量的终端单跑该用例，证明已不敏感。
+- 919：未设 DEEPSEEK_API_KEY 的终端通过；用例数不变；破坏验证。
+- 920：报告含逐文件表与最慢 60 个用例，注明终端环境。
+- JUnit 只写用户本机数字（无代理变量终端：env | grep -i proxy 无输出；项目根 venv；DEEPSEEK_API_KEY 设为测试占位值；MEILI_MASTER_KEY 状态如实写；确认 pokemon_agent 导入路径指向哪个 worktree）；执行方沙箱数字只给用例数增减。
+
+不得触碰：除各项允许清单外的一切文件，含 tests/evals/agent_goal_run/ 下 6 个互相 import 的文件、pyproject.toml、AGENTS.md、CLAUDE.md、conftest、tests/_doubles/、changelog/；912 预定的 tests/scripts/test_launch_check_report.py；超出清单先报后做。任何改动不得依赖本机 Meilisearch 与 MEILI_MASTER_KEY。
+
+契约：不触；真实模型 0；不改生产代码。
+
+停止条件：
+- 立即停：超出允许清单；需要删除文件；出现模型请求；需要执行被禁止的 Git 命令；与并行任务出现文件冲突；改动需要动生产代码（先报）。
+- 记录后继续：执行方沙箱里已知的代理变量、safe-delete 护栏与 0.5s 时序失败（记录名称即可）。
+
+## 五、后续批次（本次不取号）
+
+按模块审查，小模块先：integration / budget / assembly / settings → mcpclient / mcp_servers / trace / direct → prompt / scripts / memory → harness / world / brain → evals（含 agent_goal_run 共用函数搬迁、评测物理搬迁、默认入口约定同步）。每个模块先问用户测试范围，只读审查按 R1–R7 分类，只在有灰区或要删文件时找用户，再另发立项申请。
