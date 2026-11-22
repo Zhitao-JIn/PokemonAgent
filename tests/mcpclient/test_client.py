@@ -182,7 +182,17 @@ def test_calls_reuse_one_streamable_http_session(local_mcp_server: _LocalMcpServ
 
 def test_timeout_discards_the_session_before_the_next_call(
     local_mcp_server: _LocalMcpServer,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    for name in (
+        "HTTP_PROXY",
+        "HTTPS_PROXY",
+        "ALL_PROXY",
+        "http_proxy",
+        "https_proxy",
+        "all_proxy",
+    ):
+        monkeypatch.delenv(name, raising=False)
     client = McpClient(mcp_endpoint(local_mcp_server.url), request_timeout=0.5)
     client.start()
     try:
