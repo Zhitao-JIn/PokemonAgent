@@ -36,6 +36,7 @@ def test_brain_identity_survives_real_budget_wrapping_and_disk_round_trip(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, rejected: bool
 ) -> None:
     monkeypatch.setenv("DASHSCOPE_API_KEY", "placeholder")
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "placeholder")
     fake = FakeUrlopen(body=ok_body(text='{"action": "up"}'))
     if rejected:
         fake.http_error(402)
