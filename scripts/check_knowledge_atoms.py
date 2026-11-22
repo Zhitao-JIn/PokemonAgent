@@ -15,6 +15,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 ROOT = Path(__file__).resolve().parents[1]
+LEGACY_FILE = ROOT / "scripts/knowledge_legacy_uuids.txt"
 ACTION_NAMES = (
     "move talk open_menu select confirm cancel buy sell heal catch fight switch use_item "
     "flee read pickup save observe"
@@ -325,6 +326,15 @@ def check(
     return report
 
 
+def read_legacy_uuids(path: Path) -> set[str]:
+    """Read full UUIDs from the list; a missing file supplies no exemptions."""
+    try:
+        lines = path.read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return set()
+    return {line for raw in lines if (line := raw.strip()) and not line.startswith("#")}
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     """Print the report and optionally write JSON to a new file."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -335,9 +345,15 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--eval-root", type=Path, default=ROOT / "evals/agent_goal_run/dataset")
     parser.add_argument("--json", type=Path, dest="json_path")
     parser.add_argument("--legacy-uuid", action="append", default=[], metavar="UUID")
+    parser.add_argument("--legacy-file", type=Path, default=LEGACY_FILE)
     args = parser.parse_args(argv)
+    try:
+        legacy_uuids = read_legacy_uuids(args.legacy_file).union(args.legacy_uuid)
+    except (OSError, UnicodeError) as error:
+        print(f"ERROR {args.legacy_file} [LegacyFileReadFailure] {error}", file=sys.stderr)
+        return 1
     report = check(
-        args.knowledge_dir, args.dataset_root, args.eval_root, legacy_uuids=args.legacy_uuid
+        args.knowledge_dir, args.dataset_root, args.eval_root, legacy_uuids=sorted(legacy_uuids)
     )
     print(report.render())
     if args.json_path is not None:
