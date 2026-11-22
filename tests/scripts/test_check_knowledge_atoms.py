@@ -51,6 +51,8 @@ def run_checker(inputs, tmp_path, *options):
             str(dataset),
             "--eval-root",
             str(evals),
+            "--legacy-file",
+            str(tmp_path / "legacy.txt"),
             "--json",
             str(report),
             *options,
@@ -299,3 +301,26 @@ def test_migrated_repository_atoms_load_as_meilisearch_documents():
         assert source.metadata["scene"] or source.metadata["action"], document.id
         assert document.tags_text.strip(), document.id
         assert document.verified == "unverified", document.id
+
+
+def test_checker_unions_the_legacy_file_and_command_line(inputs, tmp_path):
+    """The file accepts comments and blanks; repeated UUIDs are idempotent."""
+    write_atom(inputs[0] / f"{UUID}.md", "字" * 601)
+    (inputs[0] / f"{OTHER_UUID}.md").write_text("坏掉的 frontmatter", encoding="utf-8")
+    (tmp_path / "legacy.txt").write_text(f"# Exemptions\n\n{UUID}\n{UUID}\n", encoding="utf-8")
+
+    status, report = run_checker(inputs, tmp_path, "--legacy-uuid", OTHER_UUID)
+
+    assert status == 0
+    assert report["legacy_downgraded"] == 2
+
+
+def test_checker_rejects_an_unknown_uuid_from_the_legacy_file(inputs, tmp_path):
+    """A stale file entry fails even without an explicit CLI exemption."""
+    write_atom(inputs[0] / f"{UUID}.md")
+    (tmp_path / "legacy.txt").write_text(f"{OTHER_UUID}\n", encoding="utf-8")
+
+    status, report = run_checker(inputs, tmp_path)
+
+    assert status == 1
+    assert [issue["code"] for issue in report["errors"]] == ["UnknownLegacyUUID"]

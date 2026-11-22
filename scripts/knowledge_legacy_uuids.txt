@@ -1,0 +1,10 @@
+# Remove an entry once the atom passes validation without its exemption.
+156c977b07474cbb8522b76abab20f31
+38eb5ece657148e19a8fb92bdce07dff
+851e575bde874f39ba1bfb5247a0858f
+975b211879254c41b3b17cf57d62e3b3
+ab83b50b3a2b4bda9c8e6ed0ab7f14e9
+dbf19ba560724d2e892bcfab9f3b7078
+e81cf4a76f6d40a6897fdfff334e7a0f
+f10a7bed36784749927d40a6c9c4bf56
+fbd62c6a37cc5d7c819798f0f1597156
