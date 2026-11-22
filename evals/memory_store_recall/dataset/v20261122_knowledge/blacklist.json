@@ -1,0 +1,23 @@
+[
+  {
+    "atom_uuid": "fbd62c6a37cc5d7c819798f0f1597156",
+    "reason": "EvalTextOverlap: v20261028_mid/samples.jsonl 第 1 条 success_criteria 与原子共享片段 '大木研究所（地图40）。'。",
+    "sample_ids": [
+      "v20261028_mid/mid_walk_to_pallet"
+    ]
+  },
+  {
+    "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+    "reason": "EvalTextOverlap: v20261021_retest5/samples.jsonl 第 12 条 success_criteria 与原子共享片段 '对话框里出现逃跑失败文字'。",
+    "sample_ids": [
+      "v20261021_retest5/knowledge_battle_run_attempt"
+    ]
+  },
+  {
+    "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+    "reason": "EvalTextOverlap: v20261021_retest5/samples.jsonl 第 18 条 success_criteria 与原子共享片段 '!ThePOKéMONb'。",
+    "sample_ids": [
+      "v20261021_retest5/knowledge_catch_throw_ball"
+    ]
+  }
+]
