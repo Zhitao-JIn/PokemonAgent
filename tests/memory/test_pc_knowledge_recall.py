@@ -52,7 +52,8 @@ def test_pc_knowledge_file_is_a_well_formed_record() -> None:
     body = path.read_text(encoding="utf-8").split("\n---\n", 1)[1]
 
     assert meta["uuid"] == path.stem
-    assert meta["metadata"] == {"source": "pc_menu.md", "topic": "pc_menu"}  # type: ignore[index]
+    assert meta["metadata"]["source"] == "pc_menu.md"  # type: ignore[index]
+    assert meta["metadata"]["topic"] == "pc_menu"  # type: ignore[index]
     assert meta["payload"] == {}
     assert body.startswith("## ")
     assert path.read_bytes().endswith(b"\n")

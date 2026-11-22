@@ -3,7 +3,21 @@
   "uuid": "ab83b50b3a2b4bda9c8e6ed0ab7f14e9",
   "metadata": {
     "source": "doors_and_warps.md",
-    "topic": "doors_and_warps"
+    "topic": "doors_and_warps",
+    "scene": [
+      "walk"
+    ],
+    "overlay": [],
+    "action": [
+      "move",
+      "observe"
+    ],
+    "evidence": [
+      "map_id 变化",
+      "新画面及可走格变化"
+    ],
+    "verified": "unverified",
+    "origin": []
   },
   "payload": {}
 }
