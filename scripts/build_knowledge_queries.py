@@ -8,20 +8,28 @@ import subprocess
 from collections.abc import Iterator
 from pathlib import Path
 
-from pydantic import BaseModel
+from pydantic import BaseModel, TypeAdapter
 
 from evals.agent_goal_run.dataset import loader
 from evals.agent_goal_run.dataset.schemas import EvalSample
+from evals.dataset.errors import DatasetError
 from evals.dataset.io import read_models
 from evals.memory_store_recall.knowledge_recall import (
+    DATASET,
     KNOWLEDGE,
+    BlacklistEntry,
+    DuplicateQueryId,
     KnowledgeQuery,
     LibraryManifest,
     QueryFrame,
     Relevance,
     SampleRef,
+    read_blacklist,
     read_library,
+    validate_literals,
+    validate_references,
 )
+from evals.memory_store_recall.knowledge_sweep import Category
 from evals.paths import REPO_ROOT
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
 from pokemon_agent.world import FrameObservation, PyBoyWorld
@@ -31,6 +39,8 @@ VERSIONS = ("v20261028_short_frozen", "v20261028_mid", "v20261028_long")
 
 class Annotation(BaseModel):
     query_id: str
+    category: Category
+    category_literal: str | None = None
     relevant: list[Relevance]
     gaps: list[str]
     note: str
@@ -80,68 +90,89 @@ def build_queries(rom: Path) -> Iterator[QueryFrame]:
         world.stop()
 
 
-def merge_annotations(
-    queries: list[QueryFrame], labels: list[Annotation], manifest: LibraryManifest
-) -> list[KnowledgeQuery]:
-    """按 query ID 合并完整标注，拒绝缺行、重复行与快照外的原子。"""
+def merge_annotations(queries: list[QueryFrame], labels: list[Annotation]) -> list[KnowledgeQuery]:
+    """按 query ID 合并完整标注，拒绝缺行、重复行与非法类别。"""
     by_id = {label.query_id: label for label in labels}
-    if len(by_id) != len(labels) or set(by_id) != {query.query_id for query in queries}:
-        raise ValueError("annotation IDs must match the generated query IDs exactly")
-    result: list[KnowledgeQuery] = []
-    for query in queries:
-        label = by_id[query.query_id]
-        identities = {entry.atom_uuid for entry in label.relevant}
-        if (
-            len(identities) != len(label.relevant)
-            or not identities <= manifest.library_snapshot.keys()
-        ):
-            raise ValueError(f"invalid atom references for {query.query_id}")
-        result.append(
-            KnowledgeQuery(
-                **query.model_dump(), relevant=label.relevant, gaps=label.gaps, note=label.note
-            )
+    if len(by_id) != len(labels):
+        raise DuplicateQueryId("duplicate annotation query_id")
+    if set(by_id) != {query.query_id for query in queries}:
+        raise DatasetError("annotation IDs must match the generated query IDs exactly")
+    return [
+        KnowledgeQuery(
+            **query.model_dump(), **by_id[query.query_id].model_dump(exclude={"query_id"})
         )
-    return result
+        for query in queries
+    ]
 
 
-def write_jsonl(path: Path, rows: list[QueryFrame] | list[KnowledgeQuery]) -> None:
-    """按输入顺序写 UTF-8 JSONL，每条查询一行。"""
-    path.write_text(
-        "".join(row.model_dump_json() + "\n" for row in rows), encoding="utf-8", newline="\n"
-    )
+def write_new(path: Path, text: str) -> None:
+    """以 UTF-8/LF 写新产物；目标已存在时抛出 FileExistsError。"""
+    with path.open("x", encoding="utf-8", newline="\n") as stream:
+        stream.write(text)
 
 
 def main() -> None:
     """生成客观字段，可按指定快照时间合并人工标注并输出 manifest。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scratch", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    outputs = parser.add_mutually_exclusive_group(required=True)
+    outputs.add_argument("--output", type=Path)
+    outputs.add_argument("--dataset", type=Path, help=f"输出版本目录，例如 {DATASET.name}")
     parser.add_argument("--annotations", type=Path)
     parser.add_argument("--manifest", type=Path)
     parser.add_argument("--built-at")
+    parser.add_argument("--blacklist", type=Path, help="复制并校验输入黑名单")
     args = parser.parse_args()
-    if args.annotations and not (args.manifest and args.built_at):
-        parser.error("--annotations requires --manifest and --built-at")
-    if not args.annotations and (args.manifest or args.built_at):
-        parser.error("--manifest and --built-at require --annotations")
+    output = args.dataset / "queries.jsonl" if args.dataset else args.output
+    manifest_path = args.manifest or (output.with_name("manifest.json") if args.dataset else None)
+    blacklist_path = output.with_name("blacklist.json")
+    if args.annotations and not (manifest_path and args.built_at):
+        parser.error("--annotations requires --built-at and --dataset or --manifest")
+    if not args.annotations and (manifest_path or args.built_at or args.blacklist):
+        parser.error("dataset freeze, --manifest, --built-at and --blacklist require --annotations")
+    destinations = [output, manifest_path, blacklist_path if args.annotations else None]
+    paths = [path.resolve() for path in destinations if path is not None]
+    if len(set(paths)) != len(paths) or any(path.exists() for path in paths):
+        raise FileExistsError(f"freeze destinations must be distinct new files: {paths}")
     args.scratch.mkdir(parents=True, exist_ok=True)
     rom = Path(shutil.copyfile(REPO_ROOT / "assets" / "rom", args.scratch / "rom"))
     queries = list(build_queries(rom))
     if args.annotations:
-        manifest = LibraryManifest(
-            library_snapshot={uuid: atom.sha256 for uuid, atom in read_library(KNOWLEDGE).items()},
-            built_at=args.built_at,
-            head=subprocess.check_output(
-                ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
-            ).strip(),
-        )
-        labels = read_models(args.annotations, Annotation)
-        write_jsonl(args.output, merge_annotations(queries, labels, manifest))
-        args.manifest.write_text(
-            manifest.model_dump_json(indent=2) + "\n", encoding="utf-8", newline="\n"
+        freeze_dataset(
+            queries, args.annotations, args.blacklist, args.built_at, output, manifest_path
         )
     else:
-        write_jsonl(args.output, queries)
+        write_new(output, "".join(row.model_dump_json() + "\n" for row in queries))
+
+
+def freeze_dataset(
+    frames: list[QueryFrame],
+    annotations: Path,
+    blacklist_source: Path | None,
+    built_at: str,
+    output: Path,
+    manifest_path: Path,
+) -> None:
+    """校验全部冻结输入后，写出查询、快照与评测黑名单。"""
+    atoms = read_library(KNOWLEDGE)
+    manifest = LibraryManifest(
+        library_snapshot={uuid: atom.sha256 for uuid, atom in atoms.items()},
+        built_at=built_at,
+        head=subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=REPO_ROOT, text=True
+        ).strip(),
+    )
+    queries = merge_annotations(frames, read_models(annotations, Annotation))
+    if blacklist_source is not None and not blacklist_source.is_file():
+        raise DatasetError(f"blacklist source missing: {blacklist_source}")
+    blacklist = read_blacklist(blacklist_source) if blacklist_source is not None else []
+    validate_references(queries, atoms, blacklist)
+    validate_literals(queries, atoms)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    write_new(output, "".join(row.model_dump_json() + "\n" for row in queries))
+    write_new(manifest_path, manifest.model_dump_json(indent=2) + "\n")
+    serialized = TypeAdapter(list[BlacklistEntry]).dump_json(blacklist, indent=2).decode("utf-8")
+    write_new(output.with_name("blacklist.json"), serialized + "\n")
 
 
 if __name__ == "__main__":
