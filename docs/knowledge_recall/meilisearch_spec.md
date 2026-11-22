@@ -39,9 +39,9 @@
 ## M5 版本与参数
 | 项 | 定 | 备注 |
 |---|---|---|
-| Meilisearch | v1.55.x 官方二进制，`--no-analytics`，`127.0.0.1:7700`，主密钥走环境变量；补丁号派工前核定 | v1.55.0：阈值检索遇首个低于门槛的结果即停；官方变更日志列 v1.57，GitHub latest 快照显示 v1.55，矛盾待核 |
-| Embedder | `huggingFace`，默认 `BAAI/bge-base-zh-v1.5`，与 `bge-small-zh-v1.5` 对比；`revision` 固定提交哈希，`pooling: useModel`（核对为 CLS） | 官方文档未列这两个型号，是否可加载须实测；备选 `paraphrase-multilingual-MiniLM-L12-v2` |
-| 查询 | `hybrid{embedder, semanticRatio}`、`rankingScoreThreshold`、`limit=recall_limit`、`showRankingScore` | 初始 `semanticRatio` 0.5；阈值在 [0.3,0.7] 扫描后定 |
+| Meilisearch | v1.55.0 官方 Windows 二进制，`--no-analytics`，`127.0.0.1:7700`，主密钥走环境变量 | v1.55.0：阈值检索遇首个低于门槛的结果即停；M-CP4 实测资产、版本输出、环境变量与鉴权结果见 runbook |
+| Embedder | 冻结 `BAAI/bge-small-zh-v1.5`，revision `7999e1d3359715c523056ef9478215996d62a620`，`pooling: useModel` | M-CP4 对比 base 后选 small；base 与 small 均在 candle 成功加载；指标见下方 M-CP4 结果 |
+| 查询 | `hybrid{embedder, semanticRatio}`、`rankingScoreThreshold`、`limit=recall_limit`、`showRankingScore` | 冻结 `semanticRatio=0.5`、`rankingScoreThreshold=0.5`；阈值未经有效校准，见 M-CP4 结果 |
 | 分词 | Charabia（中文 jieba） | 英文专名（`walk_to`、`PKMN`、`args.times`）切分待实测 |
 - 消融（M-CP4）：纯关键词（ratio=0）/纯语义（ratio=1）/混合、有无 tags_text 前缀、base 与 small。
 - 参数冻结前提：数据集 ≥100 条 query（按样本切开发/验证）。
@@ -54,10 +54,19 @@
 - 校准纪律：只在开发集扫参数，冻结后在验证集与后续内容批 query 上检验。
 - 通过判据：在开发集校准后由用户定数；暂不设硬延迟上限。
 
+### M-CP4 实测与冻结（2026-11-22，派工 921）
+
+- 数据集 116 条 query；按 `int(sha256(sample_ref.sample_id.encode()).hexdigest(), 16) % 10 < 6` 无盐切分，开发集 73 条、验证集 43 条。切分方案在查看检索结果前按类别均衡确定；只在开发集调参，验证集只复核。验证集类别计数：专名 10、改写 16、无答案 7、变长 10。
+- Embedder 对比（Recall@5 / MRR；base revision `f03589ceff5aac7111bd60cfc7d497ca17ecac65`）：small 开发集 `.920 / .729`、验证集 `.941 / .873`；base 开发集 `.881 / .787`、验证集 `.902 / .877`。small 的 Recall@5 较高，MRR 在开发集较低、验证集略低；按用户决定冻结 small，差异在样本量边缘，不能据此宣称全面优于 base。
+- 冻结配置：`BAAI/bge-small-zh-v1.5`、revision `7999e1d3359715c523056ef9478215996d62a620`、`pooling=useModel`、`semantic_ratio=0.5`、`ranking_score_threshold=0.5`。
+- Ratio 消融：ratio 0 的 Recall@5 为 0；ratio 0.5 与 1 在 116 条查询上的命中与分数完全相同。本批长中文 query 中关键词侧没有命中 gold 标签，实际结果由向量侧决定，因此不把结果描述为混合检索收益。
+- 阈值扫描：`.3–.7` 区间内未形成有效校准，实际不起作用，且未改变本批结果。base 分数范围 `.705–.897`、small `.737–.907`；无答案最高分约 `.77–.86`，可回答查询约 `.79–.91`，存在重叠。按用户决定冻结值保持 `0.5`，不代表已证明它能可靠区分无答案；拒绝学习新招式、招式 PP、POTION 数值等边界 query 及 `menu_and_choices` 弱相关需结合标签边界评估，阈值门控改进另立意图。
+- 首次完整建索引与检索耗时：base 57.7 秒、small 31.7 秒（模型下载独立耗时未计）；`sync_timeout_s=600` 足够。两种 bge-zh 模型均在 candle 后端成功加载。
+
 ## M7 风险
 1. 无交叉编码器精排，MRR 可能下降。Meilisearch 无通用重排：其 Search Personalization 是实验功能，依赖外部 Cohere、按用户画像重排，不适用。本 spec 不引入替代；M-CP4 若数据不达标，另立事项在 Store 之后加项目侧可选重排。
-2. bge-zh 系列在 Meilisearch 的 candle 里可能无法加载，退备选型号需重评。
-3. 官方文档未写混合模式下语义命中 `_rankingScore` 的算法，阈值能否稳定区分无答案靠实测。
+2. 已由 M-CP4 实测解除：bge-base-zh 与 bge-small-zh 均可在 Meilisearch candle 后端加载。
+3. 阈值区分无答案的能力未得到本批数据支持；分数重叠且 `.3–.7` 扫描无有效区分。后续门控 / 重排评估另立意图，不把当前 `0.5` 当作已校准阈值。
 4. 多一个常驻进程：需启动/探活/版本固定/HF 缓存目录说明；首次启动联网下载模型（实测阶段、用户本机）。无回退：服务不可用即 memory 服务快速失败。
 
 ## M8 拆分
@@ -66,7 +75,7 @@
 | M-CP1 | 数据集框架 + 全游戏 query 扩展（含关键帧层、无答案/变长类别、新指标）；随内容批持续维护 | gpt 起草，设计抽检 | 910 合入 |
 | M-CP2 | `MeilisearchKnowledgeStore` + 同步 + 配置 + 必填 `knowledge_store` 装配 + 删除本地 knowledge 检索路径与 `index.jsonl` 依赖；测试用假 HTTP，不起服务 | gpt | 本 spec |
 | M-CP3 | 启动/探活脚本 + 前缀清理脚本 + 运行说明 | workbuddy | M-CP2 |
-| M-CP4 | 用户本机：起服务、下模型、消融与阈值校准、冻结；无回滚；重排另议 | 用户 | M-CP2、M-CP3、数据集 ≥100 条 |
+| M-CP4（921） | 已完成：实测服务与模型、消融并冻结 embedder / revision / ratio / threshold；门控与重排另议 | 用户本机 | M-CP2、M-CP3、数据集 ≥100 条 |
 
 ## M9 不做
 不调真实 LLM；不改动态记忆；不引入重排器；不改 harness/mcpclient；不改 `memory/knowledge_memory/` 原子内容（内容批另线）；不做热更新；不做本地回退与 A/B。
