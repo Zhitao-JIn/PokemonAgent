@@ -32,7 +32,7 @@
 | `a28e7c47a369468badd1fffd526bed02` | items_and_pickups | 保留 uuid，充实：地上道具如何触发拾取、成功证据、没有文字时怎么办；同上，核实不了的不写 |
 | `fbd62c6a37cc5d7c819798f0f1597156` | map_connections | 保留 uuid，地图编号、出口与中心位置逐条核实，核实不了的删去 |
 | `e208ed0ad8ce4301836aee27c347e074` | movement_and_obstacles | 保留 uuid，改写成不含工具名的说法，≤600 字 |
-| `975b211879254c41b3b17cf57d62e3b3` | catching_pokemon | 仅在含工具名时改写，内容不变 |
+| `975b211879254c41b3b17cf57d62e3b3` | catching_pokemon | 保留 uuid，改写正文，使其通过默认校验（原文与评测样本文本重合，属 legacy 豁免项），并去掉工具名；不含工具名也要改写 |
 | `b4e68608cece42e3b2746712ea4b3651` | explore_and_read | **正文与 topic 一字不改**：`tests/evals/agent_goal_run/test_long_knowledge_atom.py` 逐字节断言它；确需修改先报，由主 session 裁决是否追加放行该测试 |
 | `48e48744e23346eeb638eab10db293ae` | pokemon_center_and_shop | **退役（删除）**：91 字，内容被中心流程与商店流程原子完整覆盖 |
 
@@ -65,6 +65,8 @@
 新增（3 个）：`memory/knowledge_memory/22e4f200f87140a0a0bb6d25817261a7.md`、`39eb9303079e48cfb611461375079d5a.md`、`91c2ee6d605841e688e4662df910592e.md`。
 
 删除（1 个，需派工写明授权）：`memory/knowledge_memory/48e48744e23346eeb638eab10db293ae.md`。
+
+追加放行（2026-11-23，设计 session 裁决）：`tests/scripts/test_check_knowledge_atoms.py` 中 `test_migrated_repository_atoms_load_as_meilisearch_documents` 一条用例（数量与核实状态断言随 E1 交付状态调整），文件其余部分不动。
 
 不碰：`index.jsonl`（派生文件）、`config.json`、数据集目录、`evals/`、`tests/`、`pokemon_agent/`、`scripts/` 下除 legacy 清单以外的一切、`docs/`、`changelog/`。
 
