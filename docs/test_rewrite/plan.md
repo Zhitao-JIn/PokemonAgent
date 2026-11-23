@@ -71,6 +71,18 @@
 - 立即停：超出允许清单；需要删除文件；出现模型请求；需要执行被禁止的 Git 命令；与并行任务出现文件冲突；改动需要动生产代码（先报）。
 - 记录后继续：执行方沙箱里已知的代理变量、safe-delete 护栏与 0.5s 时序失败（记录名称即可）。
 
+## 四·补记（2026-11-23）
+
+### 923 全量耗时异常点单文件探针（只读，已关闭）
+结论：tests/budget/test_advisory_budget.py 的 [1] 用例（920 全量 74.63 s）单跑仅 0.6–0.8 s，判为全量中的一次性开销，不改、不标 slow；tests/integration/test_brain_scope_consistency.py（约 60 s）三次单跑稳定 51–62 s，判为用例自身成本。cProfile：_assert_indexes 约 93 s，PromptGateway.__init__ 被构造 618 次，registry.load_unit 19158 次。
+
+### 924 brain_scope 一致性用例的 gateway 复用
+- 根因：tests/_harness_fixtures/prompt_text.py 的 index_text / record_text 每次调用都新建 PromptGateway(DEFAULT_PROMPT_REGISTRY)，_assert_indexes 对每个节点调用 index_text 两次。
+- 改法：该文件内新增惰性、带 functools.lru_cache 的取 gateway 辅助函数（首次调用时构造，不在 import 时构造），index_text / record_text 改为调用它；签名与返回值不变。gateway 每次 render / _compose 仍重新校验源文件哈希，缓存不会读到过期内容；tests 内无用例替换 DEFAULT_PROMPT_REGISTRY。
+- 分支 · worktree：feat/test-fix-gateway-924 · .worktrees/test-fix-gateway-924；允许清单：修改 tests/_harness_fixtures/prompt_text.py；新增 0；删除 0。
+- 不得触碰：其余全部文件，含 9 个使用方测试文件、生产代码、DEFAULT_PROMPT_REGISTRY；922 占用的 memory/knowledge_memory/、scripts/knowledge_legacy_uuids.txt、tests/scripts/test_check_knowledge_atoms.py、docs/knowledge_recall/e1_spec.md；912 的 tests/scripts/test_launch_check_report.py。
+- 验收：单跑 test_brain_scope_consistency.py 全绿且约 10 s 内（写明机器负载）；9 个使用方文件各自单跑全绿；沙箱干净环境全量 3203 / 0 / 0 / 77；破坏性验证（让缓存函数指向错误注册表或让 index_text 返回空串，应有用例失败，还原后 diff 只剩预期改动）；ruff check 与 ruff format --check 通过。真实模型 0；契约不触。
+
 ## 五、后续批次（本次不取号）
 
 按模块审查，小模块先：integration / budget / assembly / settings → mcpclient / mcp_servers / trace / direct → prompt / scripts / memory → harness / world / brain → evals（含 agent_goal_run 共用函数搬迁、评测物理搬迁、默认入口约定同步）。每个模块先问用户测试范围，只读审查按 R1–R7 分类，只在有灰区或要删文件时找用户，再另发立项申请。
