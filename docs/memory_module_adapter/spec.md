@@ -1,8 +1,8 @@
 # spec —— Pokemon_Agent 适配独立记忆模块
 
 > 流程位置：intent → **spec** → plan → 落码
-> 状态：v5（2026-11-24；memlab 对外接口改为与 Claude 记忆工具一致：笔记只经 `memory` 一个入口，`select` 删除、检索 agent 改为 `agent_retrieve`，单元笔记不再限写入方；据此修订 P1、P4、P5、P6、P9、P12、P13，P14 新增 D7。v4 的 D1–D6 仍有效，名称随之更新）
-> 依据：`docs/memory_module_adapter/intent.md`（即 memlab intent v4）、memlab `docs/spec.md` v3（2026-11-24 R7 修订后；下文以 M 条款号引用；memlab 仓库位于 `D:\Users\GummiGu\PycharmProjects\memlab`，接口细节见其 `API.md`，逐条差异见其 `SPEC_DIFF.md`）。
+> 状态：v6（2026-11-24；宿主不接触 memlab 的笔记文件与布局：写只经 `units_note`（按作用域），读只经检索 agent `agent_retrieve`；Pokemon 不再有确定性读取，子层记忆由子层输出在进程内上抛，背景与检索全部交给 memlab。据此修订 P1、P4、P5、P6、P9、P10、P12、P13、P14）
+> 依据：`docs/memory_module_adapter/intent.md`（即 memlab intent v4）、memlab `docs/spec.md` v3（2026-11-24 R7 修订后，契约版本 3；下文以 M 条款号引用；memlab 仓库位于 `D:\Users\GummiGu\PycharmProjects\memlab`，接口细节见其 `API.md`，逐条差异见其 `SPEC_DIFF.md`）。
 > 标“〔待确认〕”的做法已于 2026-11-24 经用户确认（汇总见 P14），标记保留以便追溯。
 > 编号：PC1 = 926、PC2 = 927、PC3 = 928、PC4 = 929、PC5 = 930。
 > 代码事实依据：2026-11-23 对 Pokemon_Agent 主线（87720c2）的只读核对。仍标"〔未核实〕"的由执行方在对应检查点核实。
@@ -22,11 +22,11 @@
 
 | 现有对象 | 写入点（现状） | 适配后 | 模块接口 |
 |---|---|---|---|
-| ActMemory | `harness/task/perceive/store_step_episode_memory.py` 经 `memorize` | transcript 事件（`schema_version="2"`） | M2.3 `ingest` |
-| TaskMemory | `harness/task/task_done/`（`summarize_task.py`、`mechanical.py`、`fallback.py`） | 单元笔记 `units/…/task/<t>/note.md` | M6 `memory`（`create`） |
-| EpisodeMemory | `harness/episode/episode_done/`（`summarize_episode.py`、`fallback.py`、`leave_chapter.py`） | 单元笔记 `units/…/episode/<e>/note.md` | 同上 |
-| RunMemory | `harness/run/summarize_run/`、`store_run_memory/` | 单元笔记 `units/…/run/<r>/note.md` | 同上 |
-| 机械字段（termination、步数、成败等） | 各 Memory 对象内 | 单元笔记的戳块 | 同上 |
+| ActMemory | `harness/task/perceive/store_step_episode_memory.py` 经 `memorize` | transcript 事件（`schema_version="3"`，供 dream 使用）；当前 task 的 act 在进程内随 task 输出上抛 | M2.3 `ingest` |
+| TaskMemory | `harness/task/task_done/`（`summarize_task.py`、`mechanical.py`、`fallback.py`） | 单元总结（按作用域提交，存放位置由 memlab 决定） | M4.3 `units_note` |
+| EpisodeMemory | `harness/episode/episode_done/`（`summarize_episode.py`、`fallback.py`、`leave_chapter.py`） | 同上 | 同上 |
+| RunMemory | `harness/run/summarize_run/`、`store_run_memory/` | 同上 | 同上 |
+| 机械字段（termination、步数、成败等） | 各 Memory 对象内 | 单元总结的 `stamp` | 同上 |
 | 静态知识 | `memory/knowledge_memory/` + Meilisearch，经 `MemoryToolPort.recall` | **不变**，仍经 `MemoryToolPort.recall` | — |
 | 评测样本记忆空间 | `evals/common/shared_memory.py` 经 `/eval/spaces` | 每个样本一个独立 memlab 实例（memlab 已无空间）〔待确认〕 | M0、M1 `assemble` |
 
@@ -56,16 +56,16 @@ index_depth: 2
 
 ## P4 总结笔记渲染与解析
 
-- 适配器函数对：`render_unit_note(memory) -> str`（描述行 + 戳块 + 正文的完整文件内容；戳块格式见 memlab API.md，由适配器自己渲染） 与 `parse_unit_note(text) -> Memory 对象`，三层各一对，放在 `pokemon_agent/memory_adapter/notes.py`。
+- 适配器函数对：`render_unit_note(memory) -> (description: str, stamp: dict, body: str)` 与 `parse_unit_note(text) -> Memory 对象`，三层各一对，放在 `pokemon_agent/memory_adapter/notes.py`。`parse_unit_note` 读的是 `agent_retrieve` 返回的 `notes[].text`：按 memlab API.md 公布的笔记文本格式跳过第一行描述行与戳块，再解析正文；不依赖任何存放路径。
 - **必须往返无损**：`parse_unit_note(render_unit_note(m))` 与 `m` 去掉图片字段与 `pointers` 后逐字段相等，作为契约测试。原因：下列代码按字段读取这些对象——`brain/interface/domain/episode_summary.py`、`run_summary.py`、`brain/brain.py`、`prompt/records.py`、`prompt/tasks/fragments/memory_records/v7/render_helpers.py`、`memory_tree/v1/assemble.py`、`direct/trace/content.py`、`render.py`，以及 `harness/run/summarize_run/`、`episode_done/leave_chapter.py`。
 - 正文结构（markdown，固定顺序，空节也写节标题以便解析）：
   - 一级标题 = `index.headline`；为空时用目标文本。
   - `## 目标`、`## 结论说明`（`reason`）、`## 总结`、`## 可复用模式`、`## 关键决策`、`## 失败点`、`## 质量`（分数与理由）、`## 适用场景`、`## 标签`、`## 检索键`（`index.keys`、`index.evidence`）、`## 正文`（`markdown` 字段）。列表字段一项一行。
   - 层级标识（run_id、episode_id 等）由作用域路径与戳块还原；无法由二者还原的字段（如 `episode_goal_id`、`task_goal_id`、`run_goal`）写在 `## 目标` 节的固定行里。
   - 首帧、末帧图片不进笔记。
-- **描述行**（M3.2，必填，最多 100 字，超出由 memlab 截断）：取 `index.headline`，为空时取目标文本，再为空时取 `summary` 首句〔待确认〕。适配器把它写成 `file_text` 的第一行 `<!-- description: … -->`（memlab 只校验格式并截断），`index.md` 与检索 agent 都靠它判断是否打开该笔记；`parse_unit_note` 跳过这一行与戳块。
+- **描述**（M3.2，必填，最多 100 字，超出由 memlab 截断；D4）：取 `index.headline`，为空时取目标文本，再为空时取 `summary` 首句，作为 `units_note` 的 `description` 字段。memlab 把它放进 `index.md`，检索 agent 靠它判断是否打开该笔记。
 - **证据引用**：删除（memlab v3 无证据格式与校验）。
-- `pointers` 字段不再存储：子单元由作用域路径列举，解析时按此重建。
+- `pointers` 字段不再存储；层级标识由检索结果的 `scope` 与戳块还原。
 - run 的成功计数来自运行时状态（`summarize_run` 用 `state.episode_outputs`），不依赖读回的笔记。
 
 ## P5 写入路径
@@ -73,39 +73,40 @@ index_depth: 2
 | 时机 | 现状调用 | 适配后 |
 |---|---|---|
 | 每一键之后 | `store_step_episode_memory` → `memorize(act)` | `memory_service.ingest([act_to_event(act)])`；task 工作集的本地并入（`merge_memory`）不变 |
-| task 结束（LLM、机械、兜底三条分支） | `memorize(task)` | `write_unit_note(port, scope, task)`：`memory` 先 `view` 判断是否存在，存在则 `delete`，再 `create` `/memories/units/<scope>/note.md` |
+| task 结束（LLM、机械、兜底三条分支） | `memorize(task)` | `memory_service.units_note(scope, description, body, stamp)` |
 | episode 结束 | `memorize(episode)` | 同上（`close_unit` 已从 memlab 删除，不再调用） |
 | run 结束 | `store_run_memory` → `memorize(run)` | 同上 |
 
-- 同一单元的重新总结再次调用 `write_unit_note`（删后重建，两个 commit）。
+- 同一单元的重新总结再次 `units_note`，memlab 整篇替换。
 - 模块不可达时：本地 trace 照常写；写入失败计入 trace 并在单元结束时重试一次，仍失败则该 run 标记"记忆缺口"，不中断游戏。
 - 现有 `memorize` 对 (run_id, episode_id) 的 step 单调前置校验移到适配器，模块侧只做 id 幂等。
-- memlab 的提交尾注 `Run:` 由 memlab 自己生成，Pokemon 不再传 `run`；需要对账时以 Pokemon trace 的时间与路径对照 memlab 账本 `writes.jsonl`。
+- 不再传 `run`；memlab 的提交与账本自带时间与写入方 `host`。
 - `run_exists(run_id)` 改为 `list_events(run scope, limit=1)` 非空。
 
 ## P6 读取路径
 
+Pokemon 不再有确定性读取：本局内的子层记忆由子层输出在进程内上抛；背景与跨单元检索全部交给 memlab 的检索 agent。适配器不知道、也不依赖 memlab 的笔记存放位置。
+
 | 现状节点 | 现状读取 | 适配后 | 模块接口 |
 |---|---|---|---|
-| `harness/task/perceive/retrieve_act_memories.py` | 当前 task 的全部 ActMemory | 当前 task 的全部事件 → `event_to_act` | M2.3 `list(task scope)` |
-| `harness/episode/perceive/retrieve_task_memories.py`、`episode_done/leave_chapter.py` | 当前 episode 的 task 记忆全集 | 当前 episode 下 task 单元笔记 → `parse_unit_note` | M6 `memory`：`view …/task` 列目录，再逐篇 `view` |
-| `harness/run/perceive/read_plan_context.py::read_run_working_set` | 当前 run 的 episode 记忆全集 | 当前 run 下 episode 单元笔记 → `parse_unit_note` | 同上 |
-| `read_plan_context.py::read_run_background` | `read_prior_siblings`，campaign 内除本 run 外 | `agent_retrieve(task, instructions)`，范围写进 instructions，返回后按路径过滤（campaign 内、非本 run） | M6 `agent_retrieve` |
-| `harness/episode/perceive/retrieve_episode_index.py` | `read_prior_siblings`，已核对：同 run 内除本 episode 外 | 同上，范围为本 run、排除本 episode | 同上 |
+| `harness/task/perceive/retrieve_act_memories.py` | 当前 task 的全部 ActMemory | 不再读模块：当前 task 的 act 在进程内随 task 输出上抛 | — |
+| `harness/episode/perceive/retrieve_task_memories.py`、`episode_done/leave_chapter.py` | 当前 episode 的 task 记忆全集 | 不再读模块：用本 episode 内各 task 的输出 | — |
+| `harness/run/perceive/read_plan_context.py::read_run_working_set` | 当前 run 的 episode 记忆全集 | 不再读模块：用本 run 内各 episode 的输出 | — |
+| `absorb_task.py`、`absorb_episode.py` | `read_child_memory` 补读子层记忆 | 不再读模块：直接用子层输出 | — |
+| `read_plan_context.py::read_run_background` | `read_prior_siblings`，campaign 内除本 run 外 | `agent_retrieve(task, instructions)`，返回后按 `scope` 过滤（campaign 内、非本 run） | M6 `agent_retrieve` |
+| `harness/episode/perceive/retrieve_episode_index.py` | `read_prior_siblings`，同 run 内除本 episode 外 | 同上，范围为本 run、排除本 episode | 同上 |
 | `harness/task/perceive/retrieve_task_background.py` | `read_prior_siblings`，本 episode 内除本 task 外 | 同上，范围为本 episode、排除本 task | 同上 |
-| `absorb_task.py`、`absorb_episode.py` | `read_child_memory` 补读子层记忆 | 读子单元笔记 → `parse_unit_note` | M6 `memory`（`view`） |
 | 知识检索 | `MemoryToolPort.recall` + 现有 Meilisearch | 不变 | — |
 
-- memlab 的检索 agent（`POST /agent/retrieve`）是一次请求一次返回：宿主发任务描述，memlab 自己的只读 agent 在内部展开（看 `index.md`、打开正文）后返回结果，中间不和宿主交互。入参只有 `{task, instructions?, commit}`（M6），没有 `scope`、`exclude`、`budget`、`purpose`。映射（D2，已确认）：
+- **检索 agent**（`POST /agent/retrieve`）一次请求一次返回：宿主发任务描述，memlab 自己的只读 agent 在内部展开后返回 `{commit, notes[{id, scope, title, description, text}], reason, usage, error}`，中间不和宿主交互。映射（D2）：
   - `task` = 现有 `build_situation` 输出（当前要做的事）。
   - `instructions` = 适配器按层生成的固定文字：读取目的（沿用现有 `purpose` 取值的含义）、允许的作用域前缀与要排除的作用域、最多选几篇（沿用 `loop.memory_expansion.<层>.max_expanded`）。
-  - 返回后适配器**机械过滤**（`files[].path` 形如 `/memories/units/<scope>/note.md`）：丢弃不在允许前缀下或落在排除作用域下的文件，并截到 `max_expanded` 篇；被过滤的路径记入 trace。模型是否遵守 instructions 不影响正确性。
-  - `max_rounds` 不再有对应项；检索 agent 的轮数与工具调用上限是 memlab 服务配置（`agent.max_turns`、`agent.max_tool_calls`）。
-- **确定性读取**（D7）：`memory` 的 `view` 返回的是官方格式——目录为两层内的路径与大小，文件为带行号的内容（每行 `行号\t内容`），超过 16,000 字符截断并提示 `view_range`。适配器 `read_note(port, path)` 去掉行号前缀还原原文，遇截断提示就用 `view_range [N, -1]` 续读，直到读完；`list_child_notes(port, scope)` 对子层目录（如 `…/episode/<e>/task`）做 `view`，取出 `*/note.md`。
-- **读取版本**：run 内读笔记一律不传 `commit`（即 `main`）。开启 dream（930 之后另议）时再定是否改为每个 run 开始 `pin`。
-- **渲染**：`agent_retrieve` 返回 markdown 原文（`files[].text`），适配器 `parse_unit_note` 成对象后，由提示词片段渲染；只有 `units/` 下的单元笔记能解析成 Memory 对象，`topics/`、`wiki/` 等 dream 产物以原文渲染（D5）；`memory_tree` 片段新增 v2，输入为"被选文档列表"（扁平，不再带 `round`），并在 `pokemon_agent/prompt/registry.json` 中把 `memory_tree` 切到 v2（v1 目录保留）。`memory_records` 片段输入仍是 Memory 对象，不需新版本〔928 以快照测试确认〕。
-- **选择日志**（D3）：检索 agent 不返回逐轮记录，只有一次调用的 `files`、`reason`、`usage`、`error`。每次 `agent_retrieve` 写一条 `READ_SELECTION`：`selection_round=1`、`catalog_count` 不填、`selected_ids=[files[].path]`（过滤后）、`selection_reason=reason`、`selection_source="memory_module"`，另附被过滤的路径、`usage` 与 `error`。`READ_EXPANSION`、`SELECT_EXPANSION_CALL` 不再产生。评测代码不读这些记录。
-- **过往 ActMemory**：默认不装入。
+  - 返回后适配器**按 `scope` 机械过滤**：`scope` 为空的笔记（dream 产生的主题、wiki）保留；有 `scope` 的丢弃不在允许前缀下或落在排除作用域下的，并截到 `max_expanded` 篇；被过滤的 `id` 记入 trace。`id` 不透明，适配器不解析。
+  - `max_rounds` 不再有对应项；检索 agent 的轮数与工具调用上限是 memlab 服务配置。
+- **读取版本**：不传 `commit`（即 `main`）。开启 dream（930 之后另议）时再定是否改为每个 run 开始 `pin`。
+- **渲染**（D5）：有 `scope` 的单元总结经 `parse_unit_note` 成对象后由提示词片段渲染；没有 `scope` 的笔记以原文渲染；`memory_tree` 片段新增 v2，输入为“被选笔记列表”（扁平，不带 `round`），并在 `pokemon_agent/prompt/registry.json` 中把 `memory_tree` 切到 v2（v1 目录保留）。`memory_records` 片段输入仍是 Memory 对象，不需新版本〔928 以快照测试确认〕。
+- **选择日志**（D3）：每次 `agent_retrieve` 写一条 `READ_SELECTION`：`selection_round=1`、`catalog_count` 不填、`selected_ids=[notes[].id]`（过滤后）、`selection_reason=reason`、`selection_source="memory_module"`，另附被过滤的 `id`、`usage` 与 `error`。`READ_EXPANSION`、`SELECT_EXPANSION_CALL` 不再产生。评测代码不读这些记录。
+- **过往 ActMemory**：不装入。
 
 ## P7 Agent 工具
 
@@ -119,9 +120,9 @@ index_depth: 2
 
 ## P9 装配、Port 与评测服务
 
-- **新增 `MemoryServicePort`**（`pokemon_agent/memory_adapter/port.py`），方法与 memlab 对外操作一一对应：`ingest`、`list_events`、`pin`、`memory(command, commit=None) -> {content, is_error}`、`agent_retrieve(task, instructions=None, commit="main") -> {commit, files, reason, usage, error}`（M2.3、M6）。`write_unit_note`、`read_note`、`list_child_notes` 是建在 Port 之上的适配器函数，不进 Port。实现：926 的 `FakeMemoryService`（`memory` 须按官方字符串格式返回）；930 的 memlab 进程内（`memlab.assemble`）与 REST（`memlab serve`，Bearer `MEMLAB_TOKEN`）两个。
+- **新增 `MemoryServicePort`**（`pokemon_agent/memory_adapter/port.py`），方法与 memlab 对外操作一一对应：`ingest`、`list_events`、`pin`、`units_note(scope, description, body, stamp=None) -> commit`、`agent_retrieve(task, instructions=None, commit="main") -> {commit, notes, reason, usage, error}`（M2.3、M4.3、M6）。实现：926 的 `FakeMemoryService`；930 的 memlab 进程内（`memlab.assemble`）与 REST（`memlab serve`，Bearer `MEMLAB_TOKEN`）两个。
 - **`MemoryToolPort` 保留**，承担静态知识召回（`recall`）与 Meilisearch 路径，以及旧评测 `evals/memory_store_recall/` 的使用；927、928 不改它的定义与现有使用方。其动态记忆方法（`memorize`、`index`、`expand`、`run_exists`）在 927、928 之后不再被 harness 调用，在 929 才从协议与实现中移除。
-- **三层 runtime 新增依赖字段 `memory_service: MemoryServicePort`**，与现有 `memory: MemoryToolPort` 并存；harness 的动态记忆读写全部改走 `memory_service`，知识召回仍走 `memory`。
+- **三层 runtime 新增依赖字段 `memory_service: MemoryServicePort`**，与现有 `memory: MemoryToolPort` 并存；harness 的动态记忆写入与背景检索改走 `memory_service`，本局内的子层记忆走进程内输出，知识召回仍走 `memory`。
 - 唯一装配点 `pokemon_agent/build.py` 构造 `memory_service`；927 内为 `FakeMemoryService`（配置项选择），930 换真实实现。配置项 `memory_server_url`、`memory_space` 在 930 前保持现有含义（指向旧 MCP server，供知识召回）。
 - **评测记忆隔离**〔待确认〕：`evals/common/shared_memory.py::eval_memory_space` 现为每个样本 `POST /eval/spaces` 建空间、结束 `DELETE`。memlab v3 一个实例只服务一个宿主、没有空间，建议改为**每个样本一个独立 memlab 实例**：
   - 评测进程内用 `memlab.assemble(ServiceConfig(data_root=<样本临时目录>, domain=..., search=SearchConfig(enabled=False)))` 建实例（不起 Meilisearch，知识召回仍走旧 MCP 空间），包装成 `MemoryServicePort`；样本结束 `close()` 并删目录。
@@ -134,7 +135,7 @@ index_depth: 2
 
 - 已核对：仓库记忆根 `memory/` 只有 `knowledge_memory/`；`evals/agent_goal_run/dataset/` 下全部 11 个数据集版本的样本 `initial_memory` 均为 null，**当前没有任何在用的记忆种子目录**。
 - 因此 926 只交付转换脚本 `scripts/convert_memory_seeds.py` 与基于合成旧格式种子的测试（夹具在测试内生成，写在 basetemp），**不在数据集目录下产出任何 `.memlab/` 目录**。
-- memlab v3 没有种子包接口。脚本功能改为：读入一个旧格式种子目录（`step_memory/`、`task_memory/`、`episode_memory/`、`run_memory/`），输出 `events.jsonl` 与每个单元一条 `{scope, description, stamp, body}` 的 `notes.jsonl` 到指定新目录，旧目录不动；生成对账表。装载 = 对一个新实例调用 `ingest` 与 `memory` 的 `create`（适配器提供 `load_seed(port, dir)`）。
+- memlab v3 没有种子包接口。脚本功能改为：读入一个旧格式种子目录（`step_memory/`、`task_memory/`、`episode_memory/`、`run_memory/`），输出 `events.jsonl` 与每个单元一条 `{scope, description, stamp, body}` 的 `notes.jsonl` 到指定新目录，旧目录不动；生成对账表。装载 = 对一个新实例调用 `ingest` 与 `units_note`（适配器提供 `load_seed(port, dir)`）。
 
 ## P11 移除清单（929）
 
@@ -151,9 +152,9 @@ index_depth: 2
 ## P12 检查点
 
 - **PC0 评测重设计**（另立任务）。
-- **926 PC1 适配器、Port、Fake 与种子转换脚本**：P2、P3、P4、P9 的 Port 与 Fake、P10。只新增文件。**注意**：926 执行方在 v3 下已有未提交产出（worktree `.claude/worktrees/memory-module-pc1-adapter-c1553a`：`memory_adapter/` 的 domain.yaml、events、fake、fake_rules、notes、port 与测试、转换脚本），须按 v5 返工：领域配置三项、描述行、去证据、Port 改为 `ingest` / `list_events` / `pin` / `memory` / `agent_retrieve`、单元笔记经 `memory` 写入、`view` 结果解析（D7）、种子输出格式。
+- **926 PC1 适配器、Port、Fake 与种子转换脚本**：P2、P3、P4、P9 的 Port 与 Fake、P10。只新增文件。**注意**：926 执行方在 v3 下已有未提交产出（worktree `.claude/worktrees/memory-module-pc1-adapter-c1553a`：`memory_adapter/` 的 domain.yaml、events、fake、fake_rules、notes、port 与测试、转换脚本），须按 v6 返工：领域配置三项、描述、去证据、Port 改为 `ingest` / `list_events` / `pin` / `units_note` / `agent_retrieve`、`parse_unit_note` 读检索结果文本、种子输出格式。
 - **927 PC2 写入路径与评测服务**：P5、P9 的装配与评测部分。
-- **928 PC3 读取路径**：P6、`memory_tree` v2 与 registry 切换、选择日志。
+- **928 PC3 读取路径**：P6（子层记忆改走进程内输出、背景改走 `agent_retrieve`）、`memory_tree` v2 与 registry 切换、选择日志。
 - **929 PC4 移除与封存**：P11。
 - **930 PC5 接真实 memlab**。
 
@@ -182,19 +183,19 @@ index_depth: 2
 - 每键一次同步 `ingest` 的延迟（930 测量）。
 - 每个评测样本建一个 memlab 实例（git init + SQLite）的耗时（930 测量）。
 - 检索 agent 的范围约束靠 instructions 引导加适配器事后过滤；模型若把名额用在被过滤的文档上，实际返回篇数会少于上限。
-- 往返解析依赖固定节格式；memlab 已不限制单元笔记的写入方（dream 的 `correct` 会改本批单元笔记正文），开启 dreaming 前须定解析失败时的兜底。
-- 确定性读取要逐篇 `view` 并去行号；单篇超过 16,000 字符时要多次续读（930 测量调用次数与延迟）。
+- 往返解析依赖固定节格式与 memlab 公布的笔记文本格式（描述行、戳块）；dream 的 `correct` 会改本批单元笔记正文，开启 dreaming 前须定解析失败时的兜底。
+- 本局内的子层记忆只在进程内：进程崩溃后本局记忆只能从 memlab 检索回来（作为背景），不再有确定性恢复。
 
 ## P14 待裁决项（v4 新增）
 
-memlab v3 删除了空间、`close_unit`、证据、检索的范围参数与逐轮记录，R7 又把笔记读写收为记忆工具形状的 `memory`、检索改为 `agent_retrieve`；以下是本版给出的对应做法，已于 2026-11-24 全部经用户确认：
+memlab v3 删除了空间、`close_unit`、证据、检索的范围参数与逐轮记录，R7 后宿主不接触笔记文件：写只经 `units_note`，读只经 `agent_retrieve`；以下是本版给出的对应做法，已于 2026-11-24 全部经用户确认：
 
 | # | 条款 | 冲突 | 建议 |
 |---|---|---|---|
 | D1 | P9 | 评测每样本一个空间 ↔ memlab 一个实例一个宿主、无空间 | 每样本一个进程内 memlab 实例（独立临时 `data_root`，关闭知识检索），结束即删 |
-| D2 | P6 | `select(scope, exclude, budget)` ↔ `agent_retrieve(task, instructions?, commit)` | 范围与篇数写进 instructions，适配器返回后按路径机械过滤并截断 |
+| D2 | P6 | `select(scope, exclude, budget)` ↔ `agent_retrieve(task, instructions?, commit)` | 范围与篇数写进 instructions，适配器返回后按 `scope` 机械过滤并截断 |
 | D3 | P6 | 逐轮选择日志 ↔ 单次 `reason` | 每次 `agent_retrieve` 一条 `READ_SELECTION`，不再有 `READ_EXPANSION` |
 | D4 | P4 | 描述行必填（≤100 字） | `index.headline` → 目标文本 → `summary` 首句 |
-| D5 | P6 | `agent_retrieve` 可能返回非单元笔记（dream 产物） | 单元笔记解析成对象，其他按原文渲染 |
-| D6 | P12 | 926 已有 v3 产出未提交 | 按 v5 返工后再验收 |
-| D7 | P6 | 笔记只能经 `memory` 读取，`view` 返回带行号、可能截断的官方格式 | 适配器 `read_note` 去行号、按 `view_range` 续读；`list_child_notes` 用目录 `view`〔待确认〕 |
+| D5 | P6 | `agent_retrieve` 可能返回非单元笔记（dream 产物） | 有 `scope` 的解析成对象，其他按原文渲染 |
+| D6 | P12 | 926 已有 v3 产出未提交 | 按 v6 返工后再验收 |
+| D7 | P6 | （v5 的“经 `memory` 确定性读取”） | 撤销：宿主不接触笔记文件，Pokemon 不再有确定性读取 |

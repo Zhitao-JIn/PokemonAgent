@@ -1,8 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v4（2026-11-24；按适配 spec v5 修订 926–928 的判据与 930 的前置；spec P14 的 D1–D6 已确认，D7 待确认）
-> 依据：`docs/memory_module_adapter/spec.md` v5（P 条款）、memlab `docs/spec.md` v3（R7 修订后，M 条款）。
+> 状态：v5（2026-11-24；按适配 spec v6 修订 926–928 的判据与 930 的前置；spec P14 的 D1–D6 已确认，D7 撤销）
+> 依据：`docs/memory_module_adapter/spec.md` v6（P 条款）、memlab `docs/spec.md` v3（R7 修订后，契约版本 3，M 条款）。
 > 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。
 
 ---
@@ -32,7 +32,7 @@
 - `pokemon_agent/memory_adapter/port.py`
 - `pokemon_agent/memory_adapter/fake.py`
 - `pokemon_agent/memory_adapter/seed.py`（`load_seed(port, dir)`）
-- `pokemon_agent/memory_adapter/reads.py`（`write_unit_note`、`read_note`、`list_child_notes`）
+- `pokemon_agent/memory_adapter/retrieve.py`（`agent_retrieve` 包装：生成 instructions、按 `scope` 过滤、截断）
 - `scripts/convert_memory_seeds.py`
 - `tests/memory_adapter/__init__.py`
 - `tests/memory_adapter/test_events.py`
@@ -44,9 +44,8 @@
 
 完成判据：
 - 往返测试覆盖三层对象，各至少 5 个样本，取自现有测试夹具与合成数据。
-- `FakeMemoryService` 的契约测试覆盖 M2.3、M6 的签名与核心行为：事件幂等与列举顺序；`memory` 六个命令按官方字符串格式返回、失败为 `is_error`、传非 main 的 commit 时只读、`view` 超过 16,000 字符截断；描述行必填与 100 字截断；`index.md` 不可写；`agent_retrieve` 的 `{task, instructions, commit}` 入参与 `{commit, files[{path, text}], reason, usage, error}` 返回。
-- `read_note` 去行号与续读、`list_child_notes` 有单独测试（含超过 16,000 字符的笔记）。
-- 适配器 `agent_retrieve` 包装的机械过滤（允许前缀、排除作用域、篇数上限）有单独测试。
+- `FakeMemoryService` 的契约测试覆盖 M2.3、M4.3、M6 的签名与核心行为：事件幂等与列举顺序；`units_note` 按作用域整篇替换、描述必填与 100 字截断、戳块值单行；`agent_retrieve` 的 `{task, instructions, commit}` 入参与 `{commit, notes[{id, scope, title, description, text}], reason, usage, error}` 返回（Fake 按脚本选笔记，不调用模型）。
+- 适配器 `agent_retrieve` 包装的机械过滤（按 `scope`：允许前缀、排除作用域、无 `scope` 的保留、篇数上限）有单独测试；`parse_unit_note` 能解析检索结果的 `text`（跳过描述行与戳块）。
 - 转换脚本对合成种子的对账一致，产物能经 `load_seed` 装入一个新的 `FakeMemoryService`。
 - 记录 ActMemory `text` 体量分布（最大、p95、中位数）。
 - 核实"是否有路径读取过往 ActMemory 帧图"，结论与证据写进汇报。
@@ -78,6 +77,7 @@
   - `pokemon_agent/harness/task/perceive/retrieve_act_memories.py`、`retrieve_task_background.py`
   - `pokemon_agent/harness/episode/perceive/retrieve_task_memories.py`、`retrieve_episode_index.py`、`absorb_task.py`
   - `pokemon_agent/harness/run/perceive/read_plan_context.py`、`absorb_episode.py`
+  - 子层输出上抛所需的 task / episode 输出类型与传递点（派工前核实精确路径后补入）
   - `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/assemble.py`、`meta.json`、`prompt.md`（新增；v1 不动）
   - `pokemon_agent/prompt/registry.json`（`memory_tree` 切到 v2）
   - `pokemon_agent/direct/trace/content.py`、`parse.py`、`render.py`（仅当 `selection_source` 新取值需要时）
@@ -88,7 +88,7 @@
   - `tests/prompt/test_d9_render_goldens.py`、`golden_cases.py`、`test_golden_baseline.py` 及其快照文件
   - `tests/prompt/test_registry.py`、`tests/prompt/test_registry_switch.py`（仅当 registry 改动需要时）
   - `tests/direct/trace/test_trace_render.py`
-- 完成判据：FakeLLM 端到端通过；每次 `agent_retrieve` 在 trace 中有一条 `READ_SELECTION`（来源 `memory_module`，带过滤掉的路径、`usage`、`error`），不再产生 `READ_EXPANSION`；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零（替身断言）；`memory_records` 是否需要新版本的结论写进汇报；用户本机全量测试数字。
+- 完成判据：FakeLLM 端到端通过；每次 `agent_retrieve` 在 trace 中有一条 `READ_SELECTION`（来源 `memory_module`，带过滤掉的 `id`、`usage`、`error`）；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`absorb_*` 不再调用模块，改用子层输出，不再产生 `READ_EXPANSION`；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零（替身断言）；`memory_records` 是否需要新版本的结论写进汇报；用户本机全量测试数字。
 
 ### 929 PC4 移除与封存
 
@@ -96,11 +96,11 @@
 
 ### 930 PC5 接真实 memlab
 
-派工前另报完整清单。前置：memlab 返工（intent v4 / spec v3，R7 提交 `660a4fe`）已完成，真实 Haiku 冒烟（检索 agent + `correct`）已通过。内容：进程内实现（`memlab.assemble`）与 REST 实现（`memlab serve`）两个 `MemoryServicePort`，跑 926 的同一套契约测试；测量每键 `ingest` 延迟与每样本建实例耗时。
+派工前另报完整清单。前置：memlab 返工（intent v4 / spec v3，R7 提交 `25053f0`，契约版本 3）已完成，真实 Haiku 冒烟（检索 agent + `correct`）已通过。内容：进程内实现（`memlab.assemble`）与 REST 实现（`memlab serve`）两个 `MemoryServicePort`，跑 926 的同一套契约测试；测量每键 `ingest` 延迟与每样本建实例耗时。
 
 ## 四、执行顺序与派工
 
-- 926 已在 v3 下开工（未提交产出在 `.claude/worktrees/memory-module-pc1-adapter-c1553a`），须按 spec v5 返工后再验收。
+- 926 已在 v3 下开工（未提交产出在 `.claude/worktrees/memory-module-pc1-adapter-c1553a`），须按 spec v6 返工后再验收。
 - 926–928 派给一个全新 Claude Code 会话，每个检查点做完停下汇报，由设计侧验收、在分支上提交后放行下一个（927、928 须待主 session 对其派发令生效）。
 - 929、930 另行派工。
 
