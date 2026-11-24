@@ -1,123 +1,130 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v5（2026-11-24；按适配 spec v6 修订 926–928 的判据与 930 的前置；spec P14 的 D1–D6 已确认，D7 撤销）
-> 依据：`docs/memory_module_adapter/spec.md` v6（P 条款）、memlab `docs/spec.md` v3（R7 修订后，契约版本 3，M 条款）。
-> 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。
+> 状态：v6（2026-11-24；按 spec v7：接入层归位到现有 tool 层、只经 MCP、评测每样本一个服务进程、三层背景读取同构、删除 run 存在性检查）
+> 依据：`docs/memory_module_adapter/spec.md` v7（P 条款）、memlab `API.md`（契约版本 3）。
+> 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。本线不走统筹，由设计侧直接派工、验收、提交。
 
 ---
 
-## 一、与模块并行的方式
+## 一、方式
 
-- **不等模块**：926–928 针对仓库内契约等价的 `FakeMemoryService` 开发与测试；930 换成 memlab 实现，跑同一套测试。
-- **分支长期不合入主线**：合入须待评测重设计（PC0，另立任务）完成并经用户确认，另议。
-- **验收基线**：每个检查点的基线是分支上一个已验收提交，不是 main；验收消息写明父提交。
-- **定期并入 main**：用 merge（不 rebase），并入前后各跑一次全量。
+- 926–928 针对测试替身 `FakeMemlabMcpTool` 开发与测试；930 起真实 memlab MCP 服务跑同一套契约测试与端到端。
+- 分支长期不合入主线；合入须待评测重设计（PC0，另立任务）完成并经用户确认。
+- 每个检查点的验收基线是分支上一个已验收提交；定期以 merge 并入 main，前后各跑一次全量。
 
 ## 二、工作位置
 
-- worktree：`D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.worktrees\memory-module-adapter`，分支 `feat/memory-module-adapter`。
-- 基线：设计文档提交主线后的最新 main（提交号派工时写入）。
-- venv：主仓库项目根 venv；导入路径须指向 worktree。临时产物放 worktree 根下 `.pytest_tmp_memadapter/`。
+- worktree：`D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.claude\worktrees\memory-module-pc1-adapter-c1553a`，分支 `claude/memory-module-pc1-adapter-c1553a`，基线 `3e226f5`。926–928 都在这里做，由设计侧在该分支上提交。
+- `.worktrees/memory-module-adapter`（`feat/memory-module-adapter`，45348f0）弃用，不在其中工作。
+- venv：主仓库 `.venv`，导入路径须指向上述 worktree。临时产物放 worktree 根下 `.pytest_tmp_memadapter/`。
+- 926 在 v3 下留在 worktree 里的 `pokemon_agent/memory_adapter/`、`tests/memory_adapter/` 等未提交文件：执行方不删除、不再修改；设计侧提交时不纳入，由用户事后清理。
 
 ## 三、检查点
 
-### 926 PC1 适配器、Port、Fake 与种子转换脚本（P2、P3、P4、P9 的 Port 与 Fake、P10）
+### 926 PC1 接入层（spec P2、P3、P4、P9、P10）
 
-只新增文件，不改现有文件：
-- `pokemon_agent/memory_adapter/__init__.py`
-- `pokemon_agent/memory_adapter/domain.yaml`
-- `pokemon_agent/memory_adapter/events.py`
-- `pokemon_agent/memory_adapter/notes.py`
-- `pokemon_agent/memory_adapter/note_escape.py`
-- `pokemon_agent/memory_adapter/port.py`
-- `pokemon_agent/memory_adapter/fake.py`
-- `pokemon_agent/memory_adapter/fake_rules.py`
-- `pokemon_agent/memory_adapter/seed.py`（`load_seed(port, dir)`）
-- `pokemon_agent/memory_adapter/retrieve.py`（`agent_retrieve` 包装：生成 instructions、按 `scope` 过滤、截断）
+修改（只改导出）：
+- `pokemon_agent/direct/interface/ports.py`（新增 `MemlabToolPort`）
+- `pokemon_agent/direct/interface/__init__.py`
+- `pokemon_agent/schemas/harness/communication/__init__.py`
+- `pokemon_agent/mcpclient/__init__.py`
+
+新增：
+- `pokemon_agent/schemas/harness/communication/FromHarnessToMemlabToolIngestReq.py`、`FromHarnessToMemlabToolIngestResp.py`
+- `pokemon_agent/schemas/harness/communication/FromHarnessToMemlabToolUnitsNoteReq.py`、`FromHarnessToMemlabToolUnitsNoteResp.py`
+- `pokemon_agent/schemas/harness/communication/FromHarnessToMemlabToolRetrieveReq.py`、`FromHarnessToMemlabToolRetrieveResp.py`
+- `pokemon_agent/mcpclient/memlab_tool.py`（`MemlabMcpTool`，裸 MCP 调用）
+- `pokemon_agent/mcpclient/memlab_local.py`（`MemlabTool`，端口实现与信封转换）
+- `pokemon_agent/mcpclient/memlab_events.py`（`act_to_event`、`event_to_act`）
+- `pokemon_agent/mcpclient/memlab_notes.py`（`render_unit_note`、`parse_unit_note`、戳块常量、笔记文本格式）
+- `memlab_service.yaml`（仓库根，memlab 服务配置模板）
 - `scripts/convert_memory_seeds.py`
-- `tests/memory_adapter/__init__.py`
-- `tests/memory_adapter/test_events.py`
-- `tests/memory_adapter/test_notes_roundtrip.py`
-- `tests/memory_adapter/test_fake_contract.py`
-- `tests/memory_adapter/test_retrieve_filter.py`
-- `tests/memory_adapter/test_convert_seeds.py`
-
-数据集种子目录：全部 11 个数据集版本的 `initial_memory` 均为 null，**不产出任何 `.memlab/` 目录，数量为 0**；转换脚本只用测试内生成的合成旧格式种子验证。
+- `tests/_harness_fixtures/memlab.py`（`FakeMemlabMcpTool`）
+- `tests/mcpclient/memlab_tool/__init__.py`
+- `tests/mcpclient/memlab_tool/test_events.py`
+- `tests/mcpclient/memlab_tool/test_notes_roundtrip.py`
+- `tests/mcpclient/memlab_tool/test_fake_contract.py`
+- `tests/mcpclient/memlab_tool/test_facade.py`
+- `tests/scripts/test_convert_memory_seeds.py`
 
 完成判据：
-- 往返测试覆盖三层对象，各至少 5 个样本，取自现有测试夹具与合成数据。
-- `FakeMemoryService` 的契约测试覆盖 M2.3、M4.3、M6 的签名与核心行为：事件幂等与列举顺序；`units_note` 按作用域整篇替换、描述必填与 100 字截断、戳块值单行；`agent_retrieve` 的 `{task, instructions, commit}` 入参与 `{commit, notes[{id, scope, title, description, text}], reason, usage, error}` 返回（Fake 按脚本选笔记，不调用模型）。
-- 适配器 `agent_retrieve` 包装的机械过滤（按 `scope`：允许前缀、排除作用域、无 `scope` 的保留、篇数上限）有单独测试；`parse_unit_note` 能解析检索结果的 `text`（跳过描述行与戳块）。
-- 转换脚本对合成种子的对账一致，产物能经 `load_seed` 装入一个新的 `FakeMemoryService`。
-- 记录 ActMemory `text` 体量分布（最大、p95、中位数）。
-- 核实"是否有路径读取过往 ActMemory 帧图"，结论与证据写进汇报。
+- 往返测试覆盖三层对象，各至少 5 个样本（现有测试夹具与合成数据），经 memlab 笔记文本格式往返。
+- 替身契约测试覆盖 spec P10 列出的全部行为。
+- 门面测试：`MemlabTool` 包替身，三个端口方法的信封进出正确；`retrieve` 对单元总结填出 Memory 对象，对无 `scope` 笔记 `memory=None`，解析失败写进 `error`。
+- 转换脚本对合成种子对账一致，并能装入一个新的替身。
+- ActMemory `text` 体量分布（最大、p95、中位数）；"是否有路径读取过往 ActMemory 帧图"的结论与证据。
+- `import pokemon_agent.direct.interface` 后 `sys.modules` 里没有 `mcpclient.memlab_*`（抽象与实现分出口）。
+- 全量测试失败名单与基线相比差集为空。
 
-### 927 PC2 写入路径与评测服务（P5、P9）
+### 927 PC2 写入路径与评测服务（spec P5、P9 的 runtime 与装配、P11）
 
-- 生产代码：
-  - `pokemon_agent/build.py`
-  - `pokemon_agent/harness/task/task_runtime.py`、`pokemon_agent/harness/episode/episode_runtime.py`、`pokemon_agent/harness/run/runtime.py`（新增 `memory_service` 字段，`memory` 保留）
-  - `pokemon_agent/harness/task/perceive/store_step_episode_memory.py`
-  - `pokemon_agent/harness/task/task_done/summarize_task.py`、`mechanical.py`、`fallback.py`
-  - `pokemon_agent/harness/episode/episode_done/summarize_episode.py`、`fallback.py`、`leave_chapter.py`、`close_episode.py`
-  - `pokemon_agent/harness/run/store_run_memory/__init__.py`
-  - `pokemon_agent/harness/run/summarize_run/__init__.py`、`fallback.py`
-  - `evals/common/shared_memory.py`、`evals/common/eval_services.py`、`evals/agent_goal_run/solver/run_process.py`
-- 测试：
-  - `tests/_harness_fixtures/brain.py`、`tests/_harness_fixtures/node_io.py`、`tests/_harness_fixtures/memory.py`
-  - `tests/harness/task/test_store_step_memory_dialog.py`、`test_task_summary_fallback.py`、`test_task_entry_error_summary.py`
-  - `tests/harness/episode/test_episode_memory_chapter.py`、`test_episode_error_summary.py`、`test_frozen_episode_plan.py`
-  - `tests/harness/run/test_run_memory_write.py`
-  - `tests/evals/test_eval_services.py`、`test_eval_service_wiring.py`、`test_shared_memory_integration.py`
-- 不改：`pokemon_agent/direct/interface/ports.py`、`pokemon_agent/direct/interface/__init__.py`、`pokemon_agent/mcpclient/`、`evals/memory_store_recall/`、`pokemon_agent/mcp_servers/`。
-- 完成判据：FakeLLM 一局端到端后，Fake 中事件数等于按键数、单元笔记数等于 task + episode + run 数、戳块与对象字段一致、每篇笔记有描述行；评测单样本为 `memory_service` 新建一个实例（927 内为新 Fake）、跑完、导出（复制数据目录）、关闭并删除；用户本机全量测试数字。
+生产代码：
+- `pokemon_agent/build.py`
+- `pokemon_agent/settings/schema/deployment.py`、`config.json`（新增 `services.memlab_server_url`、`services.memlab_token_env`；`config_snapshots/` 是否需同步，派工前核实）
+- `pokemon_agent/harness/task/task_runtime.py`、`episode/episode_runtime.py`、`run/runtime.py`（新增 `memlab` 字段）
+- `pokemon_agent/harness/task/perceive/store_step_episode_memory.py`
+- `pokemon_agent/harness/task/task_done/summarize_task.py`、`mechanical.py`、`fallback.py`
+- `pokemon_agent/harness/episode/episode_done/summarize_episode.py`、`fallback.py`、`leave_chapter.py`
+- `pokemon_agent/harness/run/store_run_memory/__init__.py`
+- `pokemon_agent/harness/run/run_entry.py`（删除 run 存在性检查）
+- `evals/common/memlab_instance.py`（新增）
+- `evals/common/shared_memory.py`、`evals/common/eval_services.py`、`evals/agent_goal_run/solver/run_process.py`
 
-### 928 PC3 读取路径（P6）
+测试：
+- `tests/_harness_fixtures/brain.py`、`node_io.py`、`memory.py`
+- `tests/harness/task/test_store_step_memory_dialog.py`、`test_task_summary_fallback.py`、`test_task_entry_error_summary.py`
+- `tests/harness/episode/test_episode_memory_chapter.py`、`test_episode_error_summary.py`、`test_frozen_episode_plan.py`
+- `tests/harness/run/test_run_memory_write.py`
+- `tests/harness/run/test_run_id_guard.py`（检查已删除：授权一次 `git rm`）
+- `tests/evals/test_eval_services.py`、`test_eval_service_wiring.py`、`test_shared_memory_integration.py`
+- `tests/evals/test_memlab_instance.py`（新增；用替身可执行文件验证起停、探活、删目录）
 
-- 生产代码：
-  - `pokemon_agent/harness/memory_reads.py`
-  - `pokemon_agent/harness/task/perceive/retrieve_act_memories.py`、`retrieve_task_background.py`
-  - `pokemon_agent/harness/episode/perceive/retrieve_task_memories.py`、`retrieve_episode_index.py`、`absorb_task.py`
-  - `pokemon_agent/harness/run/perceive/read_plan_context.py`、`absorb_episode.py`
-  - 子层输出上抛所需的 task / episode 输出类型与传递点（派工前核实精确路径后补入）
-  - `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/assemble.py`、`meta.json`、`prompt.md`（新增；v1 不动）
-  - `pokemon_agent/prompt/registry.json`（`memory_tree` 切到 v2）
-  - `pokemon_agent/direct/trace/content.py`、`parse.py`、`render.py`（仅当 `selection_source` 新取值需要时）
-- 测试：
-  - `tests/harness/memory_reads/` 下全部测试文件
-  - `tests/harness/layered_context/` 下全部测试文件
-  - `tests/harness/episode/test_episode_index.py`、`tests/harness/run/test_run_scope_context.py`
-  - `tests/prompt/test_d9_render_goldens.py`、`golden_cases.py`、`test_golden_baseline.py` 及其快照文件
-  - `tests/prompt/test_registry.py`、`tests/prompt/test_registry_switch.py`（仅当 registry 改动需要时）
-  - `tests/direct/trace/test_trace_render.py`
-- 完成判据：FakeLLM 端到端通过；每次 `agent_retrieve` 在 trace 中有一条 `READ_SELECTION`（来源 `memory_module`，带过滤掉的 `id`、`usage`、`error`）；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`absorb_*` 不再调用模块，改用子层输出，不再产生 `READ_EXPANSION`；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零（替身断言）；`memory_records` 是否需要新版本的结论写进汇报；用户本机全量测试数字。
+不改：`MemoryToolPort` 的定义、`mcpclient/memory_*`、`evals/memory_store_recall/`、`mcp_servers/`、知识召回路径。
+
+完成判据：FakeLLM 一局端到端后，替身中事件数等于按键数、单元总结数等于 task + episode + run 数、戳块与对象字段一致、每篇有描述；评测单样本经 `memlab_instance` 起停（替身可执行文件）、导出、删目录；全量测试差集为空。
+
+### 928 PC3 读取路径（spec P6）
+
+生产代码：
+- `pokemon_agent/harness/memory_reads.py`（新增 `retrieve_background` 与层范围表）
+- `pokemon_agent/harness/run/perceive/retrieve_run_background.py`（新增）、`read_plan_context.py`、`absorb_episode.py`、`__init__.py`
+- `pokemon_agent/harness/episode/perceive/retrieve_episode_background.py`（由 `retrieve_episode_index.py` 改名：授权一次 `git mv`）、`retrieve_task_memories.py`、`absorb_task.py`、`__init__.py`
+- `pokemon_agent/harness/episode/episode_done/leave_chapter.py`
+- `pokemon_agent/harness/task/perceive/retrieve_act_memories.py`、`retrieve_task_background.py`
+- 子层输出上抛涉及的 task / episode 输出类型与传递点（派工前核实精确路径后补入）
+- `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/assemble.py`、`meta.json`、`prompt.md`（新增；v1 不动）
+- `pokemon_agent/prompt/registry.json`
+- `pokemon_agent/direct/trace/content.py`、`parse.py`、`render.py`（仅当新字段需要时）
+
+测试：
+- `tests/harness/memory_reads/` 下全部
+- `tests/harness/layered_context/` 下全部
+- `tests/harness/episode/test_episode_index.py`、`tests/harness/run/test_run_scope_context.py`
+- 其他引用 `retrieve_episode_index` 的测试（派工前 grep 补入）
+- `tests/prompt/test_d9_render_goldens.py`、`golden_cases.py`、`test_golden_baseline.py` 及快照；`test_registry.py`、`test_registry_switch.py`（仅当需要时）
+- `tests/direct/trace/test_trace_render.py`
+
+完成判据：三层背景读取文件与函数同构，只差层范围表（以 AST 或结构测试核对）；每次检索一条 `READ_SELECTION`（来源 `memory_module`，带被过滤 id、usage、error）；不再产生 `READ_EXPANSION`；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`leave_chapter`、`absorb_*` 不再调用任何记忆端口；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零；`memory_records` 是否需要新版本的结论；全量测试差集为空。
 
 ### 929 PC4 移除与封存
 
-派工前按 spec P11 逐项核实后另报完整清单。前置：930 通过且用户确认合入方向。
+派工前按 spec P12 逐项核实后列出完整清单。前置：930 通过且用户确认合入方向。
 
-### 930 PC5 接真实 memlab
+### 930 PC5 实测
 
-派工前另报完整清单。前置：memlab 返工（intent v4 / spec v3，R7 提交 `25053f0`，契约版本 3）已完成，真实 Haiku 冒烟（检索 agent + `correct`）已通过。内容：进程内实现（`memlab.assemble`）与 REST 实现（`memlab serve`）两个 `MemoryServicePort`，跑 926 的同一套契约测试；测量每键 `ingest` 延迟与每样本建实例耗时。
+前置：memlab 当前版本可用。起真实 memlab MCP 服务，跑 926 的契约测试与一局端到端；测每键 `ingest` 延迟、每样本起服务耗时、检索耗时与花费。派工前另列清单与花费上限。
 
-## 四、执行顺序与派工
+## 四、派工顺序
 
-- 926 已在 v3 下开工（未提交产出在 `.claude/worktrees/memory-module-pc1-adapter-c1553a`），须按 spec v6 返工后再验收。
-- 926–928 派给一个全新 Claude Code 会话，每个检查点做完停下汇报，由设计侧验收、在分支上提交后放行下一个（927、928 须待主 session 对其派发令生效）。
-- 929、930 另行派工。
+926 返工在原执行方会话续做；927、928 由同一会话接着做。每个检查点做完停下汇报，设计侧验收、在分支上提交后放行下一个。
 
 ## 五、验收
 
-- JUnit XML 的 `<testsuite>` 属性为唯一数字来源；926 为纯新增，可用沙箱口径；927、928 含生产代码改动，用用户本机全量。
-- 每个检查点给出改动文件清单、`git status --porcelain` 摘要、changelog 条目文本（四段式，带编号）、父提交。
+- JUnit XML 的 `<testsuite>` 属性为唯一数字来源；各检查点都附用户本机全量数字。
+- 每个检查点给出改动文件清单、`git status --porcelain` 摘要、changelog 条目文本（四段式，带编号）。
 
 ## 六、停止条件
 
-- 立即停：超出允许清单；需要删除文件；需要修改 memlab 仓库；需要调用付费模型；需要执行被禁止的 Git 命令；与并行任务文件冲突。
-- 记录后继续：已知超时与已知不稳定用例；spec 待核实项与代码不符（按代码事实处理，汇报中列为偏差）。
-
-## 七、风险
-
-- `FakeMemoryService` 与 memlab 行为不一致：以 M 条款写 Fake 的契约测试，930 用同一套测试检验真实实现。
-- 读取切换后旧评测分数不可比：不设对等门槛，以新评测为准。
+- 立即停：超出允许清单；需要删除文件（派工中单独授权的 `git rm` / `git mv` 除外）；需要修改 memlab 仓库；需要调用付费模型；需要执行未授权的 Git 命令。
+- 记录后继续：已知超时与不稳定用例；spec 待核实项与代码不符（按代码事实处理，汇报列为偏差）。
