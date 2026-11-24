@@ -1,7 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v6（2026-11-24；按 spec v7：接入层归位到现有 tool 层、只经 MCP、评测每样本一个服务进程、三层背景读取同构、删除 run 存在性检查）
+> 状态：v7（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单）
+> v6 说明：（2026-11-24；按 spec v7：接入层归位到现有 tool 层、只经 MCP、评测每样本一个服务进程、三层背景读取同构、删除 run 存在性检查）
 > 依据：`docs/memory_module_adapter/spec.md` v7（P 条款）、memlab `API.md`（契约版本 3）。
 > 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。本线不走统筹，由设计侧直接派工、验收、提交。
 
@@ -80,6 +81,7 @@
 - `tests/evals/test_memlab_instance.py`（新增；用替身可执行文件验证起停、探活、删目录）
 
 不改：`MemoryToolPort` 的定义、`mcpclient/memory_*`、`evals/memory_store_recall/`、`mcp_servers/`、知识召回路径。
+注意：`task_done/fallback.py`、`episode_done/fallback.py` 在 927 只改写入（提交改走 `memlab.units_note`）；其中从存储读取的部分（`read_task_acts` 等）保持原样，留给 928。
 
 完成判据：FakeLLM 一局端到端后，替身中事件数等于按键数、单元总结数等于 task + episode + run 数、戳块与对象字段一致、每篇有描述；评测单样本经 `memlab_instance` 起停（替身可执行文件）、导出、删目录；全量测试差集为空。
 
@@ -91,6 +93,7 @@
 - `pokemon_agent/harness/episode/perceive/retrieve_episode_background.py`（由 `retrieve_episode_index.py` 改名：授权一次 `git mv`）、`retrieve_task_memories.py`、`absorb_task.py`、`__init__.py`
 - `pokemon_agent/harness/episode/episode_done/leave_chapter.py`
 - `pokemon_agent/harness/task/perceive/retrieve_act_memories.py`、`retrieve_task_background.py`
+- 兜底路径（spec D12）：`pokemon_agent/harness/task/task_entry.py`、`task/task_done/fallback.py`、`episode/episode_done/fallback.py`、`run/summarize_run/fallback.py`
 - 子层输出上抛涉及的 task / episode 输出类型与传递点（派工前核实精确路径后补入）
 - `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/assemble.py`、`meta.json`、`prompt.md`（新增；v1 不动）
 - `pokemon_agent/prompt/registry.json`
@@ -100,11 +103,12 @@
 - `tests/harness/memory_reads/` 下全部
 - `tests/harness/layered_context/` 下全部
 - `tests/harness/episode/test_episode_index.py`、`tests/harness/run/test_run_scope_context.py`
+- 兜底路径相关：`tests/harness/task/test_task_summary_fallback.py`、`test_task_entry_error_summary.py`，`tests/harness/episode/test_episode_scope_requests.py`、`test_episode_error_summary.py`，`tests/harness/run/test_run_memory_write.py`
 - 其他引用 `retrieve_episode_index` 的测试（派工前 grep 补入）
 - `tests/prompt/test_d9_render_goldens.py`、`golden_cases.py`、`test_golden_baseline.py` 及快照；`test_registry.py`、`test_registry_switch.py`（仅当需要时）
 - `tests/direct/trace/test_trace_render.py`
 
-完成判据：三层背景读取文件与函数同构，只差层范围表（以 AST 或结构测试核对）；每次检索一条 `READ_SELECTION`（来源 `memory_module`，带被过滤 id、usage、error）；不再产生 `READ_EXPANSION`；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`leave_chapter`、`absorb_*` 不再调用任何记忆端口；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零；`memory_records` 是否需要新版本的结论；全量测试差集为空。
+完成判据：三层背景读取文件与函数同构，只差层范围表（以 AST 或结构测试核对）；每次检索一条 `READ_SELECTION`（来源 `memory_module`，带被过滤 id、usage、error）；不再产生 `READ_EXPANSION`；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`leave_chapter`、`absorb_*` 以及三层兜底路径（`task_entry.py` 异常结算、三个 `fallback.py`）不再调用任何记忆端口；`AgentError` 异常结算时带出的 act 与异常前最后一次快照的工作集一致（测试断言）；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零；`memory_records` 是否需要新版本的结论；全量测试差集为空。
 
 ### 929 PC4 移除与封存
 
