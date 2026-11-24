@@ -1,7 +1,7 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v7（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单）
+> 状态：v7（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单；同日改为新执行方会话、新 worktree）
 > v6 说明：（2026-11-24；按 spec v7：接入层归位到现有 tool 层、只经 MCP、评测每样本一个服务进程、三层背景读取同构、删除 run 存在性检查）
 > 依据：`docs/memory_module_adapter/spec.md` v7（P 条款）、memlab `API.md`（契约版本 3）。
 > 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。本线不走统筹，由设计侧直接派工、验收、提交。
@@ -16,10 +16,9 @@
 
 ## 二、工作位置
 
-- worktree：`D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.claude\worktrees\memory-module-pc1-adapter-c1553a`，分支 `claude/memory-module-pc1-adapter-c1553a`，基线 `3e226f5`。926–928 都在这里做，由设计侧在该分支上提交。
-- `.worktrees/memory-module-adapter`（`feat/memory-module-adapter`，45348f0）弃用，不在其中工作。
+- worktree：`D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.worktrees\memlab-adapter`，分支 `feat/memlab-adapter`，基线 `8306dc4`（含本 plan 与 spec v8）。926–928 由一个新的执行方会话在这里做，设计侧在该分支上提交。
+- 弃用：`.worktrees/memory-module-adapter`（`feat/memory-module-adapter`，45348f0）与 `.claude/worktrees/memory-module-pc1-adapter-c1553a`（v3 下的未提交产出）。后者的文件可只读参考、搬用其中逻辑，不在其中工作；两者由用户事后清理。
 - venv：主仓库 `.venv`，导入路径须指向上述 worktree。临时产物放 worktree 根下 `.pytest_tmp_memadapter/`。
-- 926 在 v3 下留在 worktree 里的 `pokemon_agent/memory_adapter/`、`tests/memory_adapter/` 等未提交文件：执行方不删除、不再修改；设计侧提交时不纳入，由用户事后清理。
 
 ## 三、检查点
 
@@ -120,7 +119,7 @@
 
 ## 四、派工顺序
 
-926 返工在原执行方会话续做；927、928 由同一会话接着做。每个检查点做完停下汇报，设计侧验收、在分支上提交后放行下一个。
+926 派给一个新的执行方会话（首次派工附执行方规则全文）；927、928 由同一会话接着做。每个检查点做完停下汇报，设计侧验收、在分支上提交后放行下一个。
 
 ## 五、验收
 
