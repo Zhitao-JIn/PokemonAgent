@@ -74,6 +74,12 @@ from pokemon_agent.schemas.harness import (
     TraceEvent,
 )
 from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolIngestReq,
+    FromHarnessToMemlabToolIngestResp,
+    FromHarnessToMemlabToolRetrieveReq,
+    FromHarnessToMemlabToolRetrieveResp,
+    FromHarnessToMemlabToolUnitsNoteReq,
+    FromHarnessToMemlabToolUnitsNoteResp,
     TraceAppendReq,
 )
 
@@ -371,4 +377,27 @@ class SelectExpansionPort(Protocol):
         self, req: FromHarnessToBrainToolSelectExpansionReq
     ) -> FromHarnessToBrainToolSelectExpansionResp:
         """Return unique catalog ids not yet expanded; performs no model call or trace write."""
+        ...
+
+
+@runtime_checkable
+class MemlabToolPort(Protocol):
+    """Harness 的动态记忆接入端口。"""
+
+    def ingest(
+        self, req: FromHarnessToMemlabToolIngestReq
+    ) -> FromHarnessToMemlabToolIngestResp:
+        """调用方按局内步号非递减提交；返回逐条拒收及计数，传输失败抛错。"""
+        ...
+
+    def units_note(
+        self, req: FromHarnessToMemlabToolUnitsNoteReq
+    ) -> FromHarnessToMemlabToolUnitsNoteResp:
+        """调用方提交带目标的单元总结；返回替换后的版本，非法总结或传输失败抛错。"""
+        ...
+
+    def retrieve(
+        self, req: FromHarnessToMemlabToolRetrieveReq
+    ) -> FromHarnessToMemlabToolRetrieveResp:
+        """调用方给出检索任务；返回笔记及局部错误，传输失败抛错。"""
         ...
