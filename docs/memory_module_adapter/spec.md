@@ -103,7 +103,7 @@ Pokemon 不再有确定性读取：本局内的子层记忆由子层输出在进
   - `instructions` = 适配器按层生成的固定文字：读取目的（沿用现有 `purpose` 取值的含义）、允许的作用域前缀与要排除的作用域、最多选几篇（沿用 `loop.memory_expansion.<层>.max_expanded`）。
   - 返回后适配器**按 `scope` 机械过滤**：`scope` 为空的笔记（dream 产生的主题、wiki）保留；有 `scope` 的丢弃不在允许前缀下或落在排除作用域下的，并截到 `max_expanded` 篇；被过滤的 `id` 记入 trace。`id` 不透明，适配器不解析。
   - `max_rounds` 不再有对应项；检索 agent 的轮数与工具调用上限是 memlab 服务配置。
-- **读取版本**：不传 `commit`（即 `main`）。开启 dream（930 之后另议）时再定是否改为每个 run 开始 `pin`。
+- **调用时点与语义**：只在单元开始的三个背景读取点各调一次，不在每一键调用；不传 `commit`（即 `main`），开启 dream（930 之后另议）时再定是否改为每个 run 开始 `pin`。结果非确定；`notes` 为空且 `error` 为空表示没有相关记忆，按无背景继续；`error` 非空时写入 trace，有返回的笔记照常使用；请求报错（413 / 429 / 502 或模块不可达）时按无背景继续并在 trace 记“记忆缺口”，不中断游戏。
 - **渲染**（D5）：有 `scope` 的单元总结经 `parse_unit_note` 成对象后由提示词片段渲染；没有 `scope` 的笔记以原文渲染；`memory_tree` 片段新增 v2，输入为“被选笔记列表”（扁平，不带 `round`），并在 `pokemon_agent/prompt/registry.json` 中把 `memory_tree` 切到 v2（v1 目录保留）。`memory_records` 片段输入仍是 Memory 对象，不需新版本〔928 以快照测试确认〕。
 - **选择日志**（D3）：每次 `agent_retrieve` 写一条 `READ_SELECTION`：`selection_round=1`、`catalog_count` 不填、`selected_ids=[notes[].id]`（过滤后）、`selection_reason=reason`、`selection_source="memory_module"`，另附被过滤的 `id`、`usage` 与 `error`。`READ_EXPANSION`、`SELECT_EXPANSION_CALL` 不再产生。评测代码不读这些记录。
 - **过往 ActMemory**：不装入。
@@ -116,7 +116,7 @@ Pokemon 不再有确定性读取：本局内的子层记忆由子层输出在进
 
 ## P8 Dreaming 的接入
 
-- 930 之后另议；本文只预留调用点（run 结束后 `dream("correct", …)`，异步），默认关闭。
+- 930 之后另议；默认关闭。memlab 不会自行整理，dream 只在 Pokemon 调用 `dreams_start` 时运行。预留调用点：run 结束后以本 run 各 episode 作 `scopes` 发起 `correct`（异步），用 `dreams_status` 轮询；`conflict` 时在最新版本上重发，`rejected` 只记 trace。同一时间只能有一个 dream，已有在跑时（409）跳过本次。
 
 ## P9 装配、Port 与评测服务
 
