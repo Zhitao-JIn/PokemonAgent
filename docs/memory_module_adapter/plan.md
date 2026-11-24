@@ -29,8 +29,10 @@
 - `pokemon_agent/memory_adapter/domain.yaml`
 - `pokemon_agent/memory_adapter/events.py`
 - `pokemon_agent/memory_adapter/notes.py`
+- `pokemon_agent/memory_adapter/note_escape.py`
 - `pokemon_agent/memory_adapter/port.py`
 - `pokemon_agent/memory_adapter/fake.py`
+- `pokemon_agent/memory_adapter/fake_rules.py`
 - `pokemon_agent/memory_adapter/seed.py`（`load_seed(port, dir)`）
 - `pokemon_agent/memory_adapter/retrieve.py`（`agent_retrieve` 包装：生成 instructions、按 `scope` 过滤、截断）
 - `scripts/convert_memory_seeds.py`
@@ -38,6 +40,7 @@
 - `tests/memory_adapter/test_events.py`
 - `tests/memory_adapter/test_notes_roundtrip.py`
 - `tests/memory_adapter/test_fake_contract.py`
+- `tests/memory_adapter/test_retrieve_filter.py`
 - `tests/memory_adapter/test_convert_seeds.py`
 
 数据集种子目录：全部 11 个数据集版本的 `initial_memory` 均为 null，**不产出任何 `.memlab/` 目录，数量为 0**；转换脚本只用测试内生成的合成旧格式种子验证。
