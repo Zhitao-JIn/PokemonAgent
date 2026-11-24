@@ -1,8 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v2（2026-11-23；编号与清单按派发令 926 修订）
-> 依据：`docs/memory_module_adapter/spec.md` v3（P 条款）、memlab `docs/spec.md` v2（M 条款）。
+> 状态：v3（2026-11-24；按适配 spec v4 / memlab spec v3 修订 926–928 的判据与 930 的前置；spec P14 的 D1–D6 已于 2026-11-24 确认）
+> 依据：`docs/memory_module_adapter/spec.md` v4（P 条款）、memlab `docs/spec.md` v3（M 条款）。
 > 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。
 
 ---
@@ -31,6 +31,7 @@
 - `pokemon_agent/memory_adapter/notes.py`
 - `pokemon_agent/memory_adapter/port.py`
 - `pokemon_agent/memory_adapter/fake.py`
+- `pokemon_agent/memory_adapter/seed.py`（`load_seed(port, dir)`）
 - `scripts/convert_memory_seeds.py`
 - `tests/memory_adapter/__init__.py`
 - `tests/memory_adapter/test_events.py`
@@ -42,8 +43,9 @@
 
 完成判据：
 - 往返测试覆盖三层对象，各至少 5 个样本，取自现有测试夹具与合成数据。
-- `FakeMemoryService` 的契约测试覆盖 M2.3、M2.4、M4.3、M6 的签名与核心行为（幂等、列举顺序、证据引用校验、戳块保护、`select` 的 exclude 与轮次记录）。
-- 转换脚本对合成种子的对账一致，产物能被 `FakeMemoryService.spaces_create(seed=...)` 接受。
+- `FakeMemoryService` 的契约测试覆盖 M2.3、M4.3、M6 的签名与核心行为（幂等、列举顺序、描述行必填与 100 字截断、戳块格式、`index.md` 不可写、`select` 的 `{task, instructions, commit}` 入参与 `{documents, reason, usage, error}` 返回）。
+- 适配器 `select` 包装的机械过滤（允许前缀、排除作用域、篇数上限）有单独测试。
+- 转换脚本对合成种子的对账一致，产物能经 `load_seed` 装入一个新的 `FakeMemoryService`。
 - 记录 ActMemory `text` 体量分布（最大、p95、中位数）。
 - 核实"是否有路径读取过往 ActMemory 帧图"，结论与证据写进汇报。
 
@@ -65,7 +67,7 @@
   - `tests/harness/run/test_run_memory_write.py`
   - `tests/evals/test_eval_services.py`、`test_eval_service_wiring.py`、`test_shared_memory_integration.py`
 - 不改：`pokemon_agent/direct/interface/ports.py`、`pokemon_agent/direct/interface/__init__.py`、`pokemon_agent/mcpclient/`、`evals/memory_store_recall/`、`pokemon_agent/mcp_servers/`。
-- 完成判据：FakeLLM 一局端到端后，Fake 中事件数等于按键数、单元笔记数等于 task + episode + run 数、戳块与对象字段一致；评测单样本为 `memory_service` 建空间、跑完、导出、释放；用户本机全量测试数字。
+- 完成判据：FakeLLM 一局端到端后，Fake 中事件数等于按键数、单元笔记数等于 task + episode + run 数、戳块与对象字段一致、每篇笔记有描述行；评测单样本为 `memory_service` 新建一个实例（927 内为新 Fake）、跑完、导出（复制数据目录）、关闭并删除；用户本机全量测试数字。
 
 ### 928 PC3 读取路径（P6）
 
@@ -84,7 +86,7 @@
   - `tests/prompt/test_d9_render_goldens.py`、`golden_cases.py`、`test_golden_baseline.py` 及其快照文件
   - `tests/prompt/test_registry.py`、`tests/prompt/test_registry_switch.py`（仅当 registry 改动需要时）
   - `tests/direct/trace/test_trace_render.py`
-- 完成判据：FakeLLM 端到端通过；trace 中 `READ_SELECTION` / `READ_EXPANSION` 字段齐全且来源为 `memory_module`；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零（替身断言）；`memory_records` 是否需要新版本的结论写进汇报；用户本机全量测试数字。
+- 完成判据：FakeLLM 端到端通过；每次 `select` 在 trace 中有一条 `READ_SELECTION`（来源 `memory_module`，带过滤掉的路径、`usage`、`error`），不再产生 `READ_EXPANSION`；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零（替身断言）；`memory_records` 是否需要新版本的结论写进汇报；用户本机全量测试数字。
 
 ### 929 PC4 移除与封存
 
@@ -92,10 +94,11 @@
 
 ### 930 PC5 接真实 memlab
 
-派工前另报完整清单。前置：memlab 仓库 CP1–CP7 完成并验收。
+派工前另报完整清单。前置：memlab 返工（intent v4 / spec v3，提交 `636a4b7`）已完成，真实 Haiku 冒烟（`select` + `correct`）已通过。内容：进程内实现（`memlab.assemble`）与 REST 实现（`memlab serve`）两个 `MemoryServicePort`，跑 926 的同一套契约测试；测量每键 `ingest` 延迟与每样本建实例耗时。
 
 ## 四、执行顺序与派工
 
+- 926 已在 v3 下开工（未提交产出在 `.claude/worktrees/memory-module-pc1-adapter-c1553a`），须按 spec v4 返工后再验收。
 - 926–928 派给一个全新 Claude Code 会话，每个检查点做完停下汇报，由设计侧验收、在分支上提交后放行下一个（927、928 须待主 session 对其派发令生效）。
 - 929、930 另行派工。
 
