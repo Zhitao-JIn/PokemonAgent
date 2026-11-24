@@ -41,7 +41,6 @@
 - `memlab_service.yaml`（仓库根，memlab 服务配置模板）
 - `scripts/convert_memory_seeds.py`
 - `tests/_harness_fixtures/memlab.py`（`FakeMemlabMcpTool`）
-- `tests/mcpclient/memlab_tool/__init__.py`
 - `tests/mcpclient/memlab_tool/test_events.py`
 - `tests/mcpclient/memlab_tool/test_notes_roundtrip.py`
 - `tests/mcpclient/memlab_tool/test_fake_contract.py`

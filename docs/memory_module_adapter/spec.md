@@ -1,7 +1,8 @@
 # spec —— Pokemon_Agent 适配独立记忆模块
 
 > 流程位置：intent → **spec** → plan → 落码
-> 状态：v7（2026-11-24；在 v6 基础上：接入层归位到现有 tool 层（端口在 `direct/interface`、信封在 `schemas/harness/communication`、门面与转换在 `mcpclient/memlab_*`），只经 MCP 接入 memlab（删除 REST 与进程内实现），评测每个样本起一个 memlab MCP 服务进程，三层背景读取同构，删除 run 存在性检查。修订 P1、P2、P3、P4、P5、P6、P9、P10、P11、P12、P13，新增 P15）
+> 状态：v8（2026-11-24；在 v7 基础上补入三层兜底路径对存储的确定性读取（`task_entry.py` 异常结算、`task_done/fallback.py`、`episode_done/fallback.py`、`summarize_run/fallback.py`），改用进程内状态，见 P6、P14、P15 D12）
+> v7 说明：（2026-11-24；在 v6 基础上：接入层归位到现有 tool 层（端口在 `direct/interface`、信封在 `schemas/harness/communication`、门面与转换在 `mcpclient/memlab_*`），只经 MCP 接入 memlab（删除 REST 与进程内实现），评测每个样本起一个 memlab MCP 服务进程，三层背景读取同构，删除 run 存在性检查。修订 P1、P2、P3、P4、P5、P6、P9、P10、P11、P12、P13，新增 P15）
 > 依据：`docs/memory_module_adapter/intent.md`（即 memlab intent v4）、memlab `docs/spec.md` v3（契约版本 3；下文以 M 条款号引用；memlab 仓库位于 `D:\Users\GummiGu\PycharmProjects\memlab`，接口细节见其 `API.md`）。
 > 编号：PC1 = 926、PC2 = 927、PC3 = 928、PC4 = 929、PC5 = 930。
 > 代码事实依据：2026-11-24 对 Pokemon_Agent 主线（b9d7caf）的只读核对。仍标"〔未核实〕"的由执行方在对应检查点核实。
@@ -91,6 +92,10 @@ Pokemon 不再有确定性读取存储：本局内的子层记忆由子层输出
 | `harness/episode/perceive/retrieve_task_memories.py`、`episode_done/leave_chapter.py` | 不读模块：用本 episode 内各 task 的输出 |
 | `harness/run/perceive/read_plan_context.py::read_run_working_set` | 不读模块：用本 run 内各 episode 的输出 |
 | `absorb_task.py`、`absorb_episode.py` | 不读模块：直接用子层输出 |
+| `harness/task/task_entry.py::_settle_task_error`（经 `task_done/fallback.py::read_task_acts`） | 不读模块：用异常前最后一次快照 `latest_state.task_ctx.working_set` |
+| `harness/task/task_done/fallback.py`（`read_task_acts`、`write_fallback_task_memory`） | 不读模块：act 由调用方从进程内状态传入 |
+| `harness/episode/episode_done/fallback.py` | 不读模块：用本 episode 状态里已收到的各 task 输出 |
+| `harness/run/summarize_run/fallback.py` | 不读模块：用本 run 状态里已收到的各 episode 输出 |
 | 三层背景读取 | `memlab.retrieve(...)`，见下 |
 | 知识检索 | 不变 |
 
@@ -194,7 +199,7 @@ Pokemon 不再有确定性读取存储：本局内的子层记忆由子层输出
 - **PC0 评测重设计**（另立任务）。
 - **926 PC1 接入层**：P2（`memlab_service.yaml`）、P3、P4、P9 的端口、信封、门面与裸 MCP 调用、P10 的替身与契约测试、种子转换。只改 `ports.py`、`direct/interface/__init__.py`、`schemas/harness/communication/__init__.py`、`mcpclient/__init__.py` 四个现有出口文件的导出，其余为新增；harness 不动。
 - **927 PC2 写入路径与评测服务**：P5（含删除 run 存在性检查）、P9 的 runtime 与装配、P11。
-- **928 PC3 读取路径**：P6（子层输出上抛、三层背景读取同构、`memory_tree` v2 与 registry、选择日志）。
+- **928 PC3 读取路径**：P6（子层输出上抛、三层兜底路径改用进程内状态、三层背景读取同构、`memory_tree` v2 与 registry、选择日志）。927 对兜底文件只改写入，读取在 928 改。
 - **929 PC4 移除与封存**：P12。
 - **930 PC5 实测**：起真实 memlab MCP 服务跑 P10 契约测试与一局端到端；测每键 `ingest` 延迟、每样本起服务耗时、检索耗时与花费。
 
@@ -211,6 +216,7 @@ Pokemon 不再有确定性读取存储：本局内的子层记忆由子层输出
 - `memory_tree` 版本由 `prompt/registry.json` 选择。
 - `McpClient` 支持自定义请求头与 streamable HTTP，`assert_mcp_server_ready` 打 `/health`，与 memlab 的 `/mcp`、`/health` 一致。
 - run 存在性检查只有一个调用点（`run_entry.py`），另有 `errors.py::RunIdConflict` 与 `tests/harness/run/test_run_id_guard.py`。
+- 兜底路径对存储的确定性读取共三处：`task_done/fallback.py::read_task_acts`（`task_entry.py::_settle_task_error` 也调用它，只捕获 `AgentError`）、`episode_done/fallback.py`、`summarize_run/fallback.py`，均经 `memory.index` + `expand`。未捕获的异常与进程被杀不产生输出，改造前后一致。
 
 **剩余待核实**
 - 是否有路径读取过往 ActMemory 帧图（926）。
@@ -240,3 +246,4 @@ Pokemon 不再有确定性读取存储：本局内的子层记忆由子层输出
 | D9 | 只经 MCP 接入 memlab，删除 REST 与进程内实现 |
 | D10 | 三层背景读取同构：`retrieve_<层>_background.py` / `read_<层>_background`，共用 `memory_reads.retrieve_background` |
 | D11 | 删除 run 存在性检查；依赖每次启动 memlab 时指定的数据目录避免 run_id 混用 |
+| D12 | 三层兜底路径不再读存储，改用进程内状态（task 用异常前最后一次快照的工作集，episode、run 用已收到的子层输出）；归 928 |
