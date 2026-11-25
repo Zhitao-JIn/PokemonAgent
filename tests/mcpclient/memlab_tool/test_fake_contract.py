@@ -40,6 +40,13 @@ def test_ingest_partially_accepts_and_orders_immutable_events(remote) -> None:
     assert remote.events_list(b.scope, after_seq=b.seq) == [c]
 
 
+def test_identical_note_resubmission_keeps_current_commit(remote) -> None:
+    first = remote.units_note(ROOT, "描述", "# 标题\n正文\n", {"step": "1"})
+    again = remote.units_note(ROOT, "描述", "# 标题\n正文\n", {"step": "1"})
+
+    assert again.commit == first.commit
+
+
 def test_note_replacement_and_retrieval_preserve_verbatim_text(remote) -> None:
     description = "长" * 110
     body = "# 道馆攻略\n先去柜台领取道馆地图。\n"

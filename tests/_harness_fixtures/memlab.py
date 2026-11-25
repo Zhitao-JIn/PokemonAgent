@@ -94,6 +94,8 @@ class FakeMemlabMcpTool:
             next(iter(body.splitlines()), ""),
         )
         prior = self.notes.get(scope)
+        if prior is not None and prior.text == text:
+            return NoteCommit(commit=self.commit)
         self.notes[scope] = NoteText(
             id=prior.id if prior else uuid4().hex,
             scope=scope,
