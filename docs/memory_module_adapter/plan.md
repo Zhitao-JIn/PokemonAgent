@@ -1,7 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v12（2026-11-25 15:35；929 第二次追加放行 10 个文件：选择器装配与夹具、retrieve 模型链路一并删除；写明配置键删除的兼容影响）
+> 状态：v13（2026-11-25 16:00；929 追加放行（三）：两个活动提示词单元的 meta.json 只同步 hash）
+> v12 说明：（2026-11-25 15:35；929 第二次追加放行 10 个文件：选择器装配与夹具、retrieve 模型链路一并删除；写明配置键删除的兼容影响）
 > v11 说明：（2026-11-25 15:20；929 执行方删除前停下报出清单外命中，追加放行 4 个文件并写明 grep 豁免）
 > v10 说明：（2026-11-25 14:20；按 spec v11：memory_store_recall 只删动态部分；929 前先做 M1；记入与 924 的先后与串行共享文件）
 > v9 说明：（2026-11-25；930 通过（`02a089d`）；用户定合入方向为"929 在分支上做完再整体合入"；929 按 spec v10 P12 写出清单）
@@ -245,6 +246,12 @@
   - 不动：`loop.memory_expansion`（新三层背景读取仍以 `max_expanded` 作每层笔记上限）。
   - 已核实不相干：`pokemon_agent/harness/memory_reads.py:476` 的 `memlab.retrieve(...)` 与 `tests/mcpclient/memlab_tool/test_facade.py:47` 的 `tool.retrieve(...)` 是 `MemlabToolPort.retrieve`（memlab 新路径的检索操作），与 `models.retrieve` 模型链路无关，保留。
   - 兼容影响：`config.json` 删除 `models.retrieve`、`settings/schema/models.py` 删除 `run.select_expansion` 档位后，配置段为 `extra="forbid"`，用户本地覆盖配置若仍含这两项会在加载时报错；合入后由用户侧同步删除。929 条目与契约触点须写明。
+- 追加放行（三）（2026-11-25 15:55 主 session 裁定接受；理由同 902 先例）：提示词模块对活动版本做哈希校验（`prompt/registry.py` 的 `load_unit` 比对 `meta.json` 的 `hash` 与 `prompt/meta.py::version_hash`：依次对 `assemble.py`、`prompt.md` 字节做 CRLF→LF 归一后的 SHA-256）。清单内两个组装文件删去旧 `MemoryTreeNode` 背景的死分支后须同步：
+  - `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/meta.json`：只改 `hash`，`8ccf0f7c68fe11a1cff23acdf561ebd111896d53a3520ba6716a00c742004087` → `f787153a387dc9a918edeb3536feef4a541e2d14610d804a1cb81d579171112a`
+  - `pokemon_agent/prompt/tasks/run_plan/v13/meta.json`：只改 `hash`，`255532a6a028c87d03fd8478e618ee87fa4501477f1dbf6be11aabb1c79c5e53` → `b4e855ffa463416872940e9e7181346c1f6870cf8096de37d9103144aae3fc69`
+  - 新值为设计侧按 2026-11-25 16:00 worktree 中的源码用 `version_hash` 算法计算。执行方须在 `assemble.py` 最终改完后用 `version_hash` 重新计算并写入；若与上值不同，以重新计算为准，并在汇报中写明差异原因。
+  - 不升版本号、不改 registry、不改 `prompt.md`。`tests/prompt/golden` 下 `.prompt.txt` 任何变化即停并报。
+  - 执行方已核对全部活动单元，只此两项失配；929 条目须写明这一结论与检查方式（对 registry 每个活动单元比对 `meta.json` 的 `hash` 与 `version_hash`）。
 - 测试（删除或修改）：
   - `tests/_doubles/memory.py`
   - `tests/_doubles/memory_server.py`
