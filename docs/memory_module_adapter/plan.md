@@ -1,7 +1,9 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v7（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单；同日改为新执行方会话、新 worktree）
+> 状态：v9（2026-11-25；930 通过（`02a089d`）；用户定合入方向为"929 在分支上做完再整体合入"；929 按 spec v10 P12 写出清单）
+> v8 说明：（2026-11-25；927 与 928 连续完成、合并验收为一个提交；两者实际改动 126 个文件，超出下文清单的部分已于 2026-11-25 由用户追认，见第三节"927–928 验收记录"）
+> v7 说明：（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单；同日改为新执行方会话、新 worktree）
 > v6 说明：（2026-11-24；按 spec v7：接入层归位到现有 tool 层、只经 MCP、评测每样本一个服务进程、三层背景读取同构、删除 run 存在性检查）
 > 依据：`docs/memory_module_adapter/spec.md` v7（P 条款）、memlab `API.md`（契约版本 3）。
 > 编号：926 = PC1、927 = PC2、928 = PC3、929 = PC4、930 = PC5。本线不走统筹，由设计侧直接派工、验收、提交。
@@ -109,13 +111,251 @@
 
 完成判据：三层背景读取文件与函数同构，只差层范围表（以 AST 或结构测试核对）；每次检索一条 `READ_SELECTION`（来源 `memory_module`，带被过滤 id、usage、error）；不再产生 `READ_EXPANSION`；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`leave_chapter`、`absorb_*` 以及三层兜底路径（`task_entry.py` 异常结算、三个 `fallback.py`）不再调用任何记忆端口；`AgentError` 异常结算时带出的 act 与异常前最后一次快照的工作集一致（测试断言）；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零；`memory_records` 是否需要新版本的结论；全量测试差集为空。
 
+### 927–928 验收记录（2026-11-25）
+
+- 执行方连续完成 927 与 928，中间未停；两者改动同一批文件，无法拆分，合并为分支上的一个提交，正文含两条 changelog 条目。父提交 `50dd746`（926）。
+- JUnit（用户本机全量，设计侧以 Python 解析 XML 复核）：926 基线 3227 / 0 / 0 / 77；927 全量 3231 / 0 / 0 / 77；928 全量 3238 / 0 / 0 / 77（tests / failures / errors / skipped）。
+- 实际改动 126 个文件（117 修改、8 新增、1 重命名）。超出上文 927、928 清单的部分属于连带改动，已追认：
+  - 背景类型改为 `RetrievedNote`：`schemas/harness/communication/FromHarnessToBrainTool{ChooseOnce,Decompose,Judge,PlanOnce,Summarize,SummarizeRun,SummarizeTask}Req.py`、`TraceMemoryReq.py`；`prompt/__init__.py`、`prompt/records.py`、`prompt/tasks/{decide_action,decompose,judge_success,run_plan,summarize,summarize_run,summarize_task}/params.py`、`prompt/tasks/fragments/{memory_tree,scope_material}/params.py`；`direct/judge_prompt_params.py`。
+  - 子层输出携带总结与 act：`schemas/harness/domain/{task_io,episode_io}.py`；各层 `*_state.py`、`*_entry.py`、`act/dispatch*.py`、`act/settle_*_error.py`、`episode_done/error_summary.py`、`task_done/{__init__,close_task}.py`。
+  - 写入辅助：新增 `harness/memory_writes.py`。
+  - 探活：`mcpclient/client.py`（`require_ready`）。
+  - 其他：`scripts/context_read_audit.py`；以及随之修改的测试（`tests/_harness_fixtures/{harness,prompt_text}.py`、`tests/harness/**`、`tests/prompt/test_{gateway,memory_tree_render}.py`、`tests/memory/test_memory_index_lines.py`、`tests/integration/test_brain_scope_consistency.py`、`tests/settings/test_build_real_config.py`、`tests/evals/agent_goal_run/*`），新增 `tests/harness/layered_context/test_memlab_background.py`、`tests/harness/run/test_memlab_write_integration.py`。
+- 精确文件清单以分支提交的 `git show --stat` 为准。
+
 ### 929 PC4 移除与封存
 
-派工前按 spec P12 逐项核实后列出完整清单。前置：930 通过且用户确认合入方向。
+前置已满足：930 通过（`02a089d`）；用户定合入方向为在本分支做完 929 后整体合入（合入仍待 PC0 评测重设计与用户确认）。设计侧先在 `02a089d` 打 tag `pre-memory-module`。
+
+范围：spec v10 P12.1–P12.2 全部；P12.3 列出的不动。
+
+授权：本检查点单独授权 `git rm`（只限下列"删除"清单内的路径）。
+
+允许清单（2026-11-25 定；超出即停）：
+- 删除：P12.1 列出的全部文件与目录，以及下列测试中**全部用例只测被删内容**的文件（其余改）。
+- 修改：P12.2 涉及的源文件，即分支上命中旧路径符号的以下文件：
+  - `config.json`
+  - `evals/common/legacy_requests/decompose.py`
+  - `evals/common/legacy_requests/judge.py`
+  - `evals/common/legacy_requests/plan.py`
+  - `evals/registry.py`
+  - `pokemon_agent/brain/__init__.py`
+  - `pokemon_agent/brain/brain.py`
+  - `pokemon_agent/brain/interface/__init__.py`
+  - `pokemon_agent/brain/interface/brain_port.py`
+  - `pokemon_agent/brain/interface/domain/__init__.py`
+  - `pokemon_agent/brain/interface/domain/memory_selection.py`
+  - `pokemon_agent/direct/brain_tool.py`
+  - `pokemon_agent/direct/interface/__init__.py`
+  - `pokemon_agent/direct/interface/ports.py`
+  - `pokemon_agent/direct/judge_prompt_params.py`
+  - `pokemon_agent/direct/node_brain_factory.py`
+  - `pokemon_agent/direct/trace/render.py`
+  - `pokemon_agent/errors.py`
+  - `pokemon_agent/harness/episode/episode_done/fallback.py`
+  - `pokemon_agent/harness/episode/episode_done/leave_chapter.py`
+  - `pokemon_agent/harness/episode/episode_runtime.py`
+  - `pokemon_agent/harness/episode/episode_state.py`
+  - `pokemon_agent/harness/episode/perceive/retrieve_knowledge_semantic_memory.py`
+  - `pokemon_agent/harness/memory_reads.py`
+  - `pokemon_agent/harness/run/perceive/retrieve_run_knowledge.py`
+  - `pokemon_agent/harness/run/run_state.py`
+  - `pokemon_agent/harness/run/runtime.py`
+  - `pokemon_agent/harness/run/summarize_run/__init__.py`
+  - `pokemon_agent/harness/run/summarize_run/fallback.py`
+  - `pokemon_agent/harness/task/perceive/retrieve_task_knowledge.py`
+  - `pokemon_agent/harness/task/task_done/fallback.py`
+  - `pokemon_agent/harness/task/task_done/mechanical.py`
+  - `pokemon_agent/harness/task/task_runtime.py`
+  - `pokemon_agent/harness/task/task_state.py`
+  - `pokemon_agent/mcp_servers/eval_memory.py`
+  - `pokemon_agent/mcp_servers/eval_spaces.py`
+  - `pokemon_agent/mcp_servers/memory_server.py`
+  - `pokemon_agent/mcp_servers/space_port.py`
+  - `pokemon_agent/mcpclient/memlab_notes.py`
+  - `pokemon_agent/mcpclient/memory_local.py`
+  - `pokemon_agent/mcpclient/memory_tool.py`
+  - `pokemon_agent/memory/__init__.py`
+  - `pokemon_agent/memory/embedding_provider.py`
+  - `pokemon_agent/memory/fastembed_reranker.py`
+  - `pokemon_agent/memory/fastembed_text.py`
+  - `pokemon_agent/memory/index_metadata.py`
+  - `pokemon_agent/memory/ports.py`
+  - `pokemon_agent/memory/recall.py`
+  - `pokemon_agent/memory/reranker_provider.py`
+  - `pokemon_agent/memory/retrieval.py`
+  - `pokemon_agent/memory/store.py`
+  - `pokemon_agent/prompt/__init__.py`
+  - `pokemon_agent/prompt/records.py`
+  - `pokemon_agent/prompt/registry.json`
+  - `pokemon_agent/prompt/tasks/fragments/memory_tree/v1/assemble.py`
+  - `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/assemble.py`
+  - `pokemon_agent/prompt/tasks/run_plan/v13/assemble.py`
+  - `pokemon_agent/prompt/tasks/select_expansion/params.py`
+  - `pokemon_agent/prompt/tasks/select_expansion/v2/assemble.py`
+  - `pokemon_agent/prompt/tasks/select_expansion/v2/meta.json`
+  - `pokemon_agent/schemas/harness/__init__.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolChooseOnceReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolDecomposeReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolJudgeReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolPlanOnceReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolSelectExpansionReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolSelectExpansionResp.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolSummarizeReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolSummarizeRunReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToBrainToolSummarizeTaskReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolExpandReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolExpandResp.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolIndexReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolIndexResp.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolMemorizeReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolMemorizeResp.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolRunExistsReq.py`
+  - `pokemon_agent/schemas/harness/communication/FromHarnessToMemoryToolRunExistsResp.py`
+  - `pokemon_agent/schemas/harness/communication/TraceMemoryReq.py`
+  - `pokemon_agent/schemas/harness/domain/trace_kind.py`
+  - `pokemon_agent/schemas/memory/__init__.py`
+  - `pokemon_agent/schemas/memory/datastore/episode_memory.py`
+  - `pokemon_agent/schemas/memory/datastore/index_row.py`
+  - `pokemon_agent/schemas/memory/datastore/knowledge.py`
+  - `pokemon_agent/schemas/memory/datastore/memory_tree.py`
+  - `pokemon_agent/schemas/memory/datastore/run_memory.py`
+  - `pokemon_agent/schemas/memory/datastore/task_memory.py`
+  - `pokemon_agent/settings/schema/memory.py`
+  - `pokemon_agent/settings/schema/models.py`
+  - `pokemon_agent/trace/interface/trace_port.py`
+  - `pokemon_agent/trace/store.py`
+  - `scripts/build_knowledge_queries.py`
+  - `scripts/check_knowledge_atoms.py`
+  - `scripts/context_read_audit.py`
+  - `scripts/convert_memory_seeds.py`
+  - `scripts/smoke_chain_fixed.py`
+- 新增：`evals/common/legacy_requests/memory_tree.py`。
+- 测试（删除或修改）：
+  - `tests/_doubles/memory.py`
+  - `tests/_doubles/memory_server.py`
+  - `tests/_harness_fixtures/memory.py`
+  - `tests/_harness_fixtures/node_io.py`
+  - `tests/_harness_fixtures/prompt_text.py`
+  - `tests/brain/plan/test_plan_image_channels.py`
+  - `tests/brain/select_expansion/test_fixed_selector.py`
+  - `tests/brain/select_expansion/test_progressive_brain.py`
+  - `tests/brain/summarize/test_summarize_run.py`
+  - `tests/direct/prompts/test_decide_action_prompt.py`
+  - `tests/direct/test_call_warnings.py`
+  - `tests/direct/test_episode_judge_images.py`
+  - `tests/direct/test_node_thinking.py`
+  - `tests/direct/test_scope_image_channels.py`
+  - `tests/direct/test_step_observation_summary.py`
+  - `tests/direct/trace/test_run_summary_trace.py`
+  - `tests/direct/trace/test_trace_render.py`
+  - `tests/evals/memory_store_recall/test_knowledge_recall.py`
+  - `tests/evals/memory_store_recall/test_knowledge_sweep.py`
+  - `tests/evals/memory_store_recall/test_run_memory_mcp.py`
+  - `tests/evals/test_brain_call_dataset.py`
+  - `tests/evals/test_evals_tasks.py`
+  - `tests/evals/test_shared_memory_integration.py`
+  - `tests/evals/world_script_execute/test_evals_datasets.py`
+  - `tests/harness/episode/test_episode_error_summary.py`
+  - `tests/harness/episode/test_episode_index.py`
+  - `tests/harness/episode/test_episode_memory_chapter.py`
+  - `tests/harness/episode/test_episode_scope_requests.py`
+  - `tests/harness/episode/test_episode_scope_stamp.py`
+  - `tests/harness/episode/test_frozen_episode_plan.py`
+  - `tests/harness/layered_context/test_carried_equals_stored.py`
+  - `tests/harness/layered_context/test_context_read_audit.py`
+  - `tests/harness/layered_context/test_episode_absorb.py`
+  - `tests/harness/layered_context/test_episode_once.py`
+  - `tests/harness/layered_context/test_memlab_background.py`
+  - `tests/harness/layered_context/test_output_memory_carry.py`
+  - `tests/harness/layered_context/test_run_absorb.py`
+  - `tests/harness/layered_context/test_run_once.py`
+  - `tests/harness/layered_context/test_task_once.py`
+  - `tests/harness/layered_context/test_working_set.py`
+  - `tests/harness/memory_reads/test_background.py`
+  - `tests/harness/memory_reads/test_golden_reads.py`
+  - `tests/harness/memory_reads/test_progressive.py`
+  - `tests/harness/memory_reads/test_progressive_smoke_unit.py`
+  - `tests/harness/memory_reads/test_read_prior_siblings.py`
+  - `tests/harness/memory_reads/test_run_scoped_reads.py`
+  - `tests/harness/memory_reads/test_working_set.py`
+  - `tests/harness/run/test_frozen_run_plan.py`
+  - `tests/harness/run/test_frozen_tasks_entry.py`
+  - `tests/harness/run/test_plan_reads_memory.py`
+  - `tests/harness/run/test_run_goal_split.py`
+  - `tests/harness/run/test_run_graph_termination.py`
+  - `tests/harness/run/test_run_id_guard.py`
+  - `tests/harness/run/test_run_memory_write.py`
+  - `tests/harness/run/test_run_scope_context.py`
+  - `tests/harness/run/test_run_scope_requests.py`
+  - `tests/harness/task/test_task_entry_error_summary.py`
+  - `tests/harness/task/test_task_mechanical_summary.py`
+  - `tests/harness/task/test_task_summary_fallback.py`
+  - `tests/integration/test_brain_scope_consistency.py`
+  - `tests/mcp_servers/test_eval_spaces.py`
+  - `tests/mcp_servers/test_mcp_health.py`
+  - `tests/mcp_servers/test_mcp_memory_e2e.py`
+  - `tests/mcpclient/memlab_tool/test_facade.py`
+  - `tests/mcpclient/memlab_tool/test_notes_roundtrip.py`
+  - `tests/mcpclient/memory_tool/test_memory_mcp_only.py`
+  - `tests/memory/capability/test_capability_default_root.py`
+  - `tests/memory/capability/test_capability_index_expand.py`
+  - `tests/memory/capability/test_capability_memorize.py`
+  - `tests/memory/capability/test_capability_recall.py`
+  - `tests/memory/providers/test_provider_contracts.py`
+  - `tests/memory/retrieval/test_retrieval_bm25.py`
+  - `tests/memory/retrieval/test_retrieval_embedding.py`
+  - `tests/memory/retrieval/test_retrieval_hybrid.py`
+  - `tests/memory/retrieval/test_retrieval_rrf.py`
+  - `tests/memory/retrieval/test_retrieval_tokenize.py`
+  - `tests/memory/store/test_store_construction.py`
+  - `tests/memory/store/test_store_filter.py`
+  - `tests/memory/store/test_store_index_recovery.py`
+  - `tests/memory/store/test_store_records.py`
+  - `tests/memory/store/test_store_refresh_changed.py`
+  - `tests/memory/store/test_store_search.py`
+  - `tests/memory/store/test_store_sidecar.py`
+  - `tests/memory/test_index_stamp.py`
+  - `tests/memory/test_layer_summary_source.py`
+  - `tests/memory/test_memory_index_lines.py`
+  - `tests/memory/test_memory_parse_errors.py`
+  - `tests/memory/test_memory_required_fields.py`
+  - `tests/memory/test_memory_tree_schema.py`
+  - `tests/memory/test_pc_knowledge_recall.py`
+  - `tests/memory/test_recall_limit.py`
+  - `tests/memory/test_run_exists.py`
+  - `tests/memory/test_run_memory_family.py`
+  - `tests/memory/test_run_scoped_identity.py`
+  - `tests/memory/test_task_summary_source.py`
+  - `tests/prompt/judge_layout_examples.py`
+  - `tests/prompt/layout_examples.py`
+  - `tests/prompt/test_gateway.py`
+  - `tests/prompt/test_gateway_run_scope.py`
+  - `tests/prompt/test_gateway_task_index.py`
+  - `tests/prompt/test_memory_tree_render.py`
+
+完成判据：
+- 默认全量 0 failures / 0 errors；用例数下降须在汇报里按被删文件逐一说明。
+- `tests/prompt/golden/` 下 `.prompt.txt` 逐字节不变（`git diff --stat -- tests/prompt/golden` 为空）。
+- 全仓库（不含 `docs/`、`changelog/`、`evals/**/dataset/`、`AGENTS.md`、`CLAUDE.md`）对下列符号零命中：`memorize`、`run_exists`、`select_expansion`（trace 种类常量与其渲染、解析除外）、`MemoryTreeNode`、`TreeNodeRecord`、`MemoryIndexRow`、`LocalMemoryStore`、`MemoryStorePort`、`MemoryCapability` 中的动态方法、`pointers`、`RunIdConflict`、`memory_store_recall`。`evals/common/legacy_requests/` 内的冻结副本除外。
+- 导入检查：`import pokemon_agent.memory` 后 `sys.modules` 中不出现 `fastembed`。
 
 ### 930 PC5 实测
 
-前置：memlab 当前版本可用。起真实 memlab MCP 服务，跑 926 的契约测试与一局端到端；测每键 `ingest` 延迟、每样本起服务耗时、检索耗时与花费。派工前另列清单与花费上限。
+前置：memlab 当前版本可用（`b1b50c1`，契约版本 3，可执行文件 `D:\Users\GummiGu\PycharmProjects\memlab\.venv\Scripts\memlab.exe`）。起真实 memlab MCP 服务，跑 926 的契约测试与一局端到端；测每键 `ingest` 延迟、每样本起服务耗时、检索耗时与花费。
+
+允许清单（2026-11-25 定）：
+- 修改：`pokemon_agent/mcpclient/memlab_tool.py`（只新增裸操作 `events_list`，不进端口）、`tests/_harness_fixtures/memlab.py`（替身同步新增 `events_list`）、`tests/mcpclient/memlab_tool/test_fake_contract.py`（改为经公开操作断言，经 fixture 对替身与真实服务各跑一遍）
+- 新增：`tests/mcpclient/memlab_tool/conftest.py`（`remote` fixture：替身，或在环境变量 `MEMLAB_LIVE=1` 时经 `memlab_instance` 起真实服务；未设时真实参数跳过）、`tests/integration/test_memlab_live.py`（`MEMLAB_LIVE=1` 时：一局 FakeLLM 端到端接真实 memlab，检索走 Haiku）、`scripts/memlab_bench.py`（测量脚本，结果写到 `.pytest_tmp_memadapter/930_bench.json`）
+- 不改 memlab 仓库；不改端口与信封。
+
+花费上限：真实模型（`claude-haiku-5-5`）累计 5 元；memlab 实例配置 `llm.spend_limit_usd` 设为 0.5。
+
+完成判据：
+- 契约测试在替身与真实服务上都通过；检索类断言在真实服务上只验证形状（`notes[].text` 与提交内容逐字一致、单元总结带 `scope`、`id` 不透明），不验证选择结果。
+- 一局 FakeLLM 端到端接真实 memlab 通过：事件数等于按键数、单元总结数等于 task + episode + run 数、三层背景各一条 `READ_SELECTION`。
+- 测量：每键 `ingest` 延迟（顺序 200 次，中位数、p95、最大）；每样本起服务耗时（10 次，中位数、p95）；检索延迟与花费（5 次，取自 memlab 账本 `llm.jsonl`）。
+- 默认全量（不设 `MEMLAB_LIVE`）失败名单与 928 相比差集为空。
 
 ## 四、派工顺序
 
