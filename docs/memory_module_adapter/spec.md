@@ -1,7 +1,8 @@
 # spec —— Pokemon_Agent 适配独立记忆模块
 
 > 流程位置：intent → **spec** → plan → 落码
-> 状态：v9（2026-11-25；按 927–928 实际落地补记：子层输出携带总结与 act、删除 `store_catchup`、背景类型改为 `RetrievedNote` 并传到 brain 信封与提示词参数、三层共用写入辅助 `harness/memory_writes.py`、`assert_mcp_server_ready` 的 `require_ready` 参数；见 P6.4、P9、P14、P15 D13–D16）
+> 状态：v10（2026-11-25；P12 按分支 `02a089d` 核实改为精确清单，并记入用户裁决：`evals/memory_store_recall/` 整体退役、`pointers` 一并删除；trace 种类保留以读历史记录；评测旧请求契约自带冻结副本）
+> v9 说明：（2026-11-25；按 927–928 实际落地补记：子层输出携带总结与 act、删除 `store_catchup`、背景类型改为 `RetrievedNote` 并传到 brain 信封与提示词参数、三层共用写入辅助 `harness/memory_writes.py`、`assert_mcp_server_ready` 的 `require_ready` 参数；见 P6.4、P9、P14、P15 D13–D16）
 > v8 说明：（2026-11-24；在 v7 基础上补入三层兜底路径对存储的确定性读取（`task_entry.py` 异常结算、`task_done/fallback.py`、`episode_done/fallback.py`、`summarize_run/fallback.py`），改用进程内状态，见 P6、P14、P15 D12）
 > v7 说明：（2026-11-24；在 v6 基础上：接入层归位到现有 tool 层（端口在 `direct/interface`、信封在 `schemas/harness/communication`、门面与转换在 `mcpclient/memlab_*`），只经 MCP 接入 memlab（删除 REST 与进程内实现），评测每个样本起一个 memlab MCP 服务进程，三层背景读取同构，删除 run 存在性检查。修订 P1、P2、P3、P4、P5、P6、P9、P10、P11、P12、P13，新增 P15）
 > 依据：`docs/memory_module_adapter/intent.md`（即 memlab intent v4）、memlab `docs/spec.md` v3（契约版本 3；下文以 M 条款号引用；memlab 仓库位于 `D:\Users\GummiGu\PycharmProjects\memlab`，接口细节见其 `API.md`）。
@@ -194,18 +195,36 @@ Pokemon 不再有确定性读取存储：本局内的子层记忆由子层输出
 
 ## P12 移除清单（929）
 
-候选，派工前逐项核实后列出精确路径：
-- `pokemon_agent/memory/` 下动态记忆部分（`store.py`、`retrieval.py`、`recall.py` 的 index / expand / memorize / run_exists、vector sidecar、`meilisearch_*` 中仅服务动态记忆的部分；知识线保留）。
-- `MemoryToolPort` 的动态记忆方法及其信封；`mcpclient/memory_local.py`、`memory_tool.py` 中对应方法；`tests/_harness_fixtures/memory.py` 中对应替身方法。
-- `harness/memory_reads.py` 的 `read_prior_siblings`、`read_working_set`、`read_child_memory` 及 selector 相关的 brain 调用与提示词。
-- `schemas/memory/datastore/index_row.py`、`memory_tree.py`；Memory 对象中的 `pointers`。
-- `mcp_servers/memory_server.py` 的动态记忆部分与 `/eval/spaces` 中动态记忆的部分。
-- `errors.py` 的 `RunIdConflict`（若 927 未删）。
-- brain 请求信封中 `*_background` 字段的过渡联合类型收窄为 `RetrievedNote`；`MemoryTreeNode` 及 `TreeNodeRecord` 等旧背景类型。
-- `harness/memory_reads.py` 中已无调用方的旧读取函数。
-- `evals/memory_store_recall/` 中依赖旧动态存储的部分（或整体退役，另报）。
-- docs、`AGENTS.md`、`CLAUDE.md` 中的 `MemoryToolPort` 提及，另报。
-- 删除前打 tag `pre-memory-module`。
+2026-11-25 按分支 `feat/memlab-adapter` 的 `02a089d` 逐项核实。用户裁决：`evals/memory_store_recall/` 整体退役（含其数据集）；Task / Episode / Run 记忆的 `pointers` 一并删除。删除前设计侧在 `02a089d` 打 tag `pre-memory-module`。
+
+### P12.1 整文件删除
+
+- `pokemon_agent/memory/`：`store.py`、`retrieval.py`、`index_journal.py`、`index_metadata.py`、`embedding_provider.py`、`reranker_provider.py`、`fastembed_text.py`、`fastembed_reranker.py`（只服务本地动态存储；知识线走 Meilisearch 自带的 embedder，不用它们）。
+- 旧动态记忆信封：`schemas/harness/communication/FromHarnessToMemoryTool{Memorize,Index,Expand,RunExists}{Req,Resp}.py`。
+- 选择器：`schemas/harness/communication/FromHarnessToBrainToolSelectExpansion{Req,Resp}.py`、`brain/interface/domain/memory_selection.py`、`prompt/tasks/select_expansion/`。
+- 旧背景类型：`schemas/memory/datastore/index_row.py`、`memory_tree.py`；`prompt/tasks/fragments/memory_tree/v1/`（registry 已不选用）。
+- 评测：`evals/memory_store_recall/` 整个目录；`scripts/build_knowledge_queries.py`（只为该评测生成查询）。
+
+### P12.2 改为只留新路径
+
+- `MemoryToolPort` 只留 `recall`（静态知识）；`mcpclient/memory_local.py`、`memory_tool.py` 同步。
+- `memory/recall.py` 的 `MemoryCapability` 只留知识检索，构造不再需要 embedding / reranker / 动态存储根；`memory/ports.py` 删 `MemoryStorePort`；`memory/__init__.py` 出口同步。
+- `mcp_servers/memory_server.py` 删 `memorize`、`index`、`run_exists`、`expand` 四个工具，健康检查与 `/eval/spaces` 只为知识召回保留；`eval_memory.py` 删 `SharedEmbedding` / `SharedReranker`；`eval_spaces.py`、`space_port.py` 跟随。
+- 配置：`settings/schema/memory.py` 与 `config.json` 删 `rrf_k`、`fuse_multiplier`、`fuse_floor`、`embedding_model`、`reranker_model`；`settings/schema/models.py` 删 `run.select_expansion` 档位。
+- brain 与装配：`brain/`、`direct/brain_tool.py`、`direct/node_brain_factory.py`、`direct/interface/ports.py`（`SelectExpansionPort`）、三层 runtime 删选择器依赖。
+- 读取：`harness/memory_reads.py` 删 `read_working_set`、`read_child_memory`、`read_prior_siblings` 及只为它们服务的辅助函数，只留 `build_situation`、`retrieve_background` 及其辅助。
+- 背景类型收窄：`FromHarnessToBrainTool*Req` 的 `*_background` 与三层 `*_state.py` 只留 `RetrievedNote`；`prompt/records.py` 删 `TreeNodeRecord`，`BackgroundRecord` 只剩 `BackgroundNoteRecord`；`memory_tree/v2`、`run_plan/v13` 的组装删旧节点分支。
+- `pointers`：从 `TaskMemory`、`EpisodeMemory`、`RunMemory` 删除，生成处（`brain_tool.py`、`task_done/mechanical.py`、`task_done/fallback.py`、`episode_done/{fallback,leave_chapter}.py`、`summarize_run/{__init__,fallback}.py`、`mcpclient/memlab_notes.py`）同步。`MemoryIndex`（headline / keys / evidence）保留，memlab 笔记仍用。
+- `errors.py` 删 `RunIdConflict`。
+- 评测入口：`evals/registry.py` 删 `memory_store_recall`；`scripts/check_knowledge_atoms.py` 删对该评测数据集的引用检查，只查知识 Markdown 本身。
+- 评测旧请求契约：`evals/common/legacy_requests/` 是冻结的只读审计契约，新增本包内的冻结副本 `memory_tree.py`（`MemoryTreeNode` 及其 index row），`plan.py`、`decompose.py`、`judge.py` 改为引用副本，旧数据集照常可读。
+- `scripts/convert_memory_seeds.py` 读旧格式种子时不再依赖被删的类型（需要时在脚本内自带最小解析）。
+
+### P12.3 不动
+
+- trace 种类（`SELECT_EXPANSION_CALL`、`READ_EXPANSION`、`READ_{ACT,TASK,EPISODE,RUN}_MEMORY` 等）及其渲染与解析保留，只是不再有产出方：历史 trace 仍要可读，trace 结构变更另经开发者确认。
+- 提示词文本与 registry 中仍在用的版本；`tests/prompt/golden/` 下的 `.prompt.txt` 必须逐字节不变（`.req.json` 里多出的 `pointers` 被模型忽略，不改）。
+- docs、`AGENTS.md`、`CLAUDE.md` 中的提及由设计侧另行处理。
 
 ## P13 检查点
 
