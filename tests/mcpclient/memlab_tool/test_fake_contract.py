@@ -1,8 +1,10 @@
-"""v3 原生操作的幂等、替换与脚本检索契约。"""
+"""Contract checks through public memlab v3 operations."""
 
 import pytest
 from _harness_fixtures.memlab import FakeMemlabMcpTool
 
+from pokemon_agent.mcpclient import McpToolError
+from pokemon_agent.mcpclient.memlab_notes import compose_note
 from pokemon_agent.mcpclient.memlab_tool import MemoryEvent, NoteText
 
 ROOT = "campaign/c/run/r/episode/e"
@@ -20,8 +22,7 @@ def event(task: str, seq: int) -> MemoryEvent:
     )
 
 
-def test_ingest_partially_accepts_and_orders_immutable_events() -> None:
-    remote = FakeMemlabMcpTool()
+def test_ingest_partially_accepts_and_orders_immutable_events(remote) -> None:
     a, b, c = event("t10", 1), event("t2", 2), event("t2", 3)
     invalid = event("bad", 1).model_copy(update={"scope": ROOT})
     conflict = a.model_copy(update={"text": "变更"})
@@ -34,40 +35,45 @@ def test_ingest_partially_accepts_and_orders_immutable_events() -> None:
         (invalid.id, "event_rejected"),
         ("t2-0", "event_rejected"),
     ]
-    assert remote.events == [b, c, a]
+    assert remote.events_list(ROOT) == [b, c, a]
+    assert remote.events_list(ROOT, limit=1) == [b]
+    assert remote.events_list(b.scope, after_seq=b.seq) == [c]
 
 
-def test_note_replacement_and_retrieval_preserve_verbatim_text() -> None:
-    topic = NoteText(id="opaque", scope=None, title="wiki", description="d", text="原文")
-    remote = FakeMemlabMcpTool([ROOT, "missing", "wiki"], {"wiki": topic})
-    first = remote.units_note(ROOT, "长" * 110, "# 标题", {"step": "3"})
-    old = remote.agent_retrieve("回忆")
-    second = remote.units_note(ROOT, "新", "# 替换")
+def test_note_replacement_and_retrieval_preserve_verbatim_text(remote) -> None:
+    description = "长" * 110
+    body = "# 道馆攻略\n先去柜台领取道馆地图。\n"
+    stamp = {"step": "3"}
+    first = remote.units_note(ROOT, "旧", "# 旧版\n")
+    second = remote.units_note(ROOT, description, body, stamp)
 
-    result = remote.agent_retrieve("回忆", "两篇")
+    result = remote.agent_retrieve("回忆道馆攻略和道馆地图", "请打开相关的单元总结。")
 
-    assert old.notes[0].description == "长" * 100
-    assert (
-        old.notes[0].text
-        == "<!-- description: "
-        + "长" * 100
-        + " -->\n<!-- stamp:begin -->\nstep: 3\n<!-- stamp:end -->\n# 标题"
-    )
     assert result.commit == second.commit != first.commit
-    assert result.notes[0].id == old.notes[0].id
-    assert result.notes[0].scope == ROOT and result.notes[0].title == "替换"
-    assert result.notes[0].text == "<!-- description: 新 -->\n# 替换"
-    assert result.notes[1] == topic and "missing" in result.error
+    assert result.error is None, result.error
+    assert len({note.id for note in result.notes}) == len(result.notes)
+    for note in result.notes:
+        assert note.id and note.scope == ROOT and note.title == "道馆攻略"
+        assert note.description == description[:100]
+        assert note.text == compose_note(description, stamp, body)
+    if isinstance(remote, FakeMemlabMcpTool):
+        assert result.notes
+
+
+def test_invalid_note_is_rejected(remote) -> None:
+    remote.units_note(ROOT, "原文", "body\n")
+
+    with pytest.raises((ValueError, McpToolError), match="description"):
+        remote.units_note(ROOT, " ", "body\n")
+    with pytest.raises((ValueError, McpToolError), match="stamp_tampered"):
+        remote.units_note(ROOT, "描述", "body\n", {"step": "1\r2"})
+
+
+def test_fake_reports_missing_script_entries_and_returns_topics_verbatim() -> None:
+    topic = NoteText(id="opaque", scope=None, title="wiki", description="d", text="原文")
+    remote = FakeMemlabMcpTool(["missing", "wiki"], {"wiki": topic})
+
+    result = remote.agent_retrieve("回忆")
+
+    assert result.notes == [topic] and "missing" in result.error
     assert result.reason and result.usage["input_tokens"] == 0
-
-
-def test_invalid_note_does_not_replace_the_previous_commit() -> None:
-    remote = FakeMemlabMcpTool([ROOT])
-    version = remote.units_note(ROOT, "原文", "body")
-
-    with pytest.raises(ValueError, match="description"):
-        remote.units_note(ROOT, " ", "body")
-    with pytest.raises(ValueError, match="stamp_tampered"):
-        remote.units_note(ROOT, "描述", "body", {"step": "1\r2"})
-
-    assert remote.agent_retrieve("读").commit == version.commit

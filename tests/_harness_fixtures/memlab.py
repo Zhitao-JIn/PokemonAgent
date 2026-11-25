@@ -71,6 +71,19 @@ class FakeMemlabMcpTool:
             stored += 1
         return IngestResult(stored=stored, existing=existing, rejected=rejected)
 
+    def events_list(
+        self, scope: str, after_seq: int | None = None, limit: int = 100
+    ) -> list[MemoryEvent]:
+        """Return matching events in natural leaf order, then sequence order."""
+        scope_values(scope)
+        matches = [
+            event.model_copy(deep=True)
+            for event in self.events
+            if (event.scope == scope or event.scope.startswith(scope + "/"))
+            and (after_seq is None or event.seq > after_seq)
+        ]
+        return matches[:limit]
+
     def units_note(
         self, scope: str, description: str, body: str, stamp: dict[str, str] | None = None
     ) -> NoteCommit:

@@ -75,6 +75,16 @@ class MemlabMcpTool:
         arguments = {"events": [event.model_dump(mode="json") for event in events]}
         return IngestResult.model_validate(self._client.call_tool_sync("events_ingest", arguments))
 
+    def events_list(
+        self, scope: str, after_seq: int | None = None, limit: int = 100
+    ) -> list[MemoryEvent]:
+        """读取作用域下按叶单元自然序和步号排序的事件。"""
+        arguments = {"scope": scope, "limit": limit}
+        if after_seq is not None:
+            arguments["after_seq"] = after_seq
+        result = self._client.call_tool_sync("events_list", arguments)
+        return [MemoryEvent.model_validate(event) for event in result["events"]]
+
     def units_note(
         self, scope: str, description: str, body: str, stamp: dict[str, str] | None = None
     ) -> NoteCommit:
