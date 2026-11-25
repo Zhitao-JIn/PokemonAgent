@@ -52,7 +52,7 @@ class GoldenCase(BaseModel):
     task: str
     case_id: str
     source: Literal["history", "synthetic", "act_memory"]
-    request_kind: Literal["current", "legacy", "retry"] = "current"
+    request_kind: Literal["current", "retry"] = "current"
     request: dict[str, JsonValue]
     max_segments: int = 3
     source_ref: str = ""

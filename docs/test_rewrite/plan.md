@@ -93,9 +93,9 @@
 
 ### 932 清理 golden 语料里的旧格式回退（R6）
 - 依据：第三轮只读审查（prompt / scripts / memory，约 678 个用例，无失败、无跳过、环境干净）。tests/prompt/golden/summarize_task/ 有 15 个 request_kind=legacy 的旧格式用例（各含 .req.json 与 .prompt.txt，共 30 个文件）；回放它们的 tests/prompt/golden_cases.py::parse_request 带"缺字段补默认值"的回退（task_goal_id、run_goal、episode_goal_id、acts_used、reason、summary_source 等），违反铁律 7 / R6。用户 2026-11-25 决定按 R6 清理，含删文件。
-- 做法：去掉 parse_request 的默认值补全；删除 15 个 legacy 用例的 30 个 golden 文件；若去掉补全后有 current / retry / verify 用例失败，不自行改数据，停下报告用例清单，由设计侧与用户另行决定。
-- 允许清单：修改 tests/prompt/golden_cases.py；删除 tests/prompt/golden/summarize_task/ 下 15 个 legacy 用例的 .req.json 与 .prompt.txt（共 30 个，文件名清单在派工里逐个列出）；新增 0。依赖语料条数的断言（如 tests/prompt/test_golden_baseline.py 的清单与 5 MB 上限）因删除而失败时同样停下报告。
-- 验收：收集数对账，用例 id 差集仅为随 legacy 语料消失的参数化用例（预期数由执行方改前枚举）；失败 0；沙箱干净口径全量；对"去回退"一步做破坏验证（让某个当前用例缺字段应失败，还原后逐字节相等）。契约不触；真实模型 0；不改生产代码。
+- 做法（2026-11-25 缩小后）：删除 15 个 legacy 用例的 30 个 golden 文件；GoldenCase.request_kind 去掉 "legacy" 取值；parse_request 的默认值补全保留不动。缩小原因：执行方尝试去回退后，基线实测 103 个 current 样本（judge_success 19、run_plan 1、summarize 15、summarize_run 20、summarize_task 25、verify 23）的请求缺 task_goal_id / episode_goal_id / summary_source，仍靠回退补全；用户裁决只做旧样本清理，字段回填与删回退登记为债，排在 933 之后再决定是否立项（先查 synthetic-* 约 14 个样本有无生成脚本，倾向机械回填、不动 .prompt.txt、渲染逐字一致）。
+- 允许清单：修改 tests/prompt/golden_cases.py（仅 request_kind 的取值）；删除 tests/prompt/golden/summarize_task/ 下 15 个 legacy 用例的 .req.json 与 .prompt.txt（共 30 个，文件名清单在派工里逐个列出）；新增 0。
+- 验收：收集用例 id 差集为空（全仓没有测试按 summarize_task 目录逐文件参数化，删这 30 个文件不使任何 id 消失），tests 数与 skipped 不变，失败 0；test_golden_baseline.py 单跑绿；R7 替代验证：记 sha256，临时把 "legacy" 加回 Literal 跑 tests/prompt/ 仍绿，还原后 sha256 一致。契约不触；真实模型 0；不改生产代码。
 - 并发（主 session 判定）：与 929 可并行，可先于 929 合入主线；929 的 golden 不变判据以其验收提交相对 479ce6a 的差异为准，929 后续 M1 并入 932 的删除时不重判。
 
 ### 933 搬迁 tests/prompt 的共享辅助模块（R2）
