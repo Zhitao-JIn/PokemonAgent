@@ -110,6 +110,18 @@
 
 完成判据：三层背景读取文件与函数同构，只差层范围表（以 AST 或结构测试核对）；每次检索一条 `READ_SELECTION`（来源 `memory_module`，带被过滤 id、usage、error）；不再产生 `READ_EXPANSION`；`retrieve_act_memories`、`retrieve_task_memories`、`read_run_working_set`、`leave_chapter`、`absorb_*` 以及三层兜底路径（`task_entry.py` 异常结算、三个 `fallback.py`）不再调用任何记忆端口；`AgentError` 异常结算时带出的 act 与异常前最后一次快照的工作集一致（测试断言）；harness 运行路径上对 `MemoryToolPort` 的 `index` / `expand` / `memorize` / `run_exists` 调用为零；`memory_records` 是否需要新版本的结论；全量测试差集为空。
 
+### 927–928 验收记录（2026-11-25）
+
+- 执行方连续完成 927 与 928，中间未停；两者改动同一批文件，无法拆分，合并为分支上的一个提交，正文含两条 changelog 条目。父提交 `50dd746`（926）。
+- JUnit（用户本机全量，设计侧以 Python 解析 XML 复核）：926 基线 3227 / 0 / 0 / 77；927 全量 3231 / 0 / 0 / 77；928 全量 3238 / 0 / 0 / 77（tests / failures / errors / skipped）。
+- 实际改动 126 个文件（117 修改、8 新增、1 重命名）。超出上文 927、928 清单的部分属于连带改动，已追认：
+  - 背景类型改为 `RetrievedNote`：`schemas/harness/communication/FromHarnessToBrainTool{ChooseOnce,Decompose,Judge,PlanOnce,Summarize,SummarizeRun,SummarizeTask}Req.py`、`TraceMemoryReq.py`；`prompt/__init__.py`、`prompt/records.py`、`prompt/tasks/{decide_action,decompose,judge_success,run_plan,summarize,summarize_run,summarize_task}/params.py`、`prompt/tasks/fragments/{memory_tree,scope_material}/params.py`；`direct/judge_prompt_params.py`。
+  - 子层输出携带总结与 act：`schemas/harness/domain/{task_io,episode_io}.py`；各层 `*_state.py`、`*_entry.py`、`act/dispatch*.py`、`act/settle_*_error.py`、`episode_done/error_summary.py`、`task_done/{__init__,close_task}.py`。
+  - 写入辅助：新增 `harness/memory_writes.py`。
+  - 探活：`mcpclient/client.py`（`require_ready`）。
+  - 其他：`scripts/context_read_audit.py`；以及随之修改的测试（`tests/_harness_fixtures/{harness,prompt_text}.py`、`tests/harness/**`、`tests/prompt/test_{gateway,memory_tree_render}.py`、`tests/memory/test_memory_index_lines.py`、`tests/integration/test_brain_scope_consistency.py`、`tests/settings/test_build_real_config.py`、`tests/evals/agent_goal_run/*`），新增 `tests/harness/layered_context/test_memlab_background.py`、`tests/harness/run/test_memlab_write_integration.py`。
+- 精确文件清单以分支提交的 `git show --stat` 为准。
+
 ### 929 PC4 移除与封存
 
 派工前按 spec P12 逐项核实后列出完整清单。前置：930 通过且用户确认合入方向。
