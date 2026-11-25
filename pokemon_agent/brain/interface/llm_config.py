@@ -49,7 +49,6 @@ class BrainLlmConfig:
     judge: LinkSpec | None = None
     summary: LinkSpec | None = None
     plan: LinkSpec | None = None
-    retrieve: LinkSpec | None = None
     json_mode: bool = False
     image_dump_dir: str | None = None
 

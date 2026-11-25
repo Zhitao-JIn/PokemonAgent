@@ -5,7 +5,6 @@ from __future__ import annotations
 from typing import Literal
 
 from pokemon_agent.harness.memory_writes import write_note
-from pokemon_agent.memory.facts import task_step_range
 from pokemon_agent.prompt import TaskFallbackInput, render_text
 from pokemon_agent.schemas.harness import (
     TraceKind,
@@ -75,7 +74,6 @@ def _mechanical_memory(
         quality_score=0,
         quality_rationale=text.quality_rationale,
         facts=facts,
-        pointers=task_step_range(acts),
         index=MemoryIndex(headline=text.headline, keys=text.keys, evidence=[]),
     )
 

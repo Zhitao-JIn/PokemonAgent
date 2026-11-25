@@ -23,7 +23,6 @@ def build_llm_providers(
 ) -> tuple[LLMProvider | None, JudgeProvider | None, JudgeProvider | None, LLMProvider | None]:
     """造 `Brain` 的 provider，返回 `(decide, judge, summary, plan)`——**按需**。
 
-    返回顺序对应 Brain 的四个既有 provider 入参；检索位置由 `build_retrieve_provider()` 单独装配。
 
     后置条件：返回值的类型与 `Brain.__init__` 的四个形参逐一匹配——`decide`/`plan` 是
     `LLMProvider`，`judge`/`summary` 是 `JudgeProvider`（带得到图时走多模态）。
@@ -48,9 +47,6 @@ def build_llm_providers(
     return decide, judge, summary, plan
 
 
-def build_retrieve_provider(config: BrainLlmConfig) -> LLMProvider | None:
-    """Build the optional provider dedicated to progressive catalog selection."""
-    return _build(config.retrieve, config)
 
 
 def _build(spec: LinkSpec | None, config: BrainLlmConfig) -> _OpenAICompatibleBase | None:
@@ -69,4 +65,4 @@ def _build(spec: LinkSpec | None, config: BrainLlmConfig) -> _OpenAICompatibleBa
     )
 
 
-__all__ = ["build_llm_providers", "build_retrieve_provider"]
+__all__ = ["build_llm_providers"]

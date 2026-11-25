@@ -6,13 +6,13 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from _doubles.memory_server import Embedder, Reranker, act, memory_server_context
+from _doubles.memory_server import memory_server_context
 from mcp.shared.memory import create_connected_server_and_client_session
 
 from pokemon_agent.mcp_servers import memory_server
 from pokemon_agent.memory.recall import MemoryCapability
 from pokemon_agent.schemas.harness import FromHarnessToMemoryToolRecallReq
-from pokemon_agent.schemas.memory import EpisodeMemory, KnowledgeRecord, RunMemory
+from pokemon_agent.schemas.memory import KnowledgeRecord
 from tests._doubles.knowledge import seed_knowledge
 from tests._doubles.meilisearch_server import fake_knowledge_store
 
@@ -20,54 +20,14 @@ from tests._doubles.meilisearch_server import fake_knowledge_store
 @pytest.fixture
 def capability(tmp_path: Path) -> MemoryCapability:
     """两条 act、十条 episode 与十条可召回的静态知识。"""
-    memory = MemoryCapability(
-        Embedder(),
-        Reranker(),
-        tmp_path,
-        knowledge_store=fake_knowledge_store(tmp_path),
-        fuse_multiplier=3,
-        fuse_floor=10,
-    )
-    records = [act(1), act(2)]
+    memory = MemoryCapability(knowledge_store=fake_knowledge_store(tmp_path))
     for index in range(10):
-        episode = EpisodeMemory(
-            run_id=f"run{index}",
-            episode_id="episode",
-            goal="field",
-            steps=1,
-            summary="field",
-            markdown="field",
-            quality_score=0.5,
-            quality_rationale="example",
-            pointers=[],
-            index={"headline": "", "keys": [], "evidence": []},
-            run_goal="",
-            episode_goal_id="",
-            acts_used=0,
-            termination="",
-            reason="",
-            summary_source="llm",
-        )
-        memory._store("episode").put(
-            metadata={
-                "run_id": episode.run_id,
-                "episode_id": episode.episode_id,
-                "run_goal": episode.run_goal,
-                "episode_goal_id": episode.episode_goal_id,
-                "success": str(episode.success),
-                "quality_score": f"{episode.quality_score:.2f}",
-                "scene": "|".join(episode.applicable_scenes),
-            },
-            payload=episode.model_dump(exclude={"markdown"}),
-            text=episode.markdown,
-        )
         seed_knowledge(
             tmp_path,
             KnowledgeRecord(
                 topic=str(index), text="field", source="example", run_id="run", episode_id="episode"
             ),
         )
-    memory.memorize(records)
     return memory
 
 
@@ -94,49 +54,6 @@ def test_integer_limit_preserves_knowledge_ranking(
     assert [item["kind"] for item in items] == ["knowledge"] * 3
 
 
-@pytest.mark.parametrize("limit, expected", [(None, 10), (3, 3)])
-def test_index_and_expand_run_read_respects_caller_selected_count(
-    tmp_path: Path, limit: int | None, expected: int
-) -> None:
-    capability = MemoryCapability(
-        Embedder(),
-        Reranker(),
-        tmp_path,
-        knowledge_store=fake_knowledge_store(tmp_path),
-        fuse_multiplier=3,
-        fuse_floor=10,
-    )
-    records = [
-        {
-            "kind": "run",
-            "payload": RunMemory(
-                run_id=f"r{index}",
-                run_goal="field",
-                episodes=0,
-                succeeded=0,
-                summary="",
-                quality_score=0.5,
-                quality_rationale="example",
-                pointers=[],
-                index={"headline": "", "keys": [], "evidence": []},
-                campaign_id="default",
-                acts_used=0,
-                termination="",
-                reason="",
-                summary_source="llm",
-            ).model_dump(),
-        }
-        for index in range(10)
-    ]
-    capability.memorize(records)
-
-    rows = capability.index({"campaign_id": "default"})
-    ids = [row["id"] for row in rows][:expected]
-    items, missing = capability.expand(ids)
-
-    assert len(items) == expected
-    assert [item["payload"]["run_id"] for item in items] == [f"r{i}" for i in range(expected)]
-    assert missing == []
 
 
 def test_recall_request_keeps_default_and_accepts_none() -> None:
@@ -150,7 +67,7 @@ def test_mcp_requires_limit_and_null_keeps_all(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (capability, tool):
         for step in range(10):
             seed_knowledge(
-                capability.root,
+                tmp_path / "server",
                 KnowledgeRecord(
                     topic=str(step),
                     text="field",

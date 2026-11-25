@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
+from _harness_fixtures.memlab import FakeMemlabMcpTool
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
@@ -19,20 +19,12 @@ from pokemon_agent.harness.task.perceive.store_step_episode_memory import (
 )
 from pokemon_agent.harness.task.task_runtime import TaskRuntime
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
+from pokemon_agent.mcpclient import MemlabTool
+from pokemon_agent.mcpclient.memlab_events import event_to_act
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToGameToolPerceiveTaskResp, TraceKind
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import Facts, FrameObservation, PlaceInWorld, RamReadout, TaskScene
-
-
-class _Memory(MemoryToolPortDouble):
-    """记录型记忆口：只收 `memorize` 的载荷。"""
-
-    def __init__(self) -> None:
-        self.records: list[Any] = []
-
-    def memorize(self, req: Any) -> None:  # noqa: ANN401
-        self.records.extend(req.records)
 
 
 class _Trace:
@@ -48,16 +40,16 @@ class _Trace:
         raise AssertionError("写动作记忆不得读取 trace 账")
 
 
-def _runtime(memory: _Memory, trace: _Trace) -> TaskRuntime:
+def _runtime(memory: FakeMemlabMcpTool, trace: _Trace) -> TaskRuntime:
     """只用到反射 / 记忆 / 记账三口的 runtime；其余 Port 传 None（dataclass 不校验）。"""
     return TaskRuntime(  # type: ignore[arg-type]
-        memlab=FixtureMemlabTool(memory),
+        memlab=MemlabTool(memory),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         game=None,
         chooser=None,
         judger=None,
-        memory=memory,
+        memory=None,
         reflector=Reflector(),
         task_summarizer=None,
         trace=trace,
@@ -95,14 +87,14 @@ def _state(action: Action, report: dict[str, Any] | None) -> TaskState:
     )
 
 
-def _store(state: TaskState, memory: _Memory, trace: _Trace) -> dict[str, Any]:
+def _store(state: TaskState, memory: FakeMemlabMcpTool, trace: _Trace) -> dict[str, Any]:
     store_step_episode_memory(state, Runtime(context=_runtime(memory, trace)))
-    assert len(memory.records) == 1
-    return memory.records[0].payload
+    assert len(memory.events) == 1
+    return event_to_act(memory.events[0]).model_dump(mode="json")
 
 
 def test_script_call_carries_observations_and_outcome_into_memory() -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     observation = {
         "step": 1,
         "place": {"map_id": 12, "x": 13, "y": 8},
@@ -144,7 +136,7 @@ def test_script_call_carries_observations_and_outcome_into_memory() -> None:
 
 
 def test_key_action_memory_has_no_script_outcome_or_observations() -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     state = _state(Action(key="up"), None)
 
     payload = _store(state, memory, trace)
@@ -153,27 +145,28 @@ def test_key_action_memory_has_no_script_outcome_or_observations() -> None:
 
 
 def test_stored_act_memory_keeps_identity_and_frame_values_from_the_reflect_request() -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     state = _state(Action(key="up"), None)
     runtime = _runtime(memory, trace)
     runtime.frame_before = (state.episode_id, 0, "before-frame")
     runtime.frame_after = (state.episode_id, 1, "after-frame")
 
-    store_step_episode_memory(state, Runtime(context=runtime))
+    update = store_step_episode_memory(state, Runtime(context=runtime))
 
-    entry = memory.records[0].payload
-    expected = {
-        "run_id": state.run_id,
-        "task_id": state.task_id,
-        "task_goal_id": state.goal.goal_id,
-        "before_frame": "before-frame",
-        "after_frame": "after-frame",
-    }
-    assert {name: entry[name] for name in expected} == expected
+    event, = memory.events
+    persisted = event_to_act(event)
+    assert (persisted.run_id, persisted.episode_id, persisted.task_id, persisted.task_goal_id) == (
+        state.run_id, state.episode_id, state.task_id, state.goal.goal_id,
+    )
+    assert persisted.step == event.seq == state.total_acts + state.step
+    assert {"before_frame", "after_frame"}.isdisjoint(event.payload)
+    assert persisted.before_frame is None and persisted.after_frame is None
+    carried, = update["task_ctx"].working_set
+    assert (carried.before_frame, carried.after_frame) == ("before-frame", "after-frame")
 
 
 def test_memory_without_observations_or_outcome_is_rejected() -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     state = _state(Action(key="up"), None)
     payload = _store(state, memory, trace)
     payload.pop("observations")
@@ -218,7 +211,7 @@ def test_sense_and_close_keep_ram_with_its_observation(present: bool) -> None:
     state.action = None
     state.task_ctx = state.task_ctx.model_copy(update={"ram": _ram(9999)})
     expected = _ram(3000) if present else None
-    deps = _runtime(_Memory(), trace)
+    deps = _runtime(FakeMemlabMcpTool(), trace)
     deps.game = _SensingGame(expected)
 
     perceived = sense(state, Runtime(context=deps))
@@ -233,7 +226,7 @@ def test_sense_and_close_keep_ram_with_its_observation(present: bool) -> None:
 
 
 def test_memory_uses_state_ram_without_reading_trace() -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     state = _state(Action(key="up"), None)
     before = state.task_ctx.observation
     before.facts.facing = "north"
@@ -261,7 +254,7 @@ def test_memory_uses_state_ram_without_reading_trace() -> None:
 def test_missing_ram_stays_empty_in_the_corresponding_snapshot(
     before_ram: RamReadout | None, after_ram: RamReadout | None
 ) -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     state = _state(Action(key="up"), None)
     state.task_ctx = state.task_ctx.model_copy(update={"ram": before_ram})
     state.after_ram = after_ram
@@ -273,7 +266,7 @@ def test_missing_ram_stays_empty_in_the_corresponding_snapshot(
 
 
 def test_consecutive_steps_keep_ram_aligned_when_a_later_readout_is_missing() -> None:
-    memory, trace = _Memory(), _Trace()
+    memory, trace = FakeMemlabMcpTool(), _Trace()
     deps = _runtime(memory, trace)
     game = _SensingGame(_ram(3000))
     deps.game = game
@@ -295,7 +288,7 @@ def test_consecutive_steps_keep_ram_aligned_when_a_later_readout_is_missing() ->
     state = state.model_copy(update=sense(state, runtime))
     store_step_episode_memory(state, runtime)
 
-    first, second = (record.payload for record in memory.records)
+    first, second = (event_to_act(event).model_dump(mode="json") for event in memory.events)
     assert first["before"]["ram"]["money"] == 3000
     assert first["after"]["ram"]["money"] == 2800
     assert second["before"]["ram"]["money"] == 2800

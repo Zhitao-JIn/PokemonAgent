@@ -641,7 +641,6 @@ _TASK_BODY_DROP = frozenset(
         "success",
         "termination",
         "facts",
-        "pointers",
         "steps_used",
         "total_acts",
         "first_frame",
@@ -663,7 +662,6 @@ _EPISODE_BODY_DROP = frozenset(
         "acts_used",
         "termination",
         "facts",
-        "pointers",
         "run_goal",
         "episode_goal_id",
         "first_frame",
@@ -834,7 +832,6 @@ def run_memory_write(req: FromHarnessToTraceToolAppendWriteRunReq) -> Rendered:
                     "acts_used",
                     "termination",
                     "facts",
-                    "pointers",
                 }
             ),
         )
@@ -1048,7 +1045,7 @@ def task_end(req: FromHarnessToTraceToolAppendTaskEndReq) -> Rendered:
     写账回答"落库的是什么"——两笔账说的是同一条记录，不该有两种写法。
     代表帧与来源章一样不进正文（`_TASK_BODY_DROP` 已挡），真源仍在记忆库。
 
-    `memory` 为 None（异常收场 / 空章 / `memorize` 报 `existing`）时**不出现这个键**
+    `memory` 为 None（异常收场 / 空章）时**不出现这个键**
     ——与 `frame` / `ram` 同一口径：没有就是省略，不写空值哨兵。
 
     前置条件：req.outcome_task 非 None。

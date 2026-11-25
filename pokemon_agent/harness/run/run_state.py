@@ -34,7 +34,6 @@ from pokemon_agent.schemas.harness.domain import (
 from pokemon_agent.schemas.memory import (
     DEFAULT_CAMPAIGN_ID,
     EpisodeMemory,
-    MemoryTreeNode,
     RunMemory,
 )
 from pokemon_agent.world import FrameObservation, RamReadout
@@ -50,7 +49,7 @@ class PlanContext(BaseModel):
     working_set: list[EpisodeMemory] = Field(
         default_factory=list, description="本 run 全部 EpisodeMemory，按执行顺序"
     )
-    background: list[MemoryTreeNode | RetrievedNote] = Field(
+    background: list[RetrievedNote] = Field(
         default_factory=list, description="过往 run 的部分展开树，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list, description="本圈检索到的领域知识全文")

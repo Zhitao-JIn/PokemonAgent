@@ -97,7 +97,7 @@ def convert_seed(
         restored = parse_unit_note(
             compose_note(note.description, note.stamp, note.body), note.scope
         )
-        exclude = {"first_frame", "last_frame", "pointers"}
+        exclude = {"first_frame", "last_frame"}
         if restored.model_dump(exclude=exclude) != units.pop(note.scope).model_dump(
             exclude=exclude
         ):

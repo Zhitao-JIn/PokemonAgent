@@ -11,11 +11,7 @@ from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_done.fallback import write_fallback_task_memory
 from pokemon_agent.harness.task.task_entry import run_task
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
-    ModelCall,
-)
+from pokemon_agent.schemas.harness import ModelCall
 from pokemon_agent.schemas.harness.domain import TaskInput, Termination, TraceKind
 from pokemon_agent.schemas.memory import ActMemory
 from pokemon_agent.world import TaskScene
@@ -59,17 +55,10 @@ def _input() -> TaskInput:
     )
 
 
-def _save_act(memory, act: ActMemory) -> None:
-    memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="act", payload=act.model_dump())]
-        )
-    )
 
 
 def test_fallback_uses_in_process_acts_and_carries_mechanical_memory(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
-    _save_act(fake.memory, _act())
     error = RuntimeError("summary error")
 
     write_fallback_task_memory(
@@ -84,10 +73,8 @@ def test_fallback_uses_in_process_acts_and_carries_mechanical_memory(tmp_path: P
     assert memory.summary_source == "mechanical"
     assert memory.quality_score == 0
     assert memory.termination == Termination.ERROR.value
-    assert memory.pointers == ["10-11"]
     assert "摘要生成失败" in memory.summary
     assert "shop" in memory.summary
-    assert fake.memory.index_requests == []
     fallback_event = next(
         event
         for event in fake.trace.read_events({})
@@ -99,7 +86,7 @@ def test_fallback_uses_in_process_acts_and_carries_mechanical_memory(tmp_path: P
     assert not hasattr(fake.run_rt.episode.task.task_summarizer, "calls")
 
 
-def test_fallback_without_acts_writes_empty_source_and_no_pointers(tmp_path: Path) -> None:
+def test_fallback_without_acts_writes_empty_source(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     error = RuntimeError("graph error")
 
@@ -113,7 +100,6 @@ def test_fallback_without_acts_writes_empty_source_and_no_pointers(tmp_path: Pat
 
     memory = fake.memory.tasks[0]
     assert memory.summary_source == "fallback_empty"
-    assert memory.pointers == []
     assert memory.quality_score == 0
     assert memory.termination == Termination.ERROR.value
 
@@ -147,13 +133,12 @@ def test_fallback_write_failure_preserves_original_exception_and_traces_failure(
     tmp_path: Path,
 ) -> None:
     fake = build_fake(tmp_path)
-    _save_act(fake.memory, _act())
     original = RuntimeError("original task failure")
 
-    def fail_memorize(_req) -> None:
+    def fail_write(_req) -> None:
         raise OSError("disk unavailable")
 
-    fake.memory.memorize = fail_memorize
+    fake.run_rt.episode.task.memlab.units_note = fail_write
     write_fallback_task_memory(
         fake.run_rt.episode.task,
         _input(),

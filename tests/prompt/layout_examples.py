@@ -21,56 +21,46 @@ def details_data() -> list[dict[str, JsonValue]]:
             "summary": "局首句。局全文包含完整招牌原文。",
             "quality_score": 0.5,
             "quality_rationale": "核验",
-            "pointers": [],
             "index": {"headline": "", "keys": [], "evidence": []},
         }
     ]
 
 
 def run_index_data() -> list[dict[str, JsonValue]]:
-    """完整的折叠 run 树行；展开正文不进入本层证据。"""
+    """过往 run 背景笔记；旧树节点删除后等价于空索引（`scope` 为空时按 `text` 原样渲染）。"""
     return [
         {
-            "kind": "run",
             "id": "past",
-            "goal": "读取招牌",
-            "child_count": 0,
-            "index": {"headline": "", "keys": [], "evidence": []},
-            "stamp": {"termination": "", "episodes": 1, "succeeded": 1},
-            "body": None,
-            "children": [],
+            "scope": None,
+            "title": "读取招牌",
+            "text": "（无相关记忆）",
+            "memory": None,
         }
     ]
 
 
 def episode_index_data() -> list[dict[str, JsonValue]]:
-    """完整的折叠 episode 树行。"""
+    """过往 episode 背景笔记；旧树节点删除后等价于空索引。"""
     return [
         {
-            "kind": "episode",
             "id": "past-episode",
-            "goal": "读取招牌",
-            "child_count": 0,
-            "index": {"headline": "", "keys": [], "evidence": []},
-            "stamp": {"termination": "", "steps": 1, "acts_used": 1},
-            "body": None,
-            "children": [],
+            "scope": None,
+            "title": "读取招牌",
+            "text": "（无相关记忆）",
+            "memory": None,
         }
     ]
 
 
 def task_index_data() -> list[dict[str, JsonValue]]:
-    """完整的折叠 task 树行。"""
+    """过往 task 背景笔记；旧树节点删除后等价于空索引。"""
     return [
         {
-            "kind": "task",
             "id": "past-task",
-            "goal": "读取招牌",
-            "child_count": 0,
-            "index": {"headline": "", "keys": [], "evidence": []},
-            "stamp": {"termination": "", "steps_used": 1, "total_acts": 1},
-            "body": None,
-            "children": [],
+            "scope": None,
+            "title": "读取招牌",
+            "text": "（无相关记忆）",
+            "memory": None,
         }
     ]
 
@@ -129,7 +119,6 @@ def task_data() -> dict[str, JsonValue]:
         "quality_score": 0.5,
         "quality_rationale": "核验",
         "facts": [],
-        "pointers": [],
         "index": {"headline": "", "keys": [], "evidence": []},
     }
 

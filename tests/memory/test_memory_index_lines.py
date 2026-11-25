@@ -1,7 +1,7 @@
 """三级记忆索引的用法示范：有索引读结构化字段，空章渲染无正文。"""
 
 import pytest
-from _harness_fixtures.prompt_text import index_text, legacy_memory_tree_gateway, record_text
+from _harness_fixtures.prompt_text import record_text
 
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
 
@@ -19,7 +19,7 @@ def _episode(**changes: object) -> EpisodeMemory:
         summary="从野外绕到门口后进入室内。之后又在室内走了几步。",
         quality_score=0.5,
         quality_rationale="示例",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -42,7 +42,7 @@ def _task(**changes: object) -> TaskMemory:
         quality_score=0.5,
         quality_rationale="示例",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -63,7 +63,7 @@ def _run(**changes: object) -> RunMemory:
         summary="三局里两局成功。第三局卡在迷宫。",
         quality_score=0.5,
         quality_rationale="示例",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -72,26 +72,6 @@ def _run(**changes: object) -> RunMemory:
     return RunMemory.model_validate(values)
 
 
-@pytest.mark.parametrize(
-    "factory,prefix",
-    [
-        (_episode, "- r1-ep2｜走到门口并进去｜成功｜goal_done｜3 步｜17 键｜"),
-        (_task, "- r1-ep2-t1｜走到门口｜成功｜goal_done｜5 键｜"),
-        (_run, "- r1｜通关第一个道馆｜2/3 局成功｜goal_done｜"),
-    ],
-)
-def test_index_reads_structured_index_and_source_status(factory, prefix: str, tmp_path) -> None:
-    gateway = legacy_memory_tree_gateway(tmp_path)
-    memory = factory(index={"headline": "进入室内", "keys": ["门口"], "evidence": ["换图"]})
-
-    result = index_text(memory, gateway=gateway)
-
-    assert result == prefix + "进入室内（keys：门口；含：换图）"
-    stalled = index_text(factory(termination="stalled", index=memory.index), gateway=gateway)
-    assert "｜stalled｜" in stalled
-    if factory is not _run:
-        assert "｜未成功｜" in stalled
-    assert index_text(factory(), gateway=gateway).endswith("｜（无正文）")
 
 
 def test_episode_render_never_prints_frames() -> None:

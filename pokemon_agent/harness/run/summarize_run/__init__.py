@@ -37,7 +37,6 @@ def _chapter(state: RunState, reason: str) -> RunMemory:
         summary="",
         quality_score=0.0,
         quality_rationale=reason,
-        pointers=[output.episode_id for output in state.episode_outputs],
         index=MemoryIndex(),
     )
 
@@ -103,7 +102,7 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
         "step": state.step + 1,
     }
     # 素材就是本 run 最后一次判定用的那一份：同层 judge 与 summarize 的历史块要逐条同源，
-    # 另起一次 `read_working_set` 会在条目与顺序上留下第二个口径（spec C5）。
+    # 另起一次工作集读取会在条目与顺序上留下第二个口径（spec C5）。
     # `perceive` 首圈用 `PlanContext()` 起手，跑不到这里时工作集为空，由 `has_material` 早退。
     memories = list(state.plan_ctx.working_set) if state.plan_ctx is not None else []
     has_material = any(memory.summary.strip() or memory.markdown.strip() for memory in memories)

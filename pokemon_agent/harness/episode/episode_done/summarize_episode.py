@@ -30,8 +30,7 @@ from .fallback import write_fallback_episode_memory
 def summarize_episode(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
     """问 summarizer → 落 EpisodeMemory → 返回 `{"reason": …, "memory": …}`。
 
-    `memory` 是**刚写进库的那条**（run 层增量吸收的 `carried` 来源）；`memorize`
-    报 `existing` 时交 `None`，父层按 id 补读。
+    完成的总结经 memlab 写入，并随本层输出交给父层。
 
     前置条件：`done`、`termination` 非空、`ep_ctx.working_set` 非空。
     """

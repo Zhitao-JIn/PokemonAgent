@@ -6,7 +6,6 @@ import base64
 import binascii
 import hmac
 import json
-import threading
 from typing import Any
 
 from starlette.concurrency import run_in_threadpool
@@ -14,32 +13,10 @@ from starlette.requests import Request
 from starlette.responses import JSONResponse
 
 from pokemon_agent.mcp_servers.eval_spaces import EvalSpaces
-from pokemon_agent.memory.embedding_provider import EmbeddingProviderPort
-from pokemon_agent.memory.reranker_provider import RerankerProviderPort
 
 
-class SharedEmbedding:
-    """串行共享向量模型及其惰性加载。"""
-
-    def __init__(self, provider: EmbeddingProviderPort) -> None:
-        self._provider = provider
-        self._lock = threading.Lock()
-
-    def embed(self, texts: list[str]) -> list[list[float]]:
-        with self._lock:
-            return self._provider.embed(texts)
 
 
-class SharedReranker:
-    """串行共享重排模型及其惰性加载。"""
-
-    def __init__(self, provider: RerankerProviderPort) -> None:
-        self._provider = provider
-        self._lock = threading.Lock()
-
-    def rerank(self, query: str, documents: list[str]) -> list[float]:
-        with self._lock:
-            return self._provider.rerank(query, documents)
 
 
 class EvalMemoryControl:

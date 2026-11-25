@@ -106,14 +106,6 @@ def test_models_config_accepts_mixed_thinking_links() -> None:
                 "thinking": True,
                 "cache_marker": None,
             },
-            "retrieve": {
-                "model": "deepseek-flash",
-                "temperature": 0.0,
-                "max_tokens": 25600,
-                "timeout_s": 90,
-                "thinking": True,
-                "cache_marker": None,
-            },
             "json_mode": True,
         }
     )

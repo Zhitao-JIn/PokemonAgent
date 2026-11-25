@@ -17,7 +17,6 @@ from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
 from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
-    MemoryTreeNode,
     TaskMemory,
 )
 from pokemon_agent.world import FrameObservation, RamReadout
@@ -67,9 +66,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_memories: Sequence[TaskMemory] = ()
     task_table: Sequence[PlanEntry] = ()
     episode_memories: Sequence[EpisodeMemory] = ()
-    task_background: Sequence[MemoryTreeNode | RetrievedNote] = ()
-    episode_background: Sequence[MemoryTreeNode | RetrievedNote] = ()
-    run_background: Sequence[MemoryTreeNode | RetrievedNote] = ()
+    task_background: Sequence[RetrievedNote] = ()
+    episode_background: Sequence[RetrievedNote] = ()
+    run_background: Sequence[RetrievedNote] = ()
     observation: FrameObservation | None = None
     ram: RamReadout | None
     knowledge: str = ""

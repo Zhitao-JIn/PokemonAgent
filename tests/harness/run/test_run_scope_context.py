@@ -5,7 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import FixtureMemlabTool, SelectorDouble, _Memory
+from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -69,7 +69,7 @@ def _episode(run: str, episode: str) -> EpisodeMemory:
         summary=episode,
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -88,7 +88,7 @@ def _run(run: str, goal: str) -> RunMemory:
         quality_score=0.5,
         quality_rationale="q",
         markdown="复盘正文",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,
@@ -127,7 +127,7 @@ def _runtime(root: Path, memory: _RecordingMemory) -> Runtime:
             config=DEFAULT_APP_CONFIG,
             memory=memory,
             trace=TraceTool.build(run_id="r1", trace_root=root),
-            selector=SelectorDouble(),
+
         )
     )
 
@@ -157,7 +157,6 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
 
     assert [item.memory.run_id for item in context.background] == ["older-same", "older-other"]
     assert context.working_set == []
-    assert memory.index_requests == []
 
 
 def test_run_background_records_one_memlab_selection(tmp_path: Path) -> None:
@@ -228,7 +227,6 @@ def test_run_perceive_passes_the_new_context_to_the_knowledge_unit(tmp_path: Pat
     assert updates["plan_ctx"].working_set == []
     assert [entry.memory.run_id for entry in updates["plan_ctx"].background] == ["past"]
     assert len(memory.requests) == 1 and memory.requests[0].query
-    assert memory.index_requests == []
 
 
 def test_run_knowledge_requires_the_sensed_observation(tmp_path: Path) -> None:

@@ -44,14 +44,14 @@ def test_prompt_configuration_is_one_required_registry_pointer(tmp_path: Path) -
         PromptSection(registry=None, version="v1")
 
 
-def test_the_factory_injects_one_gateway_into_all_eight_model_capabilities() -> None:
-    """八个模型能力共用同一个网关；`Reflector` 不调模型，不持网关（决定 D）。"""
+def test_the_factory_injects_one_gateway_into_all_seven_model_capabilities() -> None:
+    """七个模型能力共用同一个网关；`Reflector` 不调模型，不持网关（决定 D）。"""
     tool = build_tool()
 
     capabilities = [value for value in vars(tool).values() if hasattr(value, "_prompt_gateway")]
     gateways = [capability._prompt_gateway for capability in capabilities]
 
-    assert len(gateways) == 8
+    assert len(gateways) == 7
     assert not hasattr(tool.reflector, "_prompt_gateway")
     assert all(isinstance(gateway, PromptGateway) for gateway in gateways)
     assert all(gateway is gateways[0] for gateway in gateways)
@@ -59,9 +59,10 @@ def test_the_factory_injects_one_gateway_into_all_eight_model_capabilities() -> 
     assert other.planner._prompt_gateway is not gateways[0]
 
 
-def test_brain_tool_builds_a_retrieve_provider_without_calling_it(
+def test_brain_tool_builds_four_link_providers_without_calling_them(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    """装配只造 provider 不调它；text / judge / summary / plan 四条链路按位各接一个。"""
     from importlib import import_module
 
     providers = import_module("pokemon_agent.brain.build_llm_providers")
@@ -69,7 +70,7 @@ def test_brain_tool_builds_a_retrieve_provider_without_calling_it(
     class Provider:
         multimodal = False
         PROVIDER_NAME = "synthetic"
-        model_name = "synthetic-retrieve"
+        model_name = "synthetic-link"
 
         def complete(self, _req, *, timeout_s=None):
             raise AssertionError("provider must not be called while wiring")
@@ -80,21 +81,22 @@ def test_brain_tool_builds_a_retrieve_provider_without_calling_it(
         def config(self) -> dict[str, str]:
             return {}
 
-    monkeypatch.setattr(providers, "build_llm_providers", lambda _config: (None, None, None, None))
-    monkeypatch.setattr(providers, "build_retrieve_provider", lambda _config: Provider())
+    built = tuple(Provider() for _ in range(4))
+    monkeypatch.setattr(providers, "build_llm_providers", lambda _config: built)
     app = load_config().config
 
     tool = BrainTool.build(
-        links=(),
+        links=("text", "judge", "summary", "plan"),
         models=app.models,
         retry=app.retry,
         image_cap=app.memory.scope_image_cap,
         prompt_registry=DEFAULT_APP_CONFIG.prompt.registry,
     )
 
-    assert tool.selector._policy is not None
-    assert tool.selector._brain._retrieve_llm.PROVIDER_NAME == "synthetic"
-
+    brain = tool.planner._brain
+    wired = [brain._decide, brain._judge_llm, brain._summary_llm, brain._plan_llm]
+    assert [link._provider for link in wired] == list(built)
+    assert not hasattr(tool, "selector") and not hasattr(brain, "_retrieve_llm")
 
 def test_a_registry_path_is_relative_to_the_repository_not_the_launch_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

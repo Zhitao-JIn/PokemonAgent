@@ -3,7 +3,7 @@
 from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.memory_writes import write_note
-from pokemon_agent.memory.facts import task_facts, task_step_range
+from pokemon_agent.memory.facts import task_facts
 from pokemon_agent.prompt import TaskMechanicalInput, render_text
 from pokemon_agent.schemas.harness import (
     TraceKind,
@@ -46,7 +46,6 @@ def mechanical_summary(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[
         quality_score=0,
         quality_rationale=text.quality_rationale,
         facts=task_facts(state.task_ctx.working_set, state.task_id, state.episode_id),
-        pointers=task_step_range(state.task_ctx.working_set),
         index=MemoryIndex(),
     )
     deps = runtime.context

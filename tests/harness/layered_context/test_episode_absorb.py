@@ -2,7 +2,7 @@
 
 - **T-CARRY**：整局回归（多 task、其中一个跑挂、场景中途改变）。正常结算的 task 必须走
   `origin=carried`——出现 `store_catchup` 就说明结算对象在节点边界把 `memory` 弄丢了。
-- **T-CATCHUP**：结算没带记忆（异常收场 / 空章 / `memorize` 报 `existing`）时按 id 补读，
+- **T-CATCHUP**：结算没带记忆（异常收场 / 空章）时按 id 补读，
   且同一次结算只并入一次。
 - **T-DUP**：同一条记忆被并第二次就地炸（`merge_memory` 的键断言），不静默跳过。
 """
@@ -22,11 +22,6 @@ from pokemon_agent.harness.episode import compile_episode_graph
 from pokemon_agent.harness.episode.episode_entry import begin_episode
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.perceive.absorb_task import absorb_task
-from pokemon_agent.harness.memory_reads import read_working_set
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
-)
 from pokemon_agent.schemas.harness.domain import EpisodeInput, TaskOutput, Termination
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import TaskScene
@@ -51,19 +46,13 @@ def _task_memory(
         quality_score=0.5,
         quality_rationale="q",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
     )
 
 
-def _store(memory, item: TaskMemory) -> None:
-    memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=item.model_dump())]
-        )
-    )
 
 
 def _state(pending: TaskOutput | None) -> EpisodeRunState:
@@ -100,7 +89,6 @@ def test_missing_task_memory_is_traced_once_without_catchup(tmp_path: Path) -> N
     fake = build_fake(tmp_path)
     runtime = fake.run_rt.episode
     item = _task_memory("t1", 0)
-    _store(fake.memory, item)
     state = _state(_output("t1", None, Termination.GOAL_DONE))
 
     first = absorb_task(state, Runtime(context=runtime))
@@ -121,8 +109,6 @@ def test_missing_task_memory_ignores_records_in_any_run(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     current = _task_memory("t1", 3)
     with memory_server_context(tmp_path / "server") as (_capability, memory):
-        _store(memory, _task_memory("t1", 2, run_id="r2"))
-        _store(memory, current)
         fake.run_rt.episode.memory = memory
         updates = absorb_task(
             _state(_output("t1", None, Termination.GOAL_DONE)),
@@ -208,8 +194,5 @@ def test_a_whole_episode_carries_every_normal_task_and_absorbs_each_once(tmp_pat
                 f"{task_id} 是正常结算，携带记忆却在节点边界丢了——查 LangGraph 的 state 合并"
             )
 
-    stored = [
-        TaskMemory.model_validate(item.payload)
-        for item in read_working_set(fake.memory, {"episode_id": "r1-ep1"}, run_id="r1")
-    ]
+    stored = fake.memory.tasks
     assert state.ep_ctx.working_set == stored

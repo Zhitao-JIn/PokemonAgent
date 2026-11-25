@@ -64,7 +64,6 @@ def _build_memory(
         markdown=summary,
         quality_score=0,
         quality_rationale=text.quality_rationale,
-        pointers=[task.task_id for task in tasks],
         index=MemoryIndex(headline=text.headline, keys=text.keys),
     )
 

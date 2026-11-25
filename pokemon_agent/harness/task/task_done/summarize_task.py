@@ -31,9 +31,7 @@ def summarize_task(
 ) -> dict[str, Any]:
     """问 task_summarizer → 落 TaskMemory → 返回 `{"reason": …, "memory": …}`。
 
-    `memory` 是**刚写进库的那条**（父层增量吸收的 `carried` 来源）；`memorize`
-    报 `existing`（库里已有同 task 的一条）时交 `None`——那时"刚写进去的"不存在，
-    父层按 id 补读。
+    完成的总结经 memlab 写入，并随本层输出交给父层。
 
     前置条件：`done`、`termination` 非空、`act_memories` 非空。
     """

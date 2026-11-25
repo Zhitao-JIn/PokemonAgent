@@ -16,15 +16,10 @@ from _harness_fixtures.harness import build_fake, every
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.perceive.absorb_episode import absorb_episode
 from pokemon_agent.harness.run.run_entry import default_run_goal, initial_plan
 from pokemon_agent.harness.run.run_state import PlanContext, RunState
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
-)
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory
 
@@ -42,7 +37,7 @@ def _episode_memory(episode_id: str) -> EpisodeMemory:
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         markdown=f"# {episode_id}",
         reason="",
@@ -61,14 +56,6 @@ def _output(episode_id: str, memory: EpisodeMemory | None) -> EpisodeOutput:
     )
 
 
-def _store(memory, item: EpisodeMemory) -> None:
-    memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(kind="episode", payload=item.model_dump())
-            ]
-        )
-    )
 
 
 def _state(pending: EpisodeOutput | None) -> RunState:
@@ -97,7 +84,6 @@ def test_missing_episode_memory_is_traced_once_without_catchup(tmp_path: Path) -
     fake = build_fake(tmp_path)
     runtime = fake.run_rt
     item = _episode_memory("r1-ep1")
-    _store(fake.memory, item)
     state = _state(_output("r1-ep1", None))
 
     first = absorb_episode(state, Runtime(context=runtime))
@@ -164,8 +150,5 @@ def test_a_whole_run_carries_every_normal_episode_and_absorbs_each_once(tmp_path
             f"{episode_id} 的来源应为 {expected}——正常局出现 store_catchup 就是节点边界丢了记忆"
         )
 
-    stored = [
-        EpisodeMemory(**item.payload, markdown=item.content)
-        for item in read_working_set(fake.memory, {"run_id": "r1"}, run_id="r1")
-    ]
+    stored = fake.memory.episodes
     assert state.plan_ctx.working_set == stored

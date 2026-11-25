@@ -25,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.harness import RunRuntime
@@ -37,16 +37,12 @@ from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolExpandResp,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory, MemoryIndexRow
+from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.world import FrameObservation, TaskScene
 
 
@@ -72,7 +68,6 @@ class _Memory(MemoryToolPortDouble):
         self._summaries = summaries
         self._outcomes = outcomes
         self.recall_reqs: list = []
-        self.index_reqs: list[FromHarnessToMemoryToolIndexReq] = []
 
     def recall(self, req):
         self.recall_reqs.append(req)
@@ -87,46 +82,6 @@ class _Memory(MemoryToolPortDouble):
             for i, m in enumerate(self._summaries)
         ]
         return FromHarnessToMemoryToolRecallResp(items=items)
-
-    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
-        self.index_reqs.append(req)
-        rows = [
-            MemoryIndexRow(
-                id=f"u{i}",
-                kind="episode",
-                parent_id=memory.run_id,
-                run_id=memory.run_id,
-                episode_id=memory.episode_id,
-                episode_goal_id=memory.episode_goal_id,
-                goal=memory.goal,
-                summary=memory.summary,
-                index=memory.index,
-                stamp={
-                    "termination": memory.termination,
-                    "steps": memory.steps,
-                    "acts_used": memory.acts_used,
-                },
-                has_detail=bool(memory.markdown),
-                created_order=i,
-            )
-            for i, memory in enumerate(self._summaries)
-            if req.scope == {"run_id": memory.run_id}
-        ]
-        return FromHarnessToMemoryToolIndexResp(rows=rows)
-
-    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
-        items = [
-            FromHarnessToMemoryToolRecallItem(
-                kind="episode",
-                uuid=f"u{i}",
-                score=None,
-                content=memory.markdown,
-                payload=memory.model_dump(exclude={"markdown"}),
-            )
-            for i, memory in enumerate(self._summaries)
-            if f"u{i}" in req.ids
-        ]
-        return FromHarnessToMemoryToolExpandResp(items=items, missing=[])
 
 
 class _Trace:
@@ -168,7 +123,7 @@ def _memory(episode_id: str, success: bool, goal: str = "某目标") -> EpisodeM
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="桩",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -219,7 +174,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
             )
         ),
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
-        selector=SelectorDouble(),
+
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]
         judger=None,  # type: ignore[arg-type]
@@ -269,7 +224,6 @@ def test_plan_does_not_use_legacy_episode_summaries() -> None:
     state = state.model_copy(update=perceive(state, rt))
     plan_run(state, rt)
 
-    assert memory.index_reqs == []
     assert deps.planner.reqs[0].episode_memories == []
 
 

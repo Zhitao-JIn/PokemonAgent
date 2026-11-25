@@ -14,7 +14,7 @@ from ...records import (
     JudgeFeedbackRecord,
     RunRecord,
     TaskRecord,
-    TreeNodeRecord,
+    BackgroundNoteRecord,
 )
 from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams
@@ -73,7 +73,7 @@ def detail_blocks(details: Sequence[EpisodeRecord], compose: Compose) -> list[st
     return [_record(memory, compose) for memory in details]
 
 
-def run_index_lines(memories: Sequence[TreeNodeRecord], compose: Compose) -> list[str]:
+def run_index_lines(memories: Sequence[BackgroundNoteRecord], compose: Compose) -> list[str]:
     """背景树作为一个 history 块；空树不产生素材。"""
     return [compose("memory_tree", MemoryTreeParams(nodes=list(memories)))] if memories else []
 

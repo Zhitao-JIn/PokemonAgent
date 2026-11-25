@@ -43,7 +43,6 @@ from pokemon_agent.schemas.harness.domain import (
 from pokemon_agent.schemas.memory import (
     DEFAULT_CAMPAIGN_ID,
     EpisodeMemory,
-    MemoryTreeNode,
     TaskMemory,
 )
 from pokemon_agent.world import FrameObservation, RamReadout
@@ -59,7 +58,7 @@ class EpisodeContext(BaseModel):
     working_set: list[TaskMemory] = Field(
         default_factory=list, description="本局全部 TaskMemory（按 total_acts 升序）"
     )
-    background: list[MemoryTreeNode | RetrievedNote] = Field(
+    background: list[RetrievedNote] = Field(
         default_factory=list,
         description="本 run 内更早的其他局部分展开树，不含本局",
     )
@@ -148,7 +147,7 @@ class EpisodeRunState(Settled, BaseModel):
     memory: EpisodeMemory | None = Field(
         default=None,
         description="summarize_episode 刚写进库的那条（close_episode 装进结算）；"
-        "异常摘要 / 空章 / `memorize` 报 `existing` 时为 None",
+        "异常摘要 / 空章 时为 None",
     )
     output: EpisodeOutput | None = Field(
         default=None, description="episode_done 末单元写的结算；episode_entry.close 取走"

@@ -14,8 +14,6 @@ import json
 import shutil
 from pathlib import Path
 
-from _doubles.memory import DeterministicEmbedder, OverlapReranker
-
 from pokemon_agent.memory.recall import MemoryCapability
 from tests._doubles.meilisearch_server import fake_knowledge_store
 
@@ -65,14 +63,7 @@ def test_pc_knowledge_is_recalled_for_the_m13_pc_query(tmp_path: Path) -> None:
     for source in KNOWLEDGE_DIR.glob("*.md"):
         shutil.copy2(source, memory_root / "knowledge_memory" / source.name)
 
-    capability = MemoryCapability(
-        DeterministicEmbedder(),
-        OverlapReranker(),
-        memory_root,
-        knowledge_store=fake_knowledge_store(memory_root, threshold=0.05),
-        fuse_multiplier=3,
-        fuse_floor=10,
-    )
+    capability = MemoryCapability(knowledge_store=fake_knowledge_store(memory_root, threshold=0.05))
     items = capability.recall(QUERY, 5)
 
     assert "pc_menu.md" in [item["payload"]["source"] for item in items]

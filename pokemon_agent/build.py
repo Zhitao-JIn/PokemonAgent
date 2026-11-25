@@ -170,7 +170,6 @@ def build_real(
         reflector=task_brain.reflector,
         task_summarizer=task_brain.task_summarizer,
         trace=trace_tool,
-        selector=run_brain.selector,
     )
     episode_rt = EpisodeRuntime(
         prompt_renderer=prompt_renderer,
@@ -184,7 +183,6 @@ def build_real(
         summarizer=episode_brain.summarizer,
         trace=trace_tool,
         note_view=note_view,
-        selector=run_brain.selector,
         task_graph=task_graph,
         task=task_rt,
     )
@@ -197,7 +195,6 @@ def build_real(
         memlab=memlab,
         game=game,
         note_view=note_view,
-        selector=run_brain.selector,
         planner=run_brain.planner,
         run_summarizer=episode_brain.run_summarizer,
         judger=run_brain.judger,

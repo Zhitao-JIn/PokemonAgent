@@ -1,8 +1,0 @@
-{
-  "task": "memory_tree",
-  "version": "v1",
-  "kind": "fragment",
-  "params": "MemoryTreeParams",
-  "reason": "三层背景共用部分展开的记忆树渲染",
-  "hash": "4c7070690125847991df11e2dd9a4011baf42ae3df8b151c88f19a0c4fffba33"
-}

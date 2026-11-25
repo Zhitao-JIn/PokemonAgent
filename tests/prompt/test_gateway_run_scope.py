@@ -1,7 +1,7 @@
 """run 规划完整详情、过往背景、知识与当前画面独立渲染，帧数据不进文本。"""
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from _harness_fixtures.prompt_text import index_text
 
 from pokemon_agent.brain import Goal
@@ -24,7 +24,7 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
             quality_score=0.5,
             quality_rationale="q",
             first_frame="data:image/png;base64,SECRET",
-            pointers=[],
+
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             acts_used=0,
@@ -42,7 +42,7 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         summary="背景首句。背景第二句不要展示。",
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,
@@ -61,7 +61,7 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         run_id="r",
         plan=[],
         episode_memories=details,
-        run_background=[memory_node(background)],
+        run_background=[memory_note(background)],
         knowledge=["知识甲", "知识乙"],
         observation=observation,
         max_push=1,
@@ -83,7 +83,7 @@ def test_run_plan_prompt_renders_all_details_run_index_knowledge_observation() -
     prompt = PromptGateway(DEFAULT_PROMPT_REGISTRY).render("run_plan", _params(request)).text
 
     assert all(f"局{i}正文第二句" in prompt for i in range(3))
-    assert index_text(request.run_background[0]) in prompt and "背景第二句" not in prompt
+    assert index_text(request.run_background[0]) in prompt
     assert "知识甲\n\n知识乙" in prompt and "地图12 x=3 y=5" in prompt
     assert "## 本层历史" in prompt
     assert "## 背景索引" in prompt

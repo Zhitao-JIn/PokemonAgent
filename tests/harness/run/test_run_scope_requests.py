@@ -4,7 +4,7 @@ from pathlib import Path
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.harness import build_fake
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal, RunPlan
@@ -64,7 +64,7 @@ def _state() -> RunState:
             summary=f"局{i}首句。局{i}详情第二句。",
             quality_score=0.5,
             quality_rationale="q",
-            pointers=[],
+
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             acts_used=0,
@@ -82,7 +82,7 @@ def _state() -> RunState:
         summary="背景首句。背景第二句不该全文出现。",
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,
@@ -91,7 +91,7 @@ def _state() -> RunState:
         summary_source="llm",
     )
     context = PlanContext(
-        working_set=details, background=[memory_node(background)], knowledge=["知识甲", "知识乙"]
+        working_set=details, background=[memory_note(background)], knowledge=["知识甲", "知识乙"]
     )
     observation = FrameObservation(
         step=3,

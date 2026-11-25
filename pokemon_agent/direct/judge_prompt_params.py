@@ -2,33 +2,14 @@
 
 from collections.abc import Sequence
 
-from pokemon_agent.prompt import BackgroundNoteRecord, BackgroundRecord, JudgeParams, TreeNodeRecord
+from pokemon_agent.prompt import BackgroundNoteRecord, BackgroundRecord, JudgeParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
 from pokemon_agent.schemas.harness.communication import RetrievedNote
-from pokemon_agent.schemas.memory import MemoryTreeNode
 
 
-def memory_tree_records(nodes: Sequence[MemoryTreeNode | RetrievedNote]) -> list[BackgroundRecord]:
-    """Recursively flatten storage envelopes into the prompt's tree dialect."""
-    records: list[BackgroundRecord] = []
-    for node in nodes:
-        if isinstance(node, RetrievedNote):
-            records.append(_note_record(node))
-            continue
-        row = node.row
-        records.append(
-            TreeNodeRecord(
-                kind=row.kind,
-                id=getattr(row, f"{row.kind}_id"),
-                goal=row.goal,
-                child_count=row.child_count,
-                index=row.index.model_dump(mode="json"),
-                stamp=row.stamp.model_dump(mode="json"),
-                body=node.body.model_dump(mode="json") if node.body is not None else None,
-                children=memory_tree_records(node.children),
-            )
-        )
-    return records
+def memory_tree_records(nodes: Sequence[RetrievedNote]) -> list[BackgroundRecord]:
+    """将检索返回的笔记转换为提示词素材。"""
+    return [_note_record(note) for note in nodes]
 
 
 def _note_record(note: RetrievedNote) -> BackgroundNoteRecord:

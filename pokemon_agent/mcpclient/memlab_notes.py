@@ -74,7 +74,7 @@ def _read_items(text: str) -> list[str]:
 
 
 def render_unit_note(memory: UnitMemory) -> tuple[str, dict[str, str], str]:
-    """生成描述、机械戳块和固定节序正文，省略代表帧与 pointers。"""
+    """生成描述、机械戳块和固定节序正文，省略代表帧。"""
     level = next(name for name, (cls, _, _) in LAYOUT.items() if isinstance(memory, cls))
     _, keys, goals = LAYOUT[level]
     target = getattr(memory, goals[0])
@@ -175,7 +175,6 @@ def parse_unit_note(text: str, scope: str) -> UnitMemory:
     sections = _sections(body)
     fields.update(
         ids,
-        pointers=[],
         markdown=sections["正文"],
         reason=_read_line(sections["结论说明"]),
         summary=_read_line(sections["总结"]),

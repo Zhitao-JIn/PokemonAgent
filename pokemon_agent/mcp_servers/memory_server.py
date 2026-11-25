@@ -1,16 +1,4 @@
-"""memory server：MCP 注册表暴露 `recall`、`memorize`、`index`、`run_exists`、`expand` 五个工具。
-
-tool 函数体是薄壳：信封组装（`common.envelope`）+ 委托 `memory.recall.MemoryCapability`
-（分族分流、融合排序、kind 判别落族的**唯一实现**，进程内模式与 server 模式共用）。
-
-起跑（用户本机，0924 口径）：
-
-    python -m pokemon_agent.mcp_servers.memory_server [--config 覆盖文件.json ...]
-
-动态记忆使用本地存储；静态知识由 Meilisearch 检索并从 Markdown 读取正文。
-落盘根、检索配置与监听地址来自 `paths.memory`、`memory.*` 和
-`services.memory_server_url`，Meilisearch 密钥来自配置指定的环境变量。
-"""
+"""通过 MCP 提供静态知识召回。"""
 
 from __future__ import annotations
 
@@ -18,7 +6,6 @@ import argparse
 import hashlib
 import json
 import os
-import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any, TypeVar
@@ -35,7 +22,7 @@ from pokemon_agent.mcp_servers.common import (
     fail,
     health_payload,
 )
-from pokemon_agent.mcp_servers.eval_memory import EvalMemoryControl, SharedEmbedding, SharedReranker
+from pokemon_agent.mcp_servers.eval_memory import EvalMemoryControl
 from pokemon_agent.mcp_servers.eval_spaces import EvalSpaces
 from pokemon_agent.memory import (
     HuggingFaceEmbedder,
@@ -52,7 +39,6 @@ SERVICE_NAME = "pokemon-memory"
 """健康检查里报的服务名——探活时"连的是不是 memory server"一眼可辨。"""
 
 _capability: MemoryCapability | None = None
-_lock = threading.Lock()
 _eval_control: EvalMemoryControl | None = None
 T = TypeVar("T")
 
@@ -93,49 +79,12 @@ def recall(
     return envelope(data={"items": items})
 
 
-@mcp.tool()
-def memorize(records: list[dict[str, Any]]) -> dict[str, Any]:
-    """统一记忆口：把一批记忆写进记忆库，按每条的 kind 判别落族。
-
-    records 每条：{"kind": "act"|"task"|"episode"|"run", "payload": {...}}。
-    payload 形状按 kind 对应各自 schema 的 model_dump（act=ActMemory、
-    task=TaskMemory、episode=EpisodeMemory、run=RunMemory）。knowledge 由
-    离线导入，不经此写入口。
-    返回实际落库条目（被判重跳过的不在其中）。
-    """
-    try:
-        with _lock:
-            result = _call(lambda cap: cap.memorize(records=records))
-    except AssertionError as exc:
-        return fail("rejected", str(exc))
-    return envelope(data={"stored": list(result), "existing": result.existing})
 
 
-@mcp.tool()
-def index(scope: dict[str, str]) -> dict[str, Any]:
-    """List direct memory children in one hierarchy scope."""
-    try:
-        rows = _call(lambda cap: cap.index(scope))
-    except AssertionError as exc:
-        return fail("rejected", str(exc))
-    return envelope(data={"rows": rows})
 
 
-@mcp.tool()
-def run_exists(run_id: str) -> dict[str, Any]:
-    """Check whether any run-owned memory record has this run id."""
-    try:
-        exists = _call(lambda cap: cap.run_exists(run_id))
-    except AssertionError as exc:
-        return fail("rejected", str(exc))
-    return envelope(data={"exists": exists})
 
 
-@mcp.tool()
-def expand(ids: list[str]) -> dict[str, Any]:
-    """Expand memory UUIDs into complete recall-shaped records."""
-    items, missing = _call(lambda cap: cap.expand(ids))
-    return envelope(data={"items": items, "missing": missing})
 
 
 @mcp.custom_route(HEALTH_PATH, methods=["GET"])
@@ -149,7 +98,6 @@ async def health(_request: Request) -> JSONResponse:
     payload = health_payload(
         SERVICE_NAME,
         ready=capability is not None or _eval_control is not None,
-        root=str(capability.root) if capability is not None and _eval_control is None else None,
         transport=MCP_PATH,
     )
     if _eval_control is not None:
@@ -196,12 +144,9 @@ def main() -> None:
     parser.add_argument("--eval-spaces", action="store_true")
     args = parser.parse_args()
 
-    from pokemon_agent.memory import LocalEmbeddingProvider, LocalRerankerProvider
 
     app = load_config(args.config).config
     host, port = _listen_address(app.services.memory_server_url, args.host, args.port)
-    embedding = SharedEmbedding(LocalEmbeddingProvider(app.memory.embedding_model))
-    reranker = SharedReranker(LocalRerankerProvider(app.memory.reranker_model))
 
     def make_capability(root: Path) -> MemoryCapability:
         memory = app.memory
@@ -220,15 +165,7 @@ def main() -> None:
             semantic_ratio=memory.semantic_ratio,
             ranking_score_threshold=memory.ranking_score_threshold,
         )
-        return MemoryCapability(
-            embedding_provider=embedding,
-            reranker_provider=reranker,
-            memory_root=root,
-            knowledge_store=knowledge_store,
-            rrf_k=app.memory.rrf_k,
-            fuse_multiplier=app.memory.fuse_multiplier,
-            fuse_floor=app.memory.fuse_floor,
-        )
+        return MemoryCapability(knowledge_store=knowledge_store)
 
     if args.eval_spaces:
         secret = os.environ.get("POKEMON_EVAL_CONTROL_SECRET", "")

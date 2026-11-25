@@ -11,7 +11,7 @@ from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowance
 from pokemon_agent.schemas.harness.domain.judge_feedback import JudgeFeedback
 from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
-from pokemon_agent.schemas.memory import MemoryTreeNode, TaskMemory
+from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import FrameObservation
 
 from .FromHarnessToMemlabToolRetrieveResp import RetrievedNote
@@ -31,7 +31,7 @@ class FromHarnessToBrainToolDecomposeReq(BaseModel):
         default_factory=list,
         description="本局任务表：已定案的成败、被放弃的条目与版次",
     )
-    episode_background: list[MemoryTreeNode | RetrievedNote] = Field(
+    episode_background: list[RetrievedNote] = Field(
         default_factory=list,
         description="本 run 内更早 episode 的部分展开树，不含本局",
     )

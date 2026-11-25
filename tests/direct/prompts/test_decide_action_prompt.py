@@ -14,7 +14,7 @@
 
 from __future__ import annotations
 
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from _harness_fixtures.prompt_text import index_text
 from prompt import decision_example as _decide_action
 
@@ -184,11 +184,11 @@ def test_choose_prompt_renders_the_background_tree_without_a_directory() -> None
         quality_score=0.5,
         quality_rationale="test",
         facts=[],
-        pointers=[],
+
         index={"headline": "prior-index-headline", "keys": ["NPC"], "evidence": ["对话"]},
         summary_source="llm",
     )
-    node = memory_node(memory)
+    node = memory_note(memory)
     request = FromHarnessToBrainToolChooseOnceReq(
         goals=[Goal(goal="探索", success_criteria="观察周围")],
         obs=observation,

@@ -7,7 +7,6 @@
     summarize  从下级记忆蒸馏成一条上级记忆              summary_llm（装配点必须显式提供；缺失时断言失败）
     plan       看 run 级历史 + 目标表，问一次模型该推什么目标 / 改哪行  plan_llm
     decompose  把 episode 目标拆成只靠观测 + 固定动作空间可完成的 task 链  plan_llm
-    select_expansion  从候选目标变更中选择一项             plan_llm
 
 **七个调模型的方法都是「问一次」的语义，没有一个内部重试。** 失败时**一律抛
 `AttemptFailed` 家族**（`DecisionAttemptFailed` / `PlanAttemptFailed` /
@@ -66,12 +65,10 @@ from pokemon_agent.brain.schemas import LlmCompleteReq, VisionDescribeReq
 
 from .interface import (
     Action,
-    CatalogEntry,
     ChooseResult,
     DecomposeResult,
     Decomposition,
     EpisodeSummary,
-    ExpansionChoice,
     JudgeResult,
     ModelCall,
     PlanResult,
@@ -80,7 +77,6 @@ from .interface import (
     ScriptArg,
     ScriptCall,
     ScriptSignature,
-    SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
 )
@@ -200,7 +196,6 @@ class Brain:
         judge_llm: JudgeProvider | None = None,
         summary_llm: JudgeProvider | None = None,
         plan_llm: LLMProvider | None = None,
-        retrieve_llm: LLMProvider | None = None,
     ) -> None:
         """依赖全部注入，类型标成接口而非实现（CLAUDE.md 第三节第 3 条）。
 
@@ -242,7 +237,6 @@ class Brain:
         self._judge_llm = judge_llm
         self._summary_llm = summary_llm
         self._plan_llm = plan_llm
-        self._retrieve_llm = retrieve_llm
         # `decide_action.md`/`judge_success.md`/`run_plan.md`
         # 完全不在这里——六个方法都只接收调用方已经拼好的 prompt
         # 字符串，`Brain` 不知道 `pokemon_agent.prompts` 这个包的存在，谁调用
@@ -871,83 +865,6 @@ class Brain:
         except ValidationError as exc:
             raise ParseFailure(text, f"RunPlan 字段不合法：{exc.errors()[:1]}") from exc
 
-    def select_expansion(
-        self,
-        *,
-        prompt: str = "",
-        purpose: str,
-        catalog: Sequence[CatalogEntry],
-        expanded: Sequence[str],
-        rounds_left: int,
-        max_ids: int,
-    ) -> ExpansionChoice | SelectExpansionResult:
-        assert purpose
-        assert rounds_left >= 0
-        expanded_ids = set(expanded)
-        available = {entry.id for entry in catalog} - expanded_ids
-        assert self._retrieve_llm is not None, "retrieve provider is required for expansion"
-        assert prompt
-        assert max_ids > 0
-        started_at = time.time()
-        try:
-            answer = self._ask(self._retrieve_llm, prompt, [])
-            ended_at = time.time()
-        except Exception as exc:  # noqa: BLE001  provider failures enter the common retry family
-            call = ModelCall(
-                payload={
-                    **self._identity(self._retrieve_llm),
-                    "ok": False,
-                    "prompt": prompt,
-                    "started_at": started_at,
-                    "ended_at": time.time(),
-                },
-                error_kind=type(exc).__name__,
-                error=str(exc),
-            )
-            raise PlanAttemptFailed(call, source="select_expansion") from exc
-
-        raw = answer.text
-        choice: ExpansionChoice | None = None
-        error_kind = error = ""
-        extra_json_characters = 0
-        try:
-            parsed, extra_json_characters = _load_json(raw)
-            if not isinstance(parsed, dict) or set(parsed) != {"expand", "reason"}:
-                raise ValueError("response must contain exactly expand and reason")
-            if not isinstance(parsed["expand"], list) or not all(
-                isinstance(item, str) for item in parsed["expand"]
-            ):
-                raise ValueError("expand must be a list of ids")
-            if not isinstance(parsed["reason"], str):
-                raise ValueError("reason must be a string")
-            choice = ExpansionChoice.model_validate(parsed)
-            if len(choice.expand) > max_ids:
-                raise ValueError("selection exceeds max_ids")
-            if len(choice.expand) != len(set(choice.expand)):
-                raise ValueError("selection contains duplicate ids")
-            if not set(choice.expand) <= available:
-                raise ValueError("selection contains an unavailable id")
-        except (json.JSONDecodeError, TypeError, ValueError, ValidationError) as exc:
-            choice = None
-            error_kind, error = ParseFailure.__name__, str(exc)
-            extra_json_characters = _json_extra_characters(raw)
-
-        call = ModelCall(
-            payload={
-                **self._identity(self._retrieve_llm),
-                **_answer_payload(answer, extra_json_characters=extra_json_characters),
-                "ok": choice is not None,
-                "raw": raw,
-                "prompt": prompt,
-                "started_at": started_at,
-                "ended_at": ended_at,
-            },
-            error_kind=error_kind,
-            error=error,
-        )
-        if choice is None:
-            raise PlanAttemptFailed(call, source="select_expansion")
-        return SelectExpansionResult(choice=choice, calls=[call])
 
     def _parse(
         self,

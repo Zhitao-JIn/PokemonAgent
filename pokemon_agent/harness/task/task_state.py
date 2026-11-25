@@ -30,7 +30,7 @@ from pokemon_agent.schemas.harness.communication.script import (
     ScriptToolReport,
 )
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
-from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, ActMemory, MemoryTreeNode, TaskMemory
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, ActMemory, TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
 
 
@@ -45,7 +45,7 @@ class TaskContext(BaseModel):
     working_set: list[ActMemory] = Field(
         default_factory=list, description="本 task 已写的全部 ActMemory（按 step 升序）"
     )
-    background: list[MemoryTreeNode | RetrievedNote] = Field(default_factory=list)
+    background: list[RetrievedNote] = Field(default_factory=list)
     background_loaded: bool = False
 
     # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
@@ -134,7 +134,7 @@ class TaskState(Settled, BaseModel):
     memory: TaskMemory | None = Field(
         default=None,
         description="summarize_task 刚写进库的那条（close_task 装进结算）；"
-        "异常摘要 / 空章 / `memorize` 报 `existing` 时为 None",
+        "异常摘要 / 空章 时为 None",
     )
     output: TaskOutput | None = Field(
         default=None, description="task_done 末单元写的结算；task_entry.close 取走"

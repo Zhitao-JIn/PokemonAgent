@@ -46,7 +46,6 @@ from .ports import (
     PlanPort,
     ReflectPort,
     RunSummarizePort,
-    SelectExpansionPort,
     SummarizePort,
     TaskSummarizePort,
     TraceToolPort,
@@ -63,7 +62,6 @@ __all__ = [
     "ReflectPort",
     "SummarizePort",
     "RunSummarizePort",
-    "SelectExpansionPort",
     "TaskSummarizePort",
     "TraceToolPort",
 ]

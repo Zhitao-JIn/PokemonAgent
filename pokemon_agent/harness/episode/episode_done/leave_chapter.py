@@ -68,7 +68,6 @@ def store_empty_chapter(
         summary="",
         quality_score=0.0,
         quality_rationale=CHAPTER_RATIONALE,
-        pointers=[task.task_id for task in tasks],
         index=MemoryIndex(),
     )
     write_note(

@@ -15,7 +15,6 @@ from .harness_text import (
 )
 from .interfaces import PromptRenderer
 from .menu_under_dialog import menu_under_dialog
-from .records import BackgroundNoteRecord, BackgroundRecord, TreeNodeRecord
 from .registry import active_versions
 from .tasks.decide_action.params import DecideActionParams
 from .tasks.decompose.params import DecomposeParams
@@ -27,10 +26,11 @@ from .tasks.fragments.prompt_layout.params import PromptLayoutParams
 from .tasks.judge_success.params import JudgeParams
 from .tasks.output_retry.params import OutputRetryParams
 from .tasks.run_plan.params import RunPlanParams
-from .tasks.select_expansion.params import SelectExpansionParams
 from .tasks.summarize.params import SummarizeParams
 from .tasks.summarize_run.params import SummarizeRunParams
 from .tasks.summarize_task.params import SummarizeTaskParams
+
+from .records import BackgroundNoteRecord, BackgroundRecord
 
 __all__ = [
     "EpisodeFacts",
@@ -48,13 +48,11 @@ __all__ = [
     "menu_under_dialog",
     "BackgroundNoteRecord",
     "BackgroundRecord",
-    "TreeNodeRecord",
     "PromptRegistryError",
     "active_versions",
     "SummarizeParams",
     "SummarizeTaskParams",
     "SummarizeRunParams",
-    "SelectExpansionParams",
     "JudgeParams",
     "DecomposeParams",
     "RunPlanParams",

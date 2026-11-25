@@ -16,28 +16,12 @@ from pokemon_agent.mcpclient.client import McpClient, McpToolError, mcp_endpoint
 from pokemon_agent.settings import load_config
 
 
-def test_shared_service_isolates_writes_and_rejects_missing_identity(
+def test_shared_service_allocates_distinct_spaces_and_rejects_missing_identity(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.delenv("MCP_MEMORY_SERVER_URL", raising=False)
     key_env = load_config().config.memory.meilisearch.api_key_env
     monkeypatch.setenv(key_env, "test-only-placeholder")
-    payload = {
-        "run_id": "same-run",
-        "campaign_id": "default",
-        "run_goal": "goal",
-        "episodes": 0,
-        "succeeded": 0,
-        "acts_used": 0,
-        "termination": "",
-        "reason": "",
-        "summary_source": "fallback_empty",
-        "summary": "",
-        "quality_score": 0.0,
-        "quality_rationale": "",
-        "pointers": [],
-        "index": {},
-    }
     with shared_memory_service() as (url, secret), ExitStack() as stack:
         monkeypatch.setenv(URL_ENV, url)
         monkeypatch.setenv(SECRET_ENV, secret)
@@ -55,21 +39,10 @@ def test_shared_service_isolates_writes_and_rejects_missing_identity(
             client.start()
             stack.callback(client.stop)
 
-        first = clients[0].call_tool_sync(
-            "memorize", {"records": [{"kind": "run", "payload": payload}]}
-        )
-        assert first["ok"] and len(first["data"]["stored"]) == 1
-        record_id = first["data"]["stored"][0]["uuid"]
-        other = clients[1].call_tool_sync("expand", {"ids": [record_id]})
-        assert other["data"]["missing"] == [record_id]
-        second = clients[1].call_tool_sync(
-            "memorize", {"records": [{"kind": "run", "payload": payload}]}
-        )
-        assert second["ok"] and len(second["data"]["stored"]) == 1
-        third = clients[2].call_tool_sync("expand", {"ids": [record_id]})
-        assert third["data"]["missing"] == [record_id]
+        assert len({space["memory_space"] for space in spaces}) == len(spaces)
+        assert all(client.registry == ["recall"] for client in clients)
         with pytest.raises(McpToolError):
-            unauthorized.call_tool_sync("expand", {"ids": [record_id]})
+            unauthorized.call_tool_sync("recall", {"query": "grass", "limit": 1})
 
 
 def test_cancellation_waits_for_worker_before_releasing_its_space(monkeypatch, tmp_path) -> None:

@@ -4,20 +4,11 @@ import json
 from pathlib import Path
 
 import pytest
-from _doubles.memory_server import act, memory_server_context
-from pydantic import ValidationError
+from _doubles.memory_server import memory_server_context
 
 from pokemon_agent.mcpclient.memory_local import MemoryTool
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToMemoryToolRecallReq,
-)
-from pokemon_agent.schemas.memory import KnowledgeRecord
+from pokemon_agent.schemas.harness import FromHarnessToMemoryToolRecallReq
 from pokemon_agent.settings import ConfigValidationError
-from tests._doubles.knowledge import seed_knowledge
 
 
 def test_build_requires_a_server_url() -> None:
@@ -87,55 +78,6 @@ def test_build_real_without_memory_url_fails_at_assembly(
         assembly.build_real(overlay)
 
 
-def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_path: Path) -> None:
-    """记忆与召回均走 MCP，客户端不接触服务端本地路径。"""
-    with pytest.raises(ValidationError):
-        FromHarnessToMemoryToolMemorizeRecord(kind="knowledge", payload={})
-
-    with memory_server_context(tmp_path / "server") as (capability, tool):
-        seed_knowledge(
-            capability.root,
-            KnowledgeRecord(
-                topic="grass",
-                text="Wild Pokemon appear in grass.",
-                source="test",
-                run_id="r1",
-                episode_id="episode",
-            ),
-        )
-        stored = tool.memorize(FromHarnessToMemoryToolMemorizeReq(records=[act(1)]))
-        recalled = tool.recall(FromHarnessToMemoryToolRecallReq(query="grass"))
-
-        assert len(stored.stored) == 1
-        assert len(recalled.items) == 1
-        assert recalled.items[0].kind == "knowledge"
-        assert recalled.items[0].content == "Wild Pokemon appear in grass."
-        with pytest.raises(ValueError, match="unsupported kind"):
-            capability.memorize(
-                [
-                    {
-                        "kind": "knowledge",
-                        "payload": {
-                            "topic": "grass",
-                            "text": "Wild Pokemon appear in grass.",
-                            "source": "test",
-                            "run_id": "r1",
-                            "episode_id": "episode",
-                        },
-                    }
-                ]
-            )
-
-
-def test_memory_tool_round_trips_index_and_expand_through_mcp(tmp_path: Path) -> None:
-    with memory_server_context(tmp_path / "server") as (_capability, tool):
-        stored = tool.memorize(FromHarnessToMemoryToolMemorizeReq(records=[act(1)]))
-        indexed = tool.index(FromHarnessToMemoryToolIndexReq(scope={"task_id": "t1"}))
-        expanded = tool.expand(
-            FromHarnessToMemoryToolExpandReq(ids=[stored.stored[0].uuid, "absent"])
-        )
-
-        assert len(indexed.rows) == 1
-        assert expanded.items[0].uuid == stored.stored[0].uuid
-        assert expanded.items[0].content == "up"
-        assert expanded.missing == ["absent"]
+def test_knowledge_recall_through_mcp(tmp_path: Path) -> None:
+    with memory_server_context(tmp_path / "server") as (_, tool):
+        assert tool.recall(FromHarnessToMemoryToolRecallReq(query="grass")).items == []

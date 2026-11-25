@@ -53,7 +53,6 @@ def _build_memory(deps: RunRuntime, state: RunState, episodes: list[EpisodeOutpu
         markdown=summary,
         quality_score=0,
         quality_rationale=text.quality_rationale,
-        pointers=[episode.episode_id for episode in episodes],
         index=MemoryIndex(headline=text.headline, keys=text.keys),
     )
 

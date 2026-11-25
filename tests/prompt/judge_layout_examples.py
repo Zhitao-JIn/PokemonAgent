@@ -1,11 +1,9 @@
 """判定三层的离线原料和固定 v8 的临时注册表。"""
 
-from _harness_fixtures.memory import memory_node
-
 from pokemon_agent.direct.judge_prompt_params import judge_prompt_params
 from pokemon_agent.prompt import JudgeParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
+from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.world import RamReadout
 from tests.prompt.layout_examples import (
     details_data,
@@ -30,63 +28,10 @@ def reading(sequence: int) -> RamReadout:
     )
 
 
-def _task_memory() -> TaskMemory:
-    return TaskMemory(
-        run_id="r",
-        episode_id="e",
-        task_id="past-task",
-        goal="读取招牌",
-        termination="",
-        steps_used=1,
-        total_acts=1,
-        summary="背景首句。",
-        quality_score=0.5,
-        quality_rationale="核验",
-        facts=[],
-        pointers=[],
-        index={"headline": "", "keys": [], "evidence": []},
-        task_goal_id="",
-        reason="",
-        summary_source="llm",
-    )
-
-
-def _episode_memory() -> EpisodeMemory:
-    return EpisodeMemory(
-        run_id="r",
-        episode_id="past-episode",
-        goal="读取招牌",
-        steps=1,
-        summary="背景首句。",
-        quality_score=0.5,
-        quality_rationale="核验",
-        pointers=[],
-        index={"headline": "", "keys": [], "evidence": []},
-        run_goal="",
-        episode_goal_id="",
-        acts_used=0,
-        termination="",
-        reason="",
-        summary_source="llm",
-    )
-
-
-def _run_memory() -> RunMemory:
-    return RunMemory(
-        run_id="past",
-        run_goal="读取招牌",
-        episodes=1,
-        succeeded=1,
-        summary="背景首句。",
-        quality_score=0.5,
-        quality_rationale="核验",
-        pointers=[],
-        index={"headline": "", "keys": [], "evidence": []},
-        campaign_id="default",
-        acts_used=0,
-        termination="",
-        reason="",
-        summary_source="llm",
+def _empty_note(memory_id: str) -> RetrievedNote:
+    """旧树节点删除后，折叠背景等价于空索引（`scope` 为空时按 `text` 原样渲染）。"""
+    return RetrievedNote(
+        id=memory_id, scope=None, title="", description="", text="（无相关记忆）", memory=None
     )
 
 
@@ -101,20 +46,20 @@ def requests() -> dict[str, FromHarnessToBrainToolJudgeReq]:
         "task": dict(
             base,
             act_memories=choose["memories"],
-            task_background=[memory_node(_task_memory())],
+            task_background=[_empty_note("past-task")],
         ),
         "episode": dict(
             base,
             task_memories=[task_data()],
             task_table=episode["task_table"],
-            episode_background=[memory_node(_episode_memory())],
+            episode_background=[_empty_note("past-episode")],
             observation=observation_data(),
         ),
         "run": dict(
             base,
             episode_memories=details_data(),
             goal_table=run["plan"],
-            run_background=[memory_node(_run_memory())],
+            run_background=[_empty_note("past")],
             observation=observation_data(),
         ),
     }

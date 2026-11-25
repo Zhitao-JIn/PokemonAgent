@@ -26,7 +26,7 @@ class _Space:
 
 
 class EvalSpaces:
-    """持有一组隔离空间；工厂负责注入共享模型 provider。"""
+    """持有一组隔离空间；工厂按空间目录注入知识检索后端。"""
 
     def __init__(self, root: Path, factory: Callable[[Path], MemoryCapability]) -> None:
         self._root = root.resolve()

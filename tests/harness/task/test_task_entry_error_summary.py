@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from _harness_fixtures.harness import build_fake
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from langgraph.graph import END, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
@@ -18,8 +18,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToBrainToolSummarizeTaskReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import TaskInput, Termination
@@ -69,18 +67,9 @@ def _background_memory() -> TaskMemory:
         quality_score=0.8,
         quality_rationale="清楚",
         facts=[],
-        pointers=[],
         index={"headline": "先前任务", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
-    )
-
-
-def _save_act(fake: Any, act: ActMemory) -> None:
-    fake.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="act", payload=act.model_dump())]
-        )
     )
 
 
@@ -155,8 +144,7 @@ def test_task_error_summary_reuses_last_judge_knowledge_and_background(
 ) -> None:
     fake = build_fake(tmp_path)
     act = _act()
-    _save_act(fake, act)
-    background = [memory_node(_background_memory())]
+    background = [memory_note(_background_memory())]
     judger = _RecordingJudger()
     summarizer = _RecordingSummarizer(fake.run_rt.episode.task.task_summarizer)
     fake.run_rt.episode.task.judger = judger
@@ -186,8 +174,7 @@ def test_task_error_summary_without_a_judge_uses_captured_context_without_crashi
 ) -> None:
     fake = build_fake(tmp_path)
     act = _act()
-    _save_act(fake, act)
-    background = [memory_node(_background_memory())]
+    background = [memory_note(_background_memory())]
     summarizer = _RecordingSummarizer(fake.run_rt.episode.task.task_summarizer)
     fake.run_rt.episode.task.task_summarizer = summarizer
     failure = BudgetExhausted("task.perceive", reason="before_judge")

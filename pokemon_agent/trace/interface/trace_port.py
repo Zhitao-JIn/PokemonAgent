@@ -79,7 +79,7 @@ class TracePort(Protocol):
             **每个键都相等**的那批——键从 `meta` 自身字段中选取
             （常见为 `run_id` / `branch` / `source` / `episode_id` / `task_id` / `step`）。语义是
             **AND-of-equalities**（各条件的候选集取交集），**不支持 OR、
-            不支持大小比较**（与 `MemoryStorePort.filter` 同一条）。
+            不支持大小比较**。
             `run_id` 的常见用法是"只读某一次 run"；`{"run_id": …, "episode_id": …}`
             就是"这一局"。
             事件缺某个键时**不匹配该条**（不是"当作空值相等"）。

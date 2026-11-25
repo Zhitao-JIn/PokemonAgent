@@ -48,7 +48,7 @@ def _memory(run: str, episode: str, goal: str, episode_goal_id: str = "g") -> Ep
         markdown="完整正文",
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         acts_used=0,
         termination="",
@@ -107,7 +107,6 @@ def test_episode_index_excludes_only_current_episode_and_other_runs(
         "different-run-goal-text",
         "legacy-without-goal-id",
     ]
-    assert memory.index_requests == []
     assert all(entry.memory.run_id == "r1" for entry in context.background)
 
 
@@ -117,7 +116,6 @@ def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_pat
 
     context, trace = _retrieve(state, memory, tmp_path)
 
-    assert memory.index_requests == []
     assert [entry.memory.episode_id for entry in context.background] == ["earlier"]
     events = [parse(event) for event in trace.read_events() if event.kind == "read_selection"]
     assert len(events) == 1

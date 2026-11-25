@@ -46,7 +46,7 @@ def _episode_memories() -> list[EpisodeMemory]:
             markdown="素材。",
             quality_score=0.5,
             quality_rationale="q",
-            pointers=[],
+
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             reason="",
@@ -64,7 +64,7 @@ def _episode_memories() -> list[EpisodeMemory]:
             markdown="",
             quality_score=0.0,
             quality_rationale="异常空章",
-            pointers=[],
+
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             reason="",
@@ -202,7 +202,6 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
     assert memory.episodes == (0 if failure == "empty" else 2)
     assert memory.succeeded == (0 if failure == "empty" else 1)
     assert memory.acts_used == (0 if failure == "empty" else 11)
-    assert memory.pointers == ([] if failure == "empty" else ["r1-ep1", "r1-ep2"])
     assert "摘要生成失败" in memory.index.headline
     assert any(event.kind == "call_exhausted" for event in events)
     assert any(event.kind == "summarize_run_call" for event in events) == (

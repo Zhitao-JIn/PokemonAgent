@@ -21,9 +21,6 @@
     "summarize_run": {
       "active": "v8"
     },
-    "select_expansion": {
-      "active": "v2"
-    },
     "goal_table": {
       "active": "v2"
     },

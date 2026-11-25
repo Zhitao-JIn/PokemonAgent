@@ -72,7 +72,6 @@ def _task(variant: str, task_id: str = "t9") -> TaskMemory:
             "steps_used": 3,
             "total_acts": 5,
             "facts": [],
-            "pointers": ["p"],
             "first_frame": "data:image/png;base64,AA",
             **_body(variant),
         }  # fmt: skip
@@ -92,7 +91,6 @@ def _episode(variant: str) -> EpisodeMemory:
             "termination": "goal_done",
             "summary_source": "mechanical",
             "applicable_scenes": ["shop", ""],
-            "pointers": [],
             **_body(variant),
         }  # fmt: skip
     )
@@ -110,14 +108,13 @@ def _run(variant: str, campaign: str = CAMPAIGN) -> RunMemory:
             "termination": "budget_exhausted",
             "summary_source": "fallback_empty",
             "applicable_scenes": [],
-            "pointers": ["x"],
             **_body(variant),
         }  # fmt: skip
     )
 
 
 def _stripped(memory: UnitMemory) -> UnitMemory:
-    update: dict[str, Any] = {"pointers": []}
+    update: dict[str, Any] = {}
     if not isinstance(memory, RunMemory):
         update |= {"first_frame": None, "last_frame": None}
     return memory.model_copy(update=update)

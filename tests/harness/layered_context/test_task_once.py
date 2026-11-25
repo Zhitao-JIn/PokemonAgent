@@ -16,7 +16,6 @@ from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake, every
 
 from pokemon_agent.brain import Action, Goal
-from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.harness.task import compile_task_graph
 from pokemon_agent.harness.task.task_entry import begin_task, task_budget
 from pokemon_agent.schemas.harness import (
@@ -41,38 +40,20 @@ class _Chooser:
 
 
 class _CountingMemory:
-    """记账（memorize）原样转发，只数三种读口的调用。"""
+    """记账原样转发，只数读口的调用。"""
 
     def __init__(self, inner: Any) -> None:
         self._inner = inner
-        self.index_scopes: list[dict[str, str]] = []
-        self.expand_ids: list[list[str]] = []
         self.recall_queries: list[str] = []
 
-    def memorize(self, req):
-        return self._inner.memorize(req)
 
-    def index(self, req):
-        self.index_scopes.append(req.scope)
-        return self._inner.index(req)
 
-    def expand(self, req):
-        self.expand_ids.append(list(req.ids))
-        return self._inner.expand(req)
 
     def recall(self, req):
         self.recall_queries.append(req.query)
         return self._inner.recall(req)
 
 
-class _CountingSelector:
-    def __init__(self, inner: Any) -> None:
-        self._inner = inner
-        self.calls = 0
-
-    def select_expansion(self, req):
-        self.calls += 1
-        return self._inner.select_expansion(req)
 
 
 def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path: Path) -> None:
@@ -81,9 +62,7 @@ def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path:
     runtime = fake.run_rt.episode.task
     runtime.chooser = _Chooser()
     memory = _CountingMemory(fake.memory)
-    selector = _CountingSelector(runtime.selector)
     runtime.memory = memory
-    runtime.selector = selector
     task_input = TaskInput(
         run_id="r1",
         episode_id="e1",
@@ -104,21 +83,15 @@ def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path:
             continue
         ctx = chunk["perceive"]["task_ctx"]
         # 此刻库里正好只有"这一圈为止"写过的 act，读回就是全量重读的答案。
-        reread = [
-            ActMemory.model_validate(item.payload)
-            for item in read_working_set(fake.memory, {"task_id": "t1"}, run_id="r1")
-        ]
+        reread = list(fake.memory.acts)
         rounds.append((ctx, reread))
 
     assert len(rounds) == ROUNDS, f"应跑满 {ROUNDS} 圈，实为 {len(rounds)}"
 
     # 1) 三个守卫：每路只发生一次（工作集 index + 背景 index 共 2 次、expand 1 次、recall 1 次）。
-    assert memory.index_scopes == []
-    assert memory.expand_ids == []
     assert len(memory.recall_queries) == 1
     assert "目标：子任务" in memory.recall_queries[0]
     # 背景没有候选，选择器一次都不该被叫（叫了就是每圈又展开了一遍树）。
-    assert selector.calls == 0
 
     # 2) 工作集每圈都与"当场全量重读"相同（同序同元素），且逐圈长一条。
     for number, (ctx, reread) in enumerate(rounds, start=1):

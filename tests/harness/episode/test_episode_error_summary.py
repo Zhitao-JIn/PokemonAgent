@@ -5,7 +5,7 @@ from typing import Any
 
 import pytest
 from _harness_fixtures.harness import build_fake
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from langgraph.graph import END, StateGraph
 from langgraph.graph.state import CompiledStateGraph
 
@@ -19,8 +19,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeReq,
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToBrainToolSummarizeReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EpisodeInput, TaskOutput, Termination, TraceKind
@@ -51,15 +49,10 @@ def _store_task(fake: Any) -> TaskMemory:
         quality_score=0.8,
         quality_rationale="clear evidence",
         facts=[],
-        pointers=[],
+
         index={"headline": "clerk dialogue", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
-    )
-    fake.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())]
-        )
     )
     return task
 
@@ -75,7 +68,7 @@ def _prior_episode() -> EpisodeMemory:
         quality_score=0.5,
         quality_rationale="q",
         first_frame="data:image/png;base64,PRIOR",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -194,7 +187,7 @@ def test_episode_error_summary_reuses_last_judge_knowledge_and_background(
 ) -> None:
     fake = build_fake(tmp_path)
     task = _store_task(fake)
-    background = [memory_node(_prior_episode())]
+    background = [memory_note(_prior_episode())]
     judger = _RecordingJudger()
     summarizer = _RecordingSummarizer(fake.run_rt.episode.summarizer)
     fake.run_rt.episode.judger = judger

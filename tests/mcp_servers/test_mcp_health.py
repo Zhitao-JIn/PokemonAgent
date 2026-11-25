@@ -44,14 +44,7 @@ class _FakeReranker:
 def _build_capability(root: pathlib.Path):
     from pokemon_agent.memory.recall import MemoryCapability
 
-    return MemoryCapability(
-        embedding_provider=_FakeEmbedder(),
-        reranker_provider=_FakeReranker(),
-        memory_root=root,
-        knowledge_store=fake_knowledge_store(root),
-        fuse_multiplier=3,
-        fuse_floor=10,
-    )
+    return MemoryCapability(knowledge_store=fake_knowledge_store(root))
 
 
 # ---- 一、env ----
@@ -138,17 +131,17 @@ def test_health_route_reports_ready_only_after_capability_injection(
             body = after.json()
             assert body["status"] == "ok"
             assert body["ready"] is True
-            assert body["root"] == str(capability.root), "探活要能看出连的是哪个库"
+            assert body.get("root") is None
         finally:
             memory_server._capability = None
 
 
 def test_health_is_not_a_mcp_tool() -> None:
-    """health **不进能力面**：探活路由不是 recall / memorize 工具。
+    """health **不进能力面**：探活路由不是 recall 工具。
 
     能力面是模型可见、可调用的动作清单；探活是运维动作，混进去只会稀释它。
     """
-    assert CLIENT_HEALTH_PATH not in {"recall", "memorize"}
+    assert CLIENT_HEALTH_PATH not in {"recall"}
 
 
 # ---- 四、build 前探活 ----

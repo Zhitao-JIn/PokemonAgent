@@ -54,7 +54,6 @@ from pokemon_agent.direct.interface import (
     JudgePort,
     MemlabToolPort,
     MemoryToolPort,
-    SelectExpansionPort,
     SummarizePort,
     TraceToolPort,
 )
@@ -102,7 +101,6 @@ class EpisodeRuntime:
     config: AppConfig
     """生效配置（与 `RunRuntime.config`、`TaskRuntime.config` 是**同一实例**）。"""
     task: TaskRuntime
-    selector: SelectExpansionPort | None = None
     """task 层的 runtime（`build.py` 先造它、再造本对象）。**必传、恒非空**——
     task 图的 `context=…` 由本层 `act` 格显式传（形态 B，同本对象被 run 侧
     递下来的模式）。帧槽随 188 下沉到这里，`act` 派发时经它递入 task 图。"""

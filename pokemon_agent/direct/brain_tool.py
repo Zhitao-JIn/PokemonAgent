@@ -75,7 +75,7 @@ from pokemon_agent.direct.node_brain_factory import BrainLayer, NodeBrainFactory
 from pokemon_agent.direct.planning_validation import validate_result
 from pokemon_agent.errors import BudgetExhausted, MaxRetriesExceeded
 from pokemon_agent.memory.changes import changes
-from pokemon_agent.memory.facts import task_facts, task_step_range
+from pokemon_agent.memory.facts import task_facts
 from pokemon_agent.prompt import (
     DecideActionParams,
     DecomposeParams,
@@ -98,8 +98,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceResp,
     FromHarnessToBrainToolReflectReq,
     FromHarnessToBrainToolReflectResp,
-    FromHarnessToBrainToolSelectExpansionReq,
-    FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToBrainToolSummarizeReq,
     FromHarnessToBrainToolSummarizeResp,
     FromHarnessToBrainToolSummarizeRunReq,
@@ -125,7 +123,7 @@ from pokemon_agent.world import (
 )
 from pokemon_agent.world.interface.domain.map_names import map_name
 
-BrainLink = Literal["text", "judge", "summary", "plan", "retrieve"]
+BrainLink = Literal["text", "judge", "summary", "plan"]
 """`BrainTool.build(links=…)` 可选的四条模型链路（对应配置文件 `models` 段的四个条目）。"""
 
 _Result = TypeVar("_Result")
@@ -646,7 +644,6 @@ class Summarizer:
             tags=summary.tags,
             markdown=summary.markdown,
             index=summary.index.model_dump(),
-            pointers=[entry.task_id for entry in req.entries],
         )
         return FromHarnessToBrainToolSummarizeResp(
             summary=summary, episode_memory=episode_memory, calls=calls
@@ -717,7 +714,6 @@ class RunSummarizer:
             acts_used=req.acts_used,
             termination=req.termination.value,
             summary_source=req.summary_source,
-            pointers=[entry.episode_id for entry in req.episode_memories],
             **summary.model_dump(),
         )
         return FromHarnessToBrainToolSummarizeRunResp(
@@ -803,7 +799,6 @@ class TaskSummarizer:
             last_frame=last,
             markdown=summary.markdown,
             facts=facts,
-            pointers=task_step_range(req.entries),
             index=summary.index.model_dump(),
         )
         return FromHarnessToBrainToolSummarizeTaskResp(summary=summary, memory=memory, calls=calls)
@@ -812,50 +807,6 @@ class TaskSummarizer:
 # ---- 容器 ----
 
 
-class Selector:
-    """Selects visible catalog entries through the progressive retrieve prompt."""
-
-    def __init__(
-        self,
-        brain: BrainPort,
-        *,
-        policy: CallPolicy | None = None,
-        deadline: Deadline | None = None,
-        prompt_gateway: PromptGateway | None = None,
-    ) -> None:
-        self._brain = brain
-        self._policy = policy
-        self._deadline = deadline
-        self._prompt_gateway = prompt_gateway
-
-    def select_expansion(
-        self, req: FromHarnessToBrainToolSelectExpansionReq
-    ) -> FromHarnessToBrainToolSelectExpansionResp:
-        assert self._policy is not None
-        assert self._prompt_gateway is not None
-        from pokemon_agent.prompt import SelectExpansionParams
-
-        params = SelectExpansionParams.model_validate(req.model_dump(mode="python"))
-        rendered = render_and_stamp(self._prompt_gateway, "select_expansion", params, [])
-
-        def attempt(nth: int, calls: list[ModelCall]) -> object:
-            return self._brain.select_expansion(
-                prompt=rendered.text,
-                purpose=req.purpose,
-                catalog=req.catalog,
-                expanded=req.expanded,
-                rounds_left=req.rounds_left,
-                max_ids=req.max_ids,
-            )
-
-        selected, calls = _attempt_loop(
-            "select_expansion",
-            attempt,
-            policy=self._policy,
-            deadline=self._deadline,
-            rendered_prompt=rendered,
-        )
-        return FromHarnessToBrainToolSelectExpansionResp(choice=selected.choice, calls=calls)
 
 
 @dataclass
@@ -876,7 +827,6 @@ class BrainTool:
     summarizer: Summarizer
     task_summarizer: TaskSummarizer
     run_summarizer: RunSummarizer
-    selector: Selector
 
     @staticmethod
     def prompt_versions(prompt_registry: str) -> dict[str, dict[str, str]]:
@@ -928,7 +878,6 @@ class BrainTool:
         from pokemon_agent.brain import Brain, BrainLlmConfig, LinkSpec
         from pokemon_agent.brain.build_llm_providers import (
             build_llm_providers,
-            build_retrieve_provider,
         )
 
         registry_path = Path(prompt_registry)
@@ -937,7 +886,7 @@ class BrainTool:
         prompt_gateway = PromptGateway(registry_path)
 
         def spec(link: BrainLink) -> LinkSpec | None:
-            if link not in links and link != "retrieve":
+            if link not in links:
                 return None
             chosen = getattr(models, link)
             return LinkSpec(
@@ -954,7 +903,6 @@ class BrainTool:
             judge=spec("judge"),
             summary=spec("summary"),
             plan=spec("plan"),
-            retrieve=spec("retrieve"),
             json_mode=models.json_mode,
             image_dump_dir=image_dump_dir,
         )
@@ -962,7 +910,6 @@ class BrainTool:
         def build_brain(configuration: BrainLlmConfig) -> BrainPort:
             """按固定选型构建独立provider；节点覆盖不修改共享实例。"""
             decide, judge_llm, summary_llm, plan_llm = build_llm_providers(configuration)
-            retrieve_llm = build_retrieve_provider(configuration)
             bounded = [
                 BudgetProvider(cast(TimeoutProvider, provider), deadline, limit, source)
                 if provider is not None
@@ -972,20 +919,14 @@ class BrainTool:
                     (judge_llm, models.judge.timeout_s, "judge"),
                     (summary_llm, models.summary.timeout_s, "summary"),
                     (plan_llm, models.plan.timeout_s, "plan"),
-                    (
-                        retrieve_llm,
-                        models.retrieve.timeout_s,
-                        "select_expansion",
-                    ),
                 )
             ]
-            decide, judge_llm, summary_llm, plan_llm, retrieve_llm = bounded
+            decide, judge_llm, summary_llm, plan_llm = bounded
             return Brain(
                 decide_llm=decide,
                 judge_llm=judge_llm,
                 summary_llm=summary_llm,
                 plan_llm=plan_llm,
-                retrieve_llm=retrieve_llm,
             )
 
         brain = build_brain(config)
@@ -1041,12 +982,6 @@ class BrainTool:
             task_summarizer=TaskSummarizer(
                 nodes.brain("summarize_task", "summary"),
                 policy=policy("summarize_task", "summary", models.summary.timeout_s),
-                deadline=deadline,
-                prompt_gateway=prompt_gateway,
-            ),
-            selector=Selector(
-                nodes.brain("select_expansion", "retrieve"),
-                policy=policy("select_expansion", "retrieve", models.retrieve.timeout_s),
                 deadline=deadline,
                 prompt_gateway=prompt_gateway,
             ),

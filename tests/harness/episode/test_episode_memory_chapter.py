@@ -43,8 +43,6 @@ from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     ModelCall,
     TraceKind,
 )
@@ -189,7 +187,7 @@ def test_empty_chapter_counts_and_points_to_received_tasks(memory: MemoryTool) -
             quality_score=0.5,
             quality_rationale="test",
             facts=[],
-            pointers=[],
+
             index={"headline": "", "keys": [], "evidence": []},
             task_goal_id="",
             termination="",
@@ -198,19 +196,10 @@ def test_empty_chapter_counts_and_points_to_received_tasks(memory: MemoryTool) -
         )
         for task_id, steps in (("t1", 2), ("t2", 3))
     ]
-    deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())
-                for task in tasks
-            ]
-        )
-    )
 
     _leave(deps, tasks)
 
     chapter = _stored(deps, "r1-ep1")[0]
-    assert chapter.pointers == ["t1", "t2"]
     assert chapter.steps == 2
     assert chapter.acts_used == 5
     assert chapter.summary_source == "fallback_empty"
@@ -234,16 +223,11 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
         quality_score=0.5,
         quality_rationale="test",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         reason="",
         summary_source="llm",
-    )
-    memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())]
-        )
     )
     deps = _deps(memory)
     error = MaxRetriesExceeded(
@@ -290,7 +274,6 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
     fallback = _stored(deps, "r1-ep1")[0]
     assert fallback.summary_source == "mechanical"
     assert fallback.quality_score == 0
-    assert fallback.pointers == ["t1"]
     assert fallback.steps == 1 and fallback.acts_used == 3
     assert "stalled" in fallback.summary and "步数=3" in fallback.summary
     assert fallback_trace.fallback_write_result == "success"
@@ -309,7 +292,7 @@ def test_a_unit_write_replaces_the_previous_note_at_the_same_scope(memory: Memor
         quality_score=0.3,
         quality_rationale="没走通",
         markdown="# 本局复盘\n\n撞了三次墙",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -351,7 +334,7 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
         summary="",
         quality_score=0.0,
         quality_rationale="本局没有产出可蒸馏的正文",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -370,35 +353,3 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
     assert "本局没有产出可蒸馏的正文" in text, "至少说明为什么没有"
 
 
-def test_store_refuses_a_body_that_is_only_half_there(memory: MemoryTool) -> None:
-    """正文要么整条完整、要么整条为空——**半截的当场炸**。
-
-    `markdown` 空着却写出了 `summary`，是"写入方在伪造内容"：读的人按
-    `markdown` 判定这条没有正文，而 `summary` 又在那儿，两边打架。
-    """
-    bad = EpisodeMemory(
-        episode_id="r1-ep1",
-        run_id="r1",
-        goal="某目标",
-        steps=0,
-        summary="其实有正文",
-        quality_score=0.0,
-        quality_rationale="桩",
-        pointers=[],
-        index={"headline": "", "keys": [], "evidence": []},
-        run_goal="",
-        episode_goal_id="",
-        acts_used=0,
-        termination="",
-        reason="",
-        summary_source="llm",
-    )
-
-    with pytest.raises(AssertionError, match="同真同假"):
-        memory.memorize(
-            FromHarnessToMemoryToolMemorizeReq(
-                records=[
-                    FromHarnessToMemoryToolMemorizeRecord(kind="episode", payload=bad.model_dump())
-                ]
-            )
-        )

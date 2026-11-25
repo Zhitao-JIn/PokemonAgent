@@ -34,7 +34,6 @@ from pokemon_agent.direct.interface import (
     MemlabToolPort,
     MemoryToolPort,
     ReflectPort,
-    SelectExpansionPort,
     TaskSummarizePort,
     TraceToolPort,
 )
@@ -94,7 +93,6 @@ class TaskRuntime:
     """本 task 已执行并记账的按键数；由 harness 自行计数，不读 trace。"""
 
     deadline: Deadline | None = None
-    selector: SelectExpansionPort | None = None
 
 
 __all__ = ["TaskRuntime"]

@@ -48,7 +48,7 @@ def test_port_roundtrip_keeps_good_notes_when_another_note_is_malformed(tmp_path
 
     assert result.commit == commit.commit
     assert result.notes[0].memory == memory.model_copy(
-        update={"first_frame": None, "last_frame": None, "pointers": []}
+        update={"first_frame": None, "last_frame": None}
     )
     assert [note.memory for note in result.notes[1:]] == [None, None]
     assert result.notes[1].text == "原文"
