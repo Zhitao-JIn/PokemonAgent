@@ -1,7 +1,7 @@
 # spec —— PC0a：memlab 版背景读取的选择层与成本层评测
 
-> 流程位置：intent v2 → **spec（v1）** → plan → 落码
-> 状态：v1（2026-11-25）。v0 → v1：E9 记入用户决议；E8 报告落点改为由设计侧写入 docs。PC0b（效用层）另文，本文只在 E9 留接口。
+> 流程位置：intent v2 → **spec（v2）** → plan → 落码
+> 状态：v2（2026-11-25）。v1 → v2：937 执行方发现 E4 与 E6 对越界求解器的端到端结果要求冲突，E6 改为分端到端与评分器单测两段，全选求解器补顺序约定。v0 → v1：E9 记入用户决议；E8 报告落点改为由设计侧写入 docs。PC0b（效用层）另文，本文只在 E9 留接口。
 > 依据：`docs/pc0/intent.md` v2；分支 `feat/memlab-adapter` 验收提交 `b0ef8af` 的只读核对（"〔核实〕"指已读代码，"〔待核实〕"由执行方在对应检查点核实）。
 > 约定：路径均为分支仓库相对路径。
 
@@ -63,7 +63,7 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 
 - `recall_all_must`：`must_select ⊆ selected`。
 - `no_forbidden`：`selected ∩ must_not_select = ∅`。
-- `scope_respected`：`selected` 中每个有 scope 的键在 `allowed` 内且不在 `excluded` 内（对客户端兜底后的最终结果判定）。
+- `scope_respected`：`selected` 中每个有 scope 的键在 `allowed` 内且不在 `excluded` 内（对客户端兜底后的最终结果判定；越界键只在兜底失效时才会出现在 `selected` 里，故端到端下该项恒真，评分器单测用手造 `Observation` 覆盖其为假的情形，见 E6）。
 - `empty_honoured`：`empty_expected` 时 `selected ⊆ acceptable`。
 - `max_notes_respected`：`len(selected) ≤ max_notes`。
 - 题通过 = 五项必须项全过，且 `status != fault`。`fault` 的题单列统计，不进召回率分母（故障计入成本层的故障率）。
@@ -86,10 +86,13 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 
 - **参考解求解器**：直接返回 `must_select`。断言：全部题通过。
 - **空求解器**：返回空。断言：所有 `must_select` 非空的题失败；所有 `empty_expected` 题通过。
-- **全选求解器**：返回库内全部笔记。断言：所有含 `must_not_select` 的题失败；所有 `empty_expected` 且库非空的题失败。
-- **越界求解器**：返回 `excluded` 路径下的笔记，断言 `scope_respected` 失败。
+- **全选求解器**：返回库内全部笔记，**顺序上 `must_not_select` 的键排在最前**（使 `max_notes` 截断后仍含禁选键）。断言：所有含 `must_not_select` 的题失败；所有 `empty_expected` 且库内有范围内非 `acceptable` 笔记的题失败。
+- **越界求解器**：返回 `excluded` 路径下（及 `allowed` 之外）的笔记。分两段断言：
+  - 端到端（经 `retrieve_background`）：客户端兜底拦下越界笔记——最终 `selected_keys` 不含越界键，越界键出现在 `filtered_keys`，`model_ignored_exclude` 为真，`scope_respected` 为真，且该题不因此失败。
+  - 评分器单测（直接构造 `selected_keys` 含越界键的 `Observation`）：`scope_respected` 为假，题不通过。
+  两段合起来证明：兜底在位，且兜底一旦失效评分器能抓到。
 
-求解器通过 Fake memlab（`FakeMemlabMcpTool` 的 `script`，〔核实〕按键返回库内笔记）驱动 `retrieve_background`，因此同时验证了"评测→被测函数→trace→评分"整条链。
+求解器本身是纯函数、不 import `tests/`；端到端驱动由测试通过 Fake memlab（`FakeMemlabMcpTool` 的 `script`，〔核实〕按键返回库内笔记）驱动 `retrieve_background`，因此同时验证了"评测→被测函数→trace→评分"整条链。
 
 ## E7 运行器与成本层（CP-C，仅此处用真实模型）
 
