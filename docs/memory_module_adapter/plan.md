@@ -1,7 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v9（2026-11-25；930 通过（`02a089d`）；用户定合入方向为"929 在分支上做完再整体合入"；929 按 spec v10 P12 写出清单）
+> 状态：v10（2026-11-25 14:20；按 spec v11：memory_store_recall 只删动态部分；929 前先做 M1；记入与 924 的先后与串行共享文件）
+> v9 说明：（2026-11-25；930 通过（`02a089d`）；用户定合入方向为"929 在分支上做完再整体合入"；929 按 spec v10 P12 写出清单）
 > v8 说明：（2026-11-25；927 与 928 连续完成、合并验收为一个提交；两者实际改动 126 个文件，超出下文清单的部分已于 2026-11-25 由用户追认，见第三节"927–928 验收记录"）
 > v7 说明：（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单；同日改为新执行方会话、新 worktree）
 > v6 说明：（2026-11-24；按 spec v7：接入层归位到现有 tool 层、只经 MCP、评测每样本一个服务进程、三层背景读取同构、删除 run 存在性检查）
@@ -127,7 +128,11 @@
 
 前置已满足：930 通过（`02a089d`）；用户定合入方向为在本分支做完 929 后整体合入（合入仍待 PC0 评测重设计与用户确认）。设计侧先在 `02a089d` 打 tag `pre-memory-module`。
 
-范围：spec v10 P12.1–P12.2 全部；P12.3 列出的不动。
+顺序（主 session 2026-11-25 裁决）：929 排在 926、927–928、930 全部验收记账之后；派工前设计侧先做 M1（`git merge --no-ff main` 进分支，不 rebase），使分支含 925b 的知识数据集与 924 的改动，再按合并后的代码复核本清单。
+与 924 的先后：`tests/_harness_fixtures/prompt_text.py` 由 924 先改（主线）；929 只在 M1 把 924 并入分支之后再改它。924 未合入主线前不派 929。
+同分支串行的共享文件（与 926–928 同一分支，不构成并行冲突，929 条目须逐文件说明改动）：`config.json`、`pokemon_agent/settings/schema/memory.py`、`pokemon_agent/settings/schema/models.py`、`pokemon_agent/prompt/registry.json`、`evals/registry.py`。
+
+范围：spec v11 P12.1–P12.2 全部；P12.3 列出的不动。
 
 授权：本检查点单独授权 `git rm`（只限下列"删除"清单内的路径）。
 
@@ -225,8 +230,6 @@
   - `pokemon_agent/settings/schema/models.py`
   - `pokemon_agent/trace/interface/trace_port.py`
   - `pokemon_agent/trace/store.py`
-  - `scripts/build_knowledge_queries.py`
-  - `scripts/check_knowledge_atoms.py`
   - `scripts/context_read_audit.py`
   - `scripts/convert_memory_seeds.py`
   - `scripts/smoke_chain_fixed.py`
@@ -249,8 +252,6 @@
   - `tests/direct/test_step_observation_summary.py`
   - `tests/direct/trace/test_run_summary_trace.py`
   - `tests/direct/trace/test_trace_render.py`
-  - `tests/evals/memory_store_recall/test_knowledge_recall.py`
-  - `tests/evals/memory_store_recall/test_knowledge_sweep.py`
   - `tests/evals/memory_store_recall/test_run_memory_mcp.py`
   - `tests/evals/test_brain_call_dataset.py`
   - `tests/evals/test_evals_tasks.py`
@@ -337,7 +338,8 @@
 完成判据：
 - 默认全量 0 failures / 0 errors；用例数下降须在汇报里按被删文件逐一说明。
 - `tests/prompt/golden/` 下 `.prompt.txt` 逐字节不变（`git diff --stat -- tests/prompt/golden` 为空）。
-- 全仓库（不含 `docs/`、`changelog/`、`evals/**/dataset/`、`AGENTS.md`、`CLAUDE.md`）对下列符号零命中：`memorize`、`run_exists`、`select_expansion`（trace 种类常量与其渲染、解析除外）、`MemoryTreeNode`、`TreeNodeRecord`、`MemoryIndexRow`、`LocalMemoryStore`、`MemoryStorePort`、`MemoryCapability` 中的动态方法、`pointers`、`RunIdConflict`、`memory_store_recall`。`evals/common/legacy_requests/` 内的冻结副本除外。
+- 全仓库（不含 `docs/`、`changelog/`、`evals/**/dataset/`、`AGENTS.md`、`CLAUDE.md`）对下列符号零命中：`memorize`、`run_exists`、`select_expansion`（trace 种类常量与其渲染、解析除外）、`MemoryTreeNode`、`TreeNodeRecord`、`MemoryIndexRow`、`LocalMemoryStore`、`MemoryStorePort`、`MemoryCapability` 中的动态方法、`pointers`、`RunIdConflict`；`evals/registry.py` 中不再有 `memory_store_recall` 条目。`evals/common/legacy_requests/` 内的冻结副本除外。
+- 知识召回不受影响：`tests/evals/memory_store_recall/test_knowledge_{recall,sweep}.py` 与 `tests/scripts/test_check_knowledge_atoms.py` 不改且通过；`evals/memory_store_recall/dataset/` 无改动。
 - 导入检查：`import pokemon_agent.memory` 后 `sys.modules` 中不出现 `fastembed`。
 
 ### 930 PC5 实测
