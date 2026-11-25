@@ -307,7 +307,7 @@ def test_progressive_smoke_writes_parseable_selection_and_expansion_ledgers() ->
         for item in parsed
     )
     assert all(
-        set(item.content.model_dump())
+        set(item.content.model_dump(exclude_unset=True))
         == {"purpose", "round", "catalog_count", "selected_ids", "reason", "source"}
         for item in selections
     )

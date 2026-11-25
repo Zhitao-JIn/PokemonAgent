@@ -95,7 +95,7 @@ def _absorbed_events(trace) -> list[dict]:
     ]
 
 
-def test_carry_settlements_without_memory_fall_back_to_the_store_once(tmp_path: Path) -> None:
+def test_missing_task_memory_is_traced_once_without_catchup(tmp_path: Path) -> None:
     """T-CATCHUP：结算没带记忆 → 按 id 补读一条；同一次结算只并一次、只记一条账。"""
     fake = build_fake(tmp_path)
     runtime = fake.run_rt.episode
@@ -105,18 +105,19 @@ def test_carry_settlements_without_memory_fall_back_to_the_store_once(tmp_path: 
 
     first = absorb_task(state, Runtime(context=runtime))
 
-    assert [memory.task_id for memory in first["ep_ctx"].working_set] == ["t1"]
+    assert "ep_ctx" not in first
+    assert first["task_outputs"][0].memory is None
     assert first["pending_task"] is None
     (event,) = _absorbed_events(fake.trace)
-    assert event["query"] == "absorb origin=store_catchup"
-    assert event["refs"] == ["(r1-ep1, t1)"]
+    assert event["query"] == "absorb origin=missing"
+    assert event["refs"] == []
 
     # 同一次结算再调一次：pending 已清空 → 空增量，不重复记账。
     assert absorb_task(state.model_copy(update=first), Runtime(context=runtime)) == {}
     assert len(_absorbed_events(fake.trace)) == 1
 
 
-def test_catchup_reads_the_task_from_the_current_run(tmp_path: Path) -> None:
+def test_missing_task_memory_ignores_records_in_any_run(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     current = _task_memory("t1", 3)
     with memory_server_context(tmp_path / "server") as (_capability, memory):
@@ -128,7 +129,8 @@ def test_catchup_reads_the_task_from_the_current_run(tmp_path: Path) -> None:
             Runtime(context=fake.run_rt.episode),
         )
 
-    assert [item.model_dump() for item in updates["ep_ctx"].working_set] == [current.model_dump()]
+    assert "ep_ctx" not in updates
+    assert updates["task_outputs"][0].memory is None
 
 
 def test_absorbing_the_same_task_twice_is_refused(tmp_path: Path) -> None:
@@ -200,7 +202,7 @@ def test_a_whole_episode_carries_every_normal_task_and_absorbs_each_once(tmp_pat
         (ref,) = event["refs"]
         task_id = ref.removeprefix("(r1-ep1, ").removesuffix(")")
         if task_id in failed:
-            assert event["query"] == "absorb origin=store_catchup"
+            assert event["query"] == "absorb origin=carried"
         else:
             assert event["query"] == "absorb origin=carried", (
                 f"{task_id} 是正常结算，携带记忆却在节点边界丢了——查 LangGraph 的 state 合并"

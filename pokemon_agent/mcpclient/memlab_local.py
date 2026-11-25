@@ -1,5 +1,6 @@
 """Harness 记忆信封与 memlab 三项远端能力之间的转换。"""
 
+import os
 from threading import Lock
 
 from pokemon_agent.schemas.harness.communication import (
@@ -11,12 +12,26 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToMemlabToolUnitsNoteResp,
 )
 
+from .client import McpClient, McpTransportError, assert_mcp_server_ready, mcp_endpoint
 from .memlab_events import act_to_event
 from .memlab_notes import parse_unit_note, render_unit_note, unit_scope
-from .memlab_tool import MemlabOperations
+from .memlab_tool import MemlabMcpTool, MemlabOperations
 
 
 class MemlabTool:
+    @classmethod
+    def build(cls, *, server_url: str, token_env: str, request_timeout: float) -> "MemlabTool":
+        """检查 v3 服务并用指定环境变量中的凭据打开 MCP 会话。"""
+        token = os.getenv(token_env)
+        if not token:
+            raise McpTransportError(f"memlab requires a token from {token_env}")
+        assert_mcp_server_ready(server_url, "memlab", require_ready=False)
+        client = McpClient(
+            mcp_endpoint(server_url), request_timeout, headers={"Authorization": f"Bearer {token}"}
+        )
+        client.start()
+        return cls(MemlabMcpTool(client))
+
     def __init__(self, remote: MemlabOperations) -> None:
         self._remote = remote
         self._steps: dict[tuple[str, str], int] = {}

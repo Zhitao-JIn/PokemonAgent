@@ -4,17 +4,15 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pokemon_agent.harness.memory_writes import write_note
 from pokemon_agent.memory.facts import task_step_range
 from pokemon_agent.prompt import TaskFallbackInput, render_text
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendTaskFallbackReq,
+    FromHarnessToTraceToolAppendWriteTaskReq,
 )
 from pokemon_agent.schemas.harness.domain import TaskInput
 from pokemon_agent.schemas.memory import ActMemory, TaskMemory
@@ -24,14 +22,6 @@ from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 from ..task_runtime import TaskRuntime
 
 FallbackCause = Literal["summary_retries_exhausted", "graph_error"]
-
-
-def read_task_acts(deps: TaskRuntime, run_id: str, task_id: str) -> list[ActMemory]:
-    rows = deps.memory.index(FromHarnessToMemoryToolIndexReq(scope={"task_id": task_id})).rows
-    ids = [row.id for row in rows if row.run_id == run_id and row.kind == "act"]
-    expanded = deps.memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids)).items
-    acts = [ActMemory.model_validate(item.payload) for item in expanded if item.kind == "act"]
-    return sorted(acts, key=lambda item: item.after.step)
 
 
 def _mechanical_memory(
@@ -123,21 +113,27 @@ def write_fallback_task_memory(
     task_input: TaskInput,
     *,
     cause: FallbackCause,
+    acts: list[ActMemory],
     original_error: Exception,
-) -> None:
-    """Read persisted acts, write a mechanical record, and preserve the original error."""
-    acts: list[ActMemory] = []
+) -> TaskMemory:
+    """Build and carry the fallback from the task's last in-process acts."""
+    memory = _mechanical_memory(deps, task_input, acts, cause)
     try:
-        acts = read_task_acts(deps, task_input.run_id, task_input.task_id)
-        memory = _mechanical_memory(deps, task_input, acts, cause)
-        deps.memory.memorize(
-            FromHarnessToMemoryToolMemorizeReq(
-                records=[
-                    FromHarnessToMemoryToolMemorizeRecord(
-                        kind="task", payload=memory.model_dump(mode="json")
-                    )
-                ]
-            )
+        write_error = write_note(
+            deps.memlab,
+            deps.trace,
+            task_input.campaign_id,
+            memory,
+            FromHarnessToTraceToolAppendWriteTaskReq(
+                kind=TraceKind.WRITE_TASK_MEMORY,
+                meta={
+                    "source": "task_summary_fallback",
+                    "episode_id": task_input.episode_id,
+                    "task_id": task_input.task_id,
+                    "step": len(acts) + 1,
+                },
+                memory=memory,
+            ),
         )
     except Exception as fallback_error:
         original_error._task_summary_fallback_attempted = True
@@ -156,7 +152,7 @@ def write_fallback_task_memory(
         original_error.add_note(
             f"fallback TaskMemory write failed: {type(fallback_error).__name__}"
         )
-        return
+        return memory
 
     original_error._task_summary_fallback_attempted = True
     try:
@@ -166,10 +162,13 @@ def write_fallback_task_memory(
             act_count=len(acts),
             source=memory.summary_source,
             cause=cause,
-            result="success",
+            result="failure" if write_error else "success",
+            failure_type=write_error or "",
         )
     except Exception as trace_error:
         original_error.add_note(f"fallback success trace failed: {type(trace_error).__name__}")
 
+    return memory
 
-__all__ = ["read_task_acts", "write_fallback_task_memory"]
+
+__all__ = ["write_fallback_task_memory"]

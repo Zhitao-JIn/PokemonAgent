@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
@@ -104,6 +104,7 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
     trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
     deps = RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=app_config(
             loop={"eval_freeze_run_plan": True},

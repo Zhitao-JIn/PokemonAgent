@@ -2,14 +2,14 @@
 
 from types import SimpleNamespace
 
-from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import SelectorDouble, _Memory
+from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.perceive.retrieve_task_background import read_task_background
 from pokemon_agent.harness.task.task_state import TaskState
-from pokemon_agent.prompt import PromptGateway
+from pokemon_agent.mcpclient.memlab_notes import unit_scope
+from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
 from pokemon_agent.schemas.memory import TaskMemory
 
 
@@ -52,12 +52,14 @@ def _state() -> TaskState:
 
 
 def _runtime(memory: _Memory) -> Runtime:
+    memlab = FixtureMemlabTool()
+    for item in memory.tasks:
+        memlab.units_note(FromHarnessToMemlabToolUnitsNoteReq(campaign_id="default", memory=item))
+        memlab.remote.script.append(unit_scope(item, "default"))
     return Runtime(
         context=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
-            memory=memory,
-            selector=SelectorDouble(),
-            trace=None,
+            memlab=memlab,
+            trace=SimpleNamespace(append=lambda _entry: None),
             config=SimpleNamespace(
                 loop=SimpleNamespace(
                     memory_expansion=SimpleNamespace(
@@ -82,12 +84,11 @@ def test_task_background_keeps_earlier_siblings_and_same_goal_retries() -> None:
     updates = read_task_background(_state(), _runtime(memory))
 
     background = updates["task_ctx"].background
-    assert [node.row.task_id for node in background] == ["t0", "t1", "t1-retry"]
-    assert all(node.row.episode_id == "e1" for node in background)
-    assert all(node.body is not None for node in background)
-    assert background[1].row.child_count == 0
-    assert background[1].row.stamp.termination == "budget_exhausted"
-    assert background[1].row.stamp.steps_used == 12
+    assert [node.memory.task_id for node in background] == ["t0", "t1", "t1-retry"]
+    assert all(node.memory.episode_id == "e1" for node in background)
+    assert all(node.memory is not None for node in background)
+    assert background[1].memory.termination == "budget_exhausted"
+    assert background[1].memory.steps_used == 12
 
 
 def test_task_background_is_empty_for_the_first_task_in_an_episode() -> None:

@@ -80,7 +80,7 @@ def test_cancellation_waits_for_worker_before_releasing_its_space(monkeypatch, t
     @contextmanager
     def services(_options):
         try:
-            yield {"memory_space": "test-space"}
+            yield {"memory_space": "test-space", "memlab_server_url": "http://fake-memlab"}
         finally:
             closed.set()
 

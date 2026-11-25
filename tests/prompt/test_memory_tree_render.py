@@ -1,18 +1,12 @@
-"""活动记忆树片段的固定文本与结构约束。"""
+"""v1 固定文本和 v2 扁平笔记的渲染约束。"""
 
 from __future__ import annotations
 
-from typing import get_args
-
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+from _harness_fixtures.prompt_text import legacy_memory_tree_gateway
 
-from pokemon_agent.prompt import (
-    DecideActionParams,
-    PromptGateway,
-)
-
-TreeNodeRecord = get_args(DecideActionParams.model_fields["task_background"].annotation)[0]
+from pokemon_agent.prompt import BackgroundNoteRecord, PromptGateway, TreeNodeRecord
 
 
 def _body(kind: str, identifier: str, **overrides: object) -> dict[str, object]:
@@ -238,6 +232,31 @@ def test_memory_tree_rejects_act_and_folded_children(
         _render([folded_with_child], gateways)
 
 
-@pytest.fixture(scope="module")
-def gateways() -> PromptGateway:
-    return PromptGateway(DEFAULT_PROMPT_REGISTRY)
+@pytest.fixture
+def gateways(tmp_path) -> PromptGateway:
+    return legacy_memory_tree_gateway(tmp_path)
+
+
+def test_memory_tree_v2_keeps_flat_note_order_and_renders_scoped_memory(
+    gateways: PromptGateway,
+) -> None:
+    topic = BackgroundNoteRecord(
+        id="topic", scope=None, title="topic", text="# Topic\nVerbatim body", memory=None
+    )
+    task = BackgroundNoteRecord.model_validate(
+        dict(
+            id="task",
+            scope="campaign/default/run/r/episode/e/task/t",
+            title="Task note",
+            text="Raw unit text",
+            memory=_body("task", "t", summary="机械摘要"),
+        )
+    )
+
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    fragment = gateway._units["memory_tree"]
+    rendered = gateway._compose("memory_tree", fragment.params_type(nodes=[topic, task]))
+
+    assert rendered.startswith(topic.text + "\n\n### Task note")
+    assert task.scope in rendered and "机械摘要" in rendered
+    assert task.text not in rendered

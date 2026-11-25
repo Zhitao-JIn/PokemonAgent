@@ -14,6 +14,8 @@ from pokemon_agent.schemas.harness.domain.budget_allowance import BudgetAllowanc
 from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode
 from pokemon_agent.world import ActionSpace, FrameObservation
 
+from .FromHarnessToMemlabToolRetrieveResp import RetrievedNote
+
 
 class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     """harness 侧组装（`harness/episode/decide/think_action.py`，纯参数拼接）、
@@ -47,7 +49,7 @@ class FromHarnessToBrainToolChooseOnceReq(BaseModel):
     last_outcome: ActMemory.CallToolResult | None = None
     last_changes: list[ActMemory.Change] = Field(default_factory=list)
     knowledge: str = ""
-    task_background: list[MemoryTreeNode] = Field(
+    task_background: list[MemoryTreeNode | RetrievedNote] = Field(
         default_factory=list,
         description="本 episode 内此前 task 的部分展开树，不含本 task，正文无帧",
     )

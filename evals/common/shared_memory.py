@@ -141,9 +141,8 @@ def eval_memory_space(options: dict[str, object]) -> Iterator[dict[str, str]]:
     with tempfile.TemporaryDirectory(prefix="pokemon-eval-seed-") as directory:
         root = Path(directory)
         source = options.get("knowledge_source")
-        seed = options.get("memory_seed")
         excluded = set(options.get("knowledge_exclude_topics", ()))
-        _prepare_memory(root, source, seed, excluded)
+        _prepare_memory(root, source, None, excluded)
         files = {
             p.relative_to(root / "memory").as_posix(): base64.b64encode(p.read_bytes()).decode()
             for p in (root / "memory").rglob("*")

@@ -92,7 +92,7 @@ def _absorptions(trace) -> list[dict]:
     ]
 
 
-def test_catchup_reads_a_settlement_without_memory_once(tmp_path: Path) -> None:
+def test_missing_episode_memory_is_traced_once_without_catchup(tmp_path: Path) -> None:
     """T-CATCHUP：`memory=None` 的结算按 id 补读一条；再调一次是空增量、不重复记账。"""
     fake = build_fake(tmp_path)
     runtime = fake.run_rt
@@ -102,11 +102,12 @@ def test_catchup_reads_a_settlement_without_memory_once(tmp_path: Path) -> None:
 
     first = absorb_episode(state, Runtime(context=runtime))
 
-    assert [memory.episode_id for memory in first["plan_ctx"].working_set] == ["r1-ep1"]
+    assert "plan_ctx" not in first
+    assert first["episode_outputs"][0].memory is None
     assert first["pending_episode"] is None
     (event,) = _absorptions(fake.trace)
-    assert event["query"] == "absorb origin=store_catchup"
-    assert event["refs"] == ["r1-ep1"]
+    assert event["query"] == "absorb origin=missing"
+    assert event["refs"] == []
 
     assert absorb_episode(state.model_copy(update=first), Runtime(context=runtime)) == {}
     assert len(_absorptions(fake.trace)) == 1
@@ -158,7 +159,7 @@ def test_a_whole_run_carries_every_normal_episode_and_absorbs_each_once(tmp_path
     assert len(absorptions) == len(episodes), "每局恰好吸收一次（钩子与单元合起来）"
     for event in absorptions:
         (episode_id,) = event["refs"]
-        expected = "store_catchup" if episode_id in failed else "carried"
+        expected = "carried"
         assert event["query"] == f"absorb origin={expected}", (
             f"{episode_id} 的来源应为 {expected}——正常局出现 store_catchup 就是节点边界丢了记忆"
         )

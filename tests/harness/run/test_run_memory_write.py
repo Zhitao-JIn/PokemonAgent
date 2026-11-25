@@ -12,7 +12,7 @@ from _harness_fixtures.app_config import (
 )
 from _harness_fixtures.brain import _Brain
 from _harness_fixtures.harness import GOAL, build_fake
-from _harness_fixtures.memory import _Memory
+from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -25,6 +25,7 @@ from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.harness.run.store_run_memory import store_run_memory
 from pokemon_agent.harness.run.summarize_run import summarize_run
 from pokemon_agent.harness.run.summarize_run.fallback import write_fallback_run_memory
+from pokemon_agent.mcpclient import McpToolError
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import ModelCall
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
@@ -110,6 +111,7 @@ def _runtime(tmp_path: Path, summarizer: object, *, with_memory: bool = True) ->
             run_summarizer=summarizer,
             config=DEFAULT_APP_CONFIG,
             memory=memory,
+            memlab=FixtureMemlabTool(memory),
             trace=TraceTool.build(run_id="r1", trace_root=tmp_path),
         )
     )
@@ -135,23 +137,23 @@ def test_every_edge_into_run_done_goes_through_the_run_summary_cells() -> None:
     )
 
 
-def test_store_run_memory_writes_once_even_when_called_twice(tmp_path: Path) -> None:
+def test_store_run_memory_replaces_a_note_at_the_same_scope(tmp_path: Path) -> None:
     runtime = _runtime(tmp_path, _summarizer())
     state = _state()
     state = state.model_copy(update=summarize_run(state, runtime))
 
     store_run_memory(state, runtime)
-    original = runtime.context.memory.runs[0].model_dump()
     changed = state.model_copy(
         update={"run_memory": state.run_memory.model_copy(update={"summary": "替换"})}
     )
     store_run_memory(changed, runtime)
 
     assert len(runtime.context.memory.runs) == 1
-    assert runtime.context.memory.runs[0].model_dump() == original
+    [note] = runtime.context.memlab.remote.notes.values()
+    assert "替换" in note.text
     assert [event.kind for event in runtime.context.trace.read_events({})].count(
         "write_run_memory"
-    ) == 1
+    ) == 2
 
 
 @pytest.mark.parametrize("failure", ["retries", "budget", "empty", "blank"])
@@ -180,7 +182,7 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
             episode.markdown = ""
     state = _state()
     if failure == "empty":
-        state = state.model_copy(update={"plan_ctx": PlanContext()})
+        state = state.model_copy(update={"plan_ctx": PlanContext(), "episode_outputs": []})
     elif failure == "blank":
         state = state.model_copy(
             update={"plan_ctx": PlanContext(working_set=runtime.context.memory.episodes)}
@@ -210,7 +212,7 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
     assert fallback.content.write_result == "success"
 
 
-def test_run_fallback_is_idempotent_and_reports_existing(tmp_path: Path) -> None:
+def test_run_fallback_replaces_the_same_scope(tmp_path: Path) -> None:
     runtime = _runtime(tmp_path, _summarizer())
     runtime.context.memory.episodes.clear()
     state = _state()
@@ -222,12 +224,12 @@ def test_run_fallback_is_idempotent_and_reports_existing(tmp_path: Path) -> None
     assert second.model_dump() == first.model_dump()
     events = [parse(event) for event in runtime.context.trace.read_events({})]
     fallbacks = [event for event in events if event.kind == "run_summary_fallback"]
-    assert fallbacks[-1].content.write_result == "existing"
+    assert fallbacks[-1].content.write_result == "success"
 
 
 def test_run_summary_with_no_plan_context_uses_empty_material_fallback(tmp_path: Path) -> None:
     runtime = _runtime(tmp_path, _summarizer(), with_memory=False)
-    state = _state().model_copy(update={"plan_ctx": None})
+    state = _state().model_copy(update={"plan_ctx": None, "episode_outputs": []})
 
     memory = summarize_run(state, runtime)["run_memory"]
 
@@ -237,8 +239,8 @@ def test_run_summary_with_no_plan_context_uses_empty_material_fallback(tmp_path:
     )
 
 
-def test_run_summary_without_plan_context_falls_back_to_persisted_episodes(tmp_path: Path) -> None:
-    runtime = _runtime(tmp_path, _summarizer(), with_memory=True)
+def test_run_summary_without_plan_context_falls_back_to_episode_outputs(tmp_path: Path) -> None:
+    runtime = _runtime(tmp_path, _summarizer(), with_memory=False)
     state = _state().model_copy(update={"plan_ctx": None})
 
     memory = summarize_run(state, runtime)["run_memory"]
@@ -287,9 +289,9 @@ def test_run_fallback_write_failure_preserves_summary_error_and_traces_failure(
     runtime = _runtime(tmp_path, FailingSummarizer())
 
     def fail_write(_req):
-        raise OSError("memory unavailable")
+        raise McpToolError("memory unavailable")
 
-    runtime.context.memory.memorize = fail_write
+    runtime.context.memlab.units_note = fail_write
 
     with pytest.raises(MaxRetriesExceeded) as raised:
         summarize_run(_state(), runtime)
@@ -303,7 +305,7 @@ def test_run_fallback_write_failure_preserves_summary_error_and_traces_failure(
         )
     )
     assert fallback.content.write_result == "failure"
-    assert fallback.content.failure_type == "OSError"
+    assert fallback.content.failure_type == "McpToolError"
 
 
 def test_run_summary_writes_run_memory_with_source_chapter_stamped_by_harness(
@@ -343,7 +345,7 @@ def test_run_summary_cells_run_after_done_in_a_full_graph_run(
     assert fake.memory.runs[0].campaign_id == "c1"
     assert sum(event.kind == "write_run_memory" for event in events) == 1
     assert events[-1].kind == ("run_error" if actions_exhausted else "run_end")
-    assert any(event.kind == "read_run_memory" for event in events) == (not actions_exhausted)
+    assert any(event.kind == "read_selection" for event in events) == (not actions_exhausted)
     if actions_exhausted:
         assert fake.memory.runs[0].termination == Termination.ERROR.value
         assert any(event.kind == "run_summary_fallback" for event in events)

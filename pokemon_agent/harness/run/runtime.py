@@ -43,6 +43,7 @@ from pokemon_agent.deadline import Deadline
 from pokemon_agent.direct.interface import (
     GameToolPort,
     JudgePort,
+    MemlabToolPort,
     MemoryToolPort,
     PlanPort,
     RunSummarizePort,
@@ -68,6 +69,7 @@ class RunRuntime:
 
     trace: TraceToolPort
     """记账 req 由 harness 组装（与 `EpisodeRuntime.trace` 是**同一实例**）。"""
+    memlab: MemlabToolPort
     memory: MemoryToolPort
     """plan / review 读记忆（与 `EpisodeRuntime.memory` 是**同一实例**）。"""
     game: GameToolPort

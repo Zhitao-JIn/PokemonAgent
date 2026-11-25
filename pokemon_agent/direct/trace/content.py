@@ -11,7 +11,7 @@ from __future__ import annotations
 
 from typing import Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, JsonValue, model_validator
 
 from pokemon_agent.world import (
     Facts,
@@ -249,10 +249,14 @@ class ModelCallContent(BaseModel):
 class ReadSelectionContent(_Content):
     purpose: str
     round: int = Field(ge=1)
-    catalog_count: int = Field(ge=0)
+    catalog_count: int | None = Field(default=None, ge=0)
+    filtered_ids: list[str] | None = None
+    usage: dict[str, JsonValue] | None = None
+    error: str | None = None
+    memory_gap: bool = False
     selected_ids: list[str]
     reason: str
-    source: Literal["progressive"]
+    source: Literal["progressive", "memory_module"]
 
 
 class ReadExpansionContent(_Content):
@@ -357,6 +361,9 @@ class IndexContent(_Content):
 
 class WriteRunMemoryContent(_Content):
     """run 记忆派生正文，不含来源章坐标与计数。"""
+
+    write_errors: list[str] = Field(default_factory=list)
+    memory_gap: bool = False
 
     summary: str
     reason: str

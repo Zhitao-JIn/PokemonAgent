@@ -4,9 +4,7 @@
 首圈（`pending_episode` 为 None）不写。与另两层 `absorb_*` 同一个位置：
 吸收在 perceive，判定在 review_and_judge。
 
-**记忆从哪来**（spec 4.3）：结算里带着 `memory` 就直接用（`carried`）；没带
-（异常收场 / 空章 / `memorize` 报 `existing`）就按 `episode_id` 从库里补读一条
-（`store_catchup`）——读不到才算没有增量。
+记忆直接取自结算的 memory 字段。缺失仍吸收结算并记一条缺失账。
 
 **只并一次**：`guarded(...)` 的 absorb 钩子会先于 perceive 调本函数，紧随其后的
 同名单元因为 `pending_episode` 已被清空而直接返回；重复并入由 `merge_memory` 的键断言兜底。
@@ -19,7 +17,6 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.harness.memory_reads import read_child_memory
 from pokemon_agent.harness.working_set import merge_memory
 from pokemon_agent.schemas.harness import (
     TraceKind,
@@ -27,8 +24,7 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendRetrieveReq,
 )
-from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory
+from pokemon_agent.schemas.harness.domain import Termination
 
 from ..run_state import RunState
 from ..runtime import RunRuntime
@@ -53,7 +49,8 @@ def absorb_episode(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, A
         "absorb_episode 之前工作集必须已经装好——首圈 pending_episode 为 None，走不到这里"
     )
     t0 = time.time()
-    origin, memory = _take_memory(deps, state, out)
+    memory = out.memory
+    origin = "carried" if memory is not None else "missing"
     t1 = time.time()
 
     updates: dict[str, Any] = {
@@ -93,22 +90,6 @@ def absorb_episode(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, A
         )
     )
     return updates
-
-
-def _take_memory(
-    deps: RunRuntime, state: RunState, out: EpisodeOutput
-) -> tuple[str, EpisodeMemory | None]:
-    """取这一局结算对应的 EpisodeMemory：先看结算带没带，再按 id 补读。"""
-    if out.memory is not None:
-        return "carried", out.memory
-    item = read_child_memory(
-        deps.memory,
-        {"run_id": state.run_id},
-        match=lambda row: row.run_id == state.run_id and row.episode_id == out.episode_id,
-    )
-    if item is None:
-        return "store_catchup", None
-    return "store_catchup", EpisodeMemory(**item.payload, markdown=item.content)
 
 
 __all__ = ["absorb_episode"]

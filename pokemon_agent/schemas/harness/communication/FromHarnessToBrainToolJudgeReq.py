@@ -22,6 +22,8 @@ from pokemon_agent.schemas.memory import (
 )
 from pokemon_agent.world import FrameObservation, RamReadout
 
+from .FromHarnessToMemlabToolRetrieveResp import RetrievedNote
+
 
 class FromHarnessToBrainToolJudgeReq(BaseModel):
     """harness 侧组装、交给 `BrainTool` 的判定请求。
@@ -65,9 +67,9 @@ class FromHarnessToBrainToolJudgeReq(BaseModel):
     task_memories: Sequence[TaskMemory] = ()
     task_table: Sequence[PlanEntry] = ()
     episode_memories: Sequence[EpisodeMemory] = ()
-    task_background: Sequence[MemoryTreeNode] = ()
-    episode_background: Sequence[MemoryTreeNode] = ()
-    run_background: Sequence[MemoryTreeNode] = ()
+    task_background: Sequence[MemoryTreeNode | RetrievedNote] = ()
+    episode_background: Sequence[MemoryTreeNode | RetrievedNote] = ()
+    run_background: Sequence[MemoryTreeNode | RetrievedNote] = ()
     observation: FrameObservation | None = None
     ram: RamReadout | None
     knowledge: str = ""

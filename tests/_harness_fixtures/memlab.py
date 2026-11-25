@@ -2,8 +2,13 @@
 
 import re
 from collections.abc import Sequence
+from contextlib import AbstractContextManager, nullcontext
+from pathlib import Path
 from uuid import uuid4
 
+import pytest
+
+from evals.common.memlab_instance import MemlabInstance
 from pokemon_agent.mcpclient.memlab_events import scope_values
 from pokemon_agent.mcpclient.memlab_notes import compose_note
 from pokemon_agent.mcpclient.memlab_tool import (
@@ -95,3 +100,15 @@ class FakeMemlabMcpTool:
             usage={"input_tokens": 0, "output_tokens": 0},
             error="missing: " + ", ".join(missing) if missing else None,
         )
+
+
+def stub_eval_memlab(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Isolate worker wiring from process launch in tests focused on the worker."""
+
+    def instance(
+        _base: Path, work: Path, **_options: object
+    ) -> AbstractContextManager[MemlabInstance]:
+        token = uuid4().hex
+        return nullcontext(MemlabInstance("http://memlab.fake:8710", token, work / token))
+
+    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.memlab_instance", instance)

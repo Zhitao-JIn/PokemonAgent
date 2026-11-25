@@ -4,7 +4,7 @@ from types import SimpleNamespace
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, call_policy
 from _harness_fixtures.brain import _Brain
-from _harness_fixtures.memory import _Memory
+from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 
 from pokemon_agent.direct.brain_tool import Summarizer
 from pokemon_agent.harness.episode.episode_done.leave_chapter import store_empty_chapter
@@ -78,6 +78,7 @@ def test_empty_chapter_carries_run_goal_and_no_frames() -> None:
     deps = SimpleNamespace(
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         memory=_Memory(),
+        memlab=FixtureMemlabTool(),
         trace=SimpleNamespace(append=lambda req: None),
     )
 
@@ -93,9 +94,9 @@ def test_empty_chapter_carries_run_goal_and_no_frames() -> None:
         source="test",
         step=0,
     )
-    memory = deps.memory.episodes[0]
+    memory = result
 
-    assert result is None
+    assert deps.memlab.remote.notes
     assert memory.run_goal == "总目标"
     assert memory.episode_goal_id == "g1"
     assert memory.first_frame is None and memory.last_frame is None

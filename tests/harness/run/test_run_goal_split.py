@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import ParsedEvent, TraceTool, parse
@@ -162,6 +162,7 @@ def _harness(
     trace, memory, game = TraceTool(LocalTrace(root=tmp_path)), _Memory(), _Game()
     config = app_config(budget={"max_episodes": 3, "max_planning_rounds": 2})
     deps = RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=config,
         trace=trace,

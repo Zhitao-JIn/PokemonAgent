@@ -24,19 +24,21 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from pokemon_agent.deadline import Deadline
 from pokemon_agent.direct.interface import (
     ChoosePort,
     GameToolPort,
     JudgePort,
+    MemlabToolPort,
     MemoryToolPort,
     ReflectPort,
     SelectExpansionPort,
     TaskSummarizePort,
     TraceToolPort,
 )
+from pokemon_agent.harness.memory_writes import PendingActs
 from pokemon_agent.prompt import PromptRenderer
 from pokemon_agent.settings import AppConfig
 
@@ -57,6 +59,7 @@ class TaskRuntime:
     judger: JudgePort
     """判定口（`review_and_judge` 问"task 目标达成没有"；194 起本层有自己的
     判定）。**独立实例**——与 episode 层那个互不相干（185）。"""
+    memlab: MemlabToolPort
     memory: MemoryToolPort
     """记忆库端口：ActMemory 落库与检索（与 `EpisodeRuntime.memory` 是
     **同一实例**）。"""
@@ -84,6 +87,8 @@ class TaskRuntime:
 
     写新帧时旧的 `after` 挪进 `before`（"为什么恰好两步"、跨局清空，都在
     `frames.remember_frame` 的 docstring 里）。唯一读者是 `after_frame`。"""
+
+    pending_acts: PendingActs = field(default_factory=PendingActs)
 
     presses: int = 0
     """本 task 已执行并记账的按键数；由 harness 自行计数，不读 trace。"""

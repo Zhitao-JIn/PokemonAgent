@@ -19,7 +19,6 @@ from langgraph.runtime import Runtime
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
 from pokemon_agent.harness.episode.perceive import perceive
-from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
     FromHarnessToMemoryToolMemorizeRecord,
@@ -141,11 +140,8 @@ def test_three_loaders_run_once_and_scene_or_failure_never_requeries(tmp_path: P
     def advance(state: EpisodeRunState) -> EpisodeRunState:
         """跑一圈 perceive，并把这一圈的工作集与"当场重读库"对拍。"""
         state = state.model_copy(update=perceive(state, session))
-        reread = [
-            TaskMemory.model_validate(item.payload)
-            for item in read_working_set(fake.memory, {"episode_id": "e1"}, run_id="r1")
-        ]
-        assert state.ep_ctx.working_set == reread, "工作集与全量重读不一致（同序同元素）"
+        carried = [out.memory for out in state.task_outputs if out.memory is not None]
+        assert state.ep_ctx.working_set == carried
         return state
 
     # 第 1 圈：三路装载。
@@ -193,16 +189,11 @@ def test_three_loaders_run_once_and_scene_or_failure_never_requeries(tmp_path: P
             }
         )
     )
-    assert [item.task_id for item in state.ep_ctx.working_set] == ["t1", "t2", "t3"]
+    assert [item.task_id for item in state.ep_ctx.working_set] == ["t1", "t2"]
 
     # 三路装载各只发生一次：首圈工作集 index、首圈背景 index、一次 recall。
-    # 第三条 index 不是装载——那是第 4 圈 `store_catchup` 按 id 补读（结算没带记忆）。
-    assert memory.index_scopes == [
-        {"episode_id": "e1"},
-        {"run_id": "r1"},
-        {"episode_id": "e1"},
-    ]
-    assert memory.expand_ids[0] == [] and len(memory.expand_ids) == 2
+    assert memory.index_scopes == []
+    assert memory.expand_ids == []
     assert len(memory.recall_queries) == 1, "场景变化与 task 失败都不该重查知识"
     assert "目标：到达A" in memory.recall_queries[0]
     assert selector.calls == 0

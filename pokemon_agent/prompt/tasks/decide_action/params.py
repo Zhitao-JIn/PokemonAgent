@@ -7,9 +7,9 @@ from ...budget import BudgetRecord
 from ...observation import ObservationRecord
 from ...records import (
     ActRecord,
+    BackgroundRecord,
     ChangeRecord,
     GoalDefinition,
-    TreeNodeRecord,
 )
 
 
@@ -19,7 +19,7 @@ class DecideActionParams(BaseModel):
     space: ActionSpaceRecord
     memories: list[ActRecord] = Field(default_factory=list)
     knowledge: str = ""
-    task_background: list[TreeNodeRecord] = Field(default_factory=list)
+    task_background: list[BackgroundRecord] = Field(default_factory=list)
     last_outcome: ActRecord.Outcome | None = None
     last_changes: list[ChangeRecord] = Field(default_factory=list)
     budget_context: list[BudgetRecord] = Field(default_factory=list)

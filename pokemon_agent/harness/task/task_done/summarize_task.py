@@ -11,10 +11,9 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.errors import MaxRetriesExceeded
+from pokemon_agent.harness.memory_writes import write_note
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeTaskReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -87,25 +86,18 @@ def summarize_task(
     )
 
     # 步骤 2：落库记账，交出 reason 与刚写进去的那条（父层增量吸收的来源）。
-    written = deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(
-                    kind="task", payload=distilled.memory.model_dump()
-                )
-            ]
-        )
-    )
-    deps.trace.append(
+    write_note(
+        deps.memlab,
+        deps.trace,
+        state.campaign_id,
+        distilled.memory,
         FromHarnessToTraceToolAppendWriteTaskReq(
             kind=TraceKind.WRITE_TASK_MEMORY, meta=meta, memory=distilled.memory
-        )
+        ),
     )
     return {
         "reason": distilled.memory.reason,
-        # `existing` 非空 = 库里已有这一条（本次没写进去）：携带"我刚写的那个"就是撒谎，
-        # 交 None 让父层按 id 补读（spec D8）。
-        "memory": None if written.existing else distilled.memory,
+        "memory": distilled.memory,
     }
 
 

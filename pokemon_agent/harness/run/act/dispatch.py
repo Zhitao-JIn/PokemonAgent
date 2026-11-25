@@ -23,6 +23,7 @@ def dispatch(state: RunState) -> dict[str, Any]:
         update={"status": EntryStatus.RUNNING, "attempts": state.goals[index].attempts + 1}
     )
     episode_input = EpisodeInput(
+        campaign_id=state.campaign_id,
         run_id=state.run_id,
         run_goal=state.run_goal.goal,
         episode_id=f"{state.run_id}-ep{state.step + 1}",

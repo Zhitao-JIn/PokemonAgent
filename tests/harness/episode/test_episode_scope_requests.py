@@ -194,7 +194,7 @@ def test_budget_episode_chapter_points_to_existing_task_memories(tmp_path: Path)
     result = leave_chapter(state, Runtime(context=fake.run_rt.episode))
     memory = fake.memory.episodes[0]
 
-    assert result == {}
+    assert result["memory"] == memory
     assert memory.pointers == ["t"]
     assert "摘要生成失败" in memory.index.headline
     assert memory.summary_source == "mechanical"
@@ -223,7 +223,7 @@ def test_episode_without_task_records_writes_idempotent_fallback_empty_memory(
     assert fake.memory.episodes[0].steps == fake.memory.episodes[0].acts_used == 0
     fallback = [event for event in events if event.kind == "episode_summary_fallback"]
     assert fallback[0].content.write_result == "success"
-    assert fallback[1].content.write_result == "existing"
+    assert fallback[1].content.write_result == "success"
 
 
 def test_episode_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
@@ -253,6 +253,7 @@ def test_episode_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
         termination=Termination.ERROR,
         source="test",
         step=1,
+        tasks=[],
         cause="graph_error",
     )
 

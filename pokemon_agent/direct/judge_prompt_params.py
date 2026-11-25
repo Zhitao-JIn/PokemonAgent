@@ -2,15 +2,19 @@
 
 from collections.abc import Sequence
 
-from pokemon_agent.prompt import JudgeParams, TreeNodeRecord
+from pokemon_agent.prompt import BackgroundNoteRecord, BackgroundRecord, JudgeParams, TreeNodeRecord
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
+from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.schemas.memory import MemoryTreeNode
 
 
-def memory_tree_records(nodes: Sequence[MemoryTreeNode]) -> list[TreeNodeRecord]:
+def memory_tree_records(nodes: Sequence[MemoryTreeNode | RetrievedNote]) -> list[BackgroundRecord]:
     """Recursively flatten storage envelopes into the prompt's tree dialect."""
-    records: list[TreeNodeRecord] = []
+    records: list[BackgroundRecord] = []
     for node in nodes:
+        if isinstance(node, RetrievedNote):
+            records.append(_note_record(node))
+            continue
         row = node.row
         records.append(
             TreeNodeRecord(
@@ -25,6 +29,18 @@ def memory_tree_records(nodes: Sequence[MemoryTreeNode]) -> list[TreeNodeRecord]
             )
         )
     return records
+
+
+def _note_record(note: RetrievedNote) -> BackgroundNoteRecord:
+    return BackgroundNoteRecord.model_validate(
+        {
+            "id": note.id,
+            "title": note.title,
+            "scope": note.scope,
+            "text": note.text,
+            "memory": note.memory.model_dump() if note.memory is not None else None,
+        }
+    )
 
 
 def judge_prompt_params(request: FromHarnessToBrainToolJudgeReq) -> JudgeParams:

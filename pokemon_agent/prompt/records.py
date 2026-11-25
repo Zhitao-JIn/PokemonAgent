@@ -212,6 +212,19 @@ class TreeNodeRecord(BaseModel):
     children: list[TreeNodeRecord] = Field(default_factory=list)
 
 
+class BackgroundNoteRecord(BaseModel):
+    """Flat note material in the prompt's own dialect."""
+
+    id: str
+    scope: str | None
+    title: str
+    text: str
+    memory: TaskRecord | EpisodeRecord | RunRecord | None
+
+
+BackgroundRecord = TreeNodeRecord | BackgroundNoteRecord
+
+
 class VerdictRecord(BaseModel):
     index: int
     positive: bool

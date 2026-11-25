@@ -1,7 +1,7 @@
 """三级记忆索引的用法示范：有索引读结构化字段，空章渲染无正文。"""
 
 import pytest
-from _harness_fixtures.prompt_text import index_text, record_text
+from _harness_fixtures.prompt_text import index_text, legacy_memory_tree_gateway, record_text
 
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
 
@@ -80,17 +80,18 @@ def _run(**changes: object) -> RunMemory:
         (_run, "- r1｜通关第一个道馆｜2/3 局成功｜goal_done｜"),
     ],
 )
-def test_index_reads_structured_index_and_source_status(factory, prefix: str) -> None:
+def test_index_reads_structured_index_and_source_status(factory, prefix: str, tmp_path) -> None:
+    gateway = legacy_memory_tree_gateway(tmp_path)
     memory = factory(index={"headline": "进入室内", "keys": ["门口"], "evidence": ["换图"]})
 
-    result = index_text(memory)
+    result = index_text(memory, gateway=gateway)
 
     assert result == prefix + "进入室内（keys：门口；含：换图）"
-    stalled = index_text(factory(termination="stalled", index=memory.index))
+    stalled = index_text(factory(termination="stalled", index=memory.index), gateway=gateway)
     assert "｜stalled｜" in stalled
     if factory is not _run:
         assert "｜未成功｜" in stalled
-    assert index_text(factory()).endswith("｜（无正文）")
+    assert index_text(factory(), gateway=gateway).endswith("｜（无正文）")
 
 
 def test_episode_render_never_prints_frames() -> None:

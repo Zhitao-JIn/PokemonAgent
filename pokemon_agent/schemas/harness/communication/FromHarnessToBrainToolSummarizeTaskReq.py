@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
 from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode
 
+from .FromHarnessToMemlabToolRetrieveResp import RetrievedNote
+
 
 class FromHarnessToBrainToolSummarizeTaskReq(Settled, BaseModel):
     """harness 侧组装、交给 `TaskSummarizer` 的 task 蒸馏请求。
@@ -34,7 +36,7 @@ class FromHarnessToBrainToolSummarizeTaskReq(Settled, BaseModel):
     goal: str = Field(description="本 task 的目标")
     success_criteria: str = Field(description="本 task 的成功判据（与判定同源）")
     knowledge: str = Field(description="本任务检索到的领域知识全文（与判定同源）")
-    task_background: list[MemoryTreeNode] = Field(
+    task_background: list[MemoryTreeNode | RetrievedNote] = Field(
         description="本 episode 内更早 task 的部分展开树，不含本 task（与判定同源）"
     )
     summary_source: Literal["llm"] = Field(default="llm", description="task 摘要来源")

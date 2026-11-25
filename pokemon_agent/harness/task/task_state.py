@@ -25,11 +25,12 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Action, Goal
+from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.schemas.harness.communication.script import (
     ScriptToolReport,
 )
 from pokemon_agent.schemas.harness.domain import JudgeFeedback, Settled, TaskOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory, MemoryTreeNode, TaskMemory
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, ActMemory, MemoryTreeNode, TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, RamReadout
 
 
@@ -44,7 +45,7 @@ class TaskContext(BaseModel):
     working_set: list[ActMemory] = Field(
         default_factory=list, description="本 task 已写的全部 ActMemory（按 step 升序）"
     )
-    background: list[MemoryTreeNode] = Field(default_factory=list)
+    background: list[MemoryTreeNode | RetrievedNote] = Field(default_factory=list)
     background_loaded: bool = False
 
     # ---- 生命周期字段（spec 4.1，三层同构）：只在首次装载时由 False 变 True ----
@@ -58,6 +59,7 @@ class TaskContext(BaseModel):
 class TaskState(Settled, BaseModel):
     """一个 task 的全部可序列化状态（分组见模块文档）。"""
 
+    campaign_id: str = DEFAULT_CAMPAIGN_ID
     run_id: str = Field(description="所属 run（ActMemory 归属章）")
     episode_id: str = Field(description="所属 episode（记忆按局分组）")
     goal: Goal = Field(description="本 task：目标、判据、父级建议键数 `max_steps`，硬限来自配置")

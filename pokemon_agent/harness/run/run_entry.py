@@ -27,14 +27,13 @@ task 层的贴身限（`task_entry.task_budget`，按键数算），三层的分
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 from langgraph.graph.state import CompiledStateGraph
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.errors import RunIdConflict
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRunExistsReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -132,8 +131,7 @@ def run_run(
     只有 `loop.eval_freeze_episode_plan` 打开时 episode 层才会用它。缺省 None = 每条都自己拆。
 
     后置条件：正常路径 trace 里恰好多一条 RUN_START（`begin`）和一条 RUN_END（`run_done`）；
-    异常路径补一条 RUN_ERROR 后原样抛出，不吞。同名 run 已存在时抛出 `RunIdConflict`，
-    且不写记忆、不写 trace。
+    异常路径补一条 RUN_ERROR 后原样抛出。
     """
     assert run_id, "run_run() got an empty run_id"
     assert goals or run_goal is not None, (
@@ -142,9 +140,6 @@ def run_run(
     assert not (deps.config.loop.eval_freeze_run_plan and not goals), (
         "run_run() needs an initial goal table while loop.eval_freeze_run_plan is on"
     )
-    if deps.memory.run_exists(FromHarnessToMemoryToolRunExistsReq(run_id=run_id)).exists:
-        raise RunIdConflict(run_id)
-
     goal = run_goal or default_run_goal(goals)
 
     state = RunState(
@@ -155,6 +150,12 @@ def run_run(
     )
     # `run_id` 的真源在 `state.run_id`（186 起 id 归 state，runtime 不再复制）；
     # trace 事件的归属章由 `TraceTool.build(run_id=…)` 在构造期持有，与这里同值。
+    latest_state = state
+
+    def remember(snapshot: RunState) -> None:
+        nonlocal latest_state
+        latest_state = snapshot
+
     try:
         # 世界起点只在 run 开始时载一次（`load_state` 回 ROM 起点存档）；之后的每个
         # episode **不重置**，接着上一局结束的状态继续跑——跨局累积进度全靠这一点
@@ -163,13 +164,13 @@ def run_run(
         # `world_reset_done` 那个跨局记号（2026-09-22 第 178 条删除）。
         # reset 走 `deps.game`（0928 起 run 层自己持有世界端口，与 episode 层同一实例）。
         deps.game.reset()
-        final = invoke_run(deps, graph, state)
+        final = invoke_run(deps, graph, state, observe=remember)
     except Exception as exc:
         # 步骤 1：异常路径先写 run 级机械 summary，再记 RUN_ERROR 并原样抛出。
         if not getattr(exc, "_run_summary_fallback_attempted", False):
             from .summarize_run.fallback import write_fallback_run_memory
 
-            error_state = state.model_copy(update={"termination": Termination.ERROR})
+            error_state = latest_state.model_copy(update={"termination": Termination.ERROR})
             write_fallback_run_memory(deps, error_state, cause="graph_error", original_error=exc)
         record_run_error(deps, run_id, exc, source="run_entry.run_run")
         raise
@@ -208,7 +209,13 @@ def close(
     )
 
 
-def invoke_run(deps: RunRuntime, graph: CompiledStateGraph, state: RunState) -> dict[str, Any]:
+def invoke_run(
+    deps: RunRuntime,
+    graph: CompiledStateGraph,
+    state: RunState,
+    *,
+    observe: Callable[[RunState], None] | None = None,
+) -> dict[str, Any]:
     """进图：递 `config.loop.run_recursion_limit`（闸门）与 `deps`（唯一的 context）。
 
     **`context=deps` 是必需项**（D3/F10）：run 图的节点也是自由函数，依赖只从
@@ -218,11 +225,14 @@ def invoke_run(deps: RunRuntime, graph: CompiledStateGraph, state: RunState) -> 
     """
     if deps.deadline is not None:
         deps.deadline.start(state.remaining_s)
-    return graph.invoke(
-        state,
-        {"recursion_limit": deps.config.loop.run_recursion_limit},
-        context=deps,
-    )
+    config = {"recursion_limit": deps.config.loop.run_recursion_limit}
+    if observe is None or not callable(getattr(graph, "stream", None)):
+        return graph.invoke(state, config, context=deps)
+    final = state.model_dump()
+    for snapshot in graph.stream(state, config, context=deps, stream_mode="values"):
+        final = snapshot
+        observe(RunState.model_validate(snapshot))
+    return final
 
 
 __all__ = [

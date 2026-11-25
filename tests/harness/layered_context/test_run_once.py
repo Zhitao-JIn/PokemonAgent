@@ -13,7 +13,6 @@ from _harness_fixtures.harness import build_fake
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.schemas.harness import (
@@ -119,11 +118,8 @@ def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: 
 
     def advance(state: RunState) -> RunState:
         state = state.model_copy(update=perceive(state, session))
-        reread = [
-            EpisodeMemory(**item.payload, markdown=item.content)
-            for item in read_working_set(fake.memory, {"run_id": "r1"}, run_id="r1")
-        ]
-        assert state.plan_ctx.working_set == reread, "工作集与全量重读不一致（同序同元素）"
+        carried = [out.memory for out in state.episode_outputs if out.memory is not None]
+        assert state.plan_ctx.working_set == carried
         return state
 
     # 第 1 圈：三路装载。
@@ -147,7 +143,7 @@ def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: 
         )
     assert [item.episode_id for item in state.plan_ctx.working_set] == ["r1-ep1", "r1-ep2"]
 
-    # 第 4 圈：结算没带记忆 → store_catchup 补读一条（且只补这一条）。
+    # 第 4 圈：结算没带记忆 → 只记缺失。
     late = _episode_memory("r1-ep3")
     _store(fake.memory, late)
     state = advance(
@@ -156,16 +152,11 @@ def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: 
     assert [item.episode_id for item in state.plan_ctx.working_set] == [
         "r1-ep1",
         "r1-ep2",
-        "r1-ep3",
     ]
 
-    # 三路装载各只一次：首圈工作集 index、首圈背景 index，外加第 4 圈的那次补读。
-    assert memory.index_scopes == [
-        {"run_id": "r1"},
-        {"campaign_id": state.campaign_id},
-        {"run_id": "r1"},
-    ]
-    assert memory.expand_ids[0] == [] and len(memory.expand_ids) == 2
+    # 背景与知识各装载一次。
+    assert memory.index_scopes == []
+    assert memory.expand_ids == []
     assert len(memory.recall_queries) == 1
     assert "目标：走完第一个道馆" in memory.recall_queries[0]
     assert selector.calls == 0

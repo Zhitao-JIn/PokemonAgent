@@ -20,10 +20,12 @@ from datetime import UTC, datetime
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config, call_policy
+from _harness_fixtures.brain import _Brain
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
+from pokemon_agent.direct.brain_tool import RunSummarizer
 from pokemon_agent.direct.trace import TraceTool
 from pokemon_agent.errors import AgentError, BudgetExhausted, MechanicalTermination
 from pokemon_agent.harness import RunRuntime
@@ -142,18 +144,26 @@ def _run(
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
     trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
     deps = RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=app_config(budget={"max_episodes": max_episodes}),
         trace=trace,
         memory=memory,  # type: ignore[arg-type]
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
-        run_summarizer=None,  # type: ignore[arg-type]
+        run_summarizer=RunSummarizer(
+            _Brain(lambda _: True, lambda _: True, lambda _: True, 1),
+            policy=call_policy(),
+            prompt_gateway=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+        ),
         planner=planner,  # type: ignore[arg-type]
         judger=judger,  # type: ignore[arg-type]
         episode_graph=None,  # type: ignore[arg-type]
         # episode 图被桩掉；`act` 接住整局异常时只用到它的记忆与记账两个口。
         episode=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory, trace=trace
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            memory=memory,
+            trace=trace,
+            memlab=FixtureMemlabTool(),
         ),  # type: ignore[arg-type]
         # run 层每圈取帧（`perceive` 的 `sense`）；桩一个恒定画面（done=False，不触发判停）。
         game=SimpleNamespace(  # type: ignore[arg-type]
@@ -246,6 +256,7 @@ def test_an_episode_error_is_settled_as_a_failed_outcome(tmp_path, monkeypatch) 
 
     assert calls == ["runstate-ep1", "runstate-ep2"]
     assert final.episode_outputs[0].termination is Termination.ERROR
+    assert final.episode_outputs[0].memory is not None
     assert final.goals[0].status is EntryStatus.FAILED
     assert final.goals[0].last_child_id == "runstate-ep1"
     assert final.goals[1].status is EntryStatus.COMPLETED

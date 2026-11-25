@@ -3,6 +3,7 @@
 from types import SimpleNamespace
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.errors import BudgetExhausted
@@ -24,7 +25,12 @@ def test_task_error_settlement_uses_press_count_without_reading_trace() -> None:
     trace = _Trace()
     deps = SimpleNamespace(
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
-        task=SimpleNamespace(presses=3),
+        task=SimpleNamespace(
+            presses=3,
+            trace=trace,
+            memlab=FixtureMemlabTool(),
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+        ),
         trace=trace,
     )
     task_input = TaskInput(
@@ -44,6 +50,7 @@ def test_task_error_settlement_uses_press_count_without_reading_trace() -> None:
 
     assert output.termination is Termination.ERROR
     assert output.steps_used == 3
+    assert output.memory.summary_source == "fallback_empty"
     assert trace.appended[0].kind is TraceKind.TASK_ERROR
     assert trace.appended[0].meta["step"] == 4
     assert not hasattr(trace, "read_events")

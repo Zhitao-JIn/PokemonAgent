@@ -22,6 +22,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import RunPlan
+from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.schemas.harness.domain import (
     EpisodeInput,
     EpisodeOutput,
@@ -49,7 +50,7 @@ class PlanContext(BaseModel):
     working_set: list[EpisodeMemory] = Field(
         default_factory=list, description="本 run 全部 EpisodeMemory，按执行顺序"
     )
-    background: list[MemoryTreeNode] = Field(
+    background: list[MemoryTreeNode | RetrievedNote] = Field(
         default_factory=list, description="过往 run 的部分展开树，不含本 run"
     )
     knowledge: list[str] = Field(default_factory=list, description="本圈检索到的领域知识全文")
@@ -117,6 +118,7 @@ class RunState(Settled, BaseModel):
         default="",
         description="review_and_judge 写的判定依据（判定员的理由 / 机械判停类别）；与 reason 分开",
     )
+    run_memory_write_attempted: bool = False
     run_memory: RunMemory | None = Field(
         default=None, description="summarize_run 写、store_run_memory 读；None = 还没蒸"
     )

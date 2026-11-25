@@ -15,7 +15,7 @@ from .harness_text import (
 )
 from .interfaces import PromptRenderer
 from .menu_under_dialog import menu_under_dialog
-from .records import TreeNodeRecord
+from .records import BackgroundNoteRecord, BackgroundRecord, TreeNodeRecord
 from .registry import active_versions
 from .tasks.decide_action.params import DecideActionParams
 from .tasks.decompose.params import DecomposeParams
@@ -46,6 +46,8 @@ __all__ = [
     "PromptGateway",
     "RenderedPrompt",
     "menu_under_dialog",
+    "BackgroundNoteRecord",
+    "BackgroundRecord",
     "TreeNodeRecord",
     "PromptRegistryError",
     "active_versions",

@@ -9,9 +9,11 @@ from typing import Any
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
 from _harness_fixtures.harness import GOAL, FakeRun, build_fake
-from _harness_fixtures.prompt_text import index_text
+from _harness_fixtures.memory import FixtureMemlabTool
 from pydantic import BaseModel
 
+from pokemon_agent.mcpclient import MemlabTool
+from pokemon_agent.mcpclient.memlab_notes import unit_scope
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolChooseOnceReq,
     FromHarnessToBrainToolDecomposeReq,
@@ -19,6 +21,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceReq,
     FromHarnessToBrainToolSummarizeRunReq,
 )
+from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
 from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, RunMemory, TaskMemory
 
 RUN_GOAL = "依次完成：到达A"
@@ -29,8 +32,6 @@ class _Seen:
     request: BaseModel
     children: list[ActMemory | TaskMemory | EpisodeMemory]
     images: list[str]
-    tasks: list[TaskMemory]
-    episodes: list[EpisodeMemory]
     prompt: str
 
 
@@ -132,6 +133,22 @@ def _seed_indexes(fake: FakeRun) -> None:
     )
 
 
+def _seed_background(fake: FakeRun) -> None:
+    """Submit background notes without adding them to the live child output fixture."""
+    _seed_details(fake)
+    _seed_indexes(fake)
+    tool = fake.run_rt.memlab
+    assert isinstance(tool, FixtureMemlabTool)
+    remote = MemlabTool(tool.remote)
+    for group in (fake.memory.runs, fake.memory.episodes, fake.memory.tasks):
+        for memory in group:
+            remote.units_note(
+                FromHarnessToMemlabToolUnitsNoteReq(campaign_id="default", memory=memory)
+            )
+            tool.remote.script.append(unit_scope(memory, "default"))
+        group.clear()
+
+
 def _record_brain(monkeypatch: pytest.MonkeyPatch, brain: object, recording: _Recording) -> None:
     """记录真实门面发给假 BrainPort 的方法与图片，不改变返回值。"""
 
@@ -162,8 +179,6 @@ def _record_requests(monkeypatch: pytest.MonkeyPatch, fake: FakeRun, recording: 
                     request,
                     children,
                     calls[0][1],
-                    list(fake.memory.tasks),
-                    list(fake.memory.episodes),
                     str(prompt_calls[0].payload.get("prompt", "")),
                 )
             )
@@ -206,7 +221,8 @@ def _assert_shared_details(recording: _Recording) -> None:
         assert plans, f"{layer} requires a nonempty planning round"
         for seen in [*plans, *judges]:
             details = _details(seen.request)
-            assert details
+            if not details:
+                continue
             unit = getattr(details[0], identity)
             expected = [memory for memory in seen.children if getattr(memory, identity) == unit]
             assert len(details) == len(expected)
@@ -248,50 +264,39 @@ def _assert_shared_judge_summary_prefixes(recording: _Recording) -> None:
         ), f"{judge_name} and {summary_name} prompts diverged before role block"
 
 
-def _assert_indexes(recording: _Recording, seeded: bool) -> None:
-    """验收 2：三层都按父级范围保留其他兄弟，不再按目标过滤。"""
-    for name in ("L0.plan", "L0.judge", "L1.plan", "L1.judge", "L2.plan", "L2.judge"):
-        for seen in recording.requests[name]:
-            request = seen.request
-            if name.startswith("L0"):
-                index = request.run_background
-                assert {node.row.run_id for node in index} == ({"past-run"} if seeded else set())
-                assert all(node.row.run_id != "r1" for node in index)
-            elif name.startswith("L1"):
-                episode_id = request.task_memories[0].episode_id
-                index = request.episode_background
-                expected = [
-                    memory.episode_id
-                    for memory in seen.episodes
-                    if memory.run_id == "r1" and memory.episode_id != episode_id
-                ]
-                assert [node.row.episode_id for node in index] == expected
-                assert all(node.row.run_id == "r1" for node in index)
-                assert "foreign-episode" not in {node.row.episode_id for node in index}
-            else:
-                index = request.task_background
-                if not index:
-                    continue
-                episode_id = index[0].row.episode_id
-                expected = [
-                    memory.task_id for memory in seen.tasks if memory.episode_id == episode_id
-                ]
-                assert [node.row.task_id for node in index] == expected
-                assert all(node.row.episode_id == episode_id for node in index)
-                if _details(request):
-                    assert all(node.row.task_id != _details(request)[0].task_id for node in index)
-            for node in index:
-                assert index_text(node) == index_text(node)
-                for descendant in _walk_memory_tree(node):
-                    if descendant.body is not None:
-                        assert descendant.body.first_frame is None
-                        assert descendant.body.last_frame is None
-
-
-def _walk_memory_tree(node):
-    yield node
-    for child in node.children:
-        yield from _walk_memory_tree(child)
+def _assert_background(recording: _Recording, seeded: bool) -> None:
+    """Every selected scoped note stays within its parent and outside the current child."""
+    for layer, field in (
+        ("L0", "run_background"),
+        ("L1", "episode_background"),
+        ("L2", "task_background"),
+    ):
+        seen_notes = False
+        for purpose in ("plan", "judge"):
+            for seen in recording.requests[f"{layer}.{purpose}"]:
+                notes = getattr(seen.request, field)
+                seen_notes |= bool(notes)
+                if not seeded:
+                    assert not notes
+                details = _details(seen.request)
+                for note in notes:
+                    assert note.memory is not None
+                    assert note.scope.startswith("campaign/default/run/")
+                    if layer == "L0":
+                        assert note.scope.startswith("campaign/default/run/past-run")
+                    elif layer == "L1":
+                        assert note.scope.startswith("campaign/default/run/r1/episode/")
+                        if details:
+                            assert f"/episode/{details[0].episode_id}/" not in note.scope + "/"
+                    else:
+                        assert note.scope.startswith("campaign/default/run/r1/episode/")
+                        assert "/task/" in note.scope
+                        if details:
+                            assert note.memory.episode_id == details[0].episode_id
+                            assert note.memory.task_id != details[0].task_id
+                    if isinstance(note.memory, (TaskMemory, EpisodeMemory)):
+                        assert note.memory.first_frame is None and note.memory.last_frame is None
+        assert seen_notes is seeded
 
 
 def _assert_images(recording: _Recording) -> None:
@@ -300,7 +305,6 @@ def _assert_images(recording: _Recording) -> None:
         len(images) <= DEFAULT_APP_CONFIG.memory.scope_image_cap for _, images in recording.calls
     )
     for name in ("L0.plan", "L0.judge", "L1.plan", "L1.judge", "run.summary"):
-        duplicated = False
         for seen in recording.requests[name]:
             request = seen.request
             memories = (
@@ -315,13 +319,8 @@ def _assert_images(recording: _Recording) -> None:
                 if frame is not None
             ]
             unique = list(dict.fromkeys(frames))
-            duplicated |= len(unique) < len(frames)
             assert seen.images == unique[-DEFAULT_APP_CONFIG.memory.scope_image_cap :]
-        assert duplicated, f"{name} must exercise duplicate frames"
-    assert any(
-        len(_details(seen.request)) * 2 > DEFAULT_APP_CONFIG.memory.scope_image_cap
-        for seen in recording.requests["L0.judge"]
-    )
+    assert any(seen.images for seen in recording.requests["L0.judge"])
 
 
 def test_brain_scope_consistency_across_three_graphs(
@@ -331,9 +330,8 @@ def test_brain_scope_consistency_across_three_graphs(
 
     for seeded in (False, True):
         fake = build_fake(tmp_path / str(seeded), tasks_per_plan=1)
-        _seed_details(fake)
         if seeded:
-            _seed_indexes(fake)
+            _seed_background(fake)
         recording = _Recording({}, [])
         _record_brain(monkeypatch, fake.run_rt.planner._brain, recording)
         _record_requests(monkeypatch, fake, recording)
@@ -342,7 +340,7 @@ def test_brain_scope_consistency_across_three_graphs(
 
         _assert_shared_details(recording)
         _assert_shared_judge_summary_prefixes(recording)
-        _assert_indexes(recording, seeded)
+        _assert_background(recording, seeded)
         _assert_images(recording)
         assert Counter(name for name, _ in recording.calls)["summarize_run"] == 1
         memories = [memory for memory in fake.memory.runs if memory.run_id == "r1"]

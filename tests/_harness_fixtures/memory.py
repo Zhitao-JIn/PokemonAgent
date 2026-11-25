@@ -15,6 +15,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from pokemon_agent.brain import ExpansionChoice
+from pokemon_agent.mcpclient import MemlabTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSelectExpansionReq,
     FromHarnessToBrainToolSelectExpansionResp,
@@ -23,6 +24,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolIndexReq,
     FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolMemorizedRecord,
+    FromHarnessToMemoryToolMemorizeRecord,
     FromHarnessToMemoryToolMemorizeReq,
     FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallItem,
@@ -30,6 +32,12 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallResp,
     FromHarnessToMemoryToolRunExistsReq,
     FromHarnessToMemoryToolRunExistsResp,
+)
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolIngestReq,
+    FromHarnessToMemlabToolIngestResp,
+    FromHarnessToMemlabToolUnitsNoteReq,
+    FromHarnessToMemlabToolUnitsNoteResp,
 )
 from pokemon_agent.schemas.memory import (
     ActMemory,
@@ -39,6 +47,8 @@ from pokemon_agent.schemas.memory import (
     RunMemory,
     TaskMemory,
 )
+
+from .memlab import FakeMemlabMcpTool
 
 SUBTASK = "子任务"
 """假拆解给出的每个 task 的目标文字（task 层判定据此认出自己）。"""
@@ -271,6 +281,47 @@ class _Memory(MemoryToolPortDouble):
             else:
                 missing.append(requested_id)
         return FromHarnessToMemoryToolExpandResp(items=items, missing=missing)
+
+
+class FixtureMemlabTool(MemlabTool):
+    """Use real conversion and expose submitted records to existing fixture assertions."""
+
+    def __init__(self, memory: _Memory | None = None) -> None:
+        self.remote = FakeMemlabMcpTool()
+        self.submitted = memory
+        super().__init__(self.remote)
+
+    def ingest(self, req: FromHarnessToMemlabToolIngestReq) -> FromHarnessToMemlabToolIngestResp:
+        result = super().ingest(req)
+        if self.submitted is not None and not result.rejected:
+            self.submitted.memorize(
+                FromHarnessToMemoryToolMemorizeReq(
+                    records=[
+                        FromHarnessToMemoryToolMemorizeRecord(kind="act", payload=act.model_dump())
+                        for act in req.acts
+                    ]
+                )
+            )
+        return result
+
+    def units_note(
+        self, req: FromHarnessToMemlabToolUnitsNoteReq
+    ) -> FromHarnessToMemlabToolUnitsNoteResp:
+        result = super().units_note(req)
+        if self.submitted is not None:
+            kind = {TaskMemory: "task", EpisodeMemory: "episode", RunMemory: "run"}[
+                type(req.memory)
+            ]
+            self.submitted.memorize(
+                FromHarnessToMemoryToolMemorizeReq(
+                    records=[
+                        FromHarnessToMemoryToolMemorizeRecord(
+                            kind=kind, payload=req.memory.model_dump()
+                        )
+                    ]
+                )
+            )
+        return result
 
 
 def memory_node(

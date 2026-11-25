@@ -113,8 +113,8 @@ def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path:
     assert len(rounds) == ROUNDS, f"应跑满 {ROUNDS} 圈，实为 {len(rounds)}"
 
     # 1) 三个守卫：每路只发生一次（工作集 index + 背景 index 共 2 次、expand 1 次、recall 1 次）。
-    assert memory.index_scopes == [{"task_id": "t1"}, {"episode_id": "e1"}]
-    assert memory.expand_ids == [[]], "首圈工作集是空的，expand 只发一次空请求"
+    assert memory.index_scopes == []
+    assert memory.expand_ids == []
     assert len(memory.recall_queries) == 1
     assert "目标：子任务" in memory.recall_queries[0]
     # 背景没有候选，选择器一次都不该被叫（叫了就是每圈又展开了一遍树）。

@@ -19,6 +19,7 @@ from __future__ import annotations
 from typing import Any
 
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.harness.task.frames import frame_b64, remember_frame
 from pokemon_agent.harness.task.task_runtime import TaskRuntime
@@ -44,6 +45,7 @@ def _deps() -> TaskRuntime:
     task 层，槽跟着链走。）
     """
     return TaskRuntime(  # type: ignore[arg-type]
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         game=None,

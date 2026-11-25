@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 from langgraph.runtime import Runtime
 from pydantic import ValidationError
 
@@ -51,6 +51,7 @@ class _Trace:
 def _runtime(memory: _Memory, trace: _Trace) -> TaskRuntime:
     """只用到反射 / 记忆 / 记账三口的 runtime；其余 Port 传 None（dataclass 不校验）。"""
     return TaskRuntime(  # type: ignore[arg-type]
+        memlab=FixtureMemlabTool(memory),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         game=None,

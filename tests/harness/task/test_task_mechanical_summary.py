@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -74,7 +74,10 @@ def test_budget_task_summary_matches_the_llm_path_mechanical_material() -> None:
     memory_tool, trace = _Memory(), _Trace()
     runtime = Runtime(
         context=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory_tool, trace=trace
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            memory=memory_tool,
+            memlab=FixtureMemlabTool(memory_tool),
+            trace=trace,
         )
     )
 
@@ -96,6 +99,7 @@ def test_budget_task_summary_has_empty_evidence_when_no_act_memory_exists() -> N
         context=SimpleNamespace(
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             memory=memory_tool,
+            memlab=FixtureMemlabTool(memory_tool),
             trace=_Trace(),
         )
     )

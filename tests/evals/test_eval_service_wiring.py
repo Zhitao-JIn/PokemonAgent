@@ -10,6 +10,7 @@ from contextlib import contextmanager
 
 import pytest
 from _doubles.script_frames import frame, run_of
+from _harness_fixtures.memlab import stub_eval_memlab
 from inspect_ai.solver import TaskState
 
 from evals.agent_goal_run.dataset.loader import load_samples
@@ -75,6 +76,7 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
     monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
     monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
+    stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_id = load_samples(DATASET_VERSION)[0].sample_id
@@ -139,6 +141,7 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
     monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
     monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
+    stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
     sample_ids = [sample.sample_id for sample in load_samples(DATASET_VERSION)[:2]]

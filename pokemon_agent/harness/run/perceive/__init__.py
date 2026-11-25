@@ -21,7 +21,8 @@ from ...compose import compose_units
 from ..run_state import RunState
 from ..runtime import RunRuntime
 from .absorb_episode import absorb_episode
-from .read_plan_context import read_run_background, read_run_working_set
+from .read_plan_context import read_run_working_set
+from .retrieve_run_background import read_run_background
 from .retrieve_run_knowledge import retrieve_run_knowledge
 from .sense import sense
 

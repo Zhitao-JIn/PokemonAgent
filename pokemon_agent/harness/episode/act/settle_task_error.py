@@ -12,6 +12,7 @@ from pokemon_agent.schemas.harness.communication import (
 )
 from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput, Termination
 
+from ...task.task_done.fallback import write_fallback_task_memory
 from ...task.task_entry import exc_snapshot
 from ..episode_runtime import EpisodeRuntime
 
@@ -45,6 +46,9 @@ def settle_task_error(
     reason = render_text(
         deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="task")
     ).reason
+    memory = write_fallback_task_memory(
+        deps.task, task_input, cause="graph_error", acts=[], original_error=exc
+    )
     return TaskOutput(
         task_goal_id=task_input.goal.goal_id,
         task_id=task_id,
@@ -52,6 +56,7 @@ def settle_task_error(
         judge_reason=reason,
         reason=reason,
         steps_used=presses,
+        memory=memory,
     )
 
 

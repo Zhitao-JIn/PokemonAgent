@@ -42,6 +42,7 @@ def stubbed(tmp_path, monkeypatch):
     monkeypatch.setattr(assembly, "load_env_file", lambda: None)
     monkeypatch.setattr(assembly.WorldMcpTool, "build", lambda *args, **kwargs: object())
     monkeypatch.setattr(assembly.MemoryTool, "build", lambda **kwargs: object())
+    monkeypatch.setattr(assembly.MemlabTool, "build", lambda **kwargs: object())
     monkeypatch.setattr(assembly.TraceTool, "build", trace_build)
     monkeypatch.setattr(assembly.BrainTool, "build", brain_build)
     monkeypatch.setattr(assembly, "compile_task_graph", lambda: None)

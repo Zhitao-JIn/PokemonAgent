@@ -213,7 +213,7 @@ def test_summarize_task_hands_out_the_memory_it_just_wrote(tmp_path: Path) -> No
     assert fake.memory.tasks[-1].task_id == "t1", "携带的那条必须真的写进了库"
 
 
-def test_summarize_task_hands_out_nothing_when_the_store_already_had_it(tmp_path: Path) -> None:
+def test_summarize_task_carries_memory_even_with_a_legacy_duplicate(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     task_rt = fake.run_rt.episode.task
     task_rt.task_summarizer = _TaskSummarizer(_task_memory())
@@ -221,8 +221,7 @@ def test_summarize_task_hands_out_nothing_when_the_store_already_had_it(tmp_path
 
     result = summarize_task(_task_state(), Runtime(context=task_rt))
 
-    # 没写进去就不许说"这是刚写的那条"——父层按 id 补读（spec D8）。
-    assert result["memory"] is None
+    assert result["memory"].task_id == "t1"
 
 
 def test_summarize_episode_hands_out_the_memory_it_just_wrote(tmp_path: Path) -> None:
@@ -238,7 +237,7 @@ def test_summarize_episode_hands_out_the_memory_it_just_wrote(tmp_path: Path) ->
     assert fake.memory.episodes[-1].episode_id == "e1", "携带的那条必须真的写进了库"
 
 
-def test_summarize_episode_hands_out_nothing_when_the_store_already_had_it(
+def test_summarize_episode_carries_memory_even_with_a_legacy_duplicate(
     tmp_path: Path,
 ) -> None:
     fake = build_fake(tmp_path)
@@ -248,7 +247,7 @@ def test_summarize_episode_hands_out_nothing_when_the_store_already_had_it(
 
     result = summarize_episode(_episode_state(), Runtime(context=episode_rt))
 
-    assert result["memory"] is None
+    assert result["memory"].episode_id == "e1"
 
 
 # ---- close_* ----

@@ -2,8 +2,8 @@
 
 from pydantic import BaseModel, Field
 
-from ....records import TreeNodeRecord
+from ....records import BackgroundRecord
 
 
 class MemoryTreeParams(BaseModel):
-    nodes: list[TreeNodeRecord] = Field(default_factory=list)
+    nodes: list[BackgroundRecord] = Field(default_factory=list)

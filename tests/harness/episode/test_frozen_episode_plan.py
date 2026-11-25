@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble, SelectorDouble
 
 import pokemon_agent.harness.episode.act as episode_act
 from pokemon_agent.brain import Goal
@@ -118,6 +118,7 @@ def _runtime(
     tmp_path: pathlib.Path, *, freeze: bool, decomposer: _Decomposer, judger: _Judger
 ) -> EpisodeRuntime:
     return EpisodeRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         game=_Game(),  # type: ignore[arg-type]
         memory=_Memory(),  # type: ignore[arg-type]

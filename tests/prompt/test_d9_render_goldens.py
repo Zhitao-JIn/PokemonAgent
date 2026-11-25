@@ -11,16 +11,16 @@ from .judge_layout_examples import params as judge_examples
 from .layout_examples import examples as planning_examples
 
 SNAPSHOTS = {
-    "run_plan": "084880986c347e2a4cffe5de4be08bbf3e59ee7a3d6415129bb0f2693e3d3ea5",
-    "decompose": "e5b94c1ca4daadeb436fc7dc41504bda0c63daf8112587799c7da80d53a88968",
-    "decide_action": "e412803142e935250b9bdf1e510070fd49c0e7a57a5cbd88f44ee72df47eaf10",
-    "judge_task": "6d7b25569bd46f9bdebe9d9ae54ad56b22b811f3858af65671dc31e585cb8d91",
-    "judge_episode": "7e7e9c7f2c02d2b7af990f8c062e34a6b698f34612816e621403be4bbbbcfffa",
-    "judge_run": "b96febf4c185dd42d60911b3b997a54e44a126251d30610f69d96be7bec06deb",
+    "run_plan": "2fc5d24eb3cdd8403bf1865e26cce0a90aada3becb4b6465e9adaa57b2622446",
+    "decompose": "9c472f94078945afc172c88ccffc120bf94d81f2f454b57d9a21780ce54e63d0",
+    "decide_action": "0482e4d593541b2d2a190f2503764501ea65168a39925b529369417dcadf507a",
+    "judge_task": "0d83b5c6c3a7072935516814780caf0c3f13ab703b9aae4eb630703ec0c53c76",
+    "judge_episode": "6d8b9a707bbfbd188e8c0d55a0e4a77cb751c44b7b5947c61804dfeb3345803f",
+    "judge_run": "a81a6a6c039b0af0532fa9342de5433b2ced6a5b2fc16606d824715b24431cf2",
     # summarize_task v12 / summarize v10 / summarize_run v8：与同层判定共用规则与材料。
-    "summarize_task": "174fbc7f6666df1be2bdc40967a896dfdfb2cbfd16d64d917016633493d461df",
-    "summarize": "01ad11482c3e0ab9c24611e30e6cef49e7f347c18a1d7b445fce0f7e0d0628bc",
-    "summarize_run": "12f452980a9400f00a8ceffd1cdc6eb3a69d8dd4dc15964df2c77ae42f93eba9",
+    "summarize_task": "f8f563b2dcc8bfc51d19ca395397e9987f9ad9ed6cf8d648d5001e6d795d2c0e",
+    "summarize": "73414eb9438977d05ff9f3973418f2c8dbf933df1b7b6314ce715659d401c178",
+    "summarize_run": "fcfb0cf161676948b90c2ab6e002dec7f4897db8131c7118a65a61aa74485d00",
 }
 
 

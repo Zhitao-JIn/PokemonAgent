@@ -31,6 +31,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.brain.interface import Decomposition
+from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.schemas.harness.domain import (
     EpisodeOutput,
     JudgeFeedback,
@@ -39,7 +40,12 @@ from pokemon_agent.schemas.harness.domain import (
     TaskOutput,
     Termination,
 )
-from pokemon_agent.schemas.memory import EpisodeMemory, MemoryTreeNode, TaskMemory
+from pokemon_agent.schemas.memory import (
+    DEFAULT_CAMPAIGN_ID,
+    EpisodeMemory,
+    MemoryTreeNode,
+    TaskMemory,
+)
 from pokemon_agent.world import FrameObservation, RamReadout
 
 
@@ -53,7 +59,7 @@ class EpisodeContext(BaseModel):
     working_set: list[TaskMemory] = Field(
         default_factory=list, description="本局全部 TaskMemory（按 total_acts 升序）"
     )
-    background: list[MemoryTreeNode] = Field(
+    background: list[MemoryTreeNode | RetrievedNote] = Field(
         default_factory=list,
         description="本 run 内更早的其他局部分展开树，不含本局",
     )
@@ -74,6 +80,7 @@ class EpisodeRunState(Settled, BaseModel):
     latest_planning: Decomposition | None = None
     judge_trigger: str = "normal"
 
+    campaign_id: str = DEFAULT_CAMPAIGN_ID
     run_id: str = Field(description="所属 run")
     run_goal: str = Field(description="所属 run 的目标文本")
     episode_id: str = Field(description="本局标识")

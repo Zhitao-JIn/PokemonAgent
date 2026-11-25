@@ -113,7 +113,10 @@ def summarize_run(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, An
                 kind=TraceKind.CALL_EXHAUSTED, meta=meta, link="summarize_run"
             )
         )
-        return {"run_memory": write_fallback_run_memory(deps, state, cause="no_material")}
+        return {
+            "run_memory": write_fallback_run_memory(deps, state, cause="no_material"),
+            "run_memory_write_attempted": True,
+        }
     chapter = _chapter(state, "")
     req = _request(state, deps, chapter, memories)
     try:

@@ -170,6 +170,8 @@ def test_task_error_summary_reuses_last_judge_knowledge_and_background(
     )
 
     assert output.termination is Termination.ERROR
+    assert output.acts == [act]
+    assert output.memory is not None
     assert len(judger.requests) == len(summarizer.requests) == 1
     assert summarizer.requests[0].knowledge == judger.requests[0].knowledge
     assert summarizer.requests[0].task_background == judger.requests[0].task_background
@@ -197,6 +199,8 @@ def test_task_error_summary_without_a_judge_uses_captured_context_without_crashi
     )
 
     assert output.termination is Termination.ERROR
+    assert output.acts == [act]
+    assert output.memory is not None
     assert len(summarizer.requests) == 1
     assert summarizer.requests[0].knowledge == (
         "task retrieved knowledge\n\nepisode inherited knowledge"

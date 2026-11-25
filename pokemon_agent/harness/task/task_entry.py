@@ -21,7 +21,6 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendTaskStartReq,
 )
 from pokemon_agent.schemas.harness.domain import TaskInput, TaskOutput, Termination
-from pokemon_agent.schemas.memory import ActMemory
 
 from .task_runtime import TaskRuntime
 from .task_state import TaskState
@@ -63,6 +62,7 @@ def begin_task(deps: TaskRuntime, task_input: TaskInput) -> TaskState:
 
     # 步骤 2：组装初始状态。
     state = TaskState(
+        campaign_id=task_input.campaign_id,
         run_id=task_input.run_id,
         episode_id=task_input.episode_id,
         goal=task_input.goal,
@@ -105,6 +105,8 @@ def run_task(deps: TaskRuntime, graph: CompiledStateGraph, *, task_input: TaskIn
         return close(final, task_input, hard_limit=deps.config.budget.task_max_steps)
     except AgentError as exc:
         return _settle_task_error(deps, task_input, exc, latest_state)
+    finally:
+        deps.pending_acts.flush(deps.memlab, deps.trace, task_input.campaign_id)
 
 
 def _settle_task_error(
@@ -113,30 +115,20 @@ def _settle_task_error(
     """Summarize persisted acts as an error task, using mechanical memory only as fallback."""
     from pokemon_agent.prompt import ErrorReasonInput, render_text
 
-    from .task_done.fallback import read_task_acts, write_fallback_task_memory
+    from .task_done.fallback import write_fallback_task_memory
     from .task_done.summarize_task import summarize_task
 
-    try:
-        acts: list[ActMemory] = read_task_acts(deps, task_input.run_id, task_input.task_id)
-    except Exception:
-        acts = []
-        logging.getLogger(__name__).exception("reading task acts failed")
-
+    acts = failed_state.task_ctx.working_set
     safe_reason = render_text(
         deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="task")
     ).reason
     reason = safe_reason
-    error_state = TaskState(
-        run_id=task_input.run_id,
-        episode_id=task_input.episode_id,
-        goal=task_input.goal,
-        task_id=task_input.task_id,
-        total_acts=task_input.total_acts,
-        knowledge=task_input.knowledge,
-        step=len(acts),
-        task_ctx=failed_state.task_ctx.model_copy(update={"working_set": acts}),
-        termination=Termination.ERROR,
-        judge_reason=safe_reason,
+    error_state = failed_state.model_copy(
+        update={
+            "step": len(acts),
+            "termination": Termination.ERROR,
+            "judge_reason": safe_reason,
+        }
     )
     if acts:
         try:
@@ -144,22 +136,25 @@ def _settle_task_error(
                 error_state, SimpleNamespace(context=deps), source="task_entry.error_summary"
             )
             reason = str(summary["reason"])
+            memory = summary["memory"]
         except Exception as summary_error:
             logging.getLogger(__name__).exception("error task summary failed")
-            write_fallback_task_memory(
+            memory = write_fallback_task_memory(
                 deps,
                 task_input,
                 cause="summary_retries_exhausted",
+                acts=acts,
                 original_error=summary_error,
             )
             reason = render_text(
                 deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="summary")
             ).reason
     else:
-        write_fallback_task_memory(
+        memory = write_fallback_task_memory(
             deps,
             task_input,
             cause="graph_error",
+            acts=acts,
             original_error=exc,
         )
 
@@ -178,7 +173,8 @@ def _settle_task_error(
     from .task_done.close_task import close_task
 
     closed = close_task(
-        error_state.model_copy(update={"reason": reason}), SimpleNamespace(context=deps)
+        error_state.model_copy(update={"reason": reason, "memory": memory}),
+        SimpleNamespace(context=deps),
     )
     return closed["output"]
 

@@ -47,12 +47,14 @@ READ_KINDS = (
 LAYER_BY_SOURCE: dict[str, str] = {
     # run
     "run.perceive": "run",
+    "retrieve_run_background": "run",
     "run.retrieve_knowledge": "run",
     "run.absorb_episode": "run",
     # episode
     "absorb_task": "episode",
     "retrieve_task_memories": "episode",
     "retrieve_episode_index": "episode",
+    "retrieve_episode_background": "episode",
     "retrieve_knowledge_semantic_memory": "episode",
     # task
     "retrieve_act_memories": "task",
@@ -137,6 +139,7 @@ def _blank_scope() -> dict[str, Any]:
         "read_knowledge": {},
         **{kind: {} for kind in READ_KINDS},
         "read_selection": 0,
+        "memlab_read_selection": 0,
         "read_expansion": 0,
         "select_expansion_call": 0,
         "absorb_working_set": {"carried": 0, "store_catchup": 0},
@@ -169,6 +172,9 @@ def audit(events: list[dict[str, Any]], limits: dict[str, int]) -> dict[str, Any
                     )
                     origins = bucket["absorb_working_set"]
                     origins[origin] = origins.get(origin, 0) + 1
+                elif kind == "read_selection" and content.get("source") == "memory_module":
+                    bucket["read_selection"] += 1
+                    bucket["memlab_read_selection"] += 1
                 elif kind in ("read_selection", "read_expansion", "select_expansion_call"):
                     bucket[kind] = bucket.get(kind, 0) + 1
                 else:
@@ -190,10 +196,16 @@ def audit(events: list[dict[str, Any]], limits: dict[str, int]) -> dict[str, Any
                 for source, count in sorted(bucket[kind].items()):
                     if count > 1:
                         violations.append(_violation(layer, scope, f"{kind}[{source}]", count, 1))
+            memlab_calls = bucket["memlab_read_selection"]
+            if memlab_calls > 1:
+                violations.append(
+                    _violation(layer, scope, "memlab_read_selection", memlab_calls, 1)
+                )
             limit = limits.get(layer, 0)
             for kind in ("read_selection", "select_expansion_call"):
-                if bucket[kind] > limit:
-                    violations.append(_violation(layer, scope, kind, bucket[kind], limit))
+                count = bucket[kind] - memlab_calls if kind == "read_selection" else bucket[kind]
+                if count > limit:
+                    violations.append(_violation(layer, scope, kind, count, limit))
     for layer in LAYERS:
         if not tokens_seen[layer]:
             for bucket in layers[layer].values():

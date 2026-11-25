@@ -206,7 +206,7 @@ def test_a_missing_act_memory_write_is_caught(events: list[dict]) -> None:
 def test_an_episode_round_without_its_observation_is_caught(events: list[dict]) -> None:
     # nth=2：全局第 0 个 sense_frame 是 run 层的、第 1 个是 episode 层的（0928 起
     # run/episode 每圈各取一帧），这里 drop 的是 task 流的第一个。
-    with pytest.raises(AssertionError, match="observe|read_act_memory"):
+    with pytest.raises(AssertionError, match="observe|read_selection"):
         node_io.check_layer_flow(_drop(events, "sense_frame", nth=2))
 
 
@@ -360,13 +360,13 @@ def test_a_capital_boolean_is_caught(events: list[dict]) -> None:
 
 
 def test_a_read_whose_refs_are_not_an_array_is_caught(events: list[dict]) -> None:
-    _set_content(_find(events, "read_act_memory"), "refs", "a,b")
+    _set_content(_find(events, "read_knowledge", nth=1), "refs", "a,b")
     with pytest.raises(AssertionError, match="字符串数组"):
         node_io.check_content_invariants(events, EP1)
 
 
 def test_a_read_that_never_says_what_it_asked_is_caught(events: list[dict]) -> None:
-    _set_content(_find(events, "read_episode_memory", nth=1), "query", "")
+    _set_content(_find(events, "read_knowledge", nth=1), "query", "")
     with pytest.raises(AssertionError, match="query"):
         node_io.check_content_invariants(events, EP1)
 

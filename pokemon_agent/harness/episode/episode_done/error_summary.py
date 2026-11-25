@@ -14,11 +14,11 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendLifecycleErrorReq,
 )
 from pokemon_agent.schemas.harness.domain import EpisodeInput, EpisodeOutput, Termination
-from pokemon_agent.schemas.memory import TaskMemory
+from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
 
 from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState
-from .fallback import read_episode_tasks, write_fallback_episode_memory
+from .fallback import write_fallback_episode_memory
 from .summarize_episode import summarize_episode
 
 
@@ -29,23 +29,31 @@ def settle_episode_error(
     exc: AgentError,
 ) -> EpisodeOutput:
     """Try an LLM error summary, mechanically fall back, and return an ERROR outcome."""
-    tasks = read_episode_tasks(deps, episode_input.run_id, episode_input.episode_id)
+    outputs = [*state.task_outputs]
+    if state.pending_task is not None:
+        outputs.append(state.pending_task)
+    tasks = [output.memory for output in outputs if output.memory is not None]
+    carried = getattr(exc, "_episode_summary_fallback_memory", None)
     reason = render_text(
         deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="episode")
     ).reason
     error_state = _error_state(state, tasks, reason)
-    if tasks:
+    if carried is not None:
+        memory = carried
+    elif tasks:
         try:
-            reason = str(summarize_episode(error_state, SimpleNamespace(context=deps))["reason"])
+            summary = summarize_episode(error_state, SimpleNamespace(context=deps))
+            reason, memory = summary["reason"], summary["memory"]
         except Exception as summary_error:
             logging.getLogger(__name__).exception("error episode summary failed")
             reason = render_text(
                 deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="summary")
             ).reason
-            if not getattr(summary_error, "_episode_summary_fallback_attempted", False):
-                _write_fallback(deps, episode_input, error_state, summary_error)
+            memory = getattr(summary_error, "_episode_summary_fallback_memory", None)
+            if memory is None:
+                memory = _write_fallback(deps, episode_input, error_state, summary_error)
     else:
-        _write_fallback(deps, episode_input, error_state, exc)
+        memory = _write_fallback(deps, episode_input, error_state, exc)
     _record_error(deps, episode_input, state, exc)
     return EpisodeOutput(
         episode_id=episode_input.episode_id,
@@ -53,8 +61,9 @@ def settle_episode_error(
         termination=Termination.ERROR,
         judge_reason=error_state.judge_reason,
         reason=reason,
-        tasks_used=len(tasks),
-        acts_used=sum(task.steps_used for task in tasks),
+        tasks_used=len(outputs),
+        acts_used=sum(output.steps_used for output in outputs),
+        memory=memory,
     )
 
 
@@ -76,10 +85,11 @@ def _write_fallback(
     episode_input: EpisodeInput,
     state: EpisodeRunState,
     exc: Exception,
-) -> None:
+) -> EpisodeMemory:
     """Persist a mechanical EpisodeMemory for the abnormal outcome."""
-    write_fallback_episode_memory(
+    return write_fallback_episode_memory(
         deps,
+        campaign_id=episode_input.campaign_id,
         run_id=episode_input.run_id,
         run_goal=episode_input.run_goal,
         episode_goal_id=episode_input.goal.goal_id,
@@ -89,6 +99,7 @@ def _write_fallback(
         source="episode_entry.settle_error",
         step=state.step + 1,
         cause="summary_retries_exhausted" if state.ep_ctx.working_set else "graph_error",
+        tasks=state.ep_ctx.working_set,
         original_error=exc,
     )
 

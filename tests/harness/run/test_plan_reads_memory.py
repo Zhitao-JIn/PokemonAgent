@@ -25,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble, SelectorDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.harness import RunRuntime
@@ -33,7 +33,7 @@ from pokemon_agent.harness.note_view import NoteView
 from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.plan_run import plan_run
-from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
@@ -205,6 +205,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
     （测试直接调 `perceive` 格，`sense` 每圈取帧）。
     """
     return RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         trace=_Trace(),  # type: ignore[arg-type]
@@ -236,11 +237,15 @@ def _run_once(
     memory = _Memory(summaries, outcomes)
     planner = _BrainTool(run_plan)
     deps = _deps(memory, planner)
+    carried = {item.episode_id: item for item in summaries}
     state = RunState(
         run_id="r1",
         run_goal=_RUN_GOAL,
         goals=plan_table,
-        episode_outputs=[_outcome(ep) for ep in outcomes],
+        episode_outputs=[
+            _outcome(ep).model_copy(update={"memory": carried[ep]}) for ep in outcomes
+        ],
+        plan_ctx=PlanContext(working_set=[carried[ep] for ep in outcomes]),
     )
     rt = _Runtime(deps)
     # 0923 190：记忆读提格——先跑 perceive，plan_run 只读 state.plan_ctx。
@@ -254,7 +259,7 @@ def _run_once(
 # ---- 素材来自记忆 ----
 
 
-def test_plan_asks_memory_for_episode_summaries_from_this_run() -> None:
+def test_plan_does_not_use_legacy_episode_summaries() -> None:
     """素材从记忆里取：摘要限本 run。"""
     memory = _Memory([_memory("r1-ep1", True)], ["r1-ep1"])
     deps = _deps(memory, _BrainTool())
@@ -264,10 +269,11 @@ def test_plan_asks_memory_for_episode_summaries_from_this_run() -> None:
     state = state.model_copy(update=perceive(state, rt))
     plan_run(state, rt)
 
-    assert memory.index_reqs[0].scope == {"run_id": "r1"}
+    assert memory.index_reqs == []
+    assert deps.planner.reqs[0].episode_memories == []
 
 
-def test_plan_details_order_is_the_memorys_not_resorted() -> None:
+def test_plan_reads_the_working_set_in_settlement_order() -> None:
     """详情的顺序是记忆读口给的（按 `episode_id` 自然序，即执行序），plan 原样使用、不再自己排。
 
     自然序本身（`ep2` < `ep10`）由 `MemoryTool` 负责，见 `test_episode_summary_order.py`。

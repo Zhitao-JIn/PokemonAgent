@@ -1,6 +1,7 @@
 """通过公共网关读取素材，测试不依赖 world/memory 的旧排版方法。"""
 
 import json
+from pathlib import Path
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import memory_node
@@ -15,10 +16,23 @@ from pokemon_agent.schemas.memory import (
 )
 
 
-def index_text(item: MemoryTreeNode | TaskMemory | EpisodeMemory | RunMemory) -> str:
+def legacy_memory_tree_gateway(root: Path) -> PromptGateway:
+    """Pin the preserved v1 fragment for tests of the historical folded tree."""
+    manifest = json.loads(DEFAULT_PROMPT_REGISTRY.read_text(encoding="utf-8"))
+    manifest["tasks"]["memory_tree"]["active"] = "v1"
+    path = root / "prompt-v1-registry.json"
+    path.write_text(json.dumps(manifest), encoding="utf-8")
+    return PromptGateway(path)
+
+
+def index_text(
+    item: MemoryTreeNode | TaskMemory | EpisodeMemory | RunMemory,
+    *,
+    gateway: PromptGateway | None = None,
+) -> str:
     """通过活动共享片段渲染一条折叠索引行；裸记忆先包成折叠树节点。"""
     node = item if isinstance(item, MemoryTreeNode) else memory_node(item)
-    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    gateway = gateway or PromptGateway(DEFAULT_PROMPT_REGISTRY)
     fragment = gateway._units["memory_tree"]
     params = fragment.params_type(nodes=memory_tree_records([node]))
     return gateway._compose("memory_tree", params)
