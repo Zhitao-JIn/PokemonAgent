@@ -91,6 +91,19 @@
 - 验收：改前 tests=3203 skipped=77，改后 tests=3199 skipped=73，failures=0 errors=0，差集仅这 4 个用例 id；test_node_thinking.py 单跑全绿；ruff check 与 ruff format --check 通过（无未用 import）。纯减法，R7 的破坏验证不适用，以收集数对账代之。真实模型 0；契约不触。
 - 同轮登记、不在本批：tests/direct/test_judge_ram_observations.py 顶层 import evals（R4），随评测物理搬迁批次处理；tests/direct/test_step_observation_summary.py 导入 tests.prompt.distillation_examples（R2），与 tests/prompt/ 下 3 个使用方一起在审 prompt 模块时搬到 tests/_doubles/；tests/evals/ 下其余 D33 跳过随评测批次处理。
 
+### 932 清理 golden 语料里的旧格式回退（R6）
+- 依据：第三轮只读审查（prompt / scripts / memory，约 678 个用例，无失败、无跳过、环境干净）。tests/prompt/golden/summarize_task/ 有 15 个 request_kind=legacy 的旧格式用例（各含 .req.json 与 .prompt.txt，共 30 个文件）；回放它们的 tests/prompt/golden_cases.py::parse_request 带"缺字段补默认值"的回退（task_goal_id、run_goal、episode_goal_id、acts_used、reason、summary_source 等），违反铁律 7 / R6。用户 2026-11-25 决定按 R6 清理，含删文件。
+- 做法：去掉 parse_request 的默认值补全；删除 15 个 legacy 用例的 30 个 golden 文件；若去掉补全后有 current / retry / verify 用例失败，不自行改数据，停下报告用例清单，由设计侧与用户另行决定。
+- 允许清单：修改 tests/prompt/golden_cases.py；删除 tests/prompt/golden/summarize_task/ 下 15 个 legacy 用例的 .req.json 与 .prompt.txt（共 30 个，文件名清单在派工里逐个列出）；新增 0。依赖语料条数的断言（如 tests/prompt/test_golden_baseline.py 的清单与 5 MB 上限）因删除而失败时同样停下报告。
+- 验收：收集数对账，用例 id 差集仅为随 legacy 语料消失的参数化用例（预期数由执行方改前枚举）；失败 0；沙箱干净口径全量；对"去回退"一步做破坏验证（让某个当前用例缺字段应失败，还原后逐字节相等）。契约不触；真实模型 0；不改生产代码。
+- 并发（主 session 判定）：与 929 可并行，可先于 929 合入主线；929 的 golden 不变判据以其验收提交相对 479ce6a 的差异为准，929 后续 M1 并入 932 的删除时不重判。
+
+### 933 搬迁 tests/prompt 的共享辅助模块（R2）
+- 范围：tests/prompt/{layout_examples,unit_fixtures,golden_cases,distillation_examples,judge_layout_examples,decision_example}.py 搬到 tests/_doubles/prompt_examples/（同名，含 __init__.py）；同步改约 30 个导入方（tests/direct/prompts 下 2 个、tests/direct/test_step_observation_summary.py、tests/settings/test_build_real_config.py，以及 tests/prompt/ 下 23 个测试文件；精确清单在派工时由 grep 复核）。
+- 风险：golden_cases.py 里有按 __file__ 数层级的路径锚点（PACKAGED_REGISTRY 等），搬迁后必须重新定位并以全量通过为证；tests/prompt/__init__.py 去留需核对。
+- 验收：全量用例数前后相同，失败 0；tests/ 下不再有同目录辅助导入（`from .xxx import`、`from tests.prompt`）；ruff 通过。
+- 依赖（主 session 判定）：排在 932 合入之后；并依赖 929 合入主线（929 的测试清单含 judge_layout_examples、layout_examples、test_gateway、test_gateway_task_index、test_wiring 等，与搬迁大面积重叠）；两项满足后由统筹发"现在可派"，基线届时重报。
+
 ## 五、后续批次（本次不取号）
 
 按模块审查，小模块先：integration / budget / assembly / settings → mcpclient / mcp_servers / trace / direct → prompt / scripts / memory → harness / world / brain → evals（含 agent_goal_run 共用函数搬迁、评测物理搬迁、默认入口约定同步）。每个模块先问用户测试范围，只读审查按 R1–R7 分类，只在有灰区或要删文件时找用户，再另发立项申请。
