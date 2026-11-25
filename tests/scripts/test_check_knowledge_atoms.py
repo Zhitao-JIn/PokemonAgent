@@ -294,24 +294,32 @@ def test_migrated_repository_atoms_load_as_meilisearch_documents():
 
     documents = [load_knowledge_document(path) for path in paths]
 
-    assert len(documents) == 17
+    assert len(documents) == 25
     assert {document.id for document in documents} == {
         "14f6b066e1af4f30a08811a643d75ac6",
         "156c977b07474cbb8522b76abab20f31",
         "22e4f200f87140a0a0bb6d25817261a7",
+        "296cfa5801a2467391c58e3ffa816840",
         "38eb5ece657148e19a8fb92bdce07dff",
         "39eb9303079e48cfb611461375079d5a",
         "43a3cb9d8d8d4320afa0ee37991b7ebb",
+        "58a90b17652343d8a765923bc025bccc",
         "851e575bde874f39ba1bfb5247a0858f",
+        "8f762decb7c445bf8968c33c28546526",
         "91c2ee6d605841e688e4662df910592e",
+        "929b42457712471da71bb8be157936ed",
         "975b211879254c41b3b17cf57d62e3b3",
         "a28e7c47a369468badd1fffd526bed02",
         "ab83b50b3a2b4bda9c8e6ed0ab7f14e9",
         "b4e68608cece42e3b2746712ea4b3651",
+        "d6a983980ce0450db9468a22704dde8b",
         "dbf19ba560724d2e892bcfab9f3b7078",
         "e208ed0ad8ce4301836aee27c347e074",
+        "e54b64d8c97148949e779a0e665f21c5",
         "e81cf4a76f6d40a6897fdfff334e7a0f",
+        "ecfdbe4026d14abaac938022f259a208",
         "f10a7bed36784749927d40a6c9c4bf56",
+        "fa6541eb0add4896bb81fe7de6ba9003",
         "fbd62c6a37cc5d7c819798f0f1597156",
     }
     for path, document in zip(paths, documents, strict=True):
