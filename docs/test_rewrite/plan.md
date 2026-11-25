@@ -83,6 +83,14 @@
 - 不得触碰：其余全部文件，含 9 个使用方测试文件、生产代码、DEFAULT_PROMPT_REGISTRY；922 占用的 memory/knowledge_memory/、scripts/knowledge_legacy_uuids.txt、tests/scripts/test_check_knowledge_atoms.py、docs/knowledge_recall/e1_spec.md；912 的 tests/scripts/test_launch_check_report.py。
 - 验收：单跑 test_brain_scope_consistency.py 全绿且约 10 s 内（写明机器负载）；9 个使用方文件各自单跑全绿；沙箱干净环境全量 3203 / 0 / 0 / 77；破坏性验证（让缓存函数指向错误注册表或让 index_text 返回空串，应有用例失败，还原后 diff 只剩预期改动）；ruff check 与 ruff format --check 通过。真实模型 0；契约不触。
 
+### 931 删除 4 个恒跳过的旧格式用例（D33）
+- 依据：第二轮只读审查（mcpclient / mcp_servers / trace / direct，约 344 个用例，无失败、无环境敏感用例）。tests/direct/ 下 4 个用例带 @pytest.mark.skip "D33: 冻结旧格式数据"，读 evals 冻结数据集 v20261020_1846，恒跳过（R3）且为旧格式依赖（R6）。用户 2026-11-25 决定删除，不改写。
+- 范围：删除 tests/direct/test_planning_correction.py（整个文件，3 个用例）；删除 tests/direct/test_node_thinking.py 末尾的 test_node_thinking_does_not_override_empty_completion_retry_fallback，其余保留。
+- 分支 · worktree：feat/test-fix-d33-direct · .worktrees/test-fix-d33-direct；允许清单：修改 tests/direct/test_node_thinking.py；删除 tests/direct/test_planning_correction.py；新增 0。对第三部分第 3 条（不删除文件）仅就 test_planning_correction.py 例外。
+- 覆盖损失（登记）：重试时纠错通道（合法引用 / 缺少 / 非法）与传输失败重试不虚构纠错文本，删除后无等价非跳过测试；这些用例原本恒跳过，运行期覆盖为 0。需恢复则另立项重写。
+- 验收：改前 tests=3203 skipped=77，改后 tests=3199 skipped=73，failures=0 errors=0，差集仅这 4 个用例 id；test_node_thinking.py 单跑全绿；ruff check 与 ruff format --check 通过（无未用 import）。纯减法，R7 的破坏验证不适用，以收集数对账代之。真实模型 0；契约不触。
+- 同轮登记、不在本批：tests/direct/test_judge_ram_observations.py 顶层 import evals（R4），随评测物理搬迁批次处理；tests/direct/test_step_observation_summary.py 导入 tests.prompt.distillation_examples（R2），与 tests/prompt/ 下 3 个使用方一起在审 prompt 模块时搬到 tests/_doubles/；tests/evals/ 下其余 D33 跳过随评测批次处理。
+
 ## 五、后续批次（本次不取号）
 
 按模块审查，小模块先：integration / budget / assembly / settings → mcpclient / mcp_servers / trace / direct → prompt / scripts / memory → harness / world / brain → evals（含 agent_goal_run 共用函数搬迁、评测物理搬迁、默认入口约定同步）。每个模块先问用户测试范围，只读审查按 R1–R7 分类，只在有灰区或要删文件时找用户，再另发立项申请。
