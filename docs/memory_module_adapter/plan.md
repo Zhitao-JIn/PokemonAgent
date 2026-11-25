@@ -128,7 +128,20 @@
 
 ### 930 PC5 实测
 
-前置：memlab 当前版本可用。起真实 memlab MCP 服务，跑 926 的契约测试与一局端到端；测每键 `ingest` 延迟、每样本起服务耗时、检索耗时与花费。派工前另列清单与花费上限。
+前置：memlab 当前版本可用（`b1b50c1`，契约版本 3，可执行文件 `D:\Users\GummiGu\PycharmProjects\memlab\.venv\Scripts\memlab.exe`）。起真实 memlab MCP 服务，跑 926 的契约测试与一局端到端；测每键 `ingest` 延迟、每样本起服务耗时、检索耗时与花费。
+
+允许清单（2026-11-25 定）：
+- 修改：`pokemon_agent/mcpclient/memlab_tool.py`（只新增裸操作 `events_list`，不进端口）、`tests/_harness_fixtures/memlab.py`（替身同步新增 `events_list`）、`tests/mcpclient/memlab_tool/test_fake_contract.py`（改为经公开操作断言，经 fixture 对替身与真实服务各跑一遍）
+- 新增：`tests/mcpclient/memlab_tool/conftest.py`（`remote` fixture：替身，或在环境变量 `MEMLAB_LIVE=1` 时经 `memlab_instance` 起真实服务；未设时真实参数跳过）、`tests/integration/test_memlab_live.py`（`MEMLAB_LIVE=1` 时：一局 FakeLLM 端到端接真实 memlab，检索走 Haiku）、`scripts/memlab_bench.py`（测量脚本，结果写到 `.pytest_tmp_memadapter/930_bench.json`）
+- 不改 memlab 仓库；不改端口与信封。
+
+花费上限：真实模型（`claude-haiku-5-5`）累计 5 元；memlab 实例配置 `llm.spend_limit_usd` 设为 0.5。
+
+完成判据：
+- 契约测试在替身与真实服务上都通过；检索类断言在真实服务上只验证形状（`notes[].text` 与提交内容逐字一致、单元总结带 `scope`、`id` 不透明），不验证选择结果。
+- 一局 FakeLLM 端到端接真实 memlab 通过：事件数等于按键数、单元总结数等于 task + episode + run 数、三层背景各一条 `READ_SELECTION`。
+- 测量：每键 `ingest` 延迟（顺序 200 次，中位数、p95、最大）；每样本起服务耗时（10 次，中位数、p95）；检索延迟与花费（5 次，取自 memlab 账本 `llm.jsonl`）。
+- 默认全量（不设 `MEMLAB_LIVE`）失败名单与 928 相比差集为空。
 
 ## 四、派工顺序
 
