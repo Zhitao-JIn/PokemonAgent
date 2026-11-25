@@ -1,7 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v11（2026-11-25 15:20；929 执行方删除前停下报出清单外命中，追加放行 4 个文件并写明 grep 豁免）
+> 状态：v12（2026-11-25 15:35；929 第二次追加放行 10 个文件：选择器装配与夹具、retrieve 模型链路一并删除；写明配置键删除的兼容影响）
+> v11 说明：（2026-11-25 15:20；929 执行方删除前停下报出清单外命中，追加放行 4 个文件并写明 grep 豁免）
 > v10 说明：（2026-11-25 14:20；按 spec v11：memory_store_recall 只删动态部分；929 前先做 M1；记入与 924 的先后与串行共享文件）
 > v9 说明：（2026-11-25；930 通过（`02a089d`）；用户定合入方向为"929 在分支上做完再整体合入"；929 按 spec v10 P12 写出清单）
 > v8 说明：（2026-11-25；927 与 928 连续完成、合并验收为一个提交；两者实际改动 126 个文件，超出下文清单的部分已于 2026-11-25 由用户追认，见第三节"927–928 验收记录"）
@@ -238,6 +239,12 @@
 - 追加放行（2026-11-25 15:20，执行方删除前核对发现）：
   - `tests/harness/task/test_store_step_memory_dialog.py`（修改）：现经旧替身 `_Memory.memorize()` 收集写入载荷；改为从 memlab 写入结果（`FakeMemlabMcpTool` 收到的事件经 `memlab_events` 还原）断言，RAM、帧、脚本结果三项原有行为断言保留。
   - `pokemon_agent/harness/task/task_done/summarize_task.py`、`pokemon_agent/harness/episode/episode_done/summarize_episode.py`、`pokemon_agent/mcp_servers/__init__.py`（只改 docstring 文字，按现行 memlab 写入与知识召回描述，不改代码）。
+- 追加放行（二）（2026-11-25 15:31 主 session 裁定接受；执行方删完 P12.1 的 33 个文件后因 `build.py` 停下，设计侧对 `479ce6a` 全量补查后一次报齐）：
+  - A 选择器装配与夹具（只删 `selector`）：`pokemon_agent/build.py`（第 173、187、200 行 `selector=run_brain.selector`）、`tests/_harness_fixtures/harness.py`（`selector=SelectorDouble()` 三处及 import）、`tests/prompt/test_wiring.py`（`tool.selector` 断言）、`tests/settings/test_build_real_config.py`（装配字段列表的 `"selector"`，及对 `models.retrieve` 的断言）。
+  - B `retrieve` 模型链路（只服务选择器；用户 15:27："我怕另起一项后忘记了，你可以现在就删。"）：`pokemon_agent/brain/interface/llm_config.py`（`BrainLlmConfig.retrieve`）、`pokemon_agent/brain/build_llm_providers.py`（`build_retrieve_provider`）、`evals/common/node_rerender.py`（对它的录制与 patch）、`tests/settings/test_models_schema.py`（样例中的 `retrieve` 段）、`tests/settings/test_progressive_retrieve_config.py`（只删 `test_retrieve_link_is_configured_independently_of_plan`）、`tests/settings/test_required_settings.py`（缺 `models.retrieve` 报错的用例）。随 B 改的清单内文件：`config.json`（`models.retrieve` 及两处 profile 中的 `retrieve` 段）、`settings/schema/models.py`、`brain/brain.py`（`retrieve_llm` 与展开方法）、`direct/brain_tool.py`、`direct/node_brain_factory.py`（链路名去掉 `"retrieve"`）。
+  - 不动：`loop.memory_expansion`（新三层背景读取仍以 `max_expanded` 作每层笔记上限）。
+  - 已核实不相干：`pokemon_agent/harness/memory_reads.py:476` 的 `memlab.retrieve(...)` 与 `tests/mcpclient/memlab_tool/test_facade.py:47` 的 `tool.retrieve(...)` 是 `MemlabToolPort.retrieve`（memlab 新路径的检索操作），与 `models.retrieve` 模型链路无关，保留。
+  - 兼容影响：`config.json` 删除 `models.retrieve`、`settings/schema/models.py` 删除 `run.select_expansion` 档位后，配置段为 `extra="forbid"`，用户本地覆盖配置若仍含这两项会在加载时报错；合入后由用户侧同步删除。929 条目与契约触点须写明。
 - 测试（删除或修改）：
   - `tests/_doubles/memory.py`
   - `tests/_doubles/memory_server.py`
