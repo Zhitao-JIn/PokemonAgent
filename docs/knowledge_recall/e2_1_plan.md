@@ -34,6 +34,11 @@ topic 名是拟名，起草时可调，但须在 frontmatter 里单值、全库�
 - 935：只修改 934 已有的那批原子文件；不改 uuid、不增删原子则 `test_check_knowledge_atoms.py` 不变，若增删须先报。
 - 936：新增 `evals/memory_store_recall/dataset/v<构建日>_knowledge/` 下文件；旧 116 条按新库与 E2.6 复核标注，其中 925b 盲标分歧第 3、11、18、21 条的预裁定见 e2_spec E2.7；评测三组对照见 E2.5。
 
+## 934、935 结果与遗留
+
+- 934（`94c42ea`）起草 8 个原子，935（`c7822bf`）独立复核后修订：断言 56 条，43 通过、13 不符，原文读者任务 4/8 完成，修订后 8/8 完成。详见 `atom_lessons.md` 第二节。
+- `naming_keyboard` 现覆盖**主角取名页（YOUR NAME?）与劲敌取名页（RIVAL's NAME?）**，**宝可梦昵称页未核实**，留给 `coverage_map.md` E2-2 的"捕获后起名"一行。
+
 ## 用户侧
 
 合入前按 topic 抽检；合入后重启 memory 服务；用户本机全量测试。
