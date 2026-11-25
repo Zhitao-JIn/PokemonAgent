@@ -1,7 +1,8 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v13（2026-11-25 16:00；929 追加放行（三）：两个活动提示词单元的 meta.json 只同步 hash）
+> 状态：v14（2026-11-25 21:30；929 追加放行（四）：tests/prompt/test_registry.py 一行断言）
+> v13 说明：（2026-11-25 16:00；929 追加放行（三）：两个活动提示词单元的 meta.json 只同步 hash）
 > v12 说明：（2026-11-25 15:35；929 第二次追加放行 10 个文件：选择器装配与夹具、retrieve 模型链路一并删除；写明配置键删除的兼容影响）
 > v11 说明：（2026-11-25 15:20；929 执行方删除前停下报出清单外命中，追加放行 4 个文件并写明 grep 豁免）
 > v10 说明：（2026-11-25 14:20；按 spec v11：memory_store_recall 只删动态部分；929 前先做 M1；记入与 924 的先后与串行共享文件）
@@ -252,6 +253,8 @@
   - 新值为设计侧按 2026-11-25 16:00 worktree 中的源码用 `version_hash` 算法计算。执行方须在 `assemble.py` 最终改完后用 `version_hash` 重新计算并写入；若与上值不同，以重新计算为准，并在汇报中写明差异原因。
   - 不升版本号、不改 registry、不改 `prompt.md`。`tests/prompt/golden` 下 `.prompt.txt` 任何变化即停并报。
   - 执行方已核对全部活动单元，只此两项失配；929 条目须写明这一结论与检查方式（对 registry 每个活动单元比对 `meta.json` 的 `hash` 与 `version_hash`）。
+- 追加放行（四）（2026-11-25 21:26 主 session 裁定接受）：`tests/prompt/test_registry.py` 第 70 行 `assert len(versions) == 31` 改为 `30`，只改这一行。理由：`registry.json` 删除 `select_expansion` 后活动单元由 31 变 30。`tests/_doubles/memory.py` 整文件删除属测试清单内，不另批。
+- 929 验收须写明：最终全量 JUnit 与执行环境（代理变量、`DEEPSEEK_API_KEY`、`MEILI_MASTER_KEY`、导入路径）；整文件删除的 31 个测试逐个列出原用例数（合计 141）；符号残留只允许 trace 种类常量与渲染解析、`legacy_requests/` 冻结副本及两项豁免；配置不兼容（`models.retrieve`、`run.select_expansion`、`memory` 节五个键）；帧断言三项还原来源与哈希检查方式。预期 3243 − 141 − 56 = 3046，即 3046/0/0/81。
 - 测试（删除或修改）：
   - `tests/_doubles/memory.py`
   - `tests/_doubles/memory_server.py`
