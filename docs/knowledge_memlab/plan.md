@@ -6,7 +6,7 @@
 | 检查点 | 内容 | 依赖 | 执行方 |
 |---|---|---|---|
 | K-A（943） | 新原子格式：解析模块、转换脚本、校验器；转换 25 个原子；各读取方改用解析模块；旧 `meilisearch_documents` 暂时读新格式（旧路径仍可跑，直到 K-C 删除） | 无 | gpt 或新会话 |
-| K-B（944） | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_service.yaml` 打开检索与按库哈希的 `knowledge_index`；`build.py` 启动导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支（929 已合入）；`memlab_service.yaml` 现状见 spec M5 | gpt |
+| K-B（944） | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_service.yaml` 打开检索与按库哈希的 `knowledge_index`；`build.py` 启动导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支（须待 929 所在适配分支合入）；`memlab_service.yaml` 现状见 spec M5 | gpt |
 | K-C（945） | 将现有评测入口切到 memlab 后，删除旧路径：`MemoryToolPort`、`memory_server`、旧评测服务、`memory_server_url` 配置与相关测试替身（M6）；零命中检查 | K-B | gpt |
 | K-D（946） | 评测迁移与新基线：`knowledge_recall` 起 `memlab_instance`；新数据集版本；新基线评测；`02_` 实验记录 | K-C | 新会话（评测）+ 设计 session 验收 |
 | K-E（947） | 独立复核：新会话只读 spec，在 memlab 上核对"每原子一块、正文逐字节、排除 topic、失败路径"；用户本机全量；合入 | K-D | 新会话 |
