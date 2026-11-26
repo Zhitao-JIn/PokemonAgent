@@ -1,7 +1,7 @@
 # spec —— PC0a：memlab 版背景读取的选择层与成本层评测
 
 > 流程位置：intent v2 → **spec（v3）** → plan → 落码
-> 状态：v3（2026-11-26）。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
+> 状态：v3.1（2026-11-26）。v3 → v3.1：941 前置检查实测无 scope 笔记装不进 Fake（`units_note` 拒绝空 scope，生产 memlab 同），E5 的迁移与诱饵规则改为"episode/task 层的题共用 run 与 episode、诱饵用有 scope 的共享路径"。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
 > 依据：`docs/pc0/intent.md` v2；分支 `feat/memlab-adapter` 上 937（`0d8ea4d`）、938（`e26e152`）的已验收代码（"〔核实〕"指已读代码，"〔待核实〕"由执行方在对应检查点核实）。
 > 约定：路径均为分支仓库相对路径。
 
@@ -41,7 +41,7 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 
 - **笔记键**：`key = note.scope`（有则用），否则 `note.id`。
 - `empty_expected=True` 时 `must_select` 必为空。
-- **顺序语义**：`selected_keys` 的顺序即模型返回经客户端过滤后的顺序，MRR 依赖它。〔待核实〕`status.build_observation` 保持 `selected_ids` 的 trace 顺序；若不保序，停下报告。
+- **顺序语义**：`selected_keys` 的顺序即模型返回经客户端过滤后的顺序，MRR 依赖它。〔已核实，941 前置检查〕`build_observation` 的 `selected_keys` 顺序 = 传入 notes 顺序，而 `retrieve_background` 的 trace `selected_ids` 与其返回笔记同序，故端到端下三者一致；评测必须用 `retrieve_background` 的返回值喂 `build_observation`。
 
 ## E3 状态判定（成本层的故障可见性）
 
@@ -81,8 +81,13 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 - **数据集 v2（CP-B2 交付）：单一共享库。**
   - 全部题共用一个库 `shared-main`（`library.json`、`events.jsonl`、`notes.jsonl`），**不再有空库**。
   - **S5 并入 S4**：v1 的三道 S5（库为空）在 v2 里改成"库里有笔记，但本题范围内没有任何相关笔记，`empty_expected=true`"，覆盖格 S5 取消，三层的"应选空"仍须各至少两题。
-  - 迁移规则：v1 的 30 题与其全部笔记迁入共享库。scope 统一改写为 `campaign/main/…`，每题的 run 段加前缀 `<task_id>--`（例如 `campaign/<t>/run/prior-01` → `campaign/main/run/<t>--prior-01`；`campaign/<t>/run/active-run/episode/…` → `campaign/main/run/<t>--active-run/episode/…`），使每题的"本层排除路径"与它的笔记仍可区分；`SelectTask` 的 `campaign_id`/`run_id` 及 Reference 的键同步改写；不改变任何题的 situation 与标准答案语义，除非交叉核对发现冲突（见下，须设计侧裁决）。
-  - **Hub 诱饵笔记（≥ 8 条）**：主题宽泛、看上去与很多题相关、但对数据集中每道题都不在 `must_select`/`acceptable` 里。其中 ≥ 5 条为**无 scope**（客户端放行，对所有层都在范围内），≥ 3 条为 `campaign/main/run/summary-0N`（只对 run 层在范围内）。诱饵登记在 `coverage.json` 的 `hub_baits` 下；没有诱饵则 Hub 率恒为 0、失去信息量。
+  - **迁移规则**（scope 一律合法，笔记键 = scope，每条笔记 scope 唯一）：v1 的 30 题与其全部笔记迁入共享库。统一 campaign 为 `main`；按题的层级改写 run/episode/task 段：
+    - run 层题：run 段加 `<task_id>--` 前缀（`campaign/<t>/run/prior-01` → `campaign/main/run/<t>--prior-01`，`current` → `<t>--current`）；`SelectTask.run_id = <t>--current`。
+    - episode 层题：run 段统一为 `shared-run`，episode 段加 `<task_id>--` 前缀（`campaign/<t>/run/active-run/episode/prior-01` → `campaign/main/run/shared-run/episode/<t>--prior-01`，`current` → `<t>--current`）；`run_id = shared-run`、`episode_id = <t>--current`。
+    - task 层题：run 段为 `shared-run`，episode 段为 `shared-ep`，task 段加前缀（`.../episode/active-episode/task/prior-01` → `campaign/main/run/shared-run/episode/shared-ep/task/<t>--prior-01`，`current` → `<t>--current`）；`run_id = shared-run`、`episode_id = shared-ep`、`scope_task_id = <t>--current`。
+    - `SelectTask` 的 campaign_id/run_id/episode_id/scope_task_id 及 Reference 的键同步改写；以 937 的 `scope_bounds` 为准校验"本层排除路径仍是本题自己的当前路径"；不改变任何题的 situation 与标准答案语义，除非交叉核对发现冲突（设计侧裁决）。
+    - 后果：episode 层各题共用同一个 run，彼此可见对方的 episode 笔记；task 层各题共用同一个 episode；run 层题可见整个 campaign。这符合真实运行（同一个 run 里有多个 episode），代价由交叉核对承担。
+  - **Hub 诱饵笔记（≥ 8 条）**：主题宽泛、看上去与很多题相关、但对数据集中每道题都不在 `must_select`/`acceptable` 里，也不含对具体题有用的结论。scope 一律为 `campaign/main/run/shared-run/episode/shared-ep/task/bait-NN`（NN = 01…），对 run、episode、task 三层的题都在范围内且不与任何题的排除路径相交。诱饵登记在 `coverage.json` 的 `hub_baits`；没有诱饵则 Hub 率恒为 0、失去信息量。（不使用无 scope 笔记：生产 memlab 的 `units_note` 要求合法 scope，941 前置检查实测无 scope 笔记装不进 Fake。）
   - **交叉核对**：对每道题，列出库里"在该题范围内但未登记（不在 must/acceptable/must_not_select）"的笔记，设计侧与脚本按主题逐条确认确实无关；结果写入 `audit.jsonl`（每行 task_id、note_key、结论 irrelevant|relevant|unsure），任何 relevant/unsure 须改 Reference 或笔记后重核。
   - 规模 30–40 题；允许在迁移之外新增至多 10 题；笔记总数约 95–110。
 - 其余沿用：目录 `evals/dataset/memory_select/v<YYYYMMDD>_<HHMM>/`，`tasks.jsonl`、`references.jsonl`、`libraries/**`、`coverage.json`、`MANIFEST.json`、`REPORT.md`；分集 golden/regression/capability/calibration；发布后只读；`rationale` 必须说明凭 situation 为什么应选/不选；situation 的 goal 只写游戏内目标，不含选择规则措辞；审核 `reviewed` 须经设计侧抽查。

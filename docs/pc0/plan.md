@@ -1,8 +1,8 @@
 # plan —— PC0a：memlab 版背景读取的选择层与成本层评测
 
 > 流程位置：intent v2 → spec v3 → **plan** → 落码
-> 状态：v4（2026-11-26；937 = CP-A、938 = CP-B 已验收；CP-B2 新号待派发令；939 = CP-C 重新立项）。v3 → v4：对应 spec v3——评测口径改为 Recall@3 / MRR@3 / 无关 Hub 率@3、取消 `gates.json`、数据集 v2 单一共享库、新增 CP-B2、939 允许清单与花费重写、基线落 `experiment/记忆展开优化实验/`。v2 → v3：补 938 细则。v1 → v2：937 测试口径修订。
-> 依据：`docs/pc0/intent.md` v2、`docs/pc0/spec.md` v3（下文以 E 条款号引用）。
+> 状态：v4.1（2026-11-26；v4 → v4.1：CP-B2 的迁移与诱饵规则随 spec v3.1 修订，无 scope 诱饵取消；937 = CP-A、938 = CP-B 已验收；CP-B2 新号待派发令；939 = CP-C 重新立项）。v3 → v4：对应 spec v3——评测口径改为 Recall@3 / MRR@3 / 无关 Hub 率@3、取消 `gates.json`、数据集 v2 单一共享库、新增 CP-B2、939 允许清单与花费重写、基线落 `experiment/记忆展开优化实验/`。v2 → v3：补 938 细则。v1 → v2：937 测试口径修订。
+> 依据：`docs/pc0/intent.md` v2、`docs/pc0/spec.md` v3.1（下文以 E 条款号引用）。
 
 ---
 
@@ -108,14 +108,14 @@
 1. **`metrics_schemas.py`**：类型化模型——题级指标记录（`task_id`、`recall_at_3`、`mrr_at_3`、`hub_share`、`status`）、Hub 集合、汇总（逐层、总体、故障率）。
 2. **`metrics.py`**：纯函数——`recall_at_k`、`mrr_at_k`、`hub_set(observations, references, k, threshold_ratio)`、`hub_rate_at_k`、汇总；k 与阈值比例（1/3）作为参数传入，调用处给默认 k=3、1/3（装配点不读全局配置）；`fault` 题不进分母；`top3` 取 `selected_keys` 前 3 条且保序；`ceil(N/3)` 取整口径写进 docstring。不 import `tests/`、不连模型。
 3. **数据集 v2**：按 spec E5：
-   - 迁移 v1 的 30 题与 87 条笔记进共享库 `shared-main`，scope 改写规则见 E5（统一 `campaign/main/`，run 段加 `<task_id>--` 前缀），Reference 的键与 `SelectTask` 的 `campaign_id`/`run_id` 同步改写；脚本化迁移，迁移脚本放 `.tmp/`，不入库、不进清单；
+   - 迁移 v1 的 30 题与 87 条笔记进共享库 `shared-main`，scope 改写规则见 E5（统一 `campaign/main/`；run 层题 run 段加 `<task_id>--` 前缀；episode 层与 task 层的题共用 `shared-run`，task 层再共用 `shared-ep`，episode/task 段加 `<task_id>--` 前缀），Reference 的键与 `SelectTask` 的 `campaign_id`/`run_id`/`episode_id`/`scope_task_id` 同步改写；脚本化迁移，迁移脚本放 `.tmp/`，不入库、不进清单；
    - 3 道 S5 改写为"库有笔记但范围内无相关"，`empty_expected=true`；覆盖表去掉 S5 格，各层"应选空"仍 ≥2 题；
-   - 新增 Hub 诱饵 ≥8 条（≥5 条无 scope、≥3 条 `campaign/main/run/summary-0N`），登记于 `coverage.json` 的 `hub_baits`；
+   - 新增 Hub 诱饵 ≥8 条，scope 为 `campaign/main/run/shared-run/episode/shared-ep/task/bait-NN`（对三层都在范围内），登记于 `coverage.json` 的 `hub_baits`；
    - 允许新增至多 10 题，须仍有 `rationale`、situation 只写游戏内目标；总题数 30–40；
    - **交叉核对**：脚本对每题枚举"在该题 `scope_bounds` 内、但不在 must/acceptable/must_not_select"的笔记，输出候选表，gpt 逐条给结论写入 `audit.jsonl`（`task_id`、`note_key`、`verdict`∈`irrelevant|relevant|unsure`）；有 `relevant`/`unsure` 的先报设计侧，不自行改 Reference；
    - 所有题 `review="draft"`，设计侧抽查后由续做消息改为 `reviewed` 并重算 MANIFEST。
-4. **`verify_dataset.py` 扩展**：v2 额外校验——单一共享库、不存在空库题、全部题 `campaign_id` 同为 `main`、run 段前缀唯一、诱饵条数与 scope 类型、诱饵不在任何题的 `must_select`/`acceptable`、`audit.jsonl` 覆盖全部"范围内未登记"对且无 `relevant`/`unsure`、v1 目录字节未变（`verify_unchanged`）。
-5. **`test_pc0_metrics.py`**：按 spec E6 的指标校准——参考解、空、诱饵、倒序四个求解器经 `retrieve_background` 与 Fake memlab 对 v2 驱动；手造 `Observation` 单测覆盖 `ceil(N/3)` 边界（恰好与差 1）、`fault` 不进分母、`max_notes=2` 截断。若 937 的 `build_observation` 不保序（E2 〔待核实〕），立即停。
+4. **`verify_dataset.py` 扩展**：v2 额外校验——单一共享库、不存在空库题、全部题 `campaign_id` 同为 `main`、run 层题的 run 段前缀唯一、episode/task 层题共用 `shared-run`（task 层再共用 `shared-ep`）且其 episode/task 段前缀唯一、诱饵条数 ≥8 且 scope 均符合 `.../shared-ep/task/bait-NN`、诱饵不在任何题的 `must_select`/`acceptable`、`audit.jsonl` 覆盖全部"范围内未登记"对且无 `relevant`/`unsure`、v1 目录字节未变（`verify_unchanged`）。
+5. **`test_pc0_metrics.py`**：按 spec E6 的指标校准——参考解、空、诱饵、倒序四个求解器经 `retrieve_background` 与 Fake memlab 对 v2 驱动；手造 `Observation` 单测覆盖 `ceil(N/3)` 边界（恰好与差 1）、`fault` 不进分母、`max_notes=2` 截断。顺序语义已核实：`build_observation` 的 `selected_keys` 顺序 = 传入 notes 顺序 = trace 的 `selected_ids` 顺序（notes 为 `retrieve_background` 的返回值），测试须断言这一点。
 6. 完成判据：`verify_dataset` 对 v1、v2 均通过；测试全绿；全量与 ruff 数字给出；v1 目录与 937 源文件零改动。
 
 验收时设计侧：逐题抽查 ≥8 道迁移题与全部新增题；复核 `audit.jsonl`；临时改坏 `metrics.py` 一处（k、阈值取整、保序各一）测试须抓到。
@@ -160,6 +160,7 @@
 
 - `retrieve_background` 返回值无法区分"空"与"故障"：评测只读 trace（E1）。
 - 合成题的隐藏条件：靠 `rationale` 与设计侧抽查（938、CP-B2）；共享库下的"其实相关却没登记"：靠交叉核对 `audit.jsonl` 与脚本枚举（CP-B2）。
+- 无 scope 笔记装不进 Fake（941 实测），诱饵改用有 scope 的共享路径；代价是 episode/task 层题互相可见，交叉核对更重。
 - Hub 阈值是整库题数的 1/3（N=30–40 时为 10–14 题），只有诱饵或系统性偏置才会触发；诱饵不足则 Hub 率恒 0，由 `verify_dataset` 的诱饵条数校验兜住。
-- 候选集对所有层相同，episode/task 层的在范围诱饵只有无 scope 的几条，Hub 率在这两层更多反映无 scope 笔记。
+- 候选集对所有层相同；诱饵放在对三层都在范围内的 `shared-ep/task/bait-NN`，因此 Hub 率在三层同口径可比。
 - 评分器与题同时出错会互相掩盖：靠 Calibration 求解器与破坏验证。
