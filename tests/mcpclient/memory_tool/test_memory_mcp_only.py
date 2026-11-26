@@ -91,11 +91,13 @@ def test_memory_tool_recalls_a_migrated_corpus_atom_without_tags(tmp_path: Path)
     source = corpus / "dbf19ba560724d2e892bcfab9f3b7078.md"
     atom = parse_atom(source)
 
-    with memory_server_context(tmp_path / "server") as (capability, tool):
-        destination = capability.root / "knowledge_memory"
-        destination.mkdir(exist_ok=True)
-        shutil.copy2(source, destination)
-        shutil.copy2(sidecar_path(source), destination)
+    memory_root = tmp_path / "server"
+    destination = memory_root / "knowledge_memory"
+    destination.mkdir(parents=True)
+    shutil.copy2(source, destination)
+    shutil.copy2(sidecar_path(source), destination)
+
+    with memory_server_context(memory_root) as (_, tool):
         response = tool.recall(FromHarnessToMemoryToolRecallReq(query=atom.title))
 
     (item,) = response.items
