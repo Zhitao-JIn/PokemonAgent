@@ -31,7 +31,7 @@ memlab 已经实现了静态知识：`knowledge_import`（`POST /knowledge/impor
 ## 4. 做什么
 1. **原子文件格式改为 memlab 友好**：标题行放文件第一行，紧接两行固定顺序的检索用标签，再接正文；整文件即一块。uuid 取文件名；`source`、`verified`、`origin` 等非检索字段移到同名 sidecar JSON（memlab 只导入 `.md`，会忽略它）。
 2. **MemlabToolPort 增加知识检索**：`knowledge_search`（及启动时的 `knowledge_import`），返回原子 uuid、topic、标题、提示词文本（保留原标题和正文，去掉检索头）、分数；排除 topic 在客户端过滤。
-3. **harness 只留一个记忆端口**：三层 runtime 去掉 `memory: MemoryToolPort`；`retrieve_task_knowledge`、`retrieve_episode_knowledge_semantic_memory`、`retrieve_run_knowledge` 改用 `memlab.knowledge_search`；`build.py` 只装一个 memlab MCP 客户端。
+3. **harness 只留一个记忆端口**：三层 runtime 去掉 `memory: MemoryToolPort`；`retrieve_task_knowledge`、`retrieve_knowledge_semantic_memory`、`retrieve_run_knowledge` 改用 `memlab.knowledge_search`；`build.py` 只装一个 memlab MCP 客户端。
 4. **删除旧路径**：`MemoryToolPort`、`mcpclient/memory_local.py`、`memory_tool.py`、`mcp_servers/memory_server.py`、`pokemon_agent/memory/` 下仅服务旧服务的模块、`services.memory_server_url` 配置、评测里起旧 memory 服务的代码。（动态记忆部分的删除由 memory_module_adapter 的 929 负责，本项接在其后。）
 5. **评测改起 memlab**：`knowledge_recall` 起 `memlab_instance`（`search.enabled=true`），导入原子目录，检索后映射回 uuid；沿用 `v20261125_940_knowledge` 的查询与标注，出新版本，产出新基线并记录。
 
@@ -48,5 +48,5 @@ memlab 已经实现了静态知识：`knowledge_import`（`POST /knowledge/impor
 - 旧索引残留：memlab 的 `knowledge_import` 不清除已删除文件的旧块。处理：用配置项 `knowledge_index` 按原子库内容哈希命名，库变即换新索引，旧索引用清理脚本处理（只改配置，不改 memlab）。
 - 嵌入差异：memlab 用 fastembed 的同名模型，与我们之前 Meilisearch 内置 embedder 的量化与实现不同；数字不与旧基线比较。
 - 第一次检索会加载模型（旧评测里已见到数秒的首次延迟）；服务启动时预热由 memlab 配置或首个导入请求触发。
-- 与 memory_module_adapter 线共享文件（`build.py`、三层 runtime、`memory_reads.py`、`eval_services.py`、`shared_memory.py`、`mcp_servers/memory_server.py`）：K-A 可先合入。K-B 合入基线须含完整适配分支。同步主线时复核 K-A 触及的临时库复制与 topic 过滤。
+- 与 memory_module_adapter 线共享文件（`build.py`、三层 runtime、`memory_reads.py`、`eval_services.py`、`shared_memory.py`、`mcp_servers/memory_server.py`）：K-A 可先合入。K-B 起以 929 合入后的 main 为基线：929 的 P12.2 已改动三个知识检索文件、`build.py`、`memory_reads.py`、`eval_services.py`、`shared_memory.py`，K-B/K-C 的允许清单与 M6 删除清单一律按 929 之后的代码重新 grep 核对，不沿用本文清单。同步主线时复核 K-A 触及的临时库复制与 topic 过滤。
 - 若实测发现 memlab 现有行为无法满足（例如导入对 `.md` 之外的 sidecar 有副作用、检索不返回 `source_path`），先报告，不自行改 memlab。

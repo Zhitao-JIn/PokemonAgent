@@ -50,12 +50,14 @@ K6 机械校验沿用，增加：第 1 行格式、第 2–3 行字段齐全且�
 `MemlabMcpTool` 增 `knowledge_import(source_dir)`、`knowledge_search(query, limit)` 两个远端调用，返回 memlab 原生字段的类型化模型（`KnowledgeChunkHit`），不传裸 dict。`FakeMemlabMcpTool` 同步。
 
 ## M5 harness 装配
-- K-B 期间两种端口并存，K-C 再移除旧字段；知识检索节点（`retrieve_task_knowledge`、`retrieve_episode_knowledge_semantic_memory`、`retrieve_run_knowledge`）改调 `runtime.context.memlab.knowledge_search`，请求里的 `limit` 取 `config.memory.recall_limit`，`exclude_topics` 取评测/运行配置。
+- K-B 期间两种端口并存，K-C 再移除旧字段；知识检索节点（`retrieve_task_knowledge`、`retrieve_knowledge_semantic_memory`、`retrieve_run_knowledge`）改调 `runtime.context.memlab.knowledge_search`，请求里的 `limit` 取 `config.memory.recall_limit`，`exclude_topics` 取评测/运行配置。
 - `pokemon_agent/build.py`：K-C 删除 `memory_server_url` 与旧端口构造，K-B 经适配分支提供的 memlab 客户端（`services.memlab_server_url`、`services.memlab_token_env`，由 memory_module_adapter 线引入）。
 - 启动时知识导入：`build.py` 在探活后调一次 `knowledge_import(source_dir=memory/knowledge_memory)`；失败 fail-fast，不降级为"无知识"。
-- memlab 服务配置（`memlab_service.yaml`，仓库根）：`search.enabled: true`、`search.knowledge_index: knowledge-<库哈希前 12 位>`（由启动脚本在写临时配置时计算，库变即换索引，避免旧块残留）、`search.semantic_ratio` 用默认；`MEMLAB_MEILI_MASTER_KEY` 由环境变量给出，配置文件不存密钥。
+- memlab 服务配置（`memlab_service.yaml`，仓库根）：`search.enabled: true`、`search.knowledge_index: knowledge-<库哈希前 12 位>`（由启动脚本在写临时配置时计算，库变即换索引，避免旧块残留）、`search.semantic_ratio` 用默认；`MEMLAB_MEILI_MASTER_KEY` 由环境变量给出，配置文件不存密钥。现状（适配分支 `feat/memlab-adapter`，926 创建）：`search.enabled: false`，无 `knowledge_index`；K-B 在此文件上增改，属两线共享文件，须在契约触点登记。
 
 ## M6 删除旧路径
+929 之后的保留项即本节删除对象：`MemoryToolPort.recall`、`MemoryCapability`（仅知识检索）、`memory_server.py` 的知识工具、`/eval/spaces`、`eval_services.py` 与 `shared_memory.py` 的知识空间、`pokemon_agent/memory/` 下 `meilisearch_*` 与 `recall.py`。派工前以 929 合入后的 grep 为准。
+
 删除：`MemoryToolPort`（`direct/interface/ports.py`、`direct/interface/__init__.py` 出口）、`mcpclient/memory_local.py`、`mcpclient/memory_tool.py`、`mcp_servers/memory_server.py`、`pokemon_agent/memory/` 下已无引用的模块、`settings/schema/deployment.py` 的 `memory_server_url` 与相关 `config.json` 项、`evals/common/eval_services.py` 中起旧 memory 服务与 `_prepare_memory` 的代码、`shared_memory.py` 的旧知识空间、`scripts/meilisearch_cleanup.py` 与 `tests/_doubles/meilisearch_server.py` 等仅服务旧路径的脚本与替身（以 plan 核对清单为准）。验收：全仓库（不含 `docs/`、`changelog/`、`evals/**/dataset/`）对 `MemoryToolPort`、`memory_server_url`、`memory_server`、`MemoryMcpTool` 零命中。
 
 ## M7 评测
@@ -63,6 +65,8 @@ K6 机械校验沿用，增加：第 1 行格式、第 2–3 行字段齐全且�
 - 数据集新版本 `v<构造日>_knowledge`：查询、标注、关键帧沿用 `v20261125_940_knowledge`，manifest 改为新格式库快照（M2 的联合哈希）。
 - 报告口径沿用 K5：开发/验证 Recall@5 与 MRR、E2.5 的 A/B/C 三组、无答案空返回率与最高分分布、hub、各原子被召回次数、正文长度。**旧基线不作对照**。
 - 冻结配置段落更新：embedder 为 memlab 的 fastembed `BAAI/bge-small-zh-v1.5`（版本取运行时 fastembed 与其缓存模型的记录值），`semantic_ratio` 取服务配置值，无 `ranking_score_threshold`（memlab 不提供，旧阈值本就不起作用）。
+
+- 实例隔离（用户裁决 2026-11-26）：保持适配 spec D1 的“每样本一个 memlab 实例”（独立数据目录与索引），不共用预热实例。知识召回评测的实例打开 `search.enabled`，动态记忆评测仍关闭。每样本重复启动 Meilisearch、加载 fastembed 模型、导入 25 个原子；K-D 实测单样本冷启动耗时并写入记录，只作成本事实，不作门槛。
 
 ## M8 记录
 迁移前后各一份实验记录写入 `docs/experiment/原子知识写法/`：`02_迁移到memlab基线.md`（新基线数字与 memlab 现状下的 hub 分析）。旧 00、01 保留为历史，不改写。

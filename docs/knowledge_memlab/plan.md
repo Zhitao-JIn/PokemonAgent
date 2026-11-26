@@ -1,15 +1,15 @@
 # 知识检索迁移到 memlab · plan
 
-日期 2026-11-26。依据 intent.md、spec.md（M1–M10）。K-A 已合入并补登为 943（主 session 回执 d0ecfdf）。K-B 至 K-E 待派发、取号。
+日期 2026-11-26。依据 intent.md、spec.md（M1–M10）。K-A 已合入并补登为 943（主 session 回执 d0ecfdf）。主 session 11-26 取号：K-B = 944、K-C = 945、K-D = 946、K-E = 947，状态待派发、不派工，直到适配分支（926–930）整体合入主线。
 
 ## 检查点
 | 检查点 | 内容 | 依赖 | 执行方 |
 |---|---|---|---|
 | K-A（943） | 新原子格式：解析模块、转换脚本、校验器；转换 25 个原子；各读取方改用解析模块；旧 `meilisearch_documents` 暂时读新格式（旧路径仍可跑，直到 K-C 删除） | 无 | gpt 或新会话 |
-| K-B | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_service.yaml` 打开检索与按库哈希的 `knowledge_index`；`build.py` 启动导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支 | gpt |
-| K-C | 将现有评测入口切到 memlab 后，删除旧路径：`MemoryToolPort`、`memory_server`、旧评测服务、`memory_server_url` 配置与相关测试替身（M6）；零命中检查 | K-B | gpt |
-| K-D | 评测迁移与新基线：`knowledge_recall` 起 `memlab_instance`；新数据集版本；新基线评测；`02_` 实验记录 | K-C | 新会话（评测）+ 设计 session 验收 |
-| K-E | 独立复核：新会话只读 spec，在 memlab 上核对"每原子一块、正文逐字节、排除 topic、失败路径"；用户本机全量；合入 | K-D | 新会话 |
+| K-B（944） | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_service.yaml` 打开检索与按库哈希的 `knowledge_index`；`build.py` 启动导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支（929 已合入）；`memlab_service.yaml` 现状见 spec M5 | gpt |
+| K-C（945） | 将现有评测入口切到 memlab 后，删除旧路径：`MemoryToolPort`、`memory_server`、旧评测服务、`memory_server_url` 配置与相关测试替身（M6）；零命中检查 | K-B | gpt |
+| K-D（946） | 评测迁移与新基线：`knowledge_recall` 起 `memlab_instance`；新数据集版本；新基线评测；`02_` 实验记录 | K-C | 新会话（评测）+ 设计 session 验收 |
+| K-E（947） | 独立复核：新会话只读 spec，在 memlab 上核对"每原子一块、正文逐字节、排除 topic、失败路径"；用户本机全量；合入 | K-D | 新会话 |
 
 合入顺序为 K-A → main 包含 929 所在适配分支 → K-B → K-C → K-D → K-E。同一分支串行；基线取合入时的 main。
 
@@ -41,14 +41,14 @@
 
 ### K-D
 - 新增：`evals/memory_store_recall/dataset/v<构造日>_knowledge/` 全套（README、manifest、queries、blacklist、keyframes.json、keyframes/*.state ×12）
-- 修改：`evals/memory_store_recall/knowledge_recall.py`、`evals/memory_store_recall/knowledge_sweep.py`（如需）、`evals/common/memlab_instance.py`（如需开检索，仅在 memory_module_adapter 已提供的基础上增配置，不改行为）
+- 修改：`evals/memory_store_recall/knowledge_recall.py`、`evals/memory_store_recall/knowledge_sweep.py`（如需）、`evals/common/memlab_instance.py`（新增 `search.enabled` 与 `knowledge_index` 参数，默认关闭，动态记忆评测行为不变；适配 spec D1 补一句“知识召回评测除外”，每样本一个隔离实例不变）
 - 文档（设计 session 在验收后单独提交，不在执行方清单）：`docs/experiment/原子知识写法/02_迁移到memlab基线.md`、`docs/knowledge_recall/progress.md`
 - 验收：新基线评测一次；对 A/B/C 三组、无答案分数分布、hub、各原子召回次数逐项报告；不与旧基线比较，只列事实。
 
 ## 与 memory_module_adapter（926–930）的接口
 - 本项依赖其 `MemlabToolPort`、`MemlabMcpTool`、`memlab_instance`、`services.memlab_server_url`；929 已在适配分支验收。K-B 在主线含有这些依赖后派工。
 - 共享文件逐个求交，由主 session 判定；`pokemon_agent/direct/interface/ports.py`、`harness/*runtime.py`、`build.py` 为高冲突点。
-- 其 spec 里"静态知识：不变"一行，需要在其文档里更新为"由 memlab 提供"（由其设计会话改，本线只在验收消息里提示）。
+- 适配 spec 里"静态知识：不变"（第 36、103、166、192、211–213 行与 D1）需改为"迁移前保留，K-C 移除，K-D 起知识评测打开检索"，由其设计会话提交；文字草稿见 2026-11-26 影响核对，本线只提供文字并在验收消息里提示。
 
 ## 用户侧
 - 迁移结束后：本机全量测试；重启服务；旧 Meilisearch 索引清理（旧 `meilisearch_cleanup.py` 在 K-C 删除前先 dry-run 再 `--apply`）；实验恢复（E2-2、E2-3 由用户另行指派）。
@@ -62,6 +62,8 @@
 | fastembed 与旧 embedder 数字不同 | 不对照；新基线 |
 | 929 延期 | K-B 之后依赖链整体后移；K-A 可先合入 |
 | 转换脚本改错正文 | 逐字节断言 + 独立复算 + 25 块复算 |
+| 每样本冷启动成本 | 已裁决保持隔离（每样本一实例）；K-D 实测并记录耗时，不改适配 D1 |
+| 提示词知识片段口径 | K-B 派工前对照 prompt-module spec，核对 `KnowledgeHit.text` 与现渲染一致 |
 
 ## 提交与合入
 同 E2-1：验收后用 git 底层命令在分支提交；合入走 M1/M2（先暂停主线，tag、M1、M2、docs 各带旧值 CAS）；合入后重启 memory 服务。
