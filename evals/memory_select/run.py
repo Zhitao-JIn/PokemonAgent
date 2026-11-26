@@ -36,8 +36,10 @@ from .report import (
     record_attempt,
     write_report,
 )
+from .schemas import LiveSettings as LiveSettings
 from .schemas import NoteIdentity
 from .status import build_observation
+from .treatment import tree_hash, wiki_hash
 
 if TYPE_CHECKING:
     from .verify_dataset import DatasetCase
@@ -53,18 +55,6 @@ TRIAL_CASES = (
     "task-b1-brock-fight",
 )
 SELECT_TIMEOUT_S = 1500
-
-
-@dataclass(frozen=True)
-class LiveSettings:
-    dataset: Path
-    base_config: Path
-    output: Path
-    memlab: Path
-    dotenv: Path
-    service_limit_usd: float
-    runner_limit_usd: float
-    trial: bool
 
 
 @dataclass(frozen=True)
@@ -200,12 +190,17 @@ def _header(settings: LiveSettings, case: DatasetCase, library: Path) -> ReportH
     memlab_source = settings.memlab.parents[2] / "src" / "memlab"
     prompts = memlab_source / "retrieve" / "prompts"
     harness_source = Path(retrieve_background.__code__.co_filename)
+    files = settings.treatment_files
+    scorer_files = ("scorer.py", "metrics.py", "sources.py")
     return ReportHeader(
         dataset_version=settings.dataset.name,
-        library_hash=content_hash(
+        base_library_hash=content_hash(
             library / name for name in ("library.json", "events.jsonl", "notes.jsonl")
         ),
-        scorer_version=content_hash(module / name for name in ("scorer.py", "metrics.py")),
+        wiki_hash=wiki_hash(files) if files is not None else "none",
+        tree_hash=tree_hash(files) if files is not None else "unrecorded",
+        memlab_config=dict(settings.memlab_config or {}),
+        scorer_version=content_hash(module / name for name in scorer_files),
         memlab_version=case.library.contract_version,
         prompt_version=content_hash(
             [

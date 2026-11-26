@@ -1,5 +1,7 @@
 """Data contracts for memory-selection evaluation."""
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Literal, Self
 
@@ -10,6 +12,23 @@ from pokemon_agent.mcpclient.memlab_events import ScopeValueInvalid, scope_path,
 SelectionLevel = Literal["run", "episode", "task"]
 SelectionStatus = Literal["ok", "empty", "fault"]
 FaultCode = Literal["transport", "module"]
+MemlabConfigValue = bool | int | str
+
+
+@dataclass(frozen=True)
+class LiveSettings:
+    """Inputs for an isolated selection run and its report metadata."""
+
+    dataset: Path
+    base_config: Path
+    output: Path
+    memlab: Path
+    dotenv: Path
+    service_limit_usd: float
+    runner_limit_usd: float
+    trial: bool
+    memlab_config: Mapping[str, MemlabConfigValue] | None = None
+    treatment_files: Mapping[str, str] | None = None
 
 
 class _Contract(BaseModel):
@@ -103,6 +122,7 @@ class NoteIdentity(_Contract):
 
 class Observation(_Contract):
     selected_keys: list[str]
+    selected_sources: dict[str, list[str]] = Field(default_factory=dict)
     filtered_keys: list[str]
     status: SelectionStatus
     fault_code: FaultCode | None
@@ -130,6 +150,10 @@ class RubricResult(SelectionCost):
     redundant_count: int = Field(ge=0)
     model_ignored_exclude: bool
     passed: bool
+    wiki_selected: int = 0
+    wiki_scope_leak: int = 0
+    wiki_forbidden_source: int = 0
+    wiki_source_breadth: int = 0
 
 
 class RunRecord(Observation):
@@ -161,6 +185,10 @@ class SelectionCounts(_Contract):
     forbidden_notes: int
     redundant_notes: int
     selections_with_filtering: int
+    wiki_selected: int = 0
+    wiki_scope_leak: int = 0
+    wiki_forbidden_source: int = 0
+    wiki_source_breadth: int = 0
 
     @property
     def pass_rate(self) -> float | None:

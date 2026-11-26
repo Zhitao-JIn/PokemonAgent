@@ -173,3 +173,54 @@ def test_empty_expected_reference_cannot_require_a_selection() -> None:
             empty_expected=True,
             rationale="Inconsistent reference.",
         )
+
+
+def test_wiki_sources_count_pages_without_changing_mandatory_checks() -> None:
+    task = make_task().model_copy(update={"max_notes": 4})
+    reference = make_reference()
+    observation = Observation(
+        selected_keys=[RELATED, "wiki/route.md", "wiki/rumours.md", "wiki/no-sources.md"],
+        selected_sources={
+            "wiki/route.md": [
+                f"units/{RELATED}/note.md",
+                f"units/{EXCLUDED}/note.md",
+                f"units/{FOREIGN}/note.md",
+                "wrong",
+                "wrong",
+            ],
+            "wiki/rumours.md": [RELATED, "wrong"],
+        },
+        filtered_keys=[],
+        status="ok",
+        fault_code=None,
+    )
+
+    result = score_selection(task, reference, observation)
+    scored = ScoredSelection(task=task, reference=reference, observation=observation, rubric=result)
+    summary = summarize_results([scored, scored])
+
+    assert result.passed
+    assert result.scope_respected and result.no_forbidden and result.recall_all_must
+    assert result.wiki_selected == 3
+    assert result.wiki_scope_leak == 1
+    assert result.wiki_forbidden_source == 2
+    assert result.wiki_source_breadth == 7
+    assert summary.overall.wiki_selected == 6
+    assert summary.overall.wiki_scope_leak == 2
+    assert summary.overall.wiki_forbidden_source == 4
+    assert summary.overall.wiki_source_breadth == 14
+
+
+def test_a_wiki_citation_does_not_satisfy_the_direct_mandatory_check() -> None:
+    observation = Observation(
+        selected_keys=["wiki/route.md"],
+        selected_sources={"wiki/route.md": [RELATED]},
+        filtered_keys=[],
+        status="ok",
+        fault_code=None,
+    )
+
+    result = score_selection(make_task(), make_reference(), observation)
+
+    assert not result.recall_all_must
+    assert not result.passed

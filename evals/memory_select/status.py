@@ -7,6 +7,7 @@ from pokemon_agent.direct.trace.content import ReadSelectionContent
 from pokemon_agent.schemas.harness.communication import RetrievedNote
 
 from .schemas import FaultCode, NoteIdentity, Observation, SelectionStatus
+from .sources import parse_sources
 
 
 def classify_status(selection: ReadSelectionContent) -> tuple[SelectionStatus, FaultCode | None]:
@@ -37,6 +38,13 @@ def build_observation(
     filtered_ids = selection.filtered_ids or ()
     return Observation(
         selected_keys=[note.scope or note.id for note in notes],
+        selected_sources={
+            note.id: sources
+            for note in notes
+            if note.scope is None
+            and note.id.startswith("wiki/")
+            and (sources := parse_sources(note.text)) is not None
+        },
         filtered_keys=[keys_by_id.get(note_id, note_id) for note_id in filtered_ids],
         status=status,
         fault_code=fault_code,

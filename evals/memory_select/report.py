@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import subprocess
-from collections import Counter, defaultdict
+from collections import Counter
 from collections.abc import Iterable, Mapping, Sequence
 from datetime import date
 from hashlib import sha256
@@ -13,26 +13,30 @@ from shutil import copy2
 from statistics import mean, pvariance
 from typing import TYPE_CHECKING
 
-from pydantic import BaseModel, ConfigDict, JsonValue
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 
 from .cost import CostSummary, SelectCost, ToolView, read_views, summarize_cost
-from .metrics import summarize_metrics
-from .metrics_schemas import MetricCase, MetricsSummary
-from .schemas import Observation, RunRecord, SelectionCost
+from .metrics import summarize_repeats
+from .metrics_schemas import METRIC_FIELDS, MetricsSummary
+from .schemas import MemlabConfigValue, Observation, RunRecord, SelectionCost
 from .scorer import score_selection
 
 if TYPE_CHECKING:
     from .verify_dataset import DatasetCase
 
-COMPARABLE_FIELDS = ("dataset_version", "library_hash", "scorer_version")
-METRIC_FIELDS = ("recall_at_3", "mrr_at_3", "hub_rate_at_3")
+COMPARABLE_FIELDS = ("dataset_version", "base_library_hash", "scorer_version")
+TREATMENT_FIELDS = ("wiki_hash", "tree_hash", "memlab_config")
+TreatmentFieldValue = str | dict[str, MemlabConfigValue]
 
 
 class ReportHeader(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     dataset_version: str
-    library_hash: str
+    base_library_hash: str
+    wiki_hash: str = "none"
+    tree_hash: str = "unrecorded"
+    memlab_config: dict[str, MemlabConfigValue] = Field(default_factory=dict)
     scorer_version: str
     memlab_version: str
     prompt_version: str
@@ -99,6 +103,17 @@ def compare_reports(
     return left, right
 
 
+def header_differences(
+    left: ReportHeader, right: ReportHeader
+) -> dict[str, tuple[TreatmentFieldValue, TreatmentFieldValue]]:
+    """Return each changed treatment field with its two values in comparison order."""
+    return {
+        key: (left_value, getattr(right, key))
+        for key in TREATMENT_FIELDS
+        if (left_value := getattr(left, key)) != getattr(right, key)
+    }
+
+
 def record_attempt(
     case: DatasetCase,
     observation: Observation,
@@ -134,26 +149,6 @@ def record_attempt(
     return Attempt(record=record, cost=cost, error=error)
 
 
-def _by_repeat(
-    attempts: Sequence[Attempt], cases: Sequence[DatasetCase]
-) -> dict[int, MetricsSummary]:
-    by_id = {case.task.task_id: case for case in cases}
-    groups: defaultdict[int, list[MetricCase]] = defaultdict(list)
-    for attempt in attempts:
-        record = attempt.record
-        case = by_id[record.task_id]
-        observation = Observation(
-            selected_keys=record.selected_keys,
-            filtered_keys=record.filtered_keys,
-            status=record.status,
-            fault_code=record.fault_code,
-        )
-        groups[record.repeat_index].append(
-            MetricCase(task=case.task, reference=case.reference, observation=observation)
-        )
-    return {index: summarize_metrics(group) for index, group in groups.items()}
-
-
 def _estimate(values: Iterable[float | None]) -> MetricEstimate:
     samples = [value for value in values if value is not None]
     return MetricEstimate(
@@ -164,7 +159,9 @@ def _estimate(values: Iterable[float | None]) -> MetricEstimate:
 
 
 def _diagnostics(attempts: Sequence[Attempt]) -> dict[str, int]:
-    counts: Counter[str] = Counter()
+    counts: Counter[str] = Counter(
+        wiki_selected=0, wiki_scope_leak=0, wiki_forbidden_source=0, wiki_source_breadth=0
+    )
     for attempt in attempts:
         record = attempt.record
         rubric = record.rubric_results
@@ -178,6 +175,10 @@ def _diagnostics(attempts: Sequence[Attempt]) -> dict[str, int]:
                 "budget_violation": int(not rubric.max_notes_respected),
                 "client_filtered": int(rubric.model_ignored_exclude),
                 "redundant_notes": rubric.redundant_count,
+                "wiki_selected": rubric.wiki_selected,
+                "wiki_scope_leak": rubric.wiki_scope_leak,
+                "wiki_forbidden_source": rubric.wiki_forbidden_source,
+                "wiki_source_breadth": rubric.wiki_source_breadth,
             }
         )
         if record.fault_code:
@@ -194,7 +195,7 @@ def build_report(
     stop_reason: str | None,
 ) -> SelectionReport:
     """Compute metrics independently per repetition, then report mean and population variance."""
-    repetitions = _by_repeat(attempts, cases)
+    repetitions = summarize_repeats((attempt.record for attempt in attempts), cases)
     groups = {"overall": [value.overall for value in repetitions.values()]}
     for level in ("run", "episode", "task"):
         groups[level] = [

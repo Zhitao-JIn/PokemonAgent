@@ -14,6 +14,15 @@ from .schemas import (
     SelectReference,
     SelectTask,
 )
+from .sources import source_key
+
+
+def _selected_wiki_sources(observation: Observation) -> list[list[str]]:
+    return [
+        [source_key(path) for path in observation.selected_sources.get(key, ())]
+        for key in observation.selected_keys
+        if key.startswith("wiki/")
+    ]
 
 
 def score_selection(
@@ -44,6 +53,7 @@ def score_selection(
         and observation.status != "fault"
     )
     measurements = cost if cost is not None else SelectionCost()
+    wiki_sources = _selected_wiki_sources(observation)
     return RubricResult(
         recall_all_must=recall_all_must,
         no_forbidden=no_forbidden,
@@ -57,6 +67,12 @@ def score_selection(
         redundant_count=len(selected - must - acceptable - forbidden),
         model_ignored_exclude=bool(observation.filtered_keys),
         passed=passed,
+        wiki_selected=len(wiki_sources),
+        wiki_scope_leak=sum(
+            any(bounds.rejects(key) for key in sources) for sources in wiki_sources
+        ),
+        wiki_forbidden_source=sum(not forbidden.isdisjoint(sources) for sources in wiki_sources),
+        wiki_source_breadth=sum(map(len, wiki_sources)),
     )
 
 
@@ -83,6 +99,10 @@ def _count(results: Sequence[ScoredSelection]) -> SelectionCounts:
         forbidden_notes=forbidden_notes,
         redundant_notes=sum(result.rubric.redundant_count for result in results),
         selections_with_filtering=sum(result.rubric.model_ignored_exclude for result in results),
+        wiki_selected=sum(result.rubric.wiki_selected for result in results),
+        wiki_scope_leak=sum(result.rubric.wiki_scope_leak for result in results),
+        wiki_forbidden_source=sum(result.rubric.wiki_forbidden_source for result in results),
+        wiki_source_breadth=sum(result.rubric.wiki_source_breadth for result in results),
     )
 
 
