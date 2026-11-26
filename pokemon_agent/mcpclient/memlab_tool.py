@@ -150,7 +150,9 @@ class MemlabMcpTool:
 def _search_unavailable(text: str) -> KnowledgeSearchUnavailable | None:
     """仅识别 memlab MCP 门面以 JSON 发回的稳定错误码。"""
     try:
-        body = _MemlabErrorBody.model_validate_json(text)
+        body = _MemlabErrorBody.model_validate_json(
+            text.removeprefix("Error executing tool knowledge_search: ")
+        )
     except ValidationError:
         return None
     return KnowledgeSearchUnavailable(body.message) if body.code == "search_unavailable" else None

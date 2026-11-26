@@ -108,16 +108,21 @@ def test_native_knowledge_operations_match_the_memlab_wire_contract() -> None:
     assert searcher.calls == [("knowledge_search", {"query": "test", "limit": 5})]
 
 
-def test_native_search_translates_only_the_memlab_search_unavailable_code() -> None:
-    unavailable = McpToolError('{"code": "search_unavailable", "message": "disabled"}')
-    other = McpToolError('{"code": "other", "message": "search_unavailable"}')
-    unstructured = McpToolError("search_unavailable")
+@pytest.mark.parametrize("prefix", ["", "Error executing tool knowledge_search: "])
+def test_native_search_translates_only_the_memlab_search_unavailable_code(prefix: str) -> None:
+    unavailable = McpToolError(prefix + '{"code": "search_unavailable", "message": "disabled"}')
+    other = McpToolError(prefix + '{"code": "other", "message": "search_unavailable"}')
+    unstructured = McpToolError(prefix + "search_unavailable")
+    different_tool = McpToolError(
+        "Error executing tool knowledge_import: "
+        '{"code": "search_unavailable", "message": "disabled"}'
+    )
 
     with pytest.raises(KnowledgeSearchUnavailable, match="disabled") as translated:
         MemlabMcpTool(_Client(unavailable)).knowledge_search("test", 5)
 
     assert translated.value.__cause__ is unavailable
-    for error in (other, unstructured):
+    for error in (other, unstructured, different_tool):
         with pytest.raises(McpToolError) as raised:
             MemlabMcpTool(_Client(error)).knowledge_search("test", 5)
         assert raised.value is error

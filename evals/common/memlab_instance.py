@@ -4,11 +4,14 @@ import hashlib
 import os
 import secrets
 import shutil
-from collections.abc import Iterator, Sequence
+import stat
+import time
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from tempfile import TemporaryDirectory
+from tempfile import mkdtemp
+from types import TracebackType
 
 import yaml
 
@@ -18,6 +21,9 @@ from scripts.convert_memory_seeds import convert_seed, load_seed
 
 from .eval_services import available_port, start_process, stop_process, wait_ready
 
+_CLEANUP_RETRY_INTERVAL_S = 0.5
+_CLEANUP_TIMEOUT_S = 20.0
+
 
 class MemlabKnowledgeConfigurationError(RuntimeError):
     """Knowledge search cannot be configured in this evaluation process."""
@@ -25,6 +31,10 @@ class MemlabKnowledgeConfigurationError(RuntimeError):
 
 class MemlabKnowledgeImportError(RuntimeError):
     """The service imported a different number of chunks than the atom count."""
+
+
+class MemlabInstanceCleanupError(RuntimeError):
+    """The instance directory remained locked after the cleanup deadline."""
 
 
 @dataclass(frozen=True)
@@ -52,8 +62,8 @@ def memlab_instance(
         raise MemlabKnowledgeConfigurationError("search requires MEMLAB_MEILI_MASTER_KEY")
 
     tmp_dir.mkdir(parents=True, exist_ok=True)
-    with TemporaryDirectory(prefix="memlab-", dir=tmp_dir) as directory:
-        root = Path(directory).resolve()
+    root = Path(mkdtemp(prefix="memlab-", dir=tmp_dir)).resolve()
+    try:
         port = available_port()
         data_root = root / "data"
         knowledge_dir = root / "knowledge"
@@ -87,6 +97,44 @@ def memlab_instance(
             stop_process(process)
             if acquired and export_memory_dir is not None:
                 shutil.copytree(data_root, export_memory_dir)
+    finally:
+        _remove_instance_directory(root)
+
+
+def _remove_instance_directory(root: Path) -> None:
+    """Retry locked instance files until the cleanup deadline."""
+    deadline = time.monotonic() + _CLEANUP_TIMEOUT_S
+    while True:
+        try:
+            shutil.rmtree(root, onerror=_retry_readonly_unlink)
+            return
+        except PermissionError as error:
+            remaining = deadline - time.monotonic()
+            if remaining > 0:
+                time.sleep(min(_CLEANUP_RETRY_INTERVAL_S, remaining))
+                if time.monotonic() < deadline:
+                    continue
+            raise MemlabInstanceCleanupError(f"Could not clean up {root}: {error}") from error
+
+
+def _retry_readonly_unlink(
+    operation: Callable[[str], None],
+    path: str,
+    error_info: tuple[type[BaseException], BaseException, TracebackType | None],
+) -> None:
+    """Clear a Windows read-only file attribute before retrying its unlink."""
+    _, error, traceback = error_info
+    if (
+        operation is os.unlink
+        and isinstance(error, PermissionError)
+        and getattr(error, "winerror", None) == 5
+    ):
+        info = Path(path).lstat()
+        if stat.S_ISREG(info.st_mode) and info.st_file_attributes & stat.FILE_ATTRIBUTE_READONLY:
+            os.chmod(path, stat.S_IREAD | stat.S_IWRITE)
+            operation(path)
+            return
+    raise error.with_traceback(traceback)
 
 
 def _instance_config(base_config: Path, data_root: Path, port: int) -> dict[str, dict | str]:

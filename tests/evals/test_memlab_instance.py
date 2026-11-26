@@ -1,7 +1,9 @@
 """An isolated evaluation starts a fake executable, exports data and cleans up."""
 
 import hashlib
+import os
 import shutil
+import stat
 import sys
 from pathlib import Path
 
@@ -10,6 +12,7 @@ import yaml
 
 import evals.common.memlab_instance as instance_module
 from evals.common.memlab_instance import (
+    MemlabInstanceCleanupError,
     MemlabKnowledgeConfigurationError,
     MemlabKnowledgeImportError,
     memlab_instance,
@@ -175,3 +178,63 @@ def test_instance_imports_only_the_selected_atom_pairs_after_startup(
         ):
             pytest.fail("partial knowledge startup must not yield")
     assert len(imports) == 1
+
+
+def test_instance_cleanup_retries_two_permission_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executable = tmp_path / "fake_memlab.py"
+    executable.write_text(FAKE_SERVICE, encoding="utf-8")
+    parent = tmp_path / "owned"
+    original_rmtree = shutil.rmtree
+    attempts: list[Path] = []
+
+    def intermittently_locked(directory: Path, *, onerror) -> None:
+        attempts.append(directory)
+        if len(attempts) <= 2:
+            raise PermissionError("file temporarily locked")
+        original_rmtree(directory, onerror=onerror)
+
+    monkeypatch.setattr(shutil, "rmtree", intermittently_locked)
+    monkeypatch.setattr(instance_module, "_CLEANUP_RETRY_INTERVAL_S", 0.001)
+
+    with memlab_instance(
+        REPO_ROOT / "memlab_service.yaml", parent, command=(sys.executable, str(executable))
+    ) as instance:
+        root = instance.data_root.parent
+        if os.name == "nt":
+            (instance.data_root / "fixture.txt").chmod(stat.S_IREAD)
+
+    assert attempts == [root, root, root]
+    assert not list(parent.iterdir())
+
+
+def test_instance_cleanup_reports_the_last_permission_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executable = tmp_path / "fake_memlab.py"
+    executable.write_text(FAKE_SERVICE, encoding="utf-8")
+    parent = tmp_path / "owned"
+    errors: list[PermissionError] = []
+
+    def permanently_locked(directory: Path, *, onerror) -> None:
+        error = PermissionError(f"file still locked on attempt {len(errors) + 1}: {directory}")
+        errors.append(error)
+        raise error
+
+    monkeypatch.setattr(shutil, "rmtree", permanently_locked)
+    monkeypatch.setattr(instance_module, "_CLEANUP_RETRY_INTERVAL_S", 0.001)
+    monkeypatch.setattr(instance_module, "_CLEANUP_TIMEOUT_S", 0.02)
+
+    with (
+        pytest.raises(MemlabInstanceCleanupError) as raised,
+        memlab_instance(
+            REPO_ROOT / "memlab_service.yaml", parent, command=(sys.executable, str(executable))
+        ) as instance,
+    ):
+        root = instance.data_root.parent
+
+    assert root.is_dir()
+    assert str(root) in str(raised.value)
+    assert str(errors[-1]) in str(raised.value)
+    assert raised.value.__cause__ is errors[-1]
