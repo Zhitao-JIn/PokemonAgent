@@ -1,7 +1,7 @@
 # plan —— PC0a：memlab 版背景读取的选择层与成本层评测
 
 > 流程位置：intent v2 → spec v3 → **plan** → 落码
-> 状态：v4.1（2026-11-26；v4 → v4.1：CP-B2 的迁移与诱饵规则随 spec v3.1 修订，无 scope 诱饵取消；937 = CP-A、938 = CP-B 已验收；CP-B2 新号待派发令；939 = CP-C 重新立项）。v3 → v4：对应 spec v3——评测口径改为 Recall@3 / MRR@3 / 无关 Hub 率@3、取消 `gates.json`、数据集 v2 单一共享库、新增 CP-B2、939 允许清单与花费重写、基线落 `experiment/记忆展开优化实验/`。v2 → v3：补 938 细则。v1 → v2：937 测试口径修订。
+> 状态：v4.2（2026-11-26；v4.1 → v4.2：对应 spec v3.2——新增 CP-D（评分器、指标、报告支持 wiki 页与处理组库，纯 Fake）与 CP-C2（全量基线运行）；942 的 CP-C 代码与试量已验收（`9b6afb0`），追加放行 `evals/memory_select/__init__.py`（仅 re-export，主 session 追认）；CP-C 清单补一条：新增名字需要从包出口导出时，`__init__.py` 事先放行，仅限 re-export。v4 → v4.1：CP-B2 的迁移与诱饵规则随 spec v3.1 修订，无 scope 诱饵取消；937 = CP-A、938 = CP-B 已验收；CP-B2 新号待派发令；939 = CP-C 重新立项）。v3 → v4：对应 spec v3——评测口径改为 Recall@3 / MRR@3 / 无关 Hub 率@3、取消 `gates.json`、数据集 v2 单一共享库、新增 CP-B2、939 允许清单与花费重写、基线落 `experiment/记忆展开优化实验/`。v2 → v3：补 938 细则。v1 → v2：937 测试口径修订。
 > 依据：`docs/pc0/intent.md` v2、`docs/pc0/spec.md` v3.1（下文以 E 条款号引用）。
 
 ---
@@ -120,11 +120,12 @@
 
 验收时设计侧：逐题抽查 ≥8 道迁移题与全部新增题；复核 `audit.jsonl`；临时改坏 `metrics.py` 一处（k、阈值取整、保序各一）测试须抓到。
 
-### CP-C（939，重新立项）运行器、成本层、故障注入、第一层基线（真实模型 claude-haiku-5-5）
+### CP-C（942；原 939 作废）运行器、成本层、故障注入、5 题试量——代码与试量已验收（`9b6afb0`）；第一层全量基线拆为 CP-C2
 
-派发令：待 CP-B2 验收记账后由主 session 发；原 939 立项作废重提。依据 spec v3 E7、E8。
+派发令：942。依据 spec v3 E7、E8。
 
 允许清单（超出即停）：
+- 修改（事先放行，仅限 re-export）：`evals/memory_select/__init__.py`（新增名字需要从包出口导出时使用；942 实际由主 session 追认）
 - 新增：`evals/memory_select/run.py`、`evals/memory_select/cost.py`、`evals/memory_select/faults.py`、`evals/memory_select/report.py`、`evals/memory_select/__main__.py`
 - 新增：`tests/evals/test_pc0_run_fake.py`、`tests/evals/test_pc0_faults.py`、`tests/evals/test_pc0_report.py`
 - 新增：`experiment/记忆展开优化实验/` 目录前缀下的基线记录（`baseline/` 子目录：原始 `RunRecord` jsonl、指标 json、`README.md`（数据集版本与哈希、配置与 prompt 版本、命令、日期））
@@ -138,6 +139,31 @@
 5. 试量：5 题，上限与全量上限须用户在派工前重新确认；试量后停下等用户确认才跑全量；执行方在汇报中给试量的实测 token 与花费。
 6. 第一层基线：全量运行完成后把原始记录与指标写入 `experiment/记忆展开优化实验/baseline/`；`docs/pc0/` 的分布报告由设计侧据汇报写入。
 7. **花费估算**（供派发令与用户确认）：次数 = 题数 × 3（约 90–120 次 `select`）；每次输入含整个共享库的笔记目录（约 100 条）与 situation，输入 token 显著高于早先的独立小库；单价以 `claude-haiku-5-5` 当期价格与 930 的实测口径为准；**数字以试量实测外推，不在此处写死**。试量上限仍建议 ¥5，全量上限试量后由用户定。
+
+### CP-D 评分器与报告支持 wiki 页和处理组库（纯 Fake，零模型调用）
+
+号：待派发令（主 session 预计 948）。基线：942 验收提交 `9b6afb0` 之后的分支 HEAD。依据 spec v3.2 E2（增量）、E4.3、E8。
+
+允许清单（超出即停）：
+- 修改：`evals/memory_select/schemas.py`（`Observation`、`RunRecord` 增 `selected_sources`；`RubricResult` 增 wiki 诊断计数字段）、`evals/memory_select/status.py`、`evals/memory_select/scorer.py`、`evals/memory_select/metrics.py`、`evals/memory_select/metrics_schemas.py`、`evals/memory_select/report.py`、`evals/memory_select/run.py`、`evals/memory_select/__init__.py`（仅 re-export）
+- 新增：`evals/memory_select/sources.py`（`parse_sources`）、`evals/memory_select/treatment.py`（库哈希：`base_library_hash`、`wiki_hash`、`tree_hash`；`verify_treatment`）
+- 修改测试（只加断言与新用例，不放宽既有断言）：`tests/evals/test_pc0_scorer.py`、`tests/evals/test_pc0_status.py`、`tests/evals/test_pc0_metrics.py`、`tests/evals/test_pc0_report.py`、`tests/evals/test_pc0_run_fake.py`
+- 新增测试：`tests/evals/test_pc0_sources.py`、`tests/evals/test_pc0_treatment.py`
+- 不改：v1、v2 数据集目录、`pokemon_agent/`、`scripts/`、memlab、`tests/_harness_fixtures/`（需要改 Fake 时追加放行，不自行改）、`calibration.py`、`cost.py`、`faults.py`、`verify_dataset.py`、`__main__.py`。
+
+内容：
+1. `schemas.py`：`selected_sources` 默认空字典，旧记录读入不报错；`RubricResult` 增 `wiki_selected`、`wiki_scope_leak`、`wiki_forbidden_source`、`wiki_source_breadth`（默认 0）。
+2. `sources.py`：按 E4.3 第 2 条的解析规则；纯函数。
+3. `status.py`：`build_observation` 对 `selected_keys` 里 `wiki/` 开头且 `scope` 为空的笔记，用 `parse_sources(note.text)` 填 `selected_sources`（无 Sources 节则不写该键，视为空覆盖）。
+4. `metrics.py`：覆盖集换算、Recall/MRR/Hub 按 E4.3 规则；严格口径指标单列；无 wiki 时与 v3.1 逐位相同。
+5. `scorer.py`：wiki 诊断计数；五项必须项语义不变。
+6. `report.py`、`run.py`、`treatment.py`：报告头换为 `base_library_hash` / `wiki_hash` / `tree_hash` / `memlab_config`；可比条件按 E8；`verify_treatment`；运行器把 `selected_sources` 写入 `RunRecord`。
+7. 〔待核实，执行方读代码，不改生产〕：`pokemon_agent/mcpclient/memlab_tool` 把 memlab 返回的 wiki 页转成 `RetrievedNote` 时（`memory` 为空）是否报错；`retrieve_background` 的客户端过滤对 `scope` 为空的 wiki 页是否一律放行。核实结果写进汇报偏差；发现生产缺陷按 E0 停下另报，不在本检查点修。
+8. 完成判据：旧用例（无 wiki）全部不变且通过；新用例见 E11 第 4 条；全量与 ruff 数字给出；`pokemon_agent/`、`scripts/`、memlab、`tests/_harness_fixtures/` 零改动。
+
+### CP-C2 第一层全量基线运行（真实模型 claude-haiku-5-5）
+
+号：待取。依赖 CP-D 验收。花费上限由用户在派工前确认（942 试量 90 次外推约 ¥3.87）。内容：按 CP-C 的运行器对数据集 v2 跑全量 × 3 次；结果写入 `experiment/记忆展开优化实验/baseline/`（原始 `RunRecord` jsonl、指标 json、`README.md`：数据集版本与哈希、报告头全部字段、命令、日期）；基线配置 `index_depth=2`、`inject_index=false`、无 wiki。允许清单：仅 `experiment/记忆展开优化实验/baseline/` 目录前缀下的新增文件。
 
 ## 三之二、优化实验的归属
 

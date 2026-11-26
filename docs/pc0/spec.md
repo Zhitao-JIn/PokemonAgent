@@ -1,7 +1,7 @@
 # spec —— PC0a：memlab 版背景读取的选择层与成本层评测
 
 > 流程位置：intent v2 → **spec（v3）** → plan → 落码
-> 状态：v3.1（2026-11-26）。v3 → v3.1：941 前置检查实测无 scope 笔记装不进 Fake（`units_note` 拒绝空 scope，生产 memlab 同），E5 的迁移与诱饵规则改为"episode/task 层的题共用 run 与 episode、诱饵用有 scope 的共享路径"。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
+> 状态：v3.2（2026-11-26）。v3.1 → v3.2：memlab 的表示层（wiki 页可经 `retrieve` 返回）与注入层（`inject_index`）实现完成，评测要能比较"基线 / index_depth=4 / 注入 / wiki"几轮：E2 的 `Observation` 与 `RunRecord` 增 `selected_sources`；新增 E4.3（wiki 页的覆盖集、Recall/MRR/Hub 的 wiki 规则、泄漏等诊断）；E8 的 `library_hash` 拆为 `base_library_hash` / `wiki_hash` / `tree_hash`，可比条件改为 `dataset_version`、`base_library_hash`、`scorer_version`，新增处理组库校验 `verify_treatment`；E10 增 CP-D（评分器与报告扩展，纯 Fake）与 CP-C2（全量基线运行）。v3 → v3.1：941 前置检查实测无 scope 笔记装不进 Fake（`units_note` 拒绝空 scope，生产 memlab 同），E5 的迁移与诱饵规则改为"episode/task 层的题共用 run 与 episode、诱饵用有 scope 的共享路径"。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
 > 依据：`docs/pc0/intent.md` v2；分支 `feat/memlab-adapter` 上 937（`0d8ea4d`）、938（`e26e152`）的已验收代码（"〔核实〕"指已读代码，"〔待核实〕"由执行方在对应检查点核实）。
 > 约定：路径均为分支仓库相对路径。
 
@@ -39,6 +39,8 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
                usage、latency_s、dataset_version、scorer_version、memlab_version、prompt_version
 ```
 
+**v3.2 增量**：`Observation` 与 `RunRecord` 各增 `selected_sources: dict[str, list[str]]`（默认空）——键是 `selected_keys` 里的 wiki 页键，值是该页 `## Sources` 节解析出的来源笔记键（解析规则见 E4.3）；非 wiki 条目不出现。该字段由 `build_observation` 从 `RetrievedNote.text` 填写。
+
 - **笔记键**：`key = note.scope`（有则用），否则 `note.id`。
 - `empty_expected=True` 时 `must_select` 必为空。
 - **顺序语义**：`selected_keys` 的顺序即模型返回经客户端过滤后的顺序，MRR 依赖它。〔已核实，941 前置检查〕`build_observation` 的 `selected_keys` 顺序 = 传入 notes 顺序，而 `retrieve_background` 的 trace `selected_ids` 与其返回笔记同序，故端到端下三者一致；评测必须用 `retrieve_background` 的返回值喂 `build_observation`。
@@ -70,6 +72,20 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 - Hub 的"无关"依赖 Reference 把相关笔记登记全；数据集 v2 为此做交叉核对（E5）。
 
 **不判通过/失败**：取消通过上下限与 `gates.json`；用同一数据集版本、同一评分器版本下的指标变化判断进步（E8 规定可比条件）。
+
+### E4.3 表示层 wiki 页的计分规则（v3.2；仅评测侧，不改生产与 memlab）
+
+背景：memlab 表示层产出 `wiki/<object>.md`；检索可以选中并返回它，`RetrievedNote.scope` 为空、`id` 为 `wiki/...`，笔记键 = `id`。Reference 登记的是单元笔记键，所以 wiki 页要先换算成它所依据的单元笔记才能计分。
+
+1. **识别**：`selected_keys` 中以 `wiki/` 开头的键是 wiki 页（`scope` 为空的笔记里只有 wiki 页会这样；其他无 scope 笔记按原规则）。
+2. **来源解析** `parse_sources(text) -> list[str] | None`：忽略围栏代码块内的行；找到恰为 `## Sources` 的一行，取其后直到下一个以 `# ` 或 `## ` 开头的标题之前的非空行；每行去掉 `- ` 前缀、反引号和 `/memories/` 前缀；没有该节返回 `None`。这是 memlab `dream/gate.py` 解析规则的评测侧拷贝，不 import memlab；漂移靠测试用同一批固定样例核对。
+3. **覆盖集** `cover(item, task)`：单元笔记 → `{key}`；wiki 页 → 其 Sources 中落在该题 `scope_bounds` 内（在 `allowed` 内且不在 `excluded` 内）的键；解析为 `None` 或空 → 空集。范围外的来源不计入覆盖。
+4. **Recall@3 / MRR@3 改用覆盖集**：`must_select` 里的键 m 被命中 ⇔ top3 中存在条目 e 使 `m ∈ cover(e)`；MRR 的名次是第一个 `cover(e) ∩ must_select ≠ ∅` 的条目在 top3 中的位次。wiki 页与单元笔记一样各占一个名额（`top3`、`max_notes` 都按条目数）。没有 wiki 条目时，结果与 v3.1 逐位相同。
+5. **严格口径（诊断，不用于比较）**：`strict_recall_at_3`、`strict_mrr_at_3` 只数单元笔记的直接命中（即 v3.1 的口径）。用来看"进步是来自直接命中还是来自 wiki 覆盖"。
+6. **无关 Hub**：wiki 页是一条笔记，键 = 页路径。页对题 t 无关 ⇔ `cover(页) ∩ (must_select(t) ∪ acceptable(t)) = ∅`；其余定义（≥ `ceil(N/3)` 道题、每次运行重算）不变。
+7. **诊断计数**（单列，不进主指标）：`wiki_selected`（返回的 wiki 页条数）；`wiki_scope_leak`（页的 Sources 里存在越出 `allowed` 或落入 `excluded` 的来源，即信息泄漏风险；原因是客户端过滤只看 `scope`，wiki 页 `scope` 为空会被放行）；`wiki_forbidden_source`（页的 Sources 含该题 `must_not_select` 的键）；`wiki_source_breadth`（页的 Sources 条数，用来发现"什么都引用"的万能页）。
+8. **`scope_respected` 保持原义**（只检查有 scope 的键）；wiki 的范围问题只走 `wiki_scope_leak`。若 `wiki_scope_leak > 0`，这是生产读取路径的缺陷候选，按 E0 停下另报，评测里不修。
+9. **已知局限**：Sources 只说明页"依据了"哪些笔记，不证明页的正文真的包含了该笔记的结论；覆盖口径因此可能偏高。`wiki_source_breadth` 与 Hub 率、严格口径三者并看，不单看 Recall。
 
 ### E4.2 诊断与故障（单列，不影响主指标，也不再作为检索质量的通过判据）
 
@@ -113,8 +129,14 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 
 ## E8 版本与落账
 
-- 报告头固定写入：`dataset_version`、`library_hash`（共享库内容哈希）、`scorer_version`（`scorer.py` 与 `metrics.py` 内容哈希）、`memlab_version`/contract version、`prompt_version`、模型名、日期。
-- **可比条件**：两份报告的 `dataset_version`、`library_hash`、`scorer_version` 任一不同，报告生成器拒绝并排对比，只允许各自单看。
+- 报告头固定写入：`dataset_version`、`base_library_hash`、`wiki_hash`、`tree_hash`、`memlab_config`、`scorer_version`（`scorer.py`、`metrics.py`、`sources.py` 内容哈希）、`memlab_version`/contract version、`prompt_version`、模型名、日期。
+  - `base_library_hash`：共享库中除 `wiki/` 与 `index.md` 外全部笔记的内容哈希（等于数据集 v2 共享库的内容）。
+  - `wiki_hash`：`wiki/` 下全部页的内容哈希；没有 wiki 时固定为字符串 `none`。
+  - `tree_hash`：所用 commit 全部文件（含 `index.md`）的内容哈希，只记录。
+  - `memlab_config`：实验变量的记录（`agent.inject_index`、`domain.index_depth`、dream 作业清单），只记录。
+- **可比条件**（v3.2 取代 v3.1 的 `library_hash`）：两份报告的 `dataset_version`、`base_library_hash`、`scorer_version` 任一不同，报告生成器拒绝并排对比，只允许各自单看；`wiki_hash`、`tree_hash`、`memlab_config` 允许不同，并排时逐项标出差异。v3.1 之前的报告（头里只有 `library_hash`，942 试量）不与新报告并排，也不再用作比较基线；真正的基线在 v3.2 评分器落码后重跑。
+- **处理组库校验** `verify_treatment(base_tree, treatment_tree)`：处理组库相对基线库只允许 ① 在 `wiki/` 下新增文件，② `index.md` 被重新生成；任何基线笔记被修改或删除、`wiki/` 之外出现新增文件，一律拒绝。处理组库由 dream `represent` 在共享库上一次性产出并冻结，冻结后字节不变；生成它的 dream 花费（token、USD/¥）作为处理成本单列入报告，不计入每次 `select` 的成本。
+- 实验轮次的顺序与叠加（用户 2026-11-26 决议）：基线（`index_depth=2`、无注入、无 wiki）→ R1 `index_depth=4` → R2 在 R1 之上叠加 `inject_index=true` → R3 在其上加 wiki；共享方式之后再定。
 - 运行产物放 worktree 根下 `.pytest_tmp_pc0c/` 与 `.tmp/pc0/`，不入库；基线与优化记录入库于 `experiment/记忆展开优化实验/`。`docs/pc0/` 下的分布报告由设计侧据汇报写入。
 
 ## E9 决议与未决
@@ -124,8 +146,10 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 2. 2026-11-26：主指标固定为 Recall@3、MRR@3、无关 Hub 率@3；k 由 5 改为 3；Hub 只计对当前题无关的高频笔记；高频 = 组内 ≥1/3 的题返回过它；取消通过上下限与 `gates.json`，用实验前后指标变化判断进步；第一层基线后立即进入优化，记录写 `experiment/记忆展开优化实验/`。
 3. 2026-11-26：共享库用一个库装全部题（候选集不随层级变化）；S5 并入 S4（不再有空库）；数据集 v2 另开检查点 CP-B2，先于 CP-C。
 
+4. 2026-11-26：memlab 是半成品，全量基线运行暂不做，等注入层与表示层实现后再做实验（该条件已满足：memlab R8–R10 完成，提交 `6079186`、`5d11959`）；宿主只经 MCP/REST 与 memlab 交互，注入与表示由 memlab 内部的检索 agent 完成；`index.md` 永不返回，wiki 页可返回。
+
 未决：
-- 全量花费上限：试量后由用户定。
+- 全量花费上限：用户另定（试量实测：90 次约 ¥3.87，见 942）。
 - PC0b 接口：效用层读取同一数据集与库，使"带/不带背景"可比；PC0b 单独成文。
 
 ## E10 检查点（号由主 session 派发令给出）
@@ -135,7 +159,9 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 | CP-A（937，已验收） | schemas、scorer、status、calibration | 否 | — |
 | CP-B（938，已验收） | 数据集 v1（30 题独立库）与 `verify_dataset` | 否 | CP-A |
 | CP-B2（新号） | 数据集 v2（共享库、诱饵、交叉核对 `audit.jsonl`）、`metrics.py` 与其类型、`verify_dataset` 扩展、指标校准测试 | 否 | CP-B |
-| CP-C（939，重新立项） | 运行器、成本层、故障注入、5 题试量 → 用户确认 → 第一层基线运行、基线落 `experiment/记忆展开优化实验/` | 是（Haiku） | CP-B2 |
+| CP-C（942，代码与试量已验收） | 运行器、成本层、故障注入、5 题试量 | 试量用 Haiku | CP-B2 |
+| CP-D（新号，948 预计） | 评分器、指标与报告支持 wiki 页（E4.3）、`sources.py`、报告头与可比条件扩展、`verify_treatment` 与哈希（E8）；纯 Fake | 否 | CP-C |
+| CP-C2（新号） | 第一层全量基线运行，基线落 `experiment/记忆展开优化实验/baseline/` | 是（Haiku，用户定上限） | CP-D |
 
 - 严格串行；建议执行方：CP-B2 由 gpt 起草、设计侧逐题抽查并复核交叉核对，CP-C 派 gpt。
 - 机械后果：`tests/` 新文件名全仓唯一；新增包须有统一出口；CRLF/LF 不得整文件翻转；`ruff check . && ruff format` 通过。
@@ -145,4 +171,5 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 1. 改动文件集合 = 汇报 = plan 清单；`git status --porcelain` 与 diff 对照。
 2. JUnit 只读 `<testsuite>` 属性；失败名单对比基线。
 3. CP-B2：v1 目录字节不变；`MANIFEST`、覆盖格、`hub_baits` 满足；`audit.jsonl` 无遗留 relevant/unsure；指标校准全部成立；对 `metrics.py` 临时改坏一处（如 k、阈值、保序）测试能抓到；逐题抽查迁移后的题至少 8 题与全部新增题。
-4. CP-C：每个数字能追溯到 `RunRecord` 与账本；花费未超上限；试量与全量之间有用户确认记录；基线记录与报告头版本字段齐全。
+4. CP-D：旧用例（无 wiki）结果与 v3.1 逐位相同；手造 wiki 页 Observation 覆盖：来源在范围内、来源越界（`wiki_scope_leak`）、来源含禁选键、无 Sources 节、万能页；`parse_sources` 的固定样例（围栏内的 `## Sources` 不算、列表前缀、`/memories/` 前缀）；`verify_treatment` 的接受与三类拒绝；临时改坏 `metrics.py` 的覆盖集一处，测试须抓到。
+5. CP-C：每个数字能追溯到 `RunRecord` 与账本；花费未超上限；试量与全量之间有用户确认记录；基线记录与报告头版本字段齐全。
