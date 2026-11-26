@@ -9,6 +9,7 @@ from shutil import copytree
 import pytest
 from _harness_fixtures.harness import build_fake
 
+import evals.memory_select.verify_dataset as verifier
 from evals.memory_select import (
     NoteIdentity,
     Observation,
@@ -22,6 +23,7 @@ from evals.memory_select import (
     solve_reference,
 )
 from evals.memory_select.verify_dataset import (
+    DatasetAuditWarning,
     DatasetCase,
     DatasetVerificationError,
     VerifiedDataset,
@@ -37,6 +39,7 @@ from pokemon_agent.schemas.harness.communication import TraceMeta
 from tests._harness_fixtures.memlab import FakeMemlabMcpTool
 
 DATASET = Path(__file__).resolve().parents[2] / "evals/dataset/memory_select/v20261125_2346"
+SHARED_DATASET = DATASET.with_name("v20261126_1203")
 Solver = Callable[[SelectTask, SelectReference, Sequence[str]], list[str]]
 
 
@@ -226,3 +229,76 @@ def test_frozen_hashes_detect_changes_even_after_rehashing(
         ("hash", "MANIFEST.json"),
         ("hash", "REPORT.md"),
     ]
+
+
+@pytest.fixture
+def shared_copy(tmp_path: Path) -> Path:
+    return copytree(SHARED_DATASET, tmp_path / SHARED_DATASET.name)
+
+
+def test_shared_dataset_can_be_verified_in_either_audit_mode(shared_copy: Path) -> None:
+    audit = shared_copy / "audit.jsonl"
+    rows = [json.loads(line) for line in audit.read_bytes().splitlines()]
+    for row in rows:
+        row["verdict"] = "irrelevant"
+    audit.write_bytes("".join(json.dumps(row) + "\n" for row in rows).encode("utf-8"))
+    rewrite_manifest_hash(shared_copy, audit.name)
+
+    dataset = verify_dataset(shared_copy, strict_audit=True)
+
+    assert {case.library.id for case in dataset.cases} == {"shared-main"}
+    assert all(case.notes is dataset.cases[0].notes for case in dataset.cases)
+    assert len(dataset.cases) == 30
+    assert len(dataset.cases[0].notes) >= 95
+    assert dataset.manifest.review == "reviewed"
+    assert {case.task.review for case in dataset.cases} == {"reviewed"}
+
+    rows[0]["verdict"] = "relevant"
+    rows[1]["verdict"] = "unsure"
+    audit.write_bytes("".join(json.dumps(row) + "\n" for row in rows).encode("utf-8"))
+    rewrite_manifest_hash(shared_copy, audit.name)
+
+    with pytest.warns(DatasetAuditWarning, match="2 audit pairs await review"):
+        assert verify_dataset(shared_copy).cases == dataset.cases
+    with pytest.raises(DatasetVerificationError) as error:
+        verify_dataset(shared_copy, strict_audit=True)
+
+    assert [item.code for item in error.value.violations] == ["audit_pending", "audit_pending"]
+
+
+def test_shared_audit_requires_exactly_one_row_per_unregistered_pair(shared_copy: Path) -> None:
+    audit = shared_copy / "audit.jsonl"
+    rows = audit.read_bytes().splitlines()
+    audit.write_bytes(b"\n".join([rows[0], *rows[:-1]]) + b"\n")
+    rewrite_manifest_hash(shared_copy, audit.name)
+
+    with pytest.raises(DatasetVerificationError) as error:
+        verify_dataset(shared_copy)
+
+    assert [item.detail for item in error.value.violations if item.code == "audit"] == [
+        "duplicate task/note pairs",
+        f"missing pair: {json.loads(rows[-1])['note_key']}",
+    ]
+
+
+def test_shared_verification_checks_the_original_manifest_and_payload(
+    shared_copy: Path, dataset_copy: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(verifier, "V1_ROOT", dataset_copy)
+    with (dataset_copy / "REPORT.md").open("a", encoding="utf-8") as report:
+        report.write("\nThe v1 manifest cannot authorize a payload change.\n")
+    rewrite_manifest_hash(dataset_copy, "REPORT.md")
+
+    with pytest.raises(DatasetVerificationError) as error:
+        verify_dataset(shared_copy)
+
+    assert [(item.code, item.location) for item in error.value.violations] == [
+        ("hash", "MANIFEST.json")
+    ]
+
+
+def test_strict_audit_accepts_the_reviewed_v2_dataset() -> None:
+    dataset = verify_dataset(SHARED_DATASET, strict_audit=True)
+
+    assert dataset.manifest.review == "reviewed"
+    assert len(dataset.cases) == 30

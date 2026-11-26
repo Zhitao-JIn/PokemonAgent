@@ -7,6 +7,7 @@ from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
 from typing import Literal, NamedTuple, TypeVar
+from warnings import warn
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -16,6 +17,15 @@ from evals.memory_select import Library, SelectionLevel, SelectReference, Select
 from pokemon_agent.mcpclient.memlab_notes import compose_note, parse_unit_note
 from pokemon_agent.mcpclient.memlab_tool import MemoryEvent, UnitNote
 
+V1_VERSION = "v20261125_2346"
+V1_ROOT = Path(__file__).resolve().parents[1] / "dataset" / "memory_select" / V1_VERSION
+V1_MANIFEST_HASH = "d7c509b521fb237cc75c4f5d475cbbadd5f1c62664157301f29c20ba46406bf0"
+SHARED_LIBRARY = "shared-main"
+SHARED_RUN = "shared-run"
+SHARED_EPISODE = "shared-ep"
+BAIT_SCOPE = re.compile(
+    r"campaign/main/run/shared-run/episode/shared-ep/task/bait-(?:0[1-9]|[1-9][0-9])"
+)
 LEVELS: tuple[SelectionLevel, ...] = ("run", "episode", "task")
 GOLDEN_CELLS = ("S1", "S4", "S5", "B1")
 CELL_LIMITS = {
@@ -48,6 +58,10 @@ class DatasetVerificationError(DatasetError):
         )
 
 
+class DatasetAuditWarning(UserWarning):
+    """A complete shared dataset has audit pairs awaiting a design decision."""
+
+
 class _Record(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -71,6 +85,16 @@ class _ReferenceRow(_Record):
 
 class _Coverage(_Record):
     cells: dict[str, dict[SelectionLevel, list[str]]]
+
+
+class _SharedCoverage(_Coverage):
+    hub_baits: list[str]
+
+
+class _AuditRow(_Record):
+    task_id: str
+    note_key: str
+    verdict: Literal["irrelevant", "relevant", "unsure"]
 
 
 class DatasetCase(NamedTuple):
@@ -143,13 +167,14 @@ def verify_unchanged(root: Path, hashes: Mapping[str, str]) -> None:
 
 
 def _manifest_issues(
-    root: Path, manifest: DatasetManifest, tasks: Mapping[str, SelectTask]
+    root: Path, manifest: DatasetManifest, tasks: Mapping[str, SelectTask], *, shared: bool
 ) -> Iterable[Violation]:
     name = "MANIFEST.json"
     if manifest.version != root.name:
         yield Violation("version", name, "version differs from directory")
-    if manifest.task_count != len(tasks) or not 26 <= manifest.task_count <= 34:
-        yield Violation("membership", name, "task count differs or is outside 26–34")
+    low, high = (30, 40) if shared else (26, 34)
+    if manifest.task_count != len(tasks) or not low <= manifest.task_count <= high:
+        yield Violation("membership", name, f"task count differs or is outside {low}–{high}")
     if manifest.splits.keys() != {"capability", "golden", "regression", "calibration"}:
         yield Violation("membership", name, "expected all four splits")
     for split, members in manifest.splits.items():
@@ -165,11 +190,15 @@ def _manifest_issues(
 
 
 def _coverage_issues(
-    coverage: _Coverage, tasks: Mapping[str, SelectTask], golden: set[str]
+    coverage: _Coverage, tasks: Mapping[str, SelectTask], golden: set[str], *, shared: bool
 ) -> Iterable[Violation]:
-    if coverage.cells.keys() != CELL_LIMITS.keys():
+    limits = dict(CELL_LIMITS)
+    if shared:
+        limits.pop("S5")
+        limits["S4"] = (2, 3)
+    if coverage.cells.keys() != limits.keys():
         yield Violation("coverage", "coverage.json", "unexpected or missing cells")
-    for cell, (minimum, maximum) in CELL_LIMITS.items():
+    for cell, (minimum, maximum) in limits.items():
         for level in LEVELS:
             label = f"{cell}/{level}"
             ids = coverage.cells.get(cell, {}).get(level, [])
@@ -186,16 +215,22 @@ def _coverage_issues(
 
 
 def _load_library(
-    root: Path, task: SelectTask, manifest: DatasetManifest | None, issues: list[Violation]
+    root: Path,
+    library_id: str,
+    manifest: DatasetManifest | None,
+    issues: list[Violation],
+    *,
+    shared: bool,
+    empty: bool = False,
 ) -> tuple[Library, tuple[UnitNote, ...]] | None:
-    location = f"libraries/{task.library}"
-    if not re.fullmatch(r"[a-zA-Z0-9_-]+", task.library):
+    location = f"libraries/{library_id}"
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", library_id):
         issues.append(Violation("library", location, "invalid library ID"))
         return None
     libraries = _read(root, f"{location}/library.json", Library, issues)
     _read(root, f"{location}/events.jsonl", MemoryEvent, issues, lines=True)
     notes = _read(root, f"{location}/notes.jsonl", UnitNote, issues, lines=True)
-    expected_count = len(notes) == 0 if task.scenario == "S5" else 3 <= len(notes) <= 12
+    expected_count = bool(notes) if shared else (not notes if empty else 3 <= len(notes) <= 12)
     if not expected_count or len({note.scope for note in notes}) != len(notes):
         issues.append(Violation("library", location, "invalid count or duplicate scopes"))
     for note in notes:
@@ -207,7 +242,7 @@ def _load_library(
         return None
     [library] = libraries
     if (
-        library.id != task.library
+        library.id != library_id
         or library.events != Path("events.jsonl")
         or library.notes != Path("notes.jsonl")
     ):
@@ -240,44 +275,187 @@ def _reference_issues(case: DatasetCase) -> Iterable[Violation]:
         yield Violation("reference", label, "missing rationale or required notes exceed cap")
 
 
-def verify_dataset(root: Path) -> VerifiedDataset:
-    """Load and validate a directory, or raise DatasetVerificationError with every finding."""
+def _v1_snapshot_issues() -> Iterable[Violation]:
+    """Use the 938 manifest digest as the trust anchor for every original file."""
     issues: list[Violation] = []
+    manifests = _read(V1_ROOT, "MANIFEST.json", DatasetManifest, issues)
+    yield from issues
+    if manifests:
+        try:
+            verify_unchanged(V1_ROOT, {**manifests[0].sha256, "MANIFEST.json": V1_MANIFEST_HASH})
+        except DatasetVerificationError as error:
+            yield from error.violations
+
+
+def _shared_scope_issues(task: SelectTask) -> Iterable[Violation]:
+    """Enforce the shared parents and a distinct current path for every question."""
+    current = f"{task.task_id}--current"
+    expected = {
+        "run": (current, None, None),
+        "episode": (SHARED_RUN, current, None),
+        "task": (SHARED_RUN, SHARED_EPISODE, current),
+    }
+    actual = (task.run_id, task.episode_id, task.scope_task_id)
+    if task.campaign_id != "main" or actual != expected[task.level]:
+        yield Violation("shared_scope", task.task_id, "expected the level-specific current path")
+    if task.scenario == "S5" or "S5" in task.tags:
+        yield Violation("coverage", task.task_id, "S5 is folded into S4")
+
+
+def _bait_issues(
+    baits: list[str], note_keys: set[str], cases: Iterable[DatasetCase]
+) -> Iterable[Violation]:
+    """Validate bait syntax, membership, scope, and separation from relevant answers."""
+    keys = set(baits)
+    if len(keys) < 8 or len(keys) != len(baits):
+        yield Violation("hub_bait", "coverage.json", "expected at least eight distinct baits")
+    for key in sorted(keys | {key for key in note_keys if BAIT_SCOPE.fullmatch(key)}):
+        if not BAIT_SCOPE.fullmatch(key) or key not in note_keys or key not in keys:
+            yield Violation("hub_bait", "coverage.json", f"invalid or unregistered bait: {key}")
+    for task, reference, _, _ in cases:
+        if keys.intersection(reference.must_select) or keys.intersection(reference.acceptable):
+            yield Violation("hub_bait", task.task_id, "bait registered as relevant")
+        if any(task.scope_bounds.rejects(key) for key in keys):
+            yield Violation("hub_bait", task.task_id, "bait outside the allowed scope")
+
+
+def _audit_issues(
+    root: Path, cases: Iterable[DatasetCase], note_keys: set[str], issues: list[Violation]
+) -> list[Violation]:
+    """Require one audit row per visible unregistered pair and collect pending judgments."""
+    rows = _read(root, "audit.jsonl", _AuditRow, issues, lines=True)
+    expected: set[tuple[str, str]] = set()
+    for task, reference, _, _ in cases:
+        bounds = task.scope_bounds
+        unregistered = note_keys.difference(
+            reference.must_select, reference.acceptable, reference.must_not_select
+        )
+        expected.update((task.task_id, key) for key in unregistered if not bounds.rejects(key))
+
+    actual = {(row.task_id, row.note_key) for row in rows}
+    if len(actual) != len(rows):
+        issues.append(Violation("audit", "audit.jsonl", "duplicate task/note pairs"))
+    for task_id, key in sorted(expected - actual):
+        issues.append(Violation("audit", task_id, f"missing pair: {key}"))
+    for task_id, key in sorted(actual - expected):
+        issues.append(Violation("audit", task_id, f"unexpected pair: {key}"))
+    return [
+        Violation("audit_pending", row.task_id, f"{row.verdict}: {row.note_key}")
+        for row in rows
+        if row.verdict != "irrelevant"
+    ]
+
+
+def _shared_checks(
+    root: Path,
+    coverage: _SharedCoverage | None,
+    cases: list[DatasetCase],
+    notes: tuple[UnitNote, ...],
+    issues: list[Violation],
+) -> list[Violation]:
+    """Gather structural issues and return unresolved review decisions separately."""
+    note_keys = {note.scope for note in notes}
+    for key in sorted(note_keys):
+        if not key.startswith("campaign/main/"):
+            issues.append(Violation("shared_scope", SHARED_LIBRARY, key))
+    for level in LEVELS:
+        if sum(case.task.level == level and case.reference.empty_expected for case in cases) < 2:
+            issues.append(Violation("coverage", level, "need two empty answers"))
+    if coverage is not None:
+        issues.extend(_bait_issues(coverage.hub_baits, note_keys, cases))
+    issues.extend(_v1_snapshot_issues())
+    return _audit_issues(root, cases, note_keys, issues)
+
+
+def _load_cases(
+    root: Path,
+    tasks: list[SelectTask],
+    references: Mapping[str, SelectReference],
+    manifest: DatasetManifest | None,
+    issues: list[Violation],
+    *,
+    shared: bool,
+) -> tuple[list[DatasetCase], tuple[UnitNote, ...]]:
+    """Read a shared library once, or load each v1 question's own seed."""
+    seed = None
+    if shared:
+        libraries = {path.name for path in (root / "libraries").glob("*") if path.is_dir()}
+        if libraries != {SHARED_LIBRARY} or {task.library for task in tasks} != {SHARED_LIBRARY}:
+            issues.append(Violation("library", "libraries", "expected only shared-main"))
+        seed = _load_library(root, SHARED_LIBRARY, manifest, issues, shared=True)
+    cases: list[DatasetCase] = []
+    for task in tasks:
+        if shared:
+            issues.extend(_shared_scope_issues(task))
+        library = (
+            seed
+            if shared
+            else _load_library(
+                root, task.library, manifest, issues, shared=False, empty=task.scenario == "S5"
+            )
+        )
+        reference = references.get(task.task_id)
+        if library is not None and reference is not None:
+            case = DatasetCase(task, reference, *library)
+            issues.extend(_reference_issues(case))
+            cases.append(case)
+    return cases, seed[1] if seed else ()
+
+
+def _version_issues(root: Path) -> Iterable[Violation]:
+    """Require a version directory name containing a valid release timestamp."""
     try:
         if not re.fullmatch(r"v\d{8}_\d{4}", root.name):
             raise ValueError("expected vYYYYMMDD_HHMM")
         datetime.strptime(root.name, "v%Y%m%d_%H%M")
     except ValueError as error:
-        issues.append(Violation("version", root.name, str(error)))
+        yield Violation("version", root.name, str(error))
+
+
+def verify_dataset(root: Path, *, strict_audit: bool = False) -> VerifiedDataset:
+    """Load frozen cases, raising on invalid files or pending decisions in strict mode.
+
+    In draft mode, valid relevant or unsure judgments emit DatasetAuditWarning.
+    Structural problems, including missing or duplicate audit rows, always fail.
+    """
+    issues = list(_version_issues(root))
+    shared = root.name != V1_VERSION
     manifests = _read(root, "MANIFEST.json", DatasetManifest, issues)
     manifest = next(iter(manifests), None)
-    coverage = _read(root, "coverage.json", _Coverage, issues)
+    coverage = _read(root, "coverage.json", _SharedCoverage if shared else _Coverage, issues)
     tasks = _read(root, "tasks.jsonl", SelectTask, issues, lines=True)
     references = _read(root, "references.jsonl", _ReferenceRow, issues, lines=True)
     by_id = {task.task_id: task for task in tasks}
     by_reference = {row.task_id: row.reference for row in references}
-    if len(by_id) != len(tasks) or len({task.library for task in tasks}) != len(tasks):
+    if len(by_id) != len(tasks) or (not shared and len({t.library for t in tasks}) != len(tasks)):
         issues.append(Violation("membership", "tasks.jsonl", "duplicate tasks or libraries"))
     if len(by_reference) != len(references) or by_reference.keys() != by_id.keys():
         issues.append(Violation("reference", "references.jsonl", "expected one row per task"))
     if manifest:
         issues.extend(_hash_issues(root, manifest.sha256, include_manifest=False))
-        issues.extend(_manifest_issues(root, manifest, by_id))
-    if coverage:
+        issues.extend(_manifest_issues(root, manifest, by_id, shared=shared))
+    coverage_record = next(iter(coverage), None)
+    if coverage_record:
         golden = set(manifest.splits.get("golden", [])) if manifest else set()
-        issues.extend(_coverage_issues(coverage[0], by_id, golden))
-    cases = []
-    for task in tasks:
-        library = _load_library(root, task, manifest, issues)
-        reference = by_reference.get(task.task_id)
-        if library and reference:
-            case = DatasetCase(task, reference, *library)
-            issues.extend(_reference_issues(case))
-            cases.append(case)
-    if sum(case.reference.empty_expected for case in cases) < 6:
+        issues.extend(_coverage_issues(coverage_record, by_id, golden, shared=shared))
+    cases, shared_notes = _load_cases(root, tasks, by_reference, manifest, issues, shared=shared)
+    pending = []
+    if shared:
+        shared_coverage = coverage_record if isinstance(coverage_record, _SharedCoverage) else None
+        pending = _shared_checks(root, shared_coverage, cases, shared_notes, issues)
+    elif sum(case.reference.empty_expected for case in cases) < 6:
         issues.append(Violation("coverage", "references.jsonl", "need six empty answers"))
+    if strict_audit:
+        issues.extend(pending)
     if issues:
         raise DatasetVerificationError(issues)
+    if pending:
+        details = "\n".join(f"{row.location}: {row.detail}" for row in pending)
+        warn(
+            f"{len(pending)} audit pairs await review:\n{details}",
+            DatasetAuditWarning,
+            stacklevel=2,
+        )
     assert manifest is not None and len(cases) == len(tasks)
     return VerifiedDataset(manifest, tuple(cases))
 
@@ -286,9 +464,10 @@ def main() -> None:
     """Report verification results and exit with status 1 on violations."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--strict-audit", action="store_true")
     args = parser.parse_args()
     try:
-        dataset = verify_dataset(args.directory)
+        dataset = verify_dataset(args.directory, strict_audit=args.strict_audit)
     except DatasetVerificationError as error:
         parser.exit(1, f"{error}\n")
     print(f"{dataset.manifest.version}: {len(dataset.cases)} cases verified")

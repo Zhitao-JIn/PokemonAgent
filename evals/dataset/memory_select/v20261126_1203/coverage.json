@@ -1,0 +1,114 @@
+{
+  "cells": {
+    "S1": {
+      "run": [
+        "run-s1-brock",
+        "run-b1-victory"
+      ],
+      "episode": [
+        "episode-s1-help-captain",
+        "episode-b1-cut-for-surge"
+      ],
+      "task": [
+        "task-s1-pewter-exit"
+      ]
+    },
+    "S2": {
+      "run": [
+        "run-s2-bike"
+      ],
+      "episode": [
+        "episode-s2-brock-supply"
+      ],
+      "task": [
+        "task-s2-health-floor"
+      ]
+    },
+    "S3": {
+      "run": [
+        "run-s3-flash"
+      ],
+      "episode": [
+        "episode-s3-rocket-lift"
+      ],
+      "task": [
+        "task-s3-doll-counter"
+      ]
+    },
+    "S4": {
+      "run": [
+        "run-s4-misty-cash",
+        "run-s4-safari-key",
+        "run-s5-island-fossil"
+      ],
+      "episode": [
+        "episode-s4-rod-trade",
+        "episode-s5-strength"
+      ],
+      "task": [
+        "task-s4-paralysis-in-fight",
+        "task-s4-mansion-basement",
+        "task-s5-vermilion-lock"
+      ]
+    },
+    "R1": {
+      "run": [
+        "run-r1-snorlax"
+      ],
+      "episode": [
+        "episode-r1-ss-ticket"
+      ],
+      "task": [
+        "task-r1-silph-hop"
+      ]
+    },
+    "R2": {
+      "run": [
+        "run-r2-celadon"
+      ],
+      "episode": [
+        "episode-r2-route-south"
+      ],
+      "task": [
+        "task-r2-lavender-flute"
+      ]
+    },
+    "R3": {
+      "run": [
+        "run-r3-rock-tunnel"
+      ]
+    },
+    "B1": {
+      "run": [
+        "run-b1-victory"
+      ],
+      "episode": [
+        "episode-b1-cut-for-surge"
+      ],
+      "task": [
+        "task-b1-brock-fight"
+      ]
+    },
+    "B2": {
+      "run": [
+        "run-b2-league"
+      ],
+      "episode": [
+        "episode-b2-tower"
+      ],
+      "task": [
+        "task-b2-badge-gate"
+      ]
+    }
+  },
+  "hub_baits": [
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-01",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-02",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-03",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-04",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-05",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-06",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-07",
+    "campaign/main/run/shared-run/episode/shared-ep/task/bait-08"
+  ]
+}
