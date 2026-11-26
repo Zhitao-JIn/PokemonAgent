@@ -6,7 +6,7 @@
 | 检查点 | 内容 | 依赖 | 执行方 |
 |---|---|---|---|
 | K-A（943） | 新原子格式：解析模块、转换脚本、校验器；转换 25 个原子；各读取方改用解析模块；旧 `meilisearch_documents` 暂时读新格式（旧路径仍可跑，直到 K-C 删除） | 无 | gpt 或新会话 |
-| K-B（944） | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_instance` 增 `search.enabled` 与按库哈希的 `knowledge_index` 参数（默认关闭，共享的 `memlab_service.yaml` 不改）；`build.py` 启动导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支（须待 929 所在适配分支合入）；`memlab_service.yaml` 现状见 spec M5 | gpt |
+| K-B（944） | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_instance` 增 `search.enabled` 与按库哈希的 `knowledge_index` 参数（默认关闭，共享的 `memlab_service.yaml` 不改）；`build.py` 探活后校验 `/health.knowledge=available`；评测 `memlab_instance` 按排除 topic 导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支（须待 929 所在适配分支合入）；`memlab_service.yaml` 现状见 spec M5 | gpt |
 | K-C（945） | 将现有评测入口切到 memlab 后，删除旧路径：`MemoryToolPort`、`memory_server`、旧评测服务、`memory_server_url` 配置与相关测试替身（M6）；零命中检查 | K-B | gpt |
 | K-D（946） | 评测迁移与新基线：`knowledge_recall` 起 `memlab_instance`；新数据集版本；新基线评测；`02_` 实验记录 | K-C | 新会话（评测）+ 设计 session 验收 |
 | K-E（947） | 独立复核：新会话只读 spec，在 memlab 上核对"每原子一块、正文逐字节、排除 topic、失败路径"；用户本机全量；合入 | K-D | 新会话 |
@@ -32,7 +32,7 @@
 
 ### K-B
 - 新增：`pokemon_agent/mcpclient/memlab_knowledge.py`（或并入 `memlab_tool.py`）、信封 `FromHarnessToMemlabToolKnowledgeSearch{Req,Resp}.py`、`KnowledgeHit` 模型
-- 修改：`pokemon_agent/mcpclient/memlab_tool.py`、`memlab_local.py`、`pokemon_agent/direct/interface/ports.py`（`MemlabToolPort.knowledge_search`）、三个检索节点文件、`pokemon_agent/build.py`、`evals/common/memlab_instance.py`（只增参数，默认关闭；自 K-D 提前）、`tests/_harness_fixtures/memlab.py`（Fake）、`tests/evals/test_memlab_instance.py`
+- 修改：`pokemon_agent/mcpclient/memlab_tool.py`、`memlab_local.py`、`pokemon_agent/direct/interface/ports.py`（`MemlabToolPort.knowledge_search`）、三个检索节点文件、`pokemon_agent/build.py`（只校验 health，不导入）、`evals/common/memlab_instance.py`（只增参数 `search_enabled`、`knowledge_source`、`knowledge_exclude_topics`，默认关闭；自 K-D 提前；有 knowledge_source 时对过滤后的成对复制目录导入）、`evals/agent_goal_run/solver/run_process.py`（向 memlab_instance 传 `knowledge_source` 与排除 topic，使 agent_goal_run 评测在节点切到 memlab 后仍有知识）、`tests/_harness_fixtures/memlab.py`（Fake）、`tests/evals/test_memlab_instance.py`
 - 测试：`tests/mcpclient/memlab_tool/test_knowledge.py`（新增）、三个检索节点的现有测试
 - trace 口径：`read_knowledge` 的 `refs` 由知识文件名改为 `atom_uuid`（`scripts/launch_check_report.py` 只数条数，不受影响）。
 - 验收：`FakeMemlabMcpTool` 下的行为测试（过滤、截断、`KnowledgeSearchUnavailable`、非法 `source_path` 丢弃）；起真实 memlab 进程的一次冒烟（本机，无模型：只用 embedder 与 Meilisearch）。
