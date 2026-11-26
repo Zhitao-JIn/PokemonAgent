@@ -1,6 +1,6 @@
 # 上线验收 · spec
 
-状态：草案，待用户确认。依据 `docs/launch_check/intent.md`（用户已定：旧数据一定清；真机总花费 ≤ ¥50）。日期 2026-11-21。
+状态：用户已确认（2026-11-26 12:08，"ok912"）。依据 `docs/launch_check/intent.md`（用户已定：旧数据一定清；真机总花费 ≤ ¥50）。日期 2026-11-21。
 
 ## L1 顺序
 清旧数据 → 预检 → 真机跑 → 报告核对。三步各有产物，前一步不过不进下一步。真机运行与清理都由用户在本机执行（真实模型密钥与文件删除都在用户手里）；设计 session 不读原始 trace，核对只读报告脚本的输出。
@@ -37,6 +37,8 @@
 - P2 inspect 日志可读，每个样本有 score，含机械结果、红线、独立评分员结论（若开启）。
 - P3 每个样本 trace 含 run / episode / task 三层的起止事件，序号单调；`check_trace_self_contained` 同口径的自洽检查通过。
 - P4 记忆：有知识召回事件（记 query 与返回数）；运行后写入了 act / task / episode / run 记录；无 memory 服务错误。
+  - 口径依据：2026-11-26 main（c582457）上知识召回记为 `read_knowledge` 事件（`source` 为 `retrieve_task_knowledge` 等检索节点名，`refs` 为命中记录）；记忆写入与服务错误按当时 main 的旧 memory 服务事件词表。
+  - **合入后须重核**：整条 `feat/memlab-adapter`（926–930）合入后，动态记忆改走 memlab（ingest / units_note / retrieve），旧 memory 服务被移除；知识迁移 944–947 又把三个检索节点改调 `memlab.knowledge_search`、删除 `MemoryToolPort`。届时 P4 的事件名、写入记录种类与"memory 服务错误"来源都可能变，脚本要按合入后的 trace 词表重核后再用于验收，否则会误报。当前脚本只对当前 main 的 trace 成立。
 - P5 判定：每层的 judge 结论有记录；失败样本带 `judge_reason`。
 - P6 花费：`cost_guard.json` 的 `spent_cny` ≤ 档上限且 `capped=false`；每样本 token 用量落盘。
 - P7 失败归类：失败或异常样本按事件类型归为"基础设施"（MCP 错误、模型超时/鉴权/解析失败、模拟器挂死）与"决策"（判定失败但链路无异常）；报告给出各自计数与首条证据。
