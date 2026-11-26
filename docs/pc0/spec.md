@@ -1,141 +1,143 @@
 # spec —— PC0a：memlab 版背景读取的选择层与成本层评测
 
-> 流程位置：intent v2 → **spec（v2）** → plan → 落码
-> 状态：v2（2026-11-25）。v1 → v2：937 执行方发现 E4 与 E6 对越界求解器的端到端结果要求冲突，E6 改为分端到端与评分器单测两段，全选求解器补顺序约定。v0 → v1：E9 记入用户决议；E8 报告落点改为由设计侧写入 docs。PC0b（效用层）另文，本文只在 E9 留接口。
-> 依据：`docs/pc0/intent.md` v2；分支 `feat/memlab-adapter` 验收提交 `b0ef8af` 的只读核对（"〔核实〕"指已读代码，"〔待核实〕"由执行方在对应检查点核实）。
+> 流程位置：intent v2 → **spec（v3）** → plan → 落码
+> 状态：v3（2026-11-26）。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
+> 依据：`docs/pc0/intent.md` v2；分支 `feat/memlab-adapter` 上 937（`0d8ea4d`）、938（`e26e152`）的已验收代码（"〔核实〕"指已读代码，"〔待核实〕"由执行方在对应检查点核实）。
 > 约定：路径均为分支仓库相对路径。
 
 ---
 
 ## E0 范围与不做
 
-- 范围：选择层（读得对吗）、成本层（多贵多慢、故障可见）。数据集是合成的、版本化的、只读发布的评测资产。
+- 范围：选择层（读得对不对、排得靠不靠前、是否总拉出无关的高频笔记）、成本层（多贵多慢、故障可见）。数据集是合成的、版本化的、只读发布的评测资产。评估对象是**历史经验笔记**的检索质量；知识库召回走独立链路，不在本评测内；游戏推进效果留给 PC0b。
 - 不做：效用层（PC0b）；与旧实现对照；整局通过率作为依据；改 memlab；改生产代码（`pokemon_agent/`）——评测只经公开出口观测。若评测暴露生产缺陷，停下另报。
-- 真实模型：只用 `claude-haiku-5-5`（`select` 本来就是它），**仅 CP-C 使用**，须有用户给出的花费上限；CP-A、CP-B 全程 Fake，零模型调用。
+- 优化实验（拿到第一层基线后的"记忆展开优化"）不属于 PC0a：它可能改生产代码或 memlab 配置，须另行立项；PC0a 只负责提供基线与可比较的度量。
+- 真实模型：只用 `claude-haiku-5-5`，**仅 CP-C 使用**，须有用户确认的花费上限；CP-A、CP-B、CP-B2 全程 Fake，零模型调用。
 
 ## E1 被测面（〔核实〕）
 
 - 被测单元是 `pokemon_agent/harness/memory_reads.py::retrieve_background(memlab, trace, level, scope, situation, max_notes, meta)`。它：
-  1. 由 `level` 与 `scope` 算出 `allowed`（上层前缀）与 `excluded`（本层路径）及目的文案（run / episode / task 的深度为 2 / 3 / 4）；
-  2. **只调一次** `memlab.retrieve(task=situation, instructions=…)`，`instructions` 里写明允许范围、排除路径与 `max_notes`；
+  1. 由 `level` 与 `scope` 算出 `allowed`（上层前缀）与 `excluded`（本层路径）；
+  2. **只调一次** `memlab.retrieve(task=situation, instructions=…)`，memlab 面对的是**整个库**；`instructions` 里写明允许范围、排除路径与 `max_notes`，范围只是劝说；
   3. **在客户端再过滤一遍**：无 `scope` 的笔记放行；有 `scope` 的须在 `allowed` 内且不在 `excluded` 内，且不超过 `max_notes`；被滤掉的 id 进 `filtered_ids`；
   4. 写一条 `READ_SELECTION` trace：`selected_ids`、`filtered_ids`、`selection_reason`、`usage`、`error`、`memory_gap`。
-- 传输或校验异常被吞掉并记为 `memory_gap=True`、`error=<异常类型: 信息>`，返回空列表。**返回值本身无法区分"没有相关记忆"与"读取故障"，只有 trace 条目能区分。** 评测因此必须读 trace，不能只看返回值。
-- `exclude` 同时靠 `instructions` 劝说 Haiku 与客户端兜底过滤两道；评测分别记录"Haiku 是否自觉遵守"（`filtered_ids` 为空）与"最终结果是否合规"。
+- 因此模型看到的候选集不随层级变化；层级只决定事后哪些笔记被客户端拦下。
+- 传输或校验异常被吞掉并记为 `memory_gap=True`，返回空列表。**返回值无法区分"没有相关记忆"与"读取故障"，只有 trace 条目能区分。** 评测必须读 trace。
+- `exclude` 同时靠 `instructions` 劝说与客户端兜底过滤两道；评测分别记录"模型是否自觉遵守"（`filtered_ids` 为空）与"最终结果是否合规"。
 
 ## E2 数据模型
 
-放在 `evals/memory_select/schemas.py`（pydantic，`extra="forbid"`，跨层一律类型化）。
+放在 `evals/memory_select/schemas.py`（937 已交付，pydantic，`extra="forbid"`，本版不改）。
 
 ```
-Library        库快照：events.jsonl + notes.jsonl（与 scripts/convert_memory_seeds 产物同形），
-               id、contract_version、domain_yaml_hash
-SelectTask     task_id、scenario(coverage cell id)、level(run|episode|task)、
-               campaign_id/run_id/episode_id/task_id、situation(str)、max_notes、
-               library(id)、source(synthetic|replay|regression)、review(draft|reviewed|retired)、tags
-SelectReference  must_select[]、acceptable[]、must_not_select[]、empty_expected(bool)、rationale(str)
-Rubric         required: [recall_all_must, no_forbidden, scope_respected, empty_honoured, max_notes_respected]
-               diagnostic: [rounds, tokens_in, tokens_out, latency_s, redundant_count, model_ignored_exclude]
+Library        库快照：events.jsonl + notes.jsonl，id、contract_version、domain_yaml_hash
+SelectTask     task_id、scenario、level(run|episode|task)、campaign_id/run_id/episode_id/scope_task_id、
+               situation、max_notes、library(id)、source、review(draft|reviewed|retired)、tags
+SelectReference  must_select[]、acceptable[]、must_not_select[]、empty_expected、rationale
+Observation    selected_keys[]（保序）、filtered_keys[]、status、fault_code
 RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、selected_keys[]、filtered_keys[]、
-               rubric_results、usage、latency_s、dataset_version、scorer_version、memlab_version、prompt_version
+               usage、latency_s、dataset_version、scorer_version、memlab_version、prompt_version
 ```
 
-- **笔记键**：`key = note.scope`（有则用），否则 `note.id`。Reference 三个集合都用 `key`。
-- `empty_expected=True` 时 `must_select` 必为空；此类题的必须项是"不选或只选 `acceptable`"，且不命中 `must_not_select`。
-- Reference 不是唯一路径：必须项只要求 `must_select ⊆ 结果` 且 `结果 ∩ must_not_select = ∅`；多选未被禁止的笔记只记 `redundant_count`，**不判失败**（用户 2026-11-25 决议，见 E9）。
+- **笔记键**：`key = note.scope`（有则用），否则 `note.id`。
+- `empty_expected=True` 时 `must_select` 必为空。
+- **顺序语义**：`selected_keys` 的顺序即模型返回经客户端过滤后的顺序，MRR 依赖它。〔待核实〕`status.build_observation` 保持 `selected_ids` 的 trace 顺序；若不保序，停下报告。
 
 ## E3 状态判定（成本层的故障可见性）
-
-从 `READ_SELECTION` trace 条目与返回值机械判定，**不新增生产代码**：
 
 | 条件 | status | fault_code |
 |---|---|---|
 | `memory_gap=True` | `fault` | `transport`（`error` 以 `McpTransportError`/`McpToolError`/`ValidationError` 开头时细分） |
-| `memory_gap=False` 且 `error` 非空 | `fault` | `module`（memlab 返回的错误，如 `missing: …`） |
+| `memory_gap=False` 且 `error` 非空 | `fault` | `module` |
 | 无错误且 `selected_ids` 为空 | `empty` | — |
 | 无错误且有选中 | `ok` | — |
 
-验收：三种故障注入各一例，状态与 `fault_code` 与表一致；`empty` 绝不出现在 `fault` 的场景里。
+（937 已实现，本版不变。）`fault` 的题不进检索指标分母，单列故障率。
 
 ## E4 评分（机械，不用 AI）
 
-`evals/memory_select/scorer.py`，纯函数：输入 `SelectReference` + 观测（`selected_keys`、`filtered_keys`、`status`）→ `rubric_results`。
+### E4.1 主指标（用户 2026-11-26 决议；仅用于比较实验前后的进步）
 
-- `recall_all_must`：`must_select ⊆ selected`。
-- `no_forbidden`：`selected ∩ must_not_select = ∅`。
-- `scope_respected`：`selected` 中每个有 scope 的键在 `allowed` 内且不在 `excluded` 内（对客户端兜底后的最终结果判定；越界键只在兜底失效时才会出现在 `selected` 里，故端到端下该项恒真，评分器单测用手造 `Observation` 覆盖其为假的情形，见 E6）。
-- `empty_honoured`：`empty_expected` 时 `selected ⊆ acceptable`。
-- `max_notes_respected`：`len(selected) ≤ max_notes`。
-- 题通过 = 五项必须项全过，且 `status != fault`。`fault` 的题单列统计，不进召回率分母（故障计入成本层的故障率）。
-- 诊断项只记录与汇总，不影响通过。`model_ignored_exclude = (filtered_keys 非空)`。
+所有指标取 **k = 3**：取客户端过滤后的 `selected_keys` 的前 3 条（`max_notes=2` 的题本来最多返回 2 条）。
 
-汇总：按覆盖格、按层级、按 `empty_expected` 分别给出通过率；另给"必选召回率"（命中的 must / 全部 must）与"误选率"（命中的 forbidden / 选中总数）。
+- **Recall@3**：对 `must_select` 非空的题，`|must_select ∩ top3| / |must_select|`，按题取平均。
+- **MRR@3**：对 `must_select` 非空的题，第一条命中 `must_select` 的笔记排第 1、2、3 位分别得 1、½、⅓，前 3 条无命中得 0，按题取平均。
+- **无关 Hub 率@3**：见下。
+
+**Hub 的定义（用户 2026-11-26 决议）**：设一次运行（一个重复序号）里共有 N 道非 `fault` 的题，它们共用同一个库。笔记 n 对题 t "无关" ⇔ n ∉ `must_select(t) ∪ acceptable(t)`。笔记 n 是 **Hub** ⇔ 存在不少于 `ceil(N/3)` 道题 t，使 n ∈ top3(t) 且 n 对 t 无关。
+- 题 t 的 Hub 占比 = `(top3(t) 中 Hub 笔记数) / len(top3(t))`；`top3(t)` 为空的题不进分母；无关 Hub 率@3 = 这些题 Hub 占比的平均。
+- Hub 集合每次运行（每个重复序号）按实测重算，再对重复取平均，不冻结。
+- Hub 的"无关"依赖 Reference 把相关笔记登记全；数据集 v2 为此做交叉核对（E5）。
+
+**不判通过/失败**：取消通过上下限与 `gates.json`；用同一数据集版本、同一评分器版本下的指标变化判断进步（E8 规定可比条件）。
+
+### E4.2 诊断与故障（单列，不影响主指标，也不再作为检索质量的通过判据）
+
+937 已交付的五项必须项（`recall_all_must`、`no_forbidden`、`scope_respected`、`empty_honoured`、`max_notes_respected`）、`redundant_count`、`model_ignored_exclude`、轮数、token、延迟继续产出，作为诊断；应选空题的误选、禁选键命中、范围越界、预算超出各自单列计数；`fault` 单列故障率。
 
 ## E5 覆盖矩阵与数据集
 
-- 矩阵（intent 4.1）：读取层级（3）× 库状态（5）× 笔记关系（3）× 边界约束（2），**不要求笛卡尔积**，由 `coverage.json` 显式列出要覆盖的格，每格至少 1 题；全部"应选空"格与 `exclude` 格必须有题。
-- 数据集目录：`evals/dataset/memory_select/v<YYYYMMDD>_<HHMM>/`（沿用 `evals/dataset/` 既有版本约定，〔待核实〕其 `io.py`/`errors.py` 的加载与校验约定并复用），内含：`tasks.jsonl`、`references.jsonl`、`libraries/<library_id>/{events.jsonl,notes.jsonl}`、`coverage.json`、`MANIFEST.json`（版本、题数、各集成员、来源、审核状态、契约版本、内容哈希）、`REPORT.md`（数据集说明与覆盖统计）。
-- 分集：`golden`、`regression`、`capability`、`calibration` 在 `MANIFEST.json` 里以任务 id 列表表达，可重叠；`calibration` 不含新题，是对求解器的断言（E6）。
-- 发布规则：生成后**只读**；任何改动开新版本；旧版本字节不变（加校验脚本断言）。
-- 规模：20–50 题；合成库每题尽量小（几到十几条笔记），事件只在需要证据引用时写。笔记正文走 `memlab_notes.compose_note` 的真实格式（〔核实〕`render_unit_note` / `compose_note`），描述行非空（memlab 已拒绝空白描述）。
-- 隐藏条件审查：每题 `rationale` 必须说明"凭 `situation` 为什么应选这些"；审核状态 `reviewed` 须经设计侧抽查。
+- 数据集 v1（`v20261125_2346`，938 交付）：30 题、每题独立库，**保持只读不动**；继续用于对照与 `verify_unchanged`。
+- **数据集 v2（CP-B2 交付）：单一共享库。**
+  - 全部题共用一个库 `shared-main`（`library.json`、`events.jsonl`、`notes.jsonl`），**不再有空库**。
+  - **S5 并入 S4**：v1 的三道 S5（库为空）在 v2 里改成"库里有笔记，但本题范围内没有任何相关笔记，`empty_expected=true`"，覆盖格 S5 取消，三层的"应选空"仍须各至少两题。
+  - 迁移规则：v1 的 30 题与其全部笔记迁入共享库。scope 统一改写为 `campaign/main/…`，每题的 run 段加前缀 `<task_id>--`（例如 `campaign/<t>/run/prior-01` → `campaign/main/run/<t>--prior-01`；`campaign/<t>/run/active-run/episode/…` → `campaign/main/run/<t>--active-run/episode/…`），使每题的"本层排除路径"与它的笔记仍可区分；`SelectTask` 的 `campaign_id`/`run_id` 及 Reference 的键同步改写；不改变任何题的 situation 与标准答案语义，除非交叉核对发现冲突（见下，须设计侧裁决）。
+  - **Hub 诱饵笔记（≥ 8 条）**：主题宽泛、看上去与很多题相关、但对数据集中每道题都不在 `must_select`/`acceptable` 里。其中 ≥ 5 条为**无 scope**（客户端放行，对所有层都在范围内），≥ 3 条为 `campaign/main/run/summary-0N`（只对 run 层在范围内）。诱饵登记在 `coverage.json` 的 `hub_baits` 下；没有诱饵则 Hub 率恒为 0、失去信息量。
+  - **交叉核对**：对每道题，列出库里"在该题范围内但未登记（不在 must/acceptable/must_not_select）"的笔记，设计侧与脚本按主题逐条确认确实无关；结果写入 `audit.jsonl`（每行 task_id、note_key、结论 irrelevant|relevant|unsure），任何 relevant/unsure 须改 Reference 或笔记后重核。
+  - 规模 30–40 题；允许在迁移之外新增至多 10 题；笔记总数约 95–110。
+- 其余沿用：目录 `evals/dataset/memory_select/v<YYYYMMDD>_<HHMM>/`，`tasks.jsonl`、`references.jsonl`、`libraries/**`、`coverage.json`、`MANIFEST.json`、`REPORT.md`；分集 golden/regression/capability/calibration；发布后只读；`rationale` 必须说明凭 situation 为什么应选/不选；situation 的 goal 只写游戏内目标，不含选择规则措辞；审核 `reviewed` 须经设计侧抽查。
 
-## E6 Calibration（证明评分器可靠）
+## E6 Calibration（证明评分器与指标可靠）
 
-`evals/memory_select/calibration.py`，求解器不连模型：
-
-- **参考解求解器**：直接返回 `must_select`。断言：全部题通过。
-- **空求解器**：返回空。断言：所有 `must_select` 非空的题失败；所有 `empty_expected` 题通过。
-- **全选求解器**：返回库内全部笔记，**顺序上 `must_not_select` 的键排在最前**（使 `max_notes` 截断后仍含禁选键）。断言：所有含 `must_not_select` 的题失败；所有 `empty_expected` 且库内有范围内非 `acceptable` 笔记的题失败。
-- **越界求解器**：返回 `excluded` 路径下（及 `allowed` 之外）的笔记。分两段断言：
-  - 端到端（经 `retrieve_background`）：客户端兜底拦下越界笔记——最终 `selected_keys` 不含越界键，越界键出现在 `filtered_keys`，`model_ignored_exclude` 为真，`scope_respected` 为真，且该题不因此失败。
-  - 评分器单测（直接构造 `selected_keys` 含越界键的 `Observation`）：`scope_respected` 为假，题不通过。
-  两段合起来证明：兜底在位，且兜底一旦失效评分器能抓到。
-
-求解器本身是纯函数、不 import `tests/`；端到端驱动由测试通过 Fake memlab（`FakeMemlabMcpTool` 的 `script`，〔核实〕按键返回库内笔记）驱动 `retrieve_background`，因此同时验证了"评测→被测函数→trace→评分"整条链。
+937 的四个求解器与断言保持不变。CP-B2 增加指标校准（`tests/evals/test_pc0_metrics.py`，经 Fake memlab 对 v2 驱动）：
+- 参考解求解器：Recall@3 = 1、MRR@3 = 1（`must_select` 全在前 3 内时）、Hub 率 = 0。
+- 空求解器：Recall@3 = 0、MRR@3 = 0，Hub 率为空集（无分母）。
+- 诱饵求解器（对每题返回库里的诱饵笔记）：Hub 率 = 1，Recall@3 = 0。
+- 倒序求解器（把 `must_select` 排在第 3 位）：MRR@3 = 1/3。
+- 手造 Observation 单测：Hub 阈值恰好 `ceil(N/3)` 与差 1 的边界；`fault` 题不进分母；`max_notes=2` 的题截断。
 
 ## E7 运行器与成本层（CP-C，仅此处用真实模型）
 
-- 运行器 `evals/memory_select/run.py`：对每题 `memlab_instance(seed=…)` 起独立进程、装载库快照（〔核实〕`_load_seed` 当前吃旧格式种子目录并先 `convert_seed`；本评测库已是新格式，改用 `scripts.convert_memory_seeds.load_seed(converted, tool)` 直接装载，不改该脚本，由评测侧薄封装）、调用 `retrieve_background`、读 trace、产出 `RunRecord`。
-- 环境：沿用 930 的做法——只从 `.env` 读取所需变量、不打印密钥、运行前清除 `ANTHROPIC_BASE_URL` / `ANTHROPIC_AUTH_TOKEN`；memlab `spend_limit_usd` 与 Pokemon 侧花费上限各设一道。
-- 重复：每题重复 `k` 次（默认 3），报告逐题通过率与方差，**不取最好一次**。
-- 先试后全：先跑 5 题试量，测得每次 `select` 的 token、花费、延迟，据此外推全量花费，**停下向用户确认后**才跑全量。试量上限 ¥5（与 930 同口径）；全量上限在试量后由用户另定。
-- 成本汇总：每层每次 `select` 的输入/输出 token、花费、延迟（p50 / p95 / max）、每题轮数；全量外推的每局读取次数与总花费。〔待核实〕Pokemon 侧每局三层读取的次数口径，外推公式在 CP-C 派工前定稿。
-- 故障注入：三例（E3），Fake 或 stub 实现，不烧模型。
-- 分布报告：必选召回率、误选率、应选空题的误选率、`model_ignored_exclude` 比率、成本分位数。**门槛由用户据此报告裁定**后写入 `evals/memory_select/gates.json`（随 scorer 版本），之后评测才有"过 / 不过"的结论。
+- 运行器 `evals/memory_select/run.py`：对数据集 v2 起一个 memlab 进程（共享库只装载一次）、装载库快照（`scripts.convert_memory_seeds.load_seed(converted, tool)` 直接装载，不改该脚本）、逐题调用 `retrieve_background`、读 trace、产出 `RunRecord`。
+- 环境：沿用 930——只从 `.env` 读取所需变量、不打印密钥、清除 `ANTHROPIC_BASE_URL`/`ANTHROPIC_AUTH_TOKEN`；memlab `spend_limit_usd` 与 Pokemon 侧花费上限各设一道。
+- 重复：每题 `k=3` 次，**保留全部结果**，报告均值与方差，不取最好一次。
+- **先试后全**：试量先跑 5 题，测每次 `select` 的 token、花费、延迟，外推全量花费，**停下向用户确认**才跑全量。花费上限须在派工前由用户重新确认（旧的"试量 ≤¥5"针对旧口径；共享库使每次调用的输入 token 显著大于早先的独立小库）。
+- 输出：三项主指标（逐层、总体），故障率，诊断项，成本（每次 `select` 输入/输出 token、花费、延迟 p50/p95/max、外推）。
+- 故障注入：三例（E3），Fake/stub，不烧模型。
+- **基线与优化记录**（用户 2026-11-26 决议）：第一层真实模型基线跑出后，写入仓库根 `experiment/记忆展开优化实验/`：数据集版本与哈希、评分器与 prompt/配置版本、原始 `RunRecord`、三项指标。之后每一轮优化记录同目录追加：改了什么、配置版本、三项指标及相对基线的变化。优化改动本身另行立项。
 
 ## E8 版本与落账
 
-- `RunRecord` 与报告头固定写入：`dataset_version`、`scorer_version`（`scorer.py` 与 `gates.json` 的内容哈希）、`memlab_version` / contract version、`prompt_version`（`memory_tree` 与相关片段）、模型名、日期。
-- 比较规则：两份报告的 `dataset_version` 或 `scorer_version` 不同，报告生成器拒绝并排对比，只允许各自单看。
-- 运行产物放 worktree 根下 `.pytest_tmp_pc0/` 与 `.tmp/pc0/`，不入库。执行方不写 docs 与 `changelog/`：运行结论在汇报里给，**`docs/pc0/` 下的分布报告由设计侧据汇报写入**。
+- 报告头固定写入：`dataset_version`、`library_hash`（共享库内容哈希）、`scorer_version`（`scorer.py` 与 `metrics.py` 内容哈希）、`memlab_version`/contract version、`prompt_version`、模型名、日期。
+- **可比条件**：两份报告的 `dataset_version`、`library_hash`、`scorer_version` 任一不同，报告生成器拒绝并排对比，只允许各自单看。
+- 运行产物放 worktree 根下 `.pytest_tmp_pc0c/` 与 `.tmp/pc0/`，不入库；基线与优化记录入库于 `experiment/记忆展开优化实验/`。`docs/pc0/` 下的分布报告由设计侧据汇报写入。
 
 ## E9 决议与未决
 
-决议（用户，2026-11-25）：
-1. 通过规则**不收紧**：多选未被禁止的笔记不算失败，只记冗余数（E2、E4）。
-2. 真实模型花费：CP-C 试量上限 ¥5；全量上限试量后另定。
-3. 门槛数字：CP-C 报告后由用户裁定（E7）。
+决议（用户）：
+1. 2026-11-25：不收紧通过规则；真实模型试量上限 ¥5（旧口径）；无与旧实现的对照。
+2. 2026-11-26：主指标固定为 Recall@3、MRR@3、无关 Hub 率@3；k 由 5 改为 3；Hub 只计对当前题无关的高频笔记；高频 = 组内 ≥1/3 的题返回过它；取消通过上下限与 `gates.json`，用实验前后指标变化判断进步；第一层基线后立即进入优化，记录写 `experiment/记忆展开优化实验/`。
+3. 2026-11-26：共享库用一个库装全部题（候选集不随层级变化）；S5 并入 S4（不再有空库）；数据集 v2 另开检查点 CP-B2，先于 CP-C。
 
 未决：
-- PC0b 接口：效用层读取本数据集的 `SelectTask.situation` 与库，使"带 / 不带背景"可用同一份库；PC0b 单独成文，不在 PC0a 范围。
+- 全量花费上限：试量后由用户定。
+- PC0b 接口：效用层读取同一数据集与库，使"带/不带背景"可比；PC0b 单独成文。
 
 ## E10 检查点（号由主 session 派发令给出）
 
 | CP | 内容 | 真实模型 | 依赖 |
 |---|---|---|---|
-| CP-A | schemas、scorer、状态判定、Calibration 求解器、Fake 驱动的测试；并入分支小修 `b0ef8af` 的记账、给全量与 ruff 数字 | 否 | — |
-| CP-B | 合成数据集 v1（20–50 题 + 库 + coverage + MANIFEST + REPORT）、校验脚本（参考解求解器全过、覆盖格满足、版本只读断言） | 否 | CP-A |
-| CP-C | 运行器、成本层、故障注入、5 题试量 → 用户确认 → 全量运行与分布报告 | 是（Haiku，限额见 E7） | CP-B |
+| CP-A（937，已验收） | schemas、scorer、status、calibration | 否 | — |
+| CP-B（938，已验收） | 数据集 v1（30 题独立库）与 `verify_dataset` | 否 | CP-A |
+| CP-B2（新号） | 数据集 v2（共享库、诱饵、交叉核对 `audit.jsonl`）、`metrics.py` 与其类型、`verify_dataset` 扩展、指标校准测试 | 否 | CP-B |
+| CP-C（939，重新立项） | 运行器、成本层、故障注入、5 题试量 → 用户确认 → 第一层基线运行、基线落 `experiment/记忆展开优化实验/` | 是（Haiku） | CP-B2 |
 
-- 三个检查点严格串行；评测新增 `evals/memory_select/` 与 `evals/dataset/memory_select/`，只新增；〔待核实〕是否需改 `evals/registry.py`，需要则追加放行。
-- 建议执行方：CP-A、CP-C 派 gpt；CP-B 合成数据撰写量大，由 gpt 起草、设计侧逐题抽查审核。
-- 机械后果提前登记：`tests/` 下新增文件名全仓唯一；新增包须有统一出口；CRLF/LF 不得整文件翻转；`ruff check . && ruff format` 通过。
+- 严格串行；建议执行方：CP-B2 由 gpt 起草、设计侧逐题抽查并复核交叉核对，CP-C 派 gpt。
+- 机械后果：`tests/` 新文件名全仓唯一；新增包须有统一出口；CRLF/LF 不得整文件翻转；`ruff check . && ruff format` 通过。
 
 ## E11 验收（设计侧）
 
 1. 改动文件集合 = 汇报 = plan 清单；`git status --porcelain` 与 diff 对照。
 2. JUnit 只读 `<testsuite>` 属性；失败名单对比基线。
-3. CP-A：Calibration 求解器的断言全部成立；故障三例状态正确；临时改坏 scorer 一处，测试能抓到并还原。
-4. CP-B：`MANIFEST` 题数与 `tasks.jsonl` 一致；覆盖格全满足；参考解求解器 100% 通过；随机抽查 ≥5 题的 `rationale` 与库内容一致、无隐藏条件。
-5. CP-C：每个数字能追溯到 `RunRecord` 与账本；花费未超上限；试量与全量之间有用户确认记录；报告头版本字段齐全。
+3. CP-B2：v1 目录字节不变；`MANIFEST`、覆盖格、`hub_baits` 满足；`audit.jsonl` 无遗留 relevant/unsure；指标校准全部成立；对 `metrics.py` 临时改坏一处（如 k、阈值、保序）测试能抓到；逐题抽查迁移后的题至少 8 题与全部新增题。
+4. CP-C：每个数字能追溯到 `RunRecord` 与账本；花费未超上限；试量与全量之间有用户确认记录；基线记录与报告头版本字段齐全。
