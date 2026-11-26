@@ -1,17 +1,23 @@
 # 知识检索迁移到 memlab · plan
 
-日期 2026-11-26。状态：用户已确认两项裁决，正式编号暂缓。依据 intent.md、spec.md（M1–M10）。本线以 K-A 至 K-E 排期，正式编号暂缓。K-A 起点为 e12320e，执行分支为 codex/knowledge-memlab。
+日期 2026-11-26。依据 intent.md、spec.md（M1–M10）。K-A 已合入并补登为 943（主 session 回执 d0ecfdf）。K-B 至 K-E 待派发、取号。
 
 ## 检查点
 | 检查点 | 内容 | 依赖 | 执行方 |
 |---|---|---|---|
-| K-A | 新原子格式：解析模块、转换脚本、校验器；转换 25 个原子；各读取方改用解析模块；旧 `meilisearch_documents` 暂时读新格式（旧路径仍可跑，直到 K-C 删除） | 无 | gpt 或新会话 |
+| K-A（943） | 新原子格式：解析模块、转换脚本、校验器；转换 25 个原子；各读取方改用解析模块；旧 `meilisearch_documents` 暂时读新格式（旧路径仍可跑，直到 K-C 删除） | 无 | gpt 或新会话 |
 | K-B | memlab 知识检索接入：`MemlabMcpTool` 两个调用、`MemlabToolPort.knowledge_search`、信封、`FakeMemlabMcpTool`；`memlab_service.yaml` 打开检索与按库哈希的 `knowledge_index`；`build.py` 启动导入；三个检索节点改调新端口，三层 runtime 并存 `memory` 与 `memlab`（过渡） | K-A 合入，main 包含 929 所在适配分支 | gpt |
 | K-C | 将现有评测入口切到 memlab 后，删除旧路径：`MemoryToolPort`、`memory_server`、旧评测服务、`memory_server_url` 配置与相关测试替身（M6）；零命中检查 | K-B | gpt |
 | K-D | 评测迁移与新基线：`knowledge_recall` 起 `memlab_instance`；新数据集版本；新基线评测；`02_` 实验记录 | K-C | 新会话（评测）+ 设计 session 验收 |
 | K-E | 独立复核：新会话只读 spec，在 memlab 上核对"每原子一块、正文逐字节、排除 topic、失败路径"；用户本机全量；合入 | K-D | 新会话 |
 
 合入顺序为 K-A → main 包含 929 所在适配分支 → K-B → K-C → K-D → K-E。同一分支串行；基线取合入时的 main。
+
+## 943（K-A）验收与合入
+
+- 执行分支 `codex/knowledge-memlab`，派发起点 `e12320e`。实现 `97b9a9d`（父提交 `4bd6fc6`），M1 `307731a`，M2 `31007ea`。编号按主 session 回执事后补登。
+- 全量测试于用户本机 Windows 11 的隔离工作树运行，使用项目根 `.venv` 的 Python 3.12.10 和 pytest 9.1.1，由 Codex 执行。JUnit `.worktrees/knowledge-memlab/.out/ka-final.xml` 的 `testsuite` 属性为 `tests=3205`、`failures=0`、`errors=0`、`skipped=73`、`time=136.027`、`timestamp=2026-11-26T11:14:49.193247+01:00`，即 3132 通过。
+- `feat/memlab-adapter` 整体合入时，在该分支的 M1 核对与 943 共有的 7 个路径，处理内容冲突，验证临时知识库成对复制、topic 排除及相关测试。路径清单见 2026-11-26 台账“未做”。
 
 ## 允许清单（按检查点；精确路径在派工前按当时 main 核对，增减须先报）
 
