@@ -1,6 +1,9 @@
 """Public contracts and pure evaluation functions for memory selection."""
 
 from .calibration import solve_all, solve_empty, solve_out_of_scope, solve_reference
+from .faults import FaultRemote, FaultScenario
+from .report import ReportHeader, SelectionReport, build_report, compare_reports
+from .run import LiveSettings, SelectionRun, run_live, run_selections
 from .schemas import (
     FaultCode,
     Library,
@@ -22,9 +25,13 @@ from .status import build_observation, classify_status
 
 __all__ = [
     "FaultCode",
+    "FaultRemote",
+    "FaultScenario",
     "Library",
+    "LiveSettings",
     "NoteIdentity",
     "Observation",
+    "ReportHeader",
     "RubricResult",
     "RunRecord",
     "ScoredSelection",
@@ -33,10 +40,16 @@ __all__ = [
     "SelectionCost",
     "SelectionCounts",
     "SelectionLevel",
+    "SelectionReport",
+    "SelectionRun",
     "SelectionStatus",
     "SelectionSummary",
     "build_observation",
+    "build_report",
     "classify_status",
+    "compare_reports",
+    "run_live",
+    "run_selections",
     "score_selection",
     "solve_all",
     "solve_empty",
