@@ -12,11 +12,9 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
-    TraceKind,
-)
+from pokemon_agent.schemas.harness import TraceKind
 from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolKnowledgeSearchReq,
     FromHarnessToTraceToolAppendRetrieveReq,
 )
 
@@ -37,12 +35,11 @@ def retrieve_run_knowledge(state: RunState, runtime: Runtime[RunRuntime]) -> dic
         return {}
     query = build_knowledge_query(state.observation, state.run_goal.goal)
     started_at = time.time()
-    response = runtime.context.memory.recall(
-        FromHarnessToMemoryToolRecallReq(
+    response = runtime.context.memlab.knowledge_search(
+        FromHarnessToMemlabToolKnowledgeSearchReq(
             query=query, limit=runtime.context.config.memory.recall_limit
         )
     )
-    items = [item for item in response.items if item.kind == "knowledge"]
     ended_at = time.time()
     runtime.context.trace.append(
         FromHarnessToTraceToolAppendRetrieveReq(
@@ -54,7 +51,7 @@ def retrieve_run_knowledge(state: RunState, runtime: Runtime[RunRuntime]) -> dic
                 "step": state.step + 1,
             },
             query=query,
-            refs=[item.payload.get("source", "") for item in items],
+            refs=[hit.atom_uuid for hit in response.hits],
             started_at=started_at,
             ended_at=ended_at,
             timings={},
@@ -62,6 +59,6 @@ def retrieve_run_knowledge(state: RunState, runtime: Runtime[RunRuntime]) -> dic
     )
     return {
         "plan_ctx": ctx.model_copy(
-            update={"knowledge": [item.content for item in items], "knowledge_loaded": True}
+            update={"knowledge": [hit.text for hit in response.hits], "knowledge_loaded": True}
         )
     }

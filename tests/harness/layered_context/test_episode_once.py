@@ -11,9 +11,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 from _harness_fixtures.harness import build_fake
+from _harness_fixtures.memory import FixtureMemlabTool
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -23,23 +23,6 @@ from pokemon_agent.schemas.harness import FromHarnessToGameToolPerceiveTaskResp
 from pokemon_agent.schemas.harness.domain import TaskOutput, Termination
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import Facts, FrameObservation, TaskScene
-
-
-class _CountingMemory:
-    """记账原样转发，只数三种读口的调用。"""
-
-    def __init__(self, inner: Any) -> None:
-        self._inner = inner
-        self.recall_queries: list[str] = []
-
-
-
-
-    def recall(self, req):
-        self.recall_queries.append(req.query)
-        return self._inner.recall(req)
-
-
 
 
 class _ShopGame:
@@ -70,7 +53,6 @@ def _task_memory(task_id: str, total_acts: int, termination: str = "goal_done") 
         quality_score=0.5,
         quality_rationale="q",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -85,8 +67,6 @@ def _output(memory: TaskMemory | None, *, task_id: str, termination: Termination
         steps_used=2,
         memory=memory,
     )
-
-
 
 
 def _state() -> EpisodeRunState:
@@ -104,8 +84,8 @@ def _state() -> EpisodeRunState:
 def test_three_loaders_run_once_and_scene_or_failure_never_requeries(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     runtime = fake.run_rt.episode
-    memory = _CountingMemory(fake.memory)
-    runtime.memory = memory
+    memlab = runtime.memlab
+    assert isinstance(memlab, FixtureMemlabTool)
     session = Runtime(context=runtime)
 
     def advance(state: EpisodeRunState) -> EpisodeRunState:
@@ -148,7 +128,6 @@ def test_three_loaders_run_once_and_scene_or_failure_never_requeries(tmp_path: P
     assert [item.task_id for item in state.ep_ctx.working_set] == ["t1", "t2"]
 
     # 第 4 圈：上个 task 失败（结算没带记忆）—— 仍然不重查知识。
-    third = _task_memory("t3", 8, termination="error")
     state = advance(
         state.model_copy(
             update={
@@ -160,5 +139,5 @@ def test_three_loaders_run_once_and_scene_or_failure_never_requeries(tmp_path: P
     assert [item.task_id for item in state.ep_ctx.working_set] == ["t1", "t2"]
 
     # 三路装载各只发生一次：首圈工作集 index、首圈背景 index、一次 recall。
-    assert len(memory.recall_queries) == 1, "场景变化与 task 失败都不该重查知识"
-    assert "目标：到达A" in memory.recall_queries[0]
+    assert len(memlab.remote.knowledge_queries) == 1, "场景变化与 task 失败都不该重查知识"
+    assert "目标：到达A" in memlab.remote.knowledge_queries[0][0]

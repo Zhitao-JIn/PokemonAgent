@@ -217,6 +217,9 @@ def _worker_services(options: dict[str, object]) -> Iterator[dict[str, str]]:
                 command=(executable,),
                 seed=options.get("memory_seed"),
                 export_memory_dir=options.get("export_memory_dir"),
+                search_enabled=True,
+                knowledge_source=options["knowledge_source"],
+                knowledge_exclude_topics=options.get("knowledge_exclude_topics", ()),
             )
         )
         yield {**world, **memory, "memlab_server_url": instance.url, "MEMLAB_TOKEN": instance.token}

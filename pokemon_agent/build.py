@@ -45,7 +45,7 @@ from pokemon_agent.harness.note_view import NoteView
 from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.task import compile_task_graph
-from pokemon_agent.mcpclient import MemlabTool, assert_mcp_server_ready
+from pokemon_agent.mcpclient import McpTransportError, MemlabTool, assert_mcp_server_ready
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.settings import load_config, resolve_path, write_snapshot
@@ -124,8 +124,15 @@ def build_real(
         memory_space=app.services.memory_space,
     )
 
+    memlab_url = app.services.memlab_server_url
+    knowledge = assert_mcp_server_ready(memlab_url, "memlab", require_ready=False).get("knowledge")
+    if knowledge != "available":
+        raise McpTransportError(
+            f"memlab MCP server 知识检索不可用（knowledge={knowledge}）"
+            "——需以 search.enabled=true 并导入知识后启动"
+        )
     memlab = MemlabTool.build(
-        server_url=app.services.memlab_server_url,
+        server_url=memlab_url,
         token_env=app.services.memlab_token_env,
         request_timeout=app.services.mcp_request_timeout_s,
     )

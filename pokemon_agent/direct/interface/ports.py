@@ -66,6 +66,8 @@ from pokemon_agent.schemas.harness import (
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToMemlabToolIngestReq,
     FromHarnessToMemlabToolIngestResp,
+    FromHarnessToMemlabToolKnowledgeSearchReq,
+    FromHarnessToMemlabToolKnowledgeSearchResp,
     FromHarnessToMemlabToolRetrieveReq,
     FromHarnessToMemlabToolRetrieveResp,
     FromHarnessToMemlabToolUnitsNoteReq,
@@ -225,10 +227,6 @@ class MemoryToolPort(Protocol):
         ...
 
 
-
-
-
-
 @runtime_checkable
 class TraceToolPort(Protocol):
     """事件流的记账与读取——**harness 认识 trace 的唯一入口**。
@@ -311,15 +309,11 @@ class RunSummarizePort(Protocol):
         ...
 
 
-
-
 @runtime_checkable
 class MemlabToolPort(Protocol):
-    """Harness 的动态记忆接入端口。"""
+    """Harness 的动态记忆与静态知识接入端口。"""
 
-    def ingest(
-        self, req: FromHarnessToMemlabToolIngestReq
-    ) -> FromHarnessToMemlabToolIngestResp:
+    def ingest(self, req: FromHarnessToMemlabToolIngestReq) -> FromHarnessToMemlabToolIngestResp:
         """调用方按局内步号非递减提交；返回逐条拒收及计数，传输失败抛错。"""
         ...
 
@@ -333,4 +327,14 @@ class MemlabToolPort(Protocol):
         self, req: FromHarnessToMemlabToolRetrieveReq
     ) -> FromHarnessToMemlabToolRetrieveResp:
         """调用方给出检索任务；返回笔记及局部错误，传输失败抛错。"""
+        ...
+
+    def knowledge_search(
+        self, req: FromHarnessToMemlabToolKnowledgeSearchReq
+    ) -> FromHarnessToMemlabToolKnowledgeSearchResp:
+        """按分数降序返回至多 limit 条命中，排除指定主题且原子 UUID 唯一。
+
+        调用方保证 limit > 0。检索不可用时抛 KnowledgeSearchUnavailable；
+        传输失败时抛原传输异常。
+        """
         ...

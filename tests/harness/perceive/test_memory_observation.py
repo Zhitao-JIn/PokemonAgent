@@ -5,6 +5,7 @@ from pathlib import Path
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.harness import build_fake
+from _harness_fixtures.memlab import FakeMemlabMcpTool, knowledge_chunk
 from _harness_fixtures.world import _Game
 from langgraph.runtime import Runtime
 
@@ -17,6 +18,7 @@ from pokemon_agent.harness.episode.perceive.retrieve_knowledge_semantic_memory i
 from pokemon_agent.harness.episode.perceive.sense import sense as episode_sense
 from pokemon_agent.harness.run.perceive.sense import sense as run_sense
 from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.mcpclient import MemlabTool
 from pokemon_agent.prompt import DecomposeParams, PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeReq,
@@ -138,6 +140,9 @@ def test_knowledge_is_searched_once_and_a_scene_change_does_not_refresh(
 ) -> None:
     """知识只在本局首圈查一次：场景变了也不重查（852 取消了这条自动刷新）。"""
     fake = build_fake(tmp_path)
+    atom_uuid = "b" * 32
+    remote = FakeMemlabMcpTool(knowledge_hits=[knowledge_chunk(atom_uuid, "Guide", "Episode text")])
+    fake.run_rt.episode.memlab = MemlabTool(remote)
     state = episode_state(observation(TaskScene.WALK))
     runtime = Runtime(context=fake.run_rt.episode)
     state = state.model_copy(update=retrieve_knowledge_semantic_memory(state, runtime))
@@ -153,6 +158,9 @@ def test_knowledge_is_searched_once_and_a_scene_change_does_not_refresh(
     events = [parse(e) for e in fake.trace.read_events()]
     assert [e.kind for e in events] == [TraceKind.READ_KNOWLEDGE], "场景变化不该再记一条读账"
     assert "scene:walk" in events[0].content.query
+    assert events[0].content.refs == [atom_uuid]
+    assert state.ep_ctx.knowledge == ["## Guide\nEpisode text"]
+    assert len(remote.knowledge_queries) == 1
 
 
 @pytest.mark.parametrize("carrier", ["run", "episode", "output", "decompose", "trace"])

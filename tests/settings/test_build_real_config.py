@@ -9,6 +9,7 @@ import pytest
 
 from pokemon_agent import build as assembly
 from pokemon_agent.direct.brain_tool import BrainTool
+from pokemon_agent.mcpclient import McpTransportError
 from pokemon_agent.prompt import PromptRegistryError
 from pokemon_agent.settings import ConfigValidationError
 from tests.prompt.unit_fixtures import file_hash, make_registry, make_unit
@@ -47,7 +48,11 @@ def stubbed(tmp_path, monkeypatch):
     monkeypatch.setattr(assembly, "compile_task_graph", lambda: None)
     monkeypatch.setattr(assembly, "compile_episode_graph", lambda: None)
     monkeypatch.setattr(assembly, "compile_run_graph", lambda: None)
-    monkeypatch.setattr(assembly, "assert_mcp_server_ready", lambda *args: {})
+
+    def probe(_url: str, service: str, *, require_ready: bool = True) -> dict[str, str]:
+        return {"knowledge": "available"} if service == "memlab" else {}
+
+    monkeypatch.setattr(assembly, "assert_mcp_server_ready", probe)
     real_snapshot = assembly.write_snapshot
     monkeypatch.setattr(
         assembly, "write_snapshot", lambda *args: snapshots.append(real_snapshot(*args))
@@ -111,7 +116,6 @@ def test_each_layer_builds_its_own_brain_from_the_configured_models(stubbed) -> 
 def test_plan_model_override_reaches_all_brain_factories(stubbed) -> None:
     assembly.build_real(stubbed.overlay(models={"plan": {"model": "deepseek-progressive"}}))
     assert all(kwargs["models"].plan.model == "deepseek-progressive" for kwargs in stubbed.brains)
-
 
 
 def test_trace_follows_the_configured_backend_and_run_identity(stubbed, tmp_path) -> None:
@@ -208,3 +212,13 @@ def test_a_null_service_address_fails_during_configuration_validation(stubbed, m
 
     with pytest.raises(ConfigValidationError):
         assembly.build_real(stubbed.overlay(services=services))
+
+
+def test_build_real_fails_when_memlab_knowledge_is_disabled(stubbed, monkeypatch) -> None:
+    def probe(_url: str, service: str, *, require_ready: bool = True) -> dict[str, str]:
+        return {"knowledge": "disabled"} if service == "memlab" else {}
+
+    monkeypatch.setattr(assembly, "assert_mcp_server_ready", probe)
+
+    with pytest.raises(McpTransportError, match=r"knowledge=disabled.*search\.enabled=true"):
+        assembly.build_real(stubbed.overlay())

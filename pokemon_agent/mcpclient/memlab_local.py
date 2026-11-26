@@ -1,21 +1,30 @@
-"""Harness 记忆信封与 memlab 三项远端能力之间的转换。"""
+"""Harness 记忆与知识信封和 memlab 原生字段之间的转换。"""
 
+import logging
 import os
+import re
 from threading import Lock
 
+from pokemon_agent.knowledge.atom_format import strip_search_header
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToMemlabToolIngestReq,
     FromHarnessToMemlabToolIngestResp,
+    FromHarnessToMemlabToolKnowledgeSearchReq,
+    FromHarnessToMemlabToolKnowledgeSearchResp,
     FromHarnessToMemlabToolRetrieveReq,
     FromHarnessToMemlabToolRetrieveResp,
     FromHarnessToMemlabToolUnitsNoteReq,
     FromHarnessToMemlabToolUnitsNoteResp,
+    KnowledgeHit,
 )
 
 from .client import McpClient, McpTransportError, assert_mcp_server_ready, mcp_endpoint
 from .memlab_events import act_to_event
 from .memlab_notes import parse_unit_note, render_unit_note, unit_scope
-from .memlab_tool import MemlabMcpTool, MemlabOperations
+from .memlab_tool import KnowledgeChunkHit, MemlabMcpTool, MemlabOperations
+
+_LOGGER = logging.getLogger(__name__)
+_ATOM_SOURCE_PATH = re.compile(r"([0-9a-f]{32})\.md")
 
 
 class MemlabTool:
@@ -97,3 +106,46 @@ class MemlabTool:
             usage=result.usage,
             error="\n".join(errors) if errors else result.error,
         )
+
+    def knowledge_import(self, source_dir: str) -> int:
+        """导入服务端本地知识目录并返回块数。"""
+        return self._remote.knowledge_import(source_dir)
+
+    def knowledge_search(
+        self, req: FromHarnessToMemlabToolKnowledgeSearchReq
+    ) -> FromHarnessToMemlabToolKnowledgeSearchResp:
+        """返回按分数排序的过滤结果；检索不可用和传输错误原样抛出。"""
+        assert req.limit > 0, "knowledge_search requires a positive limit"
+        chunks = self._remote.knowledge_search(req.query, req.limit + max(req.limit, 10))
+        distinct: dict[str, KnowledgeHit] = {}
+        for chunk in sorted(chunks, key=lambda chunk: chunk.score, reverse=True):
+            hit = _knowledge_hit(chunk)
+            if hit is not None and hit.topic not in req.exclude_topics:
+                distinct.setdefault(hit.atom_uuid, hit)
+
+        hits = list(distinct.values())[: req.limit]
+        assert len(hits) <= req.limit
+        assert all(hit.topic not in req.exclude_topics for hit in hits)
+        assert len({hit.atom_uuid for hit in hits}) == len(hits)
+        return FromHarnessToMemlabToolKnowledgeSearchResp(hits=hits)
+
+
+def _knowledge_hit(chunk: KnowledgeChunkHit) -> KnowledgeHit | None:
+    """丢弃并记录无法转换成原子的知识块。"""
+    match = _ATOM_SOURCE_PATH.fullmatch(chunk.source_path)
+    if match is None:
+        _LOGGER.warning("Discarding knowledge hit with invalid source_path: %r", chunk.source_path)
+        return None
+    try:
+        header, body = strip_search_header(chunk.text)
+    except ValueError as error:
+        _LOGGER.warning("Discarding malformed knowledge hit %r: %s", chunk.source_path, error)
+        return None
+
+    return KnowledgeHit(
+        atom_uuid=match[1],
+        topic=header.topic,
+        title=header.title,
+        text=f"## {header.title}\n{body}".strip(),
+        score=chunk.score,
+    )

@@ -18,11 +18,9 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
-    TraceKind,
-)
+from pokemon_agent.schemas.harness import TraceKind
 from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolKnowledgeSearchReq,
     FromHarnessToTraceToolAppendRetrieveReq,
 )
 
@@ -38,8 +36,7 @@ def retrieve_task_knowledge(state: TaskState, runtime: Runtime[TaskRuntime]) -> 
     后置条件：`task_ctx.knowledge` 是命中的知识正文（一篇一条），`knowledge_loaded` 为 True；
     后续圈返回空增量、不查库、不记账。
 
-    记账：`read_knowledge`，`source="retrieve_task_knowledge"`；`refs` 是命中记录的
-    `source`（知识文件名）——与 episode 那条同口径，"命中几条"就是 `refs` 的长度。
+    记账使用 read_knowledge，refs 为命中的原子 UUID。
     """
     ctx = state.task_ctx
     if ctx.knowledge_loaded:
@@ -49,10 +46,11 @@ def retrieve_task_knowledge(state: TaskState, runtime: Runtime[TaskRuntime]) -> 
     assert obs is not None, "retrieve_task_knowledge 必须排在 close_step 之后（要当前帧）"
     query = build_knowledge_query(obs, state.goal.goal)
     t0 = time.time()
-    resp = deps.memory.recall(
-        FromHarnessToMemoryToolRecallReq(query=query, limit=deps.config.memory.recall_limit)
+    resp = deps.memlab.knowledge_search(
+        FromHarnessToMemlabToolKnowledgeSearchReq(
+            query=query, limit=deps.config.memory.recall_limit
+        )
     )
-    hits = [item for item in resp.items if item.kind == "knowledge"]
     t1 = time.time()
     deps.trace.append(
         FromHarnessToTraceToolAppendRetrieveReq(
@@ -64,7 +62,7 @@ def retrieve_task_knowledge(state: TaskState, runtime: Runtime[TaskRuntime]) -> 
                 "step": state.step + 1,
             },
             query=query,
-            refs=[item.payload.get("source", "") for item in hits],
+            refs=[hit.atom_uuid for hit in resp.hits],
             started_at=t0,
             ended_at=t1,
         )
@@ -72,7 +70,7 @@ def retrieve_task_knowledge(state: TaskState, runtime: Runtime[TaskRuntime]) -> 
     return {
         "task_ctx": ctx.model_copy(
             update={
-                "knowledge": [item.content for item in hits],
+                "knowledge": [hit.text for hit in resp.hits],
                 "knowledge_loaded": True,
             }
         )
