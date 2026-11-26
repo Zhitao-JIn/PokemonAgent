@@ -1,0 +1,8 @@
+{
+  "uuid": "296cfa5801a2467391c58e3ffa816840",
+  "source": "shop_quantity_and_receipt.md",
+  "verified": "world",
+  "origin": [
+    "world:934:knowledge_shop_confirm_purchase.state"
+  ]
+}

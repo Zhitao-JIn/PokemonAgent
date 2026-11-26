@@ -2,11 +2,12 @@
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 from uuid import uuid4
 
+from pokemon_agent.knowledge.atom_format import render_atom, sidecar_path, split_title
 from pokemon_agent.schemas.memory import KnowledgeRecord
+from pokemon_agent.schemas.memory.datastore.knowledge_atom import Atom
 
 
 def seed_knowledge(root: Path, record: KnowledgeRecord) -> str:
@@ -14,13 +15,33 @@ def seed_knowledge(root: Path, record: KnowledgeRecord) -> str:
     directory = root / "knowledge_memory"
     directory.mkdir(parents=True, exist_ok=True)
     record_id = uuid4().hex
-    frontmatter = {
-        "uuid": record_id,
-        "metadata": {"source": record.source, "topic": record.topic},
-        "payload": {},
-    }
-    serialized = json.dumps(frontmatter, ensure_ascii=False, indent=2)
-    (directory / f"{record_id}.md").write_text(
-        f"---\n{serialized}\n---\n{record.text}\n", encoding="utf-8"
+    if record.text.startswith("## "):
+        title, body = split_title(record.text)
+    else:
+        title, body = "Notes", record.text
+    path = directory / f"{record_id}.md"
+    write_test_atom(
+        path,
+        Atom(
+            uuid=record_id,
+            title=title,
+            topic=record.topic,
+            source=record.source,
+            scene=[],
+            overlay=[],
+            action=[],
+            evidence=[],
+            verified="unverified",
+            origin=[],
+            body=body,
+        ),
     )
     return record_id
+
+
+def write_test_atom(path: Path, atom: Atom) -> Path:
+    """Write both files for a static knowledge test record."""
+    markdown, sidecar = render_atom(atom)
+    path.write_bytes(markdown)
+    sidecar_path(path).write_bytes(sidecar)
+    return path

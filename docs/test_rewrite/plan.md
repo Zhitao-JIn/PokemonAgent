@@ -83,6 +83,27 @@
 - 不得触碰：其余全部文件，含 9 个使用方测试文件、生产代码、DEFAULT_PROMPT_REGISTRY；922 占用的 memory/knowledge_memory/、scripts/knowledge_legacy_uuids.txt、tests/scripts/test_check_knowledge_atoms.py、docs/knowledge_recall/e1_spec.md；912 的 tests/scripts/test_launch_check_report.py。
 - 验收：单跑 test_brain_scope_consistency.py 全绿且约 10 s 内（写明机器负载）；9 个使用方文件各自单跑全绿；沙箱干净环境全量 3203 / 0 / 0 / 77；破坏性验证（让缓存函数指向错误注册表或让 index_text 返回空串，应有用例失败，还原后 diff 只剩预期改动）；ruff check 与 ruff format --check 通过。真实模型 0；契约不触。
 
+### 931 删除 4 个恒跳过的旧格式用例（D33）
+- 依据：第二轮只读审查（mcpclient / mcp_servers / trace / direct，约 344 个用例，无失败、无环境敏感用例）。tests/direct/ 下 4 个用例带 @pytest.mark.skip "D33: 冻结旧格式数据"，读 evals 冻结数据集 v20261020_1846，恒跳过（R3）且为旧格式依赖（R6）。用户 2026-11-25 决定删除，不改写。
+- 范围：删除 tests/direct/test_planning_correction.py（整个文件，3 个用例）；删除 tests/direct/test_node_thinking.py 末尾的 test_node_thinking_does_not_override_empty_completion_retry_fallback，其余保留。
+- 分支 · worktree：feat/test-fix-d33-direct · .worktrees/test-fix-d33-direct；允许清单：修改 tests/direct/test_node_thinking.py；删除 tests/direct/test_planning_correction.py；新增 0。对第三部分第 3 条（不删除文件）仅就 test_planning_correction.py 例外。
+- 覆盖损失（登记）：重试时纠错通道（合法引用 / 缺少 / 非法）与传输失败重试不虚构纠错文本，删除后无等价非跳过测试；这些用例原本恒跳过，运行期覆盖为 0。需恢复则另立项重写。
+- 验收：改前 tests=3203 skipped=77，改后 tests=3199 skipped=73，failures=0 errors=0，差集仅这 4 个用例 id；test_node_thinking.py 单跑全绿；ruff check 与 ruff format --check 通过（无未用 import）。纯减法，R7 的破坏验证不适用，以收集数对账代之。真实模型 0；契约不触。
+- 同轮登记、不在本批：tests/direct/test_judge_ram_observations.py 顶层 import evals（R4），随评测物理搬迁批次处理；tests/direct/test_step_observation_summary.py 导入 tests.prompt.distillation_examples（R2），与 tests/prompt/ 下 3 个使用方一起在审 prompt 模块时搬到 tests/_doubles/；tests/evals/ 下其余 D33 跳过随评测批次处理。
+
+### 932 清理 golden 语料里的旧格式回退（R6）
+- 依据：第三轮只读审查（prompt / scripts / memory，约 678 个用例，无失败、无跳过、环境干净）。tests/prompt/golden/summarize_task/ 有 15 个 request_kind=legacy 的旧格式用例（各含 .req.json 与 .prompt.txt，共 30 个文件）；回放它们的 tests/prompt/golden_cases.py::parse_request 带"缺字段补默认值"的回退（task_goal_id、run_goal、episode_goal_id、acts_used、reason、summary_source 等），违反铁律 7 / R6。用户 2026-11-25 决定按 R6 清理，含删文件。
+- 做法（2026-11-25 缩小后）：删除 15 个 legacy 用例的 30 个 golden 文件；GoldenCase.request_kind 去掉 "legacy" 取值；parse_request 的默认值补全保留不动。缩小原因：执行方尝试去回退后，基线实测 103 个 current 样本（judge_success 19、run_plan 1、summarize 15、summarize_run 20、summarize_task 25、verify 23）的请求缺 task_goal_id / episode_goal_id / summary_source，仍靠回退补全；用户裁决只做旧样本清理，字段回填与删回退登记为债，排在 933 之后再决定是否立项（先查 synthetic-* 约 14 个样本有无生成脚本，倾向机械回填、不动 .prompt.txt、渲染逐字一致）。
+- 允许清单：修改 tests/prompt/golden_cases.py（仅 request_kind 的取值）；删除 tests/prompt/golden/summarize_task/ 下 15 个 legacy 用例的 .req.json 与 .prompt.txt（共 30 个，文件名清单在派工里逐个列出）；新增 0。
+- 验收：收集用例 id 差集为空（全仓没有测试按 summarize_task 目录逐文件参数化，删这 30 个文件不使任何 id 消失），tests 数与 skipped 不变，失败 0；test_golden_baseline.py 单跑绿；R7 替代验证：记 sha256，临时把 "legacy" 加回 Literal 跑 tests/prompt/ 仍绿，还原后 sha256 一致。契约不触；真实模型 0；不改生产代码。
+- 并发（主 session 判定）：与 929 可并行，可先于 929 合入主线；929 的 golden 不变判据以其验收提交相对 479ce6a 的差异为准，929 后续 M1 并入 932 的删除时不重判。
+
+### 933 搬迁 tests/prompt 的共享辅助模块（R2）
+- 范围：tests/prompt/{layout_examples,unit_fixtures,golden_cases,distillation_examples,judge_layout_examples,decision_example}.py 搬到 tests/_doubles/prompt_examples/（同名，含 __init__.py）；同步改约 30 个导入方（tests/direct/prompts 下 2 个、tests/direct/test_step_observation_summary.py、tests/settings/test_build_real_config.py，以及 tests/prompt/ 下 23 个测试文件；精确清单在派工时由 grep 复核）。
+- 风险：golden_cases.py 里有按 __file__ 数层级的路径锚点（PACKAGED_REGISTRY 等），搬迁后必须重新定位并以全量通过为证；tests/prompt/__init__.py 去留需核对。
+- 验收：全量用例数前后相同，失败 0；tests/ 下不再有同目录辅助导入（`from .xxx import`、`from tests.prompt`）；ruff 通过。
+- 依赖（主 session 判定）：排在 932 合入之后；并依赖 929 合入主线（929 的测试清单含 judge_layout_examples、layout_examples、test_gateway、test_gateway_task_index、test_wiring 等，与搬迁大面积重叠）；两项满足后由统筹发"现在可派"，基线届时重报。
+
 ## 五、后续批次（本次不取号）
 
 按模块审查，小模块先：integration / budget / assembly / settings → mcpclient / mcp_servers / trace / direct → prompt / scripts / memory → harness / world / brain → evals（含 agent_goal_run 共用函数搬迁、评测物理搬迁、默认入口约定同步）。每个模块先问用户测试范围，只读审查按 R1–R7 分类，只在有灰区或要删文件时找用户，再另发立项申请。

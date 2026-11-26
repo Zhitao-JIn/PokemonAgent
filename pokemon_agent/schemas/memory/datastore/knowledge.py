@@ -12,10 +12,8 @@
 身份），知识属于世界（`run_id`/`episode_id` 只是**来源**，不是它的身份——
 它以后会在别的 run 里被检索到）。
 
-落盘形态与这个家族的既有记录**逐字一致**：metadata 放过滤字段、payload 空、
-正文是 `text`——
-手工写的先验与 run 产出的知识因此长同一样子，读口（`query_knowledge`）
-不需要区分它们。
+静态原子由 `knowledge_atom.Atom` 表示。静态知识库的记录由 Markdown 和同名
+sidecar 构成，本模型只描述输入的知识内容与来源。
 """
 
 from __future__ import annotations

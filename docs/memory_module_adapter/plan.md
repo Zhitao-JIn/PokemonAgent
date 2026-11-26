@@ -1,7 +1,12 @@
 # plan —— Pokemon_Agent 适配记忆模块
 
 > 流程位置：intent → spec → **plan** → 落码
-> 状态：v10（2026-11-25 14:20；按 spec v11：memory_store_recall 只删动态部分；929 前先做 M1；记入与 924 的先后与串行共享文件）
+> 状态：v15（2026-11-25 21:50；929 验收后补注：trace 链路名保留、派工须写明外部模型工具、AGENTS/CLAUDE 分支提交待裁决）
+> v14 说明：（2026-11-25 21:30；929 追加放行（四）：tests/prompt/test_registry.py 一行断言）
+> v13 说明：（2026-11-25 16:00；929 追加放行（三）：两个活动提示词单元的 meta.json 只同步 hash）
+> v12 说明：（2026-11-25 15:35；929 第二次追加放行 10 个文件：选择器装配与夹具、retrieve 模型链路一并删除；写明配置键删除的兼容影响）
+> v11 说明：（2026-11-25 15:20；929 执行方删除前停下报出清单外命中，追加放行 4 个文件并写明 grep 豁免）
+> v10 说明：（2026-11-25 14:20；按 spec v11：memory_store_recall 只删动态部分；929 前先做 M1；记入与 924 的先后与串行共享文件）
 > v9 说明：（2026-11-25；930 通过（`02a089d`）；用户定合入方向为"929 在分支上做完再整体合入"；929 按 spec v10 P12 写出清单）
 > v8 说明：（2026-11-25；927 与 928 连续完成、合并验收为一个提交；两者实际改动 126 个文件，超出下文清单的部分已于 2026-11-25 由用户追认，见第三节"927–928 验收记录"）
 > v7 说明：（2026-11-24；按 spec v8 把三层兜底路径的读取改造补入 928 清单；同日改为新执行方会话、新 worktree）
@@ -234,6 +239,27 @@
   - `scripts/convert_memory_seeds.py`
   - `scripts/smoke_chain_fixed.py`
 - 新增：`evals/common/legacy_requests/memory_tree.py`。
+- 追加放行（2026-11-25 15:20，执行方删除前核对发现）：
+  - `tests/harness/task/test_store_step_memory_dialog.py`（修改）：现经旧替身 `_Memory.memorize()` 收集写入载荷；改为从 memlab 写入结果（`FakeMemlabMcpTool` 收到的事件经 `memlab_events` 还原）断言，RAM、帧、脚本结果三项原有行为断言保留。
+  - `pokemon_agent/harness/task/task_done/summarize_task.py`、`pokemon_agent/harness/episode/episode_done/summarize_episode.py`、`pokemon_agent/mcp_servers/__init__.py`（只改 docstring 文字，按现行 memlab 写入与知识召回描述，不改代码）。
+- 追加放行（二）（2026-11-25 15:31 主 session 裁定接受；执行方删完 P12.1 的 33 个文件后因 `build.py` 停下，设计侧对 `479ce6a` 全量补查后一次报齐）：
+  - A 选择器装配与夹具（只删 `selector`）：`pokemon_agent/build.py`（第 173、187、200 行 `selector=run_brain.selector`）、`tests/_harness_fixtures/harness.py`（`selector=SelectorDouble()` 三处及 import）、`tests/prompt/test_wiring.py`（`tool.selector` 断言）、`tests/settings/test_build_real_config.py`（装配字段列表的 `"selector"`，及对 `models.retrieve` 的断言）。
+  - B `retrieve` 模型链路（只服务选择器；用户 15:27："我怕另起一项后忘记了，你可以现在就删。"）：`pokemon_agent/brain/interface/llm_config.py`（`BrainLlmConfig.retrieve`）、`pokemon_agent/brain/build_llm_providers.py`（`build_retrieve_provider`）、`evals/common/node_rerender.py`（对它的录制与 patch）、`tests/settings/test_models_schema.py`（样例中的 `retrieve` 段）、`tests/settings/test_progressive_retrieve_config.py`（只删 `test_retrieve_link_is_configured_independently_of_plan`）、`tests/settings/test_required_settings.py`（缺 `models.retrieve` 报错的用例）。随 B 改的清单内文件：`config.json`（`models.retrieve` 及两处 profile 中的 `retrieve` 段）、`settings/schema/models.py`、`brain/brain.py`（`retrieve_llm` 与展开方法）、`direct/brain_tool.py`、`direct/node_brain_factory.py`（链路名去掉 `"retrieve"`）。
+  - 不动：`loop.memory_expansion`（新三层背景读取仍以 `max_expanded` 作每层笔记上限）。
+  - 已核实不相干：`pokemon_agent/harness/memory_reads.py:476` 的 `memlab.retrieve(...)` 与 `tests/mcpclient/memlab_tool/test_facade.py:47` 的 `tool.retrieve(...)` 是 `MemlabToolPort.retrieve`（memlab 新路径的检索操作），与 `models.retrieve` 模型链路无关，保留。
+  - 兼容影响：`config.json` 删除 `models.retrieve`、`settings/schema/models.py` 删除 `run.select_expansion` 档位后，配置段为 `extra="forbid"`，用户本地覆盖配置若仍含这两项会在加载时报错；合入后由用户侧同步删除。929 条目与契约触点须写明。
+- 追加放行（三）（2026-11-25 15:55 主 session 裁定接受；理由同 902 先例）：提示词模块对活动版本做哈希校验（`prompt/registry.py` 的 `load_unit` 比对 `meta.json` 的 `hash` 与 `prompt/meta.py::version_hash`：依次对 `assemble.py`、`prompt.md` 字节做 CRLF→LF 归一后的 SHA-256）。清单内两个组装文件删去旧 `MemoryTreeNode` 背景的死分支后须同步：
+  - `pokemon_agent/prompt/tasks/fragments/memory_tree/v2/meta.json`：只改 `hash`，`8ccf0f7c68fe11a1cff23acdf561ebd111896d53a3520ba6716a00c742004087` → `f787153a387dc9a918edeb3536feef4a541e2d14610d804a1cb81d579171112a`
+  - `pokemon_agent/prompt/tasks/run_plan/v13/meta.json`：只改 `hash`，`255532a6a028c87d03fd8478e618ee87fa4501477f1dbf6be11aabb1c79c5e53` → `b4e855ffa463416872940e9e7181346c1f6870cf8096de37d9103144aae3fc69`
+  - 新值为设计侧按 2026-11-25 16:00 worktree 中的源码用 `version_hash` 算法计算。执行方须在 `assemble.py` 最终改完后用 `version_hash` 重新计算并写入；若与上值不同，以重新计算为准，并在汇报中写明差异原因。
+  - 不升版本号、不改 registry、不改 `prompt.md`。`tests/prompt/golden` 下 `.prompt.txt` 任何变化即停并报。
+  - 执行方已核对全部活动单元，只此两项失配；929 条目须写明这一结论与检查方式（对 registry 每个活动单元比对 `meta.json` 的 `hash` 与 `version_hash`）。
+- 追加放行（四）（2026-11-25 21:26 主 session 裁定接受）：`tests/prompt/test_registry.py` 第 70 行 `assert len(versions) == 31` 改为 `30`，只改这一行。理由：`registry.json` 删除 `select_expansion` 后活动单元由 31 变 30。`tests/_doubles/memory.py` 整文件删除属测试清单内，不另批。
+- 929 验收须写明：最终全量 JUnit 与执行环境（代理变量、`DEEPSEEK_API_KEY`、`MEILI_MASTER_KEY`、导入路径）；整文件删除的 31 个测试逐个列出原用例数（合计 141）；符号残留只允许 trace 种类常量与渲染解析、`legacy_requests/` 冻结副本及两项豁免；配置不兼容（`models.retrieve`、`run.select_expansion`、`memory` 节五个键）；帧断言三项还原来源与哈希检查方式。预期 3243 − 141 − 56 = 3046，即 3046/0/0/81。
+- 929 验收后补注（2026-11-25 21:50）：
+  - `tests/_harness_fixtures/node_io.py:833` 的 `MODEL_CALL_LINKS` 保留 `"select_expansion"`：与 `direct/trace/render.py` 的 `_CALL_LINK` 同源，按"trace 种类保留"处理，历史 trace 中的该链路名仍须可解析、可渲染（主 session 21:43 认可）。
+  - 派工约定：此后本线每条派工消息写明执行方能否使用外部模型工具或子 agent（以及允许哪些）；不写即不允许。929 期间接手执行方使用了两个子 agent（deepseek-v4-pro、glm-5.4），已如实记账。
+  - **待裁决**：分支提交 `9a19f4e`（父 `c48d8f6`，只改 `AGENTS.md`、`CLAUDE.md`，跟进 929 的架构描述）不在 929 允许清单内，且在验收提交之后、未先报。已补【追加放行申请】929（五），主 session 裁决前不视为放行，929 验收仍以 `c48d8f6` 为准。
 - 测试（删除或修改）：
   - `tests/_doubles/memory.py`
   - `tests/_doubles/memory_server.py`
@@ -338,7 +364,7 @@
 完成判据：
 - 默认全量 0 failures / 0 errors；用例数下降须在汇报里按被删文件逐一说明。
 - `tests/prompt/golden/` 下 `.prompt.txt` 逐字节不变（`git diff --stat -- tests/prompt/golden` 为空）。
-- 全仓库（不含 `docs/`、`changelog/`、`evals/**/dataset/`、`AGENTS.md`、`CLAUDE.md`）对下列符号零命中：`memorize`、`run_exists`、`select_expansion`（trace 种类常量与其渲染、解析除外）、`MemoryTreeNode`、`TreeNodeRecord`、`MemoryIndexRow`、`LocalMemoryStore`、`MemoryStorePort`、`MemoryCapability` 中的动态方法、`pointers`、`RunIdConflict`；`evals/registry.py` 中不再有 `memory_store_recall` 条目。`evals/common/legacy_requests/` 内的冻结副本除外。
+- 全仓库（不含 `docs/`、`changelog/`、`evals/**/dataset/`、`AGENTS.md`、`CLAUDE.md`）对下列符号零命中：`memorize`、`run_exists`、`select_expansion`（trace 种类常量与其渲染、解析除外）、`MemoryTreeNode`、`TreeNodeRecord`、`MemoryIndexRow`、`LocalMemoryStore`、`MemoryStorePort`、`MemoryCapability` 中的动态方法、`pointers`、`RunIdConflict`；`evals/registry.py` 中不再有 `memory_store_recall` 条目。`evals/common/legacy_requests/` 内的冻结副本除外。豁免（不改、命中不计）：`pokemon_agent/direct/trace/content.py` 中描述历史 trace 内容的 docstring；`tests/prompt/golden/**/*.req.json` 中的 `pointers`（spec P12.3）。
 - 知识召回不受影响：`tests/evals/memory_store_recall/test_knowledge_{recall,sweep}.py` 与 `tests/scripts/test_check_knowledge_atoms.py` 不改且通过；`evals/memory_store_recall/dataset/` 无改动。
 - 导入检查：`import pokemon_agent.memory` 后 `sys.modules` 中不出现 `fastembed`。
 

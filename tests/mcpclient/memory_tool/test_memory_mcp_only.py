@@ -1,11 +1,14 @@
 """memory 只经 MCP 装配，能力信封通过真实服务端往返。"""
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 from _doubles.memory_server import memory_server_context
 
+from evals.paths import REPO_ROOT
+from pokemon_agent.knowledge.atom_format import parse_atom, sidecar_path
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import FromHarnessToMemoryToolRecallReq
 from pokemon_agent.settings import ConfigValidationError
@@ -81,3 +84,20 @@ def test_build_real_without_memory_url_fails_at_assembly(
 def test_knowledge_recall_through_mcp(tmp_path: Path) -> None:
     with memory_server_context(tmp_path / "server") as (_, tool):
         assert tool.recall(FromHarnessToMemoryToolRecallReq(query="grass")).items == []
+
+
+def test_memory_tool_recalls_a_migrated_corpus_atom_without_tags(tmp_path: Path) -> None:
+    corpus = REPO_ROOT / "memory" / "knowledge_memory"
+    source = corpus / "dbf19ba560724d2e892bcfab9f3b7078.md"
+    atom = parse_atom(source)
+
+    with memory_server_context(tmp_path / "server") as (capability, tool):
+        destination = capability.root / "knowledge_memory"
+        destination.mkdir(exist_ok=True)
+        shutil.copy2(source, destination)
+        shutil.copy2(sidecar_path(source), destination)
+        response = tool.recall(FromHarnessToMemoryToolRecallReq(query=atom.title))
+
+    (item,) = response.items
+    assert item.uuid == atom.uuid
+    assert item.content == atom.prompt_text.strip()

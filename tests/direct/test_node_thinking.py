@@ -237,28 +237,3 @@ def test_run_and_task_summaries_do_not_inherit_episode_summary_override(
     assert [sent_thinking(x["json"]) for x in isolated_http.calls] == [False, True]
     assert run.calls[0].payload["thinking_node"] == "run.summarize"
     assert task.calls[0].payload["thinking_node"] == "task.summarize"
-
-
-@pytest.mark.skip(reason="D33: 冻结旧格式数据，待新框架重新生成后取消跳过")
-def test_node_thinking_does_not_override_empty_completion_retry_fallback(
-    monkeypatch: pytest.MonkeyPatch, isolated_http: FakeUrlopen
-) -> None:
-    from evals.brain_plan.dataset import load
-
-    tool = tools("deepseek-flash", "run", {"run.plan": True})
-    invalid = ok_body(text="")
-    valid = ok_body(text='{"new_items":[],"execution_order":null,"why":"keep"}')
-    bodies = iter([invalid, valid])
-
-    def replies(req: object, timeout: float | None = None) -> object:
-        isolated_http.next_body = next(bodies)
-        return isolated_http(req, timeout=timeout)
-
-    monkeypatch.setattr("urllib.request.urlopen", replies)
-    monkeypatch.setattr("pokemon_agent.direct.brain_tool.time.sleep", lambda _: None)
-
-    result = tool.planner.plan(load("v20261020_1846")[0].request)
-
-    assert [sent_thinking(x["json"]) for x in isolated_http.calls] == [True, False]
-    assert [x.payload["thinking_effective"] for x in result.calls] == [True, False]
-    assert result.calls[0].error_kind == "EmptyCompletion"

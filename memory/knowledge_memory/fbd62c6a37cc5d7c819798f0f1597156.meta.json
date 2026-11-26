@@ -1,0 +1,13 @@
+{
+  "uuid": "fbd62c6a37cc5d7c819798f0f1597156",
+  "source": "map_connections.md",
+  "verified": "world",
+  "origin": [
+    "world:viridian_city_arrival.state",
+    "world:route_1_entry.state",
+    "world:lab_exit_to_pallet.state",
+    "world:knowledge_pokemon_center_enter.state",
+    "world:pallet_town_outside.state",
+    "world:knowledge_door_transition.state"
+  ]
+}

@@ -1,0 +1,539 @@
+[
+  {
+    "frame_id": "kf_wild_grass",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_wild_encounter.state",
+    "source_sha256": "bfc58b7ff414ea6ed922ed489f02dec49c12228943307cc865caefc71f2ddf45",
+    "inputs": [
+      {
+        "button": "up",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 20
+      }
+    ],
+    "expected": {
+      "scene": "walk",
+      "overlay": "none",
+      "map_id": 12
+    },
+    "options": [],
+    "dialog_contains": "",
+    "position": [
+      13,
+      7
+    ],
+    "goals": [
+      "留在高草里来回走，直到出现野生遭遇",
+      "在草丛里寻找野生宝可梦，进入战斗后尝试 RUN"
+    ],
+    "state_sha256": "cd811d805be056b9b994a7b020655826560b8b59d0a12a62eff19a512dfe9796",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_battle_menu",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_battle_action_menu.state",
+    "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+    "inputs": [
+      {
+        "button": "down",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 12
+      }
+    ],
+    "expected": {
+      "scene": "battle_menu",
+      "overlay": "choice",
+      "map_id": 12
+    },
+    "options": [
+      "FIGHT",
+      "PKMN",
+      "ITEM",
+      "RUN"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "把光标从 ITEM 移到 RUN，确认尝试逃跑",
+      "确认眼前是遭遇战，再从行动菜单选 FIGHT"
+    ],
+    "state_sha256": "4b7751f5b0133769175a32f14b30edd9516ad1ffa543a07997f9f3d11afb95cc",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_fight_menu",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_battle_fight_menu.state",
+    "source_sha256": "088488e4b2342055f57820dfbef4ca1ea60ae6b7b9c8a2d492a896487891d491",
+    "inputs": [
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      }
+    ],
+    "expected": {
+      "scene": "battle_menu",
+      "overlay": "choice",
+      "map_id": 12
+    },
+    "options": [
+      "TACKLE",
+      "GROWL"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "从上往下选第二个招式，压低对手的攻击力",
+      "确认第一个招式已经打出，检查对手血量"
+    ],
+    "state_sha256": "88066e379cd824d0f58aab4460f460ae0b9c359fc3ebd4d6a392a902d39e4c4a",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_item_bag",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/open_menu_to.state",
+    "source_sha256": "b4359461db7f0a3973b1de1cfabe93a74e71d444e289da39751efe113f2c428e",
+    "inputs": [
+      {
+        "button": "start",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      },
+      {
+        "button": "down",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 12
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 30
+      }
+    ],
+    "expected": {
+      "scene": "bag",
+      "overlay": "choice",
+      "map_id": 12
+    },
+    "options": [
+      "POTION",
+      "CANCEL"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "当前背包打开后，查出 POTION 还能恢复多少 HP"
+    ],
+    "state_sha256": "1a55199eac9576c7b52fcdbc1fae794a1586d82cb8d91e089de427b48319b666",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_switch_menu",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_battle_pokemon_switch.state",
+    "source_sha256": "7da2bb185f7469b0c9d148fb28f1c01cd897d0458da06842b3d2e0aa482287ee",
+    "inputs": [
+      {
+        "button": "right",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 12
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 24
+      }
+    ],
+    "expected": {
+      "scene": "battle_switch",
+      "overlay": "choice",
+      "map_id": 12
+    },
+    "options": [
+      "BULBASAUR",
+      "PIDGEY"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "在已经打开的换人列表中下移，确认派第二只出战"
+    ],
+    "state_sha256": "72e371b875cfcd0c4fd4ace5409d21c8b53fa05e794cf58b7e94424e5c1c25cd",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_catch_ball_throw",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_catch_throw_ball.state",
+    "source_sha256": "7da2bb185f7469b0c9d148fb28f1c01cd897d0458da06842b3d2e0aa482287ee",
+    "inputs": [
+      {
+        "button": "down",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 12
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      },
+      {
+        "button": "down",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 12
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 40
+      }
+    ],
+    "expected": {
+      "scene": "battle",
+      "overlay": "dialog",
+      "map_id": 12
+    },
+    "options": [],
+    "dialog_contains": "RED used POKé BALL!",
+    "position": null,
+    "goals": [
+      "球已经扔出，等到捕获或挣脱的结果再行动"
+    ],
+    "state_sha256": "9c5bd05fc5b82572b6fbc461a19a217ad1f296256a8e13d35f32c90acb73de22",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_shop_buy_menu",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_shop_open_buy_menu.state",
+    "source_sha256": "4ef2bef0e3d3dd39f8f5ff7dcb1ab8de3d86ba14b150d02eccde851e1d23a8db",
+    "inputs": [
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      }
+    ],
+    "expected": {
+      "scene": "shop_items",
+      "overlay": "choice",
+      "map_id": 42
+    },
+    "options": [
+      "POKé BALL",
+      "ANTIDOTE"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "从商品列表选择 ANTIDOTE 并推进到付款确认"
+    ],
+    "state_sha256": "a423ec36a08bf14e078818e3df021edaea6d4d61d0bfda14b12ee7f2b36758c4",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_shop_confirm",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_shop_open_buy_menu.state",
+    "source_sha256": "4ef2bef0e3d3dd39f8f5ff7dcb1ab8de3d86ba14b150d02eccde851e1d23a8db",
+    "inputs": [
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 35
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 25
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 120
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 120
+      }
+    ],
+    "expected": {
+      "scene": "shop_items",
+      "overlay": "choice",
+      "map_id": 42
+    },
+    "options": [
+      "YES",
+      "NO"
+    ],
+    "dialog_contains": "¥200. OK?",
+    "position": null,
+    "goals": [
+      "在报价确认框选择 YES，核对是否真的付款成交"
+    ],
+    "state_sha256": "cc8cae17d1e307ad8960693edb165998b149d7804cba0830a528b92d5c1f2823",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_pokecenter_heal",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_pokemon_center_heal_injured.state",
+    "source_sha256": "b82533cbca5f0d744467f5469bc4ecb0e08442ad6ddffd0ef15afc0cde371c16",
+    "inputs": [
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 120
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 125
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 125
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 30
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 240
+      }
+    ],
+    "expected": {
+      "scene": "dialog",
+      "overlay": "dialog",
+      "map_id": 41
+    },
+    "options": [],
+    "dialog_contains": "We'll need your POKéMON.",
+    "position": null,
+    "goals": [
+      "等护士处理完，再核对队伍已经恢复并退出中心"
+    ],
+    "state_sha256": "f0d8a361e95ec443c8256e0e7324e5b04f12125c6418b43730d02baa6548c5b9",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_pc_menu",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/pc_withdraw_pokemon.state",
+    "source_sha256": "b14ab847c5eb96127269df8a2844a911728b9093a7f3c2393cfdb2a9d7be0e54",
+    "inputs": [
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 95
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 120
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 60
+      }
+    ],
+    "expected": {
+      "scene": "pc",
+      "overlay": "choice",
+      "map_id": 41
+    },
+    "options": [
+      "WITHDRAW PKMN",
+      "DEPOSIT PKMN"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "从宝可梦存储菜单选择 WITHDRAW PKMN，取出一只后登出"
+    ],
+    "state_sha256": "26483600cfa8b382d1d4ba54d024bdbf2a4df92b8ca8c0d2ae6fc1dc34285879",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_dialogue_choice",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_pokemon_center_heal_injured.state",
+    "source_sha256": "b82533cbca5f0d744467f5469bc4ecb0e08442ad6ddffd0ef15afc0cde371c16",
+    "inputs": [
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 120
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 125
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 125
+      },
+      {
+        "button": "a",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 30
+      }
+    ],
+    "expected": {
+      "scene": "bag",
+      "overlay": "choice",
+      "map_id": 41
+    },
+    "options": [
+      "HEAL",
+      "CANCEL"
+    ],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "回答护士的治疗选项，确认 HEAL 后看恢复提示"
+    ],
+    "state_sha256": "c67e03a43374827d51003430c4845a0a508eb4689d4eb771b1dddcf47754fd43",
+    "byte_identical": true
+  },
+  {
+    "frame_id": "kf_door_transition",
+    "source_state": "evals/agent_goal_run/dataset/v20261102_short_frozen_v4/states/knowledge_pokemon_center_enter.state",
+    "source_sha256": "dff9d4674faf6ee5893feccda6b72fb9f491a814fdd241150e314249aa0dae3a",
+    "inputs": [
+      {
+        "button": "right",
+        "frames": 47
+      },
+      {
+        "button": null,
+        "frames": 20
+      },
+      {
+        "button": "up",
+        "frames": 8
+      },
+      {
+        "button": null,
+        "frames": 20
+      }
+    ],
+    "expected": {
+      "scene": "transition",
+      "overlay": "none",
+      "map_id": null
+    },
+    "options": [],
+    "dialog_contains": "",
+    "position": null,
+    "goals": [
+      "等进门过场结束，确认进入宝可梦中心，再找护士治疗",
+      "等地图切换完成后读新地图坐标"
+    ],
+    "state_sha256": "6bed24bff42b8d7d728937c46ac7e946eac80f150c313c4fede875254670824e",
+    "byte_identical": true
+  }
+]

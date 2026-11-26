@@ -25,7 +25,11 @@ def capability(tmp_path: Path) -> MemoryCapability:
         seed_knowledge(
             tmp_path,
             KnowledgeRecord(
-                topic=str(index), text="field", source="example", run_id="run", episode_id="episode"
+                topic=f"topic_{index}",
+                text="field",
+                source="example",
+                run_id="run",
+                episode_id="episode",
             ),
         )
     return memory
@@ -69,7 +73,7 @@ def test_mcp_requires_limit_and_null_keeps_all(tmp_path: Path) -> None:
             seed_knowledge(
                 tmp_path / "server",
                 KnowledgeRecord(
-                    topic=str(step),
+                    topic=f"topic_{step}",
                     text="field",
                     source=str(step),
                     run_id="r1",

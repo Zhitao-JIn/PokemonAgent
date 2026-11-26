@@ -10,7 +10,6 @@ import pytest
 
 from evals.agent_goal_run.dataset import loader
 from evals.agent_goal_run.dataset.schemas import EvalSample
-from evals.common.eval_services import _knowledge_topic
 from evals.dataset.errors import DatasetError
 
 
@@ -55,23 +54,6 @@ def test_eval_sample_defaults_keep_optional_memory_fields_empty() -> None:
     assert sample.knowledge_exclude_topics == []
 
 
-@pytest.mark.parametrize(
-    ("contents", "expected"),
-    [
-        ('---\n{"metadata":{"topic":"method"}}\n---\nbody', "method"),
-        ("---\nnot-json\n---\nbody", None),
-        ("body without frontmatter", None),
-    ],
-)
-def test_knowledge_topic_reads_only_valid_json_frontmatter(
-    tmp_path: Path, contents: str, expected: str | None
-) -> None:
-    path = tmp_path / "topic.md"
-    path.write_text(contents, encoding="utf-8")
-
-    assert _knowledge_topic(path) == expected
-
-
 def test_initial_memory_is_restricted_to_long_tier() -> None:
     sample = _sample()
     sample["tier"] = "mid"
@@ -97,9 +79,6 @@ def test_loader_checks_manifest_hashes_and_rejects_extra_files(monkeypatch, tmp_
     _write_dataset(tmp_path, sample)
     fake_knowledge = tmp_path / "knowledge_memory"
     fake_knowledge.mkdir()
-    (fake_knowledge / "topic.md").write_text(
-        '---\n{ "metadata": {"topic": "known"} }\n---\nbody', encoding="utf-8"
-    )
     monkeypatch.setattr(loader, "DATASET_DIR", tmp_path)
     monkeypatch.setattr(loader, "REPO_ROOT", tmp_path)
 

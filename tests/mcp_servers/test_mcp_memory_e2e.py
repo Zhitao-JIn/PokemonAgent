@@ -43,7 +43,7 @@ EP = "e1"
 
 
 def _knowledge_payload(
-    topic: str = "草丛", text: str = "草丛里会遇到野生宝可梦。"
+    topic: str = "grass", text: str = "草丛里会遇到野生宝可梦。"
 ) -> dict[str, Any]:
     return {"topic": topic, "text": text, "source": f"{RUN}/{EP}", "run_id": RUN, "episode_id": EP}
 

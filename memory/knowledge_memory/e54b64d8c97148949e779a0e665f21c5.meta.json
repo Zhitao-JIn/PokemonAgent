@@ -1,0 +1,9 @@
+{
+  "uuid": "e54b64d8c97148949e779a0e665f21c5",
+  "source": "start_menu_navigation.md",
+  "verified": "world",
+  "origin": [
+    "world:934:rom.state",
+    "world:934:new_game_bedroom.state"
+  ]
+}

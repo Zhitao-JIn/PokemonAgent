@@ -46,7 +46,7 @@ def test_recall_with_query_returns_knowledge_with_backend_score(tmp_path) -> Non
     _seed_knowledge(
         tmp_path,
         {
-            "topic": "草丛",
+            "topic": "grass",
             "text": "草丛里会遇到野生宝可梦。",
             "source": f"{_RUN}/{_EP}",
             "run_id": _RUN,
@@ -79,7 +79,7 @@ def test_recall_truncates_to_limit(tmp_path) -> None:
         _seed_knowledge(
             tmp_path,
             {
-                "topic": str(step),
+                "topic": f"topic_{step}",
                 "text": "草丛知识",
                 "source": str(step),
                 "run_id": _RUN,
@@ -104,7 +104,7 @@ def test_recall_with_knowledge_query_and_zero_limit_raises_assertion(tmp_path) -
     _seed_knowledge(
         tmp_path,
         {
-            "topic": "草丛",
+            "topic": "grass",
             "text": "草丛里会遇到野生宝可梦。",
             "source": f"{_RUN}/{_EP}",
             "run_id": _RUN,

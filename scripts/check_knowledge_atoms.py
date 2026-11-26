@@ -10,9 +10,12 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from itertools import combinations
 from pathlib import Path
-from typing import Literal
+from typing import NamedTuple
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, Field
+
+from pokemon_agent.knowledge.atom_format import parse_atom
+from pokemon_agent.schemas.memory.datastore.knowledge_atom import Atom
 
 ROOT = Path(__file__).resolve().parents[1]
 LEGACY_FILE = ROOT / "scripts/knowledge_legacy_uuids.txt"
@@ -26,35 +29,16 @@ OVERLAP_SIZE = 12
 ReadText = Callable[[Path], str]
 
 
-class Header(BaseModel):
-    """Strict JSON envelope matching the Meilisearch source reader."""
-
-    model_config = ConfigDict(strict=True)
-    uuid: str = Field(pattern=r"^[0-9a-f]{32}$")
-    metadata: Metadata
-    payload: dict[str, object]
-
-
-class Metadata(BaseModel):
-    """Required metadata from K2."""
-
-    model_config = ConfigDict(strict=True)
-    source: str
-    topic: str = Field(pattern=r"^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$")
-    scene: list[str]
-    overlay: list[str]
-    action: list[str]
-    evidence: list[str] = Field(max_length=4)
-    verified: Literal["world", "source", "unverified"]
-    origin: list[str]
-
-
-class Atom(BaseModel):
-    """Parsed Markdown and its location."""
+class LocatedAtom(NamedTuple):
+    """A parsed atom and its filename for diagnostics."""
 
     file: str
-    header: Header
-    body: str
+    record: Atom
+
+    @property
+    def body(self) -> str:
+        """Expose the original titled text for overlap checks."""
+        return self.record.prompt_text.strip()
 
 
 class Issue(BaseModel):
@@ -108,25 +92,25 @@ def _read_text(path: Path) -> str:
     return path.read_text(encoding="utf-8")
 
 
-def _load_atoms(root: Path, read: ReadText, report: Report) -> Iterator[Atom]:
-    """Yield parsed Markdown, reporting malformed records by filename."""
+def _load_atoms(root: Path, report: Report) -> Iterator[LocatedAtom]:
+    """Yield parsed Markdown, reporting malformed pairs by filename."""
     if not root.is_dir():
         report.error(str(root), "KnowledgeDirectoryMissing", "knowledge directory does not exist")
     for path in sorted(root.glob("*.md")):
         report.atoms += 1
         try:
-            text = read(path)
-            header, delimiter, body = text[4:].partition("\n---\n")
-            if not text.startswith("---\n") or not delimiter:
-                raise ValueError("expected JSON between Markdown frontmatter delimiters")
-            yield Atom(file=path.name, header=Header.model_validate_json(header), body=body.strip())
+            yield LocatedAtom(path.name, parse_atom(path))
         except (OSError, ValueError) as error:
-            report.error(path.name, "InvalidFrontmatter", str(error))
+            report.error(path.name, "InvalidAtomFormat", str(error))
+    for sidecar in sorted(root.glob("*.meta.json")):
+        path = root / (sidecar.name.removesuffix(".meta.json") + ".md")
+        if not path.is_file():
+            report.error(sidecar.name, "OrphanSidecar", f"missing {path.name}")
 
 
-def _check_tags(atom: Atom, scene: set[str], overlay: set[str]) -> Iterator[Issue]:
+def _check_tags(atom: LocatedAtom, scene: set[str], overlay: set[str]) -> Iterator[Issue]:
     """Check tag vocabularies and verification provenance."""
-    metadata = atom.header.metadata
+    metadata = atom.record
     for field, tags, allowed in (
         ("scene", metadata.scene, scene),
         ("overlay", metadata.overlay, overlay),
@@ -138,34 +122,28 @@ def _check_tags(atom: Atom, scene: set[str], overlay: set[str]) -> Iterator[Issu
         yield Issue(file=atom.file, code="MissingOrigin", message="verified atom needs origin")
 
 
-def _check_identity_and_body(atom: Atom, seen: set[str]) -> Iterator[Issue]:
-    """Check unique identity, body length and explicit map markers."""
-    uuid = atom.header.uuid
-    if uuid in seen:
-        yield Issue(file=atom.file, code="DuplicateUUID", message=uuid)
-    if atom.file != f"{uuid}.md":
-        yield Issue(file=atom.file, code="UUIDFilenameMismatch", message=f"expected {uuid}.md")
-    if len(atom.body) > 600:
-        message = f"{len(atom.body)} characters (max 600)"
+def _check_body(atom: LocatedAtom) -> Iterator[Issue]:
+    """Check body length and explicit map markers."""
+    length = len(atom.record.body.strip())
+    if length > 600:
+        message = f"{length} characters (max 600)"
         yield Issue(file=atom.file, code="BodyTooLong", message=message)
-    if atom.header.metadata.verified != "world" and re.search(r"map:|map_id", atom.body, re.I):
+    if atom.record.verified != "world" and re.search(r"map:|map_id", atom.body, re.I):
         message = "map: or map_id requires verified=world"
         yield Issue(file=atom.file, code="WorldVerificationRequired", message=message)
 
 
-def _check_atoms(atoms: Sequence[Atom], report: Report) -> set[str]:
+def _check_atoms(atoms: Sequence[LocatedAtom], report: Report) -> set[str]:
     """Check each atom and return UUIDs with matching filenames."""
     from pokemon_agent.world.interface import Facts, TaskScene
 
     scene = {value.value for value in TaskScene}
     overlay = {Facts(overlay=value).overlay_value for value in (*Facts.Overlay, None)}
-    seen: set[str] = set()
     for atom in atoms:
-        report.unverified += atom.header.metadata.verified == "unverified"
+        report.unverified += atom.record.verified == "unverified"
         report.errors.extend(_check_tags(atom, scene, overlay))
-        report.errors.extend(_check_identity_and_body(atom, seen))
-        seen.add(atom.header.uuid)
-    return {atom.header.uuid for atom in atoms if atom.file == f"{atom.header.uuid}.md"}
+        report.errors.extend(_check_body(atom))
+    return {atom.record.uuid for atom in atoms}
 
 
 def _json_lines(path: Path, read: ReadText, issues: list[Issue]) -> Iterator[tuple[str, str]]:
@@ -229,7 +207,7 @@ def _eval_text(root: Path, read: ReadText, warnings: list[Issue]) -> EvalText:
     return text
 
 
-def _check_overlap(atom: Atom, text: EvalText, report: Report) -> None:
+def _check_overlap(atom: LocatedAtom, text: EvalText, report: Report) -> None:
     """Compare complete IDs and classify shared windows by their character set."""
     for sample_id, location in text.sample_ids.items():
         if sample_id in atom.body:
@@ -247,7 +225,7 @@ def _check_overlap(atom: Atom, text: EvalText, report: Report) -> None:
 
 
 def _check_generalization(
-    atoms: Sequence[Atom], root: Path, dataset: Path, read: ReadText, report: Report
+    atoms: Sequence[LocatedAtom], root: Path, dataset: Path, read: ReadText, report: Report
 ) -> None:
     """Flag dataset names and exact sample overlap after removing whitespace."""
     text = _eval_text(root, read, report.warnings)
@@ -275,9 +253,9 @@ def _check_references(root: Path, known: set[str], read: ReadText, report: Repor
                 report.error(location, "MissingAtomReference", uuid)
 
 
-def _check_duplicates(atoms: Sequence[Atom], report: Report) -> None:
+def _check_duplicates(atoms: Sequence[LocatedAtom], report: Report) -> None:
     """Warn once per pair at or above 0.6 character 5-gram Jaccard."""
-    bodies = [(atom.file, _grams(atom.body, 5)) for atom in atoms]
+    bodies = [(atom.file, _grams(atom.record.body.strip(), 5)) for atom in atoms]
     for (left, left_grams), (right, right_grams) in combinations(bodies, 2):
         union_size = len(left_grams | right_grams)
         overlap = len(left_grams & right_grams)
@@ -286,14 +264,16 @@ def _check_duplicates(atoms: Sequence[Atom], report: Report) -> None:
             report.warnings.append(Issue(file=left, code="SimilarBody", message=message))
 
 
-def _apply_legacy(report: Report, root: Path, atoms: Sequence[Atom], requested: set[str]) -> None:
+def _apply_legacy(
+    report: Report, root: Path, atoms: Sequence[LocatedAtom], requested: set[str]
+) -> None:
     """Downgrade atom errors by UUID, recognizing malformed atoms by canonical filename."""
     identities = {
         path.name: path.stem
         for path in root.glob("*.md")
         if re.fullmatch(r"[0-9a-f]{32}", path.stem)
     }
-    identities.update({atom.file: atom.header.uuid for atom in atoms})
+    identities.update({atom.file: atom.record.uuid for atom in atoms})
     errors = report.errors.copy()
     report.errors.clear()
     for issue in errors:
@@ -316,7 +296,7 @@ def check(
 ) -> Report:
     """Check the input directories read-only and return all detected issues."""
     report = Report()
-    atoms = list(_load_atoms(knowledge_dir, read, report))
+    atoms = list(_load_atoms(knowledge_dir, report))
     known = _check_atoms(atoms, report)
     _check_generalization(atoms, eval_root, dataset_root, read, report)
     _check_references(dataset_root, known, read, report)
