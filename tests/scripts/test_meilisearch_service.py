@@ -16,7 +16,9 @@ import pytest
 
 import scripts.meilisearch_cleanup as cleanup
 import scripts.meilisearch_service as service
+from pokemon_agent.schemas.memory.datastore.knowledge_atom import Atom
 from pokemon_agent.settings import load_config
+from tests._doubles.knowledge import write_test_atom
 
 PLACEHOLDER_KEY = "x" * 20
 PREFIX = "pokemon-knowledge"
@@ -157,14 +159,21 @@ def _seed_corpus(directory: Path) -> None:
     """造一条合法的知识原子，供 current_index_uid 复算当前索引。"""
     directory.mkdir(parents=True, exist_ok=True)
     uuid = "a" * 32
-    frontmatter = {
-        "uuid": uuid,
-        "metadata": {"source": "guide.md", "topic": "guide"},
-        "payload": {},
-    }
-    (directory / f"{uuid}.md").write_text(
-        "---\n" + json.dumps(frontmatter, ensure_ascii=False) + "\n---\n## 标题\n正文\n",
-        encoding="utf-8",
+    write_test_atom(
+        directory / f"{uuid}.md",
+        Atom(
+            uuid=uuid,
+            title="Title",
+            source="guide.md",
+            topic="guide",
+            scene=[],
+            overlay=[],
+            action=[],
+            evidence=[],
+            verified="unverified",
+            origin=[],
+            body="Body\n",
+        ),
     )
 
 

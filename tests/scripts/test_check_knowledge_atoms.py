@@ -5,11 +5,14 @@ from pathlib import Path
 
 import pytest
 
+from pokemon_agent.knowledge.atom_format import sidecar_path
 from pokemon_agent.memory.meilisearch_documents import (
     load_knowledge_document,
     load_knowledge_source,
 )
+from pokemon_agent.schemas.memory.datastore.knowledge_atom import Atom
 from scripts.check_knowledge_atoms import main
+from tests._doubles.knowledge import write_test_atom
 
 UUID = "a" * 32
 OTHER_UUID = "b" * 32
@@ -35,9 +38,7 @@ def write_atom(path, body="移动后查看位置和画面。", **updates):
         "origin": [],
     }
     metadata.update(updates)
-    atom = {"uuid": UUID, "metadata": metadata, "payload": {}}
-    path.write_text(f"---\n{json.dumps(atom)}\n---\n{body}\n", encoding="utf-8")
-    return path
+    return write_test_atom(path, Atom(uuid=path.stem, title="Title", body=body, **metadata))
 
 
 def run_checker(inputs, tmp_path, *options):
@@ -114,10 +115,6 @@ def test_checker_accepts_a_complete_atom_and_leaves_inputs_byte_identical(inputs
     ("updates", "code"),
     [
         ({"scene": ["missing_scene"], "overlay": ["pop_up"], "action": ["teleport"]}, "InvalidTag"),
-        ({"action": "move"}, "InvalidFrontmatter"),
-        ({"topic": ["one", "two"]}, "InvalidFrontmatter"),
-        ({"evidence": ["one", "two", "three", "four", "five"]}, "InvalidFrontmatter"),
-        ({"verified": "unknown"}, "InvalidFrontmatter"),
         ({"verified": "source"}, "MissingOrigin"),
     ],
 )
@@ -132,30 +129,27 @@ def test_checker_rejects_invalid_tags_or_verification(inputs, tmp_path, updates,
         assert len(report["errors"]) == 3
 
 
-def test_checker_requires_fields_that_indexing_defaults(inputs, tmp_path):
+def test_checker_requires_fixed_search_header_and_sidecar_fields(inputs, tmp_path):
     path = write_atom(inputs[0] / f"{UUID}.md")
-    path.write_bytes(path.read_bytes().replace(b'"scene": ["walk"], ', b""))
+    path.write_bytes(path.read_bytes().replace(b" | scene: walk", b""))
 
     status, report = run_checker(inputs, tmp_path)
 
     assert status == 1
     [issue] = report["errors"]
-    assert issue["code"] == "InvalidFrontmatter"
-    assert "metadata.scene" in issue["message"]
+    assert issue["code"] == "InvalidAtomFormat"
+    assert "tag lines" in issue["message"]
 
 
-def test_checker_reports_duplicate_uuid_filename_mismatch_and_long_body(inputs, tmp_path):
+def test_checker_reports_sidecar_uuid_mismatch_and_long_body(inputs, tmp_path):
     write_atom(inputs[0] / f"{UUID}.md", "字" * 601)
-    write_atom(inputs[0] / f"{OTHER_UUID}.md", "另一个正文")
+    other = sidecar_path(write_atom(inputs[0] / f"{OTHER_UUID}.md", "另一个正文"))
+    other.write_bytes(other.read_bytes().replace(OTHER_UUID.encode(), UUID.encode()))
 
     status, report = run_checker(inputs, tmp_path)
 
     assert status == 1
-    assert {issue["code"] for issue in report["errors"]} == {
-        "DuplicateUUID",
-        "UUIDFilenameMismatch",
-        "BodyTooLong",
-    }
+    assert {issue["code"] for issue in report["errors"]} == {"InvalidAtomFormat", "BodyTooLong"}
 
 
 @pytest.mark.parametrize(
@@ -219,7 +213,7 @@ def test_checker_requires_the_complete_sample_id(inputs, tmp_path, body, expecte
 
 def test_checker_downgrades_errors_for_each_listed_legacy_uuid(inputs, tmp_path, capsys):
     write_atom(inputs[0] / f"{UUID}.md", "字" * 601 + "map_id")
-    (inputs[0] / f"{OTHER_UUID}.md").write_text("坏掉的 frontmatter", encoding="utf-8")
+    (inputs[0] / f"{OTHER_UUID}.md").write_text("坏掉的原子", encoding="utf-8")
 
     status, report = run_checker(
         inputs, tmp_path, "--legacy-uuid", UUID, "--legacy-uuid", OTHER_UUID
@@ -232,7 +226,7 @@ def test_checker_downgrades_errors_for_each_listed_legacy_uuid(inputs, tmp_path,
     assert {issue["code"] for issue in report["warnings"]} == {
         "LegacyBodyTooLong",
         "LegacyWorldVerificationRequired",
-        "LegacyInvalidFrontmatter",
+        "LegacyInvalidAtomFormat",
     }
 
 
@@ -277,8 +271,7 @@ def test_checker_reports_missing_query_references(inputs, tmp_path):
 def test_checker_warns_at_jaccard_threshold_without_failing(inputs, tmp_path):
     knowledge, _, _ = inputs
     write_atom(knowledge / f"{UUID}.md", "abcdefg")
-    second = write_atom(knowledge / f"{OTHER_UUID}.md", "abcdefghi")
-    second.write_bytes(second.read_bytes().replace(UUID.encode(), OTHER_UUID.encode()))
+    write_atom(knowledge / f"{OTHER_UUID}.md", "abcdefghi")
 
     status, report = run_checker(inputs, tmp_path)
 
@@ -333,7 +326,7 @@ def test_migrated_repository_atoms_load_as_meilisearch_documents():
 def test_checker_unions_the_legacy_file_and_command_line(inputs, tmp_path):
     """The file accepts comments and blanks; repeated UUIDs are idempotent."""
     write_atom(inputs[0] / f"{UUID}.md", "字" * 601)
-    (inputs[0] / f"{OTHER_UUID}.md").write_text("坏掉的 frontmatter", encoding="utf-8")
+    (inputs[0] / f"{OTHER_UUID}.md").write_text("坏掉的原子", encoding="utf-8")
     (tmp_path / "legacy.txt").write_text(f"# Exemptions\n\n{UUID}\n{UUID}\n", encoding="utf-8")
 
     status, report = run_checker(inputs, tmp_path, "--legacy-uuid", OTHER_UUID)

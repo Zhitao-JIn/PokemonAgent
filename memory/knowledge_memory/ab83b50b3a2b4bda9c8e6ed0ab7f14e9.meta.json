@@ -1,0 +1,10 @@
+{
+  "uuid": "ab83b50b3a2b4bda9c8e6ed0ab7f14e9",
+  "source": "doors_and_warps.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_pokemon_center_enter.state",
+    "world:knowledge_pokemon_center_heal.state",
+    "world:viridian_forest_south_exit.state"
+  ]
+}

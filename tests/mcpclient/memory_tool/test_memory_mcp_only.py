@@ -1,12 +1,15 @@
 """memory 只经 MCP 装配，能力信封通过真实服务端往返。"""
 
 import json
+import shutil
 from pathlib import Path
 
 import pytest
 from _doubles.memory_server import act, memory_server_context
 from pydantic import ValidationError
 
+from evals.paths import REPO_ROOT
+from pokemon_agent.knowledge.atom_format import parse_atom, sidecar_path
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolExpandReq,
@@ -109,7 +112,7 @@ def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_pat
         assert len(stored.stored) == 1
         assert len(recalled.items) == 1
         assert recalled.items[0].kind == "knowledge"
-        assert recalled.items[0].content == "Wild Pokemon appear in grass."
+        assert recalled.items[0].content == "## Notes\nWild Pokemon appear in grass."
         with pytest.raises(ValueError, match="unsupported kind"):
             capability.memorize(
                 [
@@ -125,6 +128,23 @@ def test_memory_tool_round_trips_memory_and_recall_through_a_real_server(tmp_pat
                     }
                 ]
             )
+
+
+def test_memory_tool_recalls_a_migrated_corpus_atom_without_tags(tmp_path: Path) -> None:
+    corpus = REPO_ROOT / "memory" / "knowledge_memory"
+    source = corpus / "dbf19ba560724d2e892bcfab9f3b7078.md"
+    atom = parse_atom(source)
+
+    with memory_server_context(tmp_path / "server") as (capability, tool):
+        destination = capability.root / "knowledge_memory"
+        destination.mkdir(exist_ok=True)
+        shutil.copy2(source, destination)
+        shutil.copy2(sidecar_path(source), destination)
+        response = tool.recall(FromHarnessToMemoryToolRecallReq(query=atom.title))
+
+    (item,) = response.items
+    assert item.uuid == atom.uuid
+    assert item.content == atom.prompt_text.strip()
 
 
 def test_memory_tool_round_trips_index_and_expand_through_mcp(tmp_path: Path) -> None:

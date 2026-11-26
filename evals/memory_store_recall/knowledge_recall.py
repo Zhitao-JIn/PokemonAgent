@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import os
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
@@ -15,6 +14,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import read_models
 from evals.paths import REPO_ROOT
+from pokemon_agent.knowledge.atom_format import read_atom, render_search_text
 
 from .knowledge_sweep import (
     TOP_K,
@@ -200,22 +200,22 @@ def _evaluate_query(
 
 
 def read_library(source: Path) -> dict[str, LibraryAtom]:
-    """以 frontmatter UUID 为键，并对 CRLF 归一后的完整文件求哈希。"""
+    """Read paired atoms and hash each Markdown and sidecar snapshot."""
     atoms: dict[str, LibraryAtom] = {}
     for path in sorted(source.glob("*.md")):
         try:
-            content = path.read_bytes().replace(b"\r\n", b"\n")
-            opening, header, body = content.split(b"---\n", 2)
-            if opening:
-                raise ValueError("missing opening frontmatter delimiter")
-            atom = AtomHeader.model_validate_json(header)
-            text = header.decode("utf-8") + body.decode("utf-8")
+            files = read_atom(path)
         except (OSError, ValueError) as error:
             raise DatasetError(f"invalid knowledge atom {path}: {error}") from error
+        atom = files.atom
         if atom.uuid in atoms:
             raise DatasetError(f"duplicate atom UUID: {atom.uuid}")
-        sha256 = hashlib.sha256(content).hexdigest()
-        atoms[atom.uuid] = LibraryAtom(**atom.model_dump(), sha256=sha256, text=text)
+        atoms[atom.uuid] = LibraryAtom(
+            uuid=atom.uuid,
+            metadata=AtomTopic(topic=atom.topic),
+            sha256=files.sha256,
+            text=render_search_text(atom) + "\n\n" + atom.body,
+        )
     if not atoms:
         raise DatasetError(f"no knowledge atoms found in {source}")
     return atoms

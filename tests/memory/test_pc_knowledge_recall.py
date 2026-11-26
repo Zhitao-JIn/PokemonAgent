@@ -10,12 +10,12 @@ CP0 定位的结论是“召回不到是因为没有这份文件”，所以这�
 
 from __future__ import annotations
 
-import json
 import shutil
 from pathlib import Path
 
 from _doubles.memory import DeterministicEmbedder, OverlapReranker
 
+from pokemon_agent.knowledge.atom_format import parse_atom, sidecar_path
 from pokemon_agent.memory.recall import MemoryCapability
 from tests._doubles.meilisearch_server import fake_knowledge_store
 
@@ -28,19 +28,10 @@ QUERY = (
 )
 
 
-def _frontmatter(path: Path) -> dict[str, object]:
-    raw = path.read_text(encoding="utf-8")
-    assert raw.startswith("---\n"), path.name
-    end = raw.index("\n---\n", 4)
-    return json.loads(raw[4:end])
-
-
 def _pc_knowledge() -> Path:
     """按 `metadata.source` 找这份知识，不写死 uuid。"""
     matches = [
-        path
-        for path in KNOWLEDGE_DIR.glob("*.md")
-        if _frontmatter(path).get("metadata", {}).get("source") == "pc_menu.md"  # type: ignore[union-attr]
+        path for path in KNOWLEDGE_DIR.glob("*.md") if parse_atom(path).source == "pc_menu.md"
     ]
     assert len(matches) == 1, [path.name for path in matches]
     return matches[0]
@@ -48,14 +39,12 @@ def _pc_knowledge() -> Path:
 
 def test_pc_knowledge_file_is_a_well_formed_record() -> None:
     path = _pc_knowledge()
-    meta = _frontmatter(path)
-    body = path.read_text(encoding="utf-8").split("\n---\n", 1)[1]
+    atom = parse_atom(path)
 
-    assert meta["uuid"] == path.stem
-    assert meta["metadata"]["source"] == "pc_menu.md"  # type: ignore[index]
-    assert meta["metadata"]["topic"] == "pc_menu"  # type: ignore[index]
-    assert meta["payload"] == {}
-    assert body.startswith("## ")
+    assert atom.uuid == path.stem
+    assert atom.source == "pc_menu.md"
+    assert atom.topic == "pc_menu"
+    assert atom.prompt_text.startswith("## ")
     assert path.read_bytes().endswith(b"\n")
 
 
@@ -64,6 +53,7 @@ def test_pc_knowledge_is_recalled_for_the_m13_pc_query(tmp_path: Path) -> None:
     (memory_root / "knowledge_memory").mkdir(parents=True)
     for source in KNOWLEDGE_DIR.glob("*.md"):
         shutil.copy2(source, memory_root / "knowledge_memory" / source.name)
+        shutil.copy2(sidecar_path(source), memory_root / "knowledge_memory")
 
     capability = MemoryCapability(
         DeterministicEmbedder(),

@@ -15,6 +15,7 @@ from evals.agent_goal_run.dataset.schemas import EvalSample, Rubric
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import contained_file, read_models, version_directory
 from evals.paths import REPO_ROOT
+from pokemon_agent.knowledge.atom_format import parse_atom
 
 DATASET_DIR = Path(__file__).resolve().parent
 
@@ -192,22 +193,15 @@ def _validate_initial_memory(sample: EvalSample, directory: Path) -> list[str]:
 
 
 def _validate_knowledge_topics(topics: list[str]) -> list[str]:
-    """仅允许引用仓库知识库 frontmatter metadata.topic 中真实存在的主题。"""
+    """仅允许引用仓库知识库 topic 中真实存在的主题。"""
+    if not topics:
+        return []
     known: set[str] = set()
     for path in (REPO_ROOT / "memory" / "knowledge_memory").glob("*.md"):
-        text = path.read_text(encoding="utf-8")
-        if not text.startswith("---\n"):
-            continue
-        end = text.find("\n---\n", 4)
-        if end < 0:
-            continue
         try:
-            metadata = json.loads(text[4:end])
-        except json.JSONDecodeError:
-            continue
-        topic = metadata.get("metadata", {}).get("topic") if isinstance(metadata, dict) else None
-        if isinstance(topic, str):
-            known.add(topic)
+            known.add(parse_atom(path).topic)
+        except (OSError, ValueError) as error:
+            return [f"invalid knowledge atom {path}: {error}"]
     return [
         f"knowledge_exclude_topics 中主题不存在：{topic}" for topic in topics if topic not in known
     ]

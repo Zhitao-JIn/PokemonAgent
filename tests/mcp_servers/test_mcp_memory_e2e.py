@@ -288,7 +288,7 @@ def test_memorize_dispatches_kinds_and_recall_filters_by_hint(tmp_path):
     seed_knowledge(
         capability.root,
         KnowledgeRecord(
-            topic="草丛",
+            topic="grass",
             text="草丛里会遇到野生宝可梦。",
             source=f"{RUN}/{EP}",
             run_id=RUN,
@@ -339,7 +339,7 @@ def test_dual_path_alignment_capability_vs_server(tmp_path):
     seed_knowledge(
         capability.root,
         KnowledgeRecord(
-            topic="草丛",
+            topic="grass",
             text="草丛里会遇到野生宝可梦。",
             source=f"{RUN}/{EP}",
             run_id=RUN,

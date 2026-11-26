@@ -149,7 +149,18 @@ def test_get_reads_markdown_without_synchronizing_the_index(tmp_path: Path) -> N
     source = store.get(record_id)
 
     assert source == KnowledgeSourceRecord(
-        {"source": "guide.md", "topic": "guide"}, {}, "## Notes\nBody"
+        {
+            "source": "guide.md",
+            "topic": "guide",
+            "scene": [],
+            "overlay": [],
+            "action": [],
+            "evidence": [],
+            "verified": "unverified",
+            "origin": [],
+        },
+        {},
+        "## Notes\nBody",
     )
     assert store.get("a" * 32) is None
     assert store.count() == 1
