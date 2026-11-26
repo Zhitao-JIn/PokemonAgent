@@ -160,7 +160,7 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 | CP-B（938，已验收） | 数据集 v1（30 题独立库）与 `verify_dataset` | 否 | CP-A |
 | CP-B2（新号） | 数据集 v2（共享库、诱饵、交叉核对 `audit.jsonl`）、`metrics.py` 与其类型、`verify_dataset` 扩展、指标校准测试 | 否 | CP-B |
 | CP-C（942，代码与试量已验收） | 运行器、成本层、故障注入、5 题试量 | 试量用 Haiku | CP-B2 |
-| CP-D（新号，948 预计） | 评分器、指标与报告支持 wiki 页（E4.3）、`sources.py`、报告头与可比条件扩展、`verify_treatment` 与哈希（E8）；纯 Fake | 否 | CP-C |
+| CP-D（948） | 评分器、指标与报告支持 wiki 页（E4.3）、`sources.py`、报告头与可比条件扩展、`verify_treatment` 与哈希（E8）；纯 Fake | 否 | CP-C |
 | CP-C2（新号） | 第一层全量基线运行，基线落 `experiment/记忆展开优化实验/baseline/` | 是（Haiku，用户定上限） | CP-D |
 
 - 严格串行；建议执行方：CP-B2 由 gpt 起草、设计侧逐题抽查并复核交叉核对，CP-C 派 gpt。

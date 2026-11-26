@@ -142,7 +142,7 @@
 
 ### CP-D 评分器与报告支持 wiki 页和处理组库（纯 Fake，零模型调用）
 
-号：待派发令（主 session 预计 948）。基线：942 验收提交 `9b6afb0` 之后的分支 HEAD。依据 spec v3.2 E2（增量）、E4.3、E8。
+号：948（主 session 派发令 2026-11-26）。基线：`9b6afb0`（942 验收提交，分支 HEAD）。临时产物 `.pytest_tmp_pc0e/` 与 `.tmp/pc0/`。依据 spec v3.2 E2（增量）、E4.3、E8。
 
 允许清单（超出即停）：
 - 修改：`evals/memory_select/schemas.py`（`Observation`、`RunRecord` 增 `selected_sources`；`RubricResult` 增 wiki 诊断计数字段）、`evals/memory_select/status.py`、`evals/memory_select/scorer.py`、`evals/memory_select/metrics.py`、`evals/memory_select/metrics_schemas.py`、`evals/memory_select/report.py`、`evals/memory_select/run.py`、`evals/memory_select/__init__.py`（仅 re-export）
