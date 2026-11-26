@@ -16,21 +16,16 @@ from ...compose import compose_units
 from ..task_runtime import TaskRuntime
 from ..task_state import TaskState
 from .close_task import close_task
+from .mechanical import mechanical_summary
 from .summarize_task import summarize_task
 
 
 def task_done(state: TaskState, runtime: Runtime[TaskRuntime]) -> dict[str, Any]:
     """按序跑收尾单元，返回全部增量的合并。"""
-    updates: dict[str, Any] = {}
-    current = state
-    # 步骤 1：有记忆才蒸。
-    if current.task_ctx.working_set:
-        inc = compose_units(current, runtime, (summarize_task,))
-        updates.update(inc)
-        current = current.model_copy(update=inc)
-
-    # 步骤 2：出结算。
-    updates.update(close_task(current, runtime))
+    summary = summarize_task if state.task_ctx.working_set else mechanical_summary
+    updates = compose_units(state, runtime, (summary,))
+    settled = state.model_copy(update=updates)
+    updates.update(close_task(settled, runtime))
     return updates
 
 

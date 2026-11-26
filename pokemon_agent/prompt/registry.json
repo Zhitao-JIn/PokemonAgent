@@ -10,7 +10,7 @@
       "active": "v7"
     },
     "memory_tree": {
-      "active": "v1"
+      "active": "v2"
     },
     "summarize": {
       "active": "v10"
@@ -20,9 +20,6 @@
     },
     "summarize_run": {
       "active": "v8"
-    },
-    "select_expansion": {
-      "active": "v2"
     },
     "goal_table": {
       "active": "v2"

@@ -3,7 +3,7 @@
 from types import SimpleNamespace
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -15,12 +15,6 @@ from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import ActMemory
 
 
-class _Memory(MemoryToolPortDouble):
-    def __init__(self) -> None:
-        self.records = []
-
-    def memorize(self, req) -> None:
-        self.records.extend(req.records)
 
 
 class _Trace:
@@ -74,18 +68,20 @@ def test_budget_task_summary_matches_the_llm_path_mechanical_material() -> None:
     memory_tool, trace = _Memory(), _Trace()
     runtime = Runtime(
         context=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory_tool, trace=trace
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
+            memory=memory_tool,
+            memlab=FixtureMemlabTool(memory_tool),
+            trace=trace,
         )
     )
 
     mechanical_summary(_state([entry]), runtime)
-    memory = memory_tool.records[0].payload
+    memory = memory_tool.tasks[0].model_dump()
 
     assert memory["facts"] == [fact.model_dump() for fact in task_facts([entry], "task1", "ep1")]
     assert memory["facts"] and all(
         fact["step"] == 38 and fact["sub"] == 0 for fact in memory["facts"]
     )
-    assert memory["pointers"] == task_step_range([entry]) == ["37-38"]
     assert memory["index"]["headline"] == ""
     assert memory["task_goal_id"] == "goal1"
 
@@ -96,11 +92,11 @@ def test_budget_task_summary_has_empty_evidence_when_no_act_memory_exists() -> N
         context=SimpleNamespace(
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             memory=memory_tool,
+            memlab=FixtureMemlabTool(memory_tool),
             trace=_Trace(),
         )
     )
     mechanical_summary(_state([]), runtime)
 
-    memory = memory_tool.records[0].payload
+    memory = memory_tool.tasks[0].model_dump()
     assert memory["facts"] == []
-    assert memory["pointers"] == []

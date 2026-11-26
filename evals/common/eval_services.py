@@ -31,13 +31,17 @@ def available_port() -> int:
 
 
 def start_process(
-    arguments: list[str], log: Path, environment: dict[str, str]
+    arguments: list[str],
+    log: Path,
+    environment: dict[str, str],
+    *,
+    executable: list[str] | None = None,
 ) -> subprocess.Popen[bytes]:
     """启动无窗口子进程；独占日志文件，不打印部署凭据。"""
     log.parent.mkdir(parents=True, exist_ok=True)
     with log.open("xb") as stream:
         return subprocess.Popen(
-            [sys.executable, "-B", *arguments],
+            [*(executable or [sys.executable, "-B"]), *arguments],
             cwd=REPO_ROOT,
             env=environment,
             stdout=stream,
@@ -46,7 +50,9 @@ def start_process(
         )
 
 
-def wait_ready(process: subprocess.Popen[bytes], address: str) -> None:
+def wait_ready(
+    process: subprocess.Popen[bytes], address: str, *, require_ready: bool = True
+) -> None:
     """最多等待 60 秒探活；退出、坏状态或超时显式失败。"""
     deadline = time.monotonic() + 60
     with httpx.Client(timeout=2, trust_env=False) as client:
@@ -58,8 +64,10 @@ def wait_ready(process: subprocess.Popen[bytes], address: str) -> None:
             except httpx.TransportError:
                 time.sleep(0.5)
                 continue
-            if response.is_success and response.json().get("ready"):
-                return
+            if response.is_success:
+                payload = response.json()
+                if payload.get("ready") if require_ready else payload.get("status") == "ok":
+                    return
             time.sleep(0.5)
     raise TimeoutError(f"service not ready: {address}")
 

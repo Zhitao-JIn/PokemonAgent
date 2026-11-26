@@ -52,8 +52,8 @@ from pokemon_agent.direct.interface import (
     DecomposePort,
     GameToolPort,
     JudgePort,
+    MemlabToolPort,
     MemoryToolPort,
-    SelectExpansionPort,
     SummarizePort,
     TraceToolPort,
 )
@@ -76,6 +76,7 @@ class EpisodeRuntime:
     game: GameToolPort
     """世界（模拟器）端口：动作空间、按键、感知、reset 全走它。与 `RunRuntime.game`
     是**同一实例**——0928 起 run 层每圈自己取帧，run 侧不再经这里穿透。"""
+    memlab: MemlabToolPort
     memory: MemoryToolPort
     """情景记忆 + 语义记忆（object）都走这一个端口（与 `RunRuntime.memory`
     是**同一实例**，两边存引用）。"""
@@ -100,7 +101,6 @@ class EpisodeRuntime:
     config: AppConfig
     """生效配置（与 `RunRuntime.config`、`TaskRuntime.config` 是**同一实例**）。"""
     task: TaskRuntime
-    selector: SelectExpansionPort | None = None
     """task 层的 runtime（`build.py` 先造它、再造本对象）。**必传、恒非空**——
     task 图的 `context=…` 由本层 `act` 格显式传（形态 B，同本对象被 run 侧
     递下来的模式）。帧槽随 188 下沉到这里，`act` 派发时经它递入 task 图。"""

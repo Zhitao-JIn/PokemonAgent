@@ -219,7 +219,7 @@ def _writes() -> dict[str, object]:
         # `markdown` **给了值**：正好用来证明它在正文里原样带着，
         # 而不是"没给所以没有"。
         markdown="# 本局\n",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -236,7 +236,7 @@ def _writes() -> dict[str, object]:
         quality_score=0.8,
         quality_rationale="可复用",
         markdown="# run\n",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,
@@ -275,7 +275,7 @@ def _writes() -> dict[str, object]:
                     quality_rationale="可复用",
                     markdown="# 本 task\n",
                     facts=[],
-                    pointers=[],
+
                     index={"headline": "", "keys": [], "evidence": []},
                     task_goal_id="",
                     summary_source="llm",
@@ -505,9 +505,9 @@ def test_a_parse_failure_outside_the_summary_links_stays_a_call_failure() -> Non
     assert [e.kind for e in events] == [TraceKind.CHOOSE_CALL, TraceKind.CALL_FAILED]
 
 
-def test_summary_ledgers_keep_index_without_facts_or_pointers() -> None:
+def test_summary_ledgers_keep_index_without_facts() -> None:
     writes = _writes()
 
     for name in ("write_task_memory", "write_episode_memory", "write_run_memory"):
         assert "index" in writes[name]
-        assert not {"facts", "pointers"} & set(writes[name])
+        assert not {"facts"} & set(writes[name])

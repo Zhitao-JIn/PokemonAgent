@@ -4,7 +4,7 @@ from pathlib import Path
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, reconfigure
 from _harness_fixtures.harness import build_fake
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -70,7 +70,7 @@ def _prior_episode() -> EpisodeMemory:
         quality_score=0.5,
         quality_rationale="q",
         first_frame="data:image/png;base64,PRIOR",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -93,7 +93,7 @@ def _state() -> EpisodeRunState:
         quality_rationale="q",
         first_frame="data:image/png;base64,TASK",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         termination="",
@@ -115,7 +115,7 @@ def _state() -> EpisodeRunState:
         ep_ctx=EpisodeContext(
             observation=observation,
             working_set=[task],
-            background=[memory_node(_prior_episode())],
+            background=[memory_note(_prior_episode())],
             knowledge=["知识甲", "知识乙"],
         ),
     )
@@ -194,8 +194,7 @@ def test_budget_episode_chapter_points_to_existing_task_memories(tmp_path: Path)
     result = leave_chapter(state, Runtime(context=fake.run_rt.episode))
     memory = fake.memory.episodes[0]
 
-    assert result == {}
-    assert memory.pointers == ["t"]
+    assert result["memory"] == memory
     assert "摘要生成失败" in memory.index.headline
     assert memory.summary_source == "mechanical"
     assert memory.steps == 1 and memory.acts_used == 1
@@ -219,11 +218,10 @@ def test_episode_without_task_records_writes_idempotent_fallback_empty_memory(
     assert len(fake.memory.episodes) == 1
     assert fake.memory.episodes[0].model_dump() == first
     assert fake.memory.episodes[0].summary_source == "fallback_empty"
-    assert fake.memory.episodes[0].pointers == []
     assert fake.memory.episodes[0].steps == fake.memory.episodes[0].acts_used == 0
     fallback = [event for event in events if event.kind == "episode_summary_fallback"]
     assert fallback[0].content.write_result == "success"
-    assert fallback[1].content.write_result == "existing"
+    assert fallback[1].content.write_result == "success"
 
 
 def test_episode_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
@@ -253,6 +251,7 @@ def test_episode_fallback_does_not_call_model_or_world(tmp_path: Path) -> None:
         termination=Termination.ERROR,
         source="test",
         step=1,
+        tasks=[],
         cause="graph_error",
     )
 

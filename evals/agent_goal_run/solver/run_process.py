@@ -16,6 +16,7 @@ from evals.agent_goal_run.scorer.stream import RunStream
 from evals.agent_goal_run.solver.record import RunAttemptResult, RunOneRecord, RunOneRequest
 from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.common.eval_services import eval_services
+from evals.common.memlab_instance import memlab_instance
 from evals.common.overlay import write_overlay
 from evals.common.shared_memory import SECRET_ENV, URL_ENV, eval_memory_space
 from evals.paths import REPO_ROOT
@@ -124,6 +125,7 @@ async def _run_worker(
 ) -> tuple[str, str]:
     """Run one worker in an isolated service context and return invalid/error status."""
     stack = ExitStack()
+    service_options = {**service_options, "work_dir": Path(request.work_dir).resolve()}
     entering = asyncio.create_task(
         asyncio.to_thread(stack.enter_context, _worker_services(service_options))
     )
@@ -133,7 +135,8 @@ async def _run_worker(
         service_environment = await asyncio.shield(entering)
         entered = True
         memory_space = service_environment.pop("memory_space")
-        worker_request = _request_with_memory_space(request, memory_space)
+        memlab_url = service_environment.pop("memlab_server_url")
+        worker_request = _request_with_memory_space(request, memory_space, memlab_url)
         worker_environment = {
             key: value for key, value in os.environ.items() if key not in {SECRET_ENV, URL_ENV}
         }
@@ -172,7 +175,9 @@ async def _run_worker(
     return invalid, error
 
 
-def _request_with_memory_space(request: RunOneRequest, memory_space: str) -> RunOneRequest:
+def _request_with_memory_space(
+    request: RunOneRequest, memory_space: str, memlab_url: str
+) -> RunOneRequest:
     """Write the created evaluation space into the worker's run configuration."""
     work = Path(request.work_dir)
     if not work.is_absolute():
@@ -189,6 +194,8 @@ def _request_with_memory_space(request: RunOneRequest, memory_space: str) -> Run
     if not isinstance(services, dict):
         raise ValueError("run config services overlay must be a JSON object")
     services["memory_space"] = memory_space
+    services["memlab_server_url"] = memlab_url
+    services["memlab_token_env"] = "MEMLAB_TOKEN"
     worker_config, _digest = write_overlay(work / "config-worker.json", overlay)
     return request.model_copy(update={"run_config_path": str(worker_config)})
 
@@ -199,7 +206,20 @@ def _worker_services(options: dict[str, object]) -> Iterator[dict[str, str]]:
     with ExitStack() as stack:
         memory = stack.enter_context(eval_memory_space(options))
         world = stack.enter_context(eval_services(world=True, memory=False, export_env=False))
-        yield {**world, **memory}
+        work = Path(options["work_dir"])
+        executable = str(
+            options.get("memlab_executable") or os.getenv("MEMLAB_EXECUTABLE", "memlab")
+        )
+        instance = stack.enter_context(
+            memlab_instance(
+                REPO_ROOT / "memlab_service.yaml",
+                work,
+                command=(executable,),
+                seed=options.get("memory_seed"),
+                export_memory_dir=options.get("export_memory_dir"),
+            )
+        )
+        yield {**world, **memory, "memlab_server_url": instance.url, "MEMLAB_TOKEN": instance.token}
 
 
 __all__ = ["_read_attempt", "_run_time", "_service_options", "work_dir_of"]

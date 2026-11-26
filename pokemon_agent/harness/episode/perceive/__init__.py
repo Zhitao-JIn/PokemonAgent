@@ -21,7 +21,7 @@ from ..episode_runtime import EpisodeRuntime
 from ..episode_state import EpisodeRunState
 from .absorb_task import absorb_task
 from .merge_retrieval import merge_retrieval
-from .retrieve_episode_index import read_episode_background
+from .retrieve_episode_background import read_episode_background
 from .retrieve_knowledge_semantic_memory import retrieve_knowledge_semantic_memory
 from .retrieve_task_memories import read_episode_working_set
 from .sense import sense

@@ -641,7 +641,6 @@ _TASK_BODY_DROP = frozenset(
         "success",
         "termination",
         "facts",
-        "pointers",
         "steps_used",
         "total_acts",
         "first_frame",
@@ -663,7 +662,6 @@ _EPISODE_BODY_DROP = frozenset(
         "acts_used",
         "termination",
         "facts",
-        "pointers",
         "run_goal",
         "episode_goal_id",
         "first_frame",
@@ -683,6 +681,14 @@ _EPISODE_BODY_DROP = frozenset(
 空章也不必靠标记认：`content` 里的正文全空就是空章。"""
 
 
+def _write_status(req: BaseModel) -> dict[str, Any]:
+    """Add write failure or recovery fields when the write trace carries them."""
+    return req.model_dump(
+        include={"write_errors", "memory_gap", "write_deferred", "write_recovery"},
+        exclude_defaults=True,
+    )
+
+
 def memory_write(req: FromHarnessToTraceToolAppendWriteActReq) -> Rendered:
     """把新写入的那条单步情景记忆拼成事件。
 
@@ -694,7 +700,9 @@ def memory_write(req: FromHarnessToTraceToolAppendWriteActReq) -> Rendered:
     """
     entry: ActMemory = req.entry
     return Rendered(
-        EventType.MEMORY_IO, TraceKind.WRITE_ACT_MEMORY, _body(entry, drop=_STEP_BODY_DROP)
+        EventType.MEMORY_IO,
+        TraceKind.WRITE_ACT_MEMORY,
+        _body(entry, drop=_STEP_BODY_DROP) | _write_status(req),
     )
 
 
@@ -709,7 +717,7 @@ def task_memory_write(req: FromHarnessToTraceToolAppendWriteTaskReq) -> Rendered
     return Rendered(
         EventType.MEMORY_IO,
         TraceKind.WRITE_TASK_MEMORY,
-        _body(req.memory, drop=_TASK_BODY_DROP),
+        _body(req.memory, drop=_TASK_BODY_DROP) | _write_status(req),
     )
 
 
@@ -802,7 +810,7 @@ def episode_memory_write(req: FromHarnessToTraceToolAppendWriteEpisodeReq) -> Re
     return Rendered(
         EventType.MEMORY_IO,
         TraceKind.WRITE_EPISODE_MEMORY,
-        _body(memory, drop=_EPISODE_BODY_DROP),
+        _body(memory, drop=_EPISODE_BODY_DROP) | _write_status(req),
     )
 
 
@@ -824,10 +832,10 @@ def run_memory_write(req: FromHarnessToTraceToolAppendWriteRunReq) -> Rendered:
                     "acts_used",
                     "termination",
                     "facts",
-                    "pointers",
                 }
             ),
-        ),
+        )
+        | _write_status(req),
     )
 
 
@@ -936,23 +944,22 @@ def retrieve_node(req: FromHarnessToTraceToolAppendRetrieveReq) -> Rendered:
 
 
 def read_selection(req: FromHarnessToTraceToolAppendReadSelectionReq) -> Rendered:
-    """Render one progressive catalog choice as a strict audit record."""
-    assert req.purpose is not None and req.selection_round is not None
-    assert req.catalog_count is not None and req.selected_ids is not None
-    assert req.selection_reason is not None and req.selection_source is not None
+    """Record one memory choice with its transport-specific audit fields."""
+    content = {
+        "purpose": req.purpose,
+        "round": req.selection_round,
+        "selected_ids": req.selected_ids,
+        "reason": req.selection_reason,
+        "source": req.selection_source,
+    }
+    if req.catalog_count is not None:
+        content["catalog_count"] = req.catalog_count
+    if req.selection_source == "memory_module":
+        content.update(filtered_ids=req.filtered_ids, usage=req.usage, error=req.error)
+        if req.memory_gap:
+            content["memory_gap"] = True
     return Rendered(
-        EventType.MEMORY_IO,
-        req.kind,
-        {
-            "purpose": req.purpose,
-            "round": req.selection_round,
-            "catalog_count": req.catalog_count,
-            "selected_ids": req.selected_ids,
-            "reason": req.selection_reason,
-            "source": req.selection_source,
-        },
-        started_at=req.started_at,
-        ended_at=req.ended_at,
+        EventType.MEMORY_IO, req.kind, content, started_at=req.started_at, ended_at=req.ended_at
     )
 
 
@@ -1038,7 +1045,7 @@ def task_end(req: FromHarnessToTraceToolAppendTaskEndReq) -> Rendered:
     写账回答"落库的是什么"——两笔账说的是同一条记录，不该有两种写法。
     代表帧与来源章一样不进正文（`_TASK_BODY_DROP` 已挡），真源仍在记忆库。
 
-    `memory` 为 None（异常收场 / 空章 / `memorize` 报 `existing`）时**不出现这个键**
+    `memory` 为 None（异常收场 / 空章）时**不出现这个键**
     ——与 `frame` / `ram` 同一口径：没有就是省略，不写空值哨兵。
 
     前置条件：req.outcome_task 非 None。

@@ -19,7 +19,7 @@
    拷走复用**，跟 `memory/` 同一个规格。
 
 方法名与"一个方法一件事"对应：`choose`/`judge`/`plan`/`decompose`/
-`summarize`/`summarize_run`/`select_expansion`。**没有 `*_once` 后缀**——"一次"是
+`summarize`/`summarize_run`。**没有 `*_once` 后缀**——"一次"是
 调用方的循环术语，模块层的方法天然就是"做一次"。
 
 **带图方法的形状统一**：`prompt`（规则）+ 素材 + 可选 `images`。
@@ -65,14 +65,11 @@ from collections.abc import Sequence
 from typing import Protocol, runtime_checkable
 
 from .domain import (
-    CatalogEntry,
     ChooseResult,
     DecomposeResult,
-    ExpansionChoice,
     JudgeResult,
     PlanResult,
     ScriptSignature,
-    SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
 )
@@ -256,20 +253,3 @@ class BrainPort(Protocol):
         """
         ...
 
-    def select_expansion(
-        self,
-        *,
-        prompt: str = "",
-        purpose: str,
-        catalog: Sequence[CatalogEntry],
-        expanded: Sequence[str],
-        rounds_left: int,
-        max_ids: int,
-    ) -> ExpansionChoice | SelectExpansionResult:
-        """Select catalog ids to fetch without retrieving their details.
-
-        Callers must provide a non-empty purpose and non-negative rounds_left.
-        Returned ids must be present in catalog, absent from expanded, and unique.
-        This method is stateless and does not access memory.
-        """
-        ...

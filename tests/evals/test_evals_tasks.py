@@ -16,7 +16,6 @@ from evals.dataset.brain_judge.loader import DATASET_DIR
 from evals.dataset.frames import load as load_frames
 from evals.decode.compare import field_verdict, truth_for
 from evals.decode.solver import decode_frame
-from evals.memory_store_recall.compare import retrieval_metrics
 from evals.registry import TASKS
 from evals.world_script_execute.dataset import load as load_scripts
 
@@ -76,13 +75,12 @@ def test_decode_fields_skip_only_missing_truth_and_score_empty_truth(actual, tru
     assert field_verdict(actual, truth, key).value == value
 
 
-def test_only_the_eleven_evaluation_tasks_are_public() -> None:
+def test_only_the_ten_evaluation_tasks_are_public() -> None:
     assert set(TASKS) == {
         "brain_plan",
         "brain_decompose",
         "brain_choose",
         "decode",
-        "memory_store_recall",
         "world_script_execute",
         "choose_node",
         "judge_node",
@@ -90,7 +88,7 @@ def test_only_the_eleven_evaluation_tasks_are_public() -> None:
         "brain_summary",
         "agent_goal_run",
     }
-    assert sum(entry.kind == "deepeval" for entry in TASKS.values()) == 5
+    assert sum(entry.kind == "deepeval" for entry in TASKS.values()) == 4
     assert sum(entry.kind == "inspect" for entry in TASKS.values()) == 6
     for name, entry in TASKS.items():
         if entry.kind == "deepeval":
@@ -156,12 +154,6 @@ def test_documented_terrain_frames_load_all_labelled_groups(case_id: str) -> Non
     )
 
 
-def test_recall_uses_all_relevant_records_and_mrr_uses_the_first_hit() -> None:
-    assert retrieval_metrics(["irrelevant", "second", "first"], ["first", "second"], 2) == (
-        0.5,
-        0.5,
-    )
-    assert retrieval_metrics(["irrelevant"], ["first"], 5) == (0.0, 0.0)
 
 
 @pytest.mark.skip(reason="D33: 冻结旧格式数据，待新框架重新生成后取消跳过")

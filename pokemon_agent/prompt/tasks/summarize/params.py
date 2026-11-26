@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field
 
-from ...records import GoalDefinition, TaskRecord, TreeNodeRecord, VerdictRecord
+from ...records import BackgroundRecord, GoalDefinition, TaskRecord, VerdictRecord
 
 
 class SummarizeParams(BaseModel):
@@ -10,7 +10,7 @@ class SummarizeParams(BaseModel):
     entries: list[TaskRecord]
     verdicts: list[VerdictRecord] = Field(default_factory=list)
     knowledge: str
-    episode_background: list[TreeNodeRecord]
+    episode_background: list[BackgroundRecord]
     termination: str
     success: bool
     judge_reason: str = ""

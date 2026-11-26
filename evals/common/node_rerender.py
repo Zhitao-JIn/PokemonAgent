@@ -66,7 +66,6 @@ ProviderSet = tuple[
     LLMProvider | None, JudgeProvider | None, JudgeProvider | None, LLMProvider | None
 ]
 ProviderSetBuilder = Callable[[BrainLlmConfig], ProviderSet]
-RetrieveBuilder = Callable[[BrainLlmConfig], LLMProvider | None]
 
 
 def _recording_provider_set(
@@ -85,13 +84,6 @@ def _recording_provider_set(
     return values[0], values[1], values[2], values[3]
 
 
-def _recording_retrieve_provider(
-    configuration: BrainLlmConfig, providers: list[_RecordingProvider]
-) -> LLMProvider | None:
-    provider = _RecordingProvider() if configuration.retrieve is not None else None
-    if provider is not None:
-        providers.append(provider)
-    return provider
 
 
 def render_m12(case_path: Path) -> M12RenderResult:
@@ -103,12 +95,8 @@ def render_m12(case_path: Path) -> M12RenderResult:
     case = json.loads(case_path.read_text(encoding="utf-8"))
     providers: list[_RecordingProvider] = []
     build_recording: ProviderSetBuilder = partial(_recording_provider_set, providers=providers)
-    build_retrieve: RetrieveBuilder = partial(_recording_retrieve_provider, providers=providers)
 
-    with (
-        patch.object(provider_builder, "build_llm_providers", side_effect=build_recording),
-        patch.object(provider_builder, "build_retrieve_provider", side_effect=build_retrieve),
-    ):
+    with patch.object(provider_builder, "build_llm_providers", side_effect=build_recording):
         brain_tool = single_link_brain("text", str(case["model"]))
         request = _request(case)
         response = brain_tool.chooser.choose(request)

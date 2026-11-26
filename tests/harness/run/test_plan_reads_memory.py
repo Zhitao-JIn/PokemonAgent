@@ -25,7 +25,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.harness import RunRuntime
@@ -33,20 +33,16 @@ from pokemon_agent.harness.note_view import NoteView
 from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.plan_run import plan_run
-from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolExpandResp,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolIndexResp,
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory, MemoryIndexRow
+from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.world import FrameObservation, TaskScene
 
 
@@ -72,7 +68,6 @@ class _Memory(MemoryToolPortDouble):
         self._summaries = summaries
         self._outcomes = outcomes
         self.recall_reqs: list = []
-        self.index_reqs: list[FromHarnessToMemoryToolIndexReq] = []
 
     def recall(self, req):
         self.recall_reqs.append(req)
@@ -87,46 +82,6 @@ class _Memory(MemoryToolPortDouble):
             for i, m in enumerate(self._summaries)
         ]
         return FromHarnessToMemoryToolRecallResp(items=items)
-
-    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
-        self.index_reqs.append(req)
-        rows = [
-            MemoryIndexRow(
-                id=f"u{i}",
-                kind="episode",
-                parent_id=memory.run_id,
-                run_id=memory.run_id,
-                episode_id=memory.episode_id,
-                episode_goal_id=memory.episode_goal_id,
-                goal=memory.goal,
-                summary=memory.summary,
-                index=memory.index,
-                stamp={
-                    "termination": memory.termination,
-                    "steps": memory.steps,
-                    "acts_used": memory.acts_used,
-                },
-                has_detail=bool(memory.markdown),
-                created_order=i,
-            )
-            for i, memory in enumerate(self._summaries)
-            if req.scope == {"run_id": memory.run_id}
-        ]
-        return FromHarnessToMemoryToolIndexResp(rows=rows)
-
-    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
-        items = [
-            FromHarnessToMemoryToolRecallItem(
-                kind="episode",
-                uuid=f"u{i}",
-                score=None,
-                content=memory.markdown,
-                payload=memory.model_dump(exclude={"markdown"}),
-            )
-            for i, memory in enumerate(self._summaries)
-            if f"u{i}" in req.ids
-        ]
-        return FromHarnessToMemoryToolExpandResp(items=items, missing=[])
 
 
 class _Trace:
@@ -168,7 +123,7 @@ def _memory(episode_id: str, success: bool, goal: str = "某目标") -> EpisodeM
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="桩",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -205,6 +160,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
     （测试直接调 `perceive` 格，`sense` 每圈取帧）。
     """
     return RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         trace=_Trace(),  # type: ignore[arg-type]
@@ -218,7 +174,7 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
             )
         ),
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
-        selector=SelectorDouble(),
+
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]
         judger=None,  # type: ignore[arg-type]
@@ -236,11 +192,15 @@ def _run_once(
     memory = _Memory(summaries, outcomes)
     planner = _BrainTool(run_plan)
     deps = _deps(memory, planner)
+    carried = {item.episode_id: item for item in summaries}
     state = RunState(
         run_id="r1",
         run_goal=_RUN_GOAL,
         goals=plan_table,
-        episode_outputs=[_outcome(ep) for ep in outcomes],
+        episode_outputs=[
+            _outcome(ep).model_copy(update={"memory": carried[ep]}) for ep in outcomes
+        ],
+        plan_ctx=PlanContext(working_set=[carried[ep] for ep in outcomes]),
     )
     rt = _Runtime(deps)
     # 0923 190：记忆读提格——先跑 perceive，plan_run 只读 state.plan_ctx。
@@ -254,7 +214,7 @@ def _run_once(
 # ---- 素材来自记忆 ----
 
 
-def test_plan_asks_memory_for_episode_summaries_from_this_run() -> None:
+def test_plan_does_not_use_legacy_episode_summaries() -> None:
     """素材从记忆里取：摘要限本 run。"""
     memory = _Memory([_memory("r1-ep1", True)], ["r1-ep1"])
     deps = _deps(memory, _BrainTool())
@@ -264,10 +224,10 @@ def test_plan_asks_memory_for_episode_summaries_from_this_run() -> None:
     state = state.model_copy(update=perceive(state, rt))
     plan_run(state, rt)
 
-    assert memory.index_reqs[0].scope == {"run_id": "r1"}
+    assert deps.planner.reqs[0].episode_memories == []
 
 
-def test_plan_details_order_is_the_memorys_not_resorted() -> None:
+def test_plan_reads_the_working_set_in_settlement_order() -> None:
     """详情的顺序是记忆读口给的（按 `episode_id` 自然序，即执行序），plan 原样使用、不再自己排。
 
     自然序本身（`ep2` < `ep10`）由 `MemoryTool` 负责，见 `test_episode_summary_order.py`。

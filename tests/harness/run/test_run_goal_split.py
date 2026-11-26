@@ -19,7 +19,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import ParsedEvent, TraceTool, parse
@@ -34,8 +34,6 @@ from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolMemorizedRecord,
-    FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
@@ -103,21 +101,6 @@ class _Memory(MemoryToolPortDouble):
         assert req.query.strip()
         return FromHarnessToMemoryToolRecallResp()
 
-    def memorize(self, req):
-        stored = []
-        for record in req.records:
-            if record.kind == "episode":
-                self.stored.append(
-                    EpisodeMemory(
-                        **record.payload,
-                    )
-                )
-            stored.append(
-                FromHarnessToMemoryToolMemorizedRecord(
-                    kind=record.kind, uuid=f"{record.kind}-{len(self.stored)}"
-                )
-            )
-        return FromHarnessToMemoryToolMemorizeResp(stored=stored)
 
 
 class _Game:
@@ -162,6 +145,7 @@ def _harness(
     trace, memory, game = TraceTool(LocalTrace(root=tmp_path)), _Memory(), _Game()
     config = app_config(budget={"max_episodes": 3, "max_planning_rounds": 2})
     deps = RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=config,
         trace=trace,
@@ -178,7 +162,7 @@ def _harness(
             config=config,
         ),  # type: ignore[arg-type]
         game=game,  # type: ignore[arg-type]
-        selector=SelectorDouble(),
+
     )
     return RunHarness(deps, compile_run_graph()), game
 

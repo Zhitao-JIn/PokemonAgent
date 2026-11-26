@@ -240,9 +240,12 @@ pokemon_agent/
 │                     返回 `RenderedPrompt{text, task, version, hash}`；由注册表 `pokemon_agent/prompt/registry.json`
 │                     决定每个任务/片段唯一生效版本（`config.json` 的 `prompt.registry` 只指向它）。任务与片段按版本目录存放（`prompt.md` +
 │                     `assemble.py`），只接收字段，不持有世界 / 记忆对象。
-├── mcpclient/        Harness 伸向 memory / world 的手（原 `tools/` 的 memory/world 半边）：
-│                     `memory_local.py`（进程内 MemoryTool）/ `memory_tool.py`（MCP 远程
-│                     MemoryMcpTool）/ `game_tools.py`（进程内 GameTools）/ `world_tool.py`
+├── mcpclient/        Harness 伸向 memlab / memory / world 的手（原 `tools/` 的 memory/world 半边）：
+│                     `memlab_local.py`（MemlabTool，动态记忆门面：写 act 事件、单元总结，
+│                     检索背景笔记）/ `memlab_tool.py`（MCP 远程 MemlabMcpTool）/
+│                     `memlab_events.py`、`memlab_notes.py`（ActMemory ↔ 事件、三层记忆 ↔
+│                     笔记文本的转换）/ `memory_local.py`（MemoryTool，只做静态知识召回）/
+│                     `memory_tool.py`（MCP 远程 MemoryMcpTool）/ `game_tools.py`（进程内 GameTools）/ `world_tool.py`
 │                     （MCP 远程 WorldMcpTool）/ `client.py`（同步外观异步内核）。
 │                     **接线工厂**（参数一律来自 `AppConfig` 的对应节）：
 │                     `BrainTool.build(links=…, …)` 造大脑 + provider、
@@ -254,21 +257,20 @@ pokemon_agent/
 │                     `TraceTool.build(run_id=…, trace_root=…)` 造 `LocalTrace`。
 │                     **"谁依赖 brain"的唯一答案就是 direct + mcpclient 两层**——
 │                     装配点 `build.py` 只递型号名 / 路径 / server 地址这类裸字段
-├── memory/           memory 子系统整块（契约 + 实现 + 算法，可整体拷走复用）：
-│                     ports.py 是对外契约（MemoryStorePort）；store.py 是统一记录
-│                     存储（LocalMemoryStore：一条记录一个 <uuid>.json/.md + 每文件夹
-│                     倒排索引 index.json + 向量 sidecar vectors.jsonl）；
-│                     retrieval.py 是混合检索纯函数（BM25 + embedding + RRF +
-│                     reranker，只认字符串，不认记忆类型）；
-│                     embedding_provider.py / reranker_provider.py 是本模块消费的
-│                     两个协议。
-│                     只做读写与索引，不做语义判定（见下方分层原则）
+├── memory/           静态知识召回（契约 + 实现，可整体拷走复用）：ports.py 是对外契约
+│                     （KnowledgeStorePort）；meilisearch_*.py 是 Meilisearch 知识库（正文读
+│                     本地 Markdown，检索走 Meilisearch 的 embedder）；recall.py 的
+│                     MemoryCapability 只做知识检索；facts.py / changes.py 是记忆事实的纯函数。
+│                     动态记忆（act / task / episode / run）不在这里，交给独立仓库 memlab
+│                     （经 MCP，见 docs/memory_module_adapter/）；旧的本地动态存储、混合检索
+│                     与 embedding / reranker 已于 2026-11-25（929）删除，封存于 tag
+│                     pre-memory-module。只做读写与索引，不做语义判定（见下方分层原则）
 ├── providers/        **0913 已解散**——实现按"谁消费"回了各自模块：
 │                     `QwenProvider`/`ArkProvider`/`DeepSeekProvider` →
 │                     `brain/providers.py`；`LocalEmbeddingProvider`/`LocalRerankerProvider`
-│                     → `memory/fastembed_text.py` / `fastembed_reranker.py`。
+│                     曾在 `memory/`，已随旧动态存储于 929 删除。
 │                     协议则更早各归其位：LLMProvider/JudgeProvider → brain.interface；
-│                     Embedding/RerankerProviderPort → memory。
+│                     Embedding/RerankerProviderPort 已于 929 删除。
 │                     **本目录不再存在。**
 ├── trace/            独立模块：TracePort 契约 + LocalTrace（落盘）+ 事件类型词表。
 │                     它不是 harness 的内部件——harness 只经 TraceToolPort 说话
@@ -303,11 +305,10 @@ changelog/         变更记录 + 任务看板，一天一个文件（主 sessio
 pyproject.toml
 ```
 
-memory MCP 默认只注册 recall / memorize；checkpoint 需要的 snapshot_memory /
-restore_memory 由服务端 --enable-admin 开放，未开放时门面明确报 MemoryAdminDisabled。
-快照传 zip 内容与 sha256，不共享文件路径；客户端 memory_root 只管本地 snapshots，
-服务端根由 --memory-root 指定。原始 zip 上限 256 MiB，不安全条目由 MemoryCapability
-在删除前统一拒绝，两种模式一致。管理面契约见 docs/mcp/memory-admin-spec.md。
+memory MCP 只注册 recall（静态知识召回）；memorize / index / expand / run_exists 已于
+2026-11-25（929）删除，动态记忆的写入与检索改走 memlab MCP（每个评测样本起一个 memlab
+服务进程，见 `evals/common/memlab_instance.py`）。评测里 memory 服务只为知识召回保留隔离
+空间（`/eval/spaces`）；服务端根由 --memory-root 指定。
 
 **分层原则（三条）：**
 
@@ -356,11 +357,10 @@ restore_memory 由服务端 --enable-admin 开放，未开放时门面明确报 
   型号名必须带日期后缀）、`DeepSeekProvider`（DeepSeek 官方 API）、
   `ClaudeProvider`（Anthropic 原生 Messages API，`claude-` 前缀）、
   `OpenAIProvider`（OpenAI Chat Completions，`gpt-` 前缀）住
-  `brain/providers.py`；`LocalEmbeddingProvider` / `LocalRerankerProvider`（本地向量化与重排）
-  住 `memory/fastembed_text.py` / `memory/fastembed_reranker.py`。
-  它们通过**四个 Protocol** 接入：`LLMProvider` / `JudgeProvider`
-  （`brain/interface`；`JudgeProvider.describe()` 保留多模态图片输入）、
-  `EmbeddingProviderPort` / `RerankerProviderPort`（`memory/`）。**brain 的四个 provider 由
+  `brain/providers.py`（本地向量化与重排的 `LocalEmbeddingProvider` / `LocalRerankerProvider`
+  已随旧动态存储于 929 删除）。
+  它们通过**两个 Protocol** 接入：`LLMProvider` / `JudgeProvider`
+  （`brain/interface`；`JudgeProvider.describe()` 保留多模态图片输入）。**brain 的四个 provider 由
   `brain/build_llm_providers.py` 的 `build_llm_providers(config)` +
   `BrainTool.build(links=…, …)`（链路型号与超参取自 `AppConfig.models`）组装**
   ——哪个技能接哪家厂商是 brain 的接线知识；`BrainLlmConfig` 由
@@ -374,7 +374,7 @@ restore_memory 由服务端 --enable-admin 开放，未开放时门面明确报 
   reviewer 进程仍单独启动（`python -m pokemon_agent.reviewer --config …`），与主进程读同一份配置；
   memory server 同样接受 `--config`。
   代码里**不许出现任何直连模型 SDK 的调用**——直连只发生在
-  `brain/providers.py` 和 `memory/fastembed_*.py` 这几个实现文件里。
+  `brain/providers.py` 这个实现文件里（memlab 的模型调用在 memlab 仓库内）。
 - **prompt 是规则，入参是素材——不互相替代，同一东西绝不两处传。** "怎么判、怎么想、
   怎么规划"全在 prompt 里（调用方组装、模块原样拿去问模型）；"判什么、想什么"才是入参。
   所以一个方法要么在 prompt 里给、要么当参数传，**不许两边都放**（论据、`history` 这些
@@ -492,7 +492,7 @@ restore_memory 由服务端 --enable-admin 开放，未开放时门面明确报 
 随代码层 `pokemon_agent/providers/` 一起解散：四封信（`LlmComplete*`/`VisionDescribe*`）
 已是 **brain 的内部协议**，随 provider 搬进 `brain/schemas/`，图片通道供判定器等使用。包内按种类落到
 `communication/` `domain/` `datastore/`。schemas 侧**不给 tool 门面单开子包**——
-`direct/interface/` 四张门面协议（`GameToolPort` / `MemoryToolPort` / `BrainToolPort` /
+`direct/interface/` 五张门面协议（`GameToolPort` / `MemoryToolPort`（只剩知识召回 `recall`）/ `MemlabToolPort`（动态记忆：`ingest` / `units_note` / `retrieve`）/ `BrainToolPort` /
 `TraceToolPort`；存档那一张 `CheckpointToolPort` 已解散——存档归 harness 自己的状态模型），
 harness 经门面调模块的架构不变。
 
@@ -506,8 +506,8 @@ harness 经门面调模块的架构不变。
    注意别把这条推到记账层：**信封该内嵌模型就内嵌模型**——RUN_END 里的
    `RunResp` 由 `close()` 内部组装，跟 `run()` 返回什么无关（第 5 条）。
    第一跳（调用方 → 模块门面）永远是信封，**门面上的每个方法都算**——
-   `GameToolPort` / `MemoryToolPort` / `BrainToolPort` / `TraceToolPort` 四张门面
-   （代码在 `mcpclient/game_tools.py` / `memory_tool.py` / `brain_tool.py` / `trace/`）。
+   `GameToolPort` / `MemoryToolPort` / `MemlabToolPort` / `BrainToolPort` / `TraceToolPort` 五张门面
+   （代码在 `mcpclient/game_tools.py` / `memory_tool.py` / `memlab_local.py` / `brain_tool.py` / `trace/`）。
    有入参就有 Req，返回结构化载荷就有 Resp；返回 None 的没有 Resp
    （`FromHarnessToGameToolResetReq` 是先例——`reset()` 返回 `None`）。
 2. **模块对外的接口模型用裸名**，不带 From/To（brain 的 `Action` / `RunPlan`、
@@ -529,7 +529,7 @@ harness 经门面调模块的架构不变。
      方向永远是"向下取形状"，反向不许；**`memory` 在这张图里出边为零**。
    - `trace` 是**最底层共用层**，任何包可引用（`TraceEvent` 进 plan 上下文），
      它自己零跨包引用。`providers`（代码层实现包）0913 已解散——
-     实现按"谁消费"回了 `brain/providers.py` 与 `memory/fastembed_*.py`。
+     实现按"谁消费"回了 `brain/providers.py`（`memory/fastembed_*.py` 已于 929 删除）。
      `schemas/providers/` 也随之一并解散（0913 深夜十一）：四封信是 brain 的
      内部协议、随 provider 进了 `brain/schemas/`；图片请求与响应由 brain 自己声明。
      账（`ModelCall`）的归属见下一行。
@@ -588,11 +588,11 @@ harness 经门面调模块的架构不变。
 
 ## 测评任务收敛（2026-10-13）
 
-十一个公开任务登记在 `evals/registry.py`：五个 B 类（decode、memory_store_recall、world_script_execute、choose_node、judge_node）用 `python -m evals.<任务名>` 启动 DeepEval；六个 C 类（brain_choose、brain_plan、brain_decompose、brain_judge、brain_summary、agent_goal_run）用 `inspect eval evals/<任务名>/task.py`。choose_node 与 judge_node 是冻结节点样本集，每例对冻结 prompt 调用一次，指标不调模型。choose、plan、decompose、judge、summary 五个独立脑能力评测统一由 Inspect AI 管理；`python -m evals.brain_choose` 同样转发给 Inspect。choose/plan/decompose 的参考是建议，允许多种合理动作、失败纠偏和等价拆分，由独立 AI 逐维给0..1质量分；动作能力、单步和预算等结构约束另列。judge 与既有真假标注比较准确率。summary 复用三层冻结原料，机械契约与 AI 五维质量、重大失真分开统计，整体质量按 task/episode/run 三层宏平均。
+十个公开任务登记在 `evals/registry.py`：四个 B 类（decode、world_script_execute、choose_node、judge_node）用 `python -m evals.<任务名>` 启动 DeepEval；六个 C 类（brain_choose、brain_plan、brain_decompose、brain_judge、brain_summary、agent_goal_run）用 `inspect eval evals/<任务名>/task.py`。choose_node 与 judge_node 是冻结节点样本集，每例对冻结 prompt 调用一次，指标不调模型。choose、plan、decompose、judge、summary 五个独立脑能力评测统一由 Inspect AI 管理；`python -m evals.brain_choose` 同样转发给 Inspect。choose/plan/decompose 的参考是建议，允许多种合理动作、失败纠偏和等价拆分，由独立 AI 逐维给0..1质量分；动作能力、单步和预算等结构约束另列。judge 与既有真假标注比较准确率。summary 复用三层冻结原料，机械契约与 AI 五维质量、重大失真分开统计，整体质量按 task/episode/run 三层宏平均。
 
 B 类每个状态一个 LLMTestCase，指标不调模型；缺标或无从判跳过，不进分母。decode 的显式空值照常计分。DeepEval 原生输出帧级通过率与逐指标 Average Score/Pass Rate/Total，默认只列失败，有失败退出 1。memory 逐记录计存储、逐查询计 Recall@k 与 MRR，后两者看 Average Score。world 分 code/truth 与 pass.<脚本名>，每例子进程保留 300 秒超时。choose_node 报 rule_pass 与解析失败数；judge_node 报 decision_match、false_achieved_rate、missed_achieved_rate，均按型号与层汇总。
 
-`agent_goal_run`、`world_script_execute` 与 `memory_store_recall` 的评测脚本会自行启动所需 MCP 服务；运行前不必手工启动服务或设置 `MCP_*_SERVER_URL`。若相应 URL 环境变量已设置，脚本会复用对应服务（调试用）。短目标评测按样本隔离 world / memory，world 脚本评测按用例隔离 world，memory 评测默认使用启用 admin 的临时空库；若复用已配置的 memory 服务，评测会先清空其数据。
+知识召回评测不在注册表里，用 `python -m evals.memory_store_recall.knowledge_recall` 运行，数据集在 `evals/memory_store_recall/dataset/v*_knowledge/`。`agent_goal_run`、`world_script_execute` 与知识召回的评测脚本会自行启动所需 MCP 服务（agent_goal_run 另为每个样本起一个 memlab 服务）；运行前不必手工启动服务或设置 `MCP_*_SERVER_URL`。若相应 URL 环境变量已设置，脚本会复用对应服务（调试用）。短目标评测按样本隔离 world / memory，world 脚本评测按用例隔离 world，memory 评测默认使用启用 admin 的临时空库；若复用已配置的 memory 服务，评测会先清空其数据。
 
 任务代码集中在 evals/<任务名>/，文件多时使用 dataset/、solver/、scorer/、compare/ 子包；各任务的数据版本紧邻加载代码。共享 DeepEval 运行器与 world 装配在 evals/common/；evals/dataset/ 只保留共用 frames/、io.py、errors.py。旧 tasks/、solvers/、scorers/ 槽位目录已删除。AGENTS 与 CLAUDE 的本节保持同步。
 

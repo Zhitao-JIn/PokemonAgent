@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
@@ -36,7 +36,6 @@ from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
@@ -72,8 +71,6 @@ class _Memory(MemoryToolPortDouble):
     def recall(self, req) -> FromHarnessToMemoryToolRecallResp:
         return FromHarnessToMemoryToolRecallResp(items=[])
 
-    def memorize(self, req) -> FromHarnessToMemoryToolMemorizeResp:
-        return FromHarnessToMemoryToolMemorizeResp(stored=[])
 
 
 class _Game:
@@ -104,6 +101,7 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
     trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
     deps = RunRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=app_config(
             loop={"eval_freeze_run_plan": True},
@@ -120,7 +118,7 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory, trace=trace
         ),  # type: ignore[arg-type]
         game=_Game(),  # type: ignore[arg-type]
-        selector=SelectorDouble(),
+
     )
     return RunHarness(deps, compile_run_graph()), inputs
 

@@ -4,9 +4,8 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
+from pokemon_agent.harness.memory_writes import write_note
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -20,19 +19,14 @@ from ..runtime import RunRuntime
 def store_run_memory(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str, Any]:
     """前置条件：summarize_run 已写交接槽；后置条件：本 run 至多一条记忆。"""
     assert state.run_memory is not None, "store_run_memory needs a summarized chapter"
-    deps = runtime.context
-    result = deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(
-                    kind="run", payload=state.run_memory.model_dump()
-                )
-            ]
-        )
-    )
-    if result.existing:
+    if state.run_memory_write_attempted:
         return {}
-    deps.trace.append(
+    deps = runtime.context
+    write_note(
+        deps.memlab,
+        deps.trace,
+        state.campaign_id,
+        state.run_memory,
         FromHarnessToTraceToolAppendWriteRunReq(
             kind=TraceKind.WRITE_RUN_MEMORY,
             meta={
@@ -42,6 +36,6 @@ def store_run_memory(state: RunState, runtime: Runtime[RunRuntime]) -> dict[str,
                 "step": state.step + 1,
             },
             memory=state.run_memory,
-        )
+        ),
     )
     return {}

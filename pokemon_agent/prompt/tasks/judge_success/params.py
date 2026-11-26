@@ -7,10 +7,10 @@ from pydantic import BaseModel, Field
 from ...observation import ObservationRecord
 from ...records import (
     ActRecord,
+    BackgroundRecord,
     EpisodeRecord,
     GoalDefinition,
     TaskRecord,
-    TreeNodeRecord,
 )
 
 
@@ -20,9 +20,9 @@ class JudgeParams(BaseModel):
     act_memories: list[ActRecord] = Field(default_factory=list)
     task_memories: list[TaskRecord] = Field(default_factory=list)
     episode_memories: list[EpisodeRecord] = Field(default_factory=list)
-    task_background: list[TreeNodeRecord] = Field(default_factory=list)
-    episode_background: list[TreeNodeRecord] = Field(default_factory=list)
-    run_background: list[TreeNodeRecord] = Field(default_factory=list)
+    task_background: list[BackgroundRecord] = Field(default_factory=list)
+    episode_background: list[BackgroundRecord] = Field(default_factory=list)
+    run_background: list[BackgroundRecord] = Field(default_factory=list)
     observation: ObservationRecord | None = None
     ram: str | None = None
     knowledge: str = ""

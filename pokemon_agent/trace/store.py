@@ -94,8 +94,8 @@ def _meta_of(event: Event) -> dict[str, Any]:
 def _matches(event_meta: dict[str, Any], wanted: dict[str, Any]) -> bool:
     """交集匹配：`wanted` 的**每个键都要等于** `event_meta` 里对应的值。
 
-    AND-of-equalities，与 `MemoryStorePort.filter` 同一条语义（不支持 OR、
-    不支持大小比较）。事件缺这个键时算不匹配——不是"当作空值相等"。
+    AND-of-equalities（不支持 OR、不支持大小比较）。事件缺这个键时算不匹配——
+    不是"当作空值相等"。
     """
     return all(event_meta.get(key) == value for key, value in wanted.items())
 

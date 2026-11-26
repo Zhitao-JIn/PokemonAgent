@@ -2,35 +2,30 @@
 
 from types import SimpleNamespace
 
-from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import SelectorDouble
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.perceive.retrieve_task_background import read_task_background
 from pokemon_agent.harness.task.task_state import TaskState
-from pokemon_agent.prompt import PromptGateway
+from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolRetrieveResp
 
 
-class _Memory:
+class _Memlab:
     def __init__(self) -> None:
-        self.index_calls = 0
+        self.calls = 0
 
-    def index(self, _req):
-        self.index_calls += 1
-        return SimpleNamespace(rows=[])
-
-    def expand(self, _req):
-        raise AssertionError("empty catalog must not be expanded")
+    def retrieve(self, _request):
+        self.calls += 1
+        return FromHarnessToMemlabToolRetrieveResp(
+            commit="test", notes=[], reason="", usage={}, error=None
+        )
 
 
 def test_task_background_is_loaded_once_across_perceive_rounds() -> None:
-    memory = _Memory()
+    memlab = _Memlab()
     runtime = Runtime(
         context=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
-            memory=memory,
-            selector=SelectorDouble(),
+            memlab=memlab,
             config=SimpleNamespace(
                 loop=SimpleNamespace(
                     memory_expansion=SimpleNamespace(
@@ -38,7 +33,7 @@ def test_task_background_is_loaded_once_across_perceive_rounds() -> None:
                     )
                 )
             ),
-            trace=None,
+            trace=SimpleNamespace(append=lambda _entry: None),
         )
     )
     state = TaskState(
@@ -54,6 +49,6 @@ def test_task_background_is_loaded_once_across_perceive_rounds() -> None:
     second = read_task_background(state, runtime)
     third = read_task_background(state, runtime)
 
-    assert memory.index_calls == 1
+    assert memlab.calls == 1
     assert state.task_ctx.background_loaded
     assert second == third == {}

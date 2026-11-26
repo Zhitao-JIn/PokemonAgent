@@ -2,7 +2,7 @@
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import memory_node
+from _harness_fixtures.memory import memory_note
 from _harness_fixtures.prompt_text import index_text
 
 from pokemon_agent.brain import Goal
@@ -33,7 +33,7 @@ def _memory() -> TaskMemory:
         quality_score=0.5,
         quality_rationale="q",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         reason="",
@@ -51,7 +51,7 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
         obs=FrameObservation(facts={"overlay": "none"}, step=0, scene=TaskScene.WALK),
         space=space,
         memories=[],
-        task_background=[memory_node(memory) for memory in index],
+        task_background=[memory_note(memory) for memory in index],
         budget_context=[],
     )
 
@@ -59,7 +59,7 @@ def _choose(script: bool, index: list[TaskMemory]) -> FromHarnessToBrainToolChoo
 @pytest.mark.parametrize("script", [False, True])
 def test_task_index_is_rendered_by_index_line_in_both_prompts(script: bool) -> None:
     memory = _memory()
-    node = memory_node(memory)
+    node = memory_note(memory)
     choose = _choose(script, [memory])
     judge = FromHarnessToBrainToolJudgeReq(
         layer="task", goal=choose.goals[0], task_background=[node], ram=None

@@ -1,0 +1,7 @@
+{
+  "id": "run-s5-island-fossil",
+  "contract_version": "v3",
+  "domain_yaml_hash": "220bf9e865e76a01d05b975a1c7f5f89215518a97c76962a5723e0ecfd5bf230",
+  "events": "events.jsonl",
+  "notes": "notes.jsonl"
+}

@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import MemoryToolPortDouble, SelectorDouble
+from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
 
 import pokemon_agent.harness.episode.act as episode_act
 from pokemon_agent.brain import Goal
@@ -40,7 +40,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeResp,
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
@@ -99,9 +98,6 @@ class _Memory(MemoryToolPortDouble):
     def recall(self, req) -> FromHarnessToMemoryToolRecallResp:
         return FromHarnessToMemoryToolRecallResp(items=[])
 
-    def memorize(self, req) -> FromHarnessToMemoryToolMemorizeResp:
-        self.stored.extend(req.records)
-        return FromHarnessToMemoryToolMemorizeResp(stored=[])
 
 
 class _Game:
@@ -118,6 +114,7 @@ def _runtime(
     tmp_path: pathlib.Path, *, freeze: bool, decomposer: _Decomposer, judger: _Judger
 ) -> EpisodeRuntime:
     return EpisodeRuntime(
+        memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         game=_Game(),  # type: ignore[arg-type]
         memory=_Memory(),  # type: ignore[arg-type]
@@ -132,7 +129,7 @@ def _runtime(
             loop={"eval_freeze_episode_plan": freeze}, budget={"episode_max_tasks": 6}
         ),
         task=SimpleNamespace(),  # type: ignore[arg-type]
-        selector=SelectorDouble(),
+
     )
 
 

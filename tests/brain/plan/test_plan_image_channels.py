@@ -123,7 +123,7 @@ def test_visual_empty_reply_retry_records_false_without_a_thinking_field() -> No
         quality_score=0.5,
         quality_rationale="q",
         first_frame=FRAMES[0],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,

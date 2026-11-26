@@ -16,15 +16,10 @@ from _harness_fixtures.harness import build_fake, every
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.harness.memory_reads import read_working_set
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.run.perceive.absorb_episode import absorb_episode
 from pokemon_agent.harness.run.run_entry import default_run_goal, initial_plan
 from pokemon_agent.harness.run.run_state import PlanContext, RunState
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
-)
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory
 
@@ -42,7 +37,7 @@ def _episode_memory(episode_id: str) -> EpisodeMemory:
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         markdown=f"# {episode_id}",
         reason="",
@@ -61,14 +56,6 @@ def _output(episode_id: str, memory: EpisodeMemory | None) -> EpisodeOutput:
     )
 
 
-def _store(memory, item: EpisodeMemory) -> None:
-    memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(kind="episode", payload=item.model_dump())
-            ]
-        )
-    )
 
 
 def _state(pending: EpisodeOutput | None) -> RunState:
@@ -92,21 +79,21 @@ def _absorptions(trace) -> list[dict]:
     ]
 
 
-def test_catchup_reads_a_settlement_without_memory_once(tmp_path: Path) -> None:
+def test_missing_episode_memory_is_traced_once_without_catchup(tmp_path: Path) -> None:
     """T-CATCHUP：`memory=None` 的结算按 id 补读一条；再调一次是空增量、不重复记账。"""
     fake = build_fake(tmp_path)
     runtime = fake.run_rt
     item = _episode_memory("r1-ep1")
-    _store(fake.memory, item)
     state = _state(_output("r1-ep1", None))
 
     first = absorb_episode(state, Runtime(context=runtime))
 
-    assert [memory.episode_id for memory in first["plan_ctx"].working_set] == ["r1-ep1"]
+    assert "plan_ctx" not in first
+    assert first["episode_outputs"][0].memory is None
     assert first["pending_episode"] is None
     (event,) = _absorptions(fake.trace)
-    assert event["query"] == "absorb origin=store_catchup"
-    assert event["refs"] == ["r1-ep1"]
+    assert event["query"] == "absorb origin=missing"
+    assert event["refs"] == []
 
     assert absorb_episode(state.model_copy(update=first), Runtime(context=runtime)) == {}
     assert len(_absorptions(fake.trace)) == 1
@@ -158,13 +145,10 @@ def test_a_whole_run_carries_every_normal_episode_and_absorbs_each_once(tmp_path
     assert len(absorptions) == len(episodes), "每局恰好吸收一次（钩子与单元合起来）"
     for event in absorptions:
         (episode_id,) = event["refs"]
-        expected = "store_catchup" if episode_id in failed else "carried"
+        expected = "carried"
         assert event["query"] == f"absorb origin={expected}", (
             f"{episode_id} 的来源应为 {expected}——正常局出现 store_catchup 就是节点边界丢了记忆"
         )
 
-    stored = [
-        EpisodeMemory(**item.payload, markdown=item.content)
-        for item in read_working_set(fake.memory, {"run_id": "r1"}, run_id="r1")
-    ]
+    stored = fake.memory.episodes
     assert state.plan_ctx.working_set == stored

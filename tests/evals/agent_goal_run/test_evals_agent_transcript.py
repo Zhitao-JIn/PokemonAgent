@@ -7,6 +7,7 @@ from collections import Counter
 from contextlib import contextmanager
 
 import pytest
+from _harness_fixtures.memlab import stub_eval_memlab
 from inspect_ai.event import InfoEvent, ModelEvent, SpanBeginEvent, SpanEndEvent, ToolEvent
 from inspect_ai.log._transcript import Transcript, init_transcript
 from inspect_ai.model import ContentImage
@@ -209,6 +210,7 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
         reads.append((root, run_id, branch, backend))
         return raw_events
 
+    stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(
         "evals.agent_goal_run.solver.solver.shared_memory_service",

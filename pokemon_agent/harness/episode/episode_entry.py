@@ -64,6 +64,7 @@ def begin_episode(deps: EpisodeRuntime, episode_input: EpisodeInput) -> EpisodeR
 
     # 步骤 3：组装初始状态（不取帧：第一帧由图内 perceive 的 sense 取）。
     state = EpisodeRunState(
+        campaign_id=episode_input.campaign_id,
         run_id=episode_input.run_id,
         run_goal=episode_input.run_goal,
         episode_id=episode_id,

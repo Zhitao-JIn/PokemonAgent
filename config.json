@@ -35,14 +35,6 @@
       "thinking": true,
       "cache_marker": null
     },
-    "retrieve": {
-      "model": "deepseek-flash",
-      "temperature": 0.0,
-      "max_tokens": 25600,
-      "timeout_s": 90,
-      "thinking": true,
-      "cache_marker": null
-    },
     "node_thinking": {},
     "json_mode": true
   },
@@ -92,11 +84,6 @@
   "memory": {
     "recall_limit": 5,
     "scope_image_cap": 20,
-    "rrf_k": 60,
-    "fuse_multiplier": 3,
-    "fuse_floor": 10,
-    "embedding_model": "BAAI/bge-small-zh-v1.5",
-    "reranker_model": "BAAI/bge-reranker-base",
     "meilisearch": {
       "url": "http://127.0.0.1:7700",
       "api_key_env": "MEILI_MASTER_KEY",
@@ -126,6 +113,8 @@
     "memory_server_url": "http://127.0.0.1:18766",
     "memory_space": null,
     "world_server_url": "http://127.0.0.1:18767",
+    "memlab_server_url": "http://127.0.0.1:8710",
+    "memlab_token_env": "MEMLAB_TOKEN",
     "mcp_request_timeout_s": 300.0
   },
   "debug": {
@@ -357,14 +346,6 @@
               "thinking": true,
               "cache_marker": null
             },
-            "retrieve": {
-              "model": "deepseek-flash",
-              "temperature": 0.0,
-              "max_tokens": 25600,
-              "timeout_s": 90,
-              "thinking": true,
-              "cache_marker": null
-            },
             "node_thinking": {},
             "json_mode": true
           },
@@ -439,14 +420,6 @@
               "cache_marker": null
             },
             "plan": {
-              "model": "deepseek-flash",
-              "temperature": 0.0,
-              "max_tokens": 25600,
-              "timeout_s": 90,
-              "thinking": true,
-              "cache_marker": null
-            },
-            "retrieve": {
               "model": "deepseek-flash",
               "temperature": 0.0,
               "max_tokens": 25600,

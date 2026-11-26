@@ -256,33 +256,6 @@ class ScriptedBrain:
         return result
 
 
-class SituationSelector:
-    def __init__(self, selector: Any, layer: str, captured: list[dict[str, str]]) -> None:
-        self.selector = selector
-        self.layer = layer
-        self.captured = captured
-
-    def select_expansion(self, req: Any) -> Any:
-        self.captured.append({"layer": self.layer, "situation": req.situation})
-        return self.selector.select_expansion(req)
-
-
-class ExpandAllSelector:
-    """Model-free selector: expand every visible entry once, in catalog order."""
-
-    def select_expansion(self, req: Any) -> Any:
-        from pokemon_agent.brain import ExpansionChoice
-        from pokemon_agent.schemas.harness import FromHarnessToBrainToolSelectExpansionResp
-
-        expanded = set(req.expanded)
-        return FromHarnessToBrainToolSelectExpansionResp(
-            choice=ExpansionChoice(
-                expand=[entry.id for entry in req.catalog if entry.id not in expanded],
-                reason="smoke: expand every visible entry",
-            )
-        )
-
-
 class AuditedMemory:
     def __init__(self, delegate: Any) -> None:
         self.delegate = delegate
@@ -290,7 +263,7 @@ class AuditedMemory:
 
     def __getattr__(self, name: str) -> Any:
         target = getattr(self.delegate, name)
-        if name not in {"recall", "memorize", "index", "expand"}:
+        if name != "recall":
             return target
 
         def call(*args: object, **kwargs: object) -> Any:
@@ -428,10 +401,6 @@ def run() -> dict[str, Any]:
             retry=app.retry, request_timeout_s=45, image_cap=app.memory.scope_image_cap
         )
         gateway = PromptGateway(ROOT / config.prompt.registry)
-        captures: list[dict[str, str]] = []
-        run_selector = SituationSelector(ExpandAllSelector(), "run", captures)
-        episode_selector = SituationSelector(ExpandAllSelector(), "episode", captures)
-        task_selector = SituationSelector(ExpandAllSelector(), "task", captures)
         note_view = NoteView(NullNoteSource(), lambda: datetime.now(UTC))
         task_graph, episode_graph, run_graph = (
             compile_task_graph(),
@@ -448,7 +417,6 @@ def run() -> dict[str, Any]:
             reflector=Reflector(),
             task_summarizer=TaskSummarizer(brain, policy=policy, prompt_gateway=gateway),
             trace=trace,
-            selector=task_selector,
         )
         episode = EpisodeRuntime(
             prompt_renderer=gateway,
@@ -462,7 +430,6 @@ def run() -> dict[str, Any]:
             note_view=note_view,
             task_graph=task_graph,
             task=task,
-            selector=episode_selector,
         )
         runtime = RunRuntime(
             prompt_renderer=gateway,
@@ -476,7 +443,6 @@ def run() -> dict[str, Any]:
             judger=Judger(brain, policy=policy, prompt_gateway=gateway),
             episode_graph=episode_graph,
             episode=episode,
-            selector=run_selector,
         )
         run_goal = Goal(
             goal_id="parcel",
@@ -502,11 +468,9 @@ def run() -> dict[str, Any]:
         counts = collections.Counter(event.kind for event in parsed)
         forbidden_kinds = {
             TraceKind.SELECT_EXPANSION_CALL.value,
-            TraceKind.READ_SELECTION.value,
             TraceKind.READ_EXPANSION.value,
         }
         assert not (set(counts) & forbidden_kinds), f"progressive trace kinds present: {counts}"
-        assert {item["layer"] for item in captures} == {"run", "episode", "task"}, captures
         assert len(parsed) == len(events)
         assert not NO_MODEL_ATTEMPTS, NO_MODEL_ATTEMPTS
         return {
@@ -515,7 +479,6 @@ def run() -> dict[str, Any]:
             "steps": brain.steps,
             "milestones": brain.milestones,
             "termination": str(result.termination),
-            "situations": captures,
             "trace_counts": dict(sorted(counts.items())),
             "memory_counts": dict(memory.counts),
             "no_model_attempts": NO_MODEL_ATTEMPTS,
@@ -537,7 +500,6 @@ def run_situation_only() -> int:
     from pokemon_agent.brain.providers import _OpenAICompatibleBase
     from pokemon_agent.harness.memory_reads import build_situation
     from pokemon_agent.mcpclient.world_tool import WorldMcpTool
-    from pokemon_agent.schemas.harness import FromHarnessToBrainToolSelectExpansionReq
     from pokemon_agent.settings import load_config
 
     urllib_module.urlopen = forbidden_model_request  # type: ignore[assignment]
@@ -585,29 +547,11 @@ def run_situation_only() -> int:
         assert "x=" not in situation and "y=" not in situation, situation
         assert "scene:" not in build_situation("objective", None)
 
-        captures: dict[str, str] = {}
-        for layer in ("run", "episode", "task"):
-            selector = ExpandAllSelector()
-            request = FromHarnessToBrainToolSelectExpansionReq(
-                purpose=f"{layer}.background",
-                situation=situation,
-                catalog=[],
-                expanded=[],
-                rounds_left=2,
-                max_ids=2,
-            )
-            selector.select_expansion(request)
-            captures[layer] = situation
-        assert set(captures) == {"run", "episode", "task"}
-        assert all(
-            f"scene: {observation.scene.value}" in value.splitlines() for value in captures.values()
-        )
         assert not NO_MODEL_ATTEMPTS, NO_MODEL_ATTEMPTS
         print(f"worktree import path: {package_root}")
         print("no-model assertion: OK")
         print("provider request guards: " + ", ".join(PROVIDERS))
-        for layer, value in captures.items():
-            print(f"{layer} situation: {value.replace(chr(10), '; ')}")
+        print(f"situation: {situation.replace(chr(10), '; ')}")
         print("situation-only smoke: PASS; real frame, facts.scene empty, observation.scene used")
         return 0
     finally:
@@ -623,24 +567,12 @@ def main() -> int:
             return run_situation_only()
         result = run()
         report_path = ROOT / ".pytest_tmp_smoke721_report.md"
-        situation = next(item for item in result["situations"] if item["layer"] == "task")
         trace_counts = json.dumps(result["trace_counts"], ensure_ascii=False, sort_keys=True)
-        shape = (
-            "goal: <text>; map_id: <int>; scene: <enum>; party: "
-            "species_id=<int>, level=<int>, hp=<int>/<int>, status=<text>; "
-            "money: <int>; in_battle: <bool>"
-        )
         report_path.write_text(
             "# Smoke 721 report\n\n"
-            "- Preflight: PASS (HEAD 44d80f7; per-layer expansion; "
-            "caps task 3/2, episode 4/3, run 5/4; "
-            "oracle state hash verified; ROM 1,048,576 bytes).\n"
             f"- Route: {result['route']}\n- Harness actions: {result['steps']}\n"
             f"- Milestones: {', '.join(result['milestones'])}\n"
             f"- Termination: {result['termination']}\n"
-            "- Checkpoint 1 situation assembly: PASS (run, episode, task captured).\n"
-            f"- Situation example shape: `{shape}`\n"
-            f"- Task situation sample length: {len(situation['situation'])} chars.\n"
             "- Checkpoint 2 fixed background reads: PASS; progressive trace kinds absent.\n"
             "- Checkpoint 3 trace parse: PASS; all events parsed.\n"
             f"- Trace counts: `{trace_counts}`\n"
@@ -649,24 +581,7 @@ def main() -> int:
             "- Checkpoint 5 exceptions: none.\n",
             encoding="utf-8",
         )
-        print(
-            json.dumps(
-                {
-                    **result,
-                    "situations": [
-                        {
-                            "layer": item["layer"],
-                            "field_names": [
-                                line.split(":", 1)[0] for line in item["situation"].splitlines()
-                            ],
-                        }
-                        for item in result["situations"]
-                    ],
-                },
-                ensure_ascii=False,
-                indent=2,
-            )
-        )
+        print(json.dumps(result, ensure_ascii=False, indent=2))
         print(f"report: {report_path}")
         return 0
     except BaseException:

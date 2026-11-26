@@ -16,17 +16,15 @@ from typing import Any
 
 from langgraph.runtime import Runtime
 
-from pokemon_agent.harness.memory_reads import read_working_set
+from pokemon_agent.harness.memory_writes import write_note
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendWriteEpisodeReq,
 )
 from pokemon_agent.schemas.harness.domain import Termination
-from pokemon_agent.schemas.memory import EpisodeMemory, TaskMemory
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory, TaskMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 
 from ..episode_runtime import EpisodeRuntime
@@ -49,14 +47,13 @@ def store_empty_chapter(
     reason: str,
     source: str,
     step: int,
-) -> None:
+    tasks: list[TaskMemory] | None = None,
+    campaign_id: str = DEFAULT_CAMPAIGN_ID,
+) -> EpisodeMemory:
     """按已写 task 记录生成空章；幂等命中时保持原样。"""
     assert episode_id, "store_empty_chapter() needs a non-empty episode_id"
     meta = {"source": source, "episode_id": episode_id, "task_id": "", "step": step}
-    tasks = [
-        TaskMemory.model_validate(item.payload)
-        for item in read_working_set(deps.memory, {"episode_id": episode_id}, run_id=run_id)
-    ]
+    tasks = tasks or []
     chapter = EpisodeMemory(
         episode_id=episode_id,
         run_id=run_id,
@@ -71,33 +68,28 @@ def store_empty_chapter(
         summary="",
         quality_score=0.0,
         quality_rationale=CHAPTER_RATIONALE,
-        pointers=[task.task_id for task in tasks],
         index=MemoryIndex(),
     )
-    result = deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(kind="episode", payload=chapter.model_dump())
-            ]
-        )
-    )
-    if result.existing:
-        return
-    deps.trace.append(
+    write_note(
+        deps.memlab,
+        deps.trace,
+        campaign_id,
+        chapter,
         FromHarnessToTraceToolAppendWriteEpisodeReq(
             kind=TraceKind.WRITE_EPISODE_MEMORY,
             meta=meta,
             memory=chapter,
-        )
+        ),
     )
-    return None
+    return chapter
 
 
 def leave_chapter(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> dict[str, Any]:
     """没有 TaskMemory 可蒸时补空章，返回 `{"memory"}`。前置条件：`done`、`termination` 非空。"""
     assert state.done and state.termination is not None, "leave_chapter before the episode finished"
-    write_fallback_episode_memory(
+    memory = write_fallback_episode_memory(
         runtime.context,
+        campaign_id=state.campaign_id,
         run_id=state.run_id,
         run_goal=state.run_goal,
         episode_goal_id=state.goal.goal_id,
@@ -107,8 +99,9 @@ def leave_chapter(state: EpisodeRunState, runtime: Runtime[EpisodeRuntime]) -> d
         source="leave_chapter",
         step=state.step + 1,  # 收尾账同圈中式：圈号 = 已派 task 数 + 1（0928 定稿）
         cause="no_material",
+        tasks=state.ep_ctx.working_set,
     )
-    return {}
+    return {"memory": memory}
 
 
 __all__ = ["CHAPTER_RATIONALE", "leave_chapter", "store_empty_chapter"]

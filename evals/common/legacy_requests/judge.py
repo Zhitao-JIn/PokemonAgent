@@ -13,7 +13,8 @@ from pydantic import BaseModel
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain import PlanEntry
-from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory, MemoryTreeNode
+from pokemon_agent.schemas.memory import ActMemory, EpisodeMemory
+from .memory_tree import MemoryTreeNode
 from pokemon_agent.world import FrameObservation
 
 from .task_memory import TaskMemory

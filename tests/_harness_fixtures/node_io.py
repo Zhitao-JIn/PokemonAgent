@@ -182,6 +182,7 @@ RUN_SOURCES: tuple[str, ...] = (
     "run.begin",
     "run.sense",
     "run.perceive",
+    "retrieve_run_background",
     "run.retrieve_knowledge",
     "run.absorb_episode",
     "run.review_and_judge",
@@ -198,6 +199,7 @@ EPISODE_SOURCES: tuple[str, ...] = (
     "sense",
     "retrieve_task_memories",
     "retrieve_episode_index",
+    "retrieve_episode_background",
     "retrieve_knowledge_semantic_memory",
     "review_and_judge",
     "plan_episode",
@@ -221,6 +223,7 @@ TASK_SOURCES: tuple[str, ...] = (
     "plan_task",
     "act",
     "summarize_task",
+    "mechanical_summary",
     "task_summary_fallback",
     "close_task",
 )
@@ -253,10 +256,7 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "task_entry.settle_error": (("lifecycle", "task_error"),),
     "run.sense": (("view", "sense_frame"),),
     "run.absorb_episode": (("memory_io", "absorb_working_set"),),
-    "run.perceive": (
-        ("memory_io", "read_episode_memory"),
-        ("memory_io", "read_run_memory"),
-    ),
+    "retrieve_run_background": (("memory_io", "read_selection"),),
     "run.retrieve_knowledge": (("memory_io", "read_knowledge"),),
     "run.review_and_judge": (("llm_outcome", "judge_verdict"),),
     "plan_run": (("llm_outcome", "plan_verdict"),),
@@ -269,14 +269,14 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "run.summarize_run": (
         ("model_call", "summarize_run_call"),
         ("memory_io", "run_summary_fallback"),
+        ("memory_io", "write_run_memory"),
     ),
     "run.store_run_memory": (("memory_io", "write_run_memory"),),
     "run_done": (("lifecycle", "run_end"),),
     # ---- episode ----
     "absorb_task": (("memory_io", "absorb_working_set"),),
     "sense": (("view", "sense_frame"),),
-    "retrieve_task_memories": (("memory_io", "read_task_memory"),),
-    "retrieve_episode_index": (("memory_io", "read_episode_memory"),),
+    "retrieve_episode_background": (("memory_io", "read_selection"),),
     "retrieve_knowledge_semantic_memory": (("memory_io", "read_knowledge"),),
     "review_and_judge": (("llm_outcome", "judge_verdict"),),
     "plan_episode": (("llm_outcome", "decompose_verdict"),),
@@ -300,17 +300,26 @@ NODE_FINGERPRINTS: dict[str, tuple[Styled, ...]] = {
     "detect_stall": (("act", "check_stall"),),
     "store_step_episode_memory": (("memory_io", "write_act_memory"),),
     "close_step": (("lifecycle", "advance_step"),),
-    "retrieve_act_memories": (("memory_io", "read_act_memory"),),
+    "retrieve_task_background": (("memory_io", "read_selection"),),
     "retrieve_task_knowledge": (("memory_io", "read_knowledge"),),
     "summarize_task": (("memory_io", "write_task_memory"),),
-    "task_summary_fallback": (("memory_io", "task_summary_fallback"),),
+    "task_summary_fallback": (
+        ("memory_io", "task_summary_fallback"),
+        ("memory_io", "write_task_memory"),
+    ),
+    "mechanical_summary": (("memory_io", "write_task_memory"),),
     "close_task": (("lifecycle", "task_end"),),
 }
 """发账位置 → 它的**产出指纹**（`check_node_coverage` 按 `(source, type, kind)` 找痕）。"""
 
 CELL_SOURCES: dict[str, tuple[str, ...]] = {
     "run.begin": ("run.begin",),
-    "run.perceive": ("run.sense", "run.perceive", "run.retrieve_knowledge", "run.absorb_episode"),
+    "run.perceive": (
+        "run.sense",
+        "retrieve_run_background",
+        "run.retrieve_knowledge",
+        "run.absorb_episode",
+    ),
     "run.review_and_judge": ("run.review_and_judge",),
     "run.plan_run": ("plan_run",),
     "run.act": ("run.act",),
@@ -320,8 +329,7 @@ CELL_SOURCES: dict[str, tuple[str, ...]] = {
     "episode.perceive": (
         "absorb_task",
         "sense",
-        "retrieve_task_memories",
-        "retrieve_episode_index",
+        "retrieve_episode_background",
         "retrieve_knowledge_semantic_memory",
     ),
     "episode.review_and_judge": ("review_and_judge",),
@@ -337,14 +345,14 @@ CELL_SOURCES: dict[str, tuple[str, ...]] = {
         "detect_stall",
         "store_step_episode_memory",
         "close_step",
-        "retrieve_act_memories",
+        "retrieve_task_background",
         "retrieve_task_knowledge",
         "get_action_space",
     ),
     "task.review_and_judge": ("task.review_and_judge",),
     "task.plan_task": ("plan_task",),
     "task.act": ("act",),
-    "task.task_done": ("summarize_task", "close_task"),
+    "task.task_done": ("summarize_task", "mechanical_summary", "close_task"),
 }
 """`层.格` → 格内发账的单元（= `meta.source` 的值）。
 
@@ -370,6 +378,8 @@ CONDITIONAL_NODES: dict[str, str] = {
     "store_step_episode_memory": "同上。",
     "close_step": "同上。",
     "summarize_task": "本 task 没有 ActMemory 时跳过。",
+    "mechanical_summary": "预算停止或无动作时写机械摘要。",
+    "run.store_run_memory": "run 的兜底已提交总结时跳过。",
     "task_summary_fallback": "仅在摘要重试耗尽或 task 图内错误时写入机械兜底记忆。",
     "summarize_episode": "本局没有 TaskMemory 时跳过（改由 leave_chapter 补空章）。",
     "leave_chapter": "本局有 TaskMemory（走了蒸馏）时不补。",
@@ -421,16 +431,20 @@ RUN_NEXT: dict[str, frozenset[str]] = {
     START: frozenset({"run_start"}),
     "run_start": frozenset({"sense_frame"}),
     "absorb_working_set": frozenset({"sense_frame"}),
-    "sense_frame": frozenset({"read_episode_memory", "settle_goal", "judge_verdict"}),
+    "sense_frame": frozenset(
+        {"read_episode_memory", "read_selection", "settle_goal", "judge_verdict"}
+    ),
     "read_episode_memory": frozenset({"read_selection", "read_run_memory"}),
-    "read_selection": frozenset({"read_selection", "read_expansion", "read_run_memory"}),
+    "read_selection": frozenset(
+        {"read_selection", "read_expansion", "read_run_memory", "read_knowledge"}
+    ),
     "read_expansion": frozenset({"read_selection", "read_run_memory"}),
     "read_run_memory": frozenset({"read_knowledge"}),
     "read_knowledge": frozenset({"judge_verdict", "settle_goal"}),
     "settle_goal": frozenset({"judge_verdict"}),
     "judge_verdict": frozenset({"plan_verdict", "run_summary_fallback", "write_run_memory"}),
-    "run_summary_fallback": frozenset({"write_run_memory"}),
-    "write_run_memory": frozenset({"run_end"}),
+    "run_summary_fallback": frozenset({"write_run_memory", "run_end"}),
+    "write_run_memory": frozenset({"run_summary_fallback", "run_end"}),
     "plan_verdict": frozenset({EPISODE_TOKEN}),
     EPISODE_TOKEN: frozenset({"absorb_working_set"}),
 }
@@ -449,12 +463,16 @@ RUN_ENDS: frozenset[str] = frozenset({"run_end", "run_error"})
 """run 流的合法结尾。`run_error` 可以出现在任何位置之后（见 `check_layer_flow`）。"""
 
 EPISODE_NEXT: dict[str, frozenset[str]] = {
-    START: frozenset({"episode_start", "episode_summary_fallback"}),
+    START: frozenset({"episode_start", "episode_summary_fallback", "write_episode_memory"}),
     "episode_start": frozenset({"sense_frame"}),
     "absorb_working_set": frozenset({"sense_frame"}),
-    "sense_frame": frozenset({"read_task_memory", "settle_task", "judge_verdict"}),
+    "sense_frame": frozenset(
+        {"read_task_memory", "read_selection", "settle_task", "judge_verdict"}
+    ),
     "read_task_memory": frozenset({"read_selection", "read_episode_memory"}),
-    "read_selection": frozenset({"read_selection", "read_expansion", "read_episode_memory"}),
+    "read_selection": frozenset(
+        {"read_selection", "read_expansion", "read_episode_memory", "read_knowledge"}
+    ),
     "read_expansion": frozenset({"read_selection", "read_episode_memory"}),
     "read_episode_memory": frozenset(
         {
@@ -481,7 +499,7 @@ EPISODE_NEXT: dict[str, frozenset[str]] = {
     "decompose_verdict": frozenset({TASK_TOKEN}),
     TASK_TOKEN: frozenset({"absorb_working_set"}),
     "episode_summary_fallback": frozenset({"write_episode_memory", "episode_error", "episode_end"}),
-    "write_episode_memory": frozenset({"episode_end", "episode_error"}),
+    "write_episode_memory": frozenset({"episode_summary_fallback", "episode_end", "episode_error"}),
 }
 """episode 图：首圈 `perceive[sense_frame → read_task_memory → read_episode_memory
 → read_knowledge]`，之后每圈 `perceive[absorb_working_set → sense_frame]`——
@@ -502,7 +520,7 @@ EPISODE_ENDS: frozenset[str] = frozenset({"episode_end"})
 TASK_NEXT: dict[str, frozenset[str]] = {
     START: frozenset({"task_start"}),
     "task_start": frozenset({"sense_frame"}),
-    "sense_frame": frozenset({"check_stall", "read_act_memory"}),
+    "sense_frame": frozenset({"check_stall", "read_act_memory", "read_selection"}),
     "check_stall": frozenset({"write_act_memory"}),
     "write_act_memory": frozenset({"advance_step"}),
     "advance_step": frozenset({"get_action_space"}),
@@ -651,14 +669,14 @@ for _kind, _why in _READ_WHY.items():
 _contract(
     ("memory_io", "absorb_working_set"),
     _READ_SHAPE,
-    "父层把刚结算的那一条并进工作集：`query` 记 `absorb origin=carried|store_catchup`，"
+    "父层把刚结算的那一条并进工作集：`query` 记 `absorb origin=carried|missing`，"
     "`refs` 记并入的那一条坐标（读不到记忆时为空数组）",
 )
 
 # ---- 渐进展开：选择与展开两本旁路账（848 起三层背景恒走渐进策略）----
 _contract(
     ("memory_io", "read_selection"),
-    "purpose round catalog_count selected_ids reason source",
+    "purpose round selected_ids reason source",
     "逐轮选择器调用：选了哪些 id、候选几个、为什么（`source` 恒 progressive）",
 )
 _contract(

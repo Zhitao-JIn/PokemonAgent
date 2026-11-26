@@ -25,6 +25,8 @@ __all__ = [
     "HEALTH_PATH",
     "MCP_PATH",
     "McpCallTimeout",
+    "MemlabMcpTool",
+    "MemlabTool",
     "McpClient",
     "McpToolError",
     "McpTransportError",
@@ -32,3 +34,19 @@ __all__ = [
     "health_url",
     "mcp_endpoint",
 ]
+
+
+def __getattr__(name: str) -> type:
+    """按需加载动态记忆门面。"""
+    if name == "MemlabMcpTool":
+        from .memlab_tool import MemlabMcpTool
+
+        implementation = MemlabMcpTool
+    elif name == "MemlabTool":
+        from .memlab_local import MemlabTool
+
+        implementation = MemlabTool
+    else:
+        raise AttributeError(name)
+    globals()[name] = implementation
+    return implementation

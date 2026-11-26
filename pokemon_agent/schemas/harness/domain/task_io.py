@@ -9,7 +9,7 @@ from __future__ import annotations
 from pydantic import BaseModel, Field
 
 from pokemon_agent.brain import Goal
-from pokemon_agent.schemas.memory import TaskMemory
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, ActMemory, TaskMemory
 
 from .termination import Settled, Termination
 
@@ -21,6 +21,7 @@ class TaskInput(BaseModel):
     **不带帧**：task 的开局帧由它自己 perceive 格的 `sense` 取（每层只在 perceive 取帧）。
     """
 
+    campaign_id: str = DEFAULT_CAMPAIGN_ID
     run_id: str = Field(description="所属 run（记忆归属章）")
     episode_id: str = Field(description="所属 episode（记忆按局分组）")
     goal: Goal = Field(description="本 task 的目标、判据与键预算（max_steps）")
@@ -54,10 +55,10 @@ class TaskOutput(Settled, BaseModel):
     )
     reason: str = Field(default="", description="`task_done` 里 LLM 写的结论说明；没蒸馏时为空")
     steps_used: int = Field(ge=0, description="本 task 按了几个键")
+    acts: list[ActMemory] = Field(default_factory=list, repr=False)
     memory: TaskMemory | None = Field(
         default=None,
-        description="本 task 刚写进记忆库的那一条（父层增量吸收的来源）；"
-        "异常收场、空章、`memorize` 报 `existing` 时为 None——父层按 id 补读",
+        description="任务生成的总结，供父层进程内吸收。空值表示交接缺失。",
     )
 
 

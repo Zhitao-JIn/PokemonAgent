@@ -26,14 +26,6 @@ def _model_link() -> dict[str, object]:
     }
 
 
-def test_models_config_requires_an_explicit_retrieve_link() -> None:
-    data = _repository_config()
-    del data["models"]["retrieve"]
-
-    with pytest.raises(ValidationError) as caught:
-        AppConfig.model_validate(data)
-
-    assert any(error["loc"] == ("models", "retrieve") for error in caught.value.errors())
 
 
 def test_model_link_requires_thinking() -> None:

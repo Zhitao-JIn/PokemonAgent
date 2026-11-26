@@ -80,7 +80,6 @@ class TaskMemory(BaseModel):
     )
 
     facts: list[Fact]
-    pointers: list[str]
     index: MemoryIndex
 
     markdown: str = Field(default="", description="LLM 生成的完整记忆正文（.md 主内容）")

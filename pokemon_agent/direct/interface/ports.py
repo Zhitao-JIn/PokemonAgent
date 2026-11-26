@@ -47,8 +47,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolPlanOnceResp,
     FromHarnessToBrainToolReflectReq,
     FromHarnessToBrainToolReflectResp,
-    FromHarnessToBrainToolSelectExpansionReq,
-    FromHarnessToBrainToolSelectExpansionResp,
     FromHarnessToBrainToolSummarizeReq,
     FromHarnessToBrainToolSummarizeResp,
     FromHarnessToBrainToolSummarizeRunReq,
@@ -61,19 +59,17 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceResp,
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolExpandResp,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolIndexResp,
-    FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToMemoryToolMemorizeResp,
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
-    FromHarnessToMemoryToolRunExistsReq,
-    FromHarnessToMemoryToolRunExistsResp,
     TraceEvent,
 )
 from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolIngestReq,
+    FromHarnessToMemlabToolIngestResp,
+    FromHarnessToMemlabToolRetrieveReq,
+    FromHarnessToMemlabToolRetrieveResp,
+    FromHarnessToMemlabToolUnitsNoteReq,
+    FromHarnessToMemlabToolUnitsNoteResp,
     TraceAppendReq,
 )
 
@@ -218,21 +214,7 @@ class GameToolPort(Protocol):
 
 @runtime_checkable
 class MemoryToolPort(Protocol):
-    """Harness 读写记忆的接口：recall、memorize、index、run_exists 与 expand。
-
-    **MCP 化定案（2026-09-29）**：查询侧与写侧各收敛为一个口——调用方**不显式
-    指定记忆种类**，种类由产生方天然决定、由底层分族规则圈定（同 chooser 的
-    统一动作掩码：一个命名空间，调用方不选类型）。
-
-    - `recall`：统一回忆口。`conditions` 只放上下文 hint（episode_id / map_id /
-      place / run_id），**不放 kind**——hint 命中族（act/task/object 的近因序）
-      在前，语义族（episode/knowledge 的相关性）在后；
-    - `memorize`：统一记忆口。records 按 kind 判别落族（act/task/episode/
-      object/knowledge），种类由产生方天然决定（判定层产 object 事件、蒸馏产
-      summary、act 环产 act 记忆）——调用方不猜种类，只报身份；
-    前置/后置条件详见各方法与 `FromHarnessToMemoryToolRecall*` /
-    `FromHarnessToMemoryToolMemorize*` 信封定义。
-    """
+    """通过知识召回信封检索静态知识。"""
 
     def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
         """检索 knowledge 语义记忆，返回带来源与正文的条目。
@@ -242,43 +224,9 @@ class MemoryToolPort(Protocol):
         """
         ...
 
-    def memorize(
-        self, req: FromHarnessToMemoryToolMemorizeReq
-    ) -> FromHarnessToMemoryToolMemorizeResp:
-        """统一记忆口：records 按 kind 判别落族，返回实际落库清单。
 
-        前置条件：每条 record 的 payload 通过对应 schema 校验；act / object 的
-        step >= 该局已有最大 step（违反 = 调用方伪造时序）。
-        后置条件：`resp.stored` 是实际落库记录的子序列，顺序一致；判重命中列入
-        `resp.existing`。
-        """
-        ...
 
-    def index(self, req: FromHarnessToMemoryToolIndexReq) -> FromHarnessToMemoryToolIndexResp:
-        """List direct children for exactly one non-empty supported hierarchy key.
 
-        Caller guarantees the scope shape. The response omits malformed disk records,
-        which the capability counts and logs.
-        """
-        ...
-
-    def expand(self, req: FromHarnessToMemoryToolExpandReq) -> FromHarnessToMemoryToolExpandResp:
-        """Expand UUIDs in request order; absent UUIDs are returned in `missing`.
-
-        Caller guarantees string ids. Found items use the recall item shape and are
-        returned without truncation.
-        """
-        ...
-
-    def run_exists(
-        self, req: FromHarnessToMemoryToolRunExistsReq
-    ) -> FromHarnessToMemoryToolRunExistsResp:
-        """Check whether any run-owned memory record has the requested run id.
-
-        Missing records return ``exists=False``; storage or transport failures still propagate.
-        Caller guarantees a non-empty ``req.run_id``.
-        """
-        ...
 
 
 @runtime_checkable
@@ -363,12 +311,26 @@ class RunSummarizePort(Protocol):
         ...
 
 
-@runtime_checkable
-class SelectExpansionPort(Protocol):
-    """Select memory catalog entries to expand without loading their details."""
 
-    def select_expansion(
-        self, req: FromHarnessToBrainToolSelectExpansionReq
-    ) -> FromHarnessToBrainToolSelectExpansionResp:
-        """Return unique catalog ids not yet expanded; performs no model call or trace write."""
+
+@runtime_checkable
+class MemlabToolPort(Protocol):
+    """Harness 的动态记忆接入端口。"""
+
+    def ingest(
+        self, req: FromHarnessToMemlabToolIngestReq
+    ) -> FromHarnessToMemlabToolIngestResp:
+        """调用方按局内步号非递减提交；返回逐条拒收及计数，传输失败抛错。"""
+        ...
+
+    def units_note(
+        self, req: FromHarnessToMemlabToolUnitsNoteReq
+    ) -> FromHarnessToMemlabToolUnitsNoteResp:
+        """调用方提交带目标的单元总结；返回替换后的版本，非法总结或传输失败抛错。"""
+        ...
+
+    def retrieve(
+        self, req: FromHarnessToMemlabToolRetrieveReq
+    ) -> FromHarnessToMemlabToolRetrieveResp:
+        """调用方给出检索任务；返回笔记及局部错误，传输失败抛错。"""
         ...

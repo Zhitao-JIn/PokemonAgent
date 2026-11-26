@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness.domain import PlanEntry
-from pokemon_agent.schemas.memory import MemoryTreeNode
+from .memory_tree import MemoryTreeNode
 from pokemon_agent.world import FrameObservation
 
 from .judge_feedback import JudgeFeedback

@@ -6,7 +6,9 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain.plan_entry import PlanEntry
 from pokemon_agent.schemas.harness.domain.termination import Settled, Termination
-from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory, MemoryTreeNode
+from pokemon_agent.schemas.memory import DEFAULT_CAMPAIGN_ID, EpisodeMemory
+
+from .FromHarnessToMemlabToolRetrieveResp import RetrievedNote
 
 
 class FromHarnessToBrainToolSummarizeRunReq(Settled, BaseModel):
@@ -21,7 +23,7 @@ class FromHarnessToBrainToolSummarizeRunReq(Settled, BaseModel):
     run_goal: str
     success_criteria: str = Field(description="run 总目标的成功判据（与判定同源）")
     knowledge: str = Field(description="本 run 检索到的领域知识全文（与判定同源）")
-    run_background: list[MemoryTreeNode] = Field(
+    run_background: list[RetrievedNote] = Field(
         description="过往 run 的部分展开树，不含本 run（与判定同源）"
     )
     goals: list[PlanEntry]

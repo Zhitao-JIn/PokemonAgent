@@ -65,7 +65,7 @@ def test_run_summary_prompt_keeps_machine_judgement_and_complete_episode_text_wi
         quality_score=0.5,
         quality_rationale="q",
         first_frame="data:image/png;base64,SECRET",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,

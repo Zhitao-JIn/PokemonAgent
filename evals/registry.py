@@ -17,7 +17,6 @@ TASKS: dict[str, TaskEntry] = {
     "brain_decompose": TaskEntry(kind="inspect", entry="evals/brain_decompose/task.py"),
     "brain_choose": TaskEntry(kind="inspect", entry="evals/brain_choose/task.py"),
     "decode": TaskEntry(kind="deepeval", entry="evals.decode"),
-    "memory_store_recall": TaskEntry(kind="deepeval", entry="evals.memory_store_recall"),
     "world_script_execute": TaskEntry(kind="deepeval", entry="evals.world_script_execute"),
     "choose_node": TaskEntry(kind="deepeval", entry="evals.choose_node"),
     "judge_node": TaskEntry(kind="deepeval", entry="evals.judge_node"),

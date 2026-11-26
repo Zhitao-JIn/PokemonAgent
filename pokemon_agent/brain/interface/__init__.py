@@ -33,12 +33,10 @@ from typing import TYPE_CHECKING
 
 from .domain import (
     Action,
-    CatalogEntry,
     ChooseResult,
     DecomposeResult,
     Decomposition,
     EpisodeSummary,
-    ExpansionChoice,
     Goal,
     JudgeResult,
     ModelCall,
@@ -48,7 +46,6 @@ from .domain import (
     ScriptArg,
     ScriptCall,
     ScriptSignature,
-    SelectExpansionResult,
     SummarizeResult,
     SummarizeRunResult,
 )
@@ -61,15 +58,12 @@ if TYPE_CHECKING:
 __all__ = [
     "Action",
     "BrainLlmConfig",
-    "CatalogEntry",
     "BrainPort",
     "ChooseResult",
     "DecomposeResult",
     "LinkSpec",
     "Decomposition",
     "EpisodeSummary",
-    "ExpansionChoice",
-    "SelectExpansionResult",
     "Goal",
     "JudgeProvider",
     "JudgeResult",

@@ -34,7 +34,7 @@ def _episode_memory() -> EpisodeMemory:
         quality_rationale="quality",
         first_frame="frame-old",
         last_frame="frame-new",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -58,7 +58,7 @@ def _task_memory() -> TaskMemory:
         first_frame="frame-old",
         last_frame="frame-new",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         termination="",

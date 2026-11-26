@@ -25,6 +25,7 @@ from types import SimpleNamespace
 import pytest
 from _doubles.memory_server import memory_server_context
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
+from _harness_fixtures.memory import FixtureMemlabTool
 from _harness_fixtures.prompt_text import record_text
 from langgraph.runtime import Runtime
 
@@ -37,14 +38,11 @@ from pokemon_agent.harness.note_view import NoteView
 from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.review_and_judge import review_and_judge
 from pokemon_agent.harness.run.run_state import RunState
+from pokemon_agent.mcpclient import McpToolError
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     ModelCall,
     TraceKind,
 )
@@ -97,6 +95,7 @@ def _deps(memory: MemoryTool) -> SimpleNamespace:
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         memory=memory,
+        memlab=FixtureMemlabTool(),
         trace=_Trace(),
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         judger=_Judger(),
@@ -130,22 +129,17 @@ def _failed_state(episode_id: str = "r1-ep1") -> RunState:
 
 
 def _stored(deps: SimpleNamespace, episode_id: str) -> list[EpisodeMemory]:
-    rows = deps.memory.index(FromHarnessToMemoryToolIndexReq(scope={"run_id": "r1"})).rows
-    resp = deps.memory.expand(FromHarnessToMemoryToolExpandReq(ids=[row.id for row in rows]))
-    return [
-        EpisodeMemory(
-            **item.payload,
-            markdown=item.content,
-        )
-        for item in resp.items
-        if item.kind == "episode"
-    ]
+    current = {}
+    for event in deps.trace.appended:
+        if event.kind is TraceKind.WRITE_EPISODE_MEMORY and not event.memory_gap:
+            current[event.memory.episode_id] = event.memory
+    return [current[episode_id]] if episode_id in current else []
 
 
 # ---- 补章 ----
 
 
-def _leave(deps: SimpleNamespace) -> None:
+def _leave(deps: SimpleNamespace, tasks: list[TaskMemory] | None = None) -> EpisodeMemory:
     return store_empty_chapter(
         deps,  # type: ignore[arg-type]
         run_id="r1",
@@ -157,6 +151,7 @@ def _leave(deps: SimpleNamespace) -> None:
         reason="error: IllegalAction",
         source="run.act",
         step=0,
+        tasks=tasks,
     )
 
 
@@ -178,7 +173,7 @@ def test_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) -> None:
     assert len(writes) == 1 and writes[0].meta["episode_id"] == "r1-ep1", "章记在这一局名下"
 
 
-def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: MemoryTool) -> None:
+def test_empty_chapter_counts_and_points_to_received_tasks(memory: MemoryTool) -> None:
     deps = _deps(memory)
     tasks = [
         TaskMemory(
@@ -192,7 +187,7 @@ def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: Memo
             quality_score=0.5,
             quality_rationale="test",
             facts=[],
-            pointers=[],
+
             index={"headline": "", "keys": [], "evidence": []},
             task_goal_id="",
             termination="",
@@ -201,19 +196,10 @@ def test_empty_chapter_counts_and_points_to_previously_stored_tasks(memory: Memo
         )
         for task_id, steps in (("t1", 2), ("t2", 3))
     ]
-    deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())
-                for task in tasks
-            ]
-        )
-    )
 
-    _leave(deps)
+    _leave(deps, tasks)
 
     chapter = _stored(deps, "r1-ep1")[0]
-    assert chapter.pointers == ["t1", "t2"]
     assert chapter.steps == 2
     assert chapter.acts_used == 5
     assert chapter.summary_source == "fallback_empty"
@@ -237,16 +223,11 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
         quality_score=0.5,
         quality_rationale="test",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         reason="",
         summary_source="llm",
-    )
-    memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="task", payload=task.model_dump())]
-        )
     )
     deps = _deps(memory)
     error = MaxRetriesExceeded(
@@ -263,17 +244,10 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
     deps.summarizer = FailingSummarizer()
     if fail_write:
 
-        class FailingMemory:
-            def index(self, req):
-                return memory.index(req)
+        def fail_write(_req):
+            raise McpToolError("memory unavailable")
 
-            def expand(self, req):
-                return memory.expand(req)
-
-            def memorize(self, _req):
-                raise OSError("memory unavailable")
-
-        deps.memory = FailingMemory()
+        deps.memlab.units_note = fail_write
     state = EpisodeRunState(
         run_id="r1",
         run_goal="total goal",
@@ -293,66 +267,49 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
         req for req in deps.trace.appended if req.kind is TraceKind.EPISODE_SUMMARY_FALLBACK
     )
     if fail_write:
-        assert (
-            _stored(
-                SimpleNamespace(
-                    prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory
-                ),
-                "r1-ep1",
-            )
-            == []
-        )
+        assert _stored(deps, "r1-ep1") == []
         assert fallback_trace.fallback_write_result == "failure"
-        assert fallback_trace.fallback_failure_type == "OSError"
+        assert fallback_trace.fallback_failure_type == "McpToolError"
         return
     fallback = _stored(deps, "r1-ep1")[0]
     assert fallback.summary_source == "mechanical"
     assert fallback.quality_score == 0
-    assert fallback.pointers == ["t1"]
     assert fallback.steps == 1 and fallback.acts_used == 3
     assert "stalled" in fallback.summary and "步数=3" in fallback.summary
     assert fallback_trace.fallback_write_result == "success"
 
 
-def test_an_episode_that_already_has_a_memory_is_left_alone(memory: MemoryTool) -> None:
-    """已经蒸馏过正文的局一个字都不动——补章只填空缺。"""
+def test_a_unit_write_replaces_the_previous_note_at_the_same_scope(memory: MemoryTool) -> None:
+    from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
+
     deps = _deps(memory)
-    deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(
-                    kind="episode",
-                    payload=EpisodeMemory(
-                        episode_id="r1-ep1",
-                        run_id="r1",
-                        goal="目标 g1",
-                        steps=7,
-                        summary="撞了三次墙",
-                        quality_score=0.3,
-                        quality_rationale="没走通",
-                        markdown="# 本局复盘\n\n撞了三次墙",
-                        pointers=[],
-                        index={"headline": "", "keys": [], "evidence": []},
-                        run_goal="",
-                        episode_goal_id="",
-                        acts_used=0,
-                        termination="",
-                        reason="",
-                        summary_source="llm",
-                    ).model_dump(),
-                )
-            ]
-        )
+    original = EpisodeMemory(
+        episode_id="r1-ep1",
+        run_id="r1",
+        goal="目标 g1",
+        steps=7,
+        summary="撞了三次墙",
+        quality_score=0.3,
+        quality_rationale="没走通",
+        markdown="# 本局复盘\n\n撞了三次墙",
+
+        index={"headline": "", "keys": [], "evidence": []},
+        run_goal="",
+        episode_goal_id="",
+        acts_used=0,
+        termination="",
+        reason="",
+        summary_source="llm",
+    )
+    deps.memlab.units_note(
+        FromHarnessToMemlabToolUnitsNoteReq(campaign_id="default", memory=original)
     )
 
-    _leave(deps)
+    current = _leave(deps)
 
-    stored = _stored(deps, "r1-ep1")
-    assert len(stored) == 1, "不该多出一条章"
-    assert stored[0].markdown.strip() and stored[0].steps == 7, "已有正文原样保留"
-    assert not [r for r in deps.trace.appended if r.kind is TraceKind.WRITE_EPISODE_MEMORY], (
-        "什么都没写，就不该记一笔 write_episode_memory"
-    )
+    assert len(deps.memlab.remote.notes) == 1
+    assert current.summary_source == "fallback_empty"
+    assert "撞了三次墙" not in next(iter(deps.memlab.remote.notes.values())).text
 
 
 def test_run_review_writes_no_memory(memory: MemoryTool) -> None:
@@ -377,7 +334,7 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
         summary="",
         quality_score=0.0,
         quality_rationale="本局没有产出可蒸馏的正文",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -396,35 +353,3 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
     assert "本局没有产出可蒸馏的正文" in text, "至少说明为什么没有"
 
 
-def test_store_refuses_a_body_that_is_only_half_there(memory: MemoryTool) -> None:
-    """正文要么整条完整、要么整条为空——**半截的当场炸**。
-
-    `markdown` 空着却写出了 `summary`，是"写入方在伪造内容"：读的人按
-    `markdown` 判定这条没有正文，而 `summary` 又在那儿，两边打架。
-    """
-    bad = EpisodeMemory(
-        episode_id="r1-ep1",
-        run_id="r1",
-        goal="某目标",
-        steps=0,
-        summary="其实有正文",
-        quality_score=0.0,
-        quality_rationale="桩",
-        pointers=[],
-        index={"headline": "", "keys": [], "evidence": []},
-        run_goal="",
-        episode_goal_id="",
-        acts_used=0,
-        termination="",
-        reason="",
-        summary_source="llm",
-    )
-
-    with pytest.raises(AssertionError, match="同真同假"):
-        memory.memorize(
-            FromHarnessToMemoryToolMemorizeReq(
-                records=[
-                    FromHarnessToMemoryToolMemorizeRecord(kind="episode", payload=bad.model_dump())
-                ]
-            )
-        )

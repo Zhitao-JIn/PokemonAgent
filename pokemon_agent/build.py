@@ -45,7 +45,7 @@ from pokemon_agent.harness.note_view import NoteView
 from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run import compile_run_graph
 from pokemon_agent.harness.task import compile_task_graph
-from pokemon_agent.mcpclient import assert_mcp_server_ready
+from pokemon_agent.mcpclient import MemlabTool, assert_mcp_server_ready
 from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.mcpclient.world_tool import WorldMcpTool
 from pokemon_agent.settings import load_config, resolve_path, write_snapshot
@@ -124,6 +124,12 @@ def build_real(
         memory_space=app.services.memory_space,
     )
 
+    memlab = MemlabTool.build(
+        server_url=app.services.memlab_server_url,
+        token_env=app.services.memlab_token_env,
+        request_timeout=app.services.mcp_request_timeout_s,
+    )
+
     # 步骤 3：按层各造一份 brain，只装本层要的链路；型号与超参全取自 `models`。
     def brain(layer: str, *links: str) -> BrainTool:
         return BrainTool.build(
@@ -160,10 +166,10 @@ def build_real(
         chooser=task_brain.chooser,
         judger=task_brain.judger,
         memory=memory,
+        memlab=memlab,
         reflector=task_brain.reflector,
         task_summarizer=task_brain.task_summarizer,
         trace=trace_tool,
-        selector=run_brain.selector,
     )
     episode_rt = EpisodeRuntime(
         prompt_renderer=prompt_renderer,
@@ -171,12 +177,12 @@ def build_real(
         deadline=deadline,
         game=game,
         memory=memory,
+        memlab=memlab,
         decomposer=episode_brain.decomposer,
         judger=episode_brain.judger,
         summarizer=episode_brain.summarizer,
         trace=trace_tool,
         note_view=note_view,
-        selector=run_brain.selector,
         task_graph=task_graph,
         task=task_rt,
     )
@@ -186,9 +192,9 @@ def build_real(
         deadline=deadline,
         trace=trace_tool,
         memory=memory,
+        memlab=memlab,
         game=game,
         note_view=note_view,
-        selector=run_brain.selector,
         planner=run_brain.planner,
         run_summarizer=episode_brain.run_summarizer,
         judger=run_brain.judger,

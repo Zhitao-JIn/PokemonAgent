@@ -4,20 +4,17 @@ from __future__ import annotations
 
 from typing import Literal
 
+from pokemon_agent.harness.memory_writes import write_note
 from pokemon_agent.prompt import EpisodeFacts, RunFallbackInput, render_text
 from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolExpandReq,
-    FromHarnessToMemoryToolIndexReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
-    FromHarnessToMemoryToolMemorizeResp,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendRunFallbackReq,
     FromHarnessToTraceToolAppendWriteRunReq,
 )
-from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
+from pokemon_agent.schemas.harness.domain import EpisodeOutput
+from pokemon_agent.schemas.memory import RunMemory
 from pokemon_agent.schemas.memory.datastore.task_memory import MemoryIndex
 
 from ..run_state import RunState
@@ -26,19 +23,7 @@ from ..runtime import RunRuntime
 FallbackCause = Literal["summary_retries_exhausted", "no_material", "graph_error"]
 
 
-def _read_episodes(deps: RunRuntime, run_id: str) -> list[EpisodeMemory]:
-    rows = deps.memory.index(FromHarnessToMemoryToolIndexReq(scope={"run_id": run_id})).rows
-    ids = [row.id for row in rows if row.kind == "episode"]
-    items = deps.memory.expand(FromHarnessToMemoryToolExpandReq(ids=ids)).items
-    episodes = [
-        EpisodeMemory.model_validate({**item.payload, "markdown": item.content})
-        for item in items
-        if item.kind == "episode"
-    ]
-    return episodes
-
-
-def _build_memory(deps: RunRuntime, state: RunState, episodes: list[EpisodeMemory]) -> RunMemory:
+def _build_memory(deps: RunRuntime, state: RunState, episodes: list[EpisodeOutput]) -> RunMemory:
     assert state.termination is not None
     source: Literal["mechanical", "fallback_empty"] = "mechanical" if episodes else "fallback_empty"
     text = render_text(
@@ -46,7 +31,9 @@ def _build_memory(deps: RunRuntime, state: RunState, episodes: list[EpisodeMemor
         RunFallbackInput(
             kind="run_fallback",
             episodes=[
-                EpisodeFacts(episode_id=e.episode_id, termination=e.termination, tasks=e.steps)
+                EpisodeFacts(
+                    episode_id=e.episode_id, termination=e.termination.value, tasks=e.tasks_used
+                )
                 for e in episodes
             ],
         ),
@@ -66,7 +53,6 @@ def _build_memory(deps: RunRuntime, state: RunState, episodes: list[EpisodeMemor
         markdown=summary,
         quality_score=0,
         quality_rationale=text.quality_rationale,
-        pointers=[episode.episode_id for episode in episodes],
         index=MemoryIndex(headline=text.headline, keys=text.keys),
     )
 
@@ -107,12 +93,28 @@ def write_fallback_run_memory(
     cause: FallbackCause,
     original_error: Exception | None = None,
 ) -> RunMemory:
-    """Read persisted episodes, write an idempotent mechanical run memory, and trace outcome."""
-    episodes: list[EpisodeMemory] = []
+    """Summarize settled episode outputs and record the memlab write."""
+    episodes = [*state.episode_outputs]
+    if state.pending_episode is not None:
+        episodes.append(state.pending_episode)
     try:
-        episodes = _read_episodes(deps, state.run_id)
         memory = _build_memory(deps, state, episodes)
-        result = _memorize(deps, memory)
+        write_error = write_note(
+            deps.memlab,
+            deps.trace,
+            state.campaign_id,
+            memory,
+            FromHarnessToTraceToolAppendWriteRunReq(
+                kind=TraceKind.WRITE_RUN_MEMORY,
+                meta={
+                    "source": "run.summarize_run",
+                    "episode_id": state.run_id,
+                    "task_id": state.run_id,
+                    "step": state.step + 1,
+                },
+                memory=memory,
+            ),
+        )
     except Exception as fallback_error:
         _record_failure(deps, state, episodes, cause, fallback_error)
         if original_error is None:
@@ -122,17 +124,14 @@ def write_fallback_run_memory(
         return _build_memory(deps, state, episodes)
     trace_error: Exception | None = None
     try:
-        _record_write(deps, state, memory, bool(result.stored))
-    except Exception as error:
-        trace_error = error
-    try:
         _trace_fallback(
             deps,
             state,
             episode_count=len(episodes),
             source=memory.summary_source,
             cause=cause,
-            result="existing" if result.existing else "success",
+            result="failure" if write_error else "success",
+            failure_type=write_error or "",
         )
     except Exception as error:
         if trace_error is not None:
@@ -148,38 +147,10 @@ def write_fallback_run_memory(
     return memory
 
 
-def _memorize(deps: RunRuntime, memory: RunMemory) -> FromHarnessToMemoryToolMemorizeResp:
-    return deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[
-                FromHarnessToMemoryToolMemorizeRecord(
-                    kind="run", payload=memory.model_dump(mode="json")
-                )
-            ]
-        )
-    )
-
-
-def _record_write(deps: RunRuntime, state: RunState, memory: RunMemory, stored: bool) -> None:
-    if stored:
-        deps.trace.append(
-            FromHarnessToTraceToolAppendWriteRunReq(
-                kind=TraceKind.WRITE_RUN_MEMORY,
-                meta={
-                    "source": "run.summarize_run",
-                    "episode_id": state.run_id,
-                    "task_id": state.run_id,
-                    "step": state.step + 1,
-                },
-                memory=memory,
-            )
-        )
-
-
 def _record_failure(
     deps: RunRuntime,
     state: RunState,
-    episodes: list[EpisodeMemory],
+    episodes: list[EpisodeOutput],
     cause: FallbackCause,
     failure: Exception,
 ) -> None:

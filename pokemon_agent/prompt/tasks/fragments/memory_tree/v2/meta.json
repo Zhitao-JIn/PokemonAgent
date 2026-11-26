@@ -1,0 +1,8 @@
+{
+  "task": "memory_tree",
+  "version": "v2",
+  "kind": "fragment",
+  "params": "MemoryTreeParams",
+  "reason": "渲染检索返回的扁平笔记，单元总结沿用记忆记录格式",
+  "hash": "f787153a387dc9a918edeb3536feef4a541e2d14610d804a1cb81d579171112a"
+}

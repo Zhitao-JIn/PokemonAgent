@@ -31,6 +31,7 @@ def dispatch_task(state: EpisodeRunState) -> dict[str, Any]:
         }
     )
     task_input = TaskInput(
+        campaign_id=state.campaign_id,
         run_id=state.run_id,
         episode_id=state.episode_id,
         goal=entry.goal,

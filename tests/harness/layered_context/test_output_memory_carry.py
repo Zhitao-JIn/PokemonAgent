@@ -27,8 +27,6 @@ from pokemon_agent.harness.task.task_state import TaskContext, TaskState
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeResp,
     FromHarnessToBrainToolSummarizeTaskResp,
-    FromHarnessToMemoryToolMemorizedRecord,
-    FromHarnessToMemoryToolMemorizeResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -90,7 +88,7 @@ def _task_memory() -> TaskMemory:
         quality_score=0.8,
         quality_rationale="路径可复用",
         facts=[],
-        pointers=["0-1"],
+
         index={"headline": "向东出城", "keys": ["east"], "evidence": []},
         markdown="# 向东\n\n到了 1 号道路。",
         summary_source="llm",
@@ -111,7 +109,7 @@ def _episode_memory() -> EpisodeMemory:
         summary="本局按计划走出常青市",
         quality_score=0.7,
         quality_rationale="目标明确",
-        pointers=["t1"],
+
         index={"headline": "出城", "keys": ["east"], "evidence": []},
         markdown="# 本局\n\n走出常青市。",
         summary_source="llm",
@@ -185,16 +183,6 @@ class _Summarizer:
         )
 
 
-class _ExistingMemory:
-    """`memorize` 一律报 existing：库里已有同 id 的一条，这次什么都没写进去。"""
-
-    def memorize(self, req):
-        return FromHarnessToMemoryToolMemorizeResp(
-            existing=[
-                FromHarnessToMemoryToolMemorizedRecord(kind=record.kind, uuid="u-existing")
-                for record in req.records
-            ]
-        )
 
 
 # ---- summarize_* ----
@@ -213,16 +201,6 @@ def test_summarize_task_hands_out_the_memory_it_just_wrote(tmp_path: Path) -> No
     assert fake.memory.tasks[-1].task_id == "t1", "携带的那条必须真的写进了库"
 
 
-def test_summarize_task_hands_out_nothing_when_the_store_already_had_it(tmp_path: Path) -> None:
-    fake = build_fake(tmp_path)
-    task_rt = fake.run_rt.episode.task
-    task_rt.task_summarizer = _TaskSummarizer(_task_memory())
-    task_rt.memory = _ExistingMemory()
-
-    result = summarize_task(_task_state(), Runtime(context=task_rt))
-
-    # 没写进去就不许说"这是刚写的那条"——父层按 id 补读（spec D8）。
-    assert result["memory"] is None
 
 
 def test_summarize_episode_hands_out_the_memory_it_just_wrote(tmp_path: Path) -> None:
@@ -238,17 +216,6 @@ def test_summarize_episode_hands_out_the_memory_it_just_wrote(tmp_path: Path) ->
     assert fake.memory.episodes[-1].episode_id == "e1", "携带的那条必须真的写进了库"
 
 
-def test_summarize_episode_hands_out_nothing_when_the_store_already_had_it(
-    tmp_path: Path,
-) -> None:
-    fake = build_fake(tmp_path)
-    episode_rt = fake.run_rt.episode
-    episode_rt.summarizer = _Summarizer(_episode_memory())
-    episode_rt.memory = _ExistingMemory()
-
-    result = summarize_episode(_episode_state(), Runtime(context=episode_rt))
-
-    assert result["memory"] is None
 
 
 # ---- close_* ----

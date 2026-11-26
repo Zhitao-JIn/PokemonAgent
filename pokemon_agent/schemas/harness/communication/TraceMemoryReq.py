@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
 from typing_extensions import TypedDict
 
 from pokemon_agent.schemas.harness.domain import TraceKind
@@ -46,7 +46,11 @@ class FromHarnessToTraceToolAppendReadSelectionReq(_MemoryReq):
     kind: Literal[TraceKind.READ_SELECTION]
     purpose: str
     selection_round: int
-    catalog_count: int
+    catalog_count: int | None = None
+    filtered_ids: list[str] | None = None
+    usage: dict[str, JsonValue] | None = None
+    error: str | None = None
+    memory_gap: bool = False
     selected_ids: list[str]
     selection_reason: str
     selection_source: str
@@ -64,21 +68,28 @@ class FromHarnessToTraceToolAppendReadExpansionReq(_MemoryReq):
     ended_at: float | None = None
 
 
-class FromHarnessToTraceToolAppendWriteActReq(_MemoryReq):
+class _MemoryWriteReq(_MemoryReq):
+    write_errors: list[str] = Field(default_factory=list)
+    memory_gap: bool = False
+
+
+class FromHarnessToTraceToolAppendWriteActReq(_MemoryWriteReq):
+    write_deferred: bool = False
+    write_recovery: bool = False
     kind: Literal[TraceKind.WRITE_ACT_MEMORY]
     entry: ActMemory
 
 
-class FromHarnessToTraceToolAppendWriteTaskReq(_MemoryReq):
+class FromHarnessToTraceToolAppendWriteTaskReq(_MemoryWriteReq):
     kind: Literal[TraceKind.WRITE_TASK_MEMORY]
     memory: TaskMemory
 
 
-class FromHarnessToTraceToolAppendWriteEpisodeReq(_MemoryReq):
+class FromHarnessToTraceToolAppendWriteEpisodeReq(_MemoryWriteReq):
     kind: Literal[TraceKind.WRITE_EPISODE_MEMORY]
     memory: EpisodeMemory
 
 
-class FromHarnessToTraceToolAppendWriteRunReq(_MemoryReq):
+class FromHarnessToTraceToolAppendWriteRunReq(_MemoryWriteReq):
     kind: Literal[TraceKind.WRITE_RUN_MEMORY]
     memory: RunMemory

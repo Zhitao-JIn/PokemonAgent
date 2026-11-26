@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel
 
-from ...records import EpisodeRecord, GoalDefinition, GoalRecord, TreeNodeRecord
+from ...records import BackgroundRecord, EpisodeRecord, GoalDefinition, GoalRecord
 
 
 class SummarizeRunParams(BaseModel):
@@ -10,7 +10,7 @@ class SummarizeRunParams(BaseModel):
     goals: list[GoalRecord]
     episode_memories: list[EpisodeRecord]
     knowledge: str
-    run_background: list[TreeNodeRecord]
+    run_background: list[BackgroundRecord]
     termination: str
     judge_reason: str
     episodes: int

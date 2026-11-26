@@ -40,7 +40,7 @@ def _task() -> TaskMemory:
         quality_score=0.5,
         quality_rationale="reason",
         facts=[],
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
     )
 
@@ -60,7 +60,7 @@ def _episode() -> EpisodeMemory:
         summary="summary",
         quality_score=0.5,
         quality_rationale="reason",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
     )
 
@@ -79,7 +79,7 @@ def _run() -> RunMemory:
         summary="summary",
         quality_score=0.5,
         quality_rationale="reason",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
     )
 
@@ -99,7 +99,6 @@ def _run() -> RunMemory:
         (_task, "reason"),
         (_task, "summary_source"),
         (_task, "facts"),
-        (_task, "pointers"),
         (_task, "index"),
         (_episode, "run_goal"),
         (_episode, "episode_goal_id"),
@@ -107,14 +106,12 @@ def _run() -> RunMemory:
         (_episode, "termination"),
         (_episode, "reason"),
         (_episode, "summary_source"),
-        (_episode, "pointers"),
         (_episode, "index"),
         (_run, "campaign_id"),
         (_run, "acts_used"),
         (_run, "termination"),
         (_run, "reason"),
         (_run, "summary_source"),
-        (_run, "pointers"),
         (_run, "index"),
     ],
 )

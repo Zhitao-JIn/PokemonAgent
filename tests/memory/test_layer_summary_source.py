@@ -20,7 +20,6 @@ def episode_record() -> dict[str, object]:
         "summary": "A summary.",
         "quality_score": 0,
         "quality_rationale": "Mechanical fallback.",
-        "pointers": [],
         "index": {"headline": "", "keys": [], "evidence": []},
     }
 
@@ -38,7 +37,6 @@ def run_record() -> dict[str, object]:
         "summary": "A summary.",
         "quality_score": 0,
         "quality_rationale": "Mechanical fallback.",
-        "pointers": [],
         "index": {"headline": "", "keys": [], "evidence": []},
     }
 

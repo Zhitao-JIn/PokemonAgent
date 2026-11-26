@@ -4,20 +4,23 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import SelectorDouble, _Memory
+from _harness_fixtures.app_config import DEFAULT_APP_CONFIG
+from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool, parse
 from pokemon_agent.harness.episode.episode_state import EpisodeContext, EpisodeRunState
-from pokemon_agent.harness.episode.perceive.retrieve_episode_index import read_episode_background
-from pokemon_agent.prompt import PromptGateway
+from pokemon_agent.harness.episode.perceive.retrieve_episode_background import (
+    read_episode_background,
+)
+from pokemon_agent.mcpclient.memlab_notes import unit_scope
 from pokemon_agent.schemas.harness import (
     FromHarnessToMemoryToolRecallItem,
     FromHarnessToMemoryToolRecallReq,
     FromHarnessToMemoryToolRecallResp,
 )
+from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
 from pokemon_agent.schemas.memory import EpisodeMemory
 
 
@@ -45,7 +48,7 @@ def _memory(run: str, episode: str, goal: str, episode_goal_id: str = "g") -> Ep
         markdown="完整正文",
         quality_score=0.5,
         quality_rationale="q",
-        pointers=[],
+
         index={"headline": "", "keys": [], "evidence": []},
         acts_used=0,
         termination="",
@@ -69,20 +72,14 @@ def _retrieve(
     state: EpisodeRunState, memory: _RecordingMemory, root: Path
 ) -> tuple[EpisodeContext, TraceTool]:
     trace = TraceTool.build(run_id=state.run_id, trace_root=root)
-    runtime = Runtime(
-        context=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
-            memory=memory,
-            trace=trace,
-            selector=SelectorDouble(),
-            config=SimpleNamespace(
-                loop=SimpleNamespace(
-                    memory_expansion=SimpleNamespace(
-                        episode=SimpleNamespace(max_rounds=2, max_expanded=4)
-                    )
-                )
-            ),
+    memlab = FixtureMemlabTool()
+    for episode in memory.episodes:
+        memlab.units_note(
+            FromHarnessToMemlabToolUnitsNoteReq(campaign_id="default", memory=episode)
         )
+        memlab.remote.script.append(unit_scope(episode, "default"))
+    runtime = Runtime(
+        context=SimpleNamespace(memlab=memlab, trace=trace, config=DEFAULT_APP_CONFIG)
     )
     updates = read_episode_background(state, runtime)
     return updates["ep_ctx"], trace
@@ -104,14 +101,13 @@ def test_episode_index_excludes_only_current_episode_and_other_runs(
 
     context, _trace = _retrieve(_state(goal), memory, tmp_path)
 
-    assert [entry.row.episode_id for entry in context.background] == [
+    assert [entry.memory.episode_id for entry in context.background] == [
         "earlier",
         "same-text-different-goal",
         "different-run-goal-text",
         "legacy-without-goal-id",
     ]
-    assert memory.index_requests[0].scope == {"run_id": "r1"}
-    assert all(entry.row.run_id == "r1" for entry in context.background)
+    assert all(entry.memory.run_id == "r1" for entry in context.background)
 
 
 def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_path: Path) -> None:
@@ -120,12 +116,10 @@ def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_pat
 
     context, trace = _retrieve(state, memory, tmp_path)
 
-    assert memory.index_requests[0].scope == {"run_id": "r1"}
-    assert [entry.row.episode_id for entry in context.background] == ["earlier"]
-    events = [parse(event) for event in trace.read_events() if event.kind == "read_episode_memory"]
+    assert [entry.memory.episode_id for entry in context.background] == ["earlier"]
+    events = [parse(event) for event in trace.read_events() if event.kind == "read_selection"]
     assert len(events) == 1
-    assert events[0].content.query == "run_id=r1 exclude_episode_id=current"
-    assert events[0].content.refs == ["earlier"]
+    assert events[0].content.selected_ids == [context.background[0].id]
 
 
 def test_episode_index_account_records_run_and_episode_goal_identity_query_and_refs(
@@ -138,12 +132,11 @@ def test_episode_index_account_records_run_and_episode_goal_identity_query_and_r
         _memory("r1", "earlier", goal),
     ]
 
-    _context, trace = _retrieve(_state(goal), memory, tmp_path)
-    events = [parse(event) for event in trace.read_events() if event.kind == "read_episode_memory"]
+    context, trace = _retrieve(_state(goal), memory, tmp_path)
+    events = [parse(event) for event in trace.read_events() if event.kind == "read_selection"]
 
     assert len(events) == 1
-    assert events[0].kind == "read_episode_memory"
-    assert events[0].meta.source == "retrieve_episode_index"
+    assert events[0].kind == "read_selection"
+    assert events[0].meta.source == "retrieve_episode_background"
     assert events[0].meta.step == 3 and events[0].meta.episode_id == "current"
-    assert events[0].content.query == "run_id=r1 exclude_episode_id=current"
-    assert events[0].content.refs == ["earlier"]
+    assert events[0].content.selected_ids == [context.background[0].id]

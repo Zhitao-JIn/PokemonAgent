@@ -22,8 +22,6 @@ from langgraph.runtime import Runtime
 from pokemon_agent.harness.working_set import merge_memory
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolReflectReq,
-    FromHarnessToMemoryToolMemorizeRecord,
-    FromHarnessToMemoryToolMemorizeReq,
     TraceKind,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -91,12 +89,10 @@ def store_step_episode_memory(state: TaskState, runtime: Runtime[TaskRuntime]) -
 
 def _write_entry(deps: TaskRuntime, state: TaskState, entry: ActMemory) -> None:
     """保存一条动作记忆并写同一条账。"""
-    deps.memory.memorize(
-        FromHarnessToMemoryToolMemorizeReq(
-            records=[FromHarnessToMemoryToolMemorizeRecord(kind="act", payload=entry.model_dump())]
-        )
-    )
-    deps.trace.append(
+    deps.pending_acts.write(
+        deps.memlab,
+        deps.trace,
+        state.campaign_id,
         FromHarnessToTraceToolAppendWriteActReq(
             kind=TraceKind.WRITE_ACT_MEMORY,
             meta={
@@ -106,5 +102,5 @@ def _write_entry(deps: TaskRuntime, state: TaskState, entry: ActMemory) -> None:
                 "step": state.step + 1,
             },
             entry=entry,
-        )
+        ),
     )

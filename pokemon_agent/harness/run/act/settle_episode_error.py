@@ -30,8 +30,11 @@ def settle_episode_error(
     reason = render_text(
         deps.prompt_renderer, ErrorReasonInput(kind="error_reason", context="episode")
     ).reason
-    write_fallback_episode_memory(
+    memory = getattr(
+        exc, "_episode_summary_fallback_memory", None
+    ) or write_fallback_episode_memory(
         deps,
+        campaign_id=episode_input.campaign_id,
         run_id=run_id,
         run_goal=episode_input.run_goal,
         episode_goal_id=episode_input.goal.goal_id,
@@ -41,6 +44,7 @@ def settle_episode_error(
         source=source,
         step=0,
         cause="graph_error",
+        tasks=[],
         original_error=exc,
     )
     deps.trace.append(
@@ -60,6 +64,7 @@ def settle_episode_error(
         reason=reason,
         tasks_used=0,
         acts_used=0,
+        memory=memory,
     )
 
 

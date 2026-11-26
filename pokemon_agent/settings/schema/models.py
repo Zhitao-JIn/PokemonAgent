@@ -1,6 +1,6 @@
 """`models` 段：每条模型链路的型号、温度、输出上限与单请求超时。
 
-链路名对应 text（决策 choose）、judge、summary、plan（规划与拆解）与 retrieve 五个位置。
+链路名对应 text（决策 choose）、judge、summary、plan（规划与拆解）四个位置。
 型号名前缀决定厂商（表在 `brain/providers.py`），这里只存名字。
 """
 
@@ -20,7 +20,6 @@ ThinkingNode = Literal[
     "task.choose",
     "task.judge",
     "task.summarize",
-    "run.select_expansion",
 ]
 
 
@@ -46,7 +45,6 @@ class ModelsConfig(Section):
     judge: ModelLink
     summary: ModelLink
     plan: ModelLink
-    retrieve: ModelLink
     json_mode: bool
     node_thinking: dict[ThinkingNode, bool] = Field(default_factory=dict)
     """模型调用节点的独立开关；未配置时继承对应链路，未知节点与非布尔值拒绝。"""

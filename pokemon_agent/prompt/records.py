@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -199,17 +198,19 @@ class RunRecord(BaseModel):
         return self.termination == "goal_done"
 
 
-class TreeNodeRecord(BaseModel):
-    """记忆树节点的 prompt 方言；与存储 schema 保持零依赖。"""
 
-    kind: Literal["task", "episode", "run"]
+
+class BackgroundNoteRecord(BaseModel):
+    """Flat note material in the prompt's own dialect."""
+
     id: str
-    goal: str
-    child_count: int = Field(ge=0)
-    index: IndexRecord
-    stamp: TaskStamp | EpisodeStamp | RunStamp
-    body: TaskRecord | EpisodeRecord | RunRecord | None = None
-    children: list[TreeNodeRecord] = Field(default_factory=list)
+    scope: str | None
+    title: str
+    text: str
+    memory: TaskRecord | EpisodeRecord | RunRecord | None
+
+
+BackgroundRecord = BackgroundNoteRecord
 
 
 class VerdictRecord(BaseModel):

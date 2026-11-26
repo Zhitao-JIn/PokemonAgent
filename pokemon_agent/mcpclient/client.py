@@ -58,6 +58,7 @@ def assert_mcp_server_ready(
     service: str = "mcp",
     *,
     timeout: float = 5.0,
+    require_ready: bool = True,
 ) -> dict[str, Any]:
     """启动前探针：MCP server 必须可达、且能力已注入，否则抛 `McpTransportError`。
 
@@ -67,7 +68,7 @@ def assert_mcp_server_ready(
     前置条件：`base_url` 非空（空 = 没配，装配点应当直接按"进程内模式"走，
     不该调到这里）。
     后置条件：`/health` 返回 200、`status == "ok"`、且 `ready` 为真——
-    "进程在但能力没注入"同样是失败（那是配了一半的 server，用了才炸更晚）。
+    require_ready=False 用于以 HTTP 200 和 status 表示就绪的服务。
     """
     assert base_url.strip(), "assert_mcp_server_ready needs a non-empty base URL"
     import httpx
@@ -86,7 +87,7 @@ def assert_mcp_server_ready(
     payload = response.json()
     if payload.get("status") != "ok":
         raise McpTransportError(f"{service} MCP server 健康检查未通过：{payload}")
-    if not payload.get("ready"):
+    if require_ready and not payload.get("ready"):
         raise McpTransportError(
             f"{service} MCP server 起了但能力没注入（{url} → ready=false）——"
             "server 进程没走到 start()，属于半启动状态"

@@ -21,7 +21,6 @@ def task_record() -> dict[str, object]:
         "quality_score": 0,
         "quality_rationale": "Mechanical fallback.",
         "facts": [],
-        "pointers": [],
         "index": {"headline": "", "keys": [], "evidence": []},
     }
 

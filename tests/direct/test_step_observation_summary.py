@@ -36,13 +36,11 @@ def _strict_data(layer: str) -> dict[str, object]:
     elif layer == "summarize":
         for entry in data["entries"]:
             entry["facts"] = []
-            entry["pointers"] = []
             entry["task_goal_id"] = "task-goal"
             entry["episode_goal_id"] = "episode-goal"
             entry["summary_source"] = "llm"
     else:
         for entry in data["episode_memories"]:
-            entry["pointers"] = []
             entry["episode_goal_id"] = "episode-goal"
             entry["summary_source"] = "llm"
     return data
@@ -139,13 +137,6 @@ def test_summary_accepts_semantically_reworded_keywords_for_each_layer(layer: st
     )
     if layer == "summarize_task":
         assert memory.summary_source == "llm"
-        assert memory.pointers == [
-            f"{request.entries[0].before.step}-{request.entries[-1].after.step}"
-        ]
-    elif layer == "summarize":
-        assert memory.pointers == [item.task_id for item in request.entries]
-    else:
-        assert memory.pointers == [item.episode_id for item in request.episode_memories]
     assert ("facts" in type(memory).model_fields) == (layer == "summarize_task")
 
 

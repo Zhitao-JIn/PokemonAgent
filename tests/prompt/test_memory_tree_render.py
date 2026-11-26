@@ -1,18 +1,12 @@
-"""活动记忆树片段的固定文本与结构约束。"""
+"""v2 扁平笔记的渲染约束。"""
 
 from __future__ import annotations
-
-from typing import get_args
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
-from pokemon_agent.prompt import (
-    DecideActionParams,
-    PromptGateway,
-)
 
-TreeNodeRecord = get_args(DecideActionParams.model_fields["task_background"].annotation)[0]
+from pokemon_agent.prompt import BackgroundNoteRecord, PromptGateway
 
 
 def _body(kind: str, identifier: str, **overrides: object) -> dict[str, object]:
@@ -46,198 +40,25 @@ def _body(kind: str, identifier: str, **overrides: object) -> dict[str, object]:
     return common
 
 
-def _node(
-    kind: str,
-    identifier: str,
-    *,
-    stamp: dict[str, object],
-    index: dict[str, object] | None = None,
-    child_count: int = 0,
-    body: dict[str, object] | None = None,
-    children: list[TreeNodeRecord] | None = None,
-) -> TreeNodeRecord:
-    return TreeNodeRecord(
-        kind=kind,
-        id=identifier,
-        goal=f"{identifier} 目标",
-        child_count=child_count,
-        index=index or {"headline": "", "keys": [], "evidence": []},
-        stamp=stamp,
-        body=body,
-        children=children or [],
+def test_memory_tree_v2_keeps_flat_note_order_and_renders_scoped_memory(
+) -> None:
+    topic = BackgroundNoteRecord(
+        id="topic", scope=None, title="topic", text="# Topic\nVerbatim body", memory=None
     )
-
-
-def _task(
-    identifier: str = "task-a",
-    *,
-    termination: str = "goal_done",
-    steps: int = 2,
-    child_count: int = 0,
-    body: dict[str, object] | None = None,
-) -> TreeNodeRecord:
-    return _node(
-        "task",
-        identifier,
-        stamp={"termination": termination, "steps_used": steps, "total_acts": steps},
-        index={"headline": "任务线索", "keys": ["NPC"], "evidence": ["对话"]},
-        child_count=child_count,
-        body=body,
-    )
-
-
-def _episode(
-    identifier: str = "episode-a",
-    *,
-    termination: str = "budget_exhausted",
-    child_count: int = 0,
-    body: dict[str, object] | None = None,
-    children: list[TreeNodeRecord] | None = None,
-) -> TreeNodeRecord:
-    return _node(
-        "episode",
-        identifier,
-        stamp={"termination": termination, "steps": 3, "acts_used": 12},
-        child_count=child_count,
-        body=body,
-        children=children,
-    )
-
-
-def _run(
-    *,
-    body: dict[str, object] | None = None,
-    children: list[TreeNodeRecord] | None = None,
-) -> TreeNodeRecord:
-    return _node(
-        "run",
-        "run-a",
-        stamp={"termination": "goal_done", "episodes": 3, "succeeded": 2},
-        child_count=1 if children else 0,
-        body=body,
-        children=children,
-    )
-
-
-def _unused_compose(name: str, params: object) -> str:
-    raise AssertionError(f"memory_tree must not compose {name}: {params}")
-
-
-def _render(nodes: list[TreeNodeRecord], gateway: PromptGateway) -> str:
-    unit = gateway._units["memory_tree"]
-    return unit.assemble(unit.params_type(nodes=nodes), _unused_compose)
-
-
-FOLDED = [
-    _task(termination="budget_exhausted", steps=12),
-    _episode(child_count=2),
-    _run(),
-]
-EXPANDED = _task(
-    body=_body(
-        "task",
-        "task-a",
-        reason="到达门口后结算",
-        summary="先接近门口，再读取招牌。",
-        reusable_patterns=["先看地标"],
-        critical_decisions=["改为面向招牌"],
-        failure_points=["第一次朝向错误"],
-    )
-)
-WITH_FOLDED_CHILD = _episode(
-    body=_body("episode", "episode-a", summary="局摘要"),
-    child_count=1,
-    children=[_task("task-child", termination="goal_done", steps=1)],
-)
-DEPTH_TWO = _run(
-    body=_body("run", "run-a", summary="run 摘要"),
-    children=[
-        _episode(
-            "episode-child",
-            termination="goal_done",
-            body=_body(
-                "episode",
-                "episode-child",
-                reason="子局已完成",
-                failure_points=["曾走错一次"],
-            ),
-            children=[_task("task-grandchild", termination="goal_done", steps=4)],
+    task = BackgroundNoteRecord.model_validate(
+        dict(
+            id="task",
+            scope="campaign/default/run/r/episode/e/task/t",
+            title="Task note",
+            text="Raw unit text",
+            memory=_body("task", "t", summary="机械摘要"),
         )
-    ],
-)
+    )
 
+    gateway = PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    fragment = gateway._units["memory_tree"]
+    rendered = gateway._compose("memory_tree", fragment.params_type(nodes=[topic, task]))
 
-@pytest.mark.parametrize(
-    ("nodes", "expected"),
-    [
-        ([], ""),
-        (
-            FOLDED,
-            "- task-a｜task-a 目标｜未成功｜budget_exhausted｜12 键｜"
-            "任务线索（keys：NPC；含：对话）\n"
-            "- episode-a｜episode-a 目标｜未成功｜budget_exhausted｜3 步｜12 键｜"
-            "（无正文）｜子项 2 个未展开\n"
-            "- run-a｜run-a 目标｜2/3 局成功｜goal_done｜（无正文）",
-        ),
-        (
-            [EXPANDED],
-            "- task-a｜task-a 目标｜成功｜goal_done｜2 键｜任务线索（keys：NPC；含：对话）\n"
-            "  结论：到达门口后结算\n"
-            "  摘要：先接近门口，再读取招牌。\n"
-            "  可复用做法：\n"
-            "    - 先看地标\n"
-            "  关键决策：\n"
-            "    - 改为面向招牌\n"
-            "  失败点：\n"
-            "    - 第一次朝向错误",
-        ),
-        (
-            [WITH_FOLDED_CHILD],
-            "- episode-a｜episode-a 目标｜未成功｜budget_exhausted｜3 步｜12 键｜（无正文）\n"
-            "  摘要：局摘要\n"
-            "  - task-child｜task-child 目标｜成功｜goal_done｜1 键｜"
-            "任务线索（keys：NPC；含：对话）",
-        ),
-        (
-            [DEPTH_TWO],
-            "- run-a｜run-a 目标｜2/3 局成功｜goal_done｜（无正文）\n"
-            "  摘要：run 摘要\n"
-            "  - episode-child｜episode-child 目标｜成功｜goal_done｜3 步｜12 键｜（无正文）\n"
-            "    结论：子局已完成\n"
-            "    失败点：\n"
-            "      - 曾走错一次\n"
-            "    - task-grandchild｜task-grandchild 目标｜成功｜goal_done｜4 键｜"
-            "任务线索（keys：NPC；含：对话）",
-        ),
-    ],
-    ids=("empty", "folded", "expanded", "folded-child", "depth-two"),
-)
-def test_memory_tree_render_is_byte_fixed(
-    nodes: list[TreeNodeRecord],
-    expected: str,
-    gateways: PromptGateway,
-) -> None:
-    assert _render(nodes, gateways) == expected
-
-
-def test_same_deep_tree_renders_identically_twice(
-    gateways: PromptGateway,
-) -> None:
-    assert _render([DEPTH_TWO], gateways) == _render([DEPTH_TWO], gateways)
-
-
-def test_memory_tree_rejects_act_and_folded_children(
-    gateways: PromptGateway,
-) -> None:
-    act = _task().model_copy(update={"kind": "act"})
-    folded_with_child = _task().model_copy(update={"children": [_task("task-child")]})
-
-    with pytest.raises(AssertionError, match="cannot render act"):
-        _render([act], gateways)
-    with pytest.raises(AssertionError, match="folded nodes"):
-        _render([folded_with_child], gateways)
-
-
-@pytest.fixture(scope="module")
-def gateways() -> PromptGateway:
-    return PromptGateway(DEFAULT_PROMPT_REGISTRY)
+    assert rendered.startswith(topic.text + "\n\n### Task note")
+    assert task.scope in rendered and "机械摘要" in rendered
+    assert task.text not in rendered
