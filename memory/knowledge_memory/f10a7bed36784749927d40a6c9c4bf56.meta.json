@@ -1,0 +1,10 @@
+{
+  "uuid": "f10a7bed36784749927d40a6c9c4bf56",
+  "source": "pokemon_center.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_pokemon_center_enter.state",
+    "world:knowledge_pokemon_center_heal_injured.state",
+    "world:knowledge_pokemon_center_heal.state"
+  ]
+}

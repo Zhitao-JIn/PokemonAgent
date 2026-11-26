@@ -10,6 +10,7 @@ import pytest
 
 from evals.agent_goal_run.dataset import load, loader
 from evals.dataset.errors import DatasetError
+from pokemon_agent.knowledge.atom_format import parse_atom
 
 BODY = """## 探索时怎么找线索
 
@@ -23,12 +24,10 @@ BODY = """## 探索时怎么找线索
 def test_explore_and_read_atom_body_is_exact_and_topic_is_registered() -> None:
     root = Path(__file__).resolve().parents[3]
     path = root / "memory" / "knowledge_memory" / "b4e68608cece42e3b2746712ea4b3651.md"
-    text = path.read_text(encoding="utf-8")
-    frontmatter, body = text.split("\n---\n", maxsplit=1)
-    metadata = json.loads(frontmatter.removeprefix("---\n"))
+    atom = parse_atom(path)
 
-    assert body.removeprefix("\n").rstrip("\n") == BODY
-    assert metadata["metadata"]["topic"] == "explore_and_read"
+    assert atom.prompt_text.rstrip("\n") == BODY
+    assert atom.topic == "explore_and_read"
     assert loader._validate_knowledge_topics(["map_connections"]) == []
     assert loader._validate_knowledge_topics(["missing_long_topic"])
     sample = load("v20261028_long")[0]

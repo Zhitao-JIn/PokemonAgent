@@ -1,0 +1,1 @@
+"""Static knowledge corpus tools."""

@@ -1,34 +1,7 @@
----
-{
-  "uuid": "ab83b50b3a2b4bda9c8e6ed0ab7f14e9",
-  "metadata": {
-    "source": "doors_and_warps.md",
-    "topic": "doors_and_warps",
-    "scene": [
-      "walk",
-      "transition"
-    ],
-    "overlay": [
-      "none"
-    ],
-    "action": [
-      "move",
-      "observe"
-    ],
-    "evidence": [
-      "等画面稳定后比较 map_id"
-    ],
-    "verified": "world",
-    "origin": [
-      "world:knowledge_pokemon_center_enter.state",
-      "world:knowledge_pokemon_center_heal.state",
-      "world:viridian_forest_south_exit.state"
-    ]
-  },
-  "payload": {}
-}
----
 ## 门格与切图
+> topic: doors_and_warps | scene: walk transition | overlay: none | action: move observe
+> evidence: 等画面稳定后比较 map_id
+
 
 地图上标出门格时，先看它是建筑入口还是贴着地图边界的出口。建筑外门常在踩上去时开始切图。用方向键走到门格后，等过场结束。
 

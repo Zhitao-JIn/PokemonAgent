@@ -10,8 +10,10 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+from _doubles.knowledge import seed_knowledge
 
 import evals.common.eval_services as services
+from pokemon_agent.schemas.memory import KnowledgeRecord
 
 
 def _install_fakes(monkeypatch, tmp_path: Path, *, fail_ready: str | None = None):
@@ -130,11 +132,16 @@ def test_eval_services_reuses_both_urls_without_starting_processes(monkeypatch, 
     assert calls["start"] == calls["stop"] == []
 
 
-def test_eval_services_copies_only_knowledge_markdown(monkeypatch, tmp_path) -> None:
+def _seed_topic(root: Path, topic: str) -> str:
+    return seed_knowledge(
+        root, KnowledgeRecord(topic=topic, text="Content", source="guide", run_id="", episode_id="")
+    )
+
+
+def test_eval_services_copies_only_knowledge_pairs(monkeypatch, tmp_path) -> None:
     calls = _install_fakes(monkeypatch, tmp_path)
-    source = tmp_path / "knowledge-source"
-    source.mkdir()
-    (source / "lesson.md").write_text("lesson", encoding="utf-8")
+    record_id = _seed_topic(tmp_path, "lesson")
+    source = tmp_path / "knowledge_memory"
     (source / "index.json").write_text("{}", encoding="utf-8")
     (source / "vectors.jsonl").write_text("{}", encoding="utf-8")
 
@@ -142,7 +149,10 @@ def test_eval_services_copies_only_knowledge_markdown(monkeypatch, tmp_path) -> 
         world=False, memory=True, knowledge_source=source, export_env=False
     ):
         target = calls["roots"][0] / "memory" / "knowledge_memory"
-        assert [path.name for path in target.iterdir()] == ["lesson.md"]
+        assert {path.name for path in target.iterdir()} == {
+            f"{record_id}.md",
+            f"{record_id}.meta.json",
+        }
     with services.eval_services(world=False, memory=True, export_env=False):
         target = calls["roots"][1] / "memory" / "knowledge_memory"
         assert list(target.iterdir()) == []
@@ -240,14 +250,9 @@ def test_eval_services_seeds_and_filters_knowledge(monkeypatch, tmp_path) -> Non
     seed = tmp_path / "seed"
     (seed / "run_memory").mkdir(parents=True)
     (seed / "run_memory" / "seed.json").write_text("seed", encoding="utf-8")
-    knowledge = tmp_path / "knowledge"
-    knowledge.mkdir()
-    (knowledge / "keep.md").write_text(
-        '---\n{ "metadata": {"topic": "keep"} }\n---\nbody', encoding="utf-8"
-    )
-    (knowledge / "skip.md").write_text(
-        '---\n{ "metadata": {"topic": "skip"} }\n---\nbody', encoding="utf-8"
-    )
+    record_id = _seed_topic(tmp_path, "keep")
+    _seed_topic(tmp_path, "skip")
+    knowledge = tmp_path / "knowledge_memory"
 
     with services.eval_services(
         world=False,
@@ -261,7 +266,10 @@ def test_eval_services_seeds_and_filters_knowledge(monkeypatch, tmp_path) -> Non
         assert len(calls["start"]) == 1
         root = calls["roots"][0] / "memory"
         assert (root / "run_memory" / "seed.json").read_text(encoding="utf-8") == "seed"
-        assert [path.name for path in (root / "knowledge_memory").iterdir()] == ["keep.md"]
+        assert {path.name for path in (root / "knowledge_memory").iterdir()} == {
+            f"{record_id}.md",
+            f"{record_id}.meta.json",
+        }
 
 
 @pytest.mark.parametrize("invalid", ["knowledge_memory", "../seed"])

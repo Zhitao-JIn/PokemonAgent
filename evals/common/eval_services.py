@@ -18,6 +18,7 @@ from pathlib import Path
 import httpx
 
 from evals.paths import REPO_ROOT
+from pokemon_agent.knowledge.atom_format import read_atom, sidecar_path
 
 __all__ = ["eval_services"]
 
@@ -215,32 +216,17 @@ def _prepare_memory(
 
 
 def _prepare_knowledge(root: Path, source: Path | None, excluded_topics: set[str]) -> None:
-    """建立干净 knowledge collection，仅复制源目录内的 Markdown 文件。"""
+    """Copy complete static knowledge pairs, applying the requested topic exclusions."""
     target = root / "memory" / "knowledge_memory"
     target.mkdir(parents=True, exist_ok=True)
     if source is None:
         return
     for path in source.glob("*.md"):
-        if path.is_file() and _knowledge_topic(path) not in excluded_topics:
-            shutil.copy2(path, target / path.name)
-
-
-def _knowledge_topic(path: Path) -> str | None:
-    """读取 JSON frontmatter 的 metadata.topic；无效或缺失时返回 None。"""
-    text = path.read_text(encoding="utf-8")
-    if not text.startswith("---\n"):
-        return None
-    end = text.find("\n---\n", 4)
-    if end < 0:
-        return None
-    try:
-        metadata = json.loads(text[4:end])
-    except json.JSONDecodeError:
-        return None
-    if not isinstance(metadata, dict):
-        return None
-    values = metadata.get("metadata", {})
-    return values.get("topic") if isinstance(values, dict) else None
+        if path.is_file():
+            files = read_atom(path)
+            if files.atom.topic not in excluded_topics:
+                (target / path.name).write_bytes(files.markdown)
+                sidecar_path(target / path.name).write_bytes(files.sidecar)
 
 
 def _export_memory(source: Path, destination: Path) -> None:

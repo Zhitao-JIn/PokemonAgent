@@ -1,0 +1,11 @@
+{
+  "uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+  "source": "menu_and_choices.md",
+  "verified": "world",
+  "origin": [
+    "world:kf_shop_confirm.state",
+    "world:kf_dialogue_choice.state",
+    "world:knowledge_pokemon_center_heal_injured.state",
+    "world:knowledge_shop_confirm_purchase.state"
+  ]
+}

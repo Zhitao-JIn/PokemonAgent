@@ -1,0 +1,10 @@
+{
+  "uuid": "38eb5ece657148e19a8fb92bdce07dff",
+  "source": "shop_purchase.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_shop_confirm_purchase.state",
+    "world:kf_shop_confirm.state",
+    "world:knowledge_shop_interaction.state"
+  ]
+}
