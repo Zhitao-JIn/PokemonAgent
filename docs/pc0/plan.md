@@ -158,12 +158,12 @@
 4. `metrics.py`：覆盖集换算、Recall/MRR/Hub 按 E4.3 规则；严格口径指标单列；无 wiki 时与 v3.1 逐位相同。
 5. `scorer.py`：wiki 诊断计数；五项必须项语义不变。
 6. `report.py`、`run.py`、`treatment.py`：报告头换为 `base_library_hash` / `wiki_hash` / `tree_hash` / `memlab_config`；可比条件按 E8；`verify_treatment`；运行器把 `selected_sources` 写入 `RunRecord`。
-7. 〔待核实，执行方读代码，不改生产〕：`pokemon_agent/mcpclient/memlab_tool` 把 memlab 返回的 wiki 页转成 `RetrievedNote` 时（`memory` 为空）是否报错；`retrieve_background` 的客户端过滤对 `scope` 为空的 wiki 页是否一律放行。核实结果写进汇报偏差；发现生产缺陷按 E0 停下另报，不在本检查点修。
+7. 〔待核实，执行方读代码，不改生产〕：`pokemon_agent/mcpclient/memlab_tool` 把 memlab 返回的 wiki 页转成 `RetrievedNote` 时（`memory` 为空）是否报错；`retrieve_background` 的客户端过滤对 `scope` 为空的 wiki 页是否一律放行。核实结果写进汇报偏差；核实①若 `memlab_local` 转换 wiki 页会报错或丢弃，按 E0 立即停下另报；核实②（`scope` 为空的 wiki 页一律放行）已知成立（948 前置核查已确认），不是停止条件：记入偏差后继续，评测里用 `wiki_scope_leak` 测量，生产修复另行立项，不在本检查点修。
 8. 完成判据：旧用例（无 wiki）全部不变且通过；新用例见 E11 第 4 条；全量与 ruff 数字给出；`pokemon_agent/`、`scripts/`、memlab、`tests/_harness_fixtures/` 零改动。
 
 ### CP-C2 第一层全量基线运行（真实模型 claude-haiku-5-5）
 
-号：待取。依赖 CP-D 验收。花费上限由用户在派工前确认（942 试量 90 次外推约 ¥3.87）。内容：按 CP-C 的运行器对数据集 v2 跑全量 × 3 次；结果写入 `experiment/记忆展开优化实验/baseline/`（原始 `RunRecord` jsonl、指标 json、`README.md`：数据集版本与哈希、报告头全部字段、命令、日期）；基线配置 `index_depth=2`、`inject_index=false`、无 wiki。允许清单：仅 `experiment/记忆展开优化实验/baseline/` 目录前缀下的新增文件。
+号：待取。依赖 CP-D 验收，且目前所有待合入事项合入结束（用户 2026-11-26 决议：基线后移到合入之后）。花费上限由用户在派工前确认（942 试量 90 次外推约 ¥3.87）。内容：按 CP-C 的运行器对数据集 v2 跑全量 × 3 次；结果写入 `experiment/记忆展开优化实验/baseline/`（原始 `RunRecord` jsonl、指标 json、`README.md`：数据集版本与哈希、报告头全部字段、命令、日期）；基线配置 `index_depth=2`、`inject_index=false`、无 wiki。允许清单：仅 `experiment/记忆展开优化实验/baseline/` 目录前缀下的新增文件。
 
 ## 三之二、优化实验的归属
 

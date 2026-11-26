@@ -84,7 +84,7 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 5. **严格口径（诊断，不用于比较）**：`strict_recall_at_3`、`strict_mrr_at_3` 只数单元笔记的直接命中（即 v3.1 的口径）。用来看"进步是来自直接命中还是来自 wiki 覆盖"。
 6. **无关 Hub**：wiki 页是一条笔记，键 = 页路径。页对题 t 无关 ⇔ `cover(页) ∩ (must_select(t) ∪ acceptable(t)) = ∅`；其余定义（≥ `ceil(N/3)` 道题、每次运行重算）不变。
 7. **诊断计数**（单列，不进主指标）：`wiki_selected`（返回的 wiki 页条数）；`wiki_scope_leak`（页的 Sources 里存在越出 `allowed` 或落入 `excluded` 的来源，即信息泄漏风险；原因是客户端过滤只看 `scope`，wiki 页 `scope` 为空会被放行）；`wiki_forbidden_source`（页的 Sources 含该题 `must_not_select` 的键）；`wiki_source_breadth`（页的 Sources 条数，用来发现"什么都引用"的万能页）。
-8. **`scope_respected` 保持原义**（只检查有 scope 的键）；wiki 的范围问题只走 `wiki_scope_leak`。若 `wiki_scope_leak > 0`，这是生产读取路径的缺陷候选，按 E0 停下另报，评测里不修。
+8. **`scope_respected` 保持原义**（只检查有 scope 的键）；wiki 的范围问题只走 `wiki_scope_leak`。已确认的生产路径（948 前置核查，`pokemon_agent/harness/memory_reads.py` 的 `in_scope = not note.scope or (...)`）：`scope` 为空的 wiki 页一律通过范围检查。这是已知的生产读取缺陷候选，**不是评测的停止条件**：评测只负责测量并单列 `wiki_scope_leak`，生产修复另行立项（待 R3 实测泄漏量后再定做法），评测里不修。
 9. **已知局限**：Sources 只说明页"依据了"哪些笔记，不证明页的正文真的包含了该笔记的结论；覆盖口径因此可能偏高。`wiki_source_breadth` 与 Hub 率、严格口径三者并看，不单看 Recall。
 
 ### E4.2 诊断与故障（单列，不影响主指标，也不再作为检索质量的通过判据）
@@ -147,6 +147,7 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 3. 2026-11-26：共享库用一个库装全部题（候选集不随层级变化）；S5 并入 S4（不再有空库）；数据集 v2 另开检查点 CP-B2，先于 CP-C。
 
 4. 2026-11-26：memlab 是半成品，全量基线运行暂不做，等注入层与表示层实现后再做实验（该条件已满足：memlab R8–R10 完成，提交 `6079186`、`5d11959`）；宿主只经 MCP/REST 与 memlab 交互，注入与表示由 memlab 内部的检索 agent 完成；`index.md` 永不返回，wiki 页可返回。
+5. 2026-11-26（后）：全量基线运行（CP-C2）后移到"目前所有待合入的事项合入结束之后"（含 `feat/memlab-adapter` 整条分支、K-B 至 K-E、933 等）；整条分支的合入条件相应改为 CP-D（948）验收 + 用户确认 + M1，不再等基线。
 
 未决：
 - 全量花费上限：用户另定（试量实测：90 次约 ¥3.87，见 942）。
@@ -161,7 +162,7 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 | CP-B2（新号） | 数据集 v2（共享库、诱饵、交叉核对 `audit.jsonl`）、`metrics.py` 与其类型、`verify_dataset` 扩展、指标校准测试 | 否 | CP-B |
 | CP-C（942，代码与试量已验收） | 运行器、成本层、故障注入、5 题试量 | 试量用 Haiku | CP-B2 |
 | CP-D（948） | 评分器、指标与报告支持 wiki 页（E4.3）、`sources.py`、报告头与可比条件扩展、`verify_treatment` 与哈希（E8）；纯 Fake | 否 | CP-C |
-| CP-C2（新号） | 第一层全量基线运行，基线落 `experiment/记忆展开优化实验/baseline/` | 是（Haiku，用户定上限） | CP-D |
+| CP-C2（新号） | 第一层全量基线运行，基线落 `experiment/记忆展开优化实验/baseline/` | 是（Haiku，用户定上限） | CP-D 验收，且目前所有待合入事项合入结束（用户 2026-11-26 决议） |
 
 - 严格串行；建议执行方：CP-B2 由 gpt 起草、设计侧逐题抽查并复核交叉核对，CP-C 派 gpt。
 - 机械后果：`tests/` 新文件名全仓唯一；新增包须有统一出口；CRLF/LF 不得整文件翻转；`ruff check . && ruff format` 通过。
