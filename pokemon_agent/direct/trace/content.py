@@ -147,7 +147,7 @@ class ChooseVerdictContent(_Content):
 
     @model_validator(mode="before")
     @classmethod
-    def _discard_legacy_keys(cls, value: Any) -> Any:
+    def _discard_legacy_keys(cls, value: object) -> object:
         if isinstance(value, dict):
             return {key: item for key, item in value.items() if key not in {"audit", "human_note"}}
         return value
@@ -198,7 +198,7 @@ class JudgeVerdictContent(_Content):
 
     @model_validator(mode="before")
     @classmethod
-    def _discard_legacy_keys(cls, value: Any) -> Any:
+    def _discard_legacy_keys(cls, value: object) -> object:
         if isinstance(value, dict):
             return {key: item for key, item in value.items() if key not in {"audit", "human_note"}}
         return value

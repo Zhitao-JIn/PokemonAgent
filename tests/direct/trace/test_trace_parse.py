@@ -159,7 +159,13 @@ def test_verdict_reader_discards_only_retired_keys() -> None:
             started_at=1.0,
             ended_at=1.0,
             meta=json.dumps(
-                {"source": "plan_task", "episode_id": "ep", "task_id": "t", "step": 1, "run_id": "r"}
+                {
+                    "source": "plan_task",
+                    "episode_id": "ep",
+                    "task_id": "t",
+                    "step": 1,
+                    "run_id": "r",
+                }
             ),
             content=json.dumps({**body, "audit": "accept", "human_note": "old"}),
         )

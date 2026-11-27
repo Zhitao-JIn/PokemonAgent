@@ -104,7 +104,6 @@ def test_node_switch_isolated_across_layers_and_providers(
             quality_rationale="q",
             first_frame=solid_frame((0, 0, 0)) if with_image else None,
             facts=[],
-
             index={"headline": "", "keys": [], "evidence": []},
             task_goal_id="",
             termination="",
@@ -158,7 +157,6 @@ def summary_requests() -> tuple[
         summary="s",
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,

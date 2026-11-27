@@ -9,12 +9,12 @@ from pathlib import Path
 from ...interfaces.assembly import Compose
 from ...records import (
     ActRecord,
+    BackgroundNoteRecord,
     EpisodeRecord,
     GoalRecord,
     JudgeFeedbackRecord,
     RunRecord,
     TaskRecord,
-    BackgroundNoteRecord,
 )
 from ..fragments.budget.params import BudgetParams
 from ..fragments.goal.params import GoalParams

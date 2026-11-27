@@ -9,12 +9,10 @@ from langgraph.runtime import Runtime
 from pokemon_agent.brain import Goal
 from pokemon_agent.harness.task.task_done.mechanical import mechanical_summary
 from pokemon_agent.harness.task.task_state import TaskContext, TaskState
-from pokemon_agent.memory.facts import task_facts, task_step_range
+from pokemon_agent.memory.facts import task_facts
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness.domain import Termination
 from pokemon_agent.schemas.memory import ActMemory
-
-
 
 
 class _Trace:

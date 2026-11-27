@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-
 from pydantic import BaseModel, ConfigDict, Field
 
 
@@ -196,8 +195,6 @@ class RunRecord(BaseModel):
     def success(self) -> bool:
         """仅 termination 为 goal_done 时成功。"""
         return self.termination == "goal_done"
-
-
 
 
 class BackgroundNoteRecord(BaseModel):

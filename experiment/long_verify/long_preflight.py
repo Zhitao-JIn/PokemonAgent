@@ -73,7 +73,10 @@ def snapshot(pyboy: PyBoy, frame: int) -> dict[str, Any]:
 
 
 def inventory_states() -> list[dict[str, Any]]:
-    asset_paths = [ROOT / "assets" / name for name in ("rom.state", "rom_field.state", "rom_fight.state", "rom_indoor.state")]
+    asset_paths = [
+        ROOT / "assets" / name
+        for name in ("rom.state", "rom_field.state", "rom_fight.state", "rom_indoor.state")
+    ]
     paths = asset_paths + sorted(DATASET_STATES.glob("*.state"))
     pyboy = make_pyboy()
     records: list[dict[str, Any]] = []
@@ -105,14 +108,14 @@ def cold_start(replica: int) -> dict[str, Any]:
         tick(held_frames)
         keys.append({"key": key, "held_frames": held_frames, "frame": frame})
 
-    def wait_for(predicate, limit: int = 2400) -> int:
+    def wait_for(predicate: object, limit: int = 2400) -> int:
         waited = 0
         while not predicate() and waited < limit:
             tick(10)
             waited += 10
         return waited
 
-    def read_text():
+    def read_text() -> object:
         return read_screen_text(pyboy.memory)
 
     def current_scene() -> str:

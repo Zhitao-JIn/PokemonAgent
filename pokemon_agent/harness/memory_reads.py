@@ -101,7 +101,10 @@ def retrieve_background(
 ) -> list[RetrievedNote]:
     """Fetch once, enforce scope boundaries locally and trace the accepted and rejected IDs."""
     allowed, excluded, purpose = _background_bounds(level, scope)
-    instructions = f"{purpose}。只读取 {allowed} 内的总结，排除 {excluded}，最多 {max_notes} 篇；相关的无作用域笔记也可保留。"
+    instructions = (
+        f"{purpose}。只读取 {allowed} 内的总结，排除 {excluded}，最多 {max_notes} "
+        f"篇；相关的无作用域笔记也可保留。"
+    )
     started = time.time()
     gap = False
     try:

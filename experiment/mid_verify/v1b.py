@@ -17,18 +17,24 @@ from pokemon_agent.world.scripts.engine import ScriptRun  # noqa: E402
 
 OUT = ROOT / "experiment" / "mid_verify"
 STATES = OUT / "states"
-SOURCE = ROOT / "evals" / "agent_goal_run" / "dataset" / "v20261021_retest5" / "states" / "knowledge_pokemon_center_enter.state"
+SOURCE = (
+    ROOT
+    / "evals"
+    / "agent_goal_run"
+    / "dataset"
+    / "v20261021_retest5"
+    / "states"
+    / "knowledge_pokemon_center_enter.state"
+)
 ROM = ROOT / "assets" / "rom"
 FLAG_ADDRESS = 0xD74E
 FLAG_BIT = 1
 FLAG_MASK = 1 << FLAG_BIT
 
 
-def _dialog(result: Any) -> list[str]:
+def _dialog(result: object) -> list[str]:
     return [
-        observation.dialog_text
-        for observation in result.observations
-        if observation.dialog_text
+        observation.dialog_text for observation in result.observations if observation.dialog_text
     ]
 
 
@@ -85,26 +91,60 @@ def create_derived_save() -> dict[str, Any]:
 
 def run_v1b(state_path: Path) -> dict[str, Any]:
     world = PyBoyWorld(str(ROM), state_path=str(state_path), speed=0)
-    world.reset(task_id="M1-V1b-parcel-flag-cleared", goal="V1 parcel handoff check", success_criteria="item 70 obtained", max_steps=120)
+    world.reset(
+        task_id="M1-V1b-parcel-flag-cleared",
+        goal="V1 parcel handoff check",
+        success_criteria="item 70 obtained",
+        max_steps=120,
+    )
     console = CountingConsole(world)
     calls: list[dict[str, Any]] = []
     direct_keys: list[dict[str, Any]] = []
     try:
         start = snapshot(console)
         entry_result = console.run_script("walk_to", {"x": 29, "y": 19, "max_steps": 120})
-        calls.append({"name": "walk_to", "args": {"x": 29, "y": 19, "max_steps": 120}, "ok": entry_result.ok, "code": entry_result.code, "data": entry_result.data, "observations": [o.model_dump(mode="json") for o in entry_result.observations]})
+        calls.append(
+            {
+                "name": "walk_to",
+                "args": {"x": 29, "y": 19, "max_steps": 120},
+                "ok": entry_result.ok,
+                "code": entry_result.code,
+                "data": entry_result.data,
+                "observations": [o.model_dump(mode="json") for o in entry_result.observations],
+            }
+        )
         entry = snapshot(console)
         wait_result = None
         if entry["scene"] != "dialog":
-            wait_result = console.run_script("wait_until_scene", {"scene": "dialog", "timeout_s": 10})
-            calls.append({"name": "wait_until_scene", "args": {"scene": "dialog", "timeout_s": 10}, "ok": wait_result.ok, "code": wait_result.code, "data": wait_result.data, "observations": [o.model_dump(mode="json") for o in wait_result.observations]})
+            wait_result = console.run_script(
+                "wait_until_scene", {"scene": "dialog", "timeout_s": 10}
+            )
+            calls.append(
+                {
+                    "name": "wait_until_scene",
+                    "args": {"scene": "dialog", "timeout_s": 10},
+                    "ok": wait_result.ok,
+                    "code": wait_result.code,
+                    "data": wait_result.data,
+                    "observations": [o.model_dump(mode="json") for o in wait_result.observations],
+                }
+            )
 
         transcript: list[str] = []
         offer_choice: dict[str, Any] | None = None
         while console.scene() == "dialog":
             advance = console.run_script("advance_dialog", {"max_presses": 30})
             transcript.extend(_dialog(advance))
-            calls.append({"name": "advance_dialog", "args": {"max_presses": 30}, "ok": advance.ok, "code": advance.code, "data": advance.data, "observations": [o.model_dump(mode="json") for o in advance.observations]})
+            calls.append(
+                {
+                    "name": "advance_dialog",
+                    "args": {"max_presses": 30},
+                    "ok": advance.ok,
+                    "code": advance.code,
+                    "data": advance.data,
+                    "observations": [o.model_dump(mode="json") for o in advance.observations],
+                }
+            )
             current = snapshot(console)
             if current["options"] == ["YES", "NO"]:
                 offer_choice = current
@@ -120,12 +160,14 @@ def run_v1b(state_path: Path) -> dict[str, Any]:
 
         final = snapshot(console)
         item70 = any(item == "OAK's PARCEL" and count > 0 for item, count in final["bag"].items())
-        transcript_all = "\n".join(transcript)
+        _ = "\n".join(transcript)
         return {
             "status": "v1b_passed" if item70 else "v1b_not_triggered",
             "start": start,
             "entry": entry,
-            "wait": None if wait_result is None else {"ok": wait_result.ok, "code": wait_result.code, "data": wait_result.data},
+            "wait": None
+            if wait_result is None
+            else {"ok": wait_result.ok, "code": wait_result.code, "data": wait_result.data},
             "offer_choice": offer_choice,
             "transcript": transcript,
             "direct_keys": direct_keys,
@@ -146,8 +188,21 @@ def main() -> None:
     derived = create_derived_save()
     result = run_v1b(ROOT / derived["path"])
     payload = {"derived_save": derived, "v1b": result}
-    (OUT / "v1b_result.json").write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"status": result["status"], "item70": result["item70"], "oracle_steps": result["oracle_steps"], "final_scene": result["final"]["scene"], "final_bag": result["final"]["bag"]}, ensure_ascii=False))
+    (OUT / "v1b_result.json").write_text(
+        json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    print(
+        json.dumps(
+            {
+                "status": result["status"],
+                "item70": result["item70"],
+                "oracle_steps": result["oracle_steps"],
+                "final_scene": result["final"]["scene"],
+                "final_bag": result["final"]["bag"],
+            },
+            ensure_ascii=False,
+        )
+    )
 
 
 if __name__ == "__main__":

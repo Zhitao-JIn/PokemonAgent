@@ -252,4 +252,3 @@ class BrainPort(Protocol):
         失败：调用或解析失败抛 SummarizeAttemptFailed，由调用方决定重试。
         """
         ...
-

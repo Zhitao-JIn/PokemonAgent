@@ -77,7 +77,10 @@ def dump_all_states() -> list[dict[str, Any]]:
                     **state,
                     "ram_dump_range": [f"0x{RAM_START:04X}", f"0x{RAM_END:04X}"],
                     "ram_dump_hex": raw.hex(),
-                    "event_flags_range": [f"0x{EVENT_START:04X}", f"0x{EVENT_START + EVENT_LENGTH:04X}"],
+                    "event_flags_range": [
+                        f"0x{EVENT_START:04X}",
+                        f"0x{EVENT_START + EVENT_LENGTH:04X}",
+                    ],
                     "event_flags_hex": event_raw.hex(),
                 }
             )
@@ -107,9 +110,15 @@ def parcel_handoff_diff() -> dict[str, Any]:
                     "after": f"0x{right:02X}",
                     "changed_mask": f"0x{delta:02X}",
                     "changed_bits": [bit for bit in range(8) if delta & (1 << bit)],
-                    "set_bits": [bit for bit in range(8) if not left & (1 << bit) and right & (1 << bit)],
-                    "cleared_bits": [bit for bit in range(8) if left & (1 << bit) and not right & (1 << bit)],
-                    "in_event_flag_range": EVENT_START <= RAM_START + offset < EVENT_START + EVENT_LENGTH,
+                    "set_bits": [
+                        bit for bit in range(8) if not left & (1 << bit) and right & (1 << bit)
+                    ],
+                    "cleared_bits": [
+                        bit for bit in range(8) if left & (1 << bit) and not right & (1 << bit)
+                    ],
+                    "in_event_flag_range": EVENT_START
+                    <= RAM_START + offset
+                    < EVENT_START + EVENT_LENGTH,
                 }
             )
         observations = [observation.model_dump(mode="json") for observation in result.observations]
@@ -123,7 +132,10 @@ def parcel_handoff_diff() -> dict[str, Any]:
                 "code": result.code,
                 "data": result.data,
                 "observations": observations,
-                "calls": [call.model_dump(mode="json") if hasattr(call, "model_dump") else repr(call) for call in result.calls],
+                "calls": [
+                    call.model_dump(mode="json") if hasattr(call, "model_dump") else repr(call)
+                    for call in result.calls
+                ],
                 "keypresses": len(observations),
             },
             "ram_range": [f"0x{RAM_START:04X}", f"0x{RAM_END:04X}"],
@@ -152,7 +164,9 @@ def main() -> None:
     output = {
         "ram_dump_range": [f"0x{RAM_START:04X}", f"0x{RAM_END:04X}"],
         "event_flag_range_assumed": [f"0x{EVENT_START:04X}", f"0x{EVENT_START + EVENT_LENGTH:04X}"],
-        "event_flag_range_note": "按请求所给 wEventFlags 起点与长度，同时保留 0xD700–0xD900 全段供复核。",
+        "event_flag_range_note": (
+            "按请求所给 wEventFlags 起点与长度，同时保留 0xD700–0xD900 全段供复核。"
+        ),
         "states": rows,
         "parcel_handoff": handoff,
         "candidate_parcel_bits": candidate_bits,

@@ -1,6 +1,5 @@
 """三级记忆索引的用法示范：有索引读结构化字段，空章渲染无正文。"""
 
-import pytest
 from _harness_fixtures.prompt_text import record_text
 
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory, TaskMemory
@@ -19,7 +18,6 @@ def _episode(**changes: object) -> EpisodeMemory:
         summary="从野外绕到门口后进入室内。之后又在室内走了几步。",
         quality_score=0.5,
         quality_rationale="示例",
-
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -42,7 +40,6 @@ def _task(**changes: object) -> TaskMemory:
         quality_score=0.5,
         quality_rationale="示例",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -63,15 +60,12 @@ def _run(**changes: object) -> RunMemory:
         summary="三局里两局成功。第三局卡在迷宫。",
         quality_score=0.5,
         quality_rationale="示例",
-
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
     )
     values.update(changes)
     return RunMemory.model_validate(values)
-
-
 
 
 def test_episode_render_never_prints_frames() -> None:

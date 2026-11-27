@@ -47,8 +47,6 @@ def build_llm_providers(
     return decide, judge, summary, plan
 
 
-
-
 def _build(spec: LinkSpec | None, config: BrainLlmConfig) -> _OpenAICompatibleBase | None:
     """按一个位置的 `LinkSpec` 造 provider；`spec` 为 None 返回 None。"""
     if spec is None:

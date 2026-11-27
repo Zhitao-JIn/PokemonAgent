@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-
 
 from pokemon_agent.prompt import BackgroundNoteRecord, PromptGateway
 
@@ -40,8 +38,7 @@ def _body(kind: str, identifier: str, **overrides: object) -> dict[str, object]:
     return common
 
 
-def test_memory_tree_v2_keeps_flat_note_order_and_renders_scoped_memory(
-) -> None:
+def test_memory_tree_v2_keeps_flat_note_order_and_renders_scoped_memory() -> None:
     topic = BackgroundNoteRecord(
         id="topic", scope=None, title="topic", text="# Topic\nVerbatim body", memory=None
     )

@@ -807,8 +807,6 @@ class TaskSummarizer:
 # ---- 容器 ----
 
 
-
-
 @dataclass
 class BrainTool:
     """九个能力对象的**装配容器**（0922 185 起——它自己不再实现任何方法）。

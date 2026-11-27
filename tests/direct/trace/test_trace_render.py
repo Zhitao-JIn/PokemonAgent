@@ -219,7 +219,6 @@ def _writes() -> dict[str, object]:
         # `markdown` **给了值**：正好用来证明它在正文里原样带着，
         # 而不是"没给所以没有"。
         markdown="# 本局\n",
-
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -236,7 +235,6 @@ def _writes() -> dict[str, object]:
         quality_score=0.8,
         quality_rationale="可复用",
         markdown="# run\n",
-
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,
@@ -275,7 +273,6 @@ def _writes() -> dict[str, object]:
                     quality_rationale="可复用",
                     markdown="# 本 task\n",
                     facts=[],
-
                     index={"headline": "", "keys": [], "evidence": []},
                     task_goal_id="",
                     summary_source="llm",

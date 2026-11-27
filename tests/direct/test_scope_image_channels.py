@@ -76,7 +76,6 @@ def _episode(first: str | None, last: str | None, number: int = 0) -> EpisodeMem
         quality_rationale="q",
         first_frame=first,
         last_frame=last,
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -100,7 +99,6 @@ def _task(first: str | None, last: str | None, number: int = 0) -> TaskMemory:
         first_frame=first,
         last_frame=last,
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         termination="",

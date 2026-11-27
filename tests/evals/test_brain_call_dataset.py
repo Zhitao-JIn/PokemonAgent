@@ -127,7 +127,6 @@ def test_l1_background_uses_goal_identity_instead_of_goal_text() -> None:
         summary="same words are not same identity",
         quality_score=0.5,
         quality_rationale="test",
-
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",

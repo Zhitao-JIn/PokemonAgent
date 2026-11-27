@@ -55,8 +55,6 @@ def _input() -> TaskInput:
     )
 
 
-
-
 def test_fallback_uses_in_process_acts_and_carries_mechanical_memory(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     error = RuntimeError("summary error")

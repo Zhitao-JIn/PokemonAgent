@@ -54,9 +54,7 @@ def run_budgets(
     ]
 
 
-def episode_budgets(
-    config: BudgetConfig, *, advice: int, tasks: int
-) -> list[BudgetAllowance]:
+def episode_budgets(config: BudgetConfig, *, advice: int, tasks: int) -> list[BudgetAllowance]:
     """拆解看见父级建议与本局硬限，以及每个子task的配置硬限。"""
     return [
         inherited("episode", "tasks", advice, tasks),

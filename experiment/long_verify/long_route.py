@@ -24,7 +24,7 @@ STATE_DIR = ROOT / "experiment" / "long_verify" / "states"
 OUT = ROOT / "experiment" / "long_verify" / "route.json"
 
 
-def jsonable(value: Any) -> Any:
+def jsonable(value: object) -> object:
     if hasattr(value, "model_dump"):
         return value.model_dump(mode="json")
     if isinstance(value, dict):
@@ -36,7 +36,7 @@ def jsonable(value: Any) -> Any:
     return value
 
 
-def snapshot(console: "CountingConsole") -> dict[str, Any]:
+def snapshot(console: CountingConsole) -> dict[str, Any]:
     text = console.read()
     return {
         "scene": console.scene(),
@@ -50,7 +50,9 @@ def snapshot(console: "CountingConsole") -> dict[str, Any]:
         "party": [
             {
                 "species_id": mon.species,
-                "species": {153: "BULBASAUR", 36: "PIDGEY"}.get(mon.species, f"internal-{mon.species}"),
+                "species": {153: "BULBASAUR", 36: "PIDGEY"}.get(
+                    mon.species, f"internal-{mon.species}"
+                ),
                 "level": mon.level,
                 "hp": mon.hp,
                 "max_hp": mon.max_hp,
@@ -83,7 +85,7 @@ class CountingConsole(WorldConsoleAdapter):
         self.frames += frames
         super().tick(frames)
 
-    def run_script(self, name: str, args: dict[str, str | int]):
+    def run_script(self, name: str, args: dict[str, str | int]) -> object:
         self.script_call_count += 1
         row: dict[str, Any] = {
             "index": self.script_call_count,
@@ -148,7 +150,9 @@ def main() -> None:
         mark("bedroom_start")
         result = console.run_script("walk_to", {"x": 7, "y": 1, "max_steps": 80})
         if console.map_id() != 37:
-            raise RuntimeError(f"bedroom stair did not reach map 37: {result.code} {snapshot(console)}")
+            raise RuntimeError(
+                f"bedroom stair did not reach map 37: {result.code} {snapshot(console)}"
+            )
         mark("downstairs_map_37")
 
         result = console.run_script("walk_to", {"x": 2, "y": 7, "max_steps": 80})
@@ -166,7 +170,9 @@ def main() -> None:
             mark("oak_intercepts_on_route_1_approach")
             console.run_script("advance_dialog", {"max_presses": 30})
         if console.map_id() != 40:
-            raise RuntimeError(f"Oak did not lead to lab map 40: {oak_intercept.code} {snapshot(console)}")
+            raise RuntimeError(
+                f"Oak did not lead to lab map 40: {oak_intercept.code} {snapshot(console)}"
+            )
         mark("oak_leads_to_lab")
 
         lab_intro = console.run_script("walk_to", {"x": 5, "y": 10, "max_steps": 60})
@@ -174,7 +180,9 @@ def main() -> None:
             mark("blue_and_oak_lab_dialogue")
             console.run_script("advance_dialog", {"max_presses": 30})
         if console.scene() != "walk":
-            raise RuntimeError(f"lab intro did not return to walk: {lab_intro.code} {snapshot(console)}")
+            raise RuntimeError(
+                f"lab intro did not return to walk: {lab_intro.code} {snapshot(console)}"
+            )
         mark("starter_choice_available")
 
         console.run_script("walk_to", {"x": 8, "y": 4, "max_steps": 30})
@@ -182,7 +190,9 @@ def main() -> None:
         info_pages = []
         for _ in range(3):
             result = console.run_script("interact_facing", {})
-            info_pages.append({"code": result.code, "scene": console.scene(), "text": console.read().dialog_text})
+            info_pages.append(
+                {"code": result.code, "scene": console.scene(), "text": console.read().dialog_text}
+            )
         if console.scene() != "dialog":
             raise RuntimeError(f"Bulbasaur ball did not present confirmation: {info_pages}")
         console.run_script("advance_dialog", {"max_presses": 1})
@@ -191,14 +201,16 @@ def main() -> None:
         raw_press("a")
         nickname = console.run_script("advance_dialog", {"max_presses": 30})
         if console.read().options != ["YES", "NO"]:
-            raise RuntimeError(f"nickname choice was not offered: {nickname.code} {snapshot(console)}")
+            raise RuntimeError(
+                f"nickname choice was not offered: {nickname.code} {snapshot(console)}"
+            )
         raw_press("down", 10)
         raw_press("a")
         console.tick(360)
         console.run_script("advance_dialog", {"max_presses": 30})
         mark("bulbasaur_selected_no_nickname")
 
-        rival_approach = console.run_script("walk_to", {"x": 4, "y": 11, "max_steps": 100})
+        _ = console.run_script("walk_to", {"x": 4, "y": 11, "max_steps": 100})
         if console.scene() == "dialog":
             mark("blue_challenge_dialogue")
             console.run_script("advance_dialog", {"max_presses": 30})
@@ -217,7 +229,9 @@ def main() -> None:
         battle_log: list[dict[str, Any]] = []
         for turn in range(30):
             if console.scene() != "battle_menu":
-                raise RuntimeError(f"unexpected rival battle scene before turn {turn + 1}: {snapshot(console)}")
+                raise RuntimeError(
+                    f"unexpected rival battle scene before turn {turn + 1}: {snapshot(console)}"
+                )
             before = jsonable(battle_view(console.memory))
             result = console.run_script("battle_fight", {"move": "TACKLE"})
             battle_log.append(
@@ -242,15 +256,24 @@ def main() -> None:
         console.run_script("walk_to", {"x": 5, "y": 8, "max_steps": 80})
         lab_exit_approach = console.run_script("walk_to", {"x": 5, "y": 9, "max_steps": 80})
         if lab_exit_approach.code != "ok":
-            raise RuntimeError(f"could not route to lab exit corridor: {lab_exit_approach.code} {lab_exit_approach.data}")
+            raise RuntimeError(
+                f"could not route to lab exit corridor: {lab_exit_approach.code} "
+                f"{lab_exit_approach.data}"
+            )
         lab_exit = console.run_script("exit_map", {"target_warp": -1})
         if console.map_id() != 0:
-            raise RuntimeError(f"lab exit did not return to Pallet Town: {lab_exit.code} {lab_exit.data} {snapshot(console)}")
+            raise RuntimeError(
+                f"lab exit did not return to Pallet Town: {lab_exit.code} "
+                f"{lab_exit.data} {snapshot(console)}"
+            )
         mark("lab_exit_to_pallet")
 
         pallet_north = console.run_script("walk_to", {"x": 8, "y": 0, "max_steps": 150})
         if console.map_id() != 12:
-            raise RuntimeError(f"Pallet north route did not reach Route 1: {pallet_north.code} {pallet_north.data} {snapshot(console)}")
+            raise RuntimeError(
+                f"Pallet north route did not reach Route 1: {pallet_north.code} "
+                f"{pallet_north.data} {snapshot(console)}"
+            )
         mark("route_1_entry")
 
         route_north = None
@@ -270,7 +293,9 @@ def main() -> None:
                 before_run = jsonable(wild)
                 run_result = console.run_script("battle_run", {})
                 if console.memory[W_IS_IN_BATTLE] != 0:
-                    raise RuntimeError(f"wild encounter did not end with run: {run_result.code} {run_result.data}")
+                    raise RuntimeError(
+                        f"wild encounter did not end with run: {run_result.code} {run_result.data}"
+                    )
                 wild_battles.append(
                     {
                         "before": before_run,
@@ -287,10 +312,13 @@ def main() -> None:
                 continue
             if route_north.code not in {"ok", "map_changed"}:
                 raise RuntimeError(
-                    f"Route 1 path did not progress: {route_north.code} {route_north.data} {snapshot(console)}"
+                    f"Route 1 path did not progress: {route_north.code} "
+                    f"{route_north.data} {snapshot(console)}"
                 )
         if console.map_id() != 1:
-            raise RuntimeError(f"Route 1 north route did not reach map 1: {route_north} {snapshot(console)}")
+            raise RuntimeError(
+                f"Route 1 north route did not reach map 1: {route_north} {snapshot(console)}"
+            )
         mark("viridian_city_arrival")
 
         result = {
@@ -309,7 +337,19 @@ def main() -> None:
             "final": snapshot(console),
         }
         OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({"milestones": milestones, "battle": battle_log, "wild_battles": wild_battles, "totals": result["totals"], "final": result["final"]}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "milestones": milestones,
+                    "battle": battle_log,
+                    "wild_battles": wild_battles,
+                    "totals": result["totals"],
+                    "final": result["final"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
     except Exception as exc:
         partial = {
             "error": f"{type(exc).__name__}: {exc}",
@@ -326,7 +366,19 @@ def main() -> None:
             "final": snapshot(console),
         }
         OUT.write_text(json.dumps(partial, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({"error": partial["error"], "milestones": milestones, "wild_battles": wild_battles, "totals": partial["totals"], "final": partial["final"]}, ensure_ascii=False, indent=2))
+        print(
+            json.dumps(
+                {
+                    "error": partial["error"],
+                    "milestones": milestones,
+                    "wild_battles": wild_battles,
+                    "totals": partial["totals"],
+                    "final": partial["final"],
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         raise
     finally:
         world._pyboy.stop(False)

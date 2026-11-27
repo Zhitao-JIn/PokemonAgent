@@ -44,7 +44,9 @@ def test_run_summary_parse_failure_is_one_failed_attempt_without_internal_retry(
     assert caught.value.call.error_kind == "ParseFailure"
 
 
-def test_run_summary_prompt_keeps_machine_judgement_and_complete_episode_text_without_frames() -> None:
+def test_run_summary_prompt_keeps_machine_judgement_and_complete_episode_text_without_frames() -> (
+    None
+):
     summary = RunSummary(
         summary="复盘",
         quality_score=0.5,
@@ -65,7 +67,6 @@ def test_run_summary_prompt_keeps_machine_judgement_and_complete_episode_text_wi
         quality_score=0.5,
         quality_rationale="q",
         first_frame="data:image/png;base64,SECRET",
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,

@@ -61,12 +61,8 @@ def _call_analysis(events: list[Any]) -> dict[str, Any]:
         }
     return {
         "model_call_events": len(calls),
-        "successful_call_events": sum(
-            call["ok"] is True or call["ok"] == "true" for call in calls
-        ),
-        "failed_call_events": sum(
-            call["ok"] is False or call["ok"] == "false" for call in calls
-        ),
+        "successful_call_events": sum(call["ok"] is True or call["ok"] == "true" for call in calls),
+        "failed_call_events": sum(call["ok"] is False or call["ok"] == "false" for call in calls),
         "models": dict(Counter(call["model"] for call in calls)),
         "duration_by_kind": by_kind,
         "slowest_calls": [

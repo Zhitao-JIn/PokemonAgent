@@ -70,7 +70,6 @@ def _prior_episode() -> EpisodeMemory:
         quality_score=0.5,
         quality_rationale="q",
         first_frame="data:image/png;base64,PRIOR",
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -93,7 +92,6 @@ def _state() -> EpisodeRunState:
         quality_rationale="q",
         first_frame="data:image/png;base64,TASK",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         termination="",

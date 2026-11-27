@@ -15,6 +15,7 @@ from .harness_text import (
 )
 from .interfaces import PromptRenderer
 from .menu_under_dialog import menu_under_dialog
+from .records import BackgroundNoteRecord, BackgroundRecord
 from .registry import active_versions
 from .tasks.decide_action.params import DecideActionParams
 from .tasks.decompose.params import DecomposeParams
@@ -29,8 +30,6 @@ from .tasks.run_plan.params import RunPlanParams
 from .tasks.summarize.params import SummarizeParams
 from .tasks.summarize_run.params import SummarizeRunParams
 from .tasks.summarize_task.params import SummarizeTaskParams
-
-from .records import BackgroundNoteRecord, BackgroundRecord
 
 __all__ = [
     "EpisodeFacts",

@@ -40,7 +40,6 @@ def _task() -> TaskMemory:
         quality_score=0.5,
         quality_rationale="reason",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
     )
 
@@ -60,7 +59,6 @@ def _episode() -> EpisodeMemory:
         summary="summary",
         quality_score=0.5,
         quality_rationale="reason",
-
         index={"headline": "", "keys": [], "evidence": []},
     )
 
@@ -79,7 +77,6 @@ def _run() -> RunMemory:
         summary="summary",
         quality_score=0.5,
         quality_rationale="reason",
-
         index={"headline": "", "keys": [], "evidence": []},
     )
 

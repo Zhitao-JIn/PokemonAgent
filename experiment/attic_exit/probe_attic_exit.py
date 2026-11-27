@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import json
 import logging
 import subprocess
@@ -19,6 +20,7 @@ from pokemon_agent.build import build_real
 from pokemon_agent.direct.trace.parse import parse
 from pokemon_agent.env import load_env_file
 from pokemon_agent.schemas.harness import TraceEvent
+
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_ROOT = Path(r"D:\Users\GummiGu\PycharmProjects\Pokemon_Agent")
 ENV_FILE = MAIN_ROOT / ".env"
@@ -72,9 +74,7 @@ def _read_env_key_presence(path: Path) -> bool:
     return False
 
 
-def _write_runtime_config(
-    config: dict[str, Any], settings: ProbeSettings, run_dir: Path
-) -> Path:
+def _write_runtime_config(config: dict[str, Any], settings: ProbeSettings, run_dir: Path) -> Path:
     """Overlay run-specific model, budget, and isolated paths."""
     config["run"]["run_id"] = settings.run_id
     config["budget"]["wall_clock_s"] = settings.wall_clock_s
@@ -140,9 +140,7 @@ def _event_dict(event: TraceEvent) -> dict[str, Any]:
     }
 
 
-def _summarize(
-    events: list[TraceEvent], run_started: float, expected_model: str
-) -> dict[str, Any]:
+def _summarize(events: list[TraceEvent], run_started: float, expected_model: str) -> dict[str, Any]:
     """Compute exit, model usage, stall windows, and parse results from trace."""
     parsed = [_event_dict(event) for event in events]
     models: list[str] = []
@@ -173,12 +171,14 @@ def _summarize(
                     }
             scenes.append({"scene": scene, "time": row["ended_at"]})
         if row["kind"] == "check_stall":
-            stalls.append({
-                "time": row["ended_at"],
-                "scene": current_scene,
-                "stall_key": content.get("stall_key"),
-                "stall_count": content.get("stall_count"),
-            })
+            stalls.append(
+                {
+                    "time": row["ended_at"],
+                    "scene": current_scene,
+                    "stall_key": content.get("stall_key"),
+                    "stall_count": content.get("stall_count"),
+                }
+            )
     scene_windows: list[dict[str, Any]] = []
     active: dict[str, Any] | None = None
     for frame in scenes:
@@ -242,18 +242,38 @@ def main() -> int:
     started = 0.0
     stop_reason = "unknown"
     try:
-        processes.append(subprocess.Popen(
-            [sys.executable, "-m", "pokemon_agent.mcp_servers.world_server", "--rom", str(ROM), "--port", "18767"],
-            cwd=ROOT,
-            stdout=world_log,
-            stderr=subprocess.STDOUT,
-        ))
-        processes.append(subprocess.Popen(
-            [sys.executable, "-m", "pokemon_agent.mcp_servers.memory_server", "--config", str(config_path), "--port", "18766"],
-            cwd=ROOT,
-            stdout=memory_log,
-            stderr=subprocess.STDOUT,
-        ))
+        processes.append(
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "pokemon_agent.mcp_servers.world_server",
+                    "--rom",
+                    str(ROM),
+                    "--port",
+                    "18767",
+                ],
+                cwd=ROOT,
+                stdout=world_log,
+                stderr=subprocess.STDOUT,
+            )
+        )
+        processes.append(
+            subprocess.Popen(
+                [
+                    sys.executable,
+                    "-m",
+                    "pokemon_agent.mcp_servers.memory_server",
+                    "--config",
+                    str(config_path),
+                    "--port",
+                    "18766",
+                ],
+                cwd=ROOT,
+                stdout=memory_log,
+                stderr=subprocess.STDOUT,
+            )
+        )
         startup_deadline = time.monotonic() + 120
         _wait_ready("http://127.0.0.1:18767/health", startup_deadline, processes)
         _wait_ready("http://127.0.0.1:18766/health", startup_deadline, processes)
@@ -281,7 +301,9 @@ def main() -> int:
             [],
             run_goal=Goal(
                 goal="走出房子",
-                success_criteria="玩家地图从 REDS_HOUSE_2F 或 REDS_HOUSE_1F 变为室外地图并保持在室外。",
+                success_criteria=(
+                    "玩家地图从 REDS_HOUSE_2F 或 REDS_HOUSE_1F 变为室外地图并保持在室外。"
+                ),
             ),
         )
         elapsed = time.monotonic() - monotonic_start
@@ -289,7 +311,9 @@ def main() -> int:
         summary = _summarize(events, started, settings.model)
         if summary["unexpected_model_names"]:
             raise RuntimeError(f"unexpected model requested: {summary['unexpected_model_names']}")
-        stop_reason = "goal_reached" if summary["first_exit"] else result.termination or "wall_clock_deadline"
+        stop_reason = (
+            "goal_reached" if summary["first_exit"] else result.termination or "wall_clock_deadline"
+        )
         branch, head = _git_metadata()
         report = {
             "run_id": settings.run_id,
@@ -304,9 +328,22 @@ def main() -> int:
             **summary,
             "events": [event.model_dump(mode="json") for event in events],
         }
-        (run_dir / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-        logger.info("run_finished elapsed_s=%.3f model_calls=%s stop_reason=%s", elapsed, summary["model_call_count"], stop_reason)
-        print(json.dumps({key: value for key, value in report.items() if key != "events"}, ensure_ascii=False, indent=2))
+        (run_dir / "report.json").write_text(
+            json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
+        logger.info(
+            "run_finished elapsed_s=%.3f model_calls=%s stop_reason=%s",
+            elapsed,
+            summary["model_call_count"],
+            stop_reason,
+        )
+        print(
+            json.dumps(
+                {key: value for key, value in report.items() if key != "events"},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
         return 0
     except BaseException:
         stop_reason = "exception"
@@ -315,16 +352,23 @@ def main() -> int:
         raise
     finally:
         if game is not None:
-            try:
+            with contextlib.suppress(OSError, RuntimeError):
                 game.release_lease()
-            except (OSError, RuntimeError):
-                pass
         if harness is not None:
             try:
                 events = harness.read_events({"run_id": settings.run_id})
                 parsed = [_event_dict(event) for event in events]
-                (run_dir / "trace-parsed.json").write_text(json.dumps(parsed, ensure_ascii=False, indent=2), encoding="utf-8")
-                (run_dir / "trace-raw.json").write_text(json.dumps([event.model_dump(mode="json") for event in events], ensure_ascii=False, indent=2), encoding="utf-8")
+                (run_dir / "trace-parsed.json").write_text(
+                    json.dumps(parsed, ensure_ascii=False, indent=2), encoding="utf-8"
+                )
+                (run_dir / "trace-raw.json").write_text(
+                    json.dumps(
+                        [event.model_dump(mode="json") for event in events],
+                        ensure_ascii=False,
+                        indent=2,
+                    ),
+                    encoding="utf-8",
+                )
             except (OSError, ValueError, RuntimeError):
                 logger.exception("trace readback failed")
         for process in reversed(processes):

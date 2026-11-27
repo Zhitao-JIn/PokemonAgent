@@ -1,4 +1,5 @@
 """Run unchanged M4/M5 oracle sequences against archived and current world code."""
+
 from __future__ import annotations
 
 import argparse
@@ -14,13 +15,17 @@ DATASET_STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
 OLD_ROOT = ROOT / "experiment/mid_verify/old_code"
 
 
-def position(console: Any) -> dict[str, int]:
+def position(console: object) -> dict[str, int]:
     from pokemon_agent.world.ram import W_X_COORD, W_Y_COORD
 
-    return {"map_id": console.map_id(), "x": int(console.memory[W_X_COORD]), "y": int(console.memory[W_Y_COORD])}
+    return {
+        "map_id": console.map_id(),
+        "x": int(console.memory[W_X_COORD]),
+        "y": int(console.memory[W_Y_COORD]),
+    }
 
 
-def active_sprites(console: Any) -> list[dict[str, Any]]:
+def active_sprites(console: object) -> list[dict[str, object]]:
     from pokemon_agent.world.ram import SPRITE_STRIDE, W_SPRITES
 
     memory = console.memory
@@ -28,13 +33,16 @@ def active_sprites(console: Any) -> list[dict[str, Any]]:
     for slot in range(1, 16):
         base = W_SPRITES + slot * SPRITE_STRIDE
         picture_id = int(memory[base])
-        x, y = int(memory[0xC205 + SPRITE_STRIDE * slot]) - 4, int(memory[0xC204 + SPRITE_STRIDE * slot]) - 4
+        x, y = (
+            int(memory[0xC205 + SPRITE_STRIDE * slot]) - 4,
+            int(memory[0xC204 + SPRITE_STRIDE * slot]) - 4,
+        )
         if picture_id and 0 <= x < 255 and 0 <= y < 255:
             result.append({"slot": slot, "id": picture_id, "xy": [x, y]})
     return result
 
 
-def install_log(console_class: type, snapshot_fn: Any) -> list[dict[str, Any]]:
+def install_log(console_class: type, snapshot_fn: object) -> list[dict[str, object]]:
     events: list[dict[str, Any]] = []
     original = console_class.run_script
     if not getattr(console_class, "_diagnostic_frame_counter_installed", False):
@@ -43,11 +51,13 @@ def install_log(console_class: type, snapshot_fn: Any) -> list[dict[str, Any]]:
         original_press = console_class.press
         original_tick = console_class.tick
 
-        def counted_press(console: Any, key: str) -> None:
+        def counted_press(console: object, key: str) -> None:
             original_press(console, key)
-            console._diagnostic_sim_frames = getattr(console, "_diagnostic_sim_frames", 0) + PRESS_FRAMES
+            console._diagnostic_sim_frames = (
+                getattr(console, "_diagnostic_sim_frames", 0) + PRESS_FRAMES
+            )
 
-        def counted_tick(console: Any, frames: int) -> None:
+        def counted_tick(console: object, frames: int) -> None:
             original_tick(console, frames)
             console._diagnostic_sim_frames = getattr(console, "_diagnostic_sim_frames", 0) + frames
 
@@ -56,7 +66,7 @@ def install_log(console_class: type, snapshot_fn: Any) -> list[dict[str, Any]]:
         console_class._diagnostic_frame_counter_installed = True
     stack: list[dict[str, int]] = []
 
-    def instrumented(console: Any, name: str, args: dict[str, Any]):
+    def instrumented(console: object, name: str, args: dict[str, object]) -> object:
         event: dict[str, Any] = {
             "seq": len(events) + 1,
             "script": name,
@@ -161,17 +171,24 @@ def main() -> None:
     result = run_m4(code_root) if args.task == "M4" else run_m5(code_root)
     path = OUT / f"{args.code}_{args.task.lower()}.json"
     path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({
-        "code": args.code,
-        "task": args.task,
-        "package_file": sys.modules["pokemon_agent"].__file__,
-        "steps": result["oracle"].get("counts", {}).get("oracle_steps")
-        if args.task == "M4" else result["oracle"].get("oracle_steps"),
-        "predicate": result["oracle"].get("predicate_passed"),
-        "final": result["oracle"].get("final"),
-        "events": len(result["decision_log"]),
-        "path": str(path),
-    }, ensure_ascii=False), flush=True)
+    print(
+        json.dumps(
+            {
+                "code": args.code,
+                "task": args.task,
+                "package_file": sys.modules["pokemon_agent"].__file__,
+                "steps": result["oracle"].get("counts", {}).get("oracle_steps")
+                if args.task == "M4"
+                else result["oracle"].get("oracle_steps"),
+                "predicate": result["oracle"].get("predicate_passed"),
+                "final": result["oracle"].get("final"),
+                "events": len(result["decision_log"]),
+                "path": str(path),
+            },
+            ensure_ascii=False,
+        ),
+        flush=True,
+    )
 
 
 if __name__ == "__main__":

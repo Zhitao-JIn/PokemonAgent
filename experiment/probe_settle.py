@@ -2,10 +2,10 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import pathlib
 import sys
-import argparse
 from collections import Counter
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -66,9 +66,7 @@ def production_key(sample: dict) -> tuple[str, dict]:
 
 def changed_snapshot(sample: dict, previous: dict | None) -> bool:
     """判断任一记录字段是否变化，frame 元数据不参与比较。"""
-    return previous is None or any(
-        sample[key] != previous[key] for key in sample if key != "frame"
-    )
+    return previous is None or any(sample[key] != previous[key] for key in sample if key != "frame")
 
 
 def compress_samples(samples: list[dict]) -> list[dict]:
@@ -138,7 +136,11 @@ def compare_determinism(states: list[dict], old_report: dict) -> dict:
             for frame in range(POLL, VALIDATION_FRAMES + 1, POLL):
                 while previous_new["frame"] < frame:
                     later = next(
-                        (sample for sample in press["samples"] if sample["frame"] > previous_new["frame"] and sample["frame"] <= frame),
+                        (
+                            sample
+                            for sample in press["samples"]
+                            if sample["frame"] > previous_new["frame"] and sample["frame"] <= frame
+                        ),
                         None,
                     )
                     if later is None:
@@ -146,9 +148,7 @@ def compare_determinism(states: list[dict], old_report: dict) -> dict:
                     previous_new = later
                 current = new_points.get(frame, previous_new)
                 old = old_points[frame]
-                differences = [
-                    field for field in fields if old.get(field) != current.get(field)
-                ]
+                differences = [field for field in fields if old.get(field) != current.get(field)]
                 if differences:
                     first_mismatch = {
                         "frame": frame,
@@ -275,7 +275,9 @@ def rule_table(states: list[dict]) -> list[dict]:
                             "group": group,
                             "early": sum(outcome["early"] for outcome in outcomes),
                             "timeout": sum(not outcome["settled"] for outcome in outcomes),
-                            "average_wait_frames": round(sum(settled_frames) / len(settled_frames), 2)
+                            "average_wait_frames": round(
+                                sum(settled_frames) / len(settled_frames), 2
+                            )
                             if settled_frames
                             else None,
                             "max_wait_frames": max(settled_frames) if settled_frames else None,
@@ -313,9 +315,9 @@ def analyse_scenes(states: list[dict], old_report: dict) -> dict:
                         "state": state["state"],
                         "press": press["n"],
                         "pre_action_scene": press["pre_action_scene"],
-                        "task_scene_sequence": list(dict.fromkeys(
-                            sample["task_scene"] for sample in press["samples"]
-                        )),
+                        "task_scene_sequence": list(
+                            dict.fromkeys(sample["task_scene"] for sample in press["samples"])
+                        ),
                         "reason": "粘性战斗标签与旧报告存档类别不一致",
                     }
                 )
@@ -347,12 +349,12 @@ def run_state(path: pathlib.Path) -> dict:
         world.reset(task_id="probe", goal="", success_criteria="", max_steps=10_000)
         console = WorldConsoleAdapter(world)
         idle = observe(console)
-        pre_scene = idle[-1]["task_scene"]
+        _ = idle[-1]["task_scene"]
         result = {
             "state": path.stem,
             "idle_changes": sum(
                 production_key(left) != production_key(right)
-                for left, right in zip(idle, idle[1:])
+                for left, right in zip(idle, idle[1:], strict=False)
             ),
             "idle_task_scenes": dict(Counter(sample["task_scene"] for sample in idle)),
             "presses": [],
@@ -371,7 +373,7 @@ def run_state(path: pathlib.Path) -> dict:
                     "samples": compress_samples(samples),
                 }
             )
-            pre_scene = samples[-1]["task_scene"]
+            _ = samples[-1]["task_scene"]
         return result
     finally:
         world._pyboy.stop(False)
@@ -393,7 +395,13 @@ def collect_single(path: pathlib.Path, presses: int, frames: int, idle_frames: i
             for frame in range(POLL, frames + 1, POLL):
                 console.tick(POLL)
                 samples.append(snapshot(console, frame))
-            result["presses"].append({"n": number, "pre_action_scene": before["task_scene"], "samples": compress_samples(samples)})
+            result["presses"].append(
+                {
+                    "n": number,
+                    "pre_action_scene": before["task_scene"],
+                    "samples": compress_samples(samples),
+                }
+            )
         return result
     finally:
         world._pyboy.stop(False)
@@ -401,7 +409,11 @@ def collect_single(path: pathlib.Path, presses: int, frames: int, idle_frames: i
 
 def run_modes() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--mode", choices=("collect", "verify-first", "verify-repeat", "phase-check", "analyse"), default="collect")
+    parser.add_argument(
+        "--mode",
+        choices=("collect", "verify-first", "verify-repeat", "phase-check", "analyse"),
+        default="collect",
+    )
     parser.add_argument("--round", type=int, default=1)
     args = parser.parse_args()
     paths = sorted(STATE_ROOT.glob("*.state"))
@@ -411,37 +423,56 @@ def run_modes() -> None:
         mismatches = []
         for i, path in enumerate(paths, 1):
             print(f"A {i}/{len(paths)} {path.stem}", flush=True)
-            new = collect_single(path, 1, VALIDATION_FRAMES, idle_frames=600)["presses"][0]["samples"]
+            new = collect_single(path, 1, VALIDATION_FRAMES, idle_frames=600)["presses"][0][
+                "samples"
+            ]
             oldp = old_by_name[path.stem]["presses"][0]
             oldseq = old_samples_by_frame(oldp)
             seq = reconstruct(new, VALIDATION_FRAMES)
-            for a, b in zip(seq, (oldseq[f] for f in range(POLL, VALIDATION_FRAMES + 1, POLL))):
+            for a, b in zip(
+                seq, (oldseq[f] for f in range(POLL, VALIDATION_FRAMES + 1, POLL)), strict=False
+            ):
                 fields = ("position", "overlay", "hp_lines")
-                if a["screen"].replace("▼", " ") != b["screen"].replace("▼", " ") or any(a[k] != b[k] for k in fields):
+                if a["screen"].replace("▼", " ") != b["screen"].replace("▼", " ") or any(
+                    a[k] != b[k] for k in fields
+                ):
                     mismatches.append({"state": path.stem, "frame": a["frame"], "old": b, "new": a})
                     break
         out = {"equal_states": len(paths) - len(mismatches), "mismatches": mismatches}
-        (ROOT / "experiment" / "probe_settle_verify_a.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(json.dumps({"equal": out["equal_states"], "mismatches": len(mismatches)}, ensure_ascii=False))
+        (ROOT / "experiment" / "probe_settle_verify_a.json").write_text(
+            json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8"
+        )
+        print(
+            json.dumps(
+                {"equal": out["equal_states"], "mismatches": len(mismatches)}, ensure_ascii=False
+            )
+        )
         return
     if args.mode == "verify-repeat":
         outpath = ROOT / "experiment" / f"probe_settle_repeat_{args.round}.json"
         done = {}
         if outpath.exists():
-            done = {x["state"]: x for x in json.loads(outpath.read_text(encoding="utf-8"))["states"]}
+            done = {
+                x["state"]: x for x in json.loads(outpath.read_text(encoding="utf-8"))["states"]
+            }
         for i, path in enumerate(paths, 1):
             if path.stem in done:
                 continue
             print(f"B{args.round} {i}/{len(paths)} {path.stem}", flush=True)
             done[path.stem] = collect_single(path, 3, WINDOW_FRAMES)
-            outpath.write_text(json.dumps({"states": list(done.values())}, ensure_ascii=False, indent=1), encoding="utf-8")
+            outpath.write_text(
+                json.dumps({"states": list(done.values())}, ensure_ascii=False, indent=1),
+                encoding="utf-8",
+            )
         return
     if args.mode == "phase-check":
         names = {"knowledge_dialogue_advance", "knowledge_shop_open_buy_menu"}
         for path in paths:
             if path.stem in names:
                 result = collect_single(path, 1, VALIDATION_FRAMES, idle_frames=600)
-                (ROOT / "experiment" / f"phase_{path.stem}.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
+                (ROOT / "experiment" / f"phase_{path.stem}.json").write_text(
+                    json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8"
+                )
                 print("phase", path.stem, flush=True)
         return
     if args.mode == "analyse":

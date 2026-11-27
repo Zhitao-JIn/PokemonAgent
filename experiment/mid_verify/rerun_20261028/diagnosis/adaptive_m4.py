@@ -1,4 +1,5 @@
 """Adaptive M4 oracle: choose NPC approach tiles from live sprite coordinates."""
+
 from __future__ import annotations
 
 import json
@@ -10,16 +11,17 @@ ROOT = Path(__file__).resolve().parents[4]
 OUT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 
+from run_ab import active_sprites, install_log  # noqa: E402
+
+from experiment.mid_verify.verify import CountingConsole, snapshot  # noqa: E402
 from pokemon_agent.world.pyboy_world import PyBoyWorld  # noqa: E402
 from pokemon_agent.world.scripts.engine import ScriptRun  # noqa: E402
-from experiment.mid_verify.verify import CountingConsole, snapshot  # noqa: E402
-from run_ab import active_sprites, install_log  # noqa: E402
 
 ROM = ROOT / "assets/rom"
 STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
 
 
-def call(console: CountingConsole, name: str, **args: Any):
+def call(console: CountingConsole, name: str, **args: object) -> object:
     return console.run_script(name, args)
 
 
@@ -42,12 +44,14 @@ def adjacent(console: CountingConsole, picture_id: int, max_attempts: int = 12) 
         x, y = target["xy"]
         px, py = console.pos().x, console.pos().y
         ordered = sorted(
-            ((abs(px - (x + dx)) + abs(py - (y + dy)), (x + dx, y + dy), facing)
-             for dx, dy, facing in candidates.values()),
+            (
+                (abs(px - (x + dx)) + abs(py - (y + dy)), (x + dx, y + dy), facing)
+                for dx, dy, facing in candidates.values()
+            ),
             key=lambda item: item[0],
         )
         retry = False
-        for _, (tx, ty), facing in ordered:
+        for _, (tx, ty), _ in ordered:
             if console.is_npc(tx, ty):
                 continue
             result = call(console, "walk_to", x=tx, y=ty, max_steps=60)
@@ -81,19 +85,28 @@ def dismiss(console: CountingConsole) -> list[dict[str, Any]]:
         key_start = len(console.keypresses)
         run = ScriptRun(console, budget=1, start_map_id=console.map_id(), start_pos=console.pos())
         run.press("a")
-        result.append({
-            "key": "a",
-            "before": before,
-            "observations": [item.model_dump(mode="json") for item in run.observations],
-            "after": snapshot(console),
-            "keypresses": console.keypresses[key_start:],
-        })
+        result.append(
+            {
+                "key": "a",
+                "before": before,
+                "observations": [item.model_dump(mode="json") for item in run.observations],
+                "after": snapshot(console),
+                "keypresses": console.keypresses[key_start:],
+            }
+        )
     return result
 
 
 def main() -> None:
-    world = PyBoyWorld(str(ROM), state_path=str(STATES / "knowledge_shop_interaction.state"), speed=0)
-    world.reset(task_id="M4-adaptive-diagnosis", goal="M4", success_criteria="two customer lines, heal and buy", max_steps=1000)
+    world = PyBoyWorld(
+        str(ROM), state_path=str(STATES / "knowledge_shop_interaction.state"), speed=0
+    )
+    world.reset(
+        task_id="M4-adaptive-diagnosis",
+        goal="M4",
+        success_criteria="two customer lines, heal and buy",
+        max_steps=1000,
+    )
     console = CountingConsole(world)
     events = install_log(CountingConsole, snapshot)
     try:
@@ -112,15 +125,21 @@ def main() -> None:
             call(console, "face_direction", direction=direction)
             interaction = call(console, "talk_to_adjacent_npc", direction=direction)
             lines = [o.dialog_text for o in interaction.observations if o.dialog_text]
-            customer_results.append({
-                "picture_id": picture_id,
-                "interaction_direction": direction,
-                "interaction_code": interaction.code,
-                "lines": lines,
-                "dismiss": dismiss(console),
-                "npc_after": active_sprites(console),
-                "player_after": {"map_id": console.map_id(), "x": console.pos().x, "y": console.pos().y},
-            })
+            customer_results.append(
+                {
+                    "picture_id": picture_id,
+                    "interaction_direction": direction,
+                    "interaction_code": interaction.code,
+                    "lines": lines,
+                    "dismiss": dismiss(console),
+                    "npc_after": active_sprites(console),
+                    "player_after": {
+                        "map_id": console.map_id(),
+                        "x": console.pos().x,
+                        "y": console.pos().y,
+                    },
+                }
+            )
 
         treatment_start = len(events)
         travel = call(console, "exit_map", target_warp=-1)
@@ -152,18 +171,27 @@ def main() -> None:
             "initial": initial,
             "clerk_lines": clerk_text,
             "customer_results": customer_results,
-            "treatment": {"travel": travel.code, "center": center.code, "heal": heal.code,
-                          "exit_center": exit_center.code, "shop": shop.code,
-                          "purchase": purchase.code, "quit": quit_shop.code,
-                          "frames": sum(e.get("frames", 0) for e in events[treatment_start:])},
+            "treatment": {
+                "travel": travel.code,
+                "center": center.code,
+                "heal": heal.code,
+                "exit_center": exit_center.code,
+                "shop": shop.code,
+                "purchase": purchase.code,
+                "quit": quit_shop.code,
+                "frames": sum(e.get("frames", 0) for e in events[treatment_start:]),
+            },
             "healed": healed,
             "final": final,
             "predicate_passed": predicate,
             "script_calls": len(console.script_calls),
             "internal_keypresses": len(console.keypresses),
             "oracle_steps": len(console.script_calls) + len(console.keypresses),
-            "map_changes": sum(1 for a, b in zip(events, events[1:])
-                                if a.get("position", {}).get("map_id") != b.get("position", {}).get("map_id")),
+            "map_changes": sum(
+                1
+                for a, b in zip(events, events[1:], strict=False)
+                if a.get("position", {}).get("map_id") != b.get("position", {}).get("map_id")
+            ),
             "settled_false": [
                 observation
                 for observation in [
@@ -174,8 +202,26 @@ def main() -> None:
             ],
             "decision_log": events,
         }
-        (OUT / "adaptive_m4.json").write_text(json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({k: output[k] for k in ("predicate_passed", "script_calls", "internal_keypresses", "oracle_steps", "map_changes", "treatment", "settled_false")}, ensure_ascii=False))
+        (OUT / "adaptive_m4.json").write_text(
+            json.dumps(output, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        print(
+            json.dumps(
+                {
+                    k: output[k]
+                    for k in (
+                        "predicate_passed",
+                        "script_calls",
+                        "internal_keypresses",
+                        "oracle_steps",
+                        "map_changes",
+                        "treatment",
+                        "settled_false",
+                    )
+                },
+                ensure_ascii=False,
+            )
+        )
     finally:
         world._pyboy.stop(False)
 

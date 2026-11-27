@@ -31,7 +31,6 @@ def _task(index: int, first: str | None, last: str | None) -> TaskMemory:
         first_frame=first,
         last_frame=last,
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         termination="",

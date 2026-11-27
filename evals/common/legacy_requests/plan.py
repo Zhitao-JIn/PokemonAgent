@@ -9,10 +9,10 @@ from pydantic import BaseModel, Field
 
 from pokemon_agent.schemas.harness.domain import PlanEntry
 from pokemon_agent.schemas.memory import EpisodeMemory
-from .memory_tree import MemoryTreeNode
 from pokemon_agent.world import FrameObservation
 
 from .judge_feedback import JudgeFeedback
+from .memory_tree import MemoryTreeNode
 
 
 class FromHarnessToBrainToolPlanOnceReq(BaseModel):

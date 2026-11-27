@@ -6,10 +6,6 @@ from pydantic import ValidationError
 from pokemon_agent.settings.schema.loop import LoopConfig
 
 
-
-
-
-
 def test_loop_requires_per_layer_expansion_limits_and_rejects_the_old_string() -> None:
     common = {
         "act_stall_limit": 1,

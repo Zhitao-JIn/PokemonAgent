@@ -2,17 +2,14 @@
 
 import json
 from functools import lru_cache
-from pathlib import Path
 
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
-from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.direct.judge_prompt_params import memory_tree_records
 from pokemon_agent.prompt import PromptGateway
+from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.schemas.memory import (
     ActMemory,
     EpisodeMemory,
-
-    RunMemory,
     TaskMemory,
 )
 
@@ -23,10 +20,6 @@ def _gateway() -> PromptGateway:
     return PromptGateway(DEFAULT_PROMPT_REGISTRY)
 
 
-
-
-
-
 def record_text(memory: ActMemory | TaskMemory | EpisodeMemory) -> str:
     """直接取活动 memory_records 的 plain 正文，不依赖任务的编号与标题。"""
     gateway = _gateway()
@@ -35,6 +28,7 @@ def record_text(memory: ActMemory | TaskMemory | EpisodeMemory) -> str:
         {"mode": "plain", "entries": [memory.model_dump(mode="json")], "serialized": True}
     )
     return json.loads(gateway._compose("memory_records", params))[0]
+
 
 def index_text(note: RetrievedNote) -> str:
     gateway = _gateway()

@@ -49,7 +49,6 @@ def _store_task(fake: Any) -> TaskMemory:
         quality_score=0.8,
         quality_rationale="clear evidence",
         facts=[],
-
         index={"headline": "clerk dialogue", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
@@ -68,7 +67,6 @@ def _prior_episode() -> EpisodeMemory:
         quality_score=0.5,
         quality_rationale="q",
         first_frame="data:image/png;base64,PRIOR",
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,

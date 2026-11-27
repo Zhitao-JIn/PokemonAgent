@@ -66,5 +66,3 @@ def test_inputs_are_not_mutated() -> None:
     assert incoming == _item("c", 2)
     assert merged is not current
     assert [i.id for i in merged] == ["b", "c", "a"]
-
-

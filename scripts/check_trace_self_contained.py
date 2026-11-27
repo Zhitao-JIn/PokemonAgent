@@ -40,7 +40,6 @@ TRACE_ENTRY_DIRS = {"trace", "direct"}
 """允许 import `pokemon_agent.trace` 的顶层目录：trace 自己 + tool 层门面 `direct/`。"""
 
 
-
 def _module_name(path: pathlib.Path) -> str:
     """把一个包内 .py 的路径翻译成它的点分模块名（`__init__.py` 归一成包名）。"""
     parts = list(path.relative_to(REPO_ROOT).with_suffix("").parts)

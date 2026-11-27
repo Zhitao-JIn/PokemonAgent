@@ -1,7 +1,7 @@
 from __future__ import annotations
 
-import json
 import argparse
+import json
 import statistics
 import sys
 from pathlib import Path
@@ -9,12 +9,40 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[3]
 sys.path.insert(0, str(ROOT))
-from experiment.mid_verify.m1_walk_to_pallet import complete_route
-from experiment.mid_verify.verify import CountingConsole, snapshot
-from pokemon_agent.world.pyboy_world import PRESS_FRAMES, PyBoyWorld
-from pokemon_agent.world.ram import W_SPRITES, SPRITE_STRIDE
-from pokemon_agent.world.scripts.engine import ScriptRun
-from pokemon_agent.world.terrain_sprites import sprite_position
+
+
+def _load_project_dependencies() -> tuple[object, ...]:
+    from experiment.mid_verify.m1_walk_to_pallet import complete_route
+    from experiment.mid_verify.verify import CountingConsole, snapshot
+    from pokemon_agent.world.pyboy_world import PRESS_FRAMES, PyBoyWorld
+    from pokemon_agent.world.ram import SPRITE_STRIDE, W_SPRITES
+    from pokemon_agent.world.scripts.engine import ScriptRun
+    from pokemon_agent.world.terrain_sprites import sprite_position
+
+    return (
+        complete_route,
+        CountingConsole,
+        snapshot,
+        PRESS_FRAMES,
+        PyBoyWorld,
+        SPRITE_STRIDE,
+        W_SPRITES,
+        ScriptRun,
+        sprite_position,
+    )
+
+
+(
+    complete_route,
+    CountingConsole,
+    snapshot,
+    PRESS_FRAMES,
+    PyBoyWorld,
+    SPRITE_STRIDE,
+    W_SPRITES,
+    ScriptRun,
+    sprite_position,
+) = _load_project_dependencies()
 
 OUT = Path(__file__).resolve().parent
 STATES = ROOT / "evals/agent_goal_run/dataset/v20261028_mid/states"
@@ -23,7 +51,7 @@ OFFSETS = (0, 7, 13, 29, 53)
 
 
 class MeasuredWorld(PyBoyWorld):
-    def __init__(self, *args: Any, **kwargs: Any) -> None:
+    def __init__(self, *args: object, **kwargs: object) -> None:
         self.tick_frames = 0
         super().__init__(*args, **kwargs)
 
@@ -44,7 +72,7 @@ class MeasuredConsole(CountingConsole):
     def frames(self) -> int:
         return self._w.tick_frames + len(self.keypresses) * PRESS_FRAMES
 
-    def run_script(self, name: str, args: dict[str, str | int]):
+    def run_script(self, name: str, args: dict[str, str | int]) -> object:
         before_frames = self.frames()
         before_keys = len(self.keypresses)
         result = super().run_script(name, args)
@@ -64,7 +92,7 @@ class MeasuredConsole(CountingConsole):
 def install_observation_audit() -> None:
     original = ScriptRun._observe
 
-    def observed(run: ScriptRun, text, *, settled: bool) -> None:
+    def observed(run: ScriptRun, text: object, *, settled: bool) -> None:
         original(run, text, settled=settled)
         run.console.audit_observations.append(run.observations[-1].model_dump(mode="json"))
 
@@ -73,7 +101,9 @@ def install_observation_audit() -> None:
 
 def start(state_name: str, tag: str, idle: int = 0) -> tuple[MeasuredWorld, MeasuredConsole]:
     world = MeasuredWorld(str(ROM), state_path=str(STATES / state_name), speed=0)
-    world.reset(task_id=tag, goal="mid verification", success_criteria="intent predicate", max_steps=1000)
+    world.reset(
+        task_id=tag, goal="mid verification", success_criteria="intent predicate", max_steps=1000
+    )
     console = MeasuredConsole(world)
     if idle:
         world.evolve(idle)
@@ -135,7 +165,9 @@ def sample_m1(idle: int, replicate: int) -> dict[str, Any]:
             "start": {k: initial[k] for k in ("map_id", "x", "y")},
             "final": {k: final[k] for k in ("map_id", "x", "y", "scene")},
             "stages": route.get("stages", []),
-            "battle_frame_calls": [x for x in console.script_timing if x["name"] in {"battle_run", "wait_until_scene"}],
+            "battle_frame_calls": [
+                x for x in console.script_timing if x["name"] in {"battle_run", "wait_until_scene"}
+            ],
             "settled_false": settled_false(console),
         }
         if not result["completed"]:
@@ -182,7 +214,9 @@ def oracle_m2() -> dict[str, Any]:
             "boundaries": boundaries,
             "oracle_steps": len(console.script_calls) + len(console.keypresses),
             "internal_keypresses": len(console.keypresses),
-            "map_changes": sum(a != b for a, b in zip(map_sequence, map_sequence[1:])),
+            "map_changes": sum(
+                a != b for a, b in zip(map_sequence, map_sequence[1:], strict=False)
+            ),
             "settled_false": settled_false(console),
             "treatment_frames": sum(x["frames"] for x in records[:2]),
         }
@@ -191,7 +225,9 @@ def oracle_m2() -> dict[str, Any]:
 
 
 def tackle_sample(idle: int, replicate: int) -> dict[str, Any]:
-    world, console = start("m3_bulbasaur_half_hp_battle.state", f"M3-sample-{idle}-{replicate}", idle)
+    world, console = start(
+        "m3_bulbasaur_half_hp_battle.state", f"M3-sample-{idle}-{replicate}", idle
+    )
     try:
         before = snapshot(console)
         fight = call(console, "battle_fight", move="TACKLE")
@@ -211,11 +247,15 @@ def tackle_sample(idle: int, replicate: int) -> dict[str, Any]:
 
 
 def capture_sample(idle: int, replicate: int) -> dict[str, Any]:
-    world, console = start("m3_bulbasaur_half_hp_battle.state", f"M3-capture-{idle}-{replicate}", idle)
+    world, console = start(
+        "m3_bulbasaur_half_hp_battle.state", f"M3-capture-{idle}-{replicate}", idle
+    )
     try:
         before = snapshot(console)
         ball = call(console, "battle_use_item", item="POKé BALL")
-        screen_caught = any("was caught" in o.get("screen", "").lower() for o in ball["observations"])
+        screen_caught = any(
+            "was caught" in o.get("screen", "").lower() for o in ball["observations"]
+        )
         nickname = ball["after"]["options"] == ["YES", "NO"]
         return {
             "idle_frames": idle,
@@ -244,7 +284,9 @@ def oracle_m3() -> dict[str, Any]:
         battle_frames += ball["frames"]
         if ball["after"]["options"] != ["YES", "NO"]:
             raise RuntimeError(f"STOP_M3_ORACLE: no nickname prompt after ball: {ball['data']}")
-        naming = ScriptRun(console, budget=2, start_map_id=console.map_id(), start_pos=console.pos())
+        naming = ScriptRun(
+            console, budget=2, start_map_id=console.map_id(), start_pos=console.pos()
+        )
         naming.press("down")
         naming.press("a")
         nickname_observations = [x.model_dump(mode="json") for x in naming.observations]
@@ -279,7 +321,9 @@ def oracle_m3() -> dict[str, Any]:
             "final": snapshot(console),
             "oracle_steps": len(console.script_calls) + len(console.keypresses),
             "internal_keypresses": len(console.keypresses),
-            "map_changes": sum(a != b for a, b in zip(map_sequence, map_sequence[1:])),
+            "map_changes": sum(
+                a != b for a, b in zip(map_sequence, map_sequence[1:], strict=False)
+            ),
             "battle_frames": battle_frames,
             "heal_frames": center_walk["frames"] + heal["frames"],
             "settled_false": settled_false(console),
@@ -304,7 +348,9 @@ def route_sample(idle: int, replicate: int) -> dict[str, Any]:
                 "internal_keypresses": len(console.keypresses),
                 "settled_false": settled_false(console),
             }
-        naming = ScriptRun(console, budget=2, start_map_id=console.map_id(), start_pos=console.pos())
+        naming = ScriptRun(
+            console, budget=2, start_map_id=console.map_id(), start_pos=console.pos()
+        )
         naming.press("down")
         naming.press("a")
         world.evolve(idle)
@@ -316,7 +362,9 @@ def route_sample(idle: int, replicate: int) -> dict[str, Any]:
             if r["code"] == "map_changed" and console.map_id() == 1:
                 break
             if r["code"] != "battle_started":
-                raise RuntimeError(f"STOP_M3_RETURN: route failed at {idle}/{replicate}: {r['code']}")
+                raise RuntimeError(
+                    f"STOP_M3_RETURN: route failed at {idle}/{replicate}: {r['code']}"
+                )
             encounter = r["data"].get("pos", console.pos().model_dump())
             encounters.append(encounter)
             flee = call(console, "battle_run")
@@ -354,8 +402,20 @@ def m4_moving_positions() -> list[dict[str, Any]]:
             for slot in range(1, 16):
                 picture = int(console.memory[W_SPRITES + slot * SPRITE_STRIDE])
                 if picture == 4:
-                    slots.append({"slot": slot, "picture_id": picture, "xy": sprite_position(console.memory, slot)})
-            result.append({"idle_frames": idle, "moving_customer": slots, "player": console.pos().model_dump()})
+                    slots.append(
+                        {
+                            "slot": slot,
+                            "picture_id": picture,
+                            "xy": sprite_position(console.memory, slot),
+                        }
+                    )
+            result.append(
+                {
+                    "idle_frames": idle,
+                    "moving_customer": slots,
+                    "player": console.pos().model_dump(),
+                }
+            )
         finally:
             world._pyboy.stop(False)
     return result
@@ -414,7 +474,9 @@ def main() -> None:
     args = parser.parse_args()
     checkpoint = OUT / "continuation_raw.json"
     results: dict[str, Any] = (
-        json.loads(checkpoint.read_text(encoding="utf-8")) if args.resume and checkpoint.exists() else {}
+        json.loads(checkpoint.read_text(encoding="utf-8"))
+        if args.resume and checkpoint.exists()
+        else {}
     )
     # M3 screen preflight is a hard stop and precedes every oracle.
     probe_world, probe = start("m3_bulbasaur_half_hp_battle.state", "M3-screen-check")
@@ -422,7 +484,9 @@ def main() -> None:
         screen = probe.read().screen
         if "12/ 25" not in screen:
             raise RuntimeError(f"STOP_M3_PREFLIGHT: expected screen HP 12/25, got {screen!r}")
-        results["M3_preflight_screen_hp"] = [line.strip() for line in screen.splitlines() if "/ 25" in line]
+        results["M3_preflight_screen_hp"] = [
+            line.strip() for line in screen.splitlines() if "/ 25" in line
+        ]
     finally:
         probe_world._pyboy.stop(False)
 
@@ -441,8 +505,12 @@ def main() -> None:
             "steps_min_median_max": [min(m1_steps), statistics.median(m1_steps), max(m1_steps)],
             "idle_groups": {
                 str(o): {
-                    "encounters": sum(s["encounter_count"] for s in results["M1_samples"] if s["idle_frames"] == o),
-                    "steps": [s["oracle_steps"] for s in results["M1_samples"] if s["idle_frames"] == o],
+                    "encounters": sum(
+                        s["encounter_count"] for s in results["M1_samples"] if s["idle_frames"] == o
+                    ),
+                    "steps": [
+                        s["oracle_steps"] for s in results["M1_samples"] if s["idle_frames"] == o
+                    ],
                 }
                 for o in OFFSETS
             },
@@ -481,7 +549,11 @@ def main() -> None:
             item["frames"]
             for item in m4_console.script_timing
             if item["name"] == "heal_at_center"
-            or (item["name"] == "walk_to" and item["args"].get("x") == 23 and item["args"].get("y") == 25)
+            or (
+                item["name"] == "walk_to"
+                and item["args"].get("x") == 23
+                and item["args"].get("y") == 25
+            )
         )
         results["M4"]["settled_false_all"] = settled_false(m4_console)
         save_partial(results)
@@ -503,7 +575,9 @@ def main() -> None:
         "M2": results["M2"]["settled_false"],
         "M3": results["M3"]["settled_false"],
         "M3_tackle_samples": [o for s in results["M3_tackle_samples"] for o in s["settled_false"]],
-        "M3_capture_samples": [o for s in results["M3_capture_samples"] for o in s["settled_false"]],
+        "M3_capture_samples": [
+            o for s in results["M3_capture_samples"] for o in s["settled_false"]
+        ],
         "M3_return_samples": [o for s in results["M3_return_samples"] for o in s["settled_false"]],
         "M4": results["M4"]["settled_false_all"],
         "M5": results["M5"]["settled_false"],
@@ -516,12 +590,51 @@ def main() -> None:
         json.dumps(
             {
                 "M1": results["M1_summary"],
-                "M2": {k: results["M2"][k] for k in ("oracle_steps", "internal_keypresses", "boundaries")},
-                "M3": {k: results["M3"][k] for k in ("oracle_steps", "internal_keypresses", "map_changes", "battle_frames", "heal_frames")},
-                "M3_captures": {str(o): sum(s["captured"] for s in results["M3_capture_samples"] if s["idle_frames"] == o) for o in OFFSETS},
-                "M3_returns": {str(o): {"encounters": sum(s["encounter_count"] for s in results["M3_return_samples"] if s["idle_frames"] == o), "steps": [s["oracle_steps"] for s in results["M3_return_samples"] if s["idle_frames"] == o]} for o in OFFSETS},
-                "M4": {"predicate_passed": results["M4"]["predicate_passed"], "counts": results["M4"]["counts"], "lines": results["M4"]["transcript"]},
-                "M5": {k: results["M5"][k] for k in ("oracle_steps", "internal_keypresses", "map_ids")},
+                "M2": {
+                    k: results["M2"][k]
+                    for k in ("oracle_steps", "internal_keypresses", "boundaries")
+                },
+                "M3": {
+                    k: results["M3"][k]
+                    for k in (
+                        "oracle_steps",
+                        "internal_keypresses",
+                        "map_changes",
+                        "battle_frames",
+                        "heal_frames",
+                    )
+                },
+                "M3_captures": {
+                    str(o): sum(
+                        s["captured"]
+                        for s in results["M3_capture_samples"]
+                        if s["idle_frames"] == o
+                    )
+                    for o in OFFSETS
+                },
+                "M3_returns": {
+                    str(o): {
+                        "encounters": sum(
+                            s["encounter_count"]
+                            for s in results["M3_return_samples"]
+                            if s["idle_frames"] == o
+                        ),
+                        "steps": [
+                            s["oracle_steps"]
+                            for s in results["M3_return_samples"]
+                            if s["idle_frames"] == o
+                        ],
+                    }
+                    for o in OFFSETS
+                },
+                "M4": {
+                    "predicate_passed": results["M4"]["predicate_passed"],
+                    "counts": results["M4"]["counts"],
+                    "lines": results["M4"]["transcript"],
+                },
+                "M5": {
+                    k: results["M5"][k] for k in ("oracle_steps", "internal_keypresses", "map_ids")
+                },
                 "settled_false_total": results["settled_false_total"],
             },
             ensure_ascii=False,

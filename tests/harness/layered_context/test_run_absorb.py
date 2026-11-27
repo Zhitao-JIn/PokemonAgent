@@ -37,7 +37,6 @@ def _episode_memory(episode_id: str) -> EpisodeMemory:
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         markdown=f"# {episode_id}",
         reason="",
@@ -54,8 +53,6 @@ def _output(episode_id: str, memory: EpisodeMemory | None) -> EpisodeOutput:
         acts_used=2,
         memory=memory,
     )
-
-
 
 
 def _state(pending: EpisodeOutput | None) -> RunState:
@@ -83,7 +80,7 @@ def test_missing_episode_memory_is_traced_once_without_catchup(tmp_path: Path) -
     """T-CATCHUP：`memory=None` 的结算按 id 补读一条；再调一次是空增量、不重复记账。"""
     fake = build_fake(tmp_path)
     runtime = fake.run_rt
-    item = _episode_memory("r1-ep1")
+    _ = _episode_memory("r1-ep1")
     state = _state(_output("r1-ep1", None))
 
     first = absorb_episode(state, Runtime(context=runtime))

@@ -84,8 +84,6 @@ def _recording_provider_set(
     return values[0], values[1], values[2], values[3]
 
 
-
-
 def render_m12(case_path: Path) -> M12RenderResult:
     """Call the production chooser with local structured inputs and a recording provider."""
     from evals.common.brain_link import single_link_brain

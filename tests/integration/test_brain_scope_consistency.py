@@ -58,7 +58,6 @@ def _seed_details(fake: FakeRun) -> None:
             quality_rationale="固定样例",
             first_frame=f"frame-{index * 2}",
             last_frame=f"frame-{index * 2 + 1}",
-
             index={"headline": "", "keys": [], "evidence": []},
             acts_used=0,
             termination="",
@@ -87,7 +86,6 @@ def _seed_details(fake: FakeRun) -> None:
                     first_frame="shared-frame",
                     last_frame="shared-frame",
                     facts=[],
-
                     index={"headline": "", "keys": [], "evidence": []},
                     termination="",
                     reason="",
@@ -119,7 +117,6 @@ def _seed_indexes(fake: FakeRun) -> None:
             summary="过往 run。\n第二句。",
             quality_score=0.5,
             quality_rationale="固定样例",
-
             index={"headline": "", "keys": [], "evidence": []},
             campaign_id="default",
             acts_used=0,

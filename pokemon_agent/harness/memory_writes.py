@@ -52,7 +52,7 @@ class PendingActs:
         """Try the pending suffix in order once at task settlement and record remaining gaps."""
         pending, self.entries = self.entries, []
         for entry in pending:
-            errors = _attempt(lambda: _ingest(memlab, campaign_id, entry))
+            errors = _attempt(lambda entry=entry: _ingest(memlab, campaign_id, entry))
             trace.append(
                 entry.model_copy(
                     update={

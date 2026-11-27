@@ -154,8 +154,6 @@ def test_documented_terrain_frames_load_all_labelled_groups(case_id: str) -> Non
     )
 
 
-
-
 @pytest.mark.skip(reason="D33: 冻结旧格式数据，待新框架重新生成后取消跳过")
 def test_judge_labels_are_independent_and_all_four_cells_are_counted() -> None:
     cases = [

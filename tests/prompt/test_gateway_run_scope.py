@@ -24,7 +24,6 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
             quality_score=0.5,
             quality_rationale="q",
             first_frame="data:image/png;base64,SECRET",
-
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             acts_used=0,
@@ -42,7 +41,6 @@ def _request() -> FromHarnessToBrainToolPlanOnceReq:
         summary="背景首句。背景第二句不要展示。",
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,

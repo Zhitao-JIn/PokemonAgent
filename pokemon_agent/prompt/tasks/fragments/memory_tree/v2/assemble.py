@@ -23,7 +23,5 @@ def _note(note: BackgroundNoteRecord, compose: Compose) -> str:
     return "\n".join((header, scope, body))
 
 
-
-
 def assemble(params: MemoryTreeParams, compose: Compose) -> str:
     return "\n\n".join(_note(note, compose) for note in params.nodes) or _LABELS["empty"]

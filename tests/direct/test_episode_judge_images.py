@@ -46,7 +46,6 @@ def _task(number: int, first: str | None, last: str | None) -> TaskMemory:
         first_frame=first,
         last_frame=last,
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         termination="",
@@ -133,7 +132,6 @@ def test_judger_sends_capped_episode_frames_when_history_is_empty() -> None:
         quality_rationale="q",
         first_frame="frame-0",
         last_frame="frame-1",
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,

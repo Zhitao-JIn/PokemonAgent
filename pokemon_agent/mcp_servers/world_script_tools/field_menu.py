@@ -11,9 +11,7 @@ def register(mcp: FastMCP, execute: ScriptExecutor) -> None:
     """注册现有签名；租约与执行由 server 注入。"""
 
     @mcp.tool()
-    def wait_until_scene(
-        timeout_s: int = 10, client_id: str | None = None
-    ) -> dict[str, Any]:
+    def wait_until_scene(timeout_s: int = 10, client_id: str | None = None) -> dict[str, Any]:
         """脚本 wait_until_scene：只 tick，等当前场景退出 transition；超时→timeout"""
         return execute("wait_until_scene", client_id, {"timeout_s": timeout_s})
 

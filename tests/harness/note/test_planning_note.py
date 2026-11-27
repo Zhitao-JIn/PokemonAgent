@@ -77,7 +77,7 @@ def test_each_planning_call_reads_once_without_an_extra_round(
     assert all(json.loads(event.content)["planning_round"] == "1" for event in verdicts)
     reads = [parse(event) for event in events if event.kind == TraceKind.NOTE_READ]
     assert len(reads) == (len(inputs) if visible else 0)
-    for read, (layer, _) in zip(reads, inputs):
+    for read, (layer, _) in zip(reads, inputs, strict=False):
         assert read.content == NoteReadContent(note_id="n1", scope="run", layer=layer)
     if visible:
         relevant = [

@@ -64,7 +64,6 @@ def _state() -> RunState:
             summary=f"局{i}首句。局{i}详情第二句。",
             quality_score=0.5,
             quality_rationale="q",
-
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             acts_used=0,
@@ -82,7 +81,6 @@ def _state() -> RunState:
         summary="背景首句。背景第二句不该全文出现。",
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,

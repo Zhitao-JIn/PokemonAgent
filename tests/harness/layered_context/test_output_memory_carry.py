@@ -88,7 +88,6 @@ def _task_memory() -> TaskMemory:
         quality_score=0.8,
         quality_rationale="路径可复用",
         facts=[],
-
         index={"headline": "向东出城", "keys": ["east"], "evidence": []},
         markdown="# 向东\n\n到了 1 号道路。",
         summary_source="llm",
@@ -109,7 +108,6 @@ def _episode_memory() -> EpisodeMemory:
         summary="本局按计划走出常青市",
         quality_score=0.7,
         quality_rationale="目标明确",
-
         index={"headline": "出城", "keys": ["east"], "evidence": []},
         markdown="# 本局\n\n走出常青市。",
         summary_source="llm",
@@ -183,8 +181,6 @@ class _Summarizer:
         )
 
 
-
-
 # ---- summarize_* ----
 
 
@@ -201,8 +197,6 @@ def test_summarize_task_hands_out_the_memory_it_just_wrote(tmp_path: Path) -> No
     assert fake.memory.tasks[-1].task_id == "t1", "携带的那条必须真的写进了库"
 
 
-
-
 def test_summarize_episode_hands_out_the_memory_it_just_wrote(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     episode_rt = fake.run_rt.episode
@@ -214,8 +208,6 @@ def test_summarize_episode_hands_out_the_memory_it_just_wrote(tmp_path: Path) ->
     assert result["reason"] == "本局按计划收场"
     assert result["memory"] is memory
     assert fake.memory.episodes[-1].episode_id == "e1", "携带的那条必须真的写进了库"
-
-
 
 
 # ---- close_* ----
