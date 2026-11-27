@@ -1,5 +1,5 @@
 """编排层产出的契约：harness 发起的全部第一跳信封（brain_tool /
-game_tool / memory_tool / trace_tool 四个门面，外加 run → episode 这条内部边）
+game_tool / memlab / trace_tool 四个门面，外加 run → episode 这条内部边）
 与外部提示的身份和范围。
 
 Frontend 发起的信封已在 0914 控制台改造中**整个删除**（`schemas/frontend/` 一并没了）
@@ -62,9 +62,6 @@ __all__ = [
     "FromHarnessToGameToolGetActionSpaceResp",
     "FromHarnessToGameToolLoadStateReq",
     "FromHarnessToGameToolPerceiveTaskResp",
-    "FromHarnessToMemoryToolRecallItem",
-    "FromHarnessToMemoryToolRecallReq",
-    "FromHarnessToMemoryToolRecallResp",
     "PlanEntry",
     "EntryStatus",
     "JudgeFeedback",
@@ -110,13 +107,6 @@ from .communication.FromHarnessToGameToolGetActionSpaceResp import (
 from .communication.FromHarnessToGameToolLoadStateReq import FromHarnessToGameToolLoadStateReq
 from .communication.FromHarnessToGameToolPerceiveTaskResp import (
     FromHarnessToGameToolPerceiveTaskResp,
-)
-from .communication.FromHarnessToMemoryToolRecallReq import (
-    FromHarnessToMemoryToolRecallReq,
-)
-from .communication.FromHarnessToMemoryToolRecallResp import (
-    FromHarnessToMemoryToolRecallItem,
-    FromHarnessToMemoryToolRecallResp,
 )
 from .communication.ModelCall import ModelCall, ModelCallLog
 from .communication.RunResp import RunResp

@@ -35,9 +35,8 @@ class PathsSection(Section):
 
 
 class ServicesSection(Section):
-    """MCP 服务地址、评测空间与请求超时（base 不含 `/mcp`）；字段均须显式给出。"""
+    """MCP 服务地址与请求超时（base 不含 `/mcp`）；字段均须显式给出。"""
 
-    memory_server_url: str = Field(min_length=1)
     memlab_server_url: str = Field(min_length=1)
     memlab_token_env: str = Field(default="MEMLAB_TOKEN", min_length=1)
     memory_space: str | None = Field(min_length=1)

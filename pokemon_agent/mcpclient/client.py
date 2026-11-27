@@ -2,7 +2,7 @@
 
 **同步外观、异步内核**：MCP SDK 的 client 是 async 的，而 harness 全同步——
 本模块在后台线程持一个事件循环，`call_tool_sync` 经
-`asyncio.run_coroutine_threadsafe` 同步等待，调用方（MemoryTool / 图节点）
+`asyncio.run_coroutine_threadsafe` 同步等待，调用方（MemlabTool / 图节点）
 看不到任何 async。
 
 **连接策略**：后台事件循环中的单一任务持有 streamable HTTP transport 与

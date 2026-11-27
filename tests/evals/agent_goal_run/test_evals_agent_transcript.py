@@ -158,7 +158,6 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
     service_events = []
     service_urls = {
         "MCP_WORLD_SERVER_URL": "http://world.fake",
-        "MCP_MEMORY_SERVER_URL": "http://memory.fake",
     }
 
     @contextmanager
@@ -168,17 +167,6 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
             yield service_urls
         finally:
             service_events.append(("exit",))
-
-    @contextmanager
-    def fake_memory(_options):
-        yield {
-            "MCP_MEMORY_SERVER_URL": service_urls["MCP_MEMORY_SERVER_URL"],
-            "memory_space": "test-space",
-        }
-
-    @contextmanager
-    def fake_shared_memory():
-        yield (service_urls["MCP_MEMORY_SERVER_URL"], "fake-secret")
 
     def subprocess_run(*args, **kwargs):
         if args[0][0] == "taskkill":
@@ -212,14 +200,6 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
 
     stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
-    monkeypatch.setattr(
-        "evals.agent_goal_run.solver.solver.shared_memory_service",
-        fake_shared_memory,
-    )
-    monkeypatch.setattr(
-        "evals.agent_goal_run.solver.run_process.eval_memory_space",
-        fake_memory,
-    )
     monkeypatch.setattr(subprocess, "run", subprocess_run)
     monkeypatch.setattr(RunStream, "read_trace_events", read_events)
     monkeypatch.setattr(
@@ -258,7 +238,6 @@ def test_solver_returns_time_bundle_for_in_memory_scoring(tmp_path, monkeypatch,
             "enter",
             {
                 "world": True,
-                "memory": False,
                 "export_env": False,
             },
         ),

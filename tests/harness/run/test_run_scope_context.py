@@ -117,7 +117,6 @@ def _runtime(root: Path, memory: _Memory) -> Runtime:
             memlab=memlab,
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             config=DEFAULT_APP_CONFIG,
-            memory=memory,
             trace=TraceTool.build(run_id="r1", trace_root=root),
         )
     )

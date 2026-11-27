@@ -101,16 +101,10 @@ def test_background_transport_failure_is_a_single_gap_trace(tmp_path: Path) -> N
     assert event.content.selected_ids == []
 
 
-def test_run_uses_only_outputs_for_working_sets_and_only_recalls_legacy_knowledge(
+def test_run_uses_only_outputs_for_working_sets(
     tmp_path: Path,
 ) -> None:
     fake = build_fake(tmp_path)
-
-    class KnowledgeOnly:
-        recall = fake.memory.recall
-
-    runtime = fake.run_rt
-    runtime.memory = runtime.episode.memory = runtime.episode.task.memory = KnowledgeOnly()
 
     fake.harness.run("r1", [GOAL])
 

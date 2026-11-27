@@ -26,8 +26,6 @@ def _model_link() -> dict[str, object]:
     }
 
 
-
-
 def test_model_link_requires_thinking() -> None:
     link = _model_link()
     del link["thinking"]
@@ -48,7 +46,7 @@ def test_model_link_requires_cache_marker() -> None:
     assert any(error["loc"] == ("cache_marker",) for error in caught.value.errors())
 
 
-@pytest.mark.parametrize("service", ["memory_server_url", "world_server_url"])
+@pytest.mark.parametrize("service", ["memlab_server_url", "world_server_url"])
 def test_service_urls_reject_null(service: str) -> None:
     data = _repository_config()
     data["services"][service] = None

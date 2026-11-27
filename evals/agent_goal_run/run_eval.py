@@ -14,7 +14,6 @@ from inspect_ai import eval as inspect_eval
 from evals.agent_goal_run.dataset import load as load_samples
 from evals.agent_goal_run.scorer import RULES
 from evals.agent_goal_run.task import _select, agent_goal_run
-from evals.common.shared_memory import bind_shared_memory, shared_memory_service
 from evals.runconfig import CONFIG_PATH, load_config
 from pokemon_agent.env import load_env_file
 
@@ -91,20 +90,16 @@ def main(argv: Sequence[str] | None = None) -> None:
         "baseline_epoch": arguments.epoch,
     }
     load_env_file()
-    with (
-        shared_memory_service() as (memory_url, memory_secret),
-        bind_shared_memory(memory_url, memory_secret),
-    ):
-        inspect_eval(
-            agent_goal_run,
-            task_args=task_args,
-            epochs=1,
-            max_samples=1,
-            max_connections=times_parallelism,
-            log_dir=str(output),
-            display="none",
-            continue_on_fail=True,
-        )
+    inspect_eval(
+        agent_goal_run,
+        task_args=task_args,
+        epochs=1,
+        max_samples=1,
+        max_connections=times_parallelism,
+        log_dir=str(output),
+        display="none",
+        continue_on_fail=True,
+    )
 
 
 if __name__ == "__main__":

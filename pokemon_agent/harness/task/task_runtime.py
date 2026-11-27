@@ -14,7 +14,7 @@
 
 ## 共享与独占
 
-`game` / `trace` / `memory` / `reflector` 是**同一实例**的引用（装配时复制）——
+`game` / `trace` / `memlab` / `reflector` 是**同一实例**的引用（装配时复制）——
 按键借 episode 持有的世界端口，ActMemory 落同一个记忆库。`chooser` 是 **task 层
 自己的 BrainTool 上的那个**（按需实例化，185：接 JEV / 小快模型时只换这一份）。
 
@@ -32,7 +32,6 @@ from pokemon_agent.direct.interface import (
     GameToolPort,
     JudgePort,
     MemlabToolPort,
-    MemoryToolPort,
     ReflectPort,
     TaskSummarizePort,
     TraceToolPort,
@@ -59,9 +58,6 @@ class TaskRuntime:
     """判定口（`review_and_judge` 问"task 目标达成没有"；194 起本层有自己的
     判定）。**独立实例**——与 episode 层那个互不相干（185）。"""
     memlab: MemlabToolPort
-    memory: MemoryToolPort
-    """记忆库端口：ActMemory 落库与检索（与 `EpisodeRuntime.memory` 是
-    **同一实例**）。"""
     reflector: ReflectPort
     """反思口（ActMemory 组装，**不调模型**）。"""
     """校验口（`task_done` 筛 ActMemory 用；与 episode 层各自的 BrainTool 上
@@ -72,7 +68,8 @@ class TaskRuntime:
     """记账（与 `EpisodeRuntime.trace` 是**同一实例**）。"""
     prompt_renderer: PromptRenderer
     config: AppConfig
-    """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。预算与停摆上限都从这里读：`config.budget` / `config.loop`。"""
+    """生效配置（`build.py` 加载一次，三层 runtime 持有**同一实例**）。
+    预算与停摆上限都从这里读：`config.budget` / `config.loop`。"""
 
     # ---- 账：跨 task 要活着的可变账 ----
 

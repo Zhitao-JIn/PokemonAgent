@@ -13,7 +13,6 @@ import json
 from pathlib import Path
 
 import pytest
-from _doubles.memory_server import memory_server_context
 from _harness_fixtures.harness import build_fake, every
 from langgraph.runtime import Runtime
 
@@ -46,13 +45,10 @@ def _task_memory(
         quality_score=0.5,
         quality_rationale="q",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         reason="",
         summary_source="llm",
     )
-
-
 
 
 def _state(pending: TaskOutput | None) -> EpisodeRunState:
@@ -88,7 +84,6 @@ def test_missing_task_memory_is_traced_once_without_catchup(tmp_path: Path) -> N
     """T-CATCHUP：结算没带记忆 → 按 id 补读一条；同一次结算只并一次、只记一条账。"""
     fake = build_fake(tmp_path)
     runtime = fake.run_rt.episode
-    item = _task_memory("t1", 0)
     state = _state(_output("t1", None, Termination.GOAL_DONE))
 
     first = absorb_task(state, Runtime(context=runtime))
@@ -107,13 +102,10 @@ def test_missing_task_memory_is_traced_once_without_catchup(tmp_path: Path) -> N
 
 def test_missing_task_memory_ignores_records_in_any_run(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
-    current = _task_memory("t1", 3)
-    with memory_server_context(tmp_path / "server") as (_capability, memory):
-        fake.run_rt.episode.memory = memory
-        updates = absorb_task(
-            _state(_output("t1", None, Termination.GOAL_DONE)),
-            Runtime(context=fake.run_rt.episode),
-        )
+    updates = absorb_task(
+        _state(_output("t1", None, Termination.GOAL_DONE)),
+        Runtime(context=fake.run_rt.episode),
+    )
 
     assert "ep_ctx" not in updates
     assert updates["task_outputs"][0].memory is None

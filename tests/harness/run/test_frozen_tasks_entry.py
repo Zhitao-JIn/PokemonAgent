@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.brain import Goal
 from pokemon_agent.direct.trace import TraceTool
@@ -36,7 +36,6 @@ from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
@@ -67,12 +66,6 @@ class _Judger:
         )
 
 
-class _Memory(MemoryToolPortDouble):
-    def recall(self, req) -> FromHarnessToMemoryToolRecallResp:
-        return FromHarnessToMemoryToolRecallResp(items=[])
-
-
-
 class _Game:
     def reset(self) -> None:
         return None
@@ -99,7 +92,7 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
         )
 
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
-    trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
+    trace = TraceTool(LocalTrace(root=tmp_path))
     deps = RunRuntime(
         memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
@@ -108,17 +101,15 @@ def _harness(tmp_path: pathlib.Path, monkeypatch: pytest.MonkeyPatch) -> tuple[R
             budget={"max_episodes": 3, "max_planning_rounds": 2},
         ),
         trace=trace,
-        memory=memory,  # type: ignore[arg-type]
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         run_summarizer=None,  # type: ignore[arg-type]
         planner=_UnusedPlanner(),  # type: ignore[arg-type]
         judger=_Judger(done_on=1),  # type: ignore[arg-type]
         episode_graph=None,  # type: ignore[arg-type]
         episode=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory, trace=trace
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), trace=trace
         ),  # type: ignore[arg-type]
         game=_Game(),  # type: ignore[arg-type]
-
     )
     return RunHarness(deps, compile_run_graph()), inputs
 

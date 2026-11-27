@@ -53,7 +53,6 @@ from pokemon_agent.direct.interface import (
     GameToolPort,
     JudgePort,
     MemlabToolPort,
-    MemoryToolPort,
     SummarizePort,
     TraceToolPort,
 )
@@ -77,9 +76,6 @@ class EpisodeRuntime:
     """世界（模拟器）端口：动作空间、按键、感知、reset 全走它。与 `RunRuntime.game`
     是**同一实例**——0928 起 run 层每圈自己取帧，run 侧不再经这里穿透。"""
     memlab: MemlabToolPort
-    memory: MemoryToolPort
-    """情景记忆 + 语义记忆（object）都走这一个端口（与 `RunRuntime.memory`
-    是**同一实例**，两边存引用）。"""
     decomposer: DecomposePort
     """拆解口：`plan_episode` 在任务链空时问一次，把本局目标拆成任务链。"""
     judger: JudgePort

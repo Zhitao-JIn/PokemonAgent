@@ -1,4 +1,4 @@
-"""tools 层的对外契约：`GameToolPort`/`MemoryToolPort`/`TraceToolPort` 三张整口，
+"""tools 层的对外契约：`GameToolPort`/`MemlabToolPort`/`TraceToolPort` 三张整口，
 外加 brain 那族按能力拆开的**七张单方法口**（`PlanPort`/`DecomposePort`/`ChoosePort`/`JudgePort`/
 `ReflectPort`/`SummarizePort`/`TaskSummarizePort`）——harness 认识的工具门面。
 
@@ -6,11 +6,11 @@
 0922 185 按能力拆开——一个接口方法超 6 个就该拆，且"按消费方切口"后，runtime 字段
 能写成 `planner: PlanPort` 这类窄类型，"不属于本层的方法"在类型上就调不出来。）
 
-原来分别放在顶层 `pokemon_agent/interfaces/tools/`，跟 `memory/ports.py`
+原来分别放在顶层 `pokemon_agent/interfaces/tools/`，跟 独立模块的 Port
 同一个道理搬到了这里：这四张 Port 全部只依赖 `schemas.harness` 的信封类型，
 没有自己专属的 domain schema（跟 `world`/`trace`/`providers`/`brain` 不同，
 不需要开一个 `interface/` 子包分协议和数据形状），所以走扁平的 `ports.py`，
-跟实现文件（`brain_tool.py`/`game_tools.py`/`memory_tool.py`）同住 `tools/`
+跟实现文件（`brain_tool.py`/`game_tools.py`/`memlab_local.py`）同住 `tools/`
 包顶层（trace 那一个已收成 `direct/trace/` 包，分派器 + `render.py`，
 见 D8-③；批量账文件 `model_calls.py` 0916 随写口统一删除）。
 
@@ -59,8 +59,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolGetActionSpaceResp,
     FromHarnessToGameToolLoadStateReq,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallReq,
-    FromHarnessToMemoryToolRecallResp,
     TraceEvent,
 )
 from pokemon_agent.schemas.harness.communication import (
@@ -210,19 +208,6 @@ class GameToolPort(Protocol):
 
         不会失败、不重试、没有模型调用记录。
         后置条件：resp.observation 非空、`perceived=False`；step 未盖章（Harness 的事）。
-        """
-        ...
-
-
-@runtime_checkable
-class MemoryToolPort(Protocol):
-    """通过知识召回信封检索静态知识。"""
-
-    def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
-        """检索 knowledge 语义记忆，返回带来源与正文的条目。
-
-        前置条件：`req.query` 非空，`req.limit` 为正整数或 None。
-        后置条件：`resp.items` 只含 knowledge，数量不超过 limit（None 表示不截断）。
         """
         ...
 

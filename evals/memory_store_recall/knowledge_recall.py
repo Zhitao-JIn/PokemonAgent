@@ -230,15 +230,13 @@ def _run_service(
     clock: Clock = perf_counter,
 ) -> RecallReport:
     """先分组采集 MCP 召回，再按原始查询顺序生成评测报告。"""
-    from evals.common.eval_services import eval_services
-    from pokemon_agent.mcpclient.client import McpClient, mcp_endpoint
-    from pokemon_agent.mcpclient.memory_local import MemoryTool
-    from pokemon_agent.mcpclient.memory_tool import MemoryMcpTool
-    from pokemon_agent.schemas.harness import FromHarnessToMemoryToolRecallReq
+    from evals.common.memlab_instance import memlab_instance
+    from pokemon_agent.mcpclient import McpClient, MemlabMcpTool, MemlabTool, mcp_endpoint
+    from pokemon_agent.schemas.harness.communication import (
+        FromHarnessToMemlabToolKnowledgeSearchReq,
+    )
     from pokemon_agent.settings import load_config
 
-    if os.environ.get("MCP_MEMORY_SERVER_URL"):
-        raise DatasetError("clear MCP_MEMORY_SERVER_URL to start an isolated evaluation service")
     groups: defaultdict[tuple[str, ...], list[KnowledgeQuery]] = defaultdict(list)
     for query in queries:
         groups[tuple(sorted(set(query.excluded_topics)))].append(query)
@@ -246,26 +244,34 @@ def _run_service(
     rankings: dict[str, list[RecallHit]] = {}
     latencies: dict[str, float] = {}
     timeout = load_config().config.services.mcp_request_timeout_s
+    executable = os.getenv("MEMLAB_EXECUTABLE", "memlab")
     for exclusions, group in groups.items():
-        with eval_services(
-            world=False,
-            memory=True,
+        with memlab_instance(
+            REPO_ROOT / "memlab_service.yaml",
+            REPO_ROOT / ".tmp" / "knowledge-recall",
+            command=(executable,),
+            search_enabled=True,
             knowledge_source=source,
-            knowledge_exclude_topics=list(exclusions),
-            export_env=False,
-        ) as env:
-            client = McpClient(mcp_endpoint(env["MCP_MEMORY_SERVER_URL"]), request_timeout=timeout)
+            knowledge_exclude_topics=exclusions,
+        ) as instance:
+            client = McpClient(
+                mcp_endpoint(instance.url),
+                request_timeout=timeout,
+                headers={"Authorization": f"Bearer {instance.token}"},
+            )
             client.start()
             try:
-                tool = MemoryTool(MemoryMcpTool(client))
+                tool = MemlabTool(MemlabMcpTool(client))
                 for query in group:
-                    request = FromHarnessToMemoryToolRecallReq(query=query.query_text, limit=TOP_K)
+                    request = FromHarnessToMemlabToolKnowledgeSearchReq(
+                        query=query.query_text, limit=TOP_K
+                    )
                     started = clock()
-                    response = tool.recall(request)
+                    response = tool.knowledge_search(request)
                     latencies[query.query_id] = (clock() - started) * 1000
                     rankings[query.query_id] = [
-                        RecallHit(atom_uuid=item.uuid, content=item.content, score=item.score)
-                        for item in response.items
+                        RecallHit(atom_uuid=hit.atom_uuid, content=hit.text, score=hit.score)
+                        for hit in response.hits
                     ]
             finally:
                 client.stop()

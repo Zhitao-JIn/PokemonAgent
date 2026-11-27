@@ -22,7 +22,7 @@ from types import SimpleNamespace
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config, call_policy
 from _harness_fixtures.brain import _Brain
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.brain_tool import RunSummarizer
@@ -39,11 +39,9 @@ from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.trace import LocalTrace
 from pokemon_agent.world import FrameObservation, TaskScene
 
@@ -87,18 +85,6 @@ class _Judger:
         )
 
 
-class _Memory(MemoryToolPortDouble):
-    """run 图读写的三个口：局摘要（读；整局异常时 `act` 代 episode 补章写）、地图事实（读）。"""
-
-    def __init__(self) -> None:
-        self.stored: list = []
-
-    def recall(self, req):
-        assert req.query.strip()
-        return FromHarnessToMemoryToolRecallResp()
-
-
-
 def _run(
     tmp_path: pathlib.Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -125,13 +111,12 @@ def _run(
         )
 
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
-    trace, memory = TraceTool(LocalTrace(root=tmp_path)), _Memory()
+    trace = TraceTool(LocalTrace(root=tmp_path))
     deps = RunRuntime(
         memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=app_config(budget={"max_episodes": max_episodes}),
         trace=trace,
-        memory=memory,  # type: ignore[arg-type]
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         run_summarizer=RunSummarizer(
             _Brain(lambda _: True, lambda _: True, lambda _: True, 1),
@@ -144,7 +129,6 @@ def _run(
         # episode 图被桩掉；`act` 接住整局异常时只用到它的记忆与记账两个口。
         episode=SimpleNamespace(
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
-            memory=memory,
             trace=trace,
             memlab=FixtureMemlabTool(),
         ),  # type: ignore[arg-type]
@@ -157,7 +141,6 @@ def _run(
                 frame_png="F",
             )
         ),
-
     )
     tasks = [
         Goal(goal_id="g1", goal="走到草丛", success_criteria="进草地", max_steps=3),

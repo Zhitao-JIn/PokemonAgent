@@ -78,7 +78,7 @@ def load_env_file(
 def env_str(name: str, default: str | None = None) -> str | None:
     """读一个 env 变量：空串与纯空白**视同未配**（返回 default）。
 
-    判据：`.env` 里留一行 `MCP_MEMORY_SERVER_URL=` 是"我预留了这项但没填"，
+    判据：`.env` 里留一行 `MCP_WORLD_SERVER_URL=` 是"我预留了这项但没填"，
     不是"地址是空串"——按空串往下走会在 httpx 那里炸出一个看不懂的错。
     """
     value = os.getenv(name, "").strip()

@@ -15,25 +15,8 @@ from pokemon_agent.harness.episode.perceive.retrieve_episode_background import (
     read_episode_background,
 )
 from pokemon_agent.mcpclient.memlab_notes import unit_scope
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallItem,
-    FromHarnessToMemoryToolRecallReq,
-    FromHarnessToMemoryToolRecallResp,
-)
 from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
 from pokemon_agent.schemas.memory import EpisodeMemory
-
-
-class _RecordingMemory(_Memory):
-    def __init__(self) -> None:
-        super().__init__()
-        self.requests: list[FromHarnessToMemoryToolRecallReq] = []
-
-    def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
-        self.requests.append(req)
-        response = super().recall(req)
-        unrelated = FromHarnessToMemoryToolRecallItem(kind="knowledge", uuid="k", payload={})
-        return response.model_copy(update={"items": [*response.items, unrelated]})
 
 
 def _memory(run: str, episode: str, goal: str, episode_goal_id: str = "g") -> EpisodeMemory:
@@ -48,7 +31,6 @@ def _memory(run: str, episode: str, goal: str, episode_goal_id: str = "g") -> Ep
         markdown="完整正文",
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         acts_used=0,
         termination="",
@@ -69,7 +51,7 @@ def _state(goal: str) -> EpisodeRunState:
 
 
 def _retrieve(
-    state: EpisodeRunState, memory: _RecordingMemory, root: Path
+    state: EpisodeRunState, memory: _Memory, root: Path
 ) -> tuple[EpisodeContext, TraceTool]:
     trace = TraceTool.build(run_id=state.run_id, trace_root=root)
     memlab = FixtureMemlabTool()
@@ -89,7 +71,7 @@ def _retrieve(
 def test_episode_index_excludes_only_current_episode_and_other_runs(
     tmp_path: Path, goal: str
 ) -> None:
-    memory = _RecordingMemory()
+    memory = _Memory()
     memory.episodes = [
         _memory("r1", "current", goal),
         _memory("r1", "earlier", goal),
@@ -111,7 +93,7 @@ def test_episode_index_excludes_only_current_episode_and_other_runs(
 
 
 def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_path: Path) -> None:
-    state, memory = _state(""), _RecordingMemory()
+    state, memory = _state(""), _Memory()
     memory.episodes = [_memory("r1", "earlier", "")]
 
     context, trace = _retrieve(state, memory, tmp_path)
@@ -125,7 +107,7 @@ def test_an_empty_run_goal_does_not_disable_episode_goal_identity_lookup(tmp_pat
 def test_episode_index_account_records_run_and_episode_goal_identity_query_and_refs(
     tmp_path: Path,
 ) -> None:
-    goal, memory = "通关 第一 道馆", _RecordingMemory()
+    goal, memory = "通关 第一 道馆", _Memory()
     memory.episodes = [
         _memory("r1", "current", goal),
         _memory("r2", "foreign", goal),

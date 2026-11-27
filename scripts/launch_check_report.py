@@ -4,15 +4,9 @@
       `.venv/Scripts/python.exe scripts/launch_check_report.py --root <输出目录>`
 目录约定：`*.eval`、`runs/<sample>#t<n>/{run.json,trace/*.json}`、`cost_guard.json`、`*.log`。
 
-**P4 事件词表——只对合入 `feat/memlab-adapter` 与知识迁移 944–947 之前的 main 成立。**
-来源：2026-11-26 在 main `0be5bbf` 实读代码（`schemas/harness/domain/trace_kind.py`、
-`direct/trace/render.py::retrieve_node`、`mcpclient/memory_tool.py`）：知识召回 `read_knowledge`
-（`content={query,refs[,timings]}`，`meta.source` 是检索节点名 `run.retrieve_knowledge` /
-`retrieve_knowledge_semantic_memory` / `retrieve_task_knowledge`）；记忆写
-`write_{act,task,episode,run}_memory`（summarize 失败时改记 `*_summary_fallback`，那一刻记录同样
-是机械写下的，一并算"写入"）；memory 服务错误是 `recall failed` 等工具层文案与 `McpTransportError`
-/ `McpToolError` / `McpCallTimeout`。适配分支合入后知识检索改调 `memlab.knowledge_search`、旧
-memory 服务移除，这些名字都会变——届时必须按新词表重核本脚本（常量表与本段同步改），否则 P4 会误报。
+**P4 事件词表。** 三层检索写 read_knowledge，记录 query 和原子 UUID 列表。
+动态记忆写入用 write_{act,task,episode,run}_memory；生成摘要失败后落盘的
+*_summary_fallback 同样记作写入。知识不可用和 MCP 传输错误由错误事件汇总。
 """
 
 from __future__ import annotations
@@ -43,11 +37,7 @@ MEMORY_EVIDENCE = {
         "McpTransportError",
         "McpToolError",
         "McpCallTimeout",
-        "recall failed",
-        "memorize failed",
-        "index failed",
-        "expand failed",
-        "run_exists failed",
+        "KnowledgeSearchUnavailable",
     ),
 }
 LAYER_BOUNDS = {
@@ -470,10 +460,9 @@ def _environment() -> Check:
 
 
 def _assets(version: str) -> tuple[list[Check], list[dict[str, str]]]:
-    """预检：ROM、起点存档与本地 embedding/reranker；返回样本清单供用户挑。"""
+    """预检：ROM 与起点存档；返回样本清单供用户挑。"""
     from evals.agent_goal_run.dataset import load
     from evals.dataset.errors import DatasetError
-    from pokemon_agent.memory import LocalEmbeddingProvider, LocalRerankerProvider
 
     rom, listing = REPO_ROOT / "assets" / "rom", []
     try:
@@ -492,19 +481,7 @@ def _assets(version: str) -> tuple[list[Check], list[dict[str, str]]]:
         data_line = f"版本 {version}：{len(samples)} 条样本的起点 .state 全部对得上"
     except (DatasetError, OSError, ValueError) as exc:
         ok, data_line = False, f"数据集：{type(exc).__name__}: {exc}"
-    try:
-        vector = LocalEmbeddingProvider().embed(["预检"])
-        scores = LocalRerankerProvider().rerank("预检", ["预检"])
-        local = [
-            Check(
-                "预检·embedding 与 reranker",
-                True,
-                (f"embedding 维度 {len(vector[0])}", f"reranker 分数 {scores[0]:.4f}"),
-            )
-        ]
-    except Exception as exc:  # noqa: BLE001 —— 模型加载失败即证据
-        local = [Check("预检·embedding 与 reranker", False, (f"{type(exc).__name__}: {exc}",))]
-    return [Check("预检·ROM 与起点存档", ok, (rom_line, data_line)), *local], listing
+    return [Check("预检·ROM 与起点存档", ok, (rom_line, data_line))], listing
 
 
 def check_config(config_path: Path, profile: str | None) -> tuple[Check, Mapping[str, Any]]:

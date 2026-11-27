@@ -55,7 +55,6 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
                 events.append(("enter", options))
                 return {
                     "MCP_WORLD_SERVER_URL": "http://world.fake",
-                    "MCP_MEMORY_SERVER_URL": "http://memory.fake",
                 }
 
             def __exit__(self, exc_type, exc, traceback):
@@ -69,13 +68,6 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
             raise subprocess.TimeoutExpired(args[0], kwargs["timeout"])
         raise RuntimeError("worker failed")
 
-    @contextmanager
-    def fake_memory(_options):
-        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "memory_space": "a"}
-
-    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
-    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
-    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
@@ -99,7 +91,6 @@ def test_short_goal_closes_services_after_worker_error_or_timeout(
         "enter",
         {
             "world": True,
-            "memory": False,
             "export_env": False,
         },
     )
@@ -121,7 +112,6 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
             index = next(sequence)
         environment = {
             "MCP_WORLD_SERVER_URL": f"http://world.fake:{index}",
-            "MCP_MEMORY_SERVER_URL": f"http://memory.fake:{index}",
         }
         events.append(("enter", options, environment))
         try:
@@ -134,13 +124,6 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
         barrier.wait(timeout=5)
         return subprocess.CompletedProcess(args, 0)
 
-    @contextmanager
-    def fake_memory(_options):
-        yield {"MCP_MEMORY_SERVER_URL": "http://memory.fake", "memory_space": "a"}
-
-    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
-    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
-    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
@@ -167,7 +150,6 @@ def test_concurrent_short_goal_samples_receive_distinct_service_environments(
         "http://world.fake:1",
         "http://world.fake:2",
     }
-    assert {item["MCP_MEMORY_SERVER_URL"] for item in captured} == {"http://memory.fake"}
     assert len([event for event in events if event[0] == "enter"]) == 2
     assert len([event for event in events if event[0] == "exit"]) == 2
 
@@ -214,6 +196,6 @@ def test_world_case_caller_closes_world_service_after_each_worker_outcome(
         assert result.crash == "worker result"
 
     assert events == [
-        ("enter", {"world": True, "memory": False}),
+        ("enter", {"world": True}),
         ("exit",),
     ]

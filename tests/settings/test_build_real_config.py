@@ -41,7 +41,6 @@ def stubbed(tmp_path, monkeypatch):
 
     monkeypatch.setattr(assembly, "load_env_file", lambda: None)
     monkeypatch.setattr(assembly.WorldMcpTool, "build", lambda *args, **kwargs: object())
-    monkeypatch.setattr(assembly.MemoryTool, "build", lambda **kwargs: object())
     monkeypatch.setattr(assembly.MemlabTool, "build", lambda **kwargs: object())
     monkeypatch.setattr(assembly.TraceTool, "build", trace_build)
     monkeypatch.setattr(assembly.BrainTool, "build", brain_build)
@@ -61,7 +60,7 @@ def stubbed(tmp_path, monkeypatch):
     def overlay(**extra):
         data = {
             "paths": {"runs_root": str(tmp_path)},
-            "services": {"world_server_url": "http://w", "memory_server_url": "http://m"},
+            "services": {"world_server_url": "http://w"},
             **extra,
         }
         path = tmp_path / "overlay.json"
@@ -206,9 +205,9 @@ def test_a_missing_active_prompt_meta_file_fails(stubbed, tmp_path) -> None:
         assembly.build_real(stubbed.overlay(prompt={"registry": str(registry_path)}))
 
 
-@pytest.mark.parametrize("missing", ["world_server_url", "memory_server_url"])
+@pytest.mark.parametrize("missing", ["world_server_url", "memlab_server_url"])
 def test_a_null_service_address_fails_during_configuration_validation(stubbed, missing) -> None:
-    services = {"world_server_url": "http://w", "memory_server_url": "http://m", missing: None}
+    services = {"world_server_url": "http://w", missing: None}
 
     with pytest.raises(ConfigValidationError):
         assembly.build_real(stubbed.overlay(services=services))

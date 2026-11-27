@@ -15,7 +15,7 @@ episode 图的 `context=…` 由 `episode_entry._invoke` 显式传（形态 B）
 
 **brain 能力按层注入**（185）：run 侧注入 `planner`（plan 链路）与 `run_summarizer`（收尾蒸馏），
 episode 侧
-注入其余六个能力对象。`trace` / `memory` / `note_view` 两边是**同一实例**（装配时
+注入其余六个能力对象。`trace` / `memlab` / `note_view` 两边是**同一实例**（装配时
 复制引用）——隔离的是类型可见性，不是运行期实例。**id 一律归 state**（186）：
 `run_id` 住在 `RunState` 上，runtime 不再复制（trace 的归属章由
 `TraceTool.build(run_id=…)` 构造期持有）。
@@ -44,7 +44,6 @@ from pokemon_agent.direct.interface import (
     GameToolPort,
     JudgePort,
     MemlabToolPort,
-    MemoryToolPort,
     PlanPort,
     RunSummarizePort,
     TraceToolPort,
@@ -69,8 +68,6 @@ class RunRuntime:
     trace: TraceToolPort
     """记账 req 由 harness 组装（与 `EpisodeRuntime.trace` 是**同一实例**）。"""
     memlab: MemlabToolPort
-    memory: MemoryToolPort
-    """plan / review 读记忆（与 `EpisodeRuntime.memory` 是**同一实例**）。"""
     game: GameToolPort
     """世界（模拟器）端口：run 层每圈取帧（`perceive` 的 `sense`）与 `run` 载世界起点
     走它。与 `EpisodeRuntime.game` 是**同一实例**（装配时复制引用）——0928 起 run 层

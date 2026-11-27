@@ -18,7 +18,6 @@ from evals.agent_goal_run.solver.runner.one import run_id_for
 from evals.common.eval_services import eval_services
 from evals.common.memlab_instance import memlab_instance
 from evals.common.overlay import write_overlay
-from evals.common.shared_memory import SECRET_ENV, URL_ENV, eval_memory_space
 from evals.paths import REPO_ROOT
 
 
@@ -33,7 +32,6 @@ def _service_options(
     """Build a fresh isolated service configuration for one time."""
     options: dict[str, object] = {
         "world": True,
-        "memory": True,
         "knowledge_source": REPO_ROOT / "memory" / "knowledge_memory",
         "export_env": False,
     }
@@ -134,12 +132,8 @@ async def _run_worker(
     try:
         service_environment = await asyncio.shield(entering)
         entered = True
-        memory_space = service_environment.pop("memory_space")
         memlab_url = service_environment.pop("memlab_server_url")
-        worker_request = _request_with_memory_space(request, memory_space, memlab_url)
-        worker_environment = {
-            key: value for key, value in os.environ.items() if key not in {SECRET_ENV, URL_ENV}
-        }
+        worker_request = _request_with_memlab(request, memlab_url)
         worker = asyncio.create_task(
             asyncio.to_thread(
                 subprocess.run,
@@ -148,7 +142,7 @@ async def _run_worker(
                 cwd=str(REPO_ROOT),
                 timeout=timeout,
                 check=False,
-                env={**worker_environment, **service_environment},
+                env={**os.environ, **service_environment},
             )
         )
         try:
@@ -175,10 +169,8 @@ async def _run_worker(
     return invalid, error
 
 
-def _request_with_memory_space(
-    request: RunOneRequest, memory_space: str, memlab_url: str
-) -> RunOneRequest:
-    """Write the created evaluation space into the worker's run configuration."""
+def _request_with_memlab(request: RunOneRequest, memlab_url: str) -> RunOneRequest:
+    """Write the isolated memlab address into the worker's run configuration."""
     work = Path(request.work_dir)
     if not work.is_absolute():
         work = REPO_ROOT / work
@@ -193,7 +185,6 @@ def _request_with_memory_space(
     services = overlay.setdefault("services", {})
     if not isinstance(services, dict):
         raise ValueError("run config services overlay must be a JSON object")
-    services["memory_space"] = memory_space
     services["memlab_server_url"] = memlab_url
     services["memlab_token_env"] = "MEMLAB_TOKEN"
     worker_config, _digest = write_overlay(work / "config-worker.json", overlay)
@@ -202,10 +193,9 @@ def _request_with_memory_space(
 
 @contextmanager
 def _worker_services(options: dict[str, object]) -> Iterator[dict[str, str]]:
-    """同时管理一次运行的独立 world 与共享 memory 空间。"""
+    """同时管理一次运行的 world 和 memlab 实例。"""
     with ExitStack() as stack:
-        memory = stack.enter_context(eval_memory_space(options))
-        world = stack.enter_context(eval_services(world=True, memory=False, export_env=False))
+        world = stack.enter_context(eval_services(world=True, export_env=False))
         work = Path(options["work_dir"])
         executable = str(
             options.get("memlab_executable") or os.getenv("MEMLAB_EXECUTABLE", "memlab")
@@ -222,7 +212,7 @@ def _worker_services(options: dict[str, object]) -> Iterator[dict[str, str]]:
                 knowledge_exclude_topics=options.get("knowledge_exclude_topics", ()),
             )
         )
-        yield {**world, **memory, "memlab_server_url": instance.url, "MEMLAB_TOKEN": instance.token}
+        yield {**world, "memlab_server_url": instance.url, "MEMLAB_TOKEN": instance.token}
 
 
 __all__ = ["_read_attempt", "_run_time", "_service_options", "work_dir_of"]

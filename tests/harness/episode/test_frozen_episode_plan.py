@@ -22,7 +22,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool
 
 import pokemon_agent.harness.episode.act as episode_act
 from pokemon_agent.brain import Goal
@@ -40,7 +40,6 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolDecomposeResp,
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import (
@@ -89,17 +88,6 @@ class _Judger:
         )
 
 
-class _Memory(MemoryToolPortDouble):
-    """只满足 episode 层读写的两个口：检索恒空、写入照单收下。"""
-
-    def __init__(self) -> None:
-        self.stored: list = []
-
-    def recall(self, req) -> FromHarnessToMemoryToolRecallResp:
-        return FromHarnessToMemoryToolRecallResp(items=[])
-
-
-
 class _Game:
     """世界端桩：perceive 回一帧恒定起点画面（不判停）。"""
 
@@ -117,7 +105,6 @@ def _runtime(
         memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         game=_Game(),  # type: ignore[arg-type]
-        memory=_Memory(),  # type: ignore[arg-type]
         decomposer=decomposer,  # type: ignore[arg-type]
         judger=judger,  # type: ignore[arg-type]
         summarizer=None,  # type: ignore[arg-type]
@@ -129,7 +116,6 @@ def _runtime(
             loop={"eval_freeze_episode_plan": freeze}, budget={"episode_max_tasks": 6}
         ),
         task=SimpleNamespace(),  # type: ignore[arg-type]
-
     )
 
 

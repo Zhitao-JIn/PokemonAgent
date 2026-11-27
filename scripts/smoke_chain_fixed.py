@@ -263,7 +263,7 @@ class AuditedMemory:
 
     def __getattr__(self, name: str) -> Any:
         target = getattr(self.delegate, name)
-        if name != "recall":
+        if name != "knowledge_search":
             return target
 
         def call(*args: object, **kwargs: object) -> Any:
@@ -273,22 +273,9 @@ class AuditedMemory:
         return call
 
 
-def _start_servers(
-    temp_root: Path,
-) -> tuple[subprocess.Popen[str], subprocess.Popen[str], str, str]:
-    world_port, memory_port = reserve_port(), reserve_port()
-    world_url, memory_url = f"http://127.0.0.1:{world_port}", f"http://127.0.0.1:{memory_port}"
-    overlay_path = temp_root / "memory-config.json"
-    overlay_path.write_text(
-        json.dumps(
-            {
-                "services": {"memory_server_url": memory_url},
-                "paths": {"memory": str(temp_root / "memory")},
-            },
-            indent=2,
-        ),
-        encoding="utf-8",
-    )
+def _start_world() -> tuple[subprocess.Popen[str], str]:
+    world_port = reserve_port()
+    world_url = f"http://127.0.0.1:{world_port}"
     world = subprocess.Popen(
         [
             str(PYTHON),
@@ -306,22 +293,8 @@ def _start_servers(
         stderr=subprocess.STDOUT,
         text=True,
     )
-    memory = subprocess.Popen(
-        [
-            str(PYTHON),
-            "-m",
-            "pokemon_agent.mcp_servers.memory_server",
-            "--config",
-            str(overlay_path),
-        ],
-        cwd=ROOT,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.STDOUT,
-        text=True,
-    )
     await_health(world_url, world)
-    await_health(memory_url, memory)
-    return world, memory, world_url, memory_url
+    return world, world_url
 
 
 def run() -> dict[str, Any]:
@@ -349,11 +322,12 @@ def run() -> dict[str, Any]:
     from pokemon_agent.harness.null_note_source import NullNoteSource
     from pokemon_agent.harness.run import compile_run_graph
     from pokemon_agent.harness.task import compile_task_graph
-    from pokemon_agent.mcpclient.memory_local import MemoryTool
+    from pokemon_agent.mcpclient import MemlabTool
     from pokemon_agent.mcpclient.world_tool import WorldMcpTool
     from pokemon_agent.prompt import PromptGateway
     from pokemon_agent.schemas.harness import TraceKind
     from pokemon_agent.settings import load_config
+    from tests._harness_fixtures.memlab import FakeMemlabMcpTool
 
     urllib_module.urlopen = forbidden_model_request  # type: ignore[assignment]
     _OpenAICompatibleBase._post = forbidden_model_request  # type: ignore[method-assign]
@@ -365,7 +339,7 @@ def run() -> dict[str, Any]:
 
     temp_root = ROOT / ".pytest_smoke721_runtime_retry6"
     temp_root.mkdir(exist_ok=True)
-    world_process, memory_process, world_url, memory_url = _start_servers(temp_root)
+    world_process, world_url = _start_world()
     game = None
     trace = None
     try:
@@ -387,13 +361,7 @@ def run() -> dict[str, Any]:
             client_id="smoke721",
         )
         game.use_start_state(STATE)
-        memory = AuditedMemory(
-            MemoryTool.build(
-                memory_server_url=memory_url,
-                request_timeout=config.services.mcp_request_timeout_s,
-                memory_space=None,
-            )
-        )
+        memlab = AuditedMemory(MemlabTool(FakeMemlabMcpTool()))
         trace = TraceTool.build(run_id=RUN_ID, trace_root=temp_root / "trace")
         brain = ScriptedBrain()
         app = config
@@ -413,7 +381,7 @@ def run() -> dict[str, Any]:
             game=game,
             chooser=Chooser(brain, policy=policy, prompt_gateway=gateway),
             judger=Judger(brain, policy=policy, prompt_gateway=gateway),
-            memory=memory,
+            memlab=memlab,
             reflector=Reflector(),
             task_summarizer=TaskSummarizer(brain, policy=policy, prompt_gateway=gateway),
             trace=trace,
@@ -422,7 +390,7 @@ def run() -> dict[str, Any]:
             prompt_renderer=gateway,
             config=app,
             game=game,
-            memory=memory,
+            memlab=memlab,
             decomposer=Decomposer(brain, policy=policy, prompt_gateway=gateway),
             judger=Judger(brain, policy=policy, prompt_gateway=gateway),
             summarizer=Summarizer(brain, policy=policy, prompt_gateway=gateway),
@@ -435,7 +403,7 @@ def run() -> dict[str, Any]:
             prompt_renderer=gateway,
             config=app,
             trace=trace,
-            memory=memory,
+            memlab=memlab,
             game=game,
             note_view=note_view,
             planner=Planner(brain, policy=policy, prompt_gateway=gateway),
@@ -480,7 +448,7 @@ def run() -> dict[str, Any]:
             "milestones": brain.milestones,
             "termination": str(result.termination),
             "trace_counts": dict(sorted(counts.items())),
-            "memory_counts": dict(memory.counts),
+            "memory_counts": dict(memlab.counts),
             "no_model_attempts": NO_MODEL_ATTEMPTS,
         }
     finally:
@@ -488,9 +456,8 @@ def run() -> dict[str, Any]:
             game.release_lease()
         if trace is not None:
             trace.shutdown()
-        for process in (memory_process, world_process):
-            process.terminate()
-            process.wait(timeout=10)
+        world_process.terminate()
+        world_process.wait(timeout=10)
 
 
 def run_situation_only() -> int:

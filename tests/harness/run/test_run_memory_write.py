@@ -46,7 +46,6 @@ def _episode_memories() -> list[EpisodeMemory]:
             markdown="素材。",
             quality_score=0.5,
             quality_rationale="q",
-
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             reason="",
@@ -64,7 +63,6 @@ def _episode_memories() -> list[EpisodeMemory]:
             markdown="",
             quality_score=0.0,
             quality_rationale="异常空章",
-
             index={"headline": "", "keys": [], "evidence": []},
             episode_goal_id="",
             reason="",
@@ -110,7 +108,6 @@ def _runtime(tmp_path: Path, summarizer: object, *, with_memory: bool = True) ->
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             run_summarizer=summarizer,
             config=DEFAULT_APP_CONFIG,
-            memory=memory,
             memlab=FixtureMemlabTool(memory),
             trace=TraceTool.build(run_id="r1", trace_root=tmp_path),
         )
@@ -148,7 +145,7 @@ def test_store_run_memory_replaces_a_note_at_the_same_scope(tmp_path: Path) -> N
     )
     store_run_memory(changed, runtime)
 
-    assert len(runtime.context.memory.runs) == 1
+    assert len(runtime.context.memlab.submitted.runs) == 1
     [note] = runtime.context.memlab.remote.notes.values()
     assert "替换" in note.text
     assert [event.kind for event in runtime.context.trace.read_events({})].count(
@@ -177,7 +174,7 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
 
     runtime = _runtime(tmp_path, FailingSummarizer(), with_memory=failure not in {"empty"})
     if failure == "blank":
-        for episode in runtime.context.memory.episodes:
+        for episode in runtime.context.memlab.submitted.episodes:
             episode.summary = ""
             episode.markdown = ""
     state = _state()
@@ -185,7 +182,7 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
         state = state.model_copy(update={"plan_ctx": PlanContext(), "episode_outputs": []})
     elif failure == "blank":
         state = state.model_copy(
-            update={"plan_ctx": PlanContext(working_set=runtime.context.memory.episodes)}
+            update={"plan_ctx": PlanContext(working_set=runtime.context.memlab.submitted.episodes)}
         )
     if failure in {"empty", "blank"}:
         memory = summarize_run(state, runtime)["run_memory"]
@@ -193,7 +190,7 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
         with pytest.raises(type(error)) as raised:
             summarize_run(state, runtime)
         assert raised.value is error
-        memory = runtime.context.memory.runs[0]
+        memory = runtime.context.memlab.submitted.runs[0]
     events = runtime.context.trace.read_events({})
 
     assert memory.summary_source == ("fallback_empty" if failure == "empty" else "mechanical")
@@ -213,13 +210,13 @@ def test_run_summary_failure_persists_mechanical_memory(tmp_path: Path, failure:
 
 def test_run_fallback_replaces_the_same_scope(tmp_path: Path) -> None:
     runtime = _runtime(tmp_path, _summarizer())
-    runtime.context.memory.episodes.clear()
+    runtime.context.memlab.submitted.episodes.clear()
     state = _state()
 
     first = write_fallback_run_memory(runtime.context, state, cause="no_material")
     second = write_fallback_run_memory(runtime.context, state, cause="no_material")
 
-    assert len(runtime.context.memory.runs) == 1
+    assert len(runtime.context.memlab.submitted.runs) == 1
     assert second.model_dump() == first.model_dump()
     events = [parse(event) for event in runtime.context.trace.read_events({})]
     fallbacks = [event for event in events if event.kind == "run_summary_fallback"]
