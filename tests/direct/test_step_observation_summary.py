@@ -14,7 +14,7 @@ from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolSummarizeRunReq,
     FromHarnessToBrainToolSummarizeTaskReq,
 )
-from tests.prompt.distillation_examples import examples
+from tests._doubles.prompt_examples.distillation_examples import examples
 
 
 def _strict_data(layer: str) -> dict[str, object]:

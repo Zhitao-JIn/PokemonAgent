@@ -16,9 +16,8 @@ from pokemon_agent.prompt import (
     PromptGateway,
     PromptLayoutParams,
 )
-
-from .layout_examples import examples
-from .unit_fixtures import ExampleParams, make_unit
+from tests._doubles.prompt_examples.layout_examples import examples
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_unit
 
 Compose = Callable[[str, BaseModel], str]
 
@@ -161,8 +160,7 @@ def test_three_plans_use_the_same_order_and_move_only_rules_before_input(task: s
         *[
             f"## {b}"
             for b in BLOCK_NAMES
-            if b != "规则"
-            and not (task == "decide_action" and b in ("状态与反馈", "人类插话"))
+            if b != "规则" and not (task == "decide_action" and b in ("状态与反馈", "人类插话"))
         ],
     ]
     if task == "decide_action":

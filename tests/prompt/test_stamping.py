@@ -17,8 +17,7 @@ from pokemon_agent.schemas.harness.communication import (
     FromHarnessToTraceToolAppendCallReq,
 )
 from pokemon_agent.trace import LangfuseTrace
-
-from .unit_fixtures import ExampleParams, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_registry, make_unit
 
 
 @pytest.mark.parametrize("backend", ["local", "langfuse"])

@@ -10,8 +10,12 @@ from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 from pydantic import BaseModel
 
 from pokemon_agent.prompt import PromptGateway, RenderedPrompt
-
-from .unit_fixtures import ExampleParams, file_hash, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import (
+    ExampleParams,
+    file_hash,
+    make_registry,
+    make_unit,
+)
 
 
 def test_a_render_contains_text_task_version_and_the_source_hash(tmp_path: Path) -> None:

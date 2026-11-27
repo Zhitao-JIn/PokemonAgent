@@ -11,7 +11,7 @@ from pokemon_agent import build as assembly
 from pokemon_agent.direct.brain_tool import BrainTool
 from pokemon_agent.prompt import PromptRegistryError
 from pokemon_agent.settings import ConfigValidationError
-from tests.prompt.unit_fixtures import file_hash, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import file_hash, make_registry, make_unit
 
 _TOOLS = (
     "chooser",
@@ -111,7 +111,6 @@ def test_each_layer_builds_its_own_brain_from_the_configured_models(stubbed) -> 
 def test_plan_model_override_reaches_all_brain_factories(stubbed) -> None:
     assembly.build_real(stubbed.overlay(models={"plan": {"model": "deepseek-progressive"}}))
     assert all(kwargs["models"].plan.model == "deepseek-progressive" for kwargs in stubbed.brains)
-
 
 
 def test_trace_follows_the_configured_backend_and_run_identity(stubbed, tmp_path) -> None:

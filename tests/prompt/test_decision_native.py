@@ -28,8 +28,7 @@ from pokemon_agent.world import (
 from pokemon_agent.world.interface import BASIC_KEYS, OVERLAY_ACTIONS
 from pokemon_agent.world.interface.domain.takeover_view import NamingView
 from pokemon_agent.world.scripts.catalog import script_entries
-
-from .golden_cases import GoldenCase, active_version, parse_request
+from tests._doubles.prompt_examples.golden_cases import GoldenCase, active_version, parse_request
 
 GOLDEN = Path(__file__).parent / "golden"
 _NATIVE_ACTIONS = ("up", "down", "left", "right", "a", "b", "start")

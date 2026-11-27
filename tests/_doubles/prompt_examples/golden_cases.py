@@ -89,7 +89,7 @@ def parse_request(case: GoldenCase) -> BaseModel:
 
 
 PACKAGED_REGISTRY = (
-    Path(__file__).resolve().parents[2] / "pokemon_agent" / "prompt" / "registry.json"
+    Path(__file__).resolve().parents[3] / "pokemon_agent" / "prompt" / "registry.json"
 )
 
 

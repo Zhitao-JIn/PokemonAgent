@@ -5,7 +5,7 @@ from pokemon_agent.prompt import JudgeParams
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
 from pokemon_agent.schemas.harness.communication import RetrievedNote
 from pokemon_agent.world import RamReadout
-from tests.prompt.layout_examples import (
+from tests._doubles.prompt_examples.layout_examples import (
     details_data,
     examples,
     observation_data,
