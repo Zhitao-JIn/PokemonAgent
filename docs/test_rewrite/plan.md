@@ -93,10 +93,18 @@
 
 ### 932 清理 golden 语料里的旧格式回退（R6）
 - 依据：第三轮只读审查（prompt / scripts / memory，约 678 个用例，无失败、无跳过、环境干净）。tests/prompt/golden/summarize_task/ 有 15 个 request_kind=legacy 的旧格式用例（各含 .req.json 与 .prompt.txt，共 30 个文件）；回放它们的 tests/prompt/golden_cases.py::parse_request 带"缺字段补默认值"的回退（task_goal_id、run_goal、episode_goal_id、acts_used、reason、summary_source 等），违反铁律 7 / R6。用户 2026-11-25 决定按 R6 清理，含删文件。
-- 做法（2026-11-25 缩小后）：删除 15 个 legacy 用例的 30 个 golden 文件；GoldenCase.request_kind 去掉 "legacy" 取值；parse_request 的默认值补全保留不动。缩小原因：执行方尝试去回退后，基线实测 103 个 current 样本（judge_success 19、run_plan 1、summarize 15、summarize_run 20、summarize_task 25、verify 23）的请求缺 task_goal_id / episode_goal_id / summary_source，仍靠回退补全；用户裁决只做旧样本清理，字段回填与删回退登记为债，排在 933 之后再决定是否立项（先查 synthetic-* 约 14 个样本有无生成脚本，倾向机械回填、不动 .prompt.txt、渲染逐字一致）。
+- 做法（2026-11-25 缩小后）：删除 15 个 legacy 用例的 30 个 golden 文件；GoldenCase.request_kind 去掉 "legacy" 取值；parse_request 的默认值补全保留不动。缩小原因：执行方尝试去回退后，基线实测 103 个 current 样本（judge_success 19、run_plan 1、summarize 15、summarize_run 20、summarize_task 25、verify 23）的请求缺 task_goal_id / episode_goal_id / summary_source，仍靠回退补全；用户 11-25 当时裁决只做旧样本清理，字段回填与删回退登记为后续债；11-27 重新裁定为按原路径重建活跃场景并删除历史回退，范围见 953。
 - 允许清单：修改 tests/prompt/golden_cases.py（仅 request_kind 的取值）；删除 tests/prompt/golden/summarize_task/ 下 15 个 legacy 用例的 .req.json 与 .prompt.txt（共 30 个，文件名清单在派工里逐个列出）；新增 0。
 - 验收：收集用例 id 差集为空（全仓没有测试按 summarize_task 目录逐文件参数化，删这 30 个文件不使任何 id 消失），tests 数与 skipped 不变，失败 0；test_golden_baseline.py 单跑绿；R7 替代验证：记 sha256，临时把 "legacy" 加回 Literal 跑 tests/prompt/ 仍绿，还原后 sha256 一致。契约不触；真实模型 0；不改生产代码。
 - 并发（主 session 判定）：与 929 可并行，可先于 929 合入主线；929 的 golden 不变判据以其验收提交相对 479ce6a 的差异为准，929 后续 M1 并入 932 的删除时不重判。
+
+### 953 重建活跃格式 golden 并移除解析历史回退（R6）
+- 依据：932 已删除 15 组 `summarize_task` legacy golden；933 已把 `golden_cases.py` 搬到 `tests/_doubles/prompt_examples/`。用户 2026-11-27 决定保住活跃 R6 场景，按当前结构原位重建，再删除 `parse_request()` 的历史字段回退；不批量缩减 golden。
+- 只读基线：main `1e8778b` 有 162 个 `request_kind=current` 请求、4 个 retry。受影响活跃请求共 82 个：judge_success 21（19 缺键、2 个 task_goal_id 为 null）、run_plan 1、summarize 15、summarize_task 25、summarize_run 20。另有健康 current 55 个、verify 25 个；本项均原样保留。
+- 允许清单：原位修改上述 82 个活跃 `.req.json`（最终精确路径派发前核对）；修改 `tests/_doubles/prompt_examples/golden_cases.py` 删除三处历史默认值回退；同 stem `.prompt.txt` 仅在重建后的渲染证据表明确有必要时改；`tests/prompt/test_planning_stamps.py` 仅在所选样本路径必须变化时改。不得触及健康 current 55、4 个 retry、25 个 verify，生产代码、prompt 模板、注册表及其它文件均不动。
+- 重建输入：优先按原路径与场景原位重建。若任一请求的目标 ID 或其它语义素材无法由该场景的原始记录/同请求目标表确认，立即停止并汇报，不造值、不改样本选择。真实模型 0；不得因重建变更 prompt 版本。
+- 验收：82 个请求均以当前 request 模型严格解析，不靠默认补字段；两处活跃 null 的目标 ID 有原记录证据；请求 ID / 目录和总数保持（162 current、4 retry、verify 25），健康 55 逐字节不变；每个受影响请求对应的 `.prompt.txt` 与当前 gateway 渲染逐字节一致，快照仅按允许清单变更；`test_golden_baseline.py` 与 `test_planning_stamps.py` 保持覆盖并通过，后一文件除非路径变化不改。无模型调用、无生产或 prompt/registry 改动。
+- 停止条件：受影响集合超过 82 个请求、需触碰允许清单外文件、无法从原记录确认素材、任何快照差异无法解释，均先停并报设计侧，不静默删场景或改覆盖。
 
 ### 933 搬迁 tests/prompt 的共享辅助模块（R2）
 - 范围：tests/prompt/{layout_examples,unit_fixtures,golden_cases,distillation_examples,judge_layout_examples,decision_example}.py 搬到 tests/_doubles/prompt_examples/（同名，含 __init__.py）；同步改约 30 个导入方（tests/direct/prompts 下 2 个、tests/direct/test_step_observation_summary.py、tests/settings/test_build_real_config.py，以及 tests/prompt/ 下 23 个测试文件；精确清单在派工时由 grep 复核）。
