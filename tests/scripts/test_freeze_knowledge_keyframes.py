@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 
 from pokemon_agent.world import FrameObservation
-from scripts.freeze_knowledge_keyframes import (
+from scripts.knowledge_keyframes import (
     FrameFacts,
     InputStep,
     KeyframeRecipe,

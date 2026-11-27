@@ -5,14 +5,11 @@ from __future__ import annotations
 import argparse
 import shutil
 import subprocess
-from collections.abc import Iterator, Sequence
+from collections.abc import Sequence
 from pathlib import Path
 
-from pyboy.utils import PyBoyException
 from pydantic import BaseModel, TypeAdapter
 
-from evals.agent_goal_run.dataset import loader
-from evals.agent_goal_run.dataset.schemas import EvalSample
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import read_models
 from evals.memory_store_recall.knowledge_recall import (
@@ -24,7 +21,6 @@ from evals.memory_store_recall.knowledge_recall import (
     LibraryManifest,
     QueryFrame,
     Relevance,
-    SampleRef,
     read_blacklist,
     read_library,
     validate_literals,
@@ -32,21 +28,11 @@ from evals.memory_store_recall.knowledge_recall import (
 )
 from evals.memory_store_recall.knowledge_sweep import Category
 from evals.paths import REPO_ROOT
-from pokemon_agent.harness.knowledge_query import build_knowledge_query
-from pokemon_agent.world import FrameObservation, PyBoyWorld
-from scripts.freeze_knowledge_keyframes import (
-    FrameFacts,
-    SimulatorLoadFailure,
-    read_records,
-    state_bytes,
-)
-
-VERSIONS = ("v20261028_short_frozen", "v20261028_mid", "v20261028_long")
-EXPANSION = (
-    "v20261101_mid_frozen_v2",
-    "v20261102_mid_frozen",
-    "v20261102_short_frozen_v4",
-    "v20261103_mid_composition",
+from scripts.knowledge_query_generation import (
+    EXPANSION,
+    VERSIONS,
+    build_queries,
+    read_extras,
 )
 
 
@@ -57,121 +43,6 @@ class Annotation(BaseModel):
     relevant: list[Relevance]
     gaps: list[str]
     note: str
-
-
-class ExtraQuery(BaseModel):
-    """人工设定目标及其起点；客观字段仍由构造脚本取帧。"""
-
-    query_id: str
-    sample_ref: SampleRef
-    goal: str
-
-
-def query_frame(
-    query_id: str, ref: SampleRef, observation: FrameObservation, goal: str
-) -> QueryFrame:
-    """用运行期入口为指定帧与目标生成客观字段。"""
-    return QueryFrame(
-        query_id=query_id,
-        sample_ref=ref,
-        goal=goal,
-        query_text=build_knowledge_query(observation, goal),
-        **FrameFacts.from_observation(observation).model_dump(),
-        excluded_topics=[],
-    )
-
-
-def sample_queries(sample: EvalSample, observation: FrameObservation) -> Iterator[QueryFrame]:
-    """逐条拼装冻结查询，task ID 保留 episode 与 task 的原始顺序。"""
-    prefix = f"{sample.dataset_version}/{sample.sample_id}"
-    yield query_frame(
-        f"{prefix}/run",
-        SampleRef(dataset=sample.dataset_version, sample_id=sample.sample_id, layer="run"),
-        observation,
-        sample.goal,
-    )
-    for episode_index, episode in enumerate(sample.goals, 1):
-        for task_index, task in enumerate(episode.tasks, 1):
-            yield query_frame(
-                f"{prefix}/task/{episode_index}/{task_index}",
-                SampleRef(dataset=sample.dataset_version, sample_id=sample.sample_id, layer="task"),
-                observation,
-                task.goal,
-            )
-
-
-def deduplicate(rows: list[tuple[str, QueryFrame]]) -> list[QueryFrame]:
-    """按原样目标与起点哈希去重，版本日期最新者优先，同日保留首次出现。"""
-    if len({row.query_id for _, row in rows}) != len(rows):
-        raise DuplicateQueryId("duplicate source query_id")
-    winners: dict[tuple[str, str], QueryFrame] = {}
-    for state_hash, row in rows:
-        key = (row.goal, state_hash)
-        previous = winners.get(key)
-        if previous is None or row.sample_ref.dataset[:9] > previous.sample_ref.dataset[:9]:
-            winners[key] = row
-    return list(winners.values())
-
-
-def build_queries(
-    rom: Path,
-    *,
-    versions: Sequence[str] = VERSIONS,
-    extras: Sequence[ExtraQuery] = (),
-    keyframes: Path | None = None,
-    dataset_name: str | None = None,
-    dedup: bool = False,
-) -> Iterator[QueryFrame]:
-    """核对各起点，从运行期观测向上合并样本、人工目标及脚本冻结的中途画面。"""
-    indexed: dict[tuple[str, str], list[ExtraQuery]] = {}
-    for extra in extras:
-        ref = extra.sample_ref
-        indexed.setdefault((ref.dataset, ref.sample_id), []).append(extra)
-    try:
-        world = PyBoyWorld(str(rom), watch=False, speed=0)
-    except (OSError, PyBoyException) as error:
-        raise SimulatorLoadFailure(f"{rom}: {error}") from error
-    try:
-        rows: list[tuple[str, QueryFrame]] = []
-        for version in versions:
-            for sample in loader.load(version):
-                start = loader.DATASET_DIR / version / sample.start.source_state
-                state_hash = sample.start.source_sha256
-                observation = observe_state(world, start, state_hash)
-                rows.extend((state_hash, row) for row in sample_queries(sample, observation))
-                for extra in indexed.pop((version, sample.sample_id), []):
-                    row = query_frame(extra.query_id, extra.sample_ref, observation, extra.goal)
-                    rows.append((state_hash, row))
-        if indexed:
-            raise DatasetError(f"unknown supplementary sources: {sorted(indexed)}")
-        yield from deduplicate(rows) if dedup else (row for _, row in rows)
-        if keyframes is not None:
-            assert dataset_name, "keyframe queries require a dataset identity"
-            yield from keyframe_queries(world, keyframes, dataset_name)
-    finally:
-        world.stop()
-
-
-def observe_state(world: PyBoyWorld, path: Path, digest: str) -> FrameObservation:
-    """读取已核哈希的存档并通过共用观测器获取一帧。"""
-    state = state_bytes(path, digest)
-    try:
-        world.reset(start_state=state)
-    except (OSError, PyBoyException) as error:
-        raise SimulatorLoadFailure(f"{path}: {error}") from error
-    return world.perceive_task().observation
-
-
-def keyframe_queries(world: PyBoyWorld, directory: Path, dataset: str) -> Iterator[QueryFrame]:
-    """从冻结状态重读 query 所依赖的事实，按目标顺序给同帧查询编号。"""
-    for record in read_records(directory / "keyframes.json"):
-        state = directory / "keyframes" / f"{record.frame_id}.state"
-        observation = observe_state(world, state, record.state_sha256)
-        if FrameFacts.from_observation(observation) != record.expected:
-            raise DatasetError(f"KeyframeObservationMismatch: {record.frame_id}")
-        ref = SampleRef(dataset=dataset, sample_id=record.frame_id, layer="keyframe")
-        for number, goal in enumerate(record.goals, 1):
-            yield query_frame(f"{dataset}/{record.frame_id}/{number}", ref, observation, goal)
 
 
 def merge_annotations(queries: list[QueryFrame], labels: list[Annotation]) -> list[KnowledgeQuery]:
@@ -195,8 +66,8 @@ def write_new(path: Path, text: str) -> None:
         stream.write(text)
 
 
-def main() -> None:
-    """生成客观字段，可按指定快照时间合并人工标注并输出 manifest。"""
+def build_parser() -> argparse.ArgumentParser:
+    """定义查询构造与数据集冻结命令行参数。"""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scratch", type=Path, required=True)
     outputs = parser.add_mutually_exclusive_group(required=True)
@@ -211,7 +82,17 @@ def main() -> None:
     parser.add_argument("--extra-queries", type=Path, help="读取 /extra/ 查询的目标与起点")
     parser.add_argument("--base", type=Path, help="核对保留的旧版查询并沿用其标注")
     parser.add_argument("--blacklist", type=Path, help="复制并校验输入黑名单")
-    args = parser.parse_args()
+    return parser
+
+
+def main() -> None:
+    """解析参数并执行查询构造或标注数据集冻结。"""
+    parser = build_parser()
+    run_build(parser, parser.parse_args())
+
+
+def run_build(parser: argparse.ArgumentParser, args: argparse.Namespace) -> None:
+    """校验参数、生成查询并写出请求的产物。"""
     output = args.dataset / "queries.jsonl" if args.dataset else args.output
     manifest_path = args.manifest or (output.with_name("manifest.json") if args.dataset else None)
     blacklist_path = output.with_name("blacklist.json")
@@ -255,17 +136,6 @@ def main() -> None:
         )
     else:
         write_new(output, "".join(row.model_dump_json() + "\n" for row in queries))
-
-
-def read_extras(source: Path | None) -> list[ExtraQuery]:
-    """只将 /extra/ 记录作为人工目标输入。"""
-    if source is None:
-        return []
-    return [
-        row
-        for row in read_models(source, ExtraQuery)
-        if row.query_id.startswith(f"{row.sample_ref.dataset}/{row.sample_ref.sample_id}/extra/")
-    ]
 
 
 def validate_baseline(frames: list[QueryFrame], baseline: list[KnowledgeQuery]) -> None:
