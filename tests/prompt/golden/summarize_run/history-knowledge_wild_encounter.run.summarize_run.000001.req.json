@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_wild_encounter.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_wild_encounter",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_wild_encounter-ep1",
         "run_id": "eval-knowledge_wild_encounter",
         "run_goal": "依次完成：在草丛里一直走，直到撞上一只野生宝可梦",
-        "goal_id": "knowledge_wild_encounter",
         "goal": "在草丛里一直走，直到撞上一只野生宝可梦",
         "steps": 5,
         "acts_used": 5,
@@ -73,7 +72,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_wild_encounter",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -81,7 +82,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 5,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 是 battle，或对话框里出现 `WILD ... appeared!`",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_wild_encounter.run.summarize_run.000001"

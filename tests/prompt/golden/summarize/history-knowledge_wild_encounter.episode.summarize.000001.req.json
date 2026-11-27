@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_wild_encounter.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -42,7 +42,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_wild_encounter-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_wild_encounter",
@@ -81,7 +83,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_wild_encounter-t2",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_wild_encounter",
@@ -120,7 +124,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_wild_encounter-t3",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_wild_encounter",
@@ -159,7 +165,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_wild_encounter-t4",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_wild_encounter",
@@ -198,7 +206,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_wild_encounter-t5",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -237,7 +247,10 @@
     "judge_reason": "当前帧 scene 是 battle，对手是野生 PIDGEY Lv3，说明已经在草丛里撞上了野生宝可梦。",
     "steps": 5,
     "acts_used": 5,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "scene 是 battle，或对话框里出现 `WILD ... appeared!`",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_wild_encounter.episode.summarize.000001"

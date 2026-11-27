@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_battle_fight_menu.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -41,7 +41,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_fight_menu-t1",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -60,7 +62,10 @@
     "judge_reason": "当前帧 overlay 为 choice，选项已变为招式名 TACKLE / GROWL，光标停在 TACKLE，说明已从行动菜单进入招式列表。",
     "steps": 1,
     "acts_used": 1,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "overlay 是 choice，且 options 是招式名（不再是 FIGHT / PKMN / ITEM / RUN）",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_fight_menu.episode.summarize.000001"

@@ -33,7 +33,6 @@
         "episode_id": "ep-1",
         "run_id": "run-1",
         "run_goal": "出发",
-        "goal_id": "",
         "goal": "进门",
         "steps": 1,
         "acts_used": 2,
@@ -63,35 +62,21 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "goal-1",
+        "summary_source": "llm"
       }
     ],
     "task_background": [],
     "episode_background": [],
     "run_background": [
       {
-        "run_id": "run-old",
-        "run_goal": "出发",
-        "episodes": 1,
-        "succeeded": 0,
-        "acts_used": 2,
-        "termination": "budget_exhausted",
-        "reason": "",
-        "summary": "此前未进门。",
-        "reusable_patterns": [],
-        "critical_decisions": [],
-        "failure_points": [],
-        "quality_score": 0.5,
-        "quality_rationale": "预算不足",
-        "applicable_scenes": [],
-        "tags": [],
-        "markdown": "",
-        "pointers": [],
-        "index": {
-          "headline": "",
-          "keys": [],
-          "evidence": []
-        }
+        "id": "run-old",
+        "scope": null,
+        "title": "出发",
+        "description": "出发",
+        "text": "出发",
+        "memory": null
       }
     ],
     "observation": {
@@ -118,7 +103,9 @@
       "menu_decode_complete": null
     },
     "knowledge": "",
-    "allow_interrupt": false
+    "allow_interrupt": false,
+    "layer": "run",
+    "ram": null
   },
   "max_segments": 3,
   "source_ref": ""

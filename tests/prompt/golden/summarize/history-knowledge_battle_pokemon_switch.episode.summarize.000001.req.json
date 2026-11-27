@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_battle_pokemon_switch.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -42,7 +42,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_pokemon_switch-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_battle_pokemon_switch",
@@ -81,7 +83,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_pokemon_switch-t2",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -105,7 +109,10 @@
     "judge_reason": "当前帧 overlay 为 choice，选项是 BULBASAUR / PIDGEY 宝可梦名字，对话框显示 Choose a POKéMON.，宝可梦列表已打开",
     "steps": 2,
     "acts_used": 2,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "overlay 是 choice，且 options 不再是 FIGHT / PKMN / ITEM / RUN，而是宝可梦名字",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_pokemon_switch.episode.summarize.000001"

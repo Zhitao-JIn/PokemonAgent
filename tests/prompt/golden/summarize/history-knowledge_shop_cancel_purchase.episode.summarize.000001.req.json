@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_shop_cancel_purchase.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -44,7 +44,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_cancel_purchase-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_shop_cancel_purchase",
@@ -85,7 +87,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_cancel_purchase-t2",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_shop_cancel_purchase",
@@ -123,7 +127,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_cancel_purchase-t3",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_shop_cancel_purchase",
@@ -163,7 +169,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_cancel_purchase-t4",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_shop_cancel_purchase",
@@ -203,7 +211,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_cancel_purchase-t5",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -242,7 +252,10 @@
     "judge_reason": "当前画面叠加层为 choice，选项是商品列表 POKé BALL/ANTIDOTE/PARLYZ HEAL/BURN HEAL，光标在 POKé BALL，对话为 Take your time.，YES/NO 确认框已消失，说明已在 NO 上确认取消并退回商品列表。",
     "steps": 5,
     "acts_used": 12,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "scene 是 shop，且 options 又是商品名（如 POKé BALL / POTION），确认框已经不在",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_shop_cancel_purchase.episode.summarize.000001"

@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_npc_dialogue.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -43,7 +43,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_npc_dialogue-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_npc_dialogue",
@@ -82,7 +84,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_npc_dialogue-t2",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -106,7 +110,10 @@
     "judge_reason": "最后一帧 overlay 是 dialog，对话框里出现了非空文字「OAK: RED, rai」，符合判据。",
     "steps": 2,
     "acts_used": 4,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "overlay 是 dialog，且 dialog_text 非空",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_npc_dialogue.episode.summarize.000001"

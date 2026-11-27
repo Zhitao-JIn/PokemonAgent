@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_shop_open_buy_menu.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -42,7 +42,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_open_buy_menu-t1",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -61,7 +63,10 @@
     "judge_reason": "画面显示商品列表已打开，选项为 POKé BALL ¥200 / ANTIDOTE ¥100 / PARLYZ HEAL ¥200 / BURN HEAL ¥250，光标停在 POKé BALL，对话为 'Take your time.'",
     "steps": 1,
     "acts_used": 1,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "scene 是 shop，且 options 是商品名（如 POKé BALL / POTION / ANTIDOTE）",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_shop_open_buy_menu.episode.summarize.000001"

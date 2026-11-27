@@ -1,7 +1,7 @@
 {
   "task": "judge_success",
   "case_id": "history-knowledge_battle_action_menu.run.judge.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "goal": {
@@ -16,7 +16,6 @@
         "episode_id": "eval-knowledge_battle_action_menu-ep1",
         "run_id": "eval-knowledge_battle_action_menu",
         "run_goal": "依次完成：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
-        "goal_id": "knowledge_battle_action_menu",
         "goal": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
         "steps": 2,
         "acts_used": 9,
@@ -38,7 +37,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_battle_action_menu",
+        "summary_source": "fallback_empty"
       }
     ],
     "task_background": [],
@@ -84,7 +85,9 @@
       ]
     },
     "knowledge": "",
-    "allow_interrupt": false
+    "allow_interrupt": false,
+    "layer": "run",
+    "ram": null
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/judge/inputs.jsonl#knowledge_battle_action_menu.run.judge.000001"

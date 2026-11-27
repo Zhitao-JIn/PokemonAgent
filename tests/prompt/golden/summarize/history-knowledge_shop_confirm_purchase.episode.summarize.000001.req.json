@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_shop_confirm_purchase.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -45,7 +45,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_confirm_purchase-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_shop_confirm_purchase",
@@ -82,7 +84,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_shop_confirm_purchase-t2",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -106,7 +110,10 @@
     "judge_reason": "对话框显示「Here you」，金钱从¥3000变为¥2800，购买成功文字已出现",
     "steps": 2,
     "acts_used": 4,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "对话框里出现购买成功文字（如 Here you are! Thank you!）",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_shop_confirm_purchase.episode.summarize.000001"

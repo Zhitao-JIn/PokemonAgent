@@ -17,7 +17,6 @@
         "episode_id": "ep-1",
         "run_id": "run-1",
         "run_goal": "出发",
-        "goal_id": "",
         "goal": "进门",
         "steps": 1,
         "acts_used": 2,
@@ -47,7 +46,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "synthetic-episode-goal-1",
+        "summary_source": "llm"
       }
     ],
     "run_background": [],

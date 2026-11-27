@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_pokemon_center_heal.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_pokemon_center_heal",
@@ -61,7 +61,6 @@
         "episode_id": "eval-knowledge_pokemon_center_heal-ep1",
         "run_id": "eval-knowledge_pokemon_center_heal",
         "run_goal": "依次完成：让护士把队伍治好",
-        "goal_id": "knowledge_pokemon_center_heal",
         "goal": "让护士把队伍治好",
         "steps": 3,
         "acts_used": 23,
@@ -83,13 +82,14 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_pokemon_center_heal",
+        "summary_source": "fallback_empty"
       },
       {
         "episode_id": "eval-knowledge_pokemon_center_heal-ep2",
         "run_id": "eval-knowledge_pokemon_center_heal",
         "run_goal": "依次完成：让护士把队伍治好",
-        "goal_id": "plan-eval-knowledge_pokemon_center_heal-1",
         "goal": "从当前地图41的室内走到宝可梦中心护士台前并让护士治疗队伍",
         "steps": 2,
         "acts_used": 18,
@@ -111,13 +111,14 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "plan-eval-knowledge_pokemon_center_heal-1",
+        "summary_source": "fallback_empty"
       },
       {
         "episode_id": "eval-knowledge_pokemon_center_heal-ep3",
         "run_id": "eval-knowledge_pokemon_center_heal",
         "run_goal": "依次完成：让护士把队伍治好",
-        "goal_id": "plan-eval-knowledge_pokemon_center_heal-2",
         "goal": "从地图41室内当前位置走到宝可梦中心护士台前（找到柜台后的护士并与其对话）",
         "steps": 3,
         "acts_used": 11,
@@ -139,7 +140,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "plan-eval-knowledge_pokemon_center_heal-2",
+        "summary_source": "fallback_empty"
       }
     ],
     "termination": "stalled",
@@ -147,7 +150,10 @@
     "episodes": 3,
     "succeeded": 0,
     "acts_used": 52,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "对话框里出现治疗完成文字（如 We hope to see you again!）",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_pokemon_center_heal.run.summarize_run.000001"

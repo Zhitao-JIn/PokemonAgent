@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_door_transition.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_door_transition",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_door_transition-ep1",
         "run_id": "eval-knowledge_door_transition",
         "run_goal": "依次完成：绕到建筑门口，走进去",
-        "goal_id": "knowledge_door_transition",
         "goal": "绕到建筑门口，走进去",
         "steps": 1,
         "acts_used": 9,
@@ -71,7 +70,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_door_transition",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -79,7 +80,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 9,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 是 indoor",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_door_transition.run.summarize_run.000001"

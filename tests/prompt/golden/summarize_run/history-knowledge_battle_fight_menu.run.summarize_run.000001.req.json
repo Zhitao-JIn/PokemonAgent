@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_battle_fight_menu.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_battle_fight_menu",
@@ -37,7 +37,6 @@
         "episode_id": "eval-knowledge_battle_fight_menu-ep1",
         "run_id": "eval-knowledge_battle_fight_menu",
         "run_goal": "依次完成：在行动菜单里选 FIGHT，打开招式列表",
-        "goal_id": "knowledge_battle_fight_menu",
         "goal": "在行动菜单里选 FIGHT，打开招式列表",
         "steps": 1,
         "acts_used": 1,
@@ -76,7 +75,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_battle_fight_menu",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -84,7 +85,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 1,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "overlay 是 choice，且 options 是招式名（不再是 FIGHT / PKMN / ITEM / RUN）",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_fight_menu.run.summarize_run.000001"

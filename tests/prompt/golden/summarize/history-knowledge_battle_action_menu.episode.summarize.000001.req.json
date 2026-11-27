@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_battle_action_menu.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -43,7 +43,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "plan-eval-knowledge_battle_action_menu-1-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_battle_action_menu",
@@ -82,7 +84,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "plan-eval-knowledge_battle_action_menu-1-t2",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_battle_action_menu",
@@ -129,7 +133,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "plan-eval-knowledge_battle_action_menu-1-t3",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_battle_action_menu",
@@ -169,7 +175,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "plan-eval-knowledge_battle_action_menu-1-t4",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -203,7 +211,10 @@
     "judge_reason": "当前画面是战斗界面，底部行动菜单显示 ▶FIGHT / PKMN / ITEM / RUN，光标停在 FIGHT 上",
     "steps": 4,
     "acts_used": 14,
-    "max_steps": 4
+    "max_steps": 4,
+    "success_criteria": "画面出现战斗界面，底部行动菜单显示 FIGHT/BAG/POKEMON/RUN 等选项",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_action_menu.episode.summarize.000001"

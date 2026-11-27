@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_movement_obstacle.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -42,7 +42,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_movement_obstacle-t1",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -61,7 +63,10 @@
     "judge_reason": "当前帧 where 显示 map_id 仍为 12，且 y=14，满足 y >= 14 的完成条件",
     "steps": 1,
     "acts_used": 1,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "where 那一行显示 map_id 仍是 12 且 y >= 14",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_movement_obstacle.episode.summarize.000001"

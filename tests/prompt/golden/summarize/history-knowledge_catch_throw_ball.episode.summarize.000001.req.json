@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_catch_throw_ball.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -46,7 +46,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_catch_throw_ball-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_catch_throw_ball",
@@ -91,7 +93,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_catch_throw_ball-t2",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_catch_throw_ball",
@@ -131,7 +135,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_catch_throw_ball-t3",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -160,7 +166,10 @@
     "judge_reason": "对话框显示投球结果文字「Aww! It appeared to be caught!」，属于投球结算结果。",
     "steps": 3,
     "acts_used": 12,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "对话框里出现投球结果文字（如 All right! ... was caught! / Darn! The POKéMON broke free!）",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_catch_throw_ball.episode.summarize.000001"
