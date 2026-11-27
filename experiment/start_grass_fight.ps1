@@ -1,30 +1,94 @@
 ﻿param(
     [switch]$Child,
-    [ValidateSet("world", "memory", "reviewer", "run")]
-    [string]$Service
+    [ValidateSet("world", "run")]
+    [string]$Service,
+    [string]$RunIdOverridePath
 )
 
 $ErrorActionPreference = "Stop"
+$LauncherPath = $PSCommandPath
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot "..")).Path
 $RomPath = Join-Path $RepoRoot "assets\rom"
 $StatePath = Join-Path $RepoRoot "experiment\experiment_states\knowledge\knowledge_wild_encounter.state"
 $ConfigPath = Join-Path $RepoRoot "experiment\manual_grass_fight.json"
-$MemoryRoot = Join-Path $RepoRoot "eval_results\manual-grass-fight\memory"
-$WorldUrl = "http://127.0.0.1:8767"
-$MemoryUrl = "http://127.0.0.1:8766"
-$ReviewerUrl = "ws://127.0.0.1:8765"
 
-function Start-ServiceWindow([string]$Name, [string]$WindowTitle) {
-    $scriptPath = $PSCommandPath.Replace("'", "''")
+function Get-ResolvedServices {
+    param([Parameter(Mandatory)][string[]]$OverlayPaths)
+    $configScript = @'
+import json
+import sys
+
+from pokemon_agent.settings import load_config
+resolved = load_config(sys.argv[1:])
+config = resolved.config
+print("CONFIG_JSON:" + json.dumps({
+    "memlab_server_url": config.services.memlab_server_url,
+    "world_server_url": config.services.world_server_url,
+    "runs_root": config.paths.runs_root,
+    "run_id": config.run.run_id,
+}))
+'@
+    $output = $configScript | & uv run --project $RepoRoot python - @OverlayPaths 2>&1
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -ne 0) {
+        throw "配置校验失败（exit=$exitCode）：$($output -join [Environment]::NewLine)"
+    }
+
+    $jsonLine = $output | Where-Object { ([string]$_).StartsWith("CONFIG_JSON:") } | Select-Object -Last 1
+    if ($null -eq $jsonLine) {
+        throw "配置校验没有返回服务地址。"
+    }
+
+    return (($jsonLine.Substring("CONFIG_JSON:".Length)) | ConvertFrom-Json)
+}
+
+function Resolve-ConfiguredPath {
+    param([Parameter(Mandatory)][string]$Path)
+    if ([IO.Path]::IsPathRooted($Path)) {
+        return [IO.Path]::GetFullPath($Path)
+    }
+    return [IO.Path]::GetFullPath((Join-Path $RepoRoot $Path))
+}
+
+function New-RunIdOverride {
+    param([Parameter(Mandatory)][string]$RunsRoot)
+    $runId = "manual-grass-encounter-attack-$([DateTime]::Now.ToString('yyyyMMdd-HHmmss'))-$([Guid]::NewGuid().ToString('N'))"
+    $runRoot = Resolve-ConfiguredPath $RunsRoot
+    $null = New-Item -ItemType Directory -Force -Path $runRoot
+    $overlayPath = Join-Path $runRoot "run_id-$runId.json"
+    if (Test-Path -LiteralPath $overlayPath) {
+        throw "run_id 覆盖文件已存在：$overlayPath"
+    }
+
+    $overlay = @{ run = @{ run_id = $runId } } | ConvertTo-Json -Depth 4
+    [IO.File]::WriteAllText($overlayPath, $overlay, [Text.UTF8Encoding]::new($false))
+    return [pscustomobject]@{ run_id = $runId; path = $overlayPath }
+}
+
+function Start-ServiceWindow {
+    param(
+        [Parameter(Mandatory)][ValidateSet("world", "run")][string]$Name,
+        [Parameter(Mandatory)][string]$WindowTitle,
+        [string]$OverridePath
+    )
+    $scriptPath = $LauncherPath.Replace("'", "''")
     $title = $WindowTitle.Replace("'", "''")
     $command = "`$Host.UI.RawUI.WindowTitle = '$title'; & '$scriptPath' -Child -Service '$Name'"
+    if ($Name -eq "run") {
+        if ([string]::IsNullOrWhiteSpace($OverridePath)) {
+            throw "run 子进程缺少 run_id 覆盖文件。"
+        }
+        $quotedOverride = $OverridePath.Replace("'", "''")
+        $command += " -RunIdOverridePath '$quotedOverride'"
+    }
     $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($command))
     return Start-Process -FilePath "powershell.exe" `
         -ArgumentList @("-NoExit", "-NoProfile", "-ExecutionPolicy", "Bypass", "-EncodedCommand", $encoded) `
         -PassThru -WindowStyle Normal
 }
 
-function Assert-PortAvailable([int]$Port) {
+function Assert-PortAvailable {
+    param([Parameter(Mandatory)][int]$Port)
     $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
     try {
         $listener.Start()
@@ -35,68 +99,65 @@ function Assert-PortAvailable([int]$Port) {
     }
 }
 
-function Wait-HttpReady([string]$Url, [string]$ServiceName, [int]$TimeoutSeconds = 90) {
-    $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
-    while ([DateTime]::UtcNow -lt $deadline) {
+function Wait-MemlabReady {
+    param([Parameter(Mandatory)][string]$BaseUrl)
+    $healthUrl = "$($BaseUrl.TrimEnd('/'))/health"
+    $lastFailure = "没有收到健康响应"
+    for ($attempt = 1; $attempt -le 5; $attempt++) {
         try {
-            $health = Invoke-RestMethod -Uri "$Url/health" -TimeoutSec 2
-            if ($health.ready -and $health.service -eq $ServiceName) {
-                Write-Host "$ServiceName MCP 已就绪：$Url"
-                return
+            $response = Invoke-WebRequest -Uri $healthUrl -TimeoutSec 2 -UseBasicParsing
+            if ([int]$response.StatusCode -lt 200 -or [int]$response.StatusCode -ge 300) {
+                $lastFailure = "HTTP $($response.StatusCode)"
+            } else {
+                $health = $response.Content | ConvertFrom-Json
+                if ($health.status -eq "ok" -and $health.knowledge -eq "available") {
+                    Write-Host "Memlab MCP 健康且知识可用：$healthUrl"
+                    return
+                }
+                $lastFailure = "status=$($health.status), knowledge=$($health.knowledge)"
             }
         } catch {
+            $lastFailure = $_.Exception.Message
+        }
+
+        if ($attempt -lt 5) {
             Start-Sleep -Seconds 1
         }
     }
-    throw "$ServiceName MCP 在 $TimeoutSeconds 秒内未就绪；检查对应服务窗口中的错误。"
+    throw "Memlab MCP 未就绪：$healthUrl；要求 HTTP 成功、status=ok、knowledge=available；最后结果：$lastFailure"
 }
 
-function Wait-TcpReady([string]$HostName, [int]$Port, [int]$TimeoutSeconds = 60) {
+function Wait-WorldReady {
+    param([Parameter(Mandatory)][string]$BaseUrl, [int]$TimeoutSeconds = 90)
+    $healthUrl = "$($BaseUrl.TrimEnd('/'))/health"
     $deadline = [DateTime]::UtcNow.AddSeconds($TimeoutSeconds)
+    $lastFailure = "没有收到健康响应"
     while ([DateTime]::UtcNow -lt $deadline) {
-        $client = [Net.Sockets.TcpClient]::new()
         try {
-            $client.Connect($HostName, $Port)
-            Write-Host "Reviewer 已监听：$ReviewerUrl"
-            return
+            $health = Invoke-RestMethod -Uri $healthUrl -TimeoutSec 2
+            if ($health.ready -and $health.service -eq "pokemon-world") {
+                Write-Host "World MCP 已就绪：$healthUrl"
+                return
+            }
+            $lastFailure = "ready=$($health.ready), service=$($health.service)"
         } catch {
-            Start-Sleep -Milliseconds 500
-        } finally {
-            $client.Dispose()
+            $lastFailure = $_.Exception.Message
         }
+        Start-Sleep -Seconds 1
     }
-    throw "Reviewer 在 $TimeoutSeconds 秒内未监听；检查 reviewer 窗口中的错误。"
+    throw "World MCP 在 $TimeoutSeconds 秒内未就绪；检查 world 窗口中的错误。最后结果：$lastFailure"
 }
 
-if ($Child) {
-    Set-Location -LiteralPath $RepoRoot
-    switch ($Service) {
-        "world" {
-            & uv run --project $RepoRoot python -m pokemon_agent.mcp_servers.world_server `
-                --rom $RomPath --state-file $StatePath --watch --speed 1
-        }
-        "memory" {
-            & uv run --project $RepoRoot python -m pokemon_agent.mcp_servers.memory_server `
-                --config $ConfigPath --enable-admin
-        }
-        "reviewer" {
-            & uv run --project $RepoRoot --extra reviewer `
-                python -m pokemon_agent.reviewer --config $ConfigPath
-        }
-        "run" {
-            @'
-import json
-from datetime import datetime
+function Get-RunPythonScript {
+    return @'
+import sys
 from pathlib import Path
-
 from pokemon_agent.brain import Goal, Task
 from pokemon_agent.build import build_real
-
-run_id = f"manual-grass-encounter-attack-{datetime.now():%Y%m%d-%H%M%S}"
-run_overlay = Path("eval_results/manual-grass-fight/run_id.json")
-run_overlay.parent.mkdir(parents=True, exist_ok=True)
-run_overlay.write_text(json.dumps({"run": {"run_id": run_id}}), encoding="utf-8")
-harness, _game = build_real(config=["experiment/manual_grass_fight.json", run_overlay])
+from pokemon_agent.settings import load_config
+config_overlays = [Path(path) for path in sys.argv[1:3]]
+resolved = load_config(config_overlays)
+harness, _game = build_real(config=config_overlays)
 task = Task(
     task_id="grass-encounter-attack",
     goal=(
@@ -105,17 +166,21 @@ task = Task(
         "\u4e00\u4e2a\u53ef\u7528\u7684\u653b\u51fb\u62db\u5f0f\uff0c\u653b\u51fb"
         "\u4e00\u6b21\u5e76\u786e\u8ba4\u7ed3\u679c\u540e\u505c\u6b62\u3002"
     ),
-    success_criteria=("\u5148\u4ece\u91ce\u5916\u8fdb\u5165\u91ce\u751f\u6218\u6597\uff1b"
-                       "\u968f\u540e\u51fa\u73b0\u62db\u5f0f\u4f7f\u7528\u6216\u4f24\u5bb3"
-                       "\u7ed3\u679c\uff0c\u4e14\u5bf9\u624b HP \u4e0b\u964d\u3002"),
+    success_criteria=(
+        "\u5148\u4ece\u91ce\u5916\u8fdb\u5165\u91ce\u751f\u6218\u6597\uff1b"
+        "\u968f\u540e\u51fa\u73b0\u62db\u5f0f\u4f7f\u7528\u6216\u4f24\u5bb3"
+        "\u7ed3\u679c\uff0c\u4e14\u5bf9\u624b HP \u4e0b\u964d\u3002"
+    ),
     max_steps=19,
-    initial_state_hint=("\u8349\u4e1b\u8fb9\u7f18\u7684\u91ce\u5916\u573a\u666f\uff1b"
-                        "\u9047\u5230\u91ce\u751f\u5b9d\u53ef\u68a6\u540e\u8fdb\u884c"
-                        "\u4e00\u6b21\u653b\u51fb\u3002"),
+    initial_state_hint=(
+        "\u8349\u4e1b\u8fb9\u7f18\u7684\u91ce\u5916\u573a\u666f\uff1b"
+        "\u9047\u5230\u91ce\u751f\u5b9d\u53ef\u68a6\u540e\u8fdb\u884c"
+        "\u4e00\u6b21\u653b\u51fb\u3002"
+    ),
 )
 run_goal = Goal(
     goal=(
-        "\u5728\u8349\u4e1b\u4e2d\u9047\u5230\u91ce\u751f\u5b9d\u53ef\u68a6，"
+        "\u5728\u8349\u4e1b\u4e2d\u9047\u5230\u91ce\u751f\u5b9d\u53ef\u68a6\uff0c"
         "\u8fdb\u5165\u6218\u6597\u540e\u7528\u4e00\u6b21\u653b\u51fb\u62db\u5f0f"
         "\u5e76\u786e\u8ba4\u5bf9\u624b HP \u4e0b\u964d\u3002"
     ),
@@ -124,65 +189,112 @@ run_goal = Goal(
         "\u5bf9\u624b\u5728\u653b\u51fb\u540e HP \u4e0b\u964d\u3002"
     ),
 )
-result = harness.run(run_id, [task], run_goal=run_goal)
+result = harness.run(resolved.config.run.run_id, [task], run_goal=run_goal)
 print(result.model_dump_json(indent=2))
-'@ | & uv run --project $RepoRoot python -
-        }
-    }
-    Write-Host "服务/运行进程退出，退出码：$LASTEXITCODE"
-    return
+'@
 }
 
-if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
-    throw "找不到 uv。请先安装 uv，并在 PowerShell 的 PATH 中启用它。"
-}
-if (-not (Test-Path -LiteralPath $RomPath -PathType Leaf)) {
-    throw "ROM 不存在：$RomPath"
-}
-if (-not (Test-Path -LiteralPath $StatePath -PathType Leaf)) {
-    throw "草丛遇怪起点存档不存在：$StatePath"
-}
-if (-not (Test-Path -LiteralPath (Join-Path $RepoRoot ".env") -PathType Leaf)) {
-    throw "仓库根目录缺少 .env，主 AI 和 AI reviewer 需要其中的模型凭据。"
-}
-$hasDeepseekKey = -not [string]::IsNullOrWhiteSpace($env:DEEPSEEK_API_KEY)
-if (-not $hasDeepseekKey) {
-    foreach ($line in Get-Content -LiteralPath (Join-Path $RepoRoot ".env")) {
-        if ($line -match '^\s*DEEPSEEK_API_KEY\s*=\s*(.*?)\s*$') {
-            $value = $Matches[1].Trim().Trim('"').Trim("'")
-            if (-not [string]::IsNullOrWhiteSpace($value)) {
-                $hasDeepseekKey = $true
-                break
-            }
+function Invoke-ChildService {
+    param(
+        [Parameter(Mandatory)][ValidateSet("world", "run")][string]$Name,
+        [string]$OverridePath
+    )
+
+    Set-Location -LiteralPath $RepoRoot
+    if ($Name -eq "world") {
+        & uv run --project $RepoRoot python -m pokemon_agent.mcp_servers.world_server `
+            --rom $RomPath --state-file $StatePath --watch --speed 1
+    } else {
+        if ([string]::IsNullOrWhiteSpace($OverridePath)) {
+            throw "run 子进程缺少 run_id 覆盖文件。"
         }
+        $runScript = Get-RunPythonScript
+        $overlays = @($ConfigPath, $OverridePath)
+        $runScript | & uv run --project $RepoRoot python - @overlays
+    }
+
+    if ($LASTEXITCODE -ne 0) {
+        throw "$Name 子进程退出，退出码：$LASTEXITCODE"
     }
 }
-if (-not $hasDeepseekKey) {
-    throw "未配置 DEEPSEEK_API_KEY；主 AI 和 AI reviewer 都需要 DeepSeek 凭据。"
+
+function Assert-LaunchPrerequisites {
+    if (-not (Get-Command uv -ErrorAction SilentlyContinue)) {
+        throw "找不到 uv。请先安装 uv，并在 PowerShell 的 PATH 中启用它。"
+    }
+    if (-not (Test-Path -LiteralPath $RomPath -PathType Leaf)) {
+        throw "ROM 不存在：$RomPath"
+    }
+    if (-not (Test-Path -LiteralPath $StatePath -PathType Leaf)) {
+        throw "草丛遇怪起点存档不存在：$StatePath"
+    }
 }
 
-foreach ($port in @(8765, 8766, 8767)) {
-    Assert-PortAvailable $port
+function Get-RunConfiguration {
+    $manualConfig = Get-ResolvedServices -OverlayPaths @($ConfigPath)
+    $runOverlay = New-RunIdOverride -RunsRoot $manualConfig.runs_root
+    $runConfig = Get-ResolvedServices -OverlayPaths @($ConfigPath, $runOverlay.path)
+    if ($runConfig.run_id -ne $runOverlay.run_id) {
+        throw "完整配置链没有采用本次生成的 run_id。"
+    }
+    if ($runConfig.memlab_server_url -ne $manualConfig.memlab_server_url) {
+        throw "加入 run_id 覆盖后 Memlab 地址发生变化。"
+    }
+    if ($runConfig.world_server_url -ne $manualConfig.world_server_url) {
+        throw "加入 run_id 覆盖后 world 地址发生变化。"
+    }
+    return [pscustomobject]@{ config = $runConfig; overlay = $runOverlay }
 }
 
-New-Item -ItemType Directory -Force -Path $MemoryRoot | Out-Null
+function Start-ConfiguredWorldAndRun {
+    param([Parameter(Mandatory)][pscustomobject]$Run)
 
-Write-Host "正在打开 world MCP、memory MCP、双席 reviewer 三个窗口……"
-$null = Start-ServiceWindow "world" "Pokemon Agent - World MCP + PyBoy"
-$null = Start-ServiceWindow "memory" "Pokemon Agent - Memory MCP"
-$null = Start-ServiceWindow "reviewer" "Pokemon Agent - Human + AI Reviewer"
+    Wait-MemlabReady -BaseUrl $Run.config.memlab_server_url
+    $worldUri = [Uri]$Run.config.world_server_url
+    Assert-PortAvailable -Port $worldUri.Port
 
-try {
-    Wait-HttpReady $WorldUrl "pokemon-world"
-    Wait-HttpReady $MemoryUrl "pokemon-memory"
-    Wait-TcpReady "127.0.0.1" 8765
-} catch {
-    Write-Error $_
-    Write-Host "服务窗口已保留，便于查看启动日志；修复后关闭占用窗口并重试。"
-    exit 1
+    Write-Host "正在打开 world MCP 与 PyBoy 窗口……"
+    $null = Start-ServiceWindow -Name "world" -WindowTitle "Pokemon Agent - World MCP + PyBoy"
+    try {
+        Wait-WorldReady -BaseUrl $Run.config.world_server_url
+    } catch {
+        Write-Host "world 窗口已保留，便于查看启动日志；未启动 run。"
+        throw
+    }
+
+    Write-Host "启动 AI run：草丛遇怪后攻击一次。"
+    $null = Start-ServiceWindow -Name "run" `
+        -WindowTitle "Pokemon Agent - Grass Encounter and Attack" `
+        -OverridePath $Run.overlay.path
+    Write-Host "Run 窗口已打开；游戏画面在 PyBoy 窗口。"
+    Write-Host "结束时分别关闭本次 world 与 run 窗口；Memlab 继续由用户管理。"
 }
 
-Write-Host "启动 AI run：草丛遇怪后攻击一次。"
-$null = Start-ServiceWindow "run" "Pokemon Agent - Grass Encounter and Attack"
-Write-Host "Run 窗口已打开；游戏画面在 PyBoy 窗口，人工 reviewer 在 reviewer 窗口。"
-Write-Host "结束时分别关闭各服务窗口；本次记忆写入 $MemoryRoot，trace 写入 eval_results\manual-grass-fight\tracelog\。"
+function Start-ManualGrassFight {
+    Assert-LaunchPrerequisites
+    Push-Location -LiteralPath $RepoRoot
+    try {
+        $run = Get-RunConfiguration
+        Start-ConfiguredWorldAndRun -Run $run
+    } finally {
+        Pop-Location
+    }
+}
+
+function Invoke-ManualGrassFight {
+    param(
+        [bool]$IsChild,
+        [string]$RequestedService,
+        [string]$OverridePath
+    )
+
+    if ($IsChild) {
+        Invoke-ChildService -Name $RequestedService -OverridePath $OverridePath
+        return
+    }
+    Start-ManualGrassFight
+}
+
+if ($MyInvocation.InvocationName -ne ".") {
+    Invoke-ManualGrassFight -IsChild ([bool]$Child) -RequestedService $Service -OverridePath $RunIdOverridePath
+}
