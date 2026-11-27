@@ -155,6 +155,30 @@ def _scenario(
     return root
 
 
+def _edit_event(
+    root: Path,
+    kind: str,
+    *,
+    content: dict[str, Any],
+    meta: dict[str, Any] | None = None,
+    replacement_kind: str | None = None,
+) -> None:
+    """Change one event body in a hand-built run trace."""
+    paths = sorted((root / "runs" / "s1#t1" / "trace").glob("*.json"))
+    matches = [
+        path for path in paths if json.loads(path.read_text(encoding="utf-8"))["kind"] == kind
+    ]
+    assert len(matches) == 1
+    path = matches[0]
+    event = json.loads(path.read_text(encoding="utf-8"))
+    event["content"] = json.dumps(content, ensure_ascii=False)
+    if meta is not None:
+        event["meta"] = json.dumps(meta, ensure_ascii=False)
+    if replacement_kind is not None:
+        event["kind"] = replacement_kind
+    path.write_text(json.dumps(event, ensure_ascii=False), encoding="utf-8")
+
+
 def test_report_all_pass(tmp_path: Path, capsys: Any) -> None:
     """全通过的目录：P1–P8 与总判定都写 PASS，退出码 0。"""
     root = _scenario(tmp_path / "ok", success=True, run_status="ok")
@@ -166,6 +190,131 @@ def test_report_all_pass(tmp_path: Path, capsys: Any) -> None:
     assert "上线验收通过" in out
     assert "[FAIL]" not in out
     assert "召回 1 条" in out and "基础设施 0" in out
+
+
+def test_p4_rejects_write_error_even_when_retry_left_no_memory_gap(
+    tmp_path: Path, capsys: Any
+) -> None:
+    """A failed attempt remains a P4 failure even when the final write had no gap."""
+    root = _scenario(tmp_path / "write_error", success=True, run_status="ok")
+    _edit_event(
+        root,
+        "write_task_memory",
+        content={"write_errors": ["McpToolError: first attempt failed"], "memory_gap": False},
+    )
+
+    code = main(["--root", str(root)])
+    out = capsys.readouterr().out
+
+    assert code == 1
+    assert "[FAIL] P4 知识召回与记忆写入" in out
+    assert "task=0" in out
+    assert "McpToolError: first attempt failed" in out
+
+
+def test_p4_rejects_memory_read_gap_but_accepts_empty_selection(
+    tmp_path: Path, capsys: Any
+) -> None:
+    """A retrieval gap fails, while no selected notes without an error remains healthy."""
+    empty = _event(
+        15,
+        "read_selection",
+        {"source": "retrieve_task_background"},
+        {
+            "source": "memory_module",
+            "selected_ids": [],
+            "error": None,
+            "memory_gap": False,
+        },
+    )
+    healthy = _scenario(tmp_path / "empty_selection", success=True, run_status="ok", extra=[empty])
+
+    healthy_code = main(["--root", str(healthy)])
+    healthy_out = capsys.readouterr().out
+
+    gap = _event(
+        15,
+        "read_selection",
+        {"source": "retrieve_task_background"},
+        {
+            "source": "memory_module",
+            "selected_ids": [],
+            "error": None,
+            "memory_gap": True,
+        },
+    )
+    broken = _scenario(tmp_path / "read_gap", success=True, run_status="ok", extra=[gap])
+
+    broken_code = main(["--root", str(broken)])
+    broken_out = capsys.readouterr().out
+
+    assert healthy_code == 0
+    assert "[FAIL] P4" not in healthy_out
+    assert broken_code == 1
+    assert "[FAIL] P4 知识召回与记忆写入" in broken_out
+    assert "read_selection：memory_gap=true" in broken_out
+
+
+def test_p4_accepts_successful_summary_fallback_as_memory_evidence(
+    tmp_path: Path, capsys: Any
+) -> None:
+    """A model-summary fallback is valid memory evidence when its write succeeded."""
+    root = _scenario(tmp_path / "fallback", success=True, run_status="ok")
+    _edit_event(
+        root,
+        "write_task_memory",
+        replacement_kind="task_summary_fallback",
+        content={
+            "task_id": "t1",
+            "act_count": 1,
+            "summary_source": "mechanical",
+            "cause": "summary_retries_exhausted",
+            "write_result": "success",
+            "failure_type": "",
+        },
+    )
+
+    code = main(["--root", str(root)])
+    out = capsys.readouterr().out
+
+    assert code == 0
+    assert "[FAIL] P4" not in out
+    assert "task=1" in out
+
+
+def test_p4_deduplicates_write_and_fallback_failure_for_same_record(
+    tmp_path: Path, capsys: Any
+) -> None:
+    """A failed fallback emits one diagnostic when its write event reports the same failure."""
+    fallback = _event(
+        15,
+        "task_summary_fallback",
+        {"source": "task_summary_fallback", "task_id": "t1"},
+        {
+            "task_id": "t1",
+            "act_count": 1,
+            "summary_source": "mechanical",
+            "cause": "summary_retries_exhausted",
+            "write_result": "failure",
+            "failure_type": "McpToolError",
+        },
+    )
+    root = _scenario(
+        tmp_path / "duplicate_failure", success=True, run_status="ok", extra=[fallback]
+    )
+    _edit_event(
+        root,
+        "write_task_memory",
+        meta={"source": "task_summary_fallback", "task_id": "t1"},
+        content={"write_errors": ["McpToolError"], "memory_gap": True},
+    )
+
+    code = main(["--root", str(root)])
+    out = capsys.readouterr().out
+
+    assert code == 1
+    assert "[FAIL] P4 知识召回与记忆写入" in out
+    assert out.count("记忆写入失败") == 1
 
 
 def test_report_infrastructure_failure(tmp_path: Path, capsys: Any) -> None:

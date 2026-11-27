@@ -6,7 +6,9 @@
 
 **P4 事件词表。** 三层检索写 read_knowledge，记录 query 和原子 UUID 列表。
 动态记忆写入用 write_{act,task,episode,run}_memory；生成摘要失败后落盘的
-*_summary_fallback 同样记作写入。知识不可用和 MCP 传输错误由错误事件汇总。
+*_summary_fallback 同样记作写入。读账的 error/memory_gap 与写账的
+write_errors/memory_gap 表示服务操作失败；首次写入失败即使恢复成功仍算失败。
+summary_fallback 只有未明确标记写入失败时才作为写入证据。知识不可用等错误事件继续汇总。
 """
 
 from __future__ import annotations
@@ -259,6 +261,121 @@ def check_p3(runs: Sequence[SampleRun]) -> Check:
     return Check("P3 trace 三层边界与自洽", bool(runs) and not issues, (summary, *issues[:6]))
 
 
+def _write_layer(kind: str) -> str | None:
+    """Return the memory level represented by a write or summary-fallback event."""
+    return next(
+        (layer for layer in ("act", "task", "episode", "run") if kind in MEMORY_EVIDENCE[layer]),
+        None,
+    )
+
+
+def _write_failure(content: Mapping[str, Any]) -> str | None:
+    """Read write status fields; one event produces one diagnostic even with both flags."""
+    errors = content.get("write_errors")
+    if isinstance(errors, list):
+        details = [str(error).strip() for error in errors if str(error).strip()]
+    elif errors:
+        details = [str(errors).strip()]
+    else:
+        details = []
+    if details:
+        return "; ".join(details)
+    return "memory_gap=true" if content.get("memory_gap") is True else None
+
+
+def _read_failure(content: Mapping[str, Any]) -> str | None:
+    """Read memory-module retrieval status without treating an empty selection as an error."""
+    if content.get("source") != "memory_module":
+        return None
+    error = str(content.get("error") or "").strip()
+    if error:
+        return error
+    return "memory_gap=true" if content.get("memory_gap") is True else None
+
+
+def _memory_record_key(
+    label: str,
+    layer: str,
+    meta: Mapping[str, Any],
+    content: Mapping[str, Any],
+    uuid: str,
+) -> tuple[str, ...]:
+    """Group repeated write and fallback diagnostics for the same stored memory record."""
+    fields = {
+        "act": ("episode_id", "task_id", "step"),
+        "task": ("task_id",),
+        "episode": ("episode_id",),
+        "run": ("run_id", "episode_id"),
+    }[layer]
+    identity = tuple(str(meta.get(key) or content.get(key) or "") for key in fields)
+    return (label, layer, *identity) if any(identity) else (label, layer, uuid)
+
+
+def _write_succeeded(kind: str, content: Mapping[str, Any]) -> bool:
+    """Count only confirmed writes; a deferred act is not evidence until recovery succeeds."""
+    if kind in {
+        "task_summary_fallback",
+        "episode_summary_fallback",
+        "run_summary_fallback",
+    }:
+        return content.get("write_result") in (None, "", "success", "existing")
+    return _write_failure(content) is None and not (
+        kind == "write_act_memory" and content.get("write_deferred") is True
+    )
+
+
+def _memory_event_failure(
+    run: SampleRun, event: TraceEvent, markers: Sequence[str]
+) -> tuple[tuple[str, ...], str] | None:
+    """Return one P4 diagnostic for a failed read, write, fallback, or service error event."""
+    content = _part(event.content)
+    layer = _write_layer(event.kind)
+    if layer is not None and event.kind.startswith("write_"):
+        detail = _write_failure(content)
+        if detail:
+            key = _memory_record_key(run.label, layer, _part(event.meta), content, event.uuid)
+            return key, f"{run.label} {layer} 记忆写入失败：{detail[:80]}"
+        return None
+    if layer is not None:
+        if content.get("write_result") == "failure":
+            key = _memory_record_key(run.label, layer, _part(event.meta), content, event.uuid)
+            detail = str(content.get("failure_type") or "write_result=failure")
+            return key, f"{run.label} {layer} 记忆写入失败：{detail[:80]}"
+        return None
+    if event.kind == "read_selection":
+        detail = _read_failure(content)
+        if detail:
+            meta = _part(event.meta)
+            key = (
+                run.label,
+                "read_selection",
+                str(meta.get("source") or ""),
+                str(meta.get("step") or ""),
+                str(content.get("purpose") or ""),
+                str(content.get("round") or ""),
+            )
+            return key, f"{run.label} read_selection：{detail[:80]}"
+        return None
+    if event.kind in ERROR_KINDS:
+        error_text = _error_text(event)
+        if any(marker in error_text for marker in markers):
+            key = (run.label, event.kind, error_text)
+            return key, f"{run.label} {event.kind}：{error_text[:80]}"
+    return None
+
+
+def _memory_failures(runs: Sequence[SampleRun]) -> tuple[str, ...]:
+    """Collect distinct memory service failures, coalescing repeated evidence for one record."""
+    failures: dict[tuple[str, ...], str] = {}
+    for run in runs:
+        for event in run.events:
+            diagnostic = _memory_event_failure(run, event, MEMORY_EVIDENCE["errors"])
+            if diagnostic is not None:
+                key, evidence = diagnostic
+                failures.setdefault(key, evidence)
+    return tuple(failures.values())
+
+
 def check_p4(runs: Sequence[SampleRun]) -> Check:
     """P4：有知识召回（记 query 与命中数）、四层记忆都有写入、无 memory 服务错误。"""
     recalls = [
@@ -268,17 +385,15 @@ def check_p4(runs: Sequence[SampleRun]) -> Check:
         if event.kind in MEMORY_EVIDENCE["recall"]
     ]
     writes = {
-        layer: sum(event.kind in kinds for run in runs for event in run.events)
+        layer: sum(
+            event.kind in kinds and _write_succeeded(event.kind, _part(event.content))
+            for run in runs
+            for event in run.events
+        )
         for layer, kinds in MEMORY_EVIDENCE.items()
         if layer not in {"recall", "errors"}
     }
-    markers = MEMORY_EVIDENCE["errors"]
-    memory = [
-        f"{run.label} {event.kind}：{_error_text(event)[:80]}"
-        for run in runs
-        for event in run.events
-        if event.kind in ERROR_KINDS and any(marker in _error_text(event) for marker in markers)
-    ]
+    memory = _memory_failures(runs)
     first = _part(recalls[0][1].content) if recalls else {}
     summary = f"召回 {len(recalls)} 条，写入 " + "，".join(
         f"{layer}={count}" for layer, count in writes.items()
