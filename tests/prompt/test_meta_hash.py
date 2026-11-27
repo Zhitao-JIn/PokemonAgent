@@ -3,8 +3,7 @@
 from pathlib import Path
 
 from pokemon_agent.prompt import PromptGateway
-
-from .unit_fixtures import ExampleParams, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_registry, make_unit
 
 
 def test_lf_and_crlf_versions_have_the_same_hash(tmp_path: Path) -> None:

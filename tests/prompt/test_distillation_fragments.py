@@ -8,8 +8,7 @@ import pytest
 from pydantic import BaseModel
 
 from pokemon_agent.prompt import DistillOutputParams, ImageReadingParams, PromptGateway
-
-from .unit_fixtures import ExampleParams, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_unit
 
 Compose = Callable[[str, BaseModel], str]
 FIELDS = {

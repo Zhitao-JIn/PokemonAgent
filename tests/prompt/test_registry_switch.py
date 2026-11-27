@@ -8,8 +8,12 @@ import json
 from pathlib import Path
 
 from pokemon_agent.prompt import PromptGateway
-
-from .unit_fixtures import ExampleParams, file_hash, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import (
+    ExampleParams,
+    file_hash,
+    make_registry,
+    make_unit,
+)
 
 
 def test_editing_only_the_active_version_switches_the_rendered_prompt(tmp_path: Path) -> None:

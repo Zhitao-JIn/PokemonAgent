@@ -15,11 +15,10 @@ def _obs(scene: TaskScene) -> FrameObservation:
 
 
 def test_decide_prompt_lists_script_entries() -> None:
-    from prompt.decision_example import build_prompt
-
     from pokemon_agent.brain.interface import Goal
     from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
     from pokemon_agent.world import ActionEntry, ActionSpace
+    from tests._doubles.prompt_examples.decision_example import build_prompt
 
     space = ActionSpace(
         names=["up"],

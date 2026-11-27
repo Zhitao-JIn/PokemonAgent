@@ -13,9 +13,8 @@ from pokemon_agent.schemas.harness import (
 )
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import ActionEntry, ActionSpace, FrameObservation, TaskScene
-from prompt import decision_example as _decide_action
-
-from .judge_layout_examples import judge_params_for
+from tests._doubles.prompt_examples import decision_example as _decide_action
+from tests._doubles.prompt_examples.judge_layout_examples import judge_params_for
 
 decide_prompt = _decide_action.build_prompt
 
@@ -33,7 +32,6 @@ def _memory() -> TaskMemory:
         quality_score=0.5,
         quality_rationale="q",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         reason="",

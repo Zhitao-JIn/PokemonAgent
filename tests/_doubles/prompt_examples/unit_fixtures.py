@@ -39,9 +39,8 @@ def make_unit(
         task_directory /= "fragments"
     directory = task_directory / name / version
     directory.mkdir(parents=True)
-    (directory.parent / "params.py").write_bytes(
-        b"from prompt.unit_fixtures import ExampleParams\n".replace(b"\n", newline)
-    )
+    params_import = b"from tests._doubles.prompt_examples.unit_fixtures import ExampleParams\n"
+    (directory.parent / "params.py").write_bytes(params_import.replace(b"\n", newline))
     source = (
         "from collections.abc import Callable\n"
         "from pathlib import Path\n"

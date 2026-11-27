@@ -5,8 +5,7 @@ import json
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
-
-from .layout_examples import examples
+from tests._doubles.prompt_examples.layout_examples import examples
 
 
 def test_decision_keeps_rules_generic_and_puts_knowledge_and_interface_before_history() -> None:

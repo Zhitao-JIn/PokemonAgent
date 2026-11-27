@@ -6,8 +6,7 @@ from pathlib import Path
 import pytest
 
 from pokemon_agent.prompt import PromptGateway, PromptRegistryError, active_versions
-
-from .unit_fixtures import make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import make_registry, make_unit
 
 
 def test_a_changed_prompt_without_a_new_hash_is_rejected_at_startup(tmp_path: Path) -> None:

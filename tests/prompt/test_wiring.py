@@ -12,8 +12,7 @@ from pokemon_agent.direct.brain_tool import BrainTool
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.settings import load_config
 from pokemon_agent.settings.schema import PromptSection
-
-from .unit_fixtures import ExampleParams, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_registry, make_unit
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -97,6 +96,7 @@ def test_brain_tool_builds_four_link_providers_without_calling_them(
     wired = [brain._decide, brain._judge_llm, brain._summary_llm, brain._plan_llm]
     assert [link._provider for link in wired] == list(built)
     assert not hasattr(tool, "selector") and not hasattr(brain, "_retrieve_llm")
+
 
 def test_a_registry_path_is_relative_to_the_repository_not_the_launch_directory(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch

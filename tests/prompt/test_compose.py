@@ -5,8 +5,7 @@ from pathlib import Path
 import pytest
 
 from pokemon_agent.prompt import PromptGateway, PromptRegistryError
-
-from .unit_fixtures import ExampleParams, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_registry, make_unit
 
 
 def test_a_task_can_compose_a_registered_fragment(tmp_path: Path) -> None:

@@ -11,8 +11,7 @@ import pytest
 from pydantic import TypeAdapter
 
 from pokemon_agent.world.interface.domain.takeover_view import TakeoverView
-
-from .unit_fixtures import ExampleParams, make_registry, make_unit
+from tests._doubles.prompt_examples.unit_fixtures import ExampleParams, make_registry, make_unit
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES = sorted(

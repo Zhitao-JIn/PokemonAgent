@@ -5,10 +5,9 @@ import hashlib
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
-
-from .distillation_examples import examples as distillation_examples
-from .judge_layout_examples import params as judge_examples
-from .layout_examples import examples as planning_examples
+from tests._doubles.prompt_examples.distillation_examples import examples as distillation_examples
+from tests._doubles.prompt_examples.judge_layout_examples import params as judge_examples
+from tests._doubles.prompt_examples.layout_examples import examples as planning_examples
 
 SNAPSHOTS = {
     "run_plan": "2fc5d24eb3cdd8403bf1865e26cce0a90aada3becb4b6465e9adaa57b2622446",

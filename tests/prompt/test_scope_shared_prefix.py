@@ -11,8 +11,7 @@ from pokemon_agent.prompt import (
     SummarizeRunParams,
     SummarizeTaskParams,
 )
-
-from .layout_examples import (
+from tests._doubles.prompt_examples.layout_examples import (
     details_data,
     episode_index_data,
     observation_data,

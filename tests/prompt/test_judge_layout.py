@@ -5,7 +5,7 @@ from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolJudgeReq
-from tests.prompt.judge_layout_examples import judge_params_for, params
+from tests._doubles.prompt_examples.judge_layout_examples import judge_params_for, params
 
 BLOCKS = (
     "规则",

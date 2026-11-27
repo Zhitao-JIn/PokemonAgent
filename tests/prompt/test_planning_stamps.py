@@ -10,8 +10,7 @@ from pokemon_agent.brain import Brain
 from pokemon_agent.direct.brain_tool import Decomposer, Judger, Planner
 from pokemon_agent.errors import MaxRetriesExceeded
 from pokemon_agent.prompt import PromptGateway
-
-from .golden_cases import GoldenCase, active_version, parse_request
+from tests._doubles.prompt_examples.golden_cases import GoldenCase, active_version, parse_request
 
 GOLDEN = Path(__file__).parent / "golden"
 

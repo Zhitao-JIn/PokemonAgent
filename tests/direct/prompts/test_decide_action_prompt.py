@@ -16,12 +16,12 @@ from __future__ import annotations
 
 from _harness_fixtures.memory import memory_note
 from _harness_fixtures.prompt_text import index_text
-from prompt import decision_example as _decide_action
 
 from pokemon_agent.brain.interface import Goal
 from pokemon_agent.schemas.harness import FromHarnessToBrainToolChooseOnceReq
 from pokemon_agent.schemas.memory import TaskMemory
 from pokemon_agent.world import ActionSpace, FrameObservation, TaskScene
+from tests._doubles.prompt_examples import decision_example as _decide_action
 
 build_prompt = _decide_action.build_prompt
 
@@ -184,7 +184,6 @@ def test_choose_prompt_renders_the_background_tree_without_a_directory() -> None
         quality_score=0.5,
         quality_rationale="test",
         facts=[],
-
         index={"headline": "prior-index-headline", "keys": ["NPC"], "evidence": ["对话"]},
         summary_source="llm",
     )

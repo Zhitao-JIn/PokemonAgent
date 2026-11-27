@@ -15,9 +15,8 @@ from pokemon_agent.prompt import (
     PromptGateway,
 )
 from pokemon_agent.world.screen_text import overlay_of
-
-from .judge_layout_examples import params as judge_examples
-from .layout_examples import examples
+from tests._doubles.prompt_examples.judge_layout_examples import params as judge_examples
+from tests._doubles.prompt_examples.layout_examples import examples
 
 PROMPT_ROOT = Path(__file__).resolve().parents[2] / "pokemon_agent" / "prompt" / "tasks"
 

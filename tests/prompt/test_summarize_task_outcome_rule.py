@@ -6,8 +6,7 @@ import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY
 
 from pokemon_agent.prompt import PromptGateway
-
-from .distillation_examples import examples
+from tests._doubles.prompt_examples.distillation_examples import examples
 
 VERSIONS = {"summarize_task": "v12", "summarize": "v10"}
 
