@@ -61,7 +61,8 @@
         "before_frame": null,
         "after_frame": null,
         "observations": [],
-        "outcome": null
+        "outcome": null,
+        "task_goal_id": "entry-1"
       },
       {
         "before": {
@@ -119,7 +120,8 @@
         "before_frame": null,
         "after_frame": null,
         "observations": [],
-        "outcome": null
+        "outcome": null,
+        "task_goal_id": "entry-1"
       }
     ],
     "verdicts": [
@@ -142,7 +144,19 @@
     "termination": "world_ended",
     "judge_reason": "检查结果",
     "steps_used": 2,
-    "max_steps": 3
+    "max_steps": 3,
+    "success_criteria": "地图改变",
+    "knowledge": "",
+    "task_background": [
+      {
+        "id": "task-1",
+        "scope": null,
+        "title": "进门",
+        "description": "进门",
+        "text": "进门",
+        "memory": null
+      }
+    ]
   },
   "max_segments": 3,
   "source_ref": ""

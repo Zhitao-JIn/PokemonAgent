@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_shop_interaction.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_shop_interaction",
@@ -61,7 +61,6 @@
         "episode_id": "eval-knowledge_shop_interaction-ep1",
         "run_id": "eval-knowledge_shop_interaction",
         "run_goal": "依次完成：在商店里找到店员，隔着柜台跟他说话，直到 BUY / SELL / QUIT 出现",
-        "goal_id": "knowledge_shop_interaction",
         "goal": "在商店里找到店员，隔着柜台跟他说话，直到 BUY / SELL / QUIT 出现",
         "steps": 4,
         "acts_used": 25,
@@ -83,13 +82,14 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_shop_interaction",
+        "summary_source": "fallback_empty"
       },
       {
         "episode_id": "eval-knowledge_shop_interaction-ep2",
         "run_id": "eval-knowledge_shop_interaction",
         "run_goal": "依次完成：在商店里找到店员，隔着柜台跟他说话，直到 BUY / SELL / QUIT 出现",
-        "goal_id": "plan-eval-knowledge_shop_interaction-1",
         "goal": "从当前地图42的柜台区域走到店员柜台正前方，隔着柜台与店员对话，触发商店菜单（BUY/SELL/QUIT）",
         "steps": 5,
         "acts_used": 20,
@@ -111,13 +111,14 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "plan-eval-knowledge_shop_interaction-1",
+        "summary_source": "fallback_empty"
       },
       {
         "episode_id": "eval-knowledge_shop_interaction-ep3",
         "run_id": "eval-knowledge_shop_interaction",
         "run_goal": "依次完成：在商店里找到店员，隔着柜台跟他说话，直到 BUY / SELL / QUIT 出现",
-        "goal_id": "plan-eval-knowledge_shop_interaction-1",
         "goal": "从当前地图42的柜台区域走到店员柜台正前方，隔着柜台与店员对话，触发商店菜单（BUY/SELL/QUIT）",
         "steps": 3,
         "acts_used": 15,
@@ -139,7 +140,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "plan-eval-knowledge_shop_interaction-1",
+        "summary_source": "fallback_empty"
       }
     ],
     "termination": "actions_exhausted",
@@ -147,7 +150,10 @@
     "episodes": 3,
     "succeeded": 0,
     "acts_used": 60,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "overlay 是 choice，且 options 是 BUY / SELL / QUIT",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_shop_interaction.run.summarize_run.000001"

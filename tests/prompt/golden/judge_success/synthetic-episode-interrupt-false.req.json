@@ -48,7 +48,8 @@
           "keys": [],
           "evidence": []
         },
-        "task_goal_id": null
+        "task_goal_id": "goal-1",
+        "summary_source": "llm"
       }
     ],
     "task_table": [
@@ -70,40 +71,12 @@
     "task_background": [],
     "episode_background": [
       {
-        "episode_id": "ep-1",
-        "run_id": "run-1",
-        "run_goal": "出发",
-        "goal_id": "",
-        "goal": "进门",
-        "steps": 1,
-        "acts_used": 2,
-        "termination": "goal_done",
-        "reason": "地图改变",
-        "summary": "已进门。",
-        "reusable_patterns": [
-          "从门口向上"
-        ],
-        "critical_decisions": [
-          "选门"
-        ],
-        "failure_points": [
-          "避免撞墙"
-        ],
-        "quality_score": 0.8,
-        "quality_rationale": "有执行证据",
-        "applicable_scenes": [],
-        "tags": [
-          "导航"
-        ],
-        "first_frame": null,
-        "last_frame": null,
-        "markdown": "本局记录",
-        "pointers": [],
-        "index": {
-          "headline": "",
-          "keys": [],
-          "evidence": []
-        }
+        "id": "ep-1",
+        "scope": null,
+        "title": "进门",
+        "description": "进门",
+        "text": "进门",
+        "memory": null
       }
     ],
     "run_background": [],
@@ -131,7 +104,9 @@
       "menu_decode_complete": null
     },
     "knowledge": "",
-    "allow_interrupt": false
+    "allow_interrupt": false,
+    "layer": "episode",
+    "ram": null
   },
   "max_segments": 3,
   "source_ref": ""

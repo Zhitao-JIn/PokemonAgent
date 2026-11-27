@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_battle_action_menu.episode.summarize.000002",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -46,7 +46,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_action_menu-t1",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -65,7 +67,19 @@
     "judge_reason": "当前帧 scene 是 battle、overlay 是 choice，光标 ▶ 停在 RUN 上（2 行 2 列），符合判据。",
     "steps": 1,
     "acts_used": 3,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "scene 是 battle、overlay 是 choice，且 cursor 是 RUN",
+    "knowledge": "",
+    "episode_background": [
+      {
+        "id": "eval-knowledge_battle_action_menu-ep1",
+        "scope": null,
+        "title": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
+        "description": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
+        "text": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
+        "memory": null
+      }
+    ]
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_action_menu.episode.summarize.000002"

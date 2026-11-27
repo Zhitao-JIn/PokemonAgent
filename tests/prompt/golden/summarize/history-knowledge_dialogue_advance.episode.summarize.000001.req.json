@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_dialogue_advance.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -41,7 +41,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_dialogue_advance-t1",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -60,7 +62,10 @@
     "judge_reason": "历史里对话框出现过「Hey! You came from PALLET TOWN?」，按 a 后这一帧 overlay 变为 none，对话框已消失。",
     "steps": 1,
     "acts_used": 1,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "历史里出现过 dialog_text，且这一帧 overlay 不是 dialog",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_dialogue_advance.episode.summarize.000001"

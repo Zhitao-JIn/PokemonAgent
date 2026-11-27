@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_shop_cancel_purchase.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_shop_cancel_purchase",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_shop_cancel_purchase-ep1",
         "run_id": "eval-knowledge_shop_cancel_purchase",
         "run_goal": "依次完成：在购买确认里选 NO 取消，退回商品列表",
-        "goal_id": "knowledge_shop_cancel_purchase",
         "goal": "在购买确认里选 NO 取消，退回商品列表",
         "steps": 5,
         "acts_used": 12,
@@ -74,7 +73,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_shop_cancel_purchase",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -82,7 +83,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 12,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 是 shop，且 options 又是商品名（如 POKé BALL / POTION），确认框已经不在",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_shop_cancel_purchase.run.summarize_run.000001"

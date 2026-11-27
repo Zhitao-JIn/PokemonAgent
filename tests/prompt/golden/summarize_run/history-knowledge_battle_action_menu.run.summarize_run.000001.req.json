@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_battle_action_menu.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_battle_action_menu",
@@ -49,7 +49,6 @@
         "episode_id": "eval-knowledge_battle_action_menu-ep1",
         "run_id": "eval-knowledge_battle_action_menu",
         "run_goal": "依次完成：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
-        "goal_id": "knowledge_battle_action_menu",
         "goal": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
         "steps": 2,
         "acts_used": 9,
@@ -71,13 +70,14 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_battle_action_menu",
+        "summary_source": "fallback_empty"
       },
       {
         "episode_id": "eval-knowledge_battle_action_menu-ep2",
         "run_id": "eval-knowledge_battle_action_menu",
         "run_goal": "依次完成：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
-        "goal_id": "plan-eval-knowledge_battle_action_menu-1",
         "goal": "在野外草丛区域走动直到触发一场野生宝可梦战斗，进入战斗行动菜单",
         "steps": 4,
         "acts_used": 14,
@@ -132,13 +132,14 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "plan-eval-knowledge_battle_action_menu-1",
+        "summary_source": "llm"
       },
       {
         "episode_id": "eval-knowledge_battle_action_menu-ep3",
         "run_id": "eval-knowledge_battle_action_menu",
         "run_goal": "依次完成：在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
-        "goal_id": "knowledge_battle_action_menu",
         "goal": "在当前战斗行动菜单中仅用方向键把光标移到 RUN，然后立即停手；不要按 a 确认，不要执行逃跑，不要离开战斗菜单，不要新增重新遇敌或逃跑收尾目标",
         "steps": 1,
         "acts_used": 3,
@@ -182,7 +183,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_battle_action_menu",
+        "summary_source": "llm"
       }
     ],
     "termination": "budget_exhausted",
@@ -190,7 +193,10 @@
     "episodes": 3,
     "succeeded": 2,
     "acts_used": 26,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 是 battle、overlay 是 choice，且 cursor 是 RUN",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_action_menu.run.summarize_run.000001"

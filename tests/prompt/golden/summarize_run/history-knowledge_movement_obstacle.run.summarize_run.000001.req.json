@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_movement_obstacle.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_movement_obstacle",
@@ -37,7 +37,6 @@
         "episode_id": "eval-knowledge_movement_obstacle-ep1",
         "run_id": "eval-knowledge_movement_obstacle",
         "run_goal": "依次完成：你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方",
-        "goal_id": "knowledge_movement_obstacle",
         "goal": "你在地图 12 的 x=9 y=12，正南方 y=13 这一整行被挡住了。绕过它，走到 y=14 或更南的地方",
         "steps": 1,
         "acts_used": 1,
@@ -77,7 +76,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_movement_obstacle",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -85,7 +86,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 1,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "where 那一行显示 map_id 仍是 12 且 y >= 14",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_movement_obstacle.run.summarize_run.000001"

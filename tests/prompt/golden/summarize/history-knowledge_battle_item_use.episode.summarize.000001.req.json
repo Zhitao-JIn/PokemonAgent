@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_battle_item_use.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -42,7 +42,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_item_use-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_battle_item_use",
@@ -81,7 +83,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_item_use-t2",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -105,7 +109,10 @@
     "judge_reason": "当前帧 overlay 是 choice，选项为 POTION / CANCEL，光标停在 POTION，道具袋已打开",
     "steps": 2,
     "acts_used": 2,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "overlay 是 choice，且 options 是道具名（如 POKé BALL / POTION / ANTIDOTE）",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_item_use.episode.summarize.000001"

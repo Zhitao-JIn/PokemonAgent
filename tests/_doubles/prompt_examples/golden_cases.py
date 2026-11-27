@@ -51,7 +51,7 @@ class GoldenCase(BaseModel):
 
     task: str
     case_id: str
-    source: Literal["history", "synthetic", "act_memory"]
+    source: Literal["history", "synthetic", "act_memory", "derived"]
     request_kind: Literal["current", "retry"] = "current"
     request: dict[str, JsonValue]
     max_segments: int = 3
@@ -63,28 +63,6 @@ def parse_request(case: GoldenCase) -> BaseModel:
     method = METHODS[case.task]
     cls = CURRENT[method]
     data = json.loads(json.dumps(case.request))
-    if method == "judge" and data.get("layer") == "judge_success":
-        data["act_memories"] = [
-            {**entry, "task_goal_id": entry.get("task_goal_id", "task-goal")}
-            for entry in data.get("act_memories", [])
-        ]
-    if method in {"summarize", "summarize_task"}:
-        data["entries"] = [
-            {**entry, "task_goal_id": entry.get("task_goal_id", "task-goal")}
-            for entry in data.get("entries", [])
-        ]
-    if method in {"judge", "summarize_run"}:
-        data["episode_memories"] = [
-            {
-                **entry,
-                "run_goal": entry.get("run_goal", ""),
-                "episode_goal_id": entry.get("episode_goal_id", "episode-goal"),
-                "acts_used": entry.get("acts_used", 0),
-                "reason": entry.get("reason", ""),
-                "summary_source": entry.get("summary_source", "llm"),
-            }
-            for entry in data.get("episode_memories", [])
-        ]
     return cls.model_validate(data)
 
 

@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_battle_pokemon_switch.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_battle_pokemon_switch",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_battle_pokemon_switch-ep1",
         "run_id": "eval-knowledge_battle_pokemon_switch",
         "run_goal": "依次完成：在战斗中打开宝可梦列表",
-        "goal_id": "knowledge_battle_pokemon_switch",
         "goal": "在战斗中打开宝可梦列表",
         "steps": 2,
         "acts_used": 2,
@@ -68,7 +67,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_battle_pokemon_switch",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -76,7 +77,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 2,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "overlay 是 choice，且 options 不再是 FIGHT / PKMN / ITEM / RUN，而是宝可梦名字",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_pokemon_switch.run.summarize_run.000001"

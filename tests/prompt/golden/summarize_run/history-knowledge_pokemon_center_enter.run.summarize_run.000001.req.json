@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_pokemon_center_enter.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_pokemon_center_enter",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_pokemon_center_enter-ep1",
         "run_id": "eval-knowledge_pokemon_center_enter",
         "run_goal": "依次完成：走进宝可梦中心",
-        "goal_id": "knowledge_pokemon_center_enter",
         "goal": "走进宝可梦中心",
         "steps": 1,
         "acts_used": 5,
@@ -70,7 +69,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_pokemon_center_enter",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -78,7 +79,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 5,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 是 indoor，且 map_id 和历史里门外那几步不同（已经换过一次图）",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_pokemon_center_enter.run.summarize_run.000001"

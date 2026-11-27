@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_shop_open_buy_menu.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_shop_open_buy_menu",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_shop_open_buy_menu-ep1",
         "run_id": "eval-knowledge_shop_open_buy_menu",
         "run_goal": "依次完成：在商店里选 BUY，打开商品列表",
-        "goal_id": "knowledge_shop_open_buy_menu",
         "goal": "在商店里选 BUY，打开商品列表",
         "steps": 1,
         "acts_used": 1,
@@ -65,7 +64,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_shop_open_buy_menu",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -73,7 +74,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 1,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 是 shop，且 options 是商品名（如 POKé BALL / POTION / ANTIDOTE）",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_shop_open_buy_menu.run.summarize_run.000001"

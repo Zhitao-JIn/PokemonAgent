@@ -12,7 +12,6 @@
         "episode_id": "ep-1",
         "run_id": "run-1",
         "run_goal": "出发",
-        "goal_id": "",
         "goal": "进门",
         "steps": 1,
         "acts_used": 2,
@@ -42,7 +41,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "synthetic-episode-goal-1",
+        "summary_source": "llm"
       }
     ],
     "termination": "budget_exhausted",
@@ -50,7 +51,10 @@
     "episodes": 1,
     "succeeded": 0,
     "acts_used": 2,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "完成本次合成运行目标",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": ""

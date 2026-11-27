@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_door_transition.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -49,7 +49,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_door_transition-t1",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -68,7 +70,10 @@
     "judge_reason": "最后一张截图显示角色已站在室内地板上（有桌椅、盆栽），地图编号变为39，符合进入室内的证据",
     "steps": 1,
     "acts_used": 9,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "scene 是 indoor",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_door_transition.episode.summarize.000001"

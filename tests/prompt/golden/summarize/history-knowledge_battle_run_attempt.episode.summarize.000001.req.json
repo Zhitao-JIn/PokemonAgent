@@ -1,7 +1,7 @@
 {
   "task": "summarize",
   "case_id": "history-knowledge_battle_run_attempt.episode.summarize.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "entries": [
@@ -43,7 +43,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_run_attempt-t1",
+        "summary_source": "llm"
       },
       {
         "run_id": "eval-knowledge_battle_run_attempt",
@@ -84,7 +86,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "task_goal_id": "knowledge_battle_run_attempt-t2",
+        "summary_source": "llm"
       }
     ],
     "verdicts": [
@@ -108,7 +112,10 @@
     "judge_reason": "对话框显示 \"Got away safe\"，说明逃跑成功，符合判据中逃跑成功的证据",
     "steps": 2,
     "acts_used": 3,
-    "max_steps": 15
+    "max_steps": 15,
+    "success_criteria": "scene 变回 field，或对话框里出现逃跑失败文字（如 Can't escape!）",
+    "knowledge": "",
+    "episode_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_run_attempt.episode.summarize.000001"

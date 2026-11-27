@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_catch_throw_ball.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_catch_throw_ball",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_catch_throw_ball-ep1",
         "run_id": "eval-knowledge_catch_throw_ball",
         "run_goal": "依次完成：在战斗中打开背包，选精灵球扔出去",
-        "goal_id": "knowledge_catch_throw_ball",
         "goal": "在战斗中打开背包，选精灵球扔出去",
         "steps": 3,
         "acts_used": 12,
@@ -79,7 +78,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_catch_throw_ball",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -87,7 +88,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 12,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "对话框里出现投球结果文字（如 All right! ... was caught! / Darn! The POKéMON broke free!）",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_catch_throw_ball.run.summarize_run.000001"

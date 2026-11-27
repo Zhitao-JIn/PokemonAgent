@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_dialogue_advance.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_dialogue_advance",
@@ -37,7 +37,6 @@
         "episode_id": "eval-knowledge_dialogue_advance-ep1",
         "run_id": "eval-knowledge_dialogue_advance",
         "run_goal": "依次完成：把对话一句一句按完，直到对话框消失",
-        "goal_id": "knowledge_dialogue_advance",
         "goal": "把对话一句一句按完，直到对话框消失",
         "steps": 1,
         "acts_used": 1,
@@ -76,7 +75,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_dialogue_advance",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -84,7 +85,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 1,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "历史里出现过 dialog_text，且这一帧 overlay 不是 dialog",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_dialogue_advance.run.summarize_run.000001"

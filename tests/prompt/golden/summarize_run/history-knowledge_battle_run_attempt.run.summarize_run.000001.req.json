@@ -1,7 +1,7 @@
 {
   "task": "summarize_run",
   "case_id": "history-knowledge_battle_run_attempt.run.summarize_run.000001",
-  "source": "history",
+  "source": "derived",
   "request_kind": "current",
   "request": {
     "run_id": "eval-knowledge_battle_run_attempt",
@@ -25,7 +25,6 @@
         "episode_id": "eval-knowledge_battle_run_attempt-ep1",
         "run_id": "eval-knowledge_battle_run_attempt",
         "run_goal": "依次完成：在野生战斗里选 RUN 逃跑",
-        "goal_id": "knowledge_battle_run_attempt",
         "goal": "在野生战斗里选 RUN 逃跑",
         "steps": 2,
         "acts_used": 3,
@@ -71,7 +70,9 @@
           "headline": "",
           "keys": [],
           "evidence": []
-        }
+        },
+        "episode_goal_id": "knowledge_battle_run_attempt",
+        "summary_source": "llm"
       }
     ],
     "termination": "goal_done",
@@ -79,7 +80,10 @@
     "episodes": 1,
     "succeeded": 1,
     "acts_used": 3,
-    "max_episodes": 3
+    "max_episodes": 3,
+    "success_criteria": "scene 变回 field，或对话框里出现逃跑失败文字（如 Can't escape!）",
+    "knowledge": "",
+    "run_background": []
   },
   "max_segments": 3,
   "source_ref": "evals/dataset/brain_calls/v1/summary/inputs.jsonl#knowledge_battle_run_attempt.run.summarize_run.000001"
