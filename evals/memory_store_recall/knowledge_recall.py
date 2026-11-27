@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import argparse
+import json
 import os
+import sys
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
@@ -14,8 +16,18 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import read_models
 from evals.paths import REPO_ROOT
-from pokemon_agent.knowledge.atom_format import read_atom, render_search_text
 
+from .knowledge_retrieval import (
+    AtomHeader as AtomHeader,
+)
+from .knowledge_retrieval import (
+    AtomTopic as AtomTopic,
+)
+from .knowledge_retrieval import (
+    LibraryAtom,
+    read_library,
+    retrieve_queries,
+)
 from .knowledge_sweep import (
     TOP_K,
     BlacklistStats,
@@ -31,7 +43,7 @@ from .knowledge_sweep import RecallHit as RecallHit
 from .knowledge_sweep import Relevance as Relevance
 from .knowledge_sweep import SampleRef as SampleRef
 
-DATASET = Path(__file__).parent / "dataset" / "v20261122_knowledge"
+DATASET = Path(__file__).parent / "dataset" / "v20261127_knowledge"
 KNOWLEDGE = REPO_ROOT / "memory" / "knowledge_memory"
 
 
@@ -51,20 +63,6 @@ class LibraryManifest(BaseModel):
     library_snapshot: dict[str, str]
     built_at: str
     head: str
-
-
-class AtomTopic(BaseModel):
-    topic: str
-
-
-class AtomHeader(BaseModel):
-    uuid: str
-    metadata: AtomTopic
-
-
-class LibraryAtom(AtomHeader):
-    sha256: str
-    text: str
 
 
 def read_blacklist(path: Path) -> list[BlacklistEntry]:
@@ -199,28 +197,6 @@ def _evaluate_query(
     }
 
 
-def read_library(source: Path) -> dict[str, LibraryAtom]:
-    """Read paired atoms and hash each Markdown and sidecar snapshot."""
-    atoms: dict[str, LibraryAtom] = {}
-    for path in sorted(source.glob("*.md")):
-        try:
-            files = read_atom(path)
-        except (OSError, ValueError) as error:
-            raise DatasetError(f"invalid knowledge atom {path}: {error}") from error
-        atom = files.atom
-        if atom.uuid in atoms:
-            raise DatasetError(f"duplicate atom UUID: {atom.uuid}")
-        atoms[atom.uuid] = LibraryAtom(
-            uuid=atom.uuid,
-            metadata=AtomTopic(topic=atom.topic),
-            sha256=files.sha256,
-            text=render_search_text(atom) + "\n\n" + atom.body,
-        )
-    if not atoms:
-        raise DatasetError(f"no knowledge atoms found in {source}")
-    return atoms
-
-
 def _run_service(
     queries: Sequence[KnowledgeQuery],
     atoms: Mapping[str, LibraryAtom],
@@ -228,53 +204,17 @@ def _run_service(
     blacklist: Sequence[BlacklistEntry],
     *,
     clock: Clock = perf_counter,
+    runtime_metadata: dict[str, object] | None = None,
 ) -> RecallReport:
-    """先分组采集 MCP 召回，再按原始查询顺序生成评测报告。"""
-    from evals.common.memlab_instance import memlab_instance
-    from pokemon_agent.mcpclient import McpClient, MemlabMcpTool, MemlabTool, mcp_endpoint
-    from pokemon_agent.schemas.harness.communication import (
-        FromHarnessToMemlabToolKnowledgeSearchReq,
-    )
-    from pokemon_agent.settings import load_config
-
-    groups: defaultdict[tuple[str, ...], list[KnowledgeQuery]] = defaultdict(list)
-    for query in queries:
-        groups[tuple(sorted(set(query.excluded_topics)))].append(query)
+    """每条查询启动独立检索实例，再按原始顺序生成评测报告。"""
     atom_topics = {key: atom.metadata.topic for key, atom in atoms.items()}
-    rankings: dict[str, list[RecallHit]] = {}
-    latencies: dict[str, float] = {}
-    timeout = load_config().config.services.mcp_request_timeout_s
-    executable = os.getenv("MEMLAB_EXECUTABLE", "memlab")
-    for exclusions, group in groups.items():
-        with memlab_instance(
-            REPO_ROOT / "memlab_service.yaml",
-            REPO_ROOT / ".tmp" / "knowledge-recall",
-            command=(executable,),
-            search_enabled=True,
-            knowledge_source=source,
-            knowledge_exclude_topics=exclusions,
-        ) as instance:
-            client = McpClient(
-                mcp_endpoint(instance.url),
-                request_timeout=timeout,
-                headers={"Authorization": f"Bearer {instance.token}"},
-            )
-            client.start()
-            try:
-                tool = MemlabTool(MemlabMcpTool(client))
-                for query in group:
-                    request = FromHarnessToMemlabToolKnowledgeSearchReq(
-                        query=query.query_text, limit=TOP_K
-                    )
-                    started = clock()
-                    response = tool.knowledge_search(request)
-                    latencies[query.query_id] = (clock() - started) * 1000
-                    rankings[query.query_id] = [
-                        RecallHit(atom_uuid=hit.atom_uuid, content=hit.text, score=hit.score)
-                        for hit in response.hits
-                    ]
-            finally:
-                client.stop()
+    rankings, latencies = retrieve_queries(
+        queries,
+        atoms,
+        source,
+        clock=clock,
+        runtime_metadata=runtime_metadata,
+    )
     ordered_rankings = (rankings[query.query_id] for query in queries)
     solver = KnowledgeRecallSolver(lambda _text, _limit: next(ordered_rankings))
     return solver.evaluate(queries, atom_topics, blacklist, latency_by_query=latencies)
@@ -298,8 +238,36 @@ def main() -> None:
     blacklist = read_blacklist(args.blacklist or args.dataset / "blacklist.json")
     validate_references(queries, atoms, blacklist)
     validate_literals(queries, atoms)
-    report = _run_service(queries, atoms, args.knowledge_source.resolve(), blacklist)
+    runtime_metadata: dict[str, object] = {}
+    report = _run_service(
+        queries,
+        atoms,
+        args.knowledge_source.resolve(),
+        blacklist,
+        runtime_metadata=runtime_metadata,
+    )
     args.output.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")
+    runtime_metadata.update(
+        {
+            "command": [
+                sys.executable,
+                "-m",
+                "evals.memory_store_recall.knowledge_recall",
+                *sys.argv[1:],
+            ],
+            "dataset": str(args.dataset.resolve()),
+            "knowledge_source": str(args.knowledge_source.resolve()),
+            "top_k": TOP_K,
+            "memlab_executable": os.getenv("MEMLAB_EXECUTABLE", "memlab"),
+            "memlab_master_key_available": bool(os.getenv("MEMLAB_MEILI_MASTER_KEY")),
+            "fastembed_cache_path": os.getenv("FASTEMBED_CACHE_PATH"),
+            "hf_hub_offline": os.getenv("HF_HUB_OFFLINE"),
+        }
+    )
+    metadata_path = args.output.with_name(f"{args.output.stem}.runtime.json")
+    metadata_path.write_text(
+        json.dumps(runtime_metadata, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
