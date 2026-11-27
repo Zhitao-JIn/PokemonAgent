@@ -5,6 +5,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
+from _harness_fixtures.memlab import knowledge_chunk
 from _harness_fixtures.memory import FixtureMemlabTool, _Memory
 from langgraph.runtime import Runtime
 
@@ -23,39 +24,32 @@ from pokemon_agent.mcpclient.memlab_notes import unit_scope
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallItem,
-    FromHarnessToMemoryToolRecallReq,
-    FromHarnessToMemoryToolRecallResp,
 )
-from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
+from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolKnowledgeSearchReq,
+    FromHarnessToMemlabToolKnowledgeSearchResp,
+    FromHarnessToMemlabToolUnitsNoteReq,
+)
 from pokemon_agent.schemas.memory import EpisodeMemory, RunMemory
 from pokemon_agent.world import Facts, FrameObservation, TaskScene
 
+KNOWLEDGE_UUID = "c" * 32
 
-class _RecordingMemory(_Memory):
+
+class _RecordingMemlab(FixtureMemlabTool):
     def __init__(self) -> None:
         super().__init__()
-        self.requests: list[FromHarnessToMemoryToolRecallReq] = []
-        self.knowledge_queries = 0
+        self.requests: list[FromHarnessToMemlabToolKnowledgeSearchReq] = []
 
-    def recall(self, req: FromHarnessToMemoryToolRecallReq) -> FromHarnessToMemoryToolRecallResp:
+    def knowledge_search(
+        self, req: FromHarnessToMemlabToolKnowledgeSearchReq
+    ) -> FromHarnessToMemlabToolKnowledgeSearchResp:
         self.requests.append(req)
         if req.query:
-            self.knowledge_queries += 1
-            return FromHarnessToMemoryToolRecallResp(
-                items=[
-                    FromHarnessToMemoryToolRecallItem(
-                        kind="knowledge",
-                        uuid="k",
-                        content=f"知识{self.knowledge_queries}",
-                        payload={"source": "guide.md"},
-                    ),
-                    FromHarnessToMemoryToolRecallItem(
-                        kind="run", uuid="ignore", content="不该成为知识", payload={}
-                    ),
-                ]
-            )
-        return FromHarnessToMemoryToolRecallResp()
+            known = knowledge_chunk(KNOWLEDGE_UUID, f"知识{len(self.requests)}")
+            non_atom = knowledge_chunk("ignore", "不该成为知识")
+            self.remote.knowledge_hits = [known, non_atom]
+        return super().knowledge_search(req)
 
 
 def _episode(run: str, episode: str) -> EpisodeMemory:
@@ -69,7 +63,6 @@ def _episode(run: str, episode: str) -> EpisodeMemory:
         summary=episode,
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         episode_goal_id="",
         acts_used=0,
@@ -88,7 +81,6 @@ def _run(run: str, goal: str) -> RunMemory:
         quality_score=0.5,
         quality_rationale="q",
         markdown="复盘正文",
-
         index={"headline": "", "keys": [], "evidence": []},
         campaign_id="default",
         acts_used=0,
@@ -113,8 +105,8 @@ def _state() -> RunState:
     )
 
 
-def _runtime(root: Path, memory: _RecordingMemory) -> Runtime:
-    memlab = FixtureMemlabTool()
+def _runtime(root: Path, memory: _Memory) -> Runtime:
+    memlab = _RecordingMemlab()
     for item in memory.runs:
         memlab.units_note(
             FromHarnessToMemlabToolUnitsNoteReq(campaign_id=item.campaign_id, memory=item)
@@ -125,9 +117,7 @@ def _runtime(root: Path, memory: _RecordingMemory) -> Runtime:
             memlab=memlab,
             prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
             config=DEFAULT_APP_CONFIG,
-            memory=memory,
             trace=TraceTool.build(run_id="r1", trace_root=root),
-
         )
     )
 
@@ -141,7 +131,7 @@ def _load_plan_context(state: RunState, runtime: Runtime) -> dict[str, object]:
 
 
 def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> None:
-    state, memory = _state(), _RecordingMemory()
+    state, memory = _state(), _Memory()
     memory.episodes = [
         _episode("r1", "r1-ep2"),
         _episode("r1", "r1-ep10"),
@@ -160,7 +150,7 @@ def test_run_index_excludes_current_run_and_ignores_run_goal(tmp_path: Path) -> 
 
 
 def test_run_background_records_one_memlab_selection(tmp_path: Path) -> None:
-    state, memory = _state(), _RecordingMemory()
+    state, memory = _state(), _Memory()
     memory.runs = [_run("r1", "g"), _run("past", "other")]
     runtime = _runtime(tmp_path, memory)
 
@@ -177,23 +167,23 @@ def test_run_background_records_one_memlab_selection(tmp_path: Path) -> None:
 
 
 def test_run_knowledge_is_retrieved_once_into_plan_ctx(tmp_path: Path) -> None:
-    state, memory = _state(), _RecordingMemory()
+    state, memory = _state(), _Memory()
     runtime = _runtime(tmp_path, memory)
     state = state.model_copy(update=_load_plan_context(state, runtime))
     original = state.plan_ctx
 
     state = state.model_copy(update=retrieve_run_knowledge(state, runtime))
 
-    assert memory.knowledge_queries == 1 and state.plan_ctx.knowledge == ["知识1"]
+    assert len(runtime.context.memlab.requests) == 1 and state.plan_ctx.knowledge == ["## 知识1"]
     assert state.plan_ctx.working_set is original.working_set
     assert state.plan_ctx.background is original.background
 
     # 第二圈：守卫生效——不查库、不记账、计划上下文原样。
     state = state.model_copy(update={"step": 1})
     assert retrieve_run_knowledge(state, runtime) == {}
-    assert memory.knowledge_queries == 1
+    assert len(runtime.context.memlab.requests) == 1
 
-    requests = [req for req in memory.requests if req.query]
+    requests = [req for req in runtime.context.memlab.requests if req.query]
     assert all(req.limit == DEFAULT_APP_CONFIG.memory.recall_limit for req in requests)
     assert all(f"目标：{state.run_goal.goal}" in req.query for req in requests)
     events = [
@@ -203,12 +193,12 @@ def test_run_knowledge_is_retrieved_once_into_plan_ctx(tmp_path: Path) -> None:
     ]
     assert [event.meta.step for event in events] == [1]
     assert all(event.meta.source == "run.retrieve_knowledge" for event in events)
-    assert all(event.content.refs == ["guide.md"] for event in events)
+    assert all(event.content.refs == [KNOWLEDGE_UUID] for event in events)
     assert [event.content.query for event in events] == [req.query for req in requests]
 
 
 def test_run_perceive_passes_the_new_context_to_the_knowledge_unit(tmp_path: Path) -> None:
-    state, memory = _state(), _RecordingMemory()
+    state, memory = _state(), _Memory()
     memory.episodes = [_episode("r1", "r1-ep1")]
     memory.runs = [_run("past", "different goal")]
     runtime = _runtime(tmp_path, memory)
@@ -223,22 +213,22 @@ def test_run_perceive_passes_the_new_context_to_the_knowledge_unit(tmp_path: Pat
     updates = perceive(state, runtime)
 
     assert updates["observation"] is not None
-    assert updates["plan_ctx"].knowledge == ["知识1"]
+    assert updates["plan_ctx"].knowledge == ["## 知识1"]
     assert updates["plan_ctx"].working_set == []
     assert [entry.memory.run_id for entry in updates["plan_ctx"].background] == ["past"]
-    assert len(memory.requests) == 1 and memory.requests[0].query
+    assert len(runtime.context.memlab.requests) == 1 and runtime.context.memlab.requests[0].query
 
 
 def test_run_knowledge_requires_the_sensed_observation(tmp_path: Path) -> None:
     state = _state().model_copy(
         update={"observation": None, "plan_ctx": PlanContext(working_set=[])}
     )
-    memory = _RecordingMemory()
+    runtime = _runtime(tmp_path, _Memory())
 
     with pytest.raises(AssertionError, match="before sense"):
-        retrieve_run_knowledge(state, _runtime(tmp_path, memory))
+        retrieve_run_knowledge(state, runtime)
 
-    assert memory.requests == []
+    assert runtime.context.memlab.requests == []
 
 
 def test_episode_query_import_still_exposes_the_shared_function() -> None:

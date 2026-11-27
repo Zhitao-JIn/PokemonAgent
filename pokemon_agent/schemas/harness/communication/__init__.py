@@ -7,6 +7,11 @@ from .FromHarnessToBrainToolSummarizeRunReq import FromHarnessToBrainToolSummari
 from .FromHarnessToBrainToolSummarizeRunResp import FromHarnessToBrainToolSummarizeRunResp
 from .FromHarnessToMemlabToolIngestReq import FromHarnessToMemlabToolIngestReq
 from .FromHarnessToMemlabToolIngestResp import FromHarnessToMemlabToolIngestResp
+from .FromHarnessToMemlabToolKnowledgeSearchReq import FromHarnessToMemlabToolKnowledgeSearchReq
+from .FromHarnessToMemlabToolKnowledgeSearchResp import (
+    FromHarnessToMemlabToolKnowledgeSearchResp,
+    KnowledgeHit,
+)
 from .FromHarnessToMemlabToolRetrieveReq import FromHarnessToMemlabToolRetrieveReq
 from .FromHarnessToMemlabToolRetrieveResp import (
     FromHarnessToMemlabToolRetrieveResp,
@@ -22,6 +27,9 @@ __all__ = [
     "FromHarnessToMemlabToolIngestResp",
     "FromHarnessToMemlabToolUnitsNoteReq",
     "FromHarnessToMemlabToolUnitsNoteResp",
+    "FromHarnessToMemlabToolKnowledgeSearchReq",
+    "FromHarnessToMemlabToolKnowledgeSearchResp",
+    "KnowledgeHit",
     "FromHarnessToMemlabToolRetrieveReq",
     "FromHarnessToMemlabToolRetrieveResp",
     "RetrievedNote",

@@ -21,7 +21,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_PROMPT_REGISTRY, app_config
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.direct.trace import TraceTool
@@ -36,11 +36,9 @@ from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, Termination
-from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.trace import LocalTrace
 from pokemon_agent.world import FrameObservation, TaskScene
 
@@ -81,18 +79,6 @@ class _Judger:
         )
 
 
-class _Memory(MemoryToolPortDouble):
-    """run 图读写的两个口：局摘要、地图事实（本用例都不产生内容）。"""
-
-    def __init__(self) -> None:
-        self.stored: list = []
-
-    def recall(self, req):
-        assert req.query.strip()
-        return FromHarnessToMemoryToolRecallResp()
-
-
-
 class _Game:
     """世界端桩：perceive 回一帧恒定起点画面（不判停）。"""
 
@@ -130,7 +116,7 @@ def _harness(
         )
 
     monkeypatch.setattr(episode_entry, "run_episode", fake_run_episode)
-    trace, memory, game = TraceTool(LocalTrace(root=tmp_path)), _Memory(), _Game()
+    trace, game = TraceTool(LocalTrace(root=tmp_path)), _Game()
     deps = RunRuntime(
         memlab=FixtureMemlabTool(),
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
@@ -139,17 +125,15 @@ def _harness(
             budget={"max_episodes": 3, "max_planning_rounds": 2},
         ),
         trace=trace,
-        memory=memory,  # type: ignore[arg-type]
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]
         judger=judger,  # type: ignore[arg-type]
         episode_graph=None,  # type: ignore[arg-type]
         episode=SimpleNamespace(
-            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), memory=memory, trace=trace
+            prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY), trace=trace
         ),  # type: ignore[arg-type]
         game=game,  # type: ignore[arg-type]
-
     )
     return RunHarness(deps, compile_run_graph()), seen
 

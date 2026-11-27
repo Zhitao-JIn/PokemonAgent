@@ -14,6 +14,7 @@ from typing import Any
 
 from _harness_fixtures.app_config import reconfigure
 from _harness_fixtures.harness import build_fake, every
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.brain import Action, Goal
 from pokemon_agent.harness.task import compile_task_graph
@@ -39,30 +40,13 @@ class _Chooser:
         )
 
 
-class _CountingMemory:
-    """记账原样转发，只数读口的调用。"""
-
-    def __init__(self, inner: Any) -> None:
-        self._inner = inner
-        self.recall_queries: list[str] = []
-
-
-
-
-    def recall(self, req):
-        self.recall_queries.append(req.query)
-        return self._inner.recall(req)
-
-
-
-
 def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path: Path) -> None:
     fake = build_fake(tmp_path, task=every(ROUNDS - 1))
     reconfigure(fake.run_rt, budget={"task_max_steps": ROUNDS})
     runtime = fake.run_rt.episode.task
     runtime.chooser = _Chooser()
-    memory = _CountingMemory(fake.memory)
-    runtime.memory = memory
+    memlab = runtime.memlab
+    assert isinstance(memlab, FixtureMemlabTool)
     task_input = TaskInput(
         run_id="r1",
         episode_id="e1",
@@ -89,8 +73,8 @@ def test_each_loader_runs_once_and_the_working_set_matches_a_full_read(tmp_path:
     assert len(rounds) == ROUNDS, f"应跑满 {ROUNDS} 圈，实为 {len(rounds)}"
 
     # 1) 三个守卫：每路只发生一次（工作集 index + 背景 index 共 2 次、expand 1 次、recall 1 次）。
-    assert len(memory.recall_queries) == 1
-    assert "目标：子任务" in memory.recall_queries[0]
+    assert len(memlab.remote.knowledge_queries) == 1
+    assert "目标：子任务" in memlab.remote.knowledge_queries[0][0]
     # 背景没有候选，选择器一次都不该被叫（叫了就是每圈又展开了一遍树）。
 
     # 2) 工作集每圈都与"当场全量重读"相同（同序同元素），且逐圈长一条。

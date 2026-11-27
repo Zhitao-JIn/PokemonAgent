@@ -131,16 +131,9 @@ def test_solver_uses_sample_timeout_for_worker_process(tmp_path, monkeypatch):
     def fake_services(**_options):
         yield {}
 
-    @contextmanager
-    def fake_memory(_options):
-        yield {"memory_space": "test-space"}
-
-    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake")
-    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-secret")
     monkeypatch.setattr("evals.agent_goal_run.solver.solver.load_samples", lambda _version: [mid])
     stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
-    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     monkeypatch.setattr(
         "evals.agent_goal_run.solver.run_process.subprocess.run",
         lambda *args, **kwargs: captured.append(kwargs["timeout"]),

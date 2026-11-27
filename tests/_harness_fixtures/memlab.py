@@ -9,25 +9,53 @@ from uuid import uuid4
 import pytest
 
 from evals.common.memlab_instance import MemlabInstance
+from pokemon_agent.knowledge.atom_format import render_search_text
 from pokemon_agent.mcpclient.memlab_events import scope_values
 from pokemon_agent.mcpclient.memlab_notes import compose_note
 from pokemon_agent.mcpclient.memlab_tool import (
     IngestResult,
+    KnowledgeChunkHit,
+    KnowledgeSearchUnavailable,
     MemoryEvent,
     NoteCommit,
     NoteText,
     Rejection,
     RetrieveResult,
 )
+from pokemon_agent.schemas.memory.datastore.knowledge_atom import SearchHeader
+
+
+def knowledge_chunk(
+    atom_uuid: str, title: str, body: str = "", *, topic: str = "guide", score: float = 1.0
+) -> KnowledgeChunkHit:
+    """Build a fake wire hit from one canonical Markdown section."""
+    header = SearchHeader(title=title, topic=topic, scene=[], overlay=[], action=[], evidence=[])
+    return KnowledgeChunkHit(
+        id=f"{atom_uuid}:{score}",
+        source_path=f"{atom_uuid}.md",
+        topic=atom_uuid,
+        section=title,
+        text=render_search_text(header) + "\n\n" + body,
+        score=score,
+        source_type="static",
+    )
 
 
 class FakeMemlabMcpTool:
     def __init__(
-        self, script: Sequence[str] = (), notes: dict[str, NoteText] | None = None
+        self,
+        script: Sequence[str] = (),
+        notes: dict[str, NoteText] | None = None,
+        *,
+        knowledge_hits: Sequence[KnowledgeChunkHit] = (),
+        knowledge_error: KnowledgeSearchUnavailable | None = None,
     ) -> None:
         self.script = list(script)
         self.notes = dict(notes or {})
         self.commit = "0"
+        self.knowledge_hits = list(knowledge_hits)
+        self.knowledge_error = knowledge_error
+        self.knowledge_queries: list[tuple[str, int]] = []
         self._events: dict[str, MemoryEvent] = {}
         self._steps: dict[str, int] = {}
 
@@ -115,6 +143,17 @@ class FakeMemlabMcpTool:
             usage={"input_tokens": 0, "output_tokens": 0},
             error="missing: " + ", ".join(missing) if missing else None,
         )
+
+    def knowledge_import(self, source_dir: str) -> int:
+        """Count each Markdown file as one chunk."""
+        return sum(1 for path in Path(source_dir).rglob("*.md") if path.is_file())
+
+    def knowledge_search(self, query: str, limit: int) -> list[KnowledgeChunkHit]:
+        """Return the configured hits in the preset response order."""
+        self.knowledge_queries.append((query, limit))
+        if self.knowledge_error is not None:
+            raise self.knowledge_error
+        return self.knowledge_hits[:limit]
 
 
 def stub_eval_memlab(monkeypatch: pytest.MonkeyPatch) -> None:

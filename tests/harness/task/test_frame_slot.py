@@ -51,7 +51,6 @@ def _deps() -> TaskRuntime:
         game=None,
         chooser=None,
         judger=None,
-        memory=None,
         reflector=None,
         task_summarizer=None,
         trace=_NoTrace(),

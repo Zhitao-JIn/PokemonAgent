@@ -84,13 +84,6 @@
   "memory": {
     "recall_limit": 5,
     "scope_image_cap": 20,
-    "meilisearch": {
-      "url": "http://127.0.0.1:7700",
-      "api_key_env": "MEILI_MASTER_KEY",
-      "index_prefix": "pokemon-knowledge",
-      "request_timeout_s": 30,
-      "sync_timeout_s": 600
-    },
     "embedder": {
       "model": "BAAI/bge-small-zh-v1.5",
       "revision": "7999e1d3359715c523056ef9478215996d62a620",
@@ -110,7 +103,6 @@
     "config_snapshot": "config_snapshots"
   },
   "services": {
-    "memory_server_url": "http://127.0.0.1:18766",
     "memory_space": null,
     "world_server_url": "http://127.0.0.1:18767",
     "memlab_server_url": "http://127.0.0.1:8710",
@@ -366,7 +358,6 @@
             "config_snapshot": "config_snapshots"
           },
           "services": {
-            "memory_server_url": "http://127.0.0.1:18766",
             "world_server_url": "http://127.0.0.1:18767"
           }
         }
@@ -387,8 +378,7 @@
           "run_id_prefix": "run1-seed",
           "rom": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\assets\\rom",
           "output_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\_run1_seed_runs\\",
-          "world_server_url": "http://127.0.0.1:18767",
-          "memory_server_url": "http://127.0.0.1:18766"
+          "world_server_url": "http://127.0.0.1:18767"
         },
         "app": {
           "run": {
@@ -449,7 +439,6 @@
             "config_snapshot": "config_snapshots"
           },
           "services": {
-            "memory_server_url": "http://127.0.0.1:18766",
             "world_server_url": "http://127.0.0.1:18767"
           }
         }

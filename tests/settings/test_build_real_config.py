@@ -9,6 +9,7 @@ import pytest
 
 from pokemon_agent import build as assembly
 from pokemon_agent.direct.brain_tool import BrainTool
+from pokemon_agent.mcpclient import McpTransportError
 from pokemon_agent.prompt import PromptRegistryError
 from pokemon_agent.settings import ConfigValidationError
 from tests._doubles.prompt_examples.unit_fixtures import file_hash, make_registry, make_unit
@@ -40,14 +41,17 @@ def stubbed(tmp_path, monkeypatch):
 
     monkeypatch.setattr(assembly, "load_env_file", lambda: None)
     monkeypatch.setattr(assembly.WorldMcpTool, "build", lambda *args, **kwargs: object())
-    monkeypatch.setattr(assembly.MemoryTool, "build", lambda **kwargs: object())
     monkeypatch.setattr(assembly.MemlabTool, "build", lambda **kwargs: object())
     monkeypatch.setattr(assembly.TraceTool, "build", trace_build)
     monkeypatch.setattr(assembly.BrainTool, "build", brain_build)
     monkeypatch.setattr(assembly, "compile_task_graph", lambda: None)
     monkeypatch.setattr(assembly, "compile_episode_graph", lambda: None)
     monkeypatch.setattr(assembly, "compile_run_graph", lambda: None)
-    monkeypatch.setattr(assembly, "assert_mcp_server_ready", lambda *args: {})
+
+    def probe(_url: str, service: str, *, require_ready: bool = True) -> dict[str, str]:
+        return {"knowledge": "available"} if service == "memlab" else {}
+
+    monkeypatch.setattr(assembly, "assert_mcp_server_ready", probe)
     real_snapshot = assembly.write_snapshot
     monkeypatch.setattr(
         assembly, "write_snapshot", lambda *args: snapshots.append(real_snapshot(*args))
@@ -56,7 +60,7 @@ def stubbed(tmp_path, monkeypatch):
     def overlay(**extra):
         data = {
             "paths": {"runs_root": str(tmp_path)},
-            "services": {"world_server_url": "http://w", "memory_server_url": "http://m"},
+            "services": {"world_server_url": "http://w"},
             **extra,
         }
         path = tmp_path / "overlay.json"
@@ -201,9 +205,19 @@ def test_a_missing_active_prompt_meta_file_fails(stubbed, tmp_path) -> None:
         assembly.build_real(stubbed.overlay(prompt={"registry": str(registry_path)}))
 
 
-@pytest.mark.parametrize("missing", ["world_server_url", "memory_server_url"])
+@pytest.mark.parametrize("missing", ["world_server_url", "memlab_server_url"])
 def test_a_null_service_address_fails_during_configuration_validation(stubbed, missing) -> None:
-    services = {"world_server_url": "http://w", "memory_server_url": "http://m", missing: None}
+    services = {"world_server_url": "http://w", missing: None}
 
     with pytest.raises(ConfigValidationError):
         assembly.build_real(stubbed.overlay(services=services))
+
+
+def test_build_real_fails_when_memlab_knowledge_is_disabled(stubbed, monkeypatch) -> None:
+    def probe(_url: str, service: str, *, require_ready: bool = True) -> dict[str, str]:
+        return {"knowledge": "disabled"} if service == "memlab" else {}
+
+    monkeypatch.setattr(assembly, "assert_mcp_server_ready", probe)
+
+    with pytest.raises(McpTransportError, match=r"knowledge=disabled.*search\.enabled=true"):
+        assembly.build_real(stubbed.overlay())

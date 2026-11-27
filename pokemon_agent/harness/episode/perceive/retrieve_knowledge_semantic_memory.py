@@ -1,9 +1,6 @@
 """`retrieve_knowledge_semantic_memory`：本局首圈按"当前帧 + 局目标"查一次知识库。
 
-知识库（BM25 检索）需要一条 query 字符串，而**只按 goal 检索是不够的**：
-战斗/菜单类先验（2×2 行动菜单、a 确认 b 取消）在 BM25 里匹配不上——agent 在战斗里
-全靠猜，犯过"down×3 当 RUN""用 b 当确认"这类错（knowledge 里都有，就是没被检索到）。
-所以 query 拼的是"这一帧观测的特征 + goal"，见 `build_knowledge_query`。
+查询沿用 build_knowledge_query，使用当前帧的观测特征与局目标。
 
 **只在首圈查一次**（`knowledge_loaded`），之后整局沿用同一份。"场景变了"与
 "上次检索之后有 task 失败"两条自动重查触发已取消（spec D6）：它们让同一段知识
@@ -19,11 +16,9 @@ from typing import Any
 from langgraph.runtime import Runtime
 
 from pokemon_agent.harness.knowledge_query import build_knowledge_query
-from pokemon_agent.schemas.harness import (
-    FromHarnessToMemoryToolRecallReq,
-    TraceKind,
-)
+from pokemon_agent.schemas.harness import TraceKind
 from pokemon_agent.schemas.harness.communication import (
+    FromHarnessToMemlabToolKnowledgeSearchReq,
     FromHarnessToTraceToolAppendRetrieveReq,
 )
 
@@ -40,8 +35,7 @@ def retrieve_knowledge_semantic_memory(
     后置条件：`ep_ctx.knowledge` 是命中的知识正文（一篇一条），`knowledge_loaded` 为 True；
     后续圈返回空增量、不查库、不记账。
 
-    记账：`read_knowledge`，`source="retrieve_knowledge_semantic_memory"`；
-    `refs` 列命中记录的 `source`（知识文件名）——"命中几条"就是 `refs` 的长度。
+    记账使用 read_knowledge，refs 为命中的原子 UUID。
     """
     ctx = state.ep_ctx
     if ctx.knowledge_loaded:
@@ -52,13 +46,12 @@ def retrieve_knowledge_semantic_memory(
     ep, step = state.episode_id, state.step + 1  # 账面步号 = 圈号（0928 定稿）
     query = build_knowledge_query(obs, state.goal.goal)
     t0 = time.time()
-    resp = deps.memory.recall(
-        FromHarnessToMemoryToolRecallReq(query=query, limit=deps.config.memory.recall_limit)
+    resp = deps.memlab.knowledge_search(
+        FromHarnessToMemlabToolKnowledgeSearchReq(
+            query=query, limit=deps.config.memory.recall_limit
+        )
     )
-    hits = [item for item in resp.items if item.kind == "knowledge"]
     t1 = time.time()
-    # `refs` 列的是命中记录的 `source`（文件名）——与 task 层那条 `read_knowledge` 同口径。
-    # `query` 记**送给 BM25 的那串原文**（不是等值条件，它本来就带空格）。
     deps.trace.append(
         FromHarnessToTraceToolAppendRetrieveReq(
             kind=TraceKind.READ_KNOWLEDGE,
@@ -69,14 +62,14 @@ def retrieve_knowledge_semantic_memory(
                 "step": step,
             },
             query=query,
-            refs=[item.payload.get("source", "") for item in hits],
+            refs=[hit.atom_uuid for hit in resp.hits],
             started_at=t0,
             ended_at=t1,
         )
     )
     return {
         "ep_ctx": ctx.model_copy(
-            update={"knowledge": [item.content for item in hits], "knowledge_loaded": True}
+            update={"knowledge": [hit.text for hit in resp.hits], "knowledge_loaded": True}
         )
     }
 

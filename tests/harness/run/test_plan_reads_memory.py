@@ -2,8 +2,7 @@
 
 这个文件钉三件事，都是"读错不会报错、只会让规划变蠢"的地方：
 
-1. **素材是 memory，不是 trace**：`plan` 向 `MemoryToolPort` 要本 run 的
-   `episode_memory`（带 `run_id` 条件）。原先它读全量事件流，那条路已经断掉。
+1. **素材是已结算的局**：详情取自当前 run 的 episode 输出。
 2. **详情按执行顺序排**：`episode_id` 是 `{run_id}-ep{n}`，**字典序在 n≥10 时会乱**
    （`ep10 < ep2`）。排序键取 `state.episode_outputs`（执行序 append 的机械记录）。
 3. **详情是本 run 全部局**：更早的成功局同样保留，规划与判定共用这份详情。
@@ -25,7 +24,7 @@ from types import SimpleNamespace
 
 import pytest
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
-from _harness_fixtures.memory import FixtureMemlabTool, MemoryToolPortDouble
+from _harness_fixtures.memory import FixtureMemlabTool
 
 from pokemon_agent.brain import Goal, RunPlan
 from pokemon_agent.harness import RunRuntime
@@ -37,10 +36,9 @@ from pokemon_agent.harness.run.run_state import PlanContext, RunState
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToGameToolPerceiveTaskResp,
-    FromHarnessToMemoryToolRecallItem,
-    FromHarnessToMemoryToolRecallResp,
     ModelCall,
 )
+from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
 from pokemon_agent.schemas.harness.domain import EntryStatus, EpisodeOutput, PlanEntry, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory
 from pokemon_agent.world import FrameObservation, TaskScene
@@ -59,29 +57,6 @@ def _CALL() -> ModelCall:
 
 
 # ---- 假件 ----
-
-
-class _Memory(MemoryToolPortDouble):
-    """记录被问了什么的假 memory——plan 只读它与它的两个读口。"""
-
-    def __init__(self, summaries: list[EpisodeMemory], outcomes: list[str]) -> None:
-        self._summaries = summaries
-        self._outcomes = outcomes
-        self.recall_reqs: list = []
-
-    def recall(self, req):
-        self.recall_reqs.append(req)
-        items = [
-            FromHarnessToMemoryToolRecallItem(
-                kind="episode",
-                uuid=f"u{i}",
-                score=None,
-                content=m.markdown,
-                payload=m.model_dump(exclude={"markdown"}),
-            )
-            for i, m in enumerate(self._summaries)
-        ]
-        return FromHarnessToMemoryToolRecallResp(items=items)
 
 
 class _Trace:
@@ -123,7 +98,6 @@ def _memory(episode_id: str, success: bool, goal: str = "某目标") -> EpisodeM
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="桩",
-
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -154,8 +128,8 @@ def _entry(task_id: str, status: EntryStatus = EntryStatus.PENDING, note: str = 
     )
 
 
-def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
-    """plan 只读 run 侧的 `trace` / `memory` / `note_view` / `planner`——`episode` 字段
+def _deps(planner: _BrainTool) -> RunRuntime:
+    """plan 只读 run 侧的 `trace` / `memlab` / `note_view` / `planner`——`episode` 字段
     必须给（`RunRuntime` 必传），但本测试用不到它，造个空壳；`game` 给个恒定画面桩
     （测试直接调 `perceive` 格，`sense` 每圈取帧）。
     """
@@ -164,7 +138,6 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
         trace=_Trace(),  # type: ignore[arg-type]
-        memory=memory,  # type: ignore[arg-type]
         game=SimpleNamespace(  # type: ignore[arg-type]
             perceive_task=lambda: FromHarnessToGameToolPerceiveTaskResp(
                 observation=FrameObservation(
@@ -174,7 +147,6 @@ def _deps(memory: _Memory, planner: _BrainTool) -> RunRuntime:
             )
         ),
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
-
         run_summarizer=None,  # type: ignore[arg-type]
         planner=planner,  # type: ignore[arg-type]
         judger=None,  # type: ignore[arg-type]
@@ -189,9 +161,8 @@ def _run_once(
     outcomes: list[str],
     run_plan: RunPlan | None = None,
 ) -> tuple[dict, RunRuntime, _BrainTool]:
-    memory = _Memory(summaries, outcomes)
     planner = _BrainTool(run_plan)
-    deps = _deps(memory, planner)
+    deps = _deps(planner)
     carried = {item.episode_id: item for item in summaries}
     state = RunState(
         run_id="r1",
@@ -216,8 +187,12 @@ def _run_once(
 
 def test_plan_does_not_use_legacy_episode_summaries() -> None:
     """素材从记忆里取：摘要限本 run。"""
-    memory = _Memory([_memory("r1-ep1", True)], ["r1-ep1"])
-    deps = _deps(memory, _BrainTool())
+    deps = _deps(_BrainTool())
+    memlab = deps.memlab
+    assert isinstance(memlab, FixtureMemlabTool)
+    memory = _memory("r1-ep1", True)
+    memlab.units_note(FromHarnessToMemlabToolUnitsNoteReq(campaign_id="default", memory=memory))
+    memlab.remote.script.extend(memlab.remote.notes)
 
     state = RunState(run_id="r1", run_goal=_RUN_GOAL, goals=[_entry("g1")])
     rt = _Runtime(deps)
@@ -228,10 +203,7 @@ def test_plan_does_not_use_legacy_episode_summaries() -> None:
 
 
 def test_plan_reads_the_working_set_in_settlement_order() -> None:
-    """详情的顺序是记忆读口给的（按 `episode_id` 自然序，即执行序），plan 原样使用、不再自己排。
-
-    自然序本身（`ep2` < `ep10`）由 `MemoryTool` 负责，见 `test_episode_summary_order.py`。
-    """
+    """详情的顺序是记忆读口给的（按 `episode_id` 自然序，即执行序），plan 原样使用、不再自己排。"""
     summaries = [_memory("r1-ep2", True), _memory("r1-ep10", True)]
     _, deps, planner = _run_once([_entry("g1")], summaries, ["r1-ep2", "r1-ep10"])
 

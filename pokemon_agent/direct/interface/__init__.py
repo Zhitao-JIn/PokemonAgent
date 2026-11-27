@@ -1,5 +1,5 @@
 """direct/interface 包统一出口：`tools` 层对外的端口协议——三张整口
-（`GameToolPort`/`MemoryToolPort`/`TraceToolPort`）＋ brain 那族的八张单方法口
+（`GameToolPort`/`MemlabToolPort`/`TraceToolPort`）＋ brain 那族的八张单方法口
 （`PlanPort`/`ChoosePort`/`DecomposePort`/`JudgePort`/`ReflectPort`/`VerifyPort`/`SummarizePort`/
 `TaskSummarizePort`，0922 185 从 `BrainToolPort` 总口拆出）——harness 认识的工具门面。
 
@@ -17,7 +17,7 @@
 初始化顺序回环。所以这里不做 `__getattr__`，全部立即导入。
 
 **本包只装抽象，不装实现**：四个插件住在上一层的 `brain_tool.py`/
-`game_tools.py`/`memory_tool.py`/`trace/`（旧恢复 Port 已解散），由
+`game_tools.py`/`memlab_local.py`/`trace/`（旧恢复 Port 已解散），由
 收窄后的 `pokemon_agent.tools` 按需懒加载。本包**不**顺手 re-export 它们，
 否则这次拆分就白做了。
 
@@ -42,7 +42,6 @@ from .ports import (
     GameToolPort,
     JudgePort,
     MemlabToolPort,
-    MemoryToolPort,
     PlanPort,
     ReflectPort,
     RunSummarizePort,
@@ -57,7 +56,6 @@ __all__ = [
     "GameToolPort",
     "JudgePort",
     "MemlabToolPort",
-    "MemoryToolPort",
     "PlanPort",
     "ReflectPort",
     "SummarizePort",

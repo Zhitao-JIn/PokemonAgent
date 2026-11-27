@@ -7,9 +7,9 @@
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any
 
 from _harness_fixtures.harness import build_fake
+from _harness_fixtures.memory import FixtureMemlabTool
 from langgraph.runtime import Runtime
 
 from pokemon_agent.brain import Goal
@@ -17,21 +17,6 @@ from pokemon_agent.harness.run.perceive import perceive
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.schemas.harness.domain import EpisodeOutput, Termination
 from pokemon_agent.schemas.memory import EpisodeMemory
-
-
-class _CountingMemory:
-    def __init__(self, inner: Any) -> None:
-        self._inner = inner
-        self.recall_queries: list[str] = []
-
-
-
-
-    def recall(self, req):
-        self.recall_queries.append(req.query)
-        return self._inner.recall(req)
-
-
 
 
 def _episode_memory(episode_id: str) -> EpisodeMemory:
@@ -47,7 +32,6 @@ def _episode_memory(episode_id: str) -> EpisodeMemory:
         summary=f"{episode_id} 的总结",
         quality_score=0.5,
         quality_rationale="q",
-
         index={"headline": "", "keys": [], "evidence": []},
         markdown=f"# {episode_id}",
         reason="",
@@ -66,8 +50,6 @@ def _output(episode_id: str, memory: EpisodeMemory | None) -> EpisodeOutput:
     )
 
 
-
-
 def _state() -> RunState:
     return RunState(
         run_id="r1",
@@ -81,8 +63,8 @@ def _state() -> RunState:
 def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     runtime = fake.run_rt
-    memory = _CountingMemory(fake.memory)
-    runtime.memory = memory
+    memlab = runtime.memlab
+    assert isinstance(memlab, FixtureMemlabTool)
     session = Runtime(context=runtime)
 
     def advance(state: RunState) -> RunState:
@@ -112,7 +94,6 @@ def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: 
     assert [item.episode_id for item in state.plan_ctx.working_set] == ["r1-ep1", "r1-ep2"]
 
     # 第 4 圈：结算没带记忆 → 只记缺失。
-    late = _episode_memory("r1-ep3")
     state = advance(
         state.model_copy(update={"step": 3, "pending_episode": _output("r1-ep3", None)})
     )
@@ -122,5 +103,5 @@ def test_run_loaders_run_once_and_the_working_set_matches_a_full_read(tmp_path: 
     ]
 
     # 背景与知识各装载一次。
-    assert len(memory.recall_queries) == 1
-    assert "目标：走完第一个道馆" in memory.recall_queries[0]
+    assert len(memlab.remote.knowledge_queries) == 1
+    assert "目标：走完第一个道馆" in memlab.remote.knowledge_queries[0][0]

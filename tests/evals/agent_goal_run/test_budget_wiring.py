@@ -83,7 +83,6 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
         try:
             yield {
                 "MCP_WORLD_SERVER_URL": "http://world.fake:41001",
-                "MCP_MEMORY_SERVER_URL": "http://memory.fake:41002",
                 "PYTHONUTF8": "1",
                 "PYTHONIOENCODING": "utf-8",
             }
@@ -95,16 +94,6 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
         captured.append(kwargs["env"])
         return subprocess.CompletedProcess(args, 0)
 
-    @contextmanager
-    def fake_memory(_options):
-        yield {
-            "MCP_MEMORY_SERVER_URL": "http://memory.fake:41002",
-            "memory_space": "test-space",
-        }
-
-    monkeypatch.setenv("POKEMON_EVAL_SHARED_MEMORY_URL", "http://memory.fake:41002")
-    monkeypatch.setenv("POKEMON_EVAL_CONTROL_SECRET", "test-control")
-    monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_memory_space", fake_memory)
     stub_eval_memlab(monkeypatch)
     monkeypatch.setattr("evals.agent_goal_run.solver.run_process.eval_services", fake_services)
     monkeypatch.setattr(subprocess, "run", fake_subprocess)
@@ -134,21 +123,16 @@ def test_solver_request_carries_the_config_file_path(tmp_path, monkeypatch):
     assert worker_config != Path(path)
     assert json.loads(worker_config.read_text(encoding="utf-8")) == {
         "services": {
-            "memory_space": "test-space",
             "memlab_server_url": "http://memlab.fake:8710",
             "memlab_token_env": "MEMLAB_TOKEN",
         }
     }
     assert captured[1]["MCP_WORLD_SERVER_URL"] == "http://world.fake:41001"
-    assert captured[1]["MCP_MEMORY_SERVER_URL"] == "http://memory.fake:41002"
-    assert "memory_space" not in captured[1]
-    assert "POKEMON_EVAL_MEMORY_SPACE" not in captured[1]
     assert service_events == [
         (
             "enter",
             {
                 "world": True,
-                "memory": False,
                 "export_env": False,
             },
         ),

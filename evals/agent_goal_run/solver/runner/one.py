@@ -10,9 +10,8 @@
 把它的 task 表经 `eval_frozen_subgoals` 传进去，两个冻结开关都打开。目标 / task 的 `task_id`
 按样本 id 编号（`<sample_id>-g<n>` / `<sample_id>-g<n>-t<m>`），run goal 仍显式传入。
 
-评测 solver 会为每条样本启动独立 world 与 memory 服务，并复制仓库 knowledge；若设置了
-`MCP_WORLD_SERVER_URL` 或 `MCP_MEMORY_SERVER_URL`，对应服务会复用已有地址（调试用）。
-该样本结束后服务随之关闭。
+评测 solver 为每条样本启动独立 world 与 memlab 实例。
+设置 MCP_WORLD_SERVER_URL 时复用已有 world 地址。
 """
 
 from __future__ import annotations

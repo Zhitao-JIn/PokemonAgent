@@ -18,12 +18,12 @@ def test_world_build_requires_a_server_url() -> None:
 def test_build_real_without_world_url_fails_at_assembly(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
-    """缺 world 地址在任何健康检查或 memory 装配前失败，不访问网络。"""
+    """缺 world 地址在任何健康检查或 memlab 装配前失败，不访问网络。"""
     import pokemon_agent.build as assembly
 
     overlay = tmp_path / "overlay.json"
     overlay.write_text(
-        json.dumps({"services": {"world_server_url": None, "memory_server_url": "http://m"}}),
+        json.dumps({"services": {"world_server_url": None}}),
         encoding="utf-8",
     )
     monkeypatch.setattr(assembly, "load_env_file", lambda: None)
@@ -33,12 +33,12 @@ def test_build_real_without_world_url_fails_at_assembly(
         calls.append("health")
         raise AssertionError("缺 world 地址时不应探活")
 
-    def unexpected_memory(**kwargs: object) -> object:
-        calls.append("memory")
-        raise AssertionError("缺 world 地址时不应装配 memory")
+    def unexpected_memlab(**kwargs: object) -> object:
+        calls.append("memlab")
+        raise AssertionError("缺 world 地址时不应装配 memlab")
 
     monkeypatch.setattr(assembly, "assert_mcp_server_ready", unexpected_probe)
-    monkeypatch.setattr(assembly.MemoryTool, "build", unexpected_memory)
+    monkeypatch.setattr(assembly.MemlabTool, "build", unexpected_memlab)
 
     with pytest.raises(ConfigValidationError, match="world_server_url"):
         assembly.build_real(overlay)

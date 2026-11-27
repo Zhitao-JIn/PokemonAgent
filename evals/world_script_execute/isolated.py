@@ -44,7 +44,7 @@ def run_isolated(
     root = Path.cwd() / "eval_results"
     root.mkdir(exist_ok=True)
     with (
-        eval_services(world=True, memory=False),
+        eval_services(world=True),
         tempfile.TemporaryDirectory(dir=root, prefix="script-") as directory,
     ):
         request = ScriptRequest(

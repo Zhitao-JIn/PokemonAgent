@@ -196,8 +196,7 @@ class TraceTool:
         """接线工厂：选择 trace 后端并包成 `TraceTool`。
 
         **trace 后端的唯一选择点**——装配点（`build.py`）只递裸字段，
-        与 `BrainTool.build()` / `MemoryTool.build()` 同形，
-        选型知识统一收在 tool 层。
+        与其他 tool 层接线工厂保持一致，选型知识统一收在 tool 层。
 
         `backend="local"` 保持默认的本地 JSON 行为；`backend="langfuse"` 使用
         本机自托管 Langfuse SDK，读取 `LANGFUSE_*` 环境变量，不创建本地事件副本。

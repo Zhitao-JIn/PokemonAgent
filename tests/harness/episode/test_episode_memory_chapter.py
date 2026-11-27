@@ -12,18 +12,15 @@ run 的 `review_and_judge` 不再写任何记忆。
 **没有标记位**（0914 99 连字段一起删了 `chapter_only`）：空不空看 `markdown` /
 `summary` 自己——多一枚标记就是同一件事的第二个真相来源。
 
-**通过共用内存传输夹具访问真 memory server**，存储契约与 MCP 错误信封均走真实实现。
+记忆写入通过 memlab 门面及其替身验证。
 """
 
 from __future__ import annotations
 
-from collections.abc import Iterator
 from datetime import UTC, datetime
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
-from _doubles.memory_server import memory_server_context
 from _harness_fixtures.app_config import DEFAULT_APP_CONFIG, DEFAULT_PROMPT_REGISTRY
 from _harness_fixtures.memory import FixtureMemlabTool
 from _harness_fixtures.prompt_text import record_text
@@ -39,7 +36,6 @@ from pokemon_agent.harness.null_note_source import NullNoteSource
 from pokemon_agent.harness.run.review_and_judge import review_and_judge
 from pokemon_agent.harness.run.run_state import RunState
 from pokemon_agent.mcpclient import McpToolError
-from pokemon_agent.mcpclient.memory_local import MemoryTool
 from pokemon_agent.prompt import PromptGateway
 from pokemon_agent.schemas.harness import (
     FromHarnessToBrainToolJudgeResp,
@@ -82,19 +78,11 @@ class _Judger:
         )
 
 
-@pytest.fixture
-def memory(tmp_path: Path) -> Iterator[MemoryTool]:
-    """通过 MCP 测试真实存储契约，退出时关闭内存传输。"""
-    with memory_server_context(tmp_path / "server") as (_, tool):
-        yield tool
-
-
-def _deps(memory: MemoryTool) -> SimpleNamespace:
+def _deps() -> SimpleNamespace:
     """`review_and_judge` 读的四样：记忆、记账、人审、判定。"""
     return SimpleNamespace(
         prompt_renderer=PromptGateway(DEFAULT_PROMPT_REGISTRY),
         config=DEFAULT_APP_CONFIG,
-        memory=memory,
         memlab=FixtureMemlabTool(),
         trace=_Trace(),
         note_view=NoteView(NullNoteSource(), lambda: datetime.now(UTC)),
@@ -155,8 +143,8 @@ def _leave(deps: SimpleNamespace, tasks: list[TaskMemory] | None = None) -> Epis
     )
 
 
-def test_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) -> None:
-    deps = _deps(memory)
+def test_empty_chapter_keeps_its_source_only_shape() -> None:
+    deps = _deps()
 
     _leave(deps)
 
@@ -173,8 +161,8 @@ def test_empty_chapter_keeps_its_source_only_shape(memory: MemoryTool) -> None:
     assert len(writes) == 1 and writes[0].meta["episode_id"] == "r1-ep1", "章记在这一局名下"
 
 
-def test_empty_chapter_counts_and_points_to_received_tasks(memory: MemoryTool) -> None:
-    deps = _deps(memory)
+def test_empty_chapter_counts_and_points_to_received_tasks() -> None:
+    deps = _deps()
     tasks = [
         TaskMemory(
             run_id="r1",
@@ -187,7 +175,6 @@ def test_empty_chapter_counts_and_points_to_received_tasks(memory: MemoryTool) -
             quality_score=0.5,
             quality_rationale="test",
             facts=[],
-
             index={"headline": "", "keys": [], "evidence": []},
             task_goal_id="",
             termination="",
@@ -208,9 +195,7 @@ def test_empty_chapter_counts_and_points_to_received_tasks(memory: MemoryTool) -
 
 
 @pytest.mark.parametrize("fail_write", [False, True])
-def test_episode_summary_exhaustion_writes_fallback_before_reraising(
-    memory: MemoryTool, fail_write: bool
-) -> None:
+def test_episode_summary_exhaustion_writes_fallback_before_reraising(fail_write: bool) -> None:
     task = TaskMemory(
         run_id="r1",
         episode_id="r1-ep1",
@@ -223,13 +208,12 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
         quality_score=0.5,
         quality_rationale="test",
         facts=[],
-
         index={"headline": "", "keys": [], "evidence": []},
         task_goal_id="",
         reason="",
         summary_source="llm",
     )
-    deps = _deps(memory)
+    deps = _deps()
     error = MaxRetriesExceeded(
         1,
         "bad summary",
@@ -279,10 +263,10 @@ def test_episode_summary_exhaustion_writes_fallback_before_reraising(
     assert fallback_trace.fallback_write_result == "success"
 
 
-def test_a_unit_write_replaces_the_previous_note_at_the_same_scope(memory: MemoryTool) -> None:
+def test_a_unit_write_replaces_the_previous_note_at_the_same_scope() -> None:
     from pokemon_agent.schemas.harness.communication import FromHarnessToMemlabToolUnitsNoteReq
 
-    deps = _deps(memory)
+    deps = _deps()
     original = EpisodeMemory(
         episode_id="r1-ep1",
         run_id="r1",
@@ -292,7 +276,6 @@ def test_a_unit_write_replaces_the_previous_note_at_the_same_scope(memory: Memor
         quality_score=0.3,
         quality_rationale="没走通",
         markdown="# 本局复盘\n\n撞了三次墙",
-
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -312,9 +295,9 @@ def test_a_unit_write_replaces_the_previous_note_at_the_same_scope(memory: Memor
     assert "撞了三次墙" not in next(iter(deps.memlab.remote.notes.values())).text
 
 
-def test_run_review_writes_no_memory(memory: MemoryTool) -> None:
+def test_run_review_writes_no_memory() -> None:
     """run 的 `review_and_judge` 只定案（`settle_goal`），不写记忆——每层的记忆只由本层写。"""
-    deps = _deps(memory)
+    deps = _deps()
 
     review_and_judge(_failed_state(), _Runtime(deps))
 
@@ -334,7 +317,6 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
         summary="",
         quality_score=0.0,
         quality_rationale="本局没有产出可蒸馏的正文",
-
         index={"headline": "", "keys": [], "evidence": []},
         run_goal="",
         episode_goal_id="",
@@ -351,5 +333,3 @@ def test_a_chapter_renders_without_a_fake_body() -> None:
     )
     assert "总结" not in text and "质量分" not in text, "没有正文就不要伪造正文"
     assert "本局没有产出可蒸馏的正文" in text, "至少说明为什么没有"
-
-

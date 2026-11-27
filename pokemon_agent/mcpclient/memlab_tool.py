@@ -2,9 +2,9 @@
 
 from typing import Literal, Protocol
 
-from pydantic import BaseModel, JsonValue
+from pydantic import BaseModel, JsonValue, ValidationError
 
-from .client import McpClient
+from .client import McpClient, McpToolError
 
 
 class MemoryEvent(BaseModel):
@@ -57,14 +57,43 @@ class RetrieveResult(BaseModel):
     error: str | None
 
 
+class KnowledgeChunkHit(BaseModel):
+    id: str
+    source_path: str
+    topic: str
+    section: str
+    text: str
+    score: float
+    source_type: str
+
+
+class KnowledgeSearchUnavailable(RuntimeError):
+    """memlab 知识检索未开启或当前不可用。"""
+
+
+class _KnowledgeImportResult(BaseModel):
+    count: int
+
+
+class _KnowledgeSearchResult(BaseModel):
+    hits: list[KnowledgeChunkHit]
+
+
+class _MemlabErrorBody(BaseModel):
+    code: str
+    message: str
+
+
 class MemlabOperations(Protocol):
-    """门面和种子装载器消费的三项远端能力。"""
+    """门面与评测实例消费的 memlab 记忆和知识能力。"""
 
     def events_ingest(self, events: list[MemoryEvent]) -> IngestResult: ...
     def units_note(
         self, scope: str, description: str, body: str, stamp: dict[str, str] | None = None
     ) -> NoteCommit: ...
     def agent_retrieve(self, task: str, instructions: str = "") -> RetrieveResult: ...
+    def knowledge_import(self, source_dir: str) -> int: ...
+    def knowledge_search(self, query: str, limit: int) -> list[KnowledgeChunkHit]: ...
 
 
 class MemlabMcpTool:
@@ -98,3 +127,32 @@ class MemlabMcpTool:
             "agent_retrieve", {"task": task, "instructions": instructions}
         )
         return RetrieveResult.model_validate(result)
+
+    def knowledge_import(self, source_dir: str) -> int:
+        """导入服务端本地目录并返回块数；工具和传输错误原样抛出。"""
+        result = self._client.call_tool_sync("knowledge_import", {"source_dir": source_dir})
+        return _KnowledgeImportResult.model_validate(result).count
+
+    def knowledge_search(self, query: str, limit: int) -> list[KnowledgeChunkHit]:
+        """搜索原生知识块；服务端报告 search_unavailable 时抛具名异常。"""
+        try:
+            result = self._client.call_tool_sync(
+                "knowledge_search", {"query": query, "limit": limit}
+            )
+        except McpToolError as error:
+            unavailable = _search_unavailable(str(error))
+            if unavailable is not None:
+                raise unavailable from error
+            raise
+        return _KnowledgeSearchResult.model_validate(result).hits
+
+
+def _search_unavailable(text: str) -> KnowledgeSearchUnavailable | None:
+    """仅识别 memlab MCP 门面以 JSON 发回的稳定错误码。"""
+    try:
+        body = _MemlabErrorBody.model_validate_json(
+            text.removeprefix("Error executing tool knowledge_search: ")
+        )
+    except ValidationError:
+        return None
+    return KnowledgeSearchUnavailable(body.message) if body.code == "search_unavailable" else None

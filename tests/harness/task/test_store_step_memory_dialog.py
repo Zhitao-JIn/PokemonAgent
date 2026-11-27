@@ -49,7 +49,6 @@ def _runtime(memory: FakeMemlabMcpTool, trace: _Trace) -> TaskRuntime:
         game=None,
         chooser=None,
         judger=None,
-        memory=None,
         reflector=Reflector(),
         task_summarizer=None,
         trace=trace,
@@ -153,15 +152,18 @@ def test_stored_act_memory_keeps_identity_and_frame_values_from_the_reflect_requ
 
     update = store_step_episode_memory(state, Runtime(context=runtime))
 
-    event, = memory.events
+    (event,) = memory.events
     persisted = event_to_act(event)
     assert (persisted.run_id, persisted.episode_id, persisted.task_id, persisted.task_goal_id) == (
-        state.run_id, state.episode_id, state.task_id, state.goal.goal_id,
+        state.run_id,
+        state.episode_id,
+        state.task_id,
+        state.goal.goal_id,
     )
     assert persisted.step == event.seq == state.total_acts + state.step
     assert {"before_frame", "after_frame"}.isdisjoint(event.payload)
     assert persisted.before_frame is None and persisted.after_frame is None
-    carried, = update["task_ctx"].working_set
+    (carried,) = update["task_ctx"].working_set
     assert (carried.before_frame, carried.after_frame) == ("before-frame", "after-frame")
 
 
