@@ -1,8 +1,8 @@
 # plan —— PC0a：memlab 版背景读取的选择层与成本层评测
 
-> 流程位置：intent v2 → spec v3 → **plan** → 落码
-> 状态：v4.2（2026-11-26；v4.1 → v4.2：对应 spec v3.2——新增 CP-D（评分器、指标、报告支持 wiki 页与处理组库，纯 Fake）与 CP-C2（全量基线运行）；942 的 CP-C 代码与试量已验收（`9b6afb0`），追加放行 `evals/memory_select/__init__.py`（仅 re-export，主 session 追认）；CP-C 清单补一条：新增名字需要从包出口导出时，`__init__.py` 事先放行，仅限 re-export。v4 → v4.1：CP-B2 的迁移与诱饵规则随 spec v3.1 修订，无 scope 诱饵取消；937 = CP-A、938 = CP-B 已验收；CP-B2 新号待派发令；939 = CP-C 重新立项）。v3 → v4：对应 spec v3——评测口径改为 Recall@3 / MRR@3 / 无关 Hub 率@3、取消 `gates.json`、数据集 v2 单一共享库、新增 CP-B2、939 允许清单与花费重写、基线落 `experiment/记忆展开优化实验/`。v2 → v3：补 938 细则。v1 → v2：937 测试口径修订。
-> 依据：`docs/pc0/intent.md` v2、`docs/pc0/spec.md` v3.1（下文以 E 条款号引用）。
+> 流程位置：intent v2 → spec v3.3 → **plan** → 落码
+> 状态：v4.3（2026-11-28；v4.2 → v4.3：对应 spec v3.3，登记 1007——PC0 配置入口与根目录 Memlab 评测配置：新增 `--memlab-config`、配置来源证据与 R1/R2 YAML；974 改为依赖 1007）。v4.1 → v4.2：对应 spec v3.2——新增 CP-D（评分器、指标、报告支持 wiki 页与处理组库，纯 Fake）与 CP-C2（全量基线运行）；942 的 CP-C 代码与试量已验收（`9b6afb0`），追加放行 `evals/memory_select/__init__.py`（仅 re-export，主 session 追认）；CP-C 清单补一条：新增名字需要从包出口导出时，`__init__.py` 事先放行，仅限 re-export。v4 → v4.1：CP-B2 的迁移与诱饵规则随 spec v3.1 修订，无 scope 诱饵取消；937 = CP-A、938 = CP-B 已验收；CP-B2 新号待派发令；939 = CP-C 重新立项）。v3 → v4：对应 spec v3——评测口径改为 Recall@3 / MRR@3 / 无关 Hub 率@3、取消 `gates.json`、数据集 v2 单一共享库、新增 CP-B2、939 允许清单与花费重写、基线落 `experiment/记忆展开优化实验/`。v2 → v3：补 938 细则。v1 → v2：937 测试口径修订。
+> 依据：`docs/pc0/intent.md` v2、`docs/pc0/spec.md` v3.3（下文以 E 条款号引用）。
 
 ---
 
@@ -160,6 +160,30 @@
 6. `report.py`、`run.py`、`treatment.py`：报告头换为 `base_library_hash` / `wiki_hash` / `tree_hash` / `memlab_config`；可比条件按 E8；`verify_treatment`；运行器把 `selected_sources` 写入 `RunRecord`。
 7. 〔待核实，执行方读代码，不改生产〕：`pokemon_agent/mcpclient/memlab_tool` 把 memlab 返回的 wiki 页转成 `RetrievedNote` 时（`memory` 为空）是否报错；`retrieve_background` 的客户端过滤对 `scope` 为空的 wiki 页是否一律放行。核实结果写进汇报偏差；核实①若 `memlab_local` 转换 wiki 页会报错或丢弃，按 E0 立即停下另报；核实②（`scope` 为空的 wiki 页一律放行）已知成立（948 前置核查已确认），不是停止条件：记入偏差后继续，评测里用 `wiki_scope_leak` 测量，生产修复另行立项，不在本检查点修。
 8. 完成判据：旧用例（无 wiki）全部不变且通过；新用例见 E11 第 4 条；全量与 ruff 数字给出；`pokemon_agent/`、`scripts/`、memlab、`tests/_harness_fixtures/` 零改动。
+
+### 1007 PC0 运行配置入口与根目录 Memlab 评测配置
+
+派发令：1007 现在可派（2026-11-28，主 session 基于用户已授权的任务顺序与配置范围发出）。编号：1007。依据 `docs/pc0/spec.md` E8（1007 配置入口）与 2026-11-28 用户决议。基线为派发时主线 HEAD（派工消息写明完整哈希，执行分支从该提交创建）；分支 `codex/memlab-config-selection-1007`，worktree `D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.worktrees\memlab-config-selection-1007`。不运行真实模型或 Memlab 服务，费用 ¥0。
+
+允许清单（超出即停）：
+
+- 修改：`evals/memory_select/__main__.py`、`evals/memory_select/run.py`、`tests/evals/test_pc0_run_fake.py`。
+- 新增：`memlab_service.index4.yaml`、`memlab_service.index4.inject_index.yaml`。
+- 设计侧已更新 `docs/pc0/intent.md`、`docs/pc0/spec.md`、`docs/pc0/plan.md` 与 `docs/config_consolidation/description.md`；执行方不修改 docs 或 changelog。
+
+工作内容：
+
+1. PC0 `trial`、`full` 接受 `--memlab-config PATH`，默认使用 worktree 根目录 `memlab_service.yaml`。相对路径以 worktree 根目录解析，绝对路径可直接使用。无效路径、不可读文件、无效 YAML 或非映射根值必须在启动服务前失败；源 YAML 保持不变。
+2. 所选 Memlab 配置的派生评测配置仍写入 `.tmp/pc0/<trial|full>/memlab-base.yaml`，评测限额只覆盖派生副本；保持 `claude-haiku-5-5` 与 `search.enabled=false` 约束。
+3. 报告记录源配置文件名、原始字节 SHA-256、`domain.index_depth`、`agent.inject_index`、`search.enabled`；不写绝对本机路径，不记录密钥或其它环境变量。`prompt_version` 的哈希不包含所选服务配置，避免将服务配置变化误报为 prompt 变化。
+4. 保留 `memlab_service.yaml` 原字节不变（数据集 manifest 将它作为领域配置快照）；R1 的 `memlab_service.index4.yaml` 以它为基础只将 `domain.index_depth` 改为 4；R2 的 `memlab_service.index4.inject_index.yaml` 再开启 `agent.inject_index=true`。核实未声明的注入项在 Memlab 默认关闭；若不成立，停止并报告。除此之外所有字段必须一致。
+5. 运行以下 PC0 Fake 测试集，JUnit XML 写入 worktree 根 `.pytest_tmp_pc0g/`，basetemp 同样置于该目录；用 Python 读取 `<testsuite>` 的 tests/failures/errors/skipped，并报告测试 ID 差集。基线与改后均使用同一测试集：`tests/evals/test_pc0_calibration.py`、`test_pc0_faults.py`、`test_pc0_metrics.py`、`test_pc0_report.py`、`test_pc0_run_fake.py`、`test_pc0_scorer.py`、`test_pc0_sources.py`、`test_pc0_status.py`、`test_pc0_treatment.py`、`test_pc0_verify_dataset.py`。另跑 `ruff check`（仅允许路径）及 `ruff format --check`（仅允许路径）和 `git diff --check`。
+
+允许测试命令：`pytest tests/evals/test_pc0_calibration.py tests/evals/test_pc0_faults.py tests/evals/test_pc0_metrics.py tests/evals/test_pc0_report.py tests/evals/test_pc0_run_fake.py tests/evals/test_pc0_scorer.py tests/evals/test_pc0_sources.py tests/evals/test_pc0_status.py tests/evals/test_pc0_treatment.py tests/evals/test_pc0_verify_dataset.py --junitxml=.pytest_tmp_pc0g/after.xml --basetemp=.pytest_tmp_pc0g/pytest-temp-after`；先以基线代码运行同一测试集，输出 `.pytest_tmp_pc0g/baseline.xml`，basetemp 使用 `.pytest_tmp_pc0g/pytest-temp-baseline`。不得运行付费评测、修改 `.env` 或读取/输出密钥。
+
+完成判据：默认入口和显式选项均把解析后的正确路径传入运行器；坏配置在任何服务调用前被拒绝；报告的配置元数据与实际所选 YAML 一致；源文件未被改写，三个配置只在指定实验变量上不同；JUnit/Ruff/diff 检查通过；状态与允许清单一致。提交代码，不包含 changelog，标题遵循项目 Conventional Commit 规范并逐字带编号和条目标题。
+
+并发边界：1007 可与 1006 sidecar 实现并行；两者使用独立 worktree。1006 的书面允许路径如下，1007 不得触碰：新增 `evals/agent_goal_run/capture/__init__.py`、`evals/agent_goal_run/capture/contracts.py`、`evals/agent_goal_run/capture/store.py`、`evals/agent_goal_run/capture/redaction.py`、`evals/agent_goal_run/capture/graph_tap.py`、`evals/agent_goal_run/capture/port_tap.py`、`evals/agent_goal_run/capture/trace_link.py`、`evals/agent_goal_run/capture/replayer.py`；修改 `evals/agent_goal_run/run_eval.py`、`evals/agent_goal_run/task.py`、`evals/agent_goal_run/task_setup.py`、`evals/agent_goal_run/solver/solver.py`、`evals/agent_goal_run/solver/run_process.py`、`evals/agent_goal_run/solver/record.py`、`evals/agent_goal_run/solver/worker.py`、`evals/agent_goal_run/solver/runner/one.py`。Fake E2E 测试路径须 R4 联核后另行书面放行。1007 只改自己的允许清单。1007 是 974 的硬前置；不得与 R1/R2 实验代码或运行并行。
 
 ### CP-C2 第一层全量基线运行（真实模型 claude-haiku-5-5）
 

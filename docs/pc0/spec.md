@@ -1,7 +1,7 @@
 # spec —— PC0a：memlab 版背景读取的选择层与成本层评测
 
-> 流程位置：intent v2 → **spec（v3）** → plan → 落码
-> 状态：v3.2（2026-11-26）。v3.1 → v3.2：memlab 的表示层（wiki 页可经 `retrieve` 返回）与注入层（`inject_index`）实现完成，评测要能比较"基线 / index_depth=4 / 注入 / wiki"几轮：E2 的 `Observation` 与 `RunRecord` 增 `selected_sources`；新增 E4.3（wiki 页的覆盖集、Recall/MRR/Hub 的 wiki 规则、泄漏等诊断）；E8 的 `library_hash` 拆为 `base_library_hash` / `wiki_hash` / `tree_hash`，可比条件改为 `dataset_version`、`base_library_hash`、`scorer_version`，新增处理组库校验 `verify_treatment`；E10 增 CP-D（评分器与报告扩展，纯 Fake）与 CP-C2（全量基线运行）。v3 → v3.1：941 前置检查实测无 scope 笔记装不进 Fake（`units_note` 拒绝空 scope，生产 memlab 同），E5 的迁移与诱饵规则改为"episode/task 层的题共用 run 与 episode、诱饵用有 scope 的共享路径"。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
+> 流程位置：intent v2 → **spec（v3.3）** → plan → 落码
+> 状态：v3.3（2026-11-28）。v3.2 → v3.3：新增 1007 运行配置治理与评测配置选择契约：Pokemon 与 Memlab 配置分开保存在仓库根目录；PC0 `trial` / `full` 支持 `--memlab-config`，记录配置文件名、字节哈希及实验相关值；增加 R1/R2 根目录配置变体，R2 显式设置 `agent.inject_index=true`；974 依赖 1007。v3.1 → v3.2：memlab 的表示层（wiki 页可经 `retrieve` 返回）与注入层（`inject_index`）实现完成，评测要能比较"基线 / index_depth=4 / 注入 / wiki"几轮：E2 的 `Observation` 与 `RunRecord` 增 `selected_sources`；新增 E4.3（wiki 页的覆盖集、Recall/MRR/Hub 的 wiki 规则、泄漏等诊断）；E8 的 `library_hash` 拆为 `base_library_hash` / `wiki_hash` / `tree_hash`，可比条件改为 `dataset_version`、`base_library_hash`、`scorer_version`，新增处理组库校验 `verify_treatment`；E10 增 CP-D（评分器与报告扩展，纯 Fake）与 CP-C2（全量基线运行）。v3 → v3.1：941 前置检查实测无 scope 笔记装不进 Fake（`units_note` 拒绝空 scope，生产 memlab 同），E5 的迁移与诱饵规则改为"episode/task 层的题共用 run 与 episode、诱饵用有 scope 的共享路径"。v2 → v3：用户改定评测口径——检索主指标固定为 Recall@3、MRR@3、无关 Hub 率@3，取消通过上下限与 `gates.json`，改用实验前后指标变化判断进步；数据集 v2 改为单一共享库（Hub 需要多题共用一个库）；S5（空库）并入 S4；新增检查点 CP-B2；基线与优化记录落 `experiment/记忆展开优化实验/`。v1 → v2：937 执行方发现 E4 与 E6 冲突，E6 分两段。PC0b（效用层）另文。
 > 依据：`docs/pc0/intent.md` v2；分支 `feat/memlab-adapter` 上 937（`0d8ea4d`）、938（`e26e152`）的已验收代码（"〔核实〕"指已读代码，"〔待核实〕"由执行方在对应检查点核实）。
 > 约定：路径均为分支仓库相对路径。
 
@@ -135,6 +135,9 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
   - `tree_hash`：所用 commit 全部文件（含 `index.md`）的内容哈希，只记录。
   - `memlab_config`：实验变量的记录（`agent.inject_index`、`domain.index_depth`、手动发送的 dream 作业及其输入快照），只记录；Pokemon 不触发、轮询、审批或为 dreaming 记 trace。R2 的注入臂使用单独一份 `agent.inject_index=true` 的 Memlab 服务配置；派发 974 前须验证评测入口能选择该文件。
 - **可比条件**（v3.2 取代 v3.1 的 `library_hash`）：两份报告的 `dataset_version`、`base_library_hash`、`scorer_version` 任一不同，报告生成器拒绝并排对比，只允许各自单看；`wiki_hash`、`tree_hash`、`memlab_config` 允许不同，并排时逐项标出差异。v3.1 之前的报告（头里只有 `library_hash`，942 试量）不与新报告并排，也不再用作比较基线；真正的基线在 v3.2 评分器落码后重跑。
+- **服务配置来源与实验变量（1007）**：`memlab_config` 同时记录所选源 YAML 的文件名和 SHA-256（对源文件原始字节计算，不记录绝对本机路径），以及 `domain.index_depth`、`agent.inject_index`、`search.enabled` 的有效值。报告使用源配置身份；运行器派生出的限额配置只写到 `.tmp/pc0/<trial|full>/memlab-base.yaml`，不得回写源文件。报告并排比较仍按本节的差异字段展示配置差异。`prompt_version` 只哈希 Memlab 检索 prompt 与评测适配器源码，不纳入服务 YAML；服务配置版本由 `memlab_config` 独立承担。
+- **配置入口（1007）**：PC0 `trial` 和 `full` 子命令提供 `--memlab-config PATH`，缺省为 worktree 根目录 `memlab_service.yaml`。相对路径以当前 worktree 根目录解析，绝对路径原样解析；路径缺失、不可读、YAML 无效或根值不是映射时，在启动任何 Memlab 服务前失败。选择配置后仍由评测器覆盖单次评测的 `llm.spend_limit_usd`，且保留 Haiku 型号与 `search.enabled=false` 的评测约束。Pokemon 根目录 `config.json` 与 Memlab 服务 YAML 是不同消费方的配置，不合并。
+- **根目录配置（1007）**：保留当前 `memlab_service.yaml` 原字节不变（数据集 manifest 以它为领域配置快照）；新增 `memlab_service.index4.yaml` 与 `memlab_service.index4.inject_index.yaml`。两者从基线配置复制：R1 仅将 `domain.index_depth` 改为 4；R2 在该配置上开启 `agent.inject_index=true`；其它字段不变。执行前需从 Memlab 配置契约核实未声明的 `agent.inject_index` 默认关闭；若不成立，停止并报告设计冲突。Pokemon `config.json` 与 Memlab YAML 保持不同消费方的独立配置。CI、`pyproject.toml`、`pokemon_agent/prompt/registry.json` 继续留在原路径。
 - **处理组库校验** `verify_treatment(base_tree, treatment_tree)`：处理组库相对基线库只允许 ① 在 `wiki/` 下新增文件，② `index.md` 被重新生成；任何基线笔记被修改或删除、`wiki/` 之外出现新增文件，一律拒绝。Wiki 由用户在持续存在的 Memlab 库上手动启动 `represent` 生成，并在发送时明确填写 `scopes`；过门禁后自动合并。冻结处理组后字节不变，生成成本（token、USD/¥）单列，不计入每次 `select`。用于 975 的每样本临时实例必须载入同一冻结 Wiki 快照；现有 `load_seed()` 只装载 events/notes，不包含 Wiki，因此须在 975 派工前确定并验证隔离实例的 Wiki 装载方式。向真实库发送前仍须用户确认。
 - 实验轮次的顺序与叠加：基线（`index_depth=2`、无注入、无 Wiki）→ R1 `index_depth=4` → R2 在 R1 之上使用单独配置文件开启 `agent.inject_index=true` → R3 在其上加入手动生成并冻结的 Wiki。R2 配置文件选择入口须在 974 派工前核实；R3 的冻结快照装载方式须在 975 派工前核实。
 - 运行产物放 worktree 根下 `.pytest_tmp_pc0c/` 与 `.tmp/pc0/`，不入库；基线与优化记录入库于 `experiment/记忆展开优化实验/`。`docs/pc0/` 下的分布报告由设计侧据汇报写入。
@@ -162,9 +165,11 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
 | CP-B2（新号） | 数据集 v2（共享库、诱饵、交叉核对 `audit.jsonl`）、`metrics.py` 与其类型、`verify_dataset` 扩展、指标校准测试 | 否 | CP-B |
 | CP-C（942，代码与试量已验收） | 运行器、成本层、故障注入、5 题试量 | 试量用 Haiku | CP-B2 |
 | CP-D（948） | 评分器、指标与报告支持 wiki 页（E4.3）、`sources.py`、报告头与可比条件扩展、`verify_treatment` 与哈希（E8）；纯 Fake | 否 | CP-C |
+| 配置入口（1007） | 根目录 Pokemon/Memlab 运行配置归属说明；PC0 对 Memlab YAML 的显式选择与来源证据；R1/R2 根目录配置变体 | 否 | CP-D（代码已验收） |
 | CP-C2（新号） | 第一层全量基线运行，基线落 `experiment/记忆展开优化实验/baseline/` | 是（Haiku，用户定上限） | CP-D 验收，且目前所有待合入事项合入结束（用户 2026-11-26 决议） |
 
-- 严格串行；建议执行方：CP-B2 由 gpt 起草、设计侧逐题抽查并复核交叉核对，CP-C 派 gpt。
+- R1/R2 依次运行；R2（974）在 R1（973）之后且必须使用 1007 提供的配置选择入口与 R2 配置文件。1007 无模型调用，不依赖 CP-C2。
+- 严格按前置顺序执行其它评测检查点；建议执行方：CP-B2 由 gpt 起草、设计侧逐题抽查并复核交叉核对，CP-C 派 gpt。
 - 机械后果：`tests/` 新文件名全仓唯一；新增包须有统一出口；CRLF/LF 不得整文件翻转；`ruff check . && ruff format` 通过。
 
 ## E11 验收（设计侧）

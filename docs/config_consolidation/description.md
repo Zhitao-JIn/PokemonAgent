@@ -4,7 +4,11 @@
 
 ## 一、结构
 
-人工维护的运行配置只有一个文件：仓库根目录 `config.json`。运行时覆盖文件（`load_config(overlays)` 的叠加层、评测写出的 `run_config.json`）按深合并规则叠在它之上，合并结果落成配置快照。
+Pokemon 人工维护的运行配置只有一个文件：仓库根目录 `config.json`。运行时覆盖文件（`load_config(overlays)` 的叠加层、评测写出的 `run_config.json`）按深合并规则叠在它之上，合并结果落成配置快照。
+
+Memlab 是独立服务，使用自己的根目录 YAML 配置，不并入 Pokemon `AppConfig`。PC0 的基线配置是 `memlab_service.yaml`；1007 为索引深度与索引注入实验提供 `memlab_service.index4.yaml`、`memlab_service.index4.inject_index.yaml`。`evals.memory_select` 的 `trial` / `full` 通过 `--memlab-config PATH` 选择其一，缺省使用基线文件；相对路径从当前 worktree 根解析。评测只改写 `.tmp/pc0/` 内派生文件中的单次花费限额，并在报告中记源文件名、SHA-256 及相关 Memlab 参数。配置源保持只读。
+
+这项归置只覆盖 Pokemon 与 Memlab 的运行、评测配置。CI 工作流、`pyproject.toml`、prompt 注册表及历史实验记录仍由各自原位置管理。
 
 | 顶层键 | 内容 | 取代的旧文件 |
 | --- | --- | --- |
