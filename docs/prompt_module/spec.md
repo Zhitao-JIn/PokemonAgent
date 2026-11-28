@@ -273,3 +273,82 @@ summarize v7、summarize_task v8、summarize_run v6 分别基于原活动 v6、v
   空依据及空目标表不补占位；预算使用 BudgetRecord/render_budgets，run 同块保留成功局数、累计键数。
 - 测试辅助 record_text 直接调用已加载的 memory_records 片段 plain 模式，不再借 summarize_run。
   历史 golden 固定旧版本；不改请求/响应契约，不调用真实模型。
+
+## 十一、现行维护契约（2026-11-28）
+
+本节描述现行实现的维护方式。前面的 CP0–CP7 是迁移设计与历史检查点，不是当前日常操作流程；
+CP0 的旧 `build_prompt` 对拍路径及 `scripts/capture_prompt_golden.py` 已退役。当前渲染入口是
+`PromptGateway`，不从旧 `direct/prompts` 生成 Prompt。
+
+### 1. 激活、选型与历史版本
+
+- `config.json` 的 `prompt.registry` 选择注册表文件；当前 `PromptSection.registry` 是必填字符串，
+  默认指向 `pokemon_agent/prompt/registry.json`。旧决定 D8 中「为 `null` 时回退到随包注册表」
+  不符合现行 schema 与默认配置，以现行实现为准。
+- 注册表 `tasks` 中每个单元的 `active` 字段是该 task 或 fragment 的唯一版本选择器。
+  配置只选注册表，不选版本；`PromptGateway.render()` 也没有版本参数。需要复现明确的历史选型时，
+  使用一个明确路径的注册表文件，把相关 `active` 指向仍保留且当前契约支持的版本，并在 run 配置中显式指定该文件；
+  不通过手改模型调用入参或依赖“当时默认值”选版本。
+- 网关启动时加载并校验注册表列出的全部 task 与 fragment：目录、`meta.json` 身份与 hash、契约类、
+  `assemble(params, compose)` 入口，以及 fragment 引用和组合环。校验失败会以 `PromptRegistryError`
+  拒绝启动。渲染时还校验参数的精确契约类型、task kind、非空文本及加载后的源 hash 未变化。
+
+### 2. 源 hash 与版本号
+
+- `version_hash()` 的输入只有版本目录中的 `assemble.py` 和 `prompt.md`：按文件名排序，先把 CRLF
+  归一为 LF，再拼接字节计算 SHA-256。`meta.json` 与注册表不参与这个 hash。启动校验和每次渲染都会
+  重算并对照 `meta.json`；当前没有自动改写 `meta.json` 的命令。上述两个源文件任一发生改动，
+  无论是内容、格式、import 排序还是行尾变化，都必须重新计算规范化后的 hash 输入；只有归一化后的
+  拼接字节变化时才更新对应的 `meta.hash`。因此 CRLF/LF 互换若归一化结果相同，hash 值保持不变。
+  只改 `active` 选择不改变源 hash。
+- 若预期渲染文本或组装行为变化，新建版本目录、填写新版本元数据和 hash，再由注册表切换 active；
+  仅对仍保留且当前契约支持的旧版本提供显式选型。若变更仅是格式整理或接线改写，只有在相关输入的渲染结果经逐字节核对
+  完全相同后，才可保留版本号并更新该版本的 hash。无法证明输出相同，就按行为变更处理并新建版本。
+- 954 是 source-only 变更的实例：`memory_tree` v2 的 assemble 空行格式和 `run_plan` v13 的 import
+  排序改变了源 hash；版本号保持，注册表 active 不变。维护时必须同时展示源 diff、渲染字节核对结果，
+  才能把这种 hash 更新归为格式/接线变化而非 Prompt 行为变化。
+
+### 3. Prompt Golden、行为 Golden 与模型评测
+
+- `tests/prompt/golden/<task>/` 的 `.req.json` 与 `.prompt.txt` 是 Prompt 文本 Golden：请求经当前契约
+  解析后交给当前 Gateway，`.prompt.txt` 必须与其 UTF-8 输出逐字节相同。它证明确定性渲染，不证明
+  游戏行为或模型效果。
+- 953 的 **82 个 stem** 是当时活跃格式重建的改动白名单（`judge_success` 21、`run_plan` 1、
+  `summarize` 15、`summarize_task` 25、`summarize_run` 20），不是 Golden 全库总数。重建时须保留
+  case ID 与覆盖分支；仅在当前请求契约需要且证据支持时改请求，不手工修剪渲染快照。
+  样本最终必须按当前请求模型严格解析；不得用旧模型回退、缺字段默认值或宽松解析掩盖格式差异。
+  经明确批准的历史适配器也必须把有来源的字段转换成当前请求模型，并保留来源与分支证据。
+- 1004 行为 Golden 验收的是行为结果，和这里的 Prompt 文本 Golden 分开记账；Prompt 文本变化本身
+  不是改写行为 Golden 的理由。当前基线没有 1004 的规格或入口，因此本节不规定它的文件布局或命令。
+  真实模型评测检查真实调用下的任务效果与成本，不能由任一种离线 Golden 代替；本维护流程不调用真实模型。
+- 现有入口与自动化边界：`tests/prompt/test_registry.py` 核对注册表活动版本及 meta hash；
+  `tests/prompt/test_meta_hash.py` 核对 CRLF/LF 等价和源变更会改变 hash；
+  `tests/prompt/test_d9_render_goldens.py` 只核对其中列出的代表性渲染快照；
+  `tests/prompt/test_golden_baseline.py` 只核对样本清单和总体积，不重渲染全文；部分任务测试另有
+  `.prompt.txt` 精确比较。`tests/settings/test_build_real_config.py` 与 `tests/settings/test_paths.py`
+  核对 run 配置快照；`tests/prompt/test_stamping.py`、`tests/prompt/test_decision_native.py` 和
+  `tests/prompt/test_planning_stamps.py` 核对模型调用盖章。当前没有统一的 Golden 生成器、meta hash
+  重算器或覆盖全 corpus 的逐字节回放命令；这是现有自动化缺口，不能把清单测试或旧 CP0 生成器
+  当作全量重建/验收入口。当前共享样本辅助位于
+  `tests/_doubles/prompt_examples/golden_cases.py`（933 搬迁后）；其 `parse_request()` 按当前请求契约
+  解析样本，`active_version()` 从注册表读取 active 版本。
+
+### 4. 变更核对与快照对账
+
+1. 变更前记录基线、选用的注册表及 `active_versions()` 结果，并按 task 记录 `.req.json` stem 清单；
+   把 953 的 82 项只作为该次白名单，不推断全库数量。
+2. 每次源变更都重算对应 `meta.hash`，确认网关能按注册表加载。Prompt 文本变化时，用相同的类型化
+   请求经当前 Gateway 重新渲染受影响样本；请求或样本清单变化须另记来源、ID 差集和覆盖分支。
+   只有新增场景或新增分支没有现有样本表示时才补 Golden。保留未受影响样本与请求的原始字节。
+3. 对每个受影响样本逐字节比较旧快照、新快照和独立 Gateway 输出；Git diff 用于审阅实际改动，
+   `git diff --check` 用于检查空白错误。核对前后 case ID 集合及每 task 覆盖范围，列出所有请求、文本、
+   registry 和 meta 差异。只有 `.prompt.txt` 与独立渲染字节相同，且没有未解释的输入或输出差异，
+   才能宣称快照重建正确。hash 改变但渲染相同的情况须明确列为 source-only，并给出源码 diff 与
+   字节相等证据；若输出变化，则说明变化为何合理并按新版本/新快照审阅。
+4. `build_real()` 的 config snapshot 已在 `prompts` 下按名称记录注册表中全部 task 与 fragment 的
+   `{version, hash}`，排序后纳入 snapshot `sha256`。每条模型调用账的 `payload` 另记
+   `prompt_task`、`prompt_version`、`prompt_hash` 和完整 `prompt` 文本。与 962 的 run 快照对账时，
+   调用账三元组应匹配 `prompts[prompt_task]`；重试时 `prompt_task` 可能是 `output_retry`，而完整
+   `payload.prompt` 包含实际发送的组合文本，因此不要把 `prompt_hash` 当成组合后文本的 hash。
+   fragment 版本则以同一快照中的 fragment 条目核对，因为父 task 的调用 hash 不覆盖其 compose
+   依赖。这样既可确认该次 run 的注册表选型，也可确认每次尝试实际发送的 Prompt 文本。
