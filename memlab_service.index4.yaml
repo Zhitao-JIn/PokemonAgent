@@ -1,0 +1,9 @@
+server: {host: 127.0.0.1, port: 8710}
+data_root: .tmp/memlab-data
+domain:
+  purpose: "在宝可梦游戏的多次尝试中，记住屏幕上读不到的目标、计划、验证过的规则与陷阱。"
+  levels: [campaign, run, episode, task]
+  index_depth: 4
+search:
+  enabled: false
+llm: {model: claude-haiku-5-5, spend_limit_usd: 1.0}

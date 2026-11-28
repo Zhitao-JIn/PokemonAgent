@@ -5,9 +5,11 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from copy import deepcopy
 from dataclasses import dataclass
 from datetime import datetime
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -176,16 +178,33 @@ def _model_environment(dotenv: Path) -> Iterator[None]:
 
 def _config_for_live(settings: LiveSettings) -> Path:
     """Create the service configuration under .tmp/pc0 without changing the source YAML."""
-    config = yaml.safe_load(settings.base_config.read_text(encoding="utf-8"))
-    if config["llm"]["model"] != MODEL or config["search"]["enabled"]:
-        raise ValueError("expected claude-haiku-5-5 and disabled search")
-    config["llm"]["spend_limit_usd"] = settings.service_limit_usd
+    try:
+        source = settings.base_config.read_bytes()
+        config = yaml.safe_load(source)
+    except (OSError, UnicodeDecodeError, yaml.YAMLError) as error:
+        raise ValueError(
+            f"cannot read or parse Memlab config {settings.base_config.name}"
+        ) from error
+    if not isinstance(config, dict) or not all(isinstance(key, str) for key in config):
+        raise ValueError(
+            f"Memlab config {settings.base_config.name} must have a mapping at its root"
+        )
+    if settings.memlab_config is None or sha256(source).hexdigest() != settings.memlab_config.get(
+        "source_sha256"
+    ):
+        raise ValueError("Memlab config changed after CLI validation")
+    config = deepcopy(config)
+    config.setdefault("llm", {})["spend_limit_usd"] = settings.service_limit_usd
     config_path = settings.output / "memlab-base.yaml"
     config_path.write_text(yaml.safe_dump(config, allow_unicode=True), encoding="utf-8")
     return config_path
 
 
-def _header(settings: LiveSettings, case: DatasetCase, library: Path) -> ReportHeader:
+def _header(
+    settings: LiveSettings,
+    case: DatasetCase,
+    library: Path,
+) -> ReportHeader:
     module = Path(__file__).resolve().parent
     memlab_source = settings.memlab.parents[2] / "src" / "memlab"
     prompts = memlab_source / "retrieve" / "prompts"
@@ -207,7 +226,6 @@ def _header(settings: LiveSettings, case: DatasetCase, library: Path) -> ReportH
                 prompts / "retrieval_system.md",
                 prompts / "retrieval_task.md",
                 harness_source,
-                settings.base_config,
             ]
         ),
         model=MODEL,
@@ -270,6 +288,8 @@ def run_live(settings: LiveSettings) -> SelectionReport:
     """Open one isolated service, seed once, and preserve evidence before cleanup."""
     from .verify_dataset import verify_dataset
 
+    if settings.memlab_config is None:
+        raise ValueError("run_live requires a CLI-validated Memlab config")
     temporary = Path(__file__).resolve().parents[2] / ".tmp" / "pc0"
     if not settings.output.resolve().is_relative_to(temporary.resolve()):
         raise ValueError("live output must be inside the worktree .tmp/pc0")

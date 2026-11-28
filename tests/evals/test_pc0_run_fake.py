@@ -1,11 +1,14 @@
 """Exercise every repetition through the actual background reader and local trace."""
 
 from datetime import date
+from hashlib import sha256
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
-from evals.memory_select import RunRecord, solve_reference
+import evals.memory_select.__main__ as pc0_cli
+from evals.memory_select import LiveSettings, RunRecord, solve_reference
 from evals.memory_select.cost import ModelTurn, Usage
 from evals.memory_select.report import ReportHeader, build_report
 from evals.memory_select.run import MODEL, run_selections
@@ -17,6 +20,17 @@ from scripts.convert_memory_seeds import load_seed
 from tests._harness_fixtures.memlab import FakeMemlabMcpTool
 
 ROOT = Path(__file__).resolve().parents[2] / "evals/dataset/memory_select/v20261126_1203"
+SERVICE_CONFIG = (
+    "data_root: .tmp/memlab-data\n"
+    "domain:\n"
+    "  purpose: Test service\n"
+    "  levels: [campaign, run, episode, task]\n"
+    "  index_depth: 2\n"
+    "search:\n"
+    "  enabled: false\n"
+    "llm:\n"
+    "  model: claude-haiku-5-5\n"
+)
 HEADER = ReportHeader(
     dataset_version=ROOT.name,
     base_library_hash="fake-library",
@@ -26,6 +40,49 @@ HEADER = ReportHeader(
     model=MODEL,
     date=date(2026, 11, 26),
 )
+
+
+def _write_service_config(path: Path, content: str = SERVICE_CONFIG) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(content, encoding="utf-8")
+    return path
+
+
+def _capture_cli_settings(monkeypatch: pytest.MonkeyPatch, worktree: Path) -> list[LiveSettings]:
+    received: list[LiveSettings] = []
+
+    def capture(settings: LiveSettings) -> SimpleNamespace:
+        received.append(settings)
+        return SimpleNamespace(stop_reason=None)
+
+    monkeypatch.setattr(pc0_cli, "WORKTREE", worktree)
+    monkeypatch.setattr(pc0_cli, "run_live", capture)
+    return received
+
+
+def _assert_selected_config_metadata(settings: list[LiveSettings], paths: list[Path]) -> None:
+    metadata = [setting.memlab_config for setting in settings]
+    assert [value["source_file"] for value in metadata if value is not None] == [
+        path.name for path in paths
+    ]
+    assert [value["source_sha256"] for value in metadata if value is not None] == [
+        sha256(path.read_bytes()).hexdigest() for path in paths
+    ]
+    assert all(
+        value is not None
+        and set(value)
+        == {
+            "source_file",
+            "source_sha256",
+            "domain.index_depth",
+            "agent.inject_index",
+            "search.enabled",
+        }
+        and value["domain.index_depth"] == 2
+        and value["agent.inject_index"] is False
+        and value["search.enabled"] is False
+        for value in metadata
+    )
 
 
 class ReferenceRemote(FakeMemlabMcpTool):
@@ -171,3 +228,63 @@ def test_pc0_runner_records_wiki_paths_and_scores_their_unit_keys(
     assert report.diagnostics["wiki_scope_leak"] == 3
     assert report.diagnostics["wiki_forbidden_source"] == 0
     assert report.diagnostics["wiki_source_breadth"] == 6
+
+
+def test_pc0_cli_passes_default_worktree_relative_and_absolute_configs(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    default_config = _write_service_config(tmp_path / "memlab_service.yaml")
+    relative_config = _write_service_config(tmp_path / "configs" / "relative.yaml")
+    absolute_config = _write_service_config(tmp_path / "absolute.yaml")
+    received = _capture_cli_settings(monkeypatch, tmp_path)
+
+    assert pc0_cli.main(["trial"]) == 0
+    assert pc0_cli.main(["trial", "--memlab-config", "configs/relative.yaml"]) == 0
+    assert (
+        pc0_cli.main(
+            [
+                "full",
+                "--confirmed-by-user",
+                "--budget-cny",
+                "1",
+                "--memlab-config",
+                str(absolute_config),
+            ]
+        )
+        == 0
+    )
+
+    assert [settings.base_config for settings in received] == [
+        default_config.resolve(),
+        relative_config.resolve(),
+        absolute_config.resolve(),
+    ]
+    _assert_selected_config_metadata(received, [default_config, relative_config, absolute_config])
+
+
+@pytest.mark.parametrize(
+    "config_content",
+    [
+        None,
+        "domain: [",
+        "- not-a-mapping\n",
+        SERVICE_CONFIG.replace("enabled: false", "enabled: true"),
+    ],
+    ids=["missing", "invalid_yaml", "root_not_mapping", "search_enabled"],
+)
+def test_pc0_cli_rejects_invalid_configs_before_running(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    config_content: str | None,
+) -> None:
+    config_path = tmp_path / "invalid.yaml"
+    if config_content is not None:
+        _write_service_config(config_path, config_content)
+    received = _capture_cli_settings(monkeypatch, tmp_path)
+
+    with pytest.raises(SystemExit) as result:
+        pc0_cli.main(["trial", "--memlab-config", str(config_path)])
+
+    assert result.value.code == 2
+    assert received == []
