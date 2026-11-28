@@ -197,3 +197,51 @@ wiki_scope_leak=0 仍不能证明 retrieval agent 没看过越界索引或正文
 - 948 验收数字取自主线 changelog 的 948 验收记录，不在本轮重跑或从新 JUnit XML 复算。
 - **待联审**：是否采用 per-call 限域 view / index；global 笔记是否保留；scope 和 manifest 的第一跳类型与 MCP 映射；来源闭包失败原因及其 trace 呈现；若要求强信息隔离，Wiki 的来源声明是否够用。
 - 在上述决定前，安全默认是空 allow 不返回内容、所有不完整或不可解析的来源闭包拒绝整页、有界请求不注入全库 index。当前生产仍是原样，未应用此默认。
+
+## 离线证据与未实现契约
+
+### 执行边界
+
+- 原 959 worktree 在合并前为 clean，分支 codex/wiki-scope-959，HEAD 7288b4af4fb4725c77821393f29e4339b658fc40。按放行只执行了一次 git merge --ff-only 0e4de69fd6ea4123a30395e33b2b44bc8bc3aec9；快进后 HEAD 为 0e4de69fd6ea4123a30395e33b2b44bc8bc3aec9。此后 Git 只读。
+- 使用主仓库根 .venv。执行测试前，从 959 worktree 运行导入路径核验，输出分别为 D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.worktrees\wiki-scope-959\pokemon_agent\__init__.py 和 D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.worktrees\wiki-scope-959\evals\__init__.py。
+- 已读四个目标测试及 tests/_harness_fixtures/memlab.py。它们使用 FakeMemlabMcpTool、预置模型用量账本值和临时本地 TraceTool；没有启动服务、创建子进程或调用模型。test_pc0_run_fake 只走 run_selections 与 FakeMemlabMcpTool；没有进入 run.py 的 _live_select / _model_environment 路径，也没有读 .env。
+- 项目已知抖动 test_frame_dataset_import_does_not_load_build_tools_or_pyboy 和 test_timeout_discards_the_session_before_the_next_call 均不在本次目标文件中，未运行、未复现。
+
+### 实际命令与结果
+
+先确认 basetemp 与 JUnit 目标都不存在，再创建唯一临时目录 .tmp/959-fake。命令如下；pyproject.toml 原有 addopts 仍提供 -q 与 -m "not slow"，没有覆盖慢测试标记。
+
+    $base = '.tmp\959-fake\pytest-basetemp-20261128-959'
+    $junit = '.tmp\959-fake\test_pc0_fake_20261128_959.xml'
+    $env:PYTHONDONTWRITEBYTECODE = '1'
+    & 'D:\Users\GummiGu\PycharmProjects\Pokemon_Agent\.venv\Scripts\python.exe' -m pytest tests/evals/test_pc0_sources.py tests/evals/test_pc0_scorer.py tests/evals/test_pc0_status.py tests/evals/test_pc0_run_fake.py --basetemp=$base --junitxml=$junit -p no:cacheprovider
+
+pytest 输出：29 passed in 4.61s。使用根 .venv 的 xml.etree.ElementTree 读取 .tmp/959-fake/test_pc0_fake_20261128_959.xml 中 testsuite 属性：tests=29、failures=0、errors=0、skipped=0；失败 ID 为空。基于测试路径的矩阵映射如下：
+
+| 契约点 | 本次实际用例与可复核断言 | 证据边界 |
+|---|---|---|
+| Sources 解析、围栏和路径规范化 | tests/evals/test_pc0_sources.py::test_sources_skip_fences_and_normalize_list_paths；解析跳过围栏内容并去除列表、反引号和 /memories/ 前缀。 | 证明评测副本 parser 的离线结果，不证明 Memlab 与 Pokemon parser 运行时共享实现。 |
+| 缺失与空 Sources 区别 | tests/evals/test_pc0_sources.py::test_sources_distinguish_missing_and_empty_sections；缺节返回 None，空节返回空列表。 | 只验证解析值，不验证缺失或空节会被生产过滤。 |
+| 混合允许 / 排除来源与评分诊断 | tests/evals/test_pc0_scorer.py::test_wiki_sources_count_pages_without_changing_mandatory_checks；一个 Wiki 的来源含允许、排除、foreign 和 wrong，rubric 仍 passed，wiki_scope_leak=1、wiki_forbidden_source=2、wiki_source_breadth=7。 | 这些指标是诊断；该用例明确没有把混合来源页从选择结果中拒绝。 |
+| Fake 响应到宿主类型 | tests/evals/test_pc0_status.py::test_observation_retains_only_wiki_sources；Fake 返回 Pydantic NoteText，MemlabTool 将无 scope Wiki 变成 memory=None 的 RetrievedNote。 | 只覆盖本地 Fake 到宿主转换，不覆盖真实 MCP 序列化、远程服务或来源 manifest。 |
+| 缺 / 空 Sources 的宿主行为 | tests/evals/test_pc0_status.py::test_observation_retains_only_wiki_sources；无节 Wiki、空节 Wiki 和带节 Wiki 都留在 selected_keys，selected_sources 只记录可解析出的页。 | 直接显示当前 Fake 路径会把无 scope 笔记传过宿主；来源解析不参与宿主过滤。 |
+| Wiki 覆盖与主指标、strict 指标 | tests/evals/test_pc0_run_fake.py::test_pc0_runner_records_wiki_paths_and_scores_their_unit_keys；三次重复都返回同一混合来源 Wiki，selected_sources 同时保留允许和排除来源，scope_respected=true，Recall@3/MRR@3=1、strict Recall/MRR=0，wiki_scope_leak=3。 | 这是评测评分行为与宿主现行放行行为，不是范围修复；scope_respected 不等价于 Wiki 来源合规。 |
+| 无 Wiki 的当前基线行为 | tests/evals/test_pc0_run_fake.py::test_pc0_runner_preserves_all_reference_repeats；Fake 路径保留三次参考选择，selected_sources 为空、Recall@3/MRR@3=1、Hub@3=0。 | 这是固定样例回归，不与历史报告做数值差分。 |
+| Wiki 引文不代替直接必选项 | tests/evals/test_pc0_scorer.py::test_a_wiki_citation_does_not_satisfy_the_direct_mandatory_check；只有 Wiki 引文时 direct recall 仍失败。 | 限定评测规则，不判断 Wiki 正文来源真伪。 |
+
+### 976 实现后仍需覆盖的离线契约
+
+以下 ID 对应本设计 §5 的输入矩阵；当前四个 Fake 测试文件没有覆盖这些生产范围保证，须待 976 实现后增加公开路径验收，不应把本轮 Fake 的 scorer 结果写成修复完成。
+
+| 反例 ID | 976 实现后验收 |
+|---|---|
+| OF-01、OF-02 | 正常有 scope unit 在 allow 内通过；排除范围 unit 在 retrieval-agent view 和主模型输入之前都不可见。 |
+| OF-03、OF-04 | Wiki 来源闭包全在 allow 时接受；混入 excluded / foreign 来源时整页从 agent view、索引和主模型输入同时拒绝。 |
+| OF-05 | missing_sources 与 empty_sources 保留不同原因码，二者均不返回正文。 |
+| OF-06 | pin commit 中未知路径和不合法路径 fail closed，不能以 MCP 的部分错误响应绕过检查。 |
+| OF-07、OF-08 | 嵌套 Wiki 的有效闭包递归通过；缺 Sources、未知子页、循环及越界叶子拒绝整个顶层页。 |
+| OF-09、OF-10 | 有界调用对 global/unverified 笔记默认拒绝；空 allow 返回空结果，不触发全库读取或隐式全 Wiki。 |
+| OF-11 | inject_index 开启时索引只列本次可见集合；对隐藏路径执行 view 仍拒绝，最终路径解析再做一次范围校验。 |
+| OF-12 | MCP 返回的 typed manifest 与 Pokemon 请求范围、pin commit、实际正文一致；对 Memlab 内部可见内容和主模型最终内容分层核对。 |
+
+本轮 29 条全绿只证明上述现行 Fake 示例稳定可复现。typed scope / manifest、来源闭包、受限 view / index、global-note 授权和跨仓库可见性均未实现，也未由本轮验证。975 仍是 R3 真实测量；976 仍是独立生产修复，不得由本轮结果替代。
