@@ -147,7 +147,7 @@ Pokemon 不再有确定性读取存储：本局内的子层记忆由子层输出
 
 ## P8 Dreaming 的接入
 
-930 之后另议，默认关闭。预留调用点：run 结束后以本 run 各 episode 作 `scopes` 发起 `correct`（`dreams_start`，异步），`dreams_status` 轮询；`conflict` 时在最新版本上重发，`rejected` 只记 trace；已有 dream 在跑（409）时跳过。
+2026-11-28 用户裁决：Pokemon 不接入 dreaming。`correct` / `represent` 均由用户手动向 Memlab 发送；Pokemon 不触发、不轮询、不审批、不记录 dream trace。索引注入由 Memlab 服务配置自行控制，Pokemon 不设置宿主开关。原预留的自动接入方案作废。
 
 ## P9 接入层（端口、信封、门面）
 

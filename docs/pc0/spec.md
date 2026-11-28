@@ -133,10 +133,10 @@ RunRecord      task_id、repeat_index、status(ok|empty|fault)、fault_code、se
   - `base_library_hash`：共享库中除 `wiki/` 与 `index.md` 外全部笔记的内容哈希（等于数据集 v2 共享库的内容）。
   - `wiki_hash`：`wiki/` 下全部页的内容哈希；没有 wiki 时固定为字符串 `none`。
   - `tree_hash`：所用 commit 全部文件（含 `index.md`）的内容哈希，只记录。
-  - `memlab_config`：实验变量的记录（`agent.inject_index`、`domain.index_depth`、dream 作业清单），只记录。
+  - `memlab_config`：实验变量的记录（`agent.inject_index`、`domain.index_depth`、手动发送的 dream 作业及其输入快照），只记录；Pokemon 不触发、轮询、审批或为 dreaming 记 trace。R2 的注入臂使用单独一份 `agent.inject_index=true` 的 Memlab 服务配置；派发 974 前须验证评测入口能选择该文件。
 - **可比条件**（v3.2 取代 v3.1 的 `library_hash`）：两份报告的 `dataset_version`、`base_library_hash`、`scorer_version` 任一不同，报告生成器拒绝并排对比，只允许各自单看；`wiki_hash`、`tree_hash`、`memlab_config` 允许不同，并排时逐项标出差异。v3.1 之前的报告（头里只有 `library_hash`，942 试量）不与新报告并排，也不再用作比较基线；真正的基线在 v3.2 评分器落码后重跑。
-- **处理组库校验** `verify_treatment(base_tree, treatment_tree)`：处理组库相对基线库只允许 ① 在 `wiki/` 下新增文件，② `index.md` 被重新生成；任何基线笔记被修改或删除、`wiki/` 之外出现新增文件，一律拒绝。处理组库由 dream `represent` 在共享库上一次性产出并冻结，冻结后字节不变；生成它的 dream 花费（token、USD/¥）作为处理成本单列入报告，不计入每次 `select` 的成本。
-- 实验轮次的顺序与叠加（用户 2026-11-26 决议）：基线（`index_depth=2`、无注入、无 wiki）→ R1 `index_depth=4` → R2 在 R1 之上叠加 `inject_index=true` → R3 在其上加 wiki；共享方式之后再定。
+- **处理组库校验** `verify_treatment(base_tree, treatment_tree)`：处理组库相对基线库只允许 ① 在 `wiki/` 下新增文件，② `index.md` 被重新生成；任何基线笔记被修改或删除、`wiki/` 之外出现新增文件，一律拒绝。Wiki 由用户在持续存在的 Memlab 库上手动启动 `represent` 生成，并在发送时明确填写 `scopes`；过门禁后自动合并。冻结处理组后字节不变，生成成本（token、USD/¥）单列，不计入每次 `select`。用于 975 的每样本临时实例必须载入同一冻结 Wiki 快照；现有 `load_seed()` 只装载 events/notes，不包含 Wiki，因此须在 975 派工前确定并验证隔离实例的 Wiki 装载方式。向真实库发送前仍须用户确认。
+- 实验轮次的顺序与叠加：基线（`index_depth=2`、无注入、无 Wiki）→ R1 `index_depth=4` → R2 在 R1 之上使用单独配置文件开启 `agent.inject_index=true` → R3 在其上加入手动生成并冻结的 Wiki。R2 配置文件选择入口须在 974 派工前核实；R3 的冻结快照装载方式须在 975 派工前核实。
 - 运行产物放 worktree 根下 `.pytest_tmp_pc0c/` 与 `.tmp/pc0/`，不入库；基线与优化记录入库于 `experiment/记忆展开优化实验/`。`docs/pc0/` 下的分布报告由设计侧据汇报写入。
 
 ## E9 决议与未决

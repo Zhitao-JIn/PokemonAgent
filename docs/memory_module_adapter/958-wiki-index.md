@@ -1,5 +1,7 @@
 # 958 Wiki 表示与索引注入：宿主接入设计
 
+> **作废（用户裁决，2026-11-28）**：958 范围取消。Dreaming（`correct` / `represent`）由用户手动发送给 Memlab；Pokemon 不触发、轮询、审批或记录 trace。索引注入是 Memlab 自身配置，不设 Pokemon 开关。Wiki 无 scope 的现有读取行为已有测试覆盖。本文以下设计不再生效，仅保留历史记录。
+
 > 状态：设计验收；实现仍属于 958 同号续做，须在原会话补发正式实施清单后开始。
 > Pokemon_Agent 基线：`4e3c704a2fea6b6f62fd2091bb1edfe9cd01e64b`。
 > Memlab 只读基线：`2b9fcc48c39bec3b7afc420c6a2dc33d6c963c19`。

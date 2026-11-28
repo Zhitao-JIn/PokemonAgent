@@ -1,6 +1,6 @@
 # 959 Wiki 读取范围契约与离线反例
 
-> 状态：增量设计候选，待与 958 联审；本文件不改变生产行为。
+> 状态：历史候选与诊断证据；用户 2026-11-28 裁决不采纳宿主 scope 策略端口。`scopes` 由用户手动发送时提供；无 scope Wiki 页沿用现有宿主过滤行为，仍由 975 单独测量范围泄漏。本文件不授权生产修复。
 > Pokemon_Agent 基线：a588bbf3405371c7879c48b0c46bf824650c877d。
 > 958 只读设计：.worktrees/memory-layers-958/docs/memory_module_adapter/958-wiki-index.md。
 > Memlab v4 只读基线：2b9fcc48c39bec3b7afc420c6a2dc33d6c963c19。
