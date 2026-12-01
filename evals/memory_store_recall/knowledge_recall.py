@@ -16,6 +16,7 @@ from pydantic import BaseModel, TypeAdapter, ValidationError
 from evals.dataset.errors import DatasetError
 from evals.dataset.io import read_models
 from evals.paths import REPO_ROOT
+from pokemon_agent.env import load_env_file
 
 from .knowledge_retrieval import (
     AtomHeader as AtomHeader,
@@ -203,6 +204,7 @@ def _run_service(
     source: Path,
     blacklist: Sequence[BlacklistEntry],
     *,
+    scratch_root: Path | None = None,
     clock: Clock = perf_counter,
     runtime_metadata: dict[str, object] | None = None,
 ) -> RecallReport:
@@ -212,6 +214,7 @@ def _run_service(
         queries,
         atoms,
         source,
+        scratch_root=scratch_root,
         clock=clock,
         runtime_metadata=runtime_metadata,
     )
@@ -222,10 +225,12 @@ def _run_service(
 
 def main() -> None:
     """校验冻结数据与知识库，运行隔离服务并输出 JSON。"""
+    load_env_file()
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--dataset", type=Path, default=DATASET)
     parser.add_argument("--knowledge-source", type=Path, default=KNOWLEDGE)
     parser.add_argument("--blacklist", type=Path)
+    parser.add_argument("--scratch-root", type=Path, default=None)
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     manifests = read_models(args.dataset / "manifest.json", LibraryManifest, json_lines=False)
@@ -244,6 +249,7 @@ def main() -> None:
         atoms,
         args.knowledge_source.resolve(),
         blacklist,
+        scratch_root=args.scratch_root,
         runtime_metadata=runtime_metadata,
     )
     args.output.write_text(report.model_dump_json(indent=2) + "\n", encoding="utf-8")

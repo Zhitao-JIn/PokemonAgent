@@ -19,6 +19,7 @@ from pokemon_agent.knowledge.atom_format import read_atom, render_search_text
 from .knowledge_sweep import TOP_K, KnowledgeQuery, RecallHit
 
 Clock = Callable[[], float]
+DEFAULT_SCRATCH_ROOT = REPO_ROOT / ".tmp" / "946" / "knowledge-recall"
 
 
 class AtomTopic(BaseModel):
@@ -63,11 +64,21 @@ def read_library(source: Path) -> dict[str, LibraryAtom]:
     return atoms
 
 
+def _resolve_scratch_root(scratch_root: Path | None) -> Path:
+    """Resolve an optional scratch root relative to REPO_ROOT, defaulting to 946."""
+    if scratch_root is None:
+        return DEFAULT_SCRATCH_ROOT
+    resolved = scratch_root if scratch_root.is_absolute() else REPO_ROOT / scratch_root
+    assert resolved.is_absolute(), f"scratch root must resolve to an absolute path: {resolved}"
+    return resolved
+
+
 def retrieve_queries(
     queries: Sequence[KnowledgeQuery],
     atoms: Mapping[str, LibraryAtom],
     source: Path,
     *,
+    scratch_root: Path | None = None,
     clock: Clock = perf_counter,
     runtime_metadata: dict[str, object] | None = None,
 ) -> tuple[dict[str, list[RecallHit]], dict[str, float]]:
@@ -76,6 +87,7 @@ def retrieve_queries(
 
     timeout = load_config().config.services.mcp_request_timeout_s
     executable = os.getenv("MEMLAB_EXECUTABLE", "memlab")
+    resolved_scratch_root = _resolve_scratch_root(scratch_root)
     rankings: dict[str, list[RecallHit]] = {}
     latencies: dict[str, float] = {}
     evidence_rows: list[dict[str, object]] = []
@@ -90,6 +102,7 @@ def retrieve_queries(
             timeout=timeout,
             clock=clock,
             measure_cold_start=index == 0,
+            scratch_root=resolved_scratch_root,
         )
         rankings[query.query_id] = hits
         latencies[query.query_id] = latency_ms
@@ -127,15 +140,17 @@ def _search_one_query(
     timeout: float,
     clock: Clock,
     measure_cold_start: bool,
+    scratch_root: Path = DEFAULT_SCRATCH_ROOT,
 ) -> tuple[list[RecallHit], float, dict[str, object], dict[str, object] | None]:
     """Run one isolated service lifecycle and capture its search evidence."""
     from evals.common.memlab_instance import memlab_instance
 
+    resolved_scratch_root = _resolve_scratch_root(scratch_root)
     cold_started_at = datetime.now(UTC).isoformat() if measure_cold_start else None
     cold_started = clock() if measure_cold_start else None
     with memlab_instance(
         REPO_ROOT / "memlab_service.yaml",
-        REPO_ROOT / ".tmp" / "946" / "knowledge-recall",
+        resolved_scratch_root,
         command=(executable,),
         search_enabled=True,
         knowledge_source=source,
