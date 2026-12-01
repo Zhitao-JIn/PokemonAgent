@@ -1,0 +1,9 @@
+{
+  "uuid": "39eb9303079e48cfb611461375079d5a",
+  "source": "counter_interaction.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_shop_interaction.state",
+    "world:knowledge_pokemon_center_heal.state"
+  ]
+}

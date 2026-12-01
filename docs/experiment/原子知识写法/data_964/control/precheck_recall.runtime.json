@@ -1,0 +1,160 @@
+{
+  "query_instance_count": 8,
+  "unique_data_root_count": 8,
+  "instances": [
+    {
+      "query_id": "v20261123_knowledge/kf_wild_grass/1",
+      "sample_ref": {
+        "dataset": "v20261123_knowledge",
+        "sample_id": "kf_wild_grass",
+        "layer": "keyframe"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-nd49dqvq\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:7590"
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_battle_menu/1",
+      "sample_ref": {
+        "dataset": "v20261123_knowledge",
+        "sample_id": "kf_battle_menu",
+        "layer": "keyframe"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-6a6qyovt\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:7635"
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_shop_buy_menu/1",
+      "sample_ref": {
+        "dataset": "v20261123_knowledge",
+        "sample_id": "kf_shop_buy_menu",
+        "layer": "keyframe"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-aqvn4yac\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:7677"
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_pc_menu/1",
+      "sample_ref": {
+        "dataset": "v20261123_knowledge",
+        "sample_id": "kf_pc_menu",
+        "layer": "keyframe"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-9is32cn8\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:7719"
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_dialogue_choice/1",
+      "sample_ref": {
+        "dataset": "v20261123_knowledge",
+        "sample_id": "kf_dialogue_choice",
+        "layer": "keyframe"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-ff5rqnpj\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:7757"
+    },
+    {
+      "query_id": "v20261101_mid_frozen_v2/mid_walk_to_pallet/run",
+      "sample_ref": {
+        "dataset": "v20261101_mid_frozen_v2",
+        "sample_id": "mid_walk_to_pallet",
+        "layer": "run"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-too8130h\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:1646"
+    },
+    {
+      "query_id": "v20261102_short_frozen_v4/script_naming_enter_name/extra/player-keyboard-lower",
+      "sample_ref": {
+        "dataset": "v20261102_short_frozen_v4",
+        "sample_id": "script_naming_enter_name",
+        "layer": "run"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-c0_3sbni\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:1685"
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_item_bag/1",
+      "sample_ref": {
+        "dataset": "v20261123_knowledge",
+        "sample_id": "kf_item_bag",
+        "layer": "keyframe"
+      },
+      "data_root": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\knowledge-recall\\memlab-_54j1qcw\\data",
+      "search_enabled": true,
+      "knowledge_index": "knowledge-3d34001eb157",
+      "imported_atom_count": 25,
+      "exclude_topics": [],
+      "loopback_url": "http://127.0.0.1:1723"
+    }
+  ],
+  "cold_start": {
+    "query_id": "v20261123_knowledge/kf_wild_grass/1",
+    "sample_ref": {
+      "dataset": "v20261123_knowledge",
+      "sample_id": "kf_wild_grass",
+      "layer": "keyframe"
+    },
+    "started_at_utc": "2026-12-01T10:42:32.866289+00:00",
+    "first_search_response_at_utc": "2026-12-01T10:42:45.952732+00:00",
+    "elapsed_ms": 13093.048,
+    "start_event": "immediately before entering memlab_instance",
+    "end_event": "immediately after the first knowledge_search response",
+    "includes": [
+      "instance configuration and process startup",
+      "Meilisearch and memlab readiness",
+      "knowledge import and local embedding/indexing",
+      "MCP connection and first search"
+    ],
+    "excludes": [
+      "process shutdown and temporary directory cleanup"
+    ]
+  },
+  "command": [
+    "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.venv\\Scripts\\python.exe",
+    "-m",
+    "evals.memory_store_recall.knowledge_recall",
+    "--dataset",
+    ".tmp\\964\\control\\precheck_dataset",
+    "--knowledge-source",
+    ".tmp\\964\\control\\library",
+    "--scratch-root",
+    ".tmp\\964\\knowledge-recall",
+    "--output",
+    ".tmp\\964\\control\\precheck_recall.json"
+  ],
+  "dataset": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\control\\precheck_dataset",
+  "knowledge_source": "D:\\Users\\GummiGu\\PycharmProjects\\Pokemon_Agent\\.tmp\\964\\control\\library",
+  "top_k": 5,
+  "memlab_executable": "D:\\Users\\GummiGu\\PycharmProjects\\memlab\\.venv\\Scripts\\memlab.exe",
+  "memlab_master_key_available": true,
+  "fastembed_cache_path": "D:\\Users\\GummiGu\\PycharmProjects\\memlab\\.tmp\\models",
+  "hf_hub_offline": "1"
+}

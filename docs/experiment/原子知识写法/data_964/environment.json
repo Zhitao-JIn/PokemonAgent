@@ -1,0 +1,11 @@
+{
+  "memlab_executable": "D:\\Users\\GummiGu\\PycharmProjects\\memlab\\.venv\\Scripts\\memlab.exe",
+  "memlab_checkout_head": "2b9fcc48c39bec3b7afc420c6a2dc33d6c963c19",
+  "meilisearch_version": "1.55.0",
+  "fastembed_version": "0.9.1",
+  "model_id": "BAAI/bge-small-zh-v1.5",
+  "model_revision": "46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "model_cache_dir": "D:\\Users\\GummiGu\\PycharmProjects\\memlab\\.tmp\\models\\models--Qdrant--bge-small-zh-v1.5\\snapshots\\46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59",
+  "semantic_ratio_default": 0.3,
+  "ranking_score_threshold_configured": false
+}

@@ -1,0 +1,9 @@
+{
+  "uuid": "975b211879254c41b3b17cf57d62e3b3",
+  "source": "catching_pokemon.md",
+  "verified": "world",
+  "origin": [
+    "world:965:.worktrees/knowledge-world-965/.tmp/965-world/report.json#sources.catching_pokemon_success",
+    "world:965:.worktrees/knowledge-world-965/.tmp/965-world/report.json#sources.catching_pokemon_failure"
+  ]
+}

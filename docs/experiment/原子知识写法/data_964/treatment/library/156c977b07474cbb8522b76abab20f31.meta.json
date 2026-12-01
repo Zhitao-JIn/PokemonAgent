@@ -1,0 +1,11 @@
+{
+  "uuid": "156c977b07474cbb8522b76abab20f31",
+  "source": "battle_actions.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_battle_action_menu.state",
+    "world:knowledge_battle_item_use.state",
+    "world:knowledge_battle_pokemon_switch.state",
+    "world:knowledge_battle_run_attempt.state"
+  ]
+}

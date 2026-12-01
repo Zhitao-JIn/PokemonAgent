@@ -1,0 +1,18 @@
+﻿[
+    {
+        "arm":  "control",
+        "phase":  "formal",
+        "start_utc":  "2026-12-01T10:45:58.7121937Z",
+        "end_utc":  "2026-12-01T11:10:25.2995388Z",
+        "exit_code":  0,
+        "log":  ".tmp\\964\\logs\\formal_control.log"
+    },
+    {
+        "arm":  "treatment",
+        "phase":  "formal",
+        "start_utc":  "2026-12-01T11:10:25.4230904Z",
+        "end_utc":  "2026-12-01T11:34:22.4331841Z",
+        "exit_code":  0,
+        "log":  ".tmp\\964\\logs\\formal_treatment.log"
+    }
+]

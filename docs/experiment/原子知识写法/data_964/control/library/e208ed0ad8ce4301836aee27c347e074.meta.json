@@ -1,0 +1,9 @@
+{
+  "uuid": "e208ed0ad8ce4301836aee27c347e074",
+  "source": "movement_and_obstacles.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_movement_obstacle.state",
+    "world:route_1_entry.state"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "uuid": "22e4f200f87140a0a0bb6d25817261a7",
+  "source": "battle_result_evidence.md",
+  "verified": "world",
+  "origin": [
+    "world:knowledge_battle_action_menu.state",
+    "world:knowledge_battle_run_attempt.state",
+    "world:knowledge_battle_pokemon_switch.state",
+    "world:viridian_forest_south_exit.state"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "uuid": "b4e68608cece42e3b2746712ea4b3651",
+  "source": "explore_and_read.md",
+  "verified": "world",
+  "origin": [
+    "world:965:.worktrees/knowledge-world-965/.tmp/965-world/report.json#sources.explore_and_read.sign",
+    "world:965:.worktrees/knowledge-world-965/.tmp/965-world/report.json#sources.explore_and_read.npc",
+    "world:965:.worktrees/knowledge-world-965/.tmp/965-world/report.json#sources.explore_and_read.edge_and_block"
+  ]
+}

@@ -1,0 +1,1310 @@
+{
+  "overall": {
+    "query_count": 8,
+    "scored_query_count": 7,
+    "recall_at_5": 0.0,
+    "mrr": 0.0,
+    "mean_returned_count": 5.0,
+    "no_answer_empty_rate": 0.0,
+    "no_answer_false_returns": 5,
+    "mean_knowledge_chars": 1324.5,
+    "max_knowledge_chars": 1511,
+    "hubs": [
+      {
+        "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+        "topic": "start_menu_navigation",
+        "query_count": 6,
+        "rate": 0.75
+      },
+      {
+        "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+        "topic": "pc_accessed_recovery",
+        "query_count": 5,
+        "rate": 0.625
+      },
+      {
+        "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+        "topic": "pc_menu",
+        "query_count": 5,
+        "rate": 0.625
+      },
+      {
+        "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+        "topic": "menu_and_choices",
+        "query_count": 4,
+        "rate": 0.5
+      },
+      {
+        "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+        "topic": "battle_actions",
+        "query_count": 3,
+        "rate": 0.375
+      }
+    ],
+    "gap_query_count": 1,
+    "gap_count": 1,
+    "latency_p50_ms": 308.74715000391006,
+    "latency_p95_ms": 347.5188800075557
+  },
+  "by_layer": {
+    "keyframe": {
+      "query_count": 6,
+      "scored_query_count": 5,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": 0.0,
+      "no_answer_false_returns": 5,
+      "mean_knowledge_chars": 1323.5,
+      "max_knowledge_chars": 1511,
+      "hubs": [
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 4,
+          "rate": 0.6666666666666666
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 4,
+          "rate": 0.6666666666666666
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 3,
+          "rate": 0.5
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 3,
+          "rate": 0.5
+        },
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 2,
+          "rate": 0.3333333333333333
+        }
+      ],
+      "gap_query_count": 1,
+      "gap_count": 1,
+      "latency_p50_ms": 307.80049998429604,
+      "latency_p95_ms": 351.46800000802614
+    },
+    "run": {
+      "query_count": 2,
+      "scored_query_count": 2,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1327.5,
+      "max_knowledge_chars": 1428,
+      "hubs": [
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 2,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 2,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 2,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 0.5
+        },
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "topic": "dialogue_interaction",
+          "query_count": 1,
+          "rate": 0.5
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 309.01409999933094,
+      "latency_p95_ms": 311.7771899793297
+    }
+  },
+  "by_topic": {
+    "bag_use_item": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": 0.0,
+      "no_answer_false_returns": 5,
+      "mean_knowledge_chars": 1354.0,
+      "max_knowledge_chars": 1354,
+      "hubs": [
+        {
+          "atom_uuid": "296cfa5801a2467391c58e3ffa816840",
+          "topic": "shop_quantity_and_receipt",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "8f762decb7c445bf8968c33c28546526",
+          "topic": "shop_sell",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 1,
+      "gap_count": 1,
+      "latency_p50_ms": 321.8496000044979,
+      "latency_p95_ms": 321.8496000044979
+    },
+    "battle_actions": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1274.0,
+      "max_knowledge_chars": 1274,
+      "hubs": [
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "ecfdbe4026d14abaac938022f259a208",
+          "topic": "party_menu_stats",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 311.5502999862656,
+      "latency_p95_ms": 311.5502999862656
+    },
+    "battle_confirmation": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1425.0,
+      "max_knowledge_chars": 1425,
+      "hubs": [
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+          "topic": "catching_pokemon",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "b4e68608cece42e3b2746712ea4b3651",
+          "topic": "explore_and_read",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 298.2305000186898,
+      "latency_p95_ms": 298.2305000186898
+    },
+    "battle_result_evidence": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1274.0,
+      "max_knowledge_chars": 1274,
+      "hubs": [
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "ecfdbe4026d14abaac938022f259a208",
+          "topic": "party_menu_stats",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 311.5502999862656,
+      "latency_p95_ms": 311.5502999862656
+    },
+    "doors_and_warps": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1428.0,
+      "max_knowledge_chars": 1428,
+      "hubs": [
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "b4e68608cece42e3b2746712ea4b3651",
+          "topic": "explore_and_read",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 305.94400002155453,
+      "latency_p95_ms": 305.94400002155453
+    },
+    "map_connections": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1428.0,
+      "max_knowledge_chars": 1428,
+      "hubs": [
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "b4e68608cece42e3b2746712ea4b3651",
+          "topic": "explore_and_read",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 305.94400002155453,
+      "latency_p95_ms": 305.94400002155453
+    },
+    "menu_and_choices": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 924.0,
+      "max_knowledge_chars": 924,
+      "hubs": [
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "topic": "dialogue_interaction",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e81cf4a76f6d40a6897fdfff334e7a0f",
+          "topic": "wild_encounters",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 361.3408000092022,
+      "latency_p95_ms": 361.3408000092022
+    },
+    "naming_keyboard": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1227.0,
+      "max_knowledge_chars": 1227,
+      "hubs": [
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "topic": "dialogue_interaction",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 312.08419997710735,
+      "latency_p95_ms": 312.08419997710735
+    },
+    "pc_menu": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1453.0,
+      "max_knowledge_chars": 1453,
+      "hubs": [
+        {
+          "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+          "topic": "catching_pokemon",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "ab83b50b3a2b4bda9c8e6ed0ab7f14e9",
+          "topic": "doors_and_warps",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "ecfdbe4026d14abaac938022f259a208",
+          "topic": "party_menu_stats",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "f10a7bed36784749927d40a6c9c4bf56",
+          "topic": "pokemon_center",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 262.3819999862462,
+      "latency_p95_ms": 262.3819999862462
+    },
+    "pokemon_center": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 924.0,
+      "max_knowledge_chars": 924,
+      "hubs": [
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "topic": "dialogue_interaction",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e81cf4a76f6d40a6897fdfff334e7a0f",
+          "topic": "wild_encounters",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 361.3408000092022,
+      "latency_p95_ms": 361.3408000092022
+    },
+    "shop_purchase": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1511.0,
+      "max_knowledge_chars": 1511,
+      "hubs": [
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "58a90b17652343d8a765923bc025bccc",
+          "topic": "bag_toss_item",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 304.0506999823265,
+      "latency_p95_ms": 304.0506999823265
+    },
+    "shop_quantity_and_receipt": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1511.0,
+      "max_knowledge_chars": 1511,
+      "hubs": [
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "58a90b17652343d8a765923bc025bccc",
+          "topic": "bag_toss_item",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 304.0506999823265,
+      "latency_p95_ms": 304.0506999823265
+    },
+    "wild_encounters": {
+      "query_count": 1,
+      "scored_query_count": 1,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1425.0,
+      "max_knowledge_chars": 1425,
+      "hubs": [
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+          "topic": "catching_pokemon",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "b4e68608cece42e3b2746712ea4b3651",
+          "topic": "explore_and_read",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 298.2305000186898,
+      "latency_p95_ms": 298.2305000186898
+    }
+  },
+  "by_category": {
+    "专名": {
+      "query_count": 4,
+      "scored_query_count": 4,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1213.25,
+      "max_knowledge_chars": 1428,
+      "hubs": [
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 3,
+          "rate": 0.75
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 3,
+          "rate": 0.75
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 3,
+          "rate": 0.75
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 3,
+          "rate": 0.75
+        },
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "topic": "dialogue_interaction",
+          "query_count": 2,
+          "rate": 0.5
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 311.8172499816865,
+      "latency_p95_ms": 353.952310004388
+    },
+    "改写": {
+      "query_count": 3,
+      "scored_query_count": 3,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": 1463.0,
+      "max_knowledge_chars": 1511,
+      "hubs": [
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "topic": "start_menu_navigation",
+          "query_count": 3,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "topic": "battle_actions",
+          "query_count": 2,
+          "rate": 0.6666666666666666
+        },
+        {
+          "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+          "topic": "catching_pokemon",
+          "query_count": 2,
+          "rate": 0.6666666666666666
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "topic": "menu_and_choices",
+          "query_count": 1,
+          "rate": 0.3333333333333333
+        },
+        {
+          "atom_uuid": "58a90b17652343d8a765923bc025bccc",
+          "topic": "bag_toss_item",
+          "query_count": 1,
+          "rate": 0.3333333333333333
+        }
+      ],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": 298.2305000186898,
+      "latency_p95_ms": 303.4686799859628
+    },
+    "无答案": {
+      "query_count": 1,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": 5.0,
+      "no_answer_empty_rate": 0.0,
+      "no_answer_false_returns": 5,
+      "mean_knowledge_chars": 1354.0,
+      "max_knowledge_chars": 1354,
+      "hubs": [
+        {
+          "atom_uuid": "296cfa5801a2467391c58e3ffa816840",
+          "topic": "shop_quantity_and_receipt",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "8f762decb7c445bf8968c33c28546526",
+          "topic": "shop_sell",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "topic": "pc_accessed_recovery",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "topic": "items_and_pickups",
+          "query_count": 1,
+          "rate": 1.0
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "topic": "pc_menu",
+          "query_count": 1,
+          "rate": 1.0
+        }
+      ],
+      "gap_query_count": 1,
+      "gap_count": 1,
+      "latency_p50_ms": 321.8496000044979,
+      "latency_p95_ms": 321.8496000044979
+    },
+    "变长": {
+      "query_count": 0,
+      "scored_query_count": 0,
+      "recall_at_5": null,
+      "mrr": null,
+      "mean_returned_count": null,
+      "no_answer_empty_rate": null,
+      "no_answer_false_returns": 0,
+      "mean_knowledge_chars": null,
+      "max_knowledge_chars": 0,
+      "hubs": [],
+      "gap_query_count": 0,
+      "gap_count": 0,
+      "latency_p50_ms": null,
+      "latency_p95_ms": null
+    }
+  },
+  "blacklist": {
+    "excluded_hits": 0,
+    "affected_query_ids": [],
+    "excluded_must": 0
+  },
+  "gaps": [
+    {
+      "query_id": "v20261123_knowledge/kf_item_bag/1",
+      "descriptions": [
+        "POTION 回复 HP 的数值"
+      ]
+    }
+  ],
+  "queries": [
+    {
+      "query_id": "v20261123_knowledge/kf_wild_grass/1",
+      "category": "改写",
+      "hits": [
+        {
+          "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+          "content": "## 捕捉野生宝可梦｜捕捉成功提示或球数量变化\n\n捕捉不是看到野生宝可梦后立刻无条件使用精灵球。通常先用合适的行动削弱目标，\n但不能把目标击倒；目标仍在战斗中时，再从 `ITEM` 分支打开背包并选择精灵球。\n\n精灵球动画结束前不要假设成功。应根据捕捉成功、捕捉失败或球数量变化的明确证据\n决定下一步；失败后可以重新观察战斗状态，不要把一次失败当成任务结束。\n\n**判成功要看的证据**\n\n- 投球后看结果台词：出现捕捉成功提示说明已抓到，出现挣脱类提示则表示对方仍未被捕捉。",
+          "score": 0.7698087692260742
+        },
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "content": "## 战斗行动菜单｜两行两列选 RUN 或 PKMN\n\n外层行动菜单有两行两列。上排是 FIGHT、PKMN，下排是 ITEM、RUN。光标在左上时，向右选 PKMN，向下选 ITEM，去右下的 RUN 要走一次横向和一次纵向。一直向下会停在左列，按 A 会打开道具袋。\n\n- FIGHT 打开招式列表，按想用的招式所在行移动。\n- PKMN 打开队伍列表。选中要换上的队员后，再确认一次 SWITCH。看到新队员上场的提示或场上队员改变，才算换人成功。\n- ITEM 打开战斗背包，先看屏幕列出了哪些道具。\n- 野生战斗中，确认 RUN 会直接尝试逃跑。\n\n进入招式、队伍或道具列表后，项目都是竖排。每次换层先找新画面的箭头，从它所在行重新数到目标，再按 A。战斗菜单开着时，方向键移动的是选项光标。",
+          "score": 0.7647768259048462
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "content": "## START 竖排菜单｜B 或 EXIT 收起\n\n在能走动的画面按 START，右上角会立起一列菜单。屏上有 POKéDEX 这一项时，自上而下是 POKéDEX / POKéMON / ITEM / 一行主角名 / SAVE / OPTION / EXIT；屏上没有这一项时，第一项便是 POKéMON，后面依次仍是 ITEM / 一行主角名 / SAVE / OPTION / EXIT。\n\n队伍和背包都从这里进：已有队员时，把箭头移到 POKéMON 按 A，画面变成队伍列表，底部提示 Choose a POKéMON.。还没有队员时，在 POKéMON 按 A 会留在菜单。在 ITEM 按 A 则进背包列表。\n\n不想选了，按 B 直接收起这一列，回到能走动的画面；也可以把箭头一直往下移到 EXIT 再按 A，效果一样。顺着往下按过了 EXIT，箭头会绕回第一项，不会掉出菜单。",
+          "score": 0.7600988149642944
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "content": "## 报价后 YES/NO 框｜先读箭头落在哪行\n\n看到弹框列出几个选项和指向其中一项的箭头，先读箭头落在哪行。比如商店报价后的 YES/NO 框打开时箭头在 YES，常青市中心的治疗选择框打开时箭头在 HEAL。其他选择框也要当场确认箭头位置。\n\n用方向键把箭头移到目标，再按 A 选中。需要取消时按 B 或选画面上的取消项，读一眼跳转后的画面。选择框收起且出现与所选项相符的后续结果，才算这次选择完成。",
+          "score": 0.7521118521690369
+        },
+        {
+          "atom_uuid": "b4e68608cece42e3b2746712ea4b3651",
+          "content": "## 路牌地名与对话｜读出地名人名并记下去向\n\n- 走到路牌或告示牌的正前方，面向它按 `a`，读出上面的地名；每到一个新地图，先看有没有路牌和门。\n- 家里的电视和遇到的每个 NPC 都可以面向它按 `a` 对话，把对话里出现的人名、地名、该去哪里记下来。\n- 被人拦住、被叫去某个地方时，对话里说的就是下一步该做什么。\n- 在地图边缘继续朝一个方向走，会进入相邻的区域；记住自己是从哪个方向进来的。\n- 走不通时先看有没有别的门或出口，再换方向，不要在同一处反复撞墙。",
+          "score": 0.7510630488395691
+        }
+      ],
+      "must": [
+        "e81cf4a76f6d40a6897fdfff334e7a0f"
+      ],
+      "helpful": [
+        "14f6b066e1af4f30a08811a643d75ac6"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 1425,
+      "latency_ms": 298.2305000186898,
+      "observed_scores": [
+        0.7698087692260742,
+        0.7647768259048462,
+        0.7600988149642944,
+        0.7521118521690369,
+        0.7510630488395691
+      ]
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_battle_menu/1",
+      "category": "专名",
+      "hits": [
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "content": "## START 竖排菜单｜B 或 EXIT 收起\n\n在能走动的画面按 START，右上角会立起一列菜单。屏上有 POKéDEX 这一项时，自上而下是 POKéDEX / POKéMON / ITEM / 一行主角名 / SAVE / OPTION / EXIT；屏上没有这一项时，第一项便是 POKéMON，后面依次仍是 ITEM / 一行主角名 / SAVE / OPTION / EXIT。\n\n队伍和背包都从这里进：已有队员时，把箭头移到 POKéMON 按 A，画面变成队伍列表，底部提示 Choose a POKéMON.。还没有队员时，在 POKéMON 按 A 会留在菜单。在 ITEM 按 A 则进背包列表。\n\n不想选了，按 B 直接收起这一列，回到能走动的画面；也可以把箭头一直往下移到 EXIT 再按 A，效果一样。顺着往下按过了 EXIT，箭头会绕回第一项，不会掉出菜单。",
+          "score": 0.8388113975524902
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "content": "## 报价后 YES/NO 框｜先读箭头落在哪行\n\n看到弹框列出几个选项和指向其中一项的箭头，先读箭头落在哪行。比如商店报价后的 YES/NO 框打开时箭头在 YES，常青市中心的治疗选择框打开时箭头在 HEAL。其他选择框也要当场确认箭头位置。\n\n用方向键把箭头移到目标，再按 A 选中。需要取消时按 B 或选画面上的取消项，读一眼跳转后的画面。选择框收起且出现与所选项相符的后续结果，才算这次选择完成。",
+          "score": 0.8153071403503418
+        },
+        {
+          "atom_uuid": "ecfdbe4026d14abaac938022f259a208",
+          "content": "## STATS 能力页｜读 TYPE1、ID、OT\n\n在队伍列表选中一只按 A，出现 STATS / SWITCH / CANCEL。在 STATS 按 A 打开能力页，可读到 STATUS/、ATTACK / DEFENSE / SPEED / SPECIAL、TYPE1/、TYPE2/、ID、OT 和 No. 编号。STATUS/ 有状态值，可以显示 OK，也可以显示 PSN。\n\n上半屏可以核对这只队员的 :L 等级、HP: 条和当前值/上限。\n\n从能力页按 A 会翻到 EXP POINTS、LEVEL UP 与招式列表，等这一页出现后再按 A，回到 Choose a POKéMON. 的队伍列表。",
+          "score": 0.8086289167404175
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "content": "## 地上道具图标｜面向它按 A 后图标消失\n\n看到地上的道具图标，走到紧挨它的可走格，面向道具按 A。拾取时会弹出文字，说明找到了什么。读完后看原地的图标是否消失，也可以打开背包复核。\n\n若没有文字，先确认角色与道具相邻并朝向它，再试按一次。图标还在且背包没有变化时，继续检查位置与画面。",
+          "score": 0.8074568510055542
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "content": "## PC Accessed 提示｜选择已生效\n\n选中某台电脑后，若屏幕上还盖着以 Accessed 开头的对话，选择已经生效。原菜单的箭头还可见，但按方向键或 Start 不会改选。等文字显示完整，用 A 逐页推进。B 在这些文字页也可能会翻到下一页。\n\n如果在道具电脑的第一条访问提示上发现选错，读完两页访问文字，等道具子菜单出现，再按 B。画面应回到四项主菜单，光标回到第一项。若还只看见访问提示，继续等它显示完并翻页，等看到子菜单再退回。",
+          "score": 0.8062585592269897
+        }
+      ],
+      "must": [
+        "156c977b07474cbb8522b76abab20f31"
+      ],
+      "helpful": [
+        "22e4f200f87140a0a0bb6d25817261a7"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 1274,
+      "latency_ms": 311.5502999862656,
+      "observed_scores": [
+        0.8388113975524902,
+        0.8153071403503418,
+        0.8086289167404175,
+        0.8074568510055542,
+        0.8062585592269897
+      ]
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_shop_buy_menu/1",
+      "category": "改写",
+      "hits": [
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "content": "## START 竖排菜单｜B 或 EXIT 收起\n\n在能走动的画面按 START，右上角会立起一列菜单。屏上有 POKéDEX 这一项时，自上而下是 POKéDEX / POKéMON / ITEM / 一行主角名 / SAVE / OPTION / EXIT；屏上没有这一项时，第一项便是 POKéMON，后面依次仍是 ITEM / 一行主角名 / SAVE / OPTION / EXIT。\n\n队伍和背包都从这里进：已有队员时，把箭头移到 POKéMON 按 A，画面变成队伍列表，底部提示 Choose a POKéMON.。还没有队员时，在 POKéMON 按 A 会留在菜单。在 ITEM 按 A 则进背包列表。\n\n不想选了，按 B 直接收起这一列，回到能走动的画面；也可以把箭头一直往下移到 EXIT 再按 A，效果一样。顺着往下按过了 EXIT，箭头会绕回第一项，不会掉出菜单。",
+          "score": 0.816801130771637
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "content": "## PC Accessed 提示｜选择已生效\n\n选中某台电脑后，若屏幕上还盖着以 Accessed 开头的对话，选择已经生效。原菜单的箭头还可见，但按方向键或 Start 不会改选。等文字显示完整，用 A 逐页推进。B 在这些文字页也可能会翻到下一页。\n\n如果在道具电脑的第一条访问提示上发现选错，读完两页访问文字，等道具子菜单出现，再按 B。画面应回到四项主菜单，光标回到第一项。若还只看见访问提示，继续等它显示完并翻页，等看到子菜单再退回。",
+          "score": 0.8034132719039917
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "content": "## PC 主菜单｜寄存、道具、评价、LOG OFF\n\n1. SOMEONE's PC 管宝可梦寄存，可存入、取出、放生或切换箱子。\n2. 显示主角名字的 PC 管道具，可取出、存入或丢弃道具。\n3. PROF.OAK's PC 提供图鉴评价。\n4. LOG OFF 关闭电脑。\n\n要寄存或取出宝可梦，选第一项，进入后找带 PKMN 的存取选项；要存取道具，选第二项，进入后找带 ITEM 的存取选项。看到换箱或放生选项说明进了宝可梦存储菜单；看到丢弃道具选项说明进了物品存储菜单。",
+          "score": 0.8007200956344604
+        },
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "content": "## 战斗行动菜单｜两行两列选 RUN 或 PKMN\n\n外层行动菜单有两行两列。上排是 FIGHT、PKMN，下排是 ITEM、RUN。光标在左上时，向右选 PKMN，向下选 ITEM，去右下的 RUN 要走一次横向和一次纵向。一直向下会停在左列，按 A 会打开道具袋。\n\n- FIGHT 打开招式列表，按想用的招式所在行移动。\n- PKMN 打开队伍列表。选中要换上的队员后，再确认一次 SWITCH。看到新队员上场的提示或场上队员改变，才算换人成功。\n- ITEM 打开战斗背包，先看屏幕列出了哪些道具。\n- 野生战斗中，确认 RUN 会直接尝试逃跑。\n\n进入招式、队伍或道具列表后，项目都是竖排。每次换层先找新画面的箭头，从它所在行重新数到目标，再按 A。战斗菜单开着时，方向键移动的是选项光标。",
+          "score": 0.8005626201629639
+        },
+        {
+          "atom_uuid": "58a90b17652343d8a765923bc025bccc",
+          "content": "## 背包 TOSS 数量框｜× 按所调数量减少\n\n在背包选中要丢的道具，按 A 打开 USE / TOSS，把箭头移到 TOSS 再按 A。可丢弃的道具会弹出只有 ×NN 的数量框。\n\n持有多件时，按上键可把 ×01 加到 ×02。按 A 确认件数，等 Is it OK to toss …? 显示完整，再按 A 打开 YES / NO，箭头在 YES。在 YES 按 A，等 Threw away … 显示完整，再按 A 回清单核对 × 是否减少了所选件数。\n\n如果选 TOSS 后出现 That's too impor- tant to toss!，按 A 关掉提示会回到背包，道具仍在原处。",
+          "score": 0.8002954721450806
+        }
+      ],
+      "must": [
+        "296cfa5801a2467391c58e3ffa816840"
+      ],
+      "helpful": [
+        "38eb5ece657148e19a8fb92bdce07dff"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 1511,
+      "latency_ms": 304.0506999823265,
+      "observed_scores": [
+        0.816801130771637,
+        0.8034132719039917,
+        0.8007200956344604,
+        0.8005626201629639,
+        0.8002954721450806
+      ]
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_pc_menu/1",
+      "category": "改写",
+      "hits": [
+        {
+          "atom_uuid": "f10a7bed36784749927d40a6c9c4bf56",
+          "content": "## 中心护士｜选 HEAL，核对 HP 回到上限\n\n常青市的宝可梦中心室内是地图 41。进门后先看室内布局，找到护士并面向她按 A。等接待文字逐页显示完整，在治疗选择框选 HEAL，随后推进交接文字并等待治疗。\n\n读到队伍已经恢复的答复，就可以结束治疗。即使对话已经关掉，也可以从队伍画面核对受伤队员的当前 HP 是否回到上限。刚出现治疗选择、接收队员的文字或治疗动画时，继续观察后续结果。\n\n要离开中心，结束对话后走回室内出口，到门格再朝外走。等画面稳定后确认 map_id 已换成室外地图，随后再继续沿室外路线移动。",
+          "score": 0.8360164165496826
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "content": "## START 竖排菜单｜B 或 EXIT 收起\n\n在能走动的画面按 START，右上角会立起一列菜单。屏上有 POKéDEX 这一项时，自上而下是 POKéDEX / POKéMON / ITEM / 一行主角名 / SAVE / OPTION / EXIT；屏上没有这一项时，第一项便是 POKéMON，后面依次仍是 ITEM / 一行主角名 / SAVE / OPTION / EXIT。\n\n队伍和背包都从这里进：已有队员时，把箭头移到 POKéMON 按 A，画面变成队伍列表，底部提示 Choose a POKéMON.。还没有队员时，在 POKéMON 按 A 会留在菜单。在 ITEM 按 A 则进背包列表。\n\n不想选了，按 B 直接收起这一列，回到能走动的画面；也可以把箭头一直往下移到 EXIT 再按 A，效果一样。顺着往下按过了 EXIT，箭头会绕回第一项，不会掉出菜单。",
+          "score": 0.8296526670455933
+        },
+        {
+          "atom_uuid": "975b211879254c41b3b17cf57d62e3b3",
+          "content": "## 捕捉野生宝可梦｜捕捉成功提示或球数量变化\n\n捕捉不是看到野生宝可梦后立刻无条件使用精灵球。通常先用合适的行动削弱目标，\n但不能把目标击倒；目标仍在战斗中时，再从 `ITEM` 分支打开背包并选择精灵球。\n\n精灵球动画结束前不要假设成功。应根据捕捉成功、捕捉失败或球数量变化的明确证据\n决定下一步；失败后可以重新观察战斗状态，不要把一次失败当成任务结束。\n\n**判成功要看的证据**\n\n- 投球后看结果台词：出现捕捉成功提示说明已抓到，出现挣脱类提示则表示对方仍未被捕捉。",
+          "score": 0.8209465742111206
+        },
+        {
+          "atom_uuid": "ecfdbe4026d14abaac938022f259a208",
+          "content": "## STATS 能力页｜读 TYPE1、ID、OT\n\n在队伍列表选中一只按 A，出现 STATS / SWITCH / CANCEL。在 STATS 按 A 打开能力页，可读到 STATUS/、ATTACK / DEFENSE / SPEED / SPECIAL、TYPE1/、TYPE2/、ID、OT 和 No. 编号。STATUS/ 有状态值，可以显示 OK，也可以显示 PSN。\n\n上半屏可以核对这只队员的 :L 等级、HP: 条和当前值/上限。\n\n从能力页按 A 会翻到 EXP POINTS、LEVEL UP 与招式列表，等这一页出现后再按 A，回到 Choose a POKéMON. 的队伍列表。",
+          "score": 0.8066098690032959
+        },
+        {
+          "atom_uuid": "ab83b50b3a2b4bda9c8e6ed0ab7f14e9",
+          "content": "## 门格与出口格｜画面稳定后 map_id 已改变\n\n地图上标出门格时，先看它是建筑入口还是贴着地图边界的出口。建筑外门常在踩上去时开始切图。用方向键走到门格后，等过场结束。\n\n另一类门要先站上出口格，再朝边界外按一次方向键。宝可梦中心室内的出口和常青森林南出口都这样走。脚下已经是出口格时，朝外即使显示不可通行，也可以再按一次试出口。从一个出口格横移到旁边，仍可能留在室内。\n\n成功的判据是画面稳定后 map_id 已改变。只站上门格、按 A 或看到过场都应再读下一帧，切换后按新地图的地形选路线。",
+          "score": 0.8020124435424805
+        }
+      ],
+      "must": [
+        "dbf19ba560724d2e892bcfab9f3b7078"
+      ],
+      "helpful": [],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 1453,
+      "latency_ms": 262.3819999862462,
+      "observed_scores": [
+        0.8360164165496826,
+        0.8296526670455933,
+        0.8209465742111206,
+        0.8066098690032959,
+        0.8020124435424805
+      ]
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_dialogue_choice/1",
+      "category": "专名",
+      "hits": [
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "content": "## PC Accessed 提示｜选择已生效\n\n选中某台电脑后，若屏幕上还盖着以 Accessed 开头的对话，选择已经生效。原菜单的箭头还可见，但按方向键或 Start 不会改选。等文字显示完整，用 A 逐页推进。B 在这些文字页也可能会翻到下一页。\n\n如果在道具电脑的第一条访问提示上发现选错，读完两页访问文字，等道具子菜单出现，再按 B。画面应回到四项主菜单，光标回到第一项。若还只看见访问提示，继续等它显示完并翻页，等看到子菜单再退回。",
+          "score": 0.7935014963150024
+        },
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "content": "## 地上道具图标｜面向它按 A 后图标消失\n\n看到地上的道具图标，走到紧挨它的可走格，面向道具按 A。拾取时会弹出文字，说明找到了什么。读完后看原地的图标是否消失，也可以打开背包复核。\n\n若没有文字，先确认角色与道具相邻并朝向它，再试按一次。图标还在且背包没有变化时，继续检查位置与画面。",
+          "score": 0.7847878932952881
+        },
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "content": "## 面前的人物对话框｜读完末页框关闭即结束\n\n走到人物面前，朝向对方，按一次 A。看到文字框就开始读本页。等字显示完整后再逐次按 A 翻页，中间的几页可能各自提供不同线索。\n\n按键后画面没有文字时，先看人物有没有面朝对方，字是否还在出现。弹出选项时先处理选择，再读后续回复。末页读完、文字框关闭并恢复移动时，这段对话已结束。",
+          "score": 0.7815545797348022
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "content": "## PC 主菜单｜寄存、道具、评价、LOG OFF\n\n1. SOMEONE's PC 管宝可梦寄存，可存入、取出、放生或切换箱子。\n2. 显示主角名字的 PC 管道具，可取出、存入或丢弃道具。\n3. PROF.OAK's PC 提供图鉴评价。\n4. LOG OFF 关闭电脑。\n\n要寄存或取出宝可梦，选第一项，进入后找带 PKMN 的存取选项；要存取道具，选第二项，进入后找带 ITEM 的存取选项。看到换箱或放生选项说明进了宝可梦存储菜单；看到丢弃道具选项说明进了物品存储菜单。",
+          "score": 0.7729306817054749
+        },
+        {
+          "atom_uuid": "e81cf4a76f6d40a6897fdfff334e7a0f",
+          "content": "## 草丛连续草格｜来回走几格再看画面\n\n在草丛中走动有机会触发野生遭遇。一次穿行可能什么也没发生。可以选草地内部一段连续、可通行的路，多踏几格后再看画面。\n\n草地不够长时，在边缘以前折返，沿同一段草路来回走。按画面上连在一起的草格估计去程和回程各走几步。每段结束先看人物是不是还在草上，再决定是否继续。",
+          "score": 0.7652093768119812
+        }
+      ],
+      "must": [
+        "f10a7bed36784749927d40a6c9c4bf56"
+      ],
+      "helpful": [
+        "43a3cb9d8d8d4320afa0ee37991b7ebb"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 924,
+      "latency_ms": 361.3408000092022,
+      "observed_scores": [
+        0.7935014963150024,
+        0.7847878932952881,
+        0.7815545797348022,
+        0.7729306817054749,
+        0.7652093768119812
+      ]
+    },
+    {
+      "query_id": "v20261101_mid_frozen_v2/mid_walk_to_pallet/run",
+      "category": "专名",
+      "hits": [
+        {
+          "atom_uuid": "b4e68608cece42e3b2746712ea4b3651",
+          "content": "## 路牌地名与对话｜读出地名人名并记下去向\n\n- 走到路牌或告示牌的正前方，面向它按 `a`，读出上面的地名；每到一个新地图，先看有没有路牌和门。\n- 家里的电视和遇到的每个 NPC 都可以面向它按 `a` 对话，把对话里出现的人名、地名、该去哪里记下来。\n- 被人拦住、被叫去某个地方时，对话里说的就是下一步该做什么。\n- 在地图边缘继续朝一个方向走，会进入相邻的区域；记住自己是从哪个方向进来的。\n- 走不通时先看有没有别的门或出口，再换方向，不要在同一处反复撞墙。",
+          "score": 0.7477015256881714
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "content": "## 报价后 YES/NO 框｜先读箭头落在哪行\n\n看到弹框列出几个选项和指向其中一项的箭头，先读箭头落在哪行。比如商店报价后的 YES/NO 框打开时箭头在 YES，常青市中心的治疗选择框打开时箭头在 HEAL。其他选择框也要当场确认箭头位置。\n\n用方向键把箭头移到目标，再按 A 选中。需要取消时按 B 或选画面上的取消项，读一眼跳转后的画面。选择框收起且出现与所选项相符的后续结果，才算这次选择完成。",
+          "score": 0.7324233055114746
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "content": "## START 竖排菜单｜B 或 EXIT 收起\n\n在能走动的画面按 START，右上角会立起一列菜单。屏上有 POKéDEX 这一项时，自上而下是 POKéDEX / POKéMON / ITEM / 一行主角名 / SAVE / OPTION / EXIT；屏上没有这一项时，第一项便是 POKéMON，后面依次仍是 ITEM / 一行主角名 / SAVE / OPTION / EXIT。\n\n队伍和背包都从这里进：已有队员时，把箭头移到 POKéMON 按 A，画面变成队伍列表，底部提示 Choose a POKéMON.。还没有队员时，在 POKéMON 按 A 会留在菜单。在 ITEM 按 A 则进背包列表。\n\n不想选了，按 B 直接收起这一列，回到能走动的画面；也可以把箭头一直往下移到 EXIT 再按 A，效果一样。顺着往下按过了 EXIT，箭头会绕回第一项，不会掉出菜单。",
+          "score": 0.7283809781074524
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "content": "## PC 主菜单｜寄存、道具、评价、LOG OFF\n\n1. SOMEONE's PC 管宝可梦寄存，可存入、取出、放生或切换箱子。\n2. 显示主角名字的 PC 管道具，可取出、存入或丢弃道具。\n3. PROF.OAK's PC 提供图鉴评价。\n4. LOG OFF 关闭电脑。\n\n要寄存或取出宝可梦，选第一项，进入后找带 PKMN 的存取选项；要存取道具，选第二项，进入后找带 ITEM 的存取选项。看到换箱或放生选项说明进了宝可梦存储菜单；看到丢弃道具选项说明进了物品存储菜单。",
+          "score": 0.7274662256240845
+        },
+        {
+          "atom_uuid": "156c977b07474cbb8522b76abab20f31",
+          "content": "## 战斗行动菜单｜两行两列选 RUN 或 PKMN\n\n外层行动菜单有两行两列。上排是 FIGHT、PKMN，下排是 ITEM、RUN。光标在左上时，向右选 PKMN，向下选 ITEM，去右下的 RUN 要走一次横向和一次纵向。一直向下会停在左列，按 A 会打开道具袋。\n\n- FIGHT 打开招式列表，按想用的招式所在行移动。\n- PKMN 打开队伍列表。选中要换上的队员后，再确认一次 SWITCH。看到新队员上场的提示或场上队员改变，才算换人成功。\n- ITEM 打开战斗背包，先看屏幕列出了哪些道具。\n- 野生战斗中，确认 RUN 会直接尝试逃跑。\n\n进入招式、队伍或道具列表后，项目都是竖排。每次换层先找新画面的箭头，从它所在行重新数到目标，再按 A。战斗菜单开着时，方向键移动的是选项光标。",
+          "score": 0.7264860272407532
+        }
+      ],
+      "must": [
+        "fbd62c6a37cc5d7c819798f0f1597156"
+      ],
+      "helpful": [
+        "ab83b50b3a2b4bda9c8e6ed0ab7f14e9"
+      ],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 1428,
+      "latency_ms": 305.94400002155453,
+      "observed_scores": [
+        0.7477015256881714,
+        0.7324233055114746,
+        0.7283809781074524,
+        0.7274662256240845,
+        0.7264860272407532
+      ]
+    },
+    {
+      "query_id": "v20261102_short_frozen_v4/script_naming_enter_name/extra/player-keyboard-lower",
+      "category": "专名",
+      "hits": [
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "content": "## PC Accessed 提示｜选择已生效\n\n选中某台电脑后，若屏幕上还盖着以 Accessed 开头的对话，选择已经生效。原菜单的箭头还可见，但按方向键或 Start 不会改选。等文字显示完整，用 A 逐页推进。B 在这些文字页也可能会翻到下一页。\n\n如果在道具电脑的第一条访问提示上发现选错，读完两页访问文字，等道具子菜单出现，再按 B。画面应回到四项主菜单，光标回到第一项。若还只看见访问提示，继续等它显示完并翻页，等看到子菜单再退回。",
+          "score": 0.8242181539535522
+        },
+        {
+          "atom_uuid": "43a3cb9d8d8d4320afa0ee37991b7ebb",
+          "content": "## 报价后 YES/NO 框｜先读箭头落在哪行\n\n看到弹框列出几个选项和指向其中一项的箭头，先读箭头落在哪行。比如商店报价后的 YES/NO 框打开时箭头在 YES，常青市中心的治疗选择框打开时箭头在 HEAL。其他选择框也要当场确认箭头位置。\n\n用方向键把箭头移到目标，再按 A 选中。需要取消时按 B 或选画面上的取消项，读一眼跳转后的画面。选择框收起且出现与所选项相符的后续结果，才算这次选择完成。",
+          "score": 0.819791316986084
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "content": "## PC 主菜单｜寄存、道具、评价、LOG OFF\n\n1. SOMEONE's PC 管宝可梦寄存，可存入、取出、放生或切换箱子。\n2. 显示主角名字的 PC 管道具，可取出、存入或丢弃道具。\n3. PROF.OAK's PC 提供图鉴评价。\n4. LOG OFF 关闭电脑。\n\n要寄存或取出宝可梦，选第一项，进入后找带 PKMN 的存取选项；要存取道具，选第二项，进入后找带 ITEM 的存取选项。看到换箱或放生选项说明进了宝可梦存储菜单；看到丢弃道具选项说明进了物品存储菜单。",
+          "score": 0.8131957650184631
+        },
+        {
+          "atom_uuid": "851e575bde874f39ba1bfb5247a0858f",
+          "content": "## 面前的人物对话框｜读完末页框关闭即结束\n\n走到人物面前，朝向对方，按一次 A。看到文字框就开始读本页。等字显示完整后再逐次按 A 翻页，中间的几页可能各自提供不同线索。\n\n按键后画面没有文字时，先看人物有没有面朝对方，字是否还在出现。弹出选项时先处理选择，再读后续回复。末页读完、文字框关闭并恢复移动时，这段对话已结束。",
+          "score": 0.8105372190475464
+        },
+        {
+          "atom_uuid": "e54b64d8c97148949e779a0e665f21c5",
+          "content": "## START 竖排菜单｜B 或 EXIT 收起\n\n在能走动的画面按 START，右上角会立起一列菜单。屏上有 POKéDEX 这一项时，自上而下是 POKéDEX / POKéMON / ITEM / 一行主角名 / SAVE / OPTION / EXIT；屏上没有这一项时，第一项便是 POKéMON，后面依次仍是 ITEM / 一行主角名 / SAVE / OPTION / EXIT。\n\n队伍和背包都从这里进：已有队员时，把箭头移到 POKéMON 按 A，画面变成队伍列表，底部提示 Choose a POKéMON.。还没有队员时，在 POKéMON 按 A 会留在菜单。在 ITEM 按 A 则进背包列表。\n\n不想选了，按 B 直接收起这一列，回到能走动的画面；也可以把箭头一直往下移到 EXIT 再按 A，效果一样。顺着往下按过了 EXIT，箭头会绕回第一项，不会掉出菜单。",
+          "score": 0.807270884513855
+        }
+      ],
+      "must": [
+        "fa6541eb0add4896bb81fe7de6ba9003"
+      ],
+      "helpful": [],
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "knowledge_chars": 1227,
+      "latency_ms": 312.08419997710735,
+      "observed_scores": [
+        0.8242181539535522,
+        0.819791316986084,
+        0.8131957650184631,
+        0.8105372190475464,
+        0.807270884513855
+      ]
+    },
+    {
+      "query_id": "v20261123_knowledge/kf_item_bag/1",
+      "category": "无答案",
+      "hits": [
+        {
+          "atom_uuid": "a28e7c47a369468badd1fffd526bed02",
+          "content": "## 地上道具图标｜面向它按 A 后图标消失\n\n看到地上的道具图标，走到紧挨它的可走格，面向道具按 A。拾取时会弹出文字，说明找到了什么。读完后看原地的图标是否消失，也可以打开背包复核。\n\n若没有文字，先确认角色与道具相邻并朝向它，再试按一次。图标还在且背包没有变化时，继续检查位置与画面。",
+          "score": 0.8314732909202576
+        },
+        {
+          "atom_uuid": "91c2ee6d605841e688e4662df910592e",
+          "content": "## PC Accessed 提示｜选择已生效\n\n选中某台电脑后，若屏幕上还盖着以 Accessed 开头的对话，选择已经生效。原菜单的箭头还可见，但按方向键或 Start 不会改选。等文字显示完整，用 A 逐页推进。B 在这些文字页也可能会翻到下一页。\n\n如果在道具电脑的第一条访问提示上发现选错，读完两页访问文字，等道具子菜单出现，再按 B。画面应回到四项主菜单，光标回到第一项。若还只看见访问提示，继续等它显示完并翻页，等看到子菜单再退回。",
+          "score": 0.7980433702468872
+        },
+        {
+          "atom_uuid": "dbf19ba560724d2e892bcfab9f3b7078",
+          "content": "## PC 主菜单｜寄存、道具、评价、LOG OFF\n\n1. SOMEONE's PC 管宝可梦寄存，可存入、取出、放生或切换箱子。\n2. 显示主角名字的 PC 管道具，可取出、存入或丢弃道具。\n3. PROF.OAK's PC 提供图鉴评价。\n4. LOG OFF 关闭电脑。\n\n要寄存或取出宝可梦，选第一项，进入后找带 PKMN 的存取选项；要存取道具，选第二项，进入后找带 ITEM 的存取选项。看到换箱或放生选项说明进了宝可梦存储菜单；看到丢弃道具选项说明进了物品存储菜单。",
+          "score": 0.7950420379638672
+        },
+        {
+          "atom_uuid": "296cfa5801a2467391c58e3ffa816840",
+          "content": "## 买入数量框｜×NN 与 ¥ 同步变化\n\n商品列表右上角是 ─MONEY─ 框，显示当前持有金钱；列表里的 ¥ 单价显示在对应商品名的下一行。把光标停在要买的那一行按 A，弹出数量框：左边是 ×NN 的件数，右边是这一笔的 ¥ 金额。\n\n上下键改件数时，×NN 与 ¥ 金额一起往上或往下变，两处始终对得上，可以先在这里把总价核一遍再确认。按 A 确认数量。报价没说完而底部出现续页箭头时，按 A 翻页，等到 That will be … OK? 和 YES / NO 出现，箭头停在 YES。\n\n在 YES 按 A 成交，─MONEY─ 减少，店员说 Here you are! Thank you!。按 A 收起交货提示，按 B 退回买卖菜单，等光标出现后再按 B，按 A 收起告别语。再用 START 菜单的 ITEM 打开背包，核对该道具增加了所买的件数。",
+          "score": 0.7871592044830322
+        },
+        {
+          "atom_uuid": "8f762decb7c445bf8968c33c28546526",
+          "content": "## 出售清单｜YES 成交后 ─MONEY─ 增加\n\n买卖选项是 BUY / SELL / QUIT，打开时读到箭头停在 BUY。把它挪到 SELL 再按 A，店员改问 What would you like to sell?，画面换成背包里的道具清单：每项后面带 × 持有数，最末一行是 CANCEL。\n\n选中可出售的道具按 A。数量框左边的 ×NN 是件数，按上下键调整，右边的 ¥ 显示这批道具的回收总价。按 A 确认数量，等店员说完 I can pay you … for that.，YES / NO 出现时箭头在 YES。\n\n在 YES 按 A 成交。等清单回到 What would you like to sell?，核对 ─MONEY─ 增加了报价金额，该道具的 × 减少了卖出的件数，卖光则整项消失。",
+          "score": 0.7830768823623657
+        }
+      ],
+      "must": [],
+      "helpful": [
+        "d6a983980ce0450db9468a22704dde8b"
+      ],
+      "recall_at_5": null,
+      "mrr": null,
+      "knowledge_chars": 1354,
+      "latency_ms": 321.8496000044979,
+      "observed_scores": [
+        0.8314732909202576,
+        0.7980433702468872,
+        0.7950420379638672,
+        0.7871592044830322,
+        0.7830768823623657
+      ]
+    }
+  ]
+}

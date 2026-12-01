@@ -1,0 +1,18 @@
+﻿[
+    {
+        "arm":  "control",
+        "phase":  "precheck",
+        "start_utc":  "2026-12-01T10:42:32.3107215Z",
+        "end_utc":  "2026-12-01T10:43:53.3765302Z",
+        "exit_code":  0,
+        "log":  ".tmp\\964\\logs\\precheck_control.log"
+    },
+    {
+        "arm":  "treatment",
+        "phase":  "precheck",
+        "start_utc":  "2026-12-01T10:43:53.3957468Z",
+        "end_utc":  "2026-12-01T10:45:29.2703465Z",
+        "exit_code":  0,
+        "log":  ".tmp\\964\\logs\\precheck_treatment.log"
+    }
+]
