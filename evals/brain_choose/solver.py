@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pydantic import BaseModel, Field, model_validator
 
+from evals.common.knowledge_pairing import ContextArm, KnowledgeContext, apply_context_arm
 from evals.dataset.brain_choose import ChooseCase
 from pokemon_agent.brain.interface import Action
 from pokemon_agent.direct.interface import ChoosePort
@@ -35,14 +36,25 @@ class ProviderUnreachable(Exception):
         self.calls = list(calls)
 
 
-def choose_case(case: ChooseCase, chooser: ChoosePort) -> ChooseRun:
-    """仅把原始 request 交给 chooser；解析耗尽有结果，网络失败抛 ProviderUnreachable。
+def choose_case(
+    case: ChooseCase,
+    chooser: ChoosePort,
+    *,
+    context_arm: ContextArm | None = None,
+    knowledge_context: KnowledgeContext | None = None,
+) -> ChooseRun:
+    """仅把原始请求或按 context_arm 替换 knowledge 后的请求交给 chooser。
 
-    调用方注入满足 ChoosePort 的对象；未知异常原样上抛。失败账有 error 时依据
-    error_kind 区分模型输出错误与提供者错误；成功前已恢复的重试保留在调用账中。
+    调用方注入满足 ChoosePort 的对象；context_arm 为 None 时保持原始请求不变；
+    解析耗尽有结果，网络失败抛 ProviderUnreachable；未知异常原样上抛。
     """
+    request = (
+        case.request
+        if context_arm is None
+        else apply_context_arm(case.request, context_arm, knowledge_context, "choose")
+    )
     try:
-        response = chooser.choose(case.request)
+        response = chooser.choose(request)
     except MaxRetriesExceeded as error:
         output_errors = {"ParseFailure", "IllegalAction", "EmptyCompletion"}
         if any(call.error and call.error_kind not in output_errors for call in error.calls):
