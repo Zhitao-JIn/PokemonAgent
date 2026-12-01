@@ -42,7 +42,7 @@ K6 机械校验沿用，增加：第 1 行格式、第 2–3 行字段齐全且�
 
 `MemlabToolPort.knowledge_search(req)`：
 1. 调 memlab `knowledge_search`，`limit = req.limit + 余量`（排除 topic 后仍要凑够 `req.limit`；余量取 `max(req.limit, 10)`）。
-2. 每个命中：`source_path` 去掉 `.md` 得 `atom_uuid`（须匹配 32 位十六进制，否则丢弃并写 warning 日志（MemlabTool 无 trace 端口），不抛错）；`topic` 取块文本第 2 行解析值，不取 memlab 的 `topic` 字段（它是文件名）；`text` 经 `strip_search_header`。
+2. 每个命中：`source_path` 去掉 `.md` 得 `atom_uuid`（须匹配 32 位十六进制，否则丢弃并记 trace，不抛错）；`topic` 取块文本第 2 行解析值，不取 memlab 的 `topic` 字段（它是文件名）；`text` 经 `strip_search_header`。
 3. 过滤 `exclude_topics`，截断到 `req.limit`，按 memlab 分数降序。
 4. 前置：服务 `search.enabled=true`；`SearchUnavailable`（503）→ 抛具名 `KnowledgeSearchUnavailable`，不兜底、不重试，由调用方走现有"检索失败"路径。
 5. 后置：返回条数 ≤ `limit`，无 `exclude_topics` 内的 topic，`atom_uuid` 唯一。
@@ -52,8 +52,8 @@ K6 机械校验沿用，增加：第 1 行格式、第 2–3 行字段齐全且�
 ## M5 harness 装配
 - K-B 期间两种端口并存，K-C 再移除旧字段；知识检索节点（`retrieve_task_knowledge`、`retrieve_knowledge_semantic_memory`、`retrieve_run_knowledge`）改调 `runtime.context.memlab.knowledge_search`，请求里的 `limit` 取 `config.memory.recall_limit`，`exclude_topics` 取评测/运行配置。
 - `pokemon_agent/build.py`：K-C 删除 `memory_server_url` 与旧端口构造，K-B 经适配分支提供的 memlab 客户端（`services.memlab_server_url`、`services.memlab_token_env`，由 memory_module_adapter 线引入）。
-- 知识导入与可用性：导入由两处完成——评测的 `memlab_instance`（起实例后对按 `knowledge_exclude_topics` 过滤后的成对复制目录调一次 `knowledge_import`；排除在导入侧完成，所以 `exclude_topics` 在检索请求里默认为空）与真实运行前的运维步骤；`build.py` 在探活后只校验 `/health` 的 `knowledge` 为 `available`，否则 fail-fast，不降级为"无知识"，也不在这里导入（否则会把评测已排除的 topic 再导回同一实例）。
-- memlab 服务配置：共享文件 `memlab_service.yaml`（仓库根）**保持 `search.enabled: false` 不改**——它同时是 PC0a memory_select 评测的底座，改成 true 会让那些评测依赖 Meilisearch 与向量模型，并改变报告头的 `memlab_config`（用户裁决 2026-11-26）。知识检索所需的 `search.enabled: true` 与 `search.knowledge_index: knowledge-<库哈希前 12 位>`（库变即换索引，避免旧块残留）由 `evals/common/memlab_instance.py` 的参数与启动时的派生配置按需写入；`search.semantic_ratio` 用默认；`MEMLAB_MEILI_MASTER_KEY` 由环境变量给出，配置文件不存密钥。
+- 启动时知识导入：`build.py` 在探活后调一次 `knowledge_import(source_dir=memory/knowledge_memory)`；失败 fail-fast，不降级为"无知识"。
+- memlab 服务配置（`memlab_service.yaml`，仓库根）：`search.enabled: true`、`search.knowledge_index: knowledge-<库哈希前 12 位>`（由启动脚本在写临时配置时计算，库变即换索引，避免旧块残留）、`search.semantic_ratio` 用默认；`MEMLAB_MEILI_MASTER_KEY` 由环境变量给出，配置文件不存密钥。现状（适配分支 `feat/memlab-adapter`，926 创建）：`search.enabled: false`，无 `knowledge_index`；K-B 在此文件上增改，属两线共享文件，须在契约触点登记。
 
 ## M6 删除旧路径
 929 之后的保留项即本节删除对象：`MemoryToolPort.recall`、`MemoryCapability`（仅知识检索）、`memory_server.py` 的知识工具、`/eval/spaces`、`eval_services.py` 与 `shared_memory.py` 的知识空间、`pokemon_agent/memory/` 下 `meilisearch_*` 与 `recall.py`。派工前以 929 合入后的 grep 为准。
