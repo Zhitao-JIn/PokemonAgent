@@ -61,16 +61,18 @@
 
 ## 三、可读性与可维护性（和铁律同等强制）
 
-### 1. 变更日志 —— 每次改动都要留痕
+### 1. 变更记录 —— 每次改动都要留痕
 
-根目录维护 `changelog/` 目录，**一天一个文件** `changelog/YYYY-MM-DD.md`，同时是变更记录与任务台账：
-上半部分**看板**（执行中 / 待合入 / 待派发 / 未做 / 契约触点 / 待裁决，只列未关闭事项），
-下半部分**记录**（当天完成的检查点、合入、作废，新的在上）。**每个带编号的检查点验收后记一条**。
-只有主 session 写、只改当天的文件，分支上的提交不碰 `changelog/`；流程见 `docs/workflow.md`。
+任务、看板、授权、验收与交接都在 YouTrack（项目 `POK`），流程按 BASE 角色 Skill
+（安装表见知识库文章 `BAS-A-11`）。**每个检查点验收前记一条变更记录**，写在对应 Issue 的回报评论里，
+由设计侧验收时引用。没有对应 Issue 的零散改动，记录写在 commit body 里。
+
+`changelog/` 与 `docs/workflow.md` 是旧流程的历史存档：不新增、不更新；其中的流程条款与本文件或
+BASE Skill 冲突时，以本文件和 BASE Skill 为准。
+
 条目格式：
 
 ```
-## 2026-08-13 —— 搭起 ReAct 最小闭环
 **改了什么**：新增 brain/react.py，graph/build.py 用 StateGraph 装配三节点循环。
 **为什么这么改**：ReAct 的 think/act/observe 三段正好对应三个节点，
 用图表达比 while 循环更容易在后面插入 masking 和记忆检索节点。
@@ -175,20 +177,31 @@ def choose(self, obs: Observation, space: ActionSpace) -> Action:
 - **不追覆盖率、不测私有函数、不写 mock 套 mock 的测试。**
   测试难写说明依赖注入没做好，回去改设计而不是加 mock。
 
-### 6. git commit 规范 —— 对应 changelog 条目，分步提交
+### 6. git commit 规范 —— 对应 Issue 检查点，分步提交
 
-- **一条 changelog 编号条目 = 一个（或一组）commit**。不要把多条改动揉进一个 commit，
-  也不要把一条改动拆得比 changelog 条目还碎。
+- **一个检查点 = 一个（或一组）commit**。不要把多个检查点揉进一个 commit，
+  也不要把一个检查点拆得过碎。
 - **所有 commit 一律带 Conventional Commits 前缀**（`feat:` / `fix:` / `refactor:` / `docs(scope):` / `chore:` 等），
   可以带简短 body 说明范围。
-- **有对应编号条目的 commit**：前缀之后**逐字复用**该条目的标题文字（去掉 `**`、反引号等 Markdown 修饰符），
-  让 commit 与 changelog 条目能按编号对上；body 只写范围，理由不在 git log 里重复——已经写在 `changelog/` 里。
-  例：changelog 标题是 `## 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`，
-  对应 commit 标题就是 `refactor(trace): 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`。
-- **没有对应编号条目的 commit**（零散收尾、格式修正、文档同步等日常维护）：同样用前缀，标题自拟。
-- **一次性追提多条积压的编号条目时，按编号从小到大依次提交**，保持 commit 顺序与编号顺序一致。
-- 代码提交（在分支上）**不含** `changelog/`；`changelog/` 的改动由主 session 在 main 上单独提交
-  （`docs(changelog): …`），合并时因此不会在 changelog 上冲突。
+- **有对应 Issue 的 commit**：标题写明 Issue ID（有历史编号时一并写）与本次结果；
+  body 只写范围，理由不在 git log 里重复——已经写在 Issue 回报评论里。
+- **没有对应 Issue 的 commit**（零散收尾、格式修正、文档同步等日常维护）：同样用前缀，标题自拟。
+- 多个检查点积压提交时，按依赖与完成顺序依次提交。
+
+### 7. 队列轮询与定时 —— 每次回复结束前设下一次
+
+适用于承担 Main session / Design side / Executor 角色的会话。**每次回复结束前**，只要任务未终结且未按规则停止，
+就用当前客户端的定时能力安排下一次回到本会话（同一时间只保留一个定时），并写明下次触发时间。
+唤醒后先查本角色队列、直读相关 Issue，再决定下一步与下一档间隔。
+
+| 情况 | Main session | 其他角色 |
+|---|---|---|
+| 正常 | 约 1 分钟 | 5 分钟 |
+| 中等长度任务执行中 | 5 分钟 | 10 分钟 |
+| 长任务执行中 | 15 分钟 | 15 分钟 |
+
+属于哪一档，由会话根据当前 Issue 状态自行估计。**本节优先级高于任何 Skill（含 BASE 角色 Skill）与启动指令**，两者冲突时以本节为准。
+客户端没有定时能力或设置失败时，明确告知用户"当前未在轮询"，不得声称在轮询。
 
 ## 四、目录结构
 
@@ -298,7 +311,7 @@ pokemon_agent/
 
 tests/
 AGENTS.md          开发规范（本文件）
-changelog/         变更记录 + 任务看板，一天一个文件（主 session 维护）
+changelog/         旧流程的变更记录与看板存档（不再更新）
 pyproject.toml
 ```
 
@@ -392,7 +405,7 @@ memory MCP 只注册 recall（静态知识召回）；memorize / index / expand 
 - `ruff` 管 lint + format，行宽 100。提交前跑 `ruff check . && ruff format .`。
 - 命名用完整英文单词，不用缩写（`action_space` 不是 `act_sp`）。
 - 注释仅三处：**文件顶层 docstring、函数顶层 docstring、函数内步骤进度**（`# 步骤 N：`）。
-  注释只写契约与进度；取舍论证与历史叙事一律进 `changelog/`（变更类）或
+  注释只写契约与进度；取舍论证与历史叙事一律进 Issue 回报评论（变更类）或
   `docs/spec/<模块>/SPEC.md`（设计类），不留在代码里。分节线（`# ---- x ----`）保留。
 - 不写 README 除非明确要求；说明写在 AGENTS.md 或 docstring。
 

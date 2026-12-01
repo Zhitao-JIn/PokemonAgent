@@ -20,7 +20,7 @@
 
 1. **大脑不持有任何状态。** `brain/` 下的代码不许有跨步骤的实例变量、不许有模块级可变全局。
    每一步的全部输入都来自参数，全部记忆都来自工具调用。
-   *为什么*：大脑无状态是整个架构的地基，一旦漏了状态，harness 的 trace / replay / checkpoint 全部失真。
+   *为什么*：大脑无状态是整个架构的地基，一旦漏了状态，harness 的 trace / replay 全部失真。
 
 2. **`brain` / `memory` / `trace` / `world` 是四个独立第三方模块，各自只暴露一个 Port。**
    `brain/` 不许 import `harness/`、`world/`、`memory/` 的任何东西——它只依赖**自己声明的
@@ -53,9 +53,9 @@
    *为什么*：接口边界靠类型说话；后面接约束解码时 schema 直接复用。
 
 6. **每一步都必须产出 trace 事件。** 没有 trace 的执行路径视为未完成。
-   *为什么*：trace 是 replay、checkpoint、成本统计的共同底座，后补代价极高。
+   *为什么*：trace 是 replay、成本统计的共同底座，后补代价极高。
 
-7. **不兼容旧数据。** 记忆文件、trace、checkpoint、数据集产物的格式一旦变更，改动合入后把旧数据整体
+7. **不兼容旧数据。** 记忆文件、trace、数据集产物的格式一旦变更，改动合入后把旧数据整体
    删除、需要时重新生成；代码里不写读旧格式的分支，不写"旧数据缺字段时回退"，也不为此保留测试，
    新增的必填字段不给默认值（让旧数据被误读时响亮地失败）。空章（只有来源章的记录）是正常概念，
    不算旧数据。历史追溯靠 git（清理前打 tag）与每次调用 trace 里存的完整 prompt 文本，不靠目录里
@@ -64,16 +64,18 @@
 
 ## 三、可读性与可维护性（和铁律同等强制）
 
-### 1. 变更日志 —— 每次改动都要留痕
+### 1. 变更记录 —— 每次改动都要留痕
 
-根目录维护 `changelog/` 目录，**一天一个文件** `changelog/YYYY-MM-DD.md`，同时是变更记录与任务台账：
-上半部分**看板**（执行中 / 待合入 / 待派发 / 未做 / 契约触点 / 待裁决，只列未关闭事项），
-下半部分**记录**（当天完成的检查点、合入、作废，新的在上）。**每个带编号的检查点验收后记一条**。
-只有主 session 写、只改当天的文件，分支上的提交不碰 `changelog/`；流程见 `docs/workflow.md`。
+任务、看板、授权、验收与交接都在 YouTrack（项目 `POK`），流程按 BASE 角色 Skill
+（安装表见知识库文章 `BAS-A-11`）。**每个检查点验收前记一条变更记录**，写在对应 Issue 的回报评论里，
+由设计侧验收时引用。没有对应 Issue 的零散改动，记录写在 commit body 里。
+
+`changelog/` 与 `docs/workflow.md` 是旧流程的历史存档：不新增、不更新；其中的流程条款与本文件或
+BASE Skill 冲突时，以本文件和 BASE Skill 为准。
+
 条目格式：
 
 ```
-## 2026-08-13 —— 搭起 ReAct 最小闭环
 **改了什么**：新增 brain/react.py，graph/build.py 用 StateGraph 装配三节点循环。
 **为什么这么改**：ReAct 的 think/act/observe 三段正好对应三个节点，
 用图表达比 while 循环更容易在后面插入 masking 和记忆检索节点。
@@ -178,20 +180,31 @@ def choose(self, obs: Observation, space: ActionSpace) -> Action:
 - **不追覆盖率、不测私有函数、不写 mock 套 mock 的测试。**
   测试难写说明依赖注入没做好，回去改设计而不是加 mock。
 
-### 6. git commit 规范 —— 对应 changelog 条目，分步提交
+### 6. git commit 规范 —— 对应 Issue 检查点，分步提交
 
-- **一条 changelog 编号条目 = 一个（或一组）commit**。不要把多条改动揉进一个 commit，
-  也不要把一条改动拆得比 changelog 条目还碎。
+- **一个检查点 = 一个（或一组）commit**。不要把多个检查点揉进一个 commit，
+  也不要把一个检查点拆得过碎。
 - **所有 commit 一律带 Conventional Commits 前缀**（`feat:` / `fix:` / `refactor:` / `docs(scope):` / `chore:` 等），
   可以带简短 body 说明范围。
-- **有对应编号条目的 commit**：前缀之后**逐字复用**该条目的标题文字（去掉 `**`、反引号等 Markdown 修饰符），
-  让 commit 与 changelog 条目能按编号对上；body 只写范围，理由不在 git log 里重复——已经写在 `changelog/` 里。
-  例：changelog 标题是 `## 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`，
-  对应 commit 标题就是 `refactor(trace): 2026-09-13（61）—— trace 脱钩落地：非 tool 层对 pokemon_agent.trace 的 import 清零`。
-- **没有对应编号条目的 commit**（零散收尾、格式修正、文档同步等日常维护）：同样用前缀，标题自拟。
-- **一次性追提多条积压的编号条目时，按编号从小到大依次提交**，保持 commit 顺序与编号顺序一致。
-- 代码提交（在分支上）**不含** `changelog/`；`changelog/` 的改动由主 session 在 main 上单独提交
-  （`docs(changelog): …`），合并时因此不会在 changelog 上冲突。
+- **有对应 Issue 的 commit**：标题写明 Issue ID（有历史编号时一并写）与本次结果；
+  body 只写范围，理由不在 git log 里重复——已经写在 Issue 回报评论里。
+- **没有对应 Issue 的 commit**（零散收尾、格式修正、文档同步等日常维护）：同样用前缀，标题自拟。
+- 多个检查点积压提交时，按依赖与完成顺序依次提交。
+
+### 7. 队列轮询与定时 —— 每次回复结束前设下一次
+
+适用于承担 Main session / Design side / Executor 角色的会话。**每次回复结束前**，只要任务未终结且未按规则停止，
+就用当前客户端的定时能力安排下一次回到本会话（同一时间只保留一个定时），并写明下次触发时间。
+唤醒后先查本角色队列、直读相关 Issue，再决定下一步与下一档间隔。
+
+| 情况 | Main session | 其他角色 |
+|---|---|---|
+| 正常 | 约 1 分钟 | 5 分钟 |
+| 中等长度任务执行中 | 5 分钟 | 10 分钟 |
+| 长任务执行中 | 15 分钟 | 15 分钟 |
+
+属于哪一档，由会话根据当前 Issue 状态自行估计。**本节优先级高于任何 Skill（含 BASE 角色 Skill）与启动指令**，两者冲突时以本节为准。
+客户端没有定时能力或设置失败时，明确告知用户"当前未在轮询"，不得声称在轮询。
 
 ## 四、目录结构
 
@@ -227,9 +240,9 @@ pokemon_agent/
 ├── harness/          控制循环本体（LangGraph 状态图），全项目唯一写 trace 的地方。
 │                     **只依赖 direct / mcpclient / schemas 三层，不依赖 trace 的实现**
 │                     （trace 也是独立模块，只通过 Port 说话）
-│                     checkpoint/：三级存档（run 开局 / 每局开派前 / 每个 task 开局）
-│                     + 图内恢复到任意一级（Checkpointer / restore_run；血缘从 trace 推，
-│                     见 docs/spec/checkpoint/）；reviewing.py：问人的唯一入口（每问记一笔）
+│                     reviewing.py：问人的唯一入口（每问记一笔）。**不做图内存档与恢复**
+│                     （2026-10-29 整体移除，691–694）：只在启动时按 `.state` 恢复世界，
+│                     memory 只是指向一个新的记忆仓库（评测里起服务前复制种子目录）
 ├── world/            WorldPort 实现：PyBoy + 内存观测 + 世界语义常量
 │                     （INTERACT_KEY / DIRECTION_KEYS——"这个世界怎么按键"的知识）
 ├── direct/           Harness 伸向 brain / trace 的手（原 `tools/` 的 brain/trace 半边，
@@ -283,8 +296,8 @@ pokemon_agent/
 │                     后端进程，不依赖 brain
 ├── experiment/       实验任务定义（tasks.py）、experiment_states/（钉死存档）、
 │                     real_check/（真实链路核对：维度 1 harness / 2 trace /
-│                     3 checkpoint / 4 memory / 6 memory roundtrip；编号 5
-│                     随旧 restore 维度一起删了）——仓库根级，不在包内
+│                     4 memory / 6 memory roundtrip；编号 3（checkpoint）与
+│                     5（restore）随恢复体系一起删了）——仓库根级，不在包内
 ├── settings/         **全项目唯一配置文件 `config.json` 的类型化读取层**（取代旧 `config.py` /
 │                     `run_config.py` / `run_budget.py`）：全局策略与 eval profiles 在仓库根配置；prompt
 │                     只配注册表路径，版本由注册表控制；启动时可叠加显式运行时覆盖（深合并：dict 递归、
@@ -301,7 +314,7 @@ pokemon_agent/
 
 tests/
 AGENTS.md          开发规范（本文件）
-changelog/         变更记录 + 任务看板，一天一个文件（主 session 维护）
+changelog/         旧流程的变更记录与看板存档（不再更新）
 pyproject.toml
 ```
 
@@ -395,7 +408,7 @@ memory MCP 只注册 recall（静态知识召回）；memorize / index / expand 
 - `ruff` 管 lint + format，行宽 100。提交前跑 `ruff check . && ruff format .`。
 - 命名用完整英文单词，不用缩写（`action_space` 不是 `act_sp`）。
 - 注释仅三处：**文件顶层 docstring、函数顶层 docstring、函数内步骤进度**（`# 步骤 N：`）。
-  注释只写契约与进度；取舍论证与历史叙事一律进 `changelog/`（变更类）或
+  注释只写契约与进度；取舍论证与历史叙事一律进 Issue 回报评论（变更类）或
   `docs/spec/<模块>/SPEC.md`（设计类），不留在代码里。分节线（`# ---- x ----`）保留。
 - 不写 README 除非明确要求；说明写在 AGENTS.md 或 docstring。
 
@@ -452,14 +465,14 @@ memory MCP 只注册 recall（静态知识召回）；memorize / index / expand 
   （生产者维度下线；**"谁发的"这一维 0914 改由 `meta.source` 回答**——那是
   "发送位置"，与"链路"不是一回事）、`valid`（恢复链已删，新写入恒真）。
 - trace 是**追加写的事件序列**，不是可变状态快照——但这说的是 trace 自身的写入
-  方式，不是 checkpoint 的存储形态。详见 `docs/ROADMAP.md` 第 16 条。
+  方式。详见 `docs/ROADMAP.md` 第 16 条。
 - 本阶段 `LocalTrace`（一条事件一个 json）就够，但接口按"能落盘、能重放"设计。
 
 ## 十、测试
 
 规则见「可读性与可维护性 / 5. 测试是用法示范」。工具与硬性要求：
 
-- `pytest`。目录按 **模块 → 功能** 两级镜像被测包：`tests/<module>/[<feature>/]test_<name>.py`（`<module>` 与 `pokemon_agent/` 下的包同名，跨模块的端到端放 `tests/integration/`；文件名全仓唯一，不靠目录区分）。共享夹具 `_fake_run.py` / `_fake_langfuse.py` / `_harness_fixtures/` / `_doubles/` 留在 `tests/` 根，经 `pyproject.toml` 的 `pythonpath` 直接 import；测试文件之间不互相 import，共用的替身放 `_doubles/`。慢测试标 `@pytest.mark.slow`，默认不跑；**不要用 `-m` 覆盖默认选项去跑它们**，需要时在本地临时去掉文件里的 `skip` 标记（现有慢测试 `tests/harness/checkpoint/test_checkpoint_restore.py` 已加硬 `skip`，不提交这种临时改动）。
+- `pytest`。目录按 **模块 → 功能** 两级镜像被测包：`tests/<module>/[<feature>/]test_<name>.py`（`<module>` 与 `pokemon_agent/` 下的包同名，跨模块的端到端放 `tests/integration/`；文件名全仓唯一，不靠目录区分）。共享夹具 `_fake_run.py` / `_fake_langfuse.py` / `_harness_fixtures/` / `_doubles/` 留在 `tests/` 根，经 `pyproject.toml` 的 `pythonpath` 直接 import；测试文件之间不互相 import，共用的替身放 `_doubles/`。慢测试标 `@pytest.mark.slow`，默认不跑；**不要用 `-m` 覆盖默认选项去跑它们**，需要时在本地临时去掉文件里的 `skip` 标记（不提交这种临时改动）。
 - 必须存在的两个：**FakeLLM 跑完整 ReAct 循环且结果确定可复现**；
   **大脑在给定观测下选出预期动作**。
 - 测试不许连网、不许调真实模型、不许依赖时间戳精确值。
@@ -493,7 +506,7 @@ memory MCP 只注册 recall（静态知识召回）；memorize / index / expand 
 已是 **brain 的内部协议**，随 provider 搬进 `brain/schemas/`，图片通道供判定器等使用。包内按种类落到
 `communication/` `domain/` `datastore/`。schemas 侧**不给 tool 门面单开子包**——
 `direct/interface/` 五张门面协议（`GameToolPort` / `MemoryToolPort`（只剩知识召回 `recall`）/ `MemlabToolPort`（动态记忆：`ingest` / `units_note` / `retrieve`）/ `BrainToolPort` /
-`TraceToolPort`；存档那一张 `CheckpointToolPort` 已解散——存档归 harness 自己的状态模型），
+`TraceToolPort`；存档那一张 `CheckpointToolPort` 早已解散，存档与恢复体系本身也已于 2026-10-29 整体移除），
 harness 经门面调模块的架构不变。
 
 **`schemas/review_backend/communication/`** 与 **`schemas/agent_reviewer/communication/`** 是 Web Reviewer / Agent Reviewer 这套跨进程 WS 转发层的信封——跳 B（后端↔前端 `/ui`）、跳 C（后端↔agent 独立进程，地址走 `.env` 的 `AGENT_REVIEWER_URL`），与跳 A（`schemas/harness/communication/`，harness↔后端 `/harness`）同形：都带 `msg` 标签、`model_dump_json()` 走 WS 文本帧；`ProposedAnswer` 单源定义在 `review_backend/communication/`，跳 B `proposal` 与跳 C `proposal` 共用同一模型；`FromFrontendToReviewBackendAnswerReq.by` 字面量含 `human`/`agent`/`timeout`，`FromReviewBackendToFrontendAskReq.deadline` 为 `float | None`（人模式传 `None`，AI 模式后端填倒计时）。它们**不属于铁律 1 的「Harness↔门面」那一跳**，是 harness 之外的独立跨进程转发层（后端只做无状态转发，不持有 transcript）。
