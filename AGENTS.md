@@ -61,149 +61,15 @@
 
 ## 三、可读性与可维护性（和铁律同等强制）
 
-### 1. 变更记录 —— 每次改动都要留痕
-
-任务、看板、授权、验收与交接都在 YouTrack（项目 `POK`），流程按 BASE 角色 Skill
-（安装表见知识库文章 `BAS-A-11`）。**每个检查点验收前记一条变更记录**，写在对应 Issue 的回报评论里，
-由设计侧验收时引用。没有对应 Issue 的零散改动，记录写在 commit body 里。
-
-`changelog/` 与 `docs/workflow.md` 是旧流程的历史存档：不新增、不更新；其中的流程条款与本文件或
-BASE Skill 冲突时，以本文件和 BASE Skill 为准。
-
-条目格式：
-
-```
-**改了什么**：新增 brain/react.py，graph/build.py 用 StateGraph 装配三节点循环。
-**为什么这么改**：ReAct 的 think/act/observe 三段正好对应三个节点，
-用图表达比 while 循环更容易在后面插入 masking 和记忆检索节点。
-**取舍**：暂时没做并发工具调用——串行更好调试，且当前动作之间本来就有顺序依赖。
-**影响面**：新增，不动已有接口。
-```
-
-四段固定：**改了什么 / 为什么这么改 / 取舍 / 影响面**。
-「为什么」写不出来的改动，说明这个改动没想清楚，先别写。
-*注意*：这是给人读的决策记录，不是 git log 的复制品——不要写"修改了第 42 行"这种。
-
-### 2. 接口先行 —— 先写接口类，再写实现
-
-- 每个模块的对外能力**先在 `interfaces/` 里写成 `Protocol`（或 ABC）**，带完整类型注解和 docstring，
-  再去写实现。接口文件本身就应该是可读的设计文档：**光读 `interfaces/` 就能看懂整个系统怎么运转。**
-- 接口的 docstring 要写清楚三件事：**这个方法承诺什么、什么情况下会失败、调用方要保证什么前置条件。**
-- 用 `Protocol` 而不是继承基类，除非需要共享实现。
-  *为什么*：Protocol 是结构化类型，mock 不需要显式继承就能替换，测试里最省事。
-- 接口保持简单：每个方法只做一件事、签名一眼能读懂；不按方法个数机械拆分。
-
-### 3. 依赖注入 —— 不许自己 new 依赖
-
-- 组件的依赖**一律从构造函数传入**，类型标成接口而非具体实现：
-
-```python
-class Brain:
-    def __init__(self, decide_llm: LLMProvider, judge_llm: LLMProvider,
-                 tools: ToolPort, trace: TracePort) -> None:
-```
-
-- **禁止**：在类内部 `import` 并实例化依赖、模块级单例、读全局配置。
-- 组装只发生在**一个地方**（`build.py` 的装配函数），
-  其余代码不许知道具体用的是 mock 还是真实实现。
-  *为什么*：这是"mock 能无痛换真实实现"的机械保证，比铁律 3 更进一步——铁律管签名一致，
-  依赖注入管调用方根本不知道自己拿的是谁。
-
-### 4. 用 assert 表达契约：precondition 与 postcondition
-
-**assert 是可执行的文档。** 它声明"这里必须成立"，让读代码的人知道这个函数假设了什么、
-承诺了什么，并在开发期让违约就地爆炸。它**不参与程序的正常语义**。
-
-契约三件套，都用 assert：
-
-| | 是什么 | 谁的责任 | 位置 |
-|---|---|---|---|
-| **precondition** | 调用方必须保证的 | 调用方违约 = 调用方的 bug | 函数入口 |
-| **postcondition** | 本函数向调用方承诺的 | 不成立 = 本函数的 bug | 函数出口 |
-| **invariant** | 对象在方法之间始终成立的 | 不成立 = 类的 bug | 方法出入口 / 专门的 `_check_invariant()` |
-
-接口 docstring 里写的「调用方要保证什么 / 本方法承诺什么」，就是这里要 assert 的东西——
-**docstring 说明契约，assert 执行契约**，一一对应。
-
-```python
-def choose(self, obs: Observation, space: ActionSpace) -> Action:
-    """选出下一步动作。
-
-    前置条件：space 非空（调用方保证；空动作空间是 harness 的 bug，不是大脑要处理的情况）。
-    后置条件：返回的动作一定属于 space。
-    """
-    assert space.names, "choose() got an empty action space"
-
-    action = self._parse(self._llm.complete(self._prompt(obs, space)))
-
-    assert action.name in space.names, f"brain returned {action.name!r} outside action space"
-    return action
-```
-
-> postcondition 比测试更值钱：测试只覆盖你想到的用例，出口 assert 覆盖**所有实际执行**。
-> 上面这条出口 assert 就是"大脑不会幻觉出不存在的动作"这个核心主张的运行时证据。
-
-#### assert 不做流程控制、不做兜底、不校验外部输入
-
-判据只有一条：**`python -O` 会删掉所有 assert。删掉这行后程序行为若会改变（除了不再报错），
-它就不该是 assert。**
-
-```python
-# ✗ 拿 assert 当 if 用，再 catch AssertionError 兜底
-# ✗ 把程序必须执行的副作用塞进 assert：assert self._register_tool(tool)
-# ✗ 校验会正常失败的外部输入：assert llm_output.startswith("{")
-```
-
-第三条尤其要守住：LLM 输出、模拟器返回、配置文件**不是"调用方"**，它们出错是
-**预期内的运行时情况**，走 `ParseFailure` / `IllegalAction` 那套显式异常，并产出 trace 事件。
-一旦 assert 里混进输入校验，读者就无法从 assert 判断哪些是我承诺的约束、
-哪些只是防御性代码，它作为文档的价值就没了。
+- 任务、看板、授权、验收与交接在 YouTrack（项目 `POK`）。没有对应 Issue 的零散改动，变更记录写在 commit body 里。
+- `changelog/` 与 `docs/workflow.md` 是旧流程存档：不新增、不更新；与本文件或 BASE Skill 冲突时，以本文件和 BASE Skill 为准。
+- 模块对外能力先在 `interfaces/` 里写成 `Protocol`（或 ABC），再写实现。
 
 本项目的典型契约：`GameTools.execute()` 入口断言每个段的按键名在动作空间内（pre）；
 `Brain.choose()` 出口断言返回的动作段非空、且每个段名都在本步的按键表里（post）；
 `TraceTool.append()` 入口断言 `req.meta` 带齐 `source`/`episode_id`/`step` 且**不带** `run_id`（pre），
 出口断言落盘事件的 `kind` 只许是请求点的那本账、或一条连带产出的错误账（post）；
 核对器对**盘上历史**事件断言 `set(meta) == set(node_io.META_KEYS)`（invariant）。
-
-### 5. 测试是用法示范，不是覆盖率任务
-
-测试的第一读者是**想知道这东西怎么用的人**（包括三个月后的你和面试官）。所以：
-
-- **单元测试**：每个接口至少一个，展示"最简单的正确用法长什么样"。
-- **集成测试**：至少一个端到端——`FakeLLM + MockWorld` 跑完整 episode，
-  从装配到断言全部可见，**这个测试就是项目的使用说明书**。
-- 测试要读起来像文档：Arrange / Act / Assert 三段用空行分开，
-  测试函数名是一句话（`test_brain_never_picks_action_outside_space`）。
-- **不追覆盖率、不测私有函数、不写 mock 套 mock 的测试。**
-  测试难写说明依赖注入没做好，回去改设计而不是加 mock。
-
-### 6. git commit 规范 —— 对应 Issue 检查点，分步提交
-
-- **一个检查点 = 一个（或一组）commit**。不要把多个检查点揉进一个 commit，
-  也不要把一个检查点拆得过碎。
-- **所有 commit 一律带 Conventional Commits 前缀**（`feat:` / `fix:` / `refactor:` / `docs(scope):` / `chore:` 等），
-  可以带简短 body 说明范围。
-- **有对应 Issue 的 commit**：标题写明 Issue ID（有历史编号时一并写）与本次结果；
-  body 只写范围，理由不在 git log 里重复——已经写在 Issue 回报评论里。
-- **没有对应 Issue 的 commit**（零散收尾、格式修正、文档同步等日常维护）：同样用前缀，标题自拟。
-- 多个检查点积压提交时，按依赖与完成顺序依次提交。
-
-### 7. 队列轮询与定时 —— 每次回复结束前设下一次
-
-适用于承担 Main session / Design side / Executor 角色的会话。**每次回复结束前**，只要任务未终结且未按规则停止，
-就用当前客户端的定时能力安排下一次回到本会话（同一时间只保留一个定时），并写明下次触发时间。
-唤醒后先查本角色队列、直读相关 Issue，再决定下一步与下一档间隔。
-
-| 情况 | Main session | 其他角色 |
-|---|---|---|
-| 正常 | 约 1 分钟（55–65 秒） | 5 分钟（295–305 秒） |
-| 中等长度任务执行中 | 5 分钟（295–305 秒） | 10 分钟（595–605 秒） |
-| 长任务执行中 | 15 分钟（895–905 秒） | 15 分钟（895–905 秒） |
-
-属于哪一档，由会话根据当前 Issue 状态自行估计。**每次设置定时时，在标称间隔上下 5 秒内随机取值**
-（例如 1 分钟档取 55–65 秒之间任意整秒），不要固定用同一个数值；实际取值与下次触发时间一并写进回复。
-**本节优先级高于任何 Skill（含 BASE 角色 Skill）与启动指令**，两者冲突时以本节为准。
-客户端没有定时能力或设置失败时，明确告知用户"当前未在轮询"，不得声称在轮询。
 
 ## 四、目录结构
 
@@ -406,18 +272,7 @@ memory MCP 只注册 recall（静态知识召回）；memorize / index / expand 
   所有公开函数、方法、Pydantic 字段**必须有类型注解**。
 - `ruff` 管 lint + format，行宽 100。提交前跑 `ruff check . && ruff format .`。
 - 命名用完整英文单词，不用缩写（`action_space` 不是 `act_sp`）。
-- 注释仅三处：**文件顶层 docstring、函数顶层 docstring、函数内步骤进度**（`# 步骤 N：`）。
-  注释只写契约与进度；取舍论证与历史叙事一律进 Issue 回报评论（变更类）或
-  `docs/spec/<模块>/SPEC.md`（设计类），不留在代码里。分节线（`# ---- x ----`）保留。
 - 不写 README 除非明确要求；说明写在 AGENTS.md 或 docstring。
-
-## 八、错误处理
-
-- 不许裸 `except:` 或 `except Exception: pass`。
-- 预期内的失败（LLM 解析失败、动作非法、工具超时）走**显式返回值 / 自定义异常**，
-  并产出一条 trace 事件；预期外的异常直接向上抛，不要在中途吞。
-- 每类失败要有名字（`ParseFailure` / `IllegalAction` / `ToolTimeout`），
-  因为后面 replay 要按失败类型归类统计。
 
 ## 九、trace 约定（后面 replay / 成本统计全靠它）
 
@@ -469,7 +324,7 @@ memory MCP 只注册 recall（静态知识召回）；memorize / index / expand 
 
 ## 十、测试
 
-规则见「可读性与可维护性 / 5. 测试是用法示范」。工具与硬性要求：
+工具与硬性要求：
 
 - `pytest`。目录按 **模块 → 功能** 两级镜像被测包：`tests/<module>/[<feature>/]test_<name>.py`（`<module>` 与 `pokemon_agent/` 下的包同名，跨模块的端到端放 `tests/integration/`；文件名全仓唯一，不靠目录区分）。共享夹具 `_fake_run.py` / `_fake_langfuse.py` / `_harness_fixtures/` / `_doubles/` 留在 `tests/` 根，经 `pyproject.toml` 的 `pythonpath` 直接 import；测试文件之间不互相 import，共用的替身放 `_doubles/`。慢测试标 `@pytest.mark.slow`，默认不跑；**不要用 `-m` 覆盖默认选项去跑它们**，需要时在本地临时去掉文件里的 `skip` 标记（不提交这种临时改动）。
 - 必须存在的两个：**FakeLLM 跑完整 ReAct 循环且结果确定可复现**；
@@ -606,7 +461,7 @@ B 类每个状态一个 LLMTestCase，指标不调模型；缺标或无从判跳
 
 知识召回评测不在注册表里，用 `python -m evals.memory_store_recall.knowledge_recall` 运行，数据集在 `evals/memory_store_recall/dataset/v*_knowledge/`。`agent_goal_run`、`world_script_execute` 与知识召回的评测脚本会自行启动所需 MCP 服务（agent_goal_run 另为每个样本起一个 memlab 服务）；运行前不必手工启动服务或设置 `MCP_*_SERVER_URL`。若相应 URL 环境变量已设置，脚本会复用对应服务（调试用）。短目标评测按样本隔离 world / memory，world 脚本评测按用例隔离 world，memory 评测默认使用启用 admin 的临时空库；若复用已配置的 memory 服务，评测会先清空其数据。
 
-任务代码集中在 evals/<任务名>/，文件多时使用 dataset/、solver/、scorer/、compare/ 子包；各任务的数据版本紧邻加载代码。共享 DeepEval 运行器与 world 装配在 evals/common/；evals/dataset/ 只保留共用 frames/、io.py、errors.py。旧 tasks/、solvers/、scorers/ 槽位目录已删除。AGENTS 与 CLAUDE 的本节保持同步。
+任务代码集中在 evals/<任务名>/，文件多时使用 dataset/、solver/、scorer/、compare/ 子包；各任务的数据版本紧邻加载代码。共享 DeepEval 运行器与 world 装配在 evals/common/；evals/dataset/ 只保留共用 frames/、io.py、errors.py。旧 tasks/、solvers/、scorers/ 槽位目录已删除。
 
 `agent_goal_run` 的独立结果评分员由 `根目录 `config.json` 的 `eval.profiles.<profile>.evaluation_models.result_grader` 配置型号、地址、密钥环境变量名、温度、输出上限与 thinking；默认使用 DeepSeek 的 `deepseek-flash`（thinking 开）。`grader_model` 缺省使用该配置，字符串 `none`（大小写不敏感）关闭独立评分，其他字符串只覆盖型号。`brain_*` 五个独立评测也统一读取 `evaluation_models.result_grader`；`grader_model=none` 关闭评分。代码里不再校验评分员与被测型号是否相同。
 
