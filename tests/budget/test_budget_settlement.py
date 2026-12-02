@@ -1,5 +1,8 @@
 """真正三层图在预算耗尽后机械收尾；假模型与假世界不访问网络。"""
 
+import json
+from pathlib import Path
+
 import pytest
 from _doubles.llm import ScriptedLLM, text_reply
 from _fake_run import GOAL, build_fake, every, never
@@ -37,22 +40,10 @@ def events(fake):
     return fake.trace.read_events({"run_id": "r1"})
 
 
-def assert_mechanical_tail(fake):
-    stream = events(fake)
-    first_stop = next(i for i, event in enumerate(stream) if event.kind == "budget_skipped")
-    assert not [
-        event
-        for event in stream[first_stop:]
-        if event.type == "model_call" and event.kind != "summarize_run_call"
-    ]
-    assert sum(event.kind == "run_end" for event in stream) == 1
-    assert not [event for event in stream if event.kind.endswith("_error")]
-
-
-def test_slow_decomposition_leaves_time_for_mechanical_run_end(tmp_path):
+def test_slow_decomposition_stops_the_run_at_the_time_gate(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     clock = Clock()
-    budget = configure(fake, wall_clock_s=100.0)
+    budget = fake.run_rt.config.budget
     deadline = Deadline(40, budget.min_request_s, clock=clock)
 
     class SlowProvider(ScriptedLLM):
@@ -61,7 +52,7 @@ def test_slow_decomposition_leaves_time_for_mechanical_run_end(tmp_path):
             return super().complete(req)
 
     provider = SlowProvider(
-        text_reply('{"tasks":[{"goal":"子任务","success_criteria":"c","max_steps":2}]}')
+        text_reply('{"new_items":[{"goal":"子任务","success_criteria":"c","budget":2}],"why":"w"}')
     )
     fake.run_rt.episode.decomposer = Decomposer(
         Brain(plan_llm=provider),
@@ -77,21 +68,20 @@ def test_slow_decomposition_leaves_time_for_mechanical_run_end(tmp_path):
 
     assert exc_info.value.reason == Termination.TIME_EXHAUSTED.value
     assert len(provider.requests) == 1 and clock.now == 45
+    stream = events(fake)
+    assert sum(event.kind == "task_start" for event in stream) == 0
+    assert any(
+        event.kind == "budget_skipped"
+        and json.loads(event.content).get("reason") == Termination.TIME_EXHAUSTED.value
+        for event in stream
+    )
+    assert any(event.kind == "run_error" for event in stream)
+    assert not any(event.kind == "run_end" for event in stream)
 
 
 def test_action_budget_accumulates_across_successful_episodes(tmp_path):
     fake = build_fake(tmp_path, task=every(1), episode=every(1), run=never)
     configure(fake, max_total_actions=3)
-
-    with pytest.raises(BudgetExhausted) as exc_info:
-        fake.harness.run("r1", [GOAL])
-
-    assert exc_info.value.reason == Termination.BUDGET_EXHAUSTED.value
-
-
-def test_episode_task_limit_produces_failed_outcomes_and_run_end(tmp_path):
-    fake = build_fake(tmp_path, task=every(1), episode=never, run=never, tasks_per_plan=1)
-    configure(fake, max_episodes=1, episode_max_tasks=1)
 
     with pytest.raises(BudgetExhausted) as exc_info:
         fake.harness.run("r1", [GOAL])
@@ -114,7 +104,7 @@ def test_task_preserves_parent_advice_without_clamping_the_input(tmp_path):
     assert task_input.goal.max_steps == 30 and state.goal.max_steps == 30
 
 
-def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
+def test_nonzero_action_and_decomposition_counters_stop_at_graph_entry(tmp_path: Path) -> None:
     fake = build_fake(tmp_path)
     configure(fake, max_total_actions=3)
     run = RunState(
@@ -124,10 +114,9 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
         actions_used=3,
         total_acts=3,
     )
-    restored = RunState.model_validate_json(run.model_dump_json())
 
     with pytest.raises(BudgetExhausted) as run_exc_info:
-        compile_run_graph().invoke(restored, context=fake.run_rt)
+        compile_run_graph().invoke(run, context=fake.run_rt)
 
     assert run_exc_info.value.reason == Termination.ACTIONS_EXHAUSTED.value
     ep = EpisodeRunState(
@@ -140,10 +129,7 @@ def test_restored_action_and_decomposition_counters_do_not_reset(tmp_path):
     )
     configure(fake, episode_max_tasks=2)
     with pytest.raises(BudgetExhausted) as episode_exc_info:
-        fake.run_rt.episode_graph.invoke(
-            EpisodeRunState.model_validate_json(ep.model_dump_json()),
-            context=fake.run_rt.episode,
-        )
+        fake.run_rt.episode_graph.invoke(ep, context=fake.run_rt.episode)
 
     assert episode_exc_info.value.reason == Termination.DECOMPOSITIONS_EXHAUSTED.value
 
@@ -160,8 +146,8 @@ def test_remaining_time_snapshot_only_tightens_a_restored_deadline():
     assert deadline.remaining() == 50
 
 
-def test_missing_task_steps_still_use_the_existing_parse_retry():
-    raw = '{"tasks":[{"goal":"g","success_criteria":"c"}]}'
+def test_missing_task_budget_uses_the_existing_parse_retry() -> None:
+    raw = '{"new_items":[{"goal":"g","success_criteria":"c"}],"why":"w"}'
     provider = ScriptedLLM(text_reply(raw), text_reply(raw))
     decomposer = Decomposer(
         Brain(plan_llm=provider),

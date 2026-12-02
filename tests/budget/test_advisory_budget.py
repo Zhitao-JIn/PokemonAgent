@@ -46,6 +46,13 @@ def test_episode_can_exceed_parent_advice_but_stops_at_configured_tasks(
         fake.harness.run("r1", [GOAL.model_copy(update={"max_steps": advice})])
 
     assert exc_info.value.reason == Termination.BUDGET_EXHAUSTED.value
+    events = fake.trace.read_events({"run_id": "r1"})
+    assert sum(event.kind == "task_start" for event in events) == 3
+    assert any(
+        event.kind == "budget_skipped"
+        and json.loads(event.content).get("reason") == Termination.TASKS_EXHAUSTED.value
+        for event in events
+    )
 
 
 def test_actual_model_prompts_receive_advice_configured_limits_and_remaining(
